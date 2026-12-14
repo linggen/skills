@@ -13,7 +13,9 @@ import { begin } from '../scripts/battle.js';
 const catalog = Object.fromEntries(content.cards.cards.map(c => [c.id, c]));
 const SEEDS = 24;
 // Fights where the careless line is neither always winning nor always losing, and ones it wins outright.
-const MID = ['chihu@yaoyuan-wai', 'mihou@yaoyuan-wai', 'zheng@yaoyuan-wai', 'yezhu@mengshan', 'lingling@yaoyuan-wai', 'cangying@yaoyuan-wai'];
+const MID = ['chihu@yaoyuan-wai', 'mihou@yaoyuan-wai', 'zheng@yaoyuan-wai', 'yezhu@mengshan', 'shanli@yaoyuan-wai', 'cangying@yaoyuan-wai'];
+// 2026-12-14: 灵灵 stood here until the card 悟道 was cut with 今日传闻 — with the card list one shorter the fixed seeds fell differently and the careless
+// line lost all 24 (thinking 3): 山狸 took its place (thinking 22, careless 4).
 const EASY = ['xiegou@yaoyuan-wai', 'xiong@mengshan'];
 const fight = key => FIGHTS.find(f => keyOf(f) === key);
 

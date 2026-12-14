@@ -21,7 +21,6 @@
     0.685
    ],
    "has": {
-    "seeds": true,
     "scene": "07-arrive",
     "games": [
      "wuziqi"
@@ -139,7 +138,6 @@
    ],
    "has": {
     "creature": "qiezhi",
-    "seeds": true,
     "games": [
      "huarong"
     ]
@@ -170,7 +168,6 @@
     0.7481
    ],
    "has": {
-    "seeds": true,
     "games": [
      "pintu"
     ]
@@ -201,7 +198,6 @@
     0.4613
    ],
    "has": {
-    "seeds": true,
     "games": [
      "xiangqi"
     ]

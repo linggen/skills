@@ -56,7 +56,6 @@ SUBJECTS = {
   'wulei': 'five lightning bolts striking down together onto bare ground',
   'jinzhen': 'a rain of fine golden needles falling in slanting lines',
   'fenghuo': 'a grass fire running across a wide plain, smoke bending in the wind',
-  'wudao': 'a seated figure in meditation, a single lamp, night around',
   'peiyuan': 'a hand pouring spring water over a young plant in a shallow bowl',
   'huiqi': 'a small round pill of pale jade in an open palm, faint breath of vapour',
   'chaoqi': 'a tide rising over dark rocks, white foam at the crest',

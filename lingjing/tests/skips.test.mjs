@@ -105,7 +105,7 @@ test('a board not on the stage cannot be left; Ling never leaves or offers one (
   assert.equal(pageOnly('task', { action: 'skip' }), true);
   for (const action of ['keep', 'kept-play', 'kept-drop']) assert.equal(task(s, content, ctxAt(now), { action, id: 'bread-share' }).result.refused, 'unknown-action', `${action}: 留 is gone`);
   for (const action of ['replay', 'later']) assert.equal(task(s, content, ctxAt(now), { action, id: 'bread-share' }).result.refused, 'unknown-action', `${action}: the old replay is gone`);
-  assert.equal(pageOnly('tale', { action: 'skip' }), true);
+  assert.equal(pageOnly('tale', { action: 'skip' }), false, '今日传闻 is gone');
   assert.equal(pageOnly('task', { action: 'done' }), false);
 });
 

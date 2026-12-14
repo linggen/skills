@@ -44,7 +44,7 @@
     "thing": {"zh": "物", "en": "Thing"},
     "conjured": {"zh": "召物", "en": "Conjured"}
   },
-  "_from": "出处 (cards.md, Hanli 2026-10-16: 每张牌都在剧情里收集或者购买)：`from` 是一串来源，每个 {kind, src: 书|游戏, line}。story (scene：离开那一场时得) · beat (task：小游戏赢了得) · beast (creature：打赢它得 —— 它拿这张牌打过你) · shop (item：买那件东西得) · tame (creature：收服) · summon (只由一件东西召来) · tale (传闻了结) · member (小队里那个人的牌，由他出) · foe (只是对手的牌)。`owner`：谁出这张牌 (battle.js § sideOf)；没有 owner 的是小满的。",
+  "_from": "出处 (cards.md, Hanli 2026-10-16: 每张牌都在剧情里收集或者购买)：`from` 是一串来源，每个 {kind, src: 书|游戏, line}。story (scene：离开那一场时得) · beat (task：小游戏赢了得) · beast (creature：打赢它得 —— 它拿这张牌打过你) · shop (item：买那件东西得) · tame (creature：收服) · summon (只由一件东西召来) · member (小队里那个人的牌，由他出) · foe (只是对手的牌)。`owner`：谁出这张牌 (battle.js § sideOf)；没有 owner 的是小满的。",
   "cards": [
     {
       "id": "xiaoyao",
@@ -714,31 +714,6 @@
       ]
     },
     {
-      "id": "wudao",
-      "kind": "spell",
-      "name": {
-        "zh": "悟道",
-        "en": "Insight"
-      },
-      "cost": 1,
-      "element": "water",
-      "effect": {
-        "draw": 2
-      },
-      "art": "art/cards/wudao.webp",
-      "art_source": "Painted for Lingjing by the local picture model (FLUX.2 klein 4B), 2026-09-18, from the description.",
-      "from": [
-        {
-          "kind": "tale",
-          "line": {
-            "zh": "传闻了结，留下的",
-            "en": "Left when a tale is done."
-          },
-          "src": "游戏"
-        }
-      ]
-    },
-    {
       "id": "tuna",
       "kind": "spell",
       "name": {
@@ -813,14 +788,6 @@
             "en": "One when the dantian runs dry."
           },
           "src": "书"
-        },
-        {
-          "kind": "tale",
-          "line": {
-            "zh": "传闻了结，留下的",
-            "en": "Left when a tale is done."
-          },
-          "src": "游戏"
         }
       ]
     },

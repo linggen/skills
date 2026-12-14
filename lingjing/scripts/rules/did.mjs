@@ -16,7 +16,6 @@ import { staminaBrief } from './daily.mjs';
 import { bookOf, questOf, waypointOf } from './errands.mjs';
 import { capLook, capStory } from './cap.mjs';
 import { seclusionBrief } from './seclusion.mjs';
-import { taleLine, taleLundao } from './tale.mjs';
 import { hostedHere, lundaoBrief, lundaoName } from './tasks.mjs';
 import { tasksBrief, wordsOf } from './look.mjs';
 import { placeOf } from './world.mjs';
@@ -35,8 +34,8 @@ const titleOf = (content, id, lang) => pick(questOf(content, id)?.title, lang) ?
    when the call changed nothing worth telling (a bare Look, a veil lifted). */
 const QUEST_DID = {
   take: (r) => `took errand ${r.title}`,
-  turn: (r, a, x) => (a.id === 'tale' ? taleDid(r, x) : `handed in ${r.title}${paidLine(r.paid, x.w)}`),
-  drop: (r, a, x) => (a.id === 'tale' ? TALE_DID.drop() : `put down errand ${titleOf(x.content, r.dropped, x.lang)}`),
+  turn: (r, a, x) => `handed in ${r.title}${paidLine(r.paid, x.w)}`,
+  drop: (r, a, x) => `put down errand ${titleOf(x.content, r.dropped, x.lang)}`,
 };
 const TRADE_DID = {
   buy: (r) => `bought ${r.item?.name}`,
@@ -50,10 +49,6 @@ const MEET_DID = {
   choose: (r) => `chose a way at a crossroads — ${r.success ? 'it went well' : 'it went wrong'}`,
   answer: () => "answered a traveller's riddle",
 };
-/* 传闻 on the page: a step's board won, its riddle answered, a kept win counted. */
-const taleDid = (r, x) => (r.ended ? `ended today's rumor${paidLine(r.handed?.[0]?.paid, x.w)}${r.handed?.[0]?.gives ? `, got ${r.handed[0].gives}` : ''}`
-  : r.kept ? "solved the rumor's step; counted when 体力 is back" : r.step ? `the rumor's step done${paidLine(r.handed?.[0]?.paid, x.w)}; next: ${r.step.game_name} at ${r.step.at?.name}` : null);
-const TALE_DID = { win: (r, a, x) => taleDid(r, x), answer: (r, a, x) => taleDid(r, x), turn: (r, a, x) => taleDid(r, x), drop: () => "put today's rumor down" };
 /* 渡劫 thrown on the page's card (rules/breakthrough.mjs): how it fell, at
    what chance, and — failed — what it cost and when the cauldron opens. */
 function thrownDid(r, x) {
@@ -93,7 +88,6 @@ const PAGE_DID = {
   task: (r, a, x) => (a.action === 'done' ? `practice ${r.done} done${paidLine(r.paid, x.w)}` : a.action === 'check' ? `app task ${r.quest} paid${paidLine(r.paid, x.w)}` : null),
   trade: byAction(TRADE_DID),
   meet: byAction(MEET_DID),
-  tale: (r, a, x) => TALE_DID[a.action]?.(r, a, x) ?? null,
   seclude: (r, a) => SECLUDE_DID[a.action]?.(r) ?? null,
   // A value exit named on the page's card: the name,
   // and its beat — Ling reads it here; the stage plays the story. The 生辰 read there:
@@ -171,7 +165,7 @@ export const READS_PAGE = {
 const LUNDAO_HELP = 'If the player asks your help: give a hint or one or two candidate lines in your own words; never answer for them — they give their answer to the host themselves.';
 function lundaoHelp(content, state, now) {
   const board = hostedHere(content, state, 'lundao', now) ? lundaoBrief(content, state, now) : null;
-  const open = board?.outcome === 'open' ? { game: board.game, prompt: board.prompt, last: board.last, misses: board.misses, max_misses: board.max_misses } : taleLundao(content, state);
+  const open = board?.outcome === 'open' ? { game: board.game, prompt: board.prompt, last: board.last, misses: board.misses, max_misses: board.max_misses } : null;
   if (!open) return null;
   return { form: lundaoName(open.game, state.lang), prompt: open.game === 'chengyu' ? open.last : open.prompt, misses: `${open.misses}/${open.max_misses}`, help: LUNDAO_HELP };
 }
@@ -207,7 +201,6 @@ export function progress(state, content, ctx) {
       ...capFact(content, state, ctx),
       place: here ? { id: here.id, name: pick(here.name, lang) } : null,
       book: bookOf(content, state, lang, ctx).map(b => ({ title: b.title, ready: b.ready })),
-      tale: taleLine(content, state, ctx.now),
       practice: { done: tasks.filter(t => t.paid).map(t => t.title), left: tasks.filter(t => !t.paid && !t.skipped).map(t => t.title) },
       // 人间功课: today's (the workout and the day's one pick), and 开府 as n/of.
       chores: { today: quests.map(q => ({ title: q.title, device: q.device, done: q.done, paid: q.paid })), ...(kaifu ? { kaifu: `${kaifu.done}/${kaifu.of}` } : {}) },

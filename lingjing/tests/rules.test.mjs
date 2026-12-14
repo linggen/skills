@@ -791,7 +791,7 @@ test('炼化本命: once, at 结丹, from the weapon in hand and one 天材地�
   assert.equal(look(bound.state, content, ctx()).can_refine, undefined);
 });
 
-test('the treasure grows with the story — a chapter ended, a rumor\'s finale won — never by a tap; 九重 is the top', () => {
+test('the treasure grows with the story — a chapter ended — never by a tap; 九重 is the top', () => {
   const s = must(refine, atCore(), { material: 'jingjin', name: '青锋' }).state;
   // No 温养, no 强化 (redesign-v2 § 四): the verb is gone, a 妖丹 is goods.
   assert.equal(VERBS.nourish, undefined);
@@ -800,7 +800,7 @@ test('the treasure grows with the story — a chapter ended, a rumor\'s finale w
   const at = (lvl) => ({ ...s, treasure: { ...s.treasure, level: lvl } });
   // A chapter ended: one 重 (the rules' own growth, rewards.json).
   const growth = content.rewards.growth.treasure;
-  assert.equal(growth.chapter, 1); assert.equal(growth.tale_end, 1);
+  assert.equal(growth.chapter, 1); assert.equal(growth.tale_end, undefined, '今日传闻 is gone');
   const ending = { ...at(2), chapter: '03-qing', scene: '03-end', place: content.chapters['03-qing'].scenes['03-end'].at, ended: ['00-prologue', '01-ji', '02-yan'] };
   const ended = must(resolve, ending, { exit: content.chapters['03-qing'].scenes['03-end'].exits.find(e => e.ends).id }, ctx({ now: new Date('2027-03-01T12:00:00') }));
   assert.equal(ended.state.treasure.level, 3);
@@ -1415,7 +1415,6 @@ test('Move for real: roads, tiers, a fitting place, the names', () => {
   // The fisherman's tag hangs at the 执事堂 now (观内, 2026-10-15): the nearest work is up the hill, and it leads.
   assert.deepEqual(l.director.choice.options.slice(0, 3).map(o => o.label), ['沉鼎观 · 外门 · 有差事', '泗水岸', '云龙山']);
   assert.deepEqual(l.director.choice.options.slice(0, 3).map(o => o.move), ['waimen', 'sishui', 'yunlong']);
-  assert.ok(l.director.choice.options.some(o => o.tale && o.label === '今日传闻'), 'seeds grow here: today\'s rumor is offered');
   assert.equal(look(toFuzhu(), content, ctx()).director.choice, null, 'a scene running has its own buttons');
   assert.equal(l.place.has.creature.name, '夫诸');
   assert.deepEqual(l.place.show, [{ card: 'creature', id: 'fuzhu' }]);
@@ -1479,16 +1478,13 @@ test('Move for real: roads, tiers, a fitting place, the names', () => {
   assert.deepEqual(look(s, content, ctx()).director.too_hard, []);
 });
 
-test('the director offers today\'s rumor only where seeds grow, and the pool', () => {
+test('the director asks the pool by 体力, and offers no rumor', () => {
   const s = toOpenWorld();
   const d = look(s, content, ctx()).director;
-  assert.ok(d.choice.options.some(o => o.tale));
+  assert.ok(!d.choice.options.some(o => o.tale), 'no 今日传闻');
   assert.equal(d.pool, 'full', 'the prologue asked nothing');
   assert.equal(look({ ...s, stamina: 40 }, content, ctx()).director.pool, 'half');
   assert.equal(look(start(), content, ctx()).director.pool, 'full');
-  const moved = must(move, s, { place: 'sishui' }).state;
-  const t = must(move, moved, { place: 'huaidu' }).state;
-  assert.ok(!look(t, content, ctx()).director.choice.options.some(o => o.tale), 'the ferry has no seeds');
   assert.equal(look({ ...s, stamina: 0 }, content, ctx()).director.pool, 'empty');
   assert.equal(look({ ...s, stamina: 1 }, content, ctx()).director.pool, 'low', 'the last point is not empty');
 });
@@ -1561,7 +1557,7 @@ test('no market away from one; a pill is used anywhere; a wear waits for her', (
   refused(trade, worn.state, { action: 'sell', id: 'moon-bell' }, 'story-keep');
 });
 
-test('写符 is gone: no verb, never a choice — a 符 comes from fights and rumors, and cast in a bout it is spent', () => {
+test('写符 is gone: no verb, never a choice — a 符 comes from fights, and cast in a bout it is spent', () => {
   const s = toMarket();
   const papered = { ...s, bag: { 'sang-paper': 2, talisman: 1 } };
   assert.equal(VERBS.write, undefined);
@@ -2513,10 +2509,9 @@ test('遇: no arrival is empty — a find, a traveller\'s riddle or a beast on t
   // where the place has its own — a market, a haunt's beast not yet met — nothing is dealt on top
   assert.equal(must(move, base, { place: 'pengcheng' }, day(0)).result.place.meet, undefined);
   assert.equal(must(move, { ...base, cast: [] }, { place: 'sibei' }, day(0)).result.place.meet, undefined, '夫诸 is what is met at 泗水北岸');
-  // a seed is an option, not an event: 吕梁洪 is dealt one, and 今日传闻 is still offered
+  // 吕梁洪 is dealt one
   const seeded = must(move, { ...base, place: 'sibei' }, { place: 'lvliang' }, day(0));
-  assert.ok(seeded.result.place.meet, 'a place with only a tale to begin is not an arrival by itself');
-  assert.ok(seeded.result.director.choice.options.some(o => o.tale));
+  assert.ok(seeded.result.place.meet);
   // a place walked THROUGH is not an arrival: 泗水岸 → 圯桥 passes 淮水渡口
   const through = must(move, base, { place: 'yiqiao' }, day(0));
   assert.deepEqual(through.result.via.map(p => p.id), ['huaidu']);
@@ -2626,7 +2621,7 @@ test('a cauldron waiting on 修为: the work pointed at raises it — an errand 
   assert.equal(busy.work?.kind, 'beast', JSON.stringify(busy.work));
 });
 
-test('arriving is an event: the errand met there is told with what is seen, 交差 leads the question, and a tale a week old shuts nothing out', () => {
+test('arriving is an event: the errand met there is told with what is seen, 交差 leads the question', () => {
   // 2026-09-21: he reached 吕梁洪 for the fisherman's errand; the chat said a line and asked 何去何从.
   const at = ctx({ now: new Date('2026-09-21T12:00:00') });
   // The fisherman's tag is taken at the 执事堂 (观内, 2026-10-15).
@@ -2647,9 +2642,6 @@ test('arriving is an event: the errand met there is told with what is seen, 交�
   assert.equal(look(away.state, content, at).handed, undefined);
   const again = must(move, away.state, { place: 'lvliang' }, at);
   assert.equal(again.result.met, undefined);
-
-  // today's rumor is offered here until one is made
-  assert.ok(look(arrived.state, content, at).director.choice.options.some(o => o.tale), '今日传闻 is offered');
 });
 
 test('榜文: a market posts one templated 差事 a day — near, winnable, rebuilt from its id', () => {
@@ -3485,7 +3477,7 @@ test('one fight at a time: another will not start, another\'s picks do not settl
   refused(duel, { ...open, fight: { ...open.fight, game: 'haunt:other' } }, { id: 'haunt:jingwei', picks: 'end' }, 'not-started', c);
   refused(duel, { ...open, fight: { ...open.fight, game: 'haunt:other' } }, { id: 'haunt:jingwei' }, 'in-a-fight', c);
   // the guard: what changes the world waits; the fight's own verbs and the readers do not
-  for (const [verb, args] of [['move', {}], ['go', {}], ['resolve', {}], ['trade', { action: 'buy' }], ['tale', { action: 'make' }], ['meet', {}], ['quest', { action: 'take' }], ['deck', {}]]) {
+  for (const [verb, args] of [['move', {}], ['go', {}], ['resolve', {}], ['trade', { action: 'buy' }], ['meet', {}], ['quest', { action: 'take' }], ['deck', {}]]) {
     assert.equal(fightHold(open, verb, args)?.result.refused, 'in-a-fight', verb);
   }
   for (const [verb, args] of [['look', {}], ['duel', { picks: 'end' }], ['show', {}], ['gear', {}], ['quest', { action: 'info' }], ['task', { action: 'list' }], ['lang', {}]]) {

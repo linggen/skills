@@ -13,7 +13,7 @@
 //    Among those the save, the day and the task pick one, so a reload, the phone and a replay deal the same.
 // A win records what he solved: the page says which puzzle it dealt (`win` arg `puzzle`, checked against the game's own list),
 // else the rules recompute the deal from the save as it stood. A story board that names its puzzle (`deal.puzzle`) is not
-// dealt here and keeps it; the 秘境's room, a 传闻 step and the 游戏厅 deal the level's puzzles by the seed (games/xiangqi.js
+// dealt here and keeps it; the 秘境's room and the 游戏厅 deal the level's puzzles by the seed (games/xiangqi.js
 // newGame, the level's knob), and their wins count here.
 import { dayKey, seedOf } from '../state.mjs';
 import { dealerOf, levelFor } from './series.mjs';

@@ -678,7 +678,7 @@ export const ownedCards = (content, state) => (state.cards ?? ownedAtStart(conte
 
 /* One card into the hand he keeps; null when it is unknown or already his.
    `from` is where it came from — kept in `card_from` for the 牌谱 (redesign-v2
-   § 五: 牌组就是你这一路的回忆): { how, creature?, place?, chapter?, scene?, tale? } —
+   § 五: 牌组就是你这一路的回忆): { how, creature?, place?, chapter?, scene? } —
    the scene, when one is played, names its 回 (rules/hui.mjs). */
 function gainCard(content, state, id, from = null) {
   const card = cardCatalog(content)[id];
@@ -718,7 +718,8 @@ function cardBook(content, state) {
     chapter: (id, scene) => huiLabel(content, sceneHui(content, scene), lang, 'short') ?? chapterLabel(content, state, content.chapters?.[id], lang, 'short'),
   };
   return ownedCards(content, state).filter(id => catalog[id]).map(id => {
-    const c = catalog[id], f = from[id] ?? guess(id);
+    // A card a 传闻 once left (the 传闻 went 2026-12-14) is read as an old one: nothing names its source now.
+    const c = catalog[id], f = from[id] && from[id].how !== 'tale' ? from[id] : guess(id);
     return {
       id, name: pick(c.name, lang), kind: c.kind, element: c.element ?? null, cost: c.cost ?? null,
       // what a 随从 is, worded (cards.json `is` · `is_words`): the 牌谱 row says it, never 「minion = 灵兽」
@@ -731,7 +732,6 @@ function cardBook(content, state) {
         ...(f.creature ? { creature: nameOf.creature(f.creature) ?? f.creature } : {}),
         ...(f.place ? { place: nameOf.place(f.place) } : {}),
         ...(f.chapter ? { chapter: nameOf.chapter(f.chapter, f.scene) } : {}),
-        ...(f.title ? { tale: f.title } : {}),
       },
     };
   });
@@ -746,10 +746,10 @@ const PIN_WORDS = {
   baoshi: { zh: '宝石', en: 'Gem' }, zuanshi: { zh: '钻石', en: 'Diamond' },
 };
 const WHERE = {
-  zh: { story: '{hui}得自{who}', storyBare: '{hui}剧情所得', beat: '赢下一局所得', tale: '传闻了结所得', shop: '{who}处可买',
+  zh: { story: '{hui}得自{who}', storyBare: '{hui}剧情所得', beat: '赢下一局所得', shop: '{who}处可买',
     beast: '降服{name}所得', bout: '胜{name}所得', jin: '{name}手中的牌', baoshi: '{tier} · 大妖{name}手中的牌',
     tame: '{at}收服{name}', summon: '{item}召来', juan: '卷{n} · ', hui: '{hui} · ' },
-  en: { story: '{hui}from {who}', storyBare: '{hui}from the story', beat: 'Won in a game', tale: 'Left when a tale is done', shop: 'Sold by {who}',
+  en: { story: '{hui}from {who}', storyBare: '{hui}from the story', beat: 'Won in a game', shop: 'Sold by {who}',
     beast: 'Won by subduing {name}', bout: 'Won from {name}', jin: "{name}'s own card", baoshi: "{tier} · the great beast {name}'s own card",
     tame: '{at}tame {name}', summon: 'Called by {item}', juan: 'Book {n} · ', hui: '{hui} · ' },
 };
@@ -761,7 +761,6 @@ const bossTier = (content, id) => (content.mijing?.tiers ?? []).find(t => t.boss
 const WHERE_OF = {
   story: (content, f, lang, t) => fillIn(pick(f.who, lang) ? t.story : t.storyBare, { hui: huiAt(content, f.scene, lang, t), who: pick(f.who, lang) }),
   beat: (content, f, lang, t) => t.beat,
-  tale: (content, f, lang, t) => t.tale,
   shop: (content, f, lang, t) => fillIn(t.shop, { who: pick(f.keeper, lang) ?? '' }),
   beast: (content, f, lang, t) => { const k = creatureOf(content, f.creature); return fillIn(k?.person || k?.gender ? t.bout : t.beast, { name: creatureName(content, f.creature, lang) }); },
   foe: (content, f, lang, t, pin) => fillIn(t[pin] ?? t.jin, { name: creatureName(content, f.creature, lang), tier: pick(bossTier(content, f.creature)?.name, lang) ?? '' }),

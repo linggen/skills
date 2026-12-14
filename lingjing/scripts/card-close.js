@@ -53,7 +53,6 @@ export const STAGE = {
   duel: { close: 'own', attr: 'data-panel-exit', reopen: ['data-card-back', 'data-duel-start'], visible: true,
     what: 'a fight: a story fight\'s 留 · ✕ (cards.js passOut); a haunt\'s beast puts away with the page\'s ✕', away: (c, look) => look?.place?.encounter?.game?.id === c.id },
   board: { close: 'own', attr: 'data-board-close', reopen: ['data-play', 'data-drawer-play'], visible: true, what: 'every board: the shell\'s ✕ (cards.js closeOut); a 小游戏抽屉 round\'s is the drawer\'s cancel' },
-  tale: { close: 'own', attr: 'data-board-close', reopen: ['data-book'], visible: true, what: '传闻\'s step: its board\'s shell ✕, a riddle\'s 留 · ✕', also: 'the tray\'s 全部 › — 事 › 其他 · 传闻' },
   lundao: { close: 'away', scope: 'place', chip: true, reopen: ['data-card-back'], visible: true, what: '论道 offered or under way' },
   duizi: { close: 'away', scope: 'place', chip: true, reopen: ['data-card-back', 'data-duizi-open'], visible: true, what: '对对子 (its ✕ is the 小游戏抽屉\'s cancel while the drawer\'s round is on it, lingjing.js putAway)', also: 'the 小游戏抽屉\'s card' },
   quest: { close: 'none', why: 'the search\'s step on this very spot: the line under his feet, its own answer on the card' },

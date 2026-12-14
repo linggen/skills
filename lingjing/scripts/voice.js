@@ -6,7 +6,7 @@
 //
 // - Ling and Yinyue together: at most one unprompted line per QUIET_MS,
 //   except big moments (a realm broken, a chapter opened, a beast won over,
-//   a rumor's finale won, 今日传闻 finished, 体力 spent, a story node) — those
+//   体力 spent, a story node) — those
 //   are always told. Only a story node with something to talk over (a riddle
 //   still open or answered, a memory back, the ending, the next riddle) carries
 //   `converse` (Ling may answer her once): the engine wakes Ling with a whole
@@ -43,8 +43,6 @@ export const MOMENTS = {
   rise: { who: 'yinyue', priority: 'big', now: true },
   chapter: { who: 'yinyue', priority: 'big', now: true },
   tamed: { who: 'yinyue', priority: 'big', now: true },
-  finale: { who: 'yinyue', priority: 'big' },
-  tale_end: { who: 'yinyue', priority: 'big' },
   spent: { who: 'yinyue', priority: 'big' },
   // 九鼎录's story nodes (redesign-v2 § 六): she and Ling talk over what it means — when there is something to talk over
   // (nodeMoment: a riddle, a memory, the ending, what lies ahead); a node with none is hers alone (`node_quiet`).

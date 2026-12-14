@@ -22,8 +22,7 @@
     0.677,
     0.3733
    ],
-   "has": { "seeds": true,
-    "scene": "01-arrive", "games": ["wuziqi", "huarong"] },
+   "has": { "scene": "01-arrive", "games": ["wuziqi", "huarong"] },
    "line": {
     "zh": "漳水浑黄，北去是邺城。水底有什么在呼吸。",
     "en": "The Zhang runs yellow; north of it lies Ye. Something under the water is breathing."
@@ -129,7 +128,7 @@
     0.6492,
     0.3051
    ],
-   "has": {"pool": "taihang",  "seeds": true, "games": ["huarong"] },
+   "has": {"pool": "taihang",  "games": ["huarong"] },
    "line": {
     "zh": "太行八陉之一。山那边是并州，山这边是冀。",
     "en": "One of the eight passes of the Taihang. Bing lies beyond the mountains; Ji on this side."
@@ -156,8 +155,7 @@
     0.3268
    ],
    "has": {
-    "creature": "jingwei",
-    "seeds": true
+    "creature": "jingwei"
    },
    "line": {
     "zh": "山上多柘木。一只花头白喙的鸟，衔着石子往东飞。",
@@ -182,7 +180,7 @@
     0.7263,
     0.0796
    ],
-   "has": { "seeds": true, "games": ["pintu"] },
+   "has": { "games": ["pintu"] },
    "line": {
     "zh": "黄帝与蚩尤战过的地方。风里还有铜味。",
     "en": "Where the Yellow Emperor fought Chiyou. The wind still smells of bronze."
@@ -206,7 +204,7 @@
     0.8853,
     0.1355
    ],
-   "has": { "seeds": true, "games": ["wuziqi"] },
+   "has": { "games": ["wuziqi"] },
    "line": {
     "zh": "东临碣石，以观沧海。海在山下翻白。",
     "en": "Stand on Jieshi and look upon the sea. It turns white below the rock."
@@ -245,7 +243,7 @@
   {"id": "ye-xiangzhu", "levels": [10, 12], "name": {"zh": "邺城 · 香烛铺", "en": "Ye · the incense shop"}, "tier": 0, "roads": ["ye"], "map": [0.6888, 0.3232], "has": {"shop": {"name": {"zh": "香烛铺", "en": "The incense shop"}, "keeper": {"zh": "香烛 · 玉器", "en": "incense and jade"}, "goods": ["jade-ring", "jade-fish"]}}, "line": {"zh": "香烛鼓乐，三老一年统共给三贯。柜上摆着几样开过光的玉。", "en": "Incense, drums and pipes: three strings a year from the Three Elders, all told. A few blessed jades lie on the counter."}},
   {"id": "ye-kezhan", "levels": [10, 12], "name": {"zh": "邺城 · 城东客栈", "en": "Ye · the inn on the east side"}, "tier": 0, "roads": ["ye"], "map": [0.6922, 0.3296], "has": {"shop": {"name": {"zh": "城东客栈", "en": "The east-side inn"}, "keeper": {"zh": "胖掌柜", "en": "the stout innkeeper"}, "goods": ["ganliang", "mend-pill"]}}, "line": {"zh": "掌柜是个胖子，面汤清得照得见人影。后院有一口井，井台上坐得下一个人算账。", "en": "The innkeeper is stout, the noodle soup clear enough to see your face in. A well in the back yard, its rim wide enough for one person doing sums."}},
   {"id": "ye-sanlao", "levels": [10, 12], "name": {"zh": "邺城 · 三老宅", "en": "Ye · the Three Elders' house"}, "tier": 0, "roads": ["ye"], "map": [0.679, 0.3192], "has": {}, "meets": ["find"], "line": {"zh": "城北一座三进的大宅子。漳水那天以后，箱子都抬空了，门也没人守。", "en": "A great house of three courtyards on the north side. Since the day of the Zhang its chests stand empty, and no one keeps the gate."}},
-  {"id": "liuwan", "levels": [10, 12], "name": {"zh": "柳湾", "en": "Willow Bend"}, "tier": 0, "roads": ["zhangnan"], "map": [0.6952, 0.3858], "has": {"pool": "liuwan", "seeds": true}, "water": true, "meets": ["find", "beast"], "line": {"zh": "漳水下游的渔村，岸上一排老柳。二十五年，谁也不敢往下游看一眼。", "en": "A fishing village downstream on the Zhang, a row of old willows on the bank. For twenty-five years no one dared look downstream."}}
+  {"id": "liuwan", "levels": [10, 12], "name": {"zh": "柳湾", "en": "Willow Bend"}, "tier": 0, "roads": ["zhangnan"], "map": [0.6952, 0.3858], "has": {"pool": "liuwan"}, "water": true, "meets": ["find", "beast"], "line": {"zh": "漳水下游的渔村，岸上一排老柳。二十五年，谁也不敢往下游看一眼。", "en": "A fishing village downstream on the Zhang, a row of old willows on the bank. For twenty-five years no one dared look downstream."}}
  ],
  "_tupu_only": "The 图谱's places of the book with no place on this map (漳水): see places/xu.json `_tupu_only`.",
  "tupu_only": [

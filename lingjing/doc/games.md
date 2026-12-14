@@ -107,7 +107,7 @@ before 入门. 兽潮 alone pays its 灵石 by rank (`boards` plain · good · b
 Hanli 10-19: 「五子棋是好游戏, 可以放进去. 可以替代9宫格游戏」 · 「9宫格出现一次就可以了」. The 洛书 square is played once in the
 story, at 洛书门 (`gate-luoshu`, 第四回, the book's 二试); every other 九宫格 slot deals 五子棋 (games/wuziqi.js, mechanic 棋牌):
 the 困阵 (`mijing-zhenyan`, 第五回: 「前人布这困阵，布的是一盘棋，阵自己执白」), 周衡's 差事 at the 执事堂, the place game, the
-秘境's 阵 room and 奇遇, and a 今日传闻 step.
+秘境's 阵 room and 奇遇.
 
 - **The ladder** (2026-12-11, phase 2 2026-12-12; design.md § 小游戏 · 五子棋): 23 levels of the book's people, dealt by his
   phase, each a rival's strength and one new rule, graded by how often the human-like hands beat it (tools/wuziqi-sweep.json;
@@ -136,7 +136,7 @@ the 困阵 (`mijing-zhenyan`, 第五回: 「前人布这困阵，布的是一盘
 ## 象棋残局 — branch-only (`xiangqi`)
 
 象棋 has no main-line board — the book has no game of it (Hanli 2026-12-13). Its 16-level ladder (design.md § 小游戏 · 象棋残局) is
-dealt at the places of 「谁会下棋」, the 秘境's 阵 room, 传闻 and the 游戏厅; its last rung, 守和 · 七星聚会, is a hold, not a mate.
+dealt at the places of 「谁会下棋」, the 秘境's 阵 room and the 游戏厅; its last rung, 守和 · 七星聚会, is a hold, not a mate.
 
 ## 抚琴 — the tiles board (`fuqin`)
 
@@ -574,8 +574,7 @@ rules/fantong-roll.mjs (pure); the Phaser play tools/kailu/ → games/kailu/; th
       tokens, a typical letter 4–5 looks ≈ 40k. The book's passage untouched; 孙二狗's 恩仇簿 line kept.
     - **Where she is awake (10-19, Hanli: 「平时和剧情对齐, 只有在小游戏里需要时醒着」):** as the book has it —
       asleep in the 木牌 from 00-xiuxian through 卷一, out the 家信 night (wm-laoyin `final` → wm-jiaxin `rest`) —
-      and for the round of a board that declares `needs: "her"` (tasks 家信 · 本王考考你, tale.json's
-      drawguess). Those are offered from the 木牌; the round's start holds her out
+      and for the round of a board that declares `needs: "her"` (tasks 家信 · 本王考考你). Those are offered from the 木牌; the round's start holds her out
       (`hergame --hold=1 --task=<id>`, rules/hergame.mjs: `companion.awake` written, 5 min TTL, each round renews),
       its end lets her go. The 游戏厅's 画猜 with her as the guesser holds as `arcade:drawguess` (presence only).
     - **本王考考你** (rules/kao.mjs, task `benwang-kao`): a 小游戏抽屉 round, after 入门, while she is beside him (the 木牌 too).
@@ -584,10 +583,6 @@ rules/fantong-roll.mjs (pure); the Phaser play tools/kailu/ → games/kailu/; th
       story's clues no game showed), never twice a day, a word never cleared first. A word's first
       clear pays the small-game 灵石 by its looks (fewer looks, a higher rank: balance.json `boards`), a word cleared before
       the same (design.md § Pay). `kao miss` ends the round unwon. ≤ 3 looks a round ≈ 26k tokens.
-    - **今日传闻**: tale.json `drawguess` (`needs: "her"`) — a mute witness who can only sign what he saw, a
-      child's half-washed drawing on a wall, a ghost that answers only to a picture. In the seed and past the
-      lint once 银月 is met and on her line, the 木牌 too (rules/tale.mjs, never the prompt); Ling may name the
-      thing (`word`, one of the 卷一 words), else the rules deal it. ≤ 3 looks a step.
   - **画符 (idea, not built):** draw a talisman the book teaches (五雷符 …) stroke by stroke in its order;
     the page checks order and shape from the strokes themselves (no model), Ling only says how it looks.
 

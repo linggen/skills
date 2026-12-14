@@ -283,7 +283,7 @@ function fresh(level, pid) {
 
 /* `opts.puzzle` names a puzzle outright — a story board's own (tasks/world.json `deal.puzzle`), the daily 残局's
    (rules/canju.mjs, one of its level's); else the seed picks one of `opts.puzzles`, a level of the 残局 series the rules
-   dealt by his realm (its knob, rules/series.mjs knobDeal: a 秘境 room's, a 传闻 step's, the 游戏厅's); else one of the
+   dealt by his realm (its knob, rules/series.mjs knobDeal: a 秘境 room's, the 游戏厅's); else one of the
    mates in `level`. `opts.name`, the level's name, heads the goal line (the pattern he is learning). */
 export function newGame(seed, level = 1, opts = {}) {
   const named = opts?.name ? { name: opts.name } : {};

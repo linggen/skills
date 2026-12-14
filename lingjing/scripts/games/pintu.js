@@ -9,7 +9,7 @@
 // piece and where it belongs (or that it wants turning). 重来 (`meta.restart`, the shell's ↺) lays the same deal again.
 //
 // A level is the deal's own fields — a level of the 拼图 series (games.json `series.pintu`, its `knob` laid on the deal by
-// rules/series.mjs knobDeal: places, the 秘境 room, 传闻's steps, the 游戏厅):
+// rules/series.mjs knobDeal: places, the 秘境 room, the 游戏厅):
 //   n       the grid's side, 3–6
 //   swaps   'all' — every piece out, in one ring (each trade puts one piece home: n² − 1 trades) — or a number of pairs
 //           traded (two pieces out a pair, one trade each)

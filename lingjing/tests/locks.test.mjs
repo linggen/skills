@@ -87,9 +87,9 @@ test('a prologue save: Look carries no realm, 修为, 灵石, coins, chores, 开
   const l = look(s, content, ctx());
   assert.equal(l.scene.id, '00-masan');
   assert.deepEqual(l.locked, SHUT);
-  for (const k of ['tier', 'progress', 'next', 'wealth', 'divination', 'chance', 'tale', 'offers', 'work', 'practice_hint', 'kaifu', 'seclusion']) assert.equal(k in l, false, k);
+  for (const k of ['tier', 'progress', 'next', 'wealth', 'divination', 'chance', 'offers', 'work', 'practice_hint', 'kaifu', 'seclusion']) assert.equal(k in l, false, k);
   assert.deepEqual(l.quests, [], 'no 人间功课, though the apps report them done');
-  assert.deepEqual(l.book, [], 'no 事: no chore, no errand, no rumor');
+  assert.deepEqual(l.book, [], 'no 事: no chore, no errand');
   assert.ok(!l.stage.some(c => c.card === 'hexagram'), 'no coins on the stage');
   // What stays: 体力, the bag, the name, the scene.
   assert.equal(l.stamina.max, content.rewards.stamina.max);
@@ -124,7 +124,7 @@ test('a prologue save refuses every shut verb `not-yet`, in the world\'s words; 
   const s = masan();
   const tries = [
     ['divine', {}, 'divine'], ['seclude', { focus: 'progress' }, 'seclusion'], ['meet', { action: 'take' }, 'road'],
-    ['tale', { action: 'seed' }, 'errands'], ['trade', { action: 'buy', item: 'huichun-dan' }, 'wealth'],
+    ['trade', { action: 'buy', item: 'huichun-dan' }, 'wealth'],
     ['quest', { action: 'kaifu' }, 'kaifu'], ['quest', { action: 'turn', id: 'linggen-models' }, 'kaifu'],
     ['quest', { action: 'turn', id: 'health-workout' }, 'chores'], ['quest', { action: 'take', id: 'xu-anything' }, 'errands'],
     ['task', { action: 'check', id: 'shifu-scan' }, 'chores'],

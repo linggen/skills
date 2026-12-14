@@ -34,7 +34,6 @@ import { mijing } from './mijing.mjs';
 import { unstick } from './unstick.mjs';
 import { reveal } from './wordboard.mjs';
 import { story } from './story.mjs';
-import { tale, taleInfo } from './tale.mjs';
 import { go, lang, move, summarize, trade } from './travel.mjs';
 import { placeName, placeOf } from './world.mjs';
 import { fly, inkMapOf, jiudingBrief, unfolded, unrolled } from './inkmap.mjs';
@@ -67,7 +66,7 @@ export const VERBS = gated({
     }
     return { state: next, result };
   },
-  resolve, judge, task, win, duel, reroll, tame, refine, tale, summarize, move, trade, lang, make, enter, leave, build, worlds, travel, amend, art,
+  resolve, judge, task, win, duel, reroll, tame, refine, summarize, move, trade, lang, make, enter, leave, build, worlds, travel, amend, art,
   go, saves, save, load, forget, divine, fate, ring, show, quest, meet, greet, deck, lundao, progress, seclude, bag, fantong, yaoshou,
   // 旁炉 · 炸炉 (rules/panglu.mjs): a herb into the 丹房's side furnace, the batch rolled by his count.
   panglu,
@@ -128,8 +127,6 @@ function appear(state, content, ctx, args) {
 export function quest(state, content, ctx, args) {
   const id = String(args.id ?? ''), lang = state.lang;
   const action = String(args.action ?? 'take');
-  // The day's 传闻 rides the book as one line (tale.mjs): its row opens, is put down, or a kept win is counted.
-  if (id === 'tale') return taleQuest(state, content, ctx, action);
   // 阶段任务 (rules/gates.mjs): 交差 once the layer is full — it pays 灵石, once.
   if (id === 'stage') return action === 'turn' ? stageTurn(content, state, ctx) : refuse('unknown-action', null, { actions: ['turn'] });
   // The page's own reading of one line: everything a row expands to. It is
@@ -191,11 +188,6 @@ export function quest(state, content, ctx, args) {
   // What the errand found (`seen`: the 香烛铺's ledger) comes back with the hand-in — the page shows it then.
   return { state: s, result: { ok: true, turned: id, title: told.title, paid: h.paid, book: bookOf(content, s, lang, ctx),
     ...(q.seen ? { seen: fill(pick(q.seen, lang), s, content) } : {}), ...(told.next ? { then: told.next } : {}) } };
-}
-
-function taleQuest(state, content, ctx, action) {
-  if (action === 'info') return { state: null, result: taleInfo(content, state, ctx) };
-  return ['drop', 'turn'].includes(action) ? tale(state, content, ctx, { action }) : refuse('unknown-action', null, { actions: ['info', 'drop', 'turn'] });
 }
 
 function questInfo(state, content, ctx, id) {

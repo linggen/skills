@@ -22,10 +22,10 @@ const byPin = () => {
 // the beast ends a 重; 冰夷双龙's 双龙 is a person's (foe-*) and its three called bodies tokens: 78 → 100 collected.
 // Stage two (2026-12-11): seven beasts' skill cards (金) and 苍鹰 九格崖's 大妖 (its 俯冲 金 → 宝石); 天马, 收服 by the Si (钻石).
 // 2026-12-12: 当康, 收服 outside the herb garden (钻石) — the first 收服, at 气·中; 豆腐西施 (护人's body, a token) not collected.
-test('today\'s data gives the design\'s split: 凡 24 · 银 26 · 金 27 · 宝石 15 · 钻石 20 = 112 collected, 37 not', () => {
-  const g = byPin(), want = { fan: 24, yin: 26, jin: 27, baoshi: 15, zuanshi: 20, none: 37 };
+test('today\'s data gives the design\'s split: 凡 23 · 银 26 · 金 27 · 宝石 15 · 钻石 20 = 111 collected, 37 not', () => {
+  const g = byPin(), want = { fan: 23, yin: 26, jin: 27, baoshi: 15, zuanshi: 20, none: 37 };
   for (const [pin, n] of Object.entries(want)) assert.equal(g[pin].length, n, `${pin}: ${g[pin].join(' ')}`);
-  assert.equal(Object.keys(pinsOf(content)).length, 112);
+  assert.equal(Object.keys(pinsOf(content)).length, 111);
 });
 
 test('no card carries its grade: cards.json holds no pin or rarity key on any card', () => {
@@ -33,10 +33,9 @@ test('no card carries its grade: cards.json holds no pin or rarity key on any ca
   for (const c of raw.cards) for (const k of ['pin', 'rarity', 'grade', 'pin_grade']) assert.ok(!(k in c), `${c.id} carries ${k}`);
 });
 
-test('each source kind sets its grade: story · beat · tale · shop 凡, beast 银, a beast\'s own card 金, tame · summon 钻石', () => {
+test('each source kind sets its grade: story · beat · shop 凡, beast 银, a beast\'s own card 金, tame · summon 钻石', () => {
   assert.equal(pinOf(content, card('mucao')), 'fan', 'story');
   assert.equal(pinOf(content, card('yijian')), 'fan', 'beat');
-  assert.equal(pinOf(content, card('wudao')), 'fan', 'tale');
   assert.equal(pinOf(content, card('feijian')), 'fan', 'shop');
   assert.equal(pinOf(content, card('talisman')), 'fan', 'a 符 sold is collected though it is a token');
   assert.equal(pinOf(content, card('xiongzai')), 'yin', 'beast');
@@ -63,7 +62,7 @@ test('a card with several sources takes the commonest way it can be had', () => 
   assert.equal(pinOf(content, two), 'yin');
   assert.equal(pinOf(content, { id: 'y', from: [{ kind: 'foe', creature: 'longzhi' }, { kind: 'shop', item: 'x' }] }), 'fan');
   assert.equal(pinOf(content, { id: 'z', from: [{ kind: 'foe', creature: 'foe-zou' }, { kind: 'tame', creature: 'zheng' }] }), 'zuanshi', 'a person\'s row is no way; the other is');
-  assert.equal(pinOf(content, card('huiqi')), 'fan', '回气丹: a scene and a tale');
+  assert.equal(pinOf(content, card('huiqi')), 'fan', '回气丹: a scene');
 });
 
 test('not collected: a companion\'s card, a person\'s art, tokens and blows', () => {

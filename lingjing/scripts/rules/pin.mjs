@@ -21,7 +21,7 @@ function bossesOf(content) {
 
 /* One `from` row → its grade, or null (a source that is not a way to have the card). */
 const BY_KIND = {
-  story: () => 'fan', beat: () => 'fan', tale: () => 'fan', shop: () => 'fan',
+  story: () => 'fan', beat: () => 'fan', shop: () => 'fan',
   beast: () => 'yin',
   foe: (f, content) => (isPerson(f.creature) ? null : bossesOf(content).has(f.creature) ? 'baoshi' : 'jin'),
   tame: () => 'zuanshi', summon: () => 'zuanshi',

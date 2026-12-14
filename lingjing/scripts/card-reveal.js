@@ -44,8 +44,8 @@ const nameOf = (n, lang) => (typeof n === 'string' ? n : n?.[lang] ?? n?.zh ?? '
    `from` is the card's own source (cards.json `from`, the first); `creatureOf(id)` → { name, person } from the
    world's creatures; a person beaten is 胜, a beast 降服. A source a hand never gains from (a foe's, a member's) says nothing. */
 const WHENCE = {
-  zh: { beast: '降服{name}所得', bout: '胜{name}所得', tame: '收服{name}', story: '得自{name}', shop: '{name}处买来', beat: '赢下一局所得', tale: '传闻了结所得' },
-  en: { beast: 'Won by subduing {name}', bout: 'Won from {name}', tame: 'Tamed {name}', story: 'From {name}', shop: 'Bought from {name}', beat: 'Won in a game', tale: 'Left when a tale was done' },
+  zh: { beast: '降服{name}所得', bout: '胜{name}所得', tame: '收服{name}', story: '得自{name}', shop: '{name}处买来', beat: '赢下一局所得' },
+  en: { beast: 'Won by subduing {name}', bout: 'Won from {name}', tame: 'Tamed {name}', story: 'From {name}', shop: 'Bought from {name}', beat: 'Won in a game' },
 };
 export function whenceLine(from, { lang = 'zh', creatureOf = () => null } = {}) {
   const t = WHENCE[lang] ?? WHENCE.zh;

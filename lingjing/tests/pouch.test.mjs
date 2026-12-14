@@ -9,9 +9,9 @@ import { loadContent } from '../scripts/content.mjs';
 import { everyJuan } from './prologue.mjs';
 import { newState } from '../scripts/state.mjs';
 import { meet, trade, VERBS } from '../scripts/rules.mjs';
-import { drop, giveCharm } from '../scripts/rules/arms.mjs';
+import { drop } from '../scripts/rules/arms.mjs';
 import { pay } from '../scripts/rules/core.mjs';
-import { freeSlot, pouchCap, roomFor, slotsUsed } from '../scripts/rules/pouch.mjs';
+import { freeSlot, pouchCap, roomFor, slotsUsed, stow } from '../scripts/rules/pouch.mjs';
 import { itemOf } from '../scripts/rules/errands.mjs';
 
 // The engine on the old spine, every 卷 open (prologue.mjs everyJuan); tests/juan.test.mjs walls 卷一.
@@ -53,17 +53,17 @@ test('full: a fight\'s drop and a grant wait at the door for his choice, said in
   assert.equal(mine.offered, true);
   assert.equal(s.bag[creature.drops], undefined, 'nothing new in the pouch');
   assert.deepEqual(s.full_offer[0], { id: creature.drops, n: 1, from: 'fight' }, 'it waits at the door, its source named');
-  // An errand's or a scene's grant (pay), a rumor's 符 — the same, queued on the one card.
+  // An errand's or a scene's grant (pay), a 符 — the same, queued on the one card.
   const want = plain.find(id => !s.bag[id] && !s.full_offer.some(o => o.id === id));
   const paid = pay(content, s, ctx(), { table: 'quest', progress: 0, wealth: 0, item: want });
   assert.equal(paid.offered, true);
   assert.equal(paid.pouch_full, `储物袋满了：${itemOf(content, want).name.zh}等你定夺。`);
-  const charm = giveCharm(content, s);
+  const charm = stow(content, s, 'talisman', 1, 'charm');
   assert.equal(charm.offered, true);
   assert.deepEqual(s.full_offer.map(o => o.id), [creature.drops, want, 'talisman']);
   assert.equal('held' in s, false, 'no 待取 written');
   // The same thing again: one row, more of it.
-  giveCharm(content, s);
+  stow(content, s, 'talisman', 1, 'charm');
   assert.equal(s.full_offer.filter(o => o.id === 'talisman').length, 1);
   // A stack he already holds still takes one more.
   const held = plain[0];

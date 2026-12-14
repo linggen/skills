@@ -35,7 +35,7 @@ export const hasWorld = id => typeof id === 'string' && /^[a-z0-9-]+$/.test(id) 
 /* They live in the skill's data folder (where is data-root.mjs's to say), one folder
    per world, holding only what Ling wrote: the card, the words that differ,
    new creatures, one province of places, the opening scene. Everything
-   else — ladder, rewards, herbs, items, riddles, tasks, the tale's shape — is the
+   else — ladder, rewards, herbs, items, riddles, tasks — is the
    base world's. */
 export const madeWorldsDir = () => path.join(dataDir(), 'worlds');
 export const madeWorldDir = id => path.join(madeWorldsDir(), id);
@@ -101,7 +101,6 @@ export function overlayWorld(base, card, overlay) {
     },
     creatures: { ...base.creatures, creatures: [...base.creatures.creatures, ...(overlay.creatures.creatures ?? []).map(c => ({ ...c, made: true }))] },
     places: overlay.places,
-    seeds: {},
     chapters: { story: { version: 1, id: 'story', province: pid, corridor: false, first_scene: null, title: card.title, scenes: {} } },
     opening: overlay.scenes,
   };
@@ -188,8 +187,6 @@ export function loadContent(dir = worldDir(DEFAULT_WORLD)) {
     qian: fs.existsSync(path.join(dir, 'qian.json')) ? readJson(path.join(dir, 'qian.json')) : null,
     riddles: { zh: at('riddles/zh.json'), en: at('riddles/en.json') },
     tasks,
-    tale: at('tale.json'),
-    seeds: loadSeeds(path.join(dir, 'seeds')),
     quests: loadQuests(path.join(dir, 'quests')),
     notices: loadNotices(path.join(dir, 'quests', 'templates.json')),
     // A wall's daily tags (rules/rotation.mjs: 执事堂's east wall), each file's `walls`.
@@ -515,7 +512,6 @@ export function placeStory(chapters, levels, tasks) {
   return wrong;
 }
 
-/* 奇遇 seeds, one file per province: { 徐: { province, seeds } }. */
 /* 差事, one file per province (design.md § 差事). They are DATA: Ling writes
    the giver's words around them and never invents the terms or the reward. */
 /* The tasks, one file per part of the book (2026-10-15, the per-回 plan: `tasks/world.json`
@@ -549,16 +545,6 @@ function loadWalls(root) {
    the file posts none. */
 function loadNotices(file) {
   return fs.existsSync(file) ? readJson(file).templates ?? [] : [];
-}
-
-function loadSeeds(root) {
-  const seeds = {};
-  if (!fs.existsSync(root)) return seeds;
-  for (const file of fs.readdirSync(root).filter(f => f.endsWith('.json')).sort()) {
-    const doc = readJson(path.join(root, file));
-    seeds[doc.province] = doc;
-  }
-  return seeds;
 }
 
 /* The places of a province, one file each: { 徐: { province, start, places } }. */
@@ -946,9 +932,7 @@ export function lint(content) {
   for (const task of content.tasks.tasks) lintTask(task, content, ids, bad);
   lintHappenings(content, bad);
   for (const id of doubled(content.tasks.tasks.map(t => t.id))) bad(`task ${id}`, 'is defined twice (tasks/*.json ids are one namespace)');
-  lintTaleShape(content, ids, bad);
   for (const chapter of Object.values(content.chapters)) lintChapter(chapter, content, ids, bad);
-  lintSeeds(content, ids, bad);
   lintQuests(content, ids, bad);
   lintNotices(content, bad);
   lintWalls(content, ids, bad);
@@ -978,7 +962,6 @@ function lintJuan(content, bad) {
   const things = [
     ...content.creatures.creatures.map(x => [`creature ${x.id}`, x]),
     ...content.items.items.map(x => [`item ${x.id}`, x]),
-    ...Object.entries(content.seeds ?? {}).flatMap(([p, d]) => (d.seeds ?? []).map(x => [`seed ${p} ${x.id}`, x])),
     ...(content.quests ?? []).map(x => [`quest ${x.id}`, x]),
     ...Object.entries(content.meets?.finds ?? {}).flatMap(([p, l]) => l.map((x, n) => [`find ${p} ${n}`, x])),
   ];
@@ -1228,7 +1211,7 @@ function lintWorld(world, bad) {
 
 /* The names a world refuses — a novel's — found anywhere in its strings.
    Notes (keys starting with _) are skipped: they may name the book. */
-export function refusedNames(node, content, where, bad) {
+function refusedNames(node, content, where, bad) {
   const names = (content.names?.books ?? []).flatMap(b => b.names.map(n => ({ name: n, book: b.title })));
   const walk = (n, at) => {
     if (typeof n === 'string') {
@@ -1403,45 +1386,6 @@ function lintMeets(content, ids, bad) {
         if (!at) bad(where, `lies at unknown place ${id}`);
         else if (province !== '*' && at.province !== province) bad(where, `lies at ${id}, which is not in ${province}`);
       }
-    }
-  }
-}
-
-/* 今日传闻's shape (tale.json) and its pay (rewards.json § tale): every game
-   a board the page can deal or a word game the rules judge, two or three
-   story uses each; the pay tables and the drops real, each drop of a tier
-   the ladder has. A tale Ling writes is linted against this in rules/tale.mjs. */
-const TALE_WORD_GAMES = new Set(['riddle', 'lundao']);
-function lintTaleShape(content, ids, bad) {
-  const t = content.tale, r = content.rewards;
-  if (!t) { bad('tale', 'tale.json is missing'); return; }
-  if (!(t.steps?.min >= 1 && t.steps.max >= t.steps.min)) bad('tale', 'steps needs min ≤ max');
-  if (!(t.kinds_min >= 1 && t.kinds_min <= t.steps?.min)) bad('tale', 'kinds_min must fit the fewest steps');
-  for (const [id, g] of Object.entries(t.games ?? {})) {
-    if (!TALE_WORD_GAMES.has(id) && !g.page) bad(`tale game ${id}`, 'needs the page board it deals');
-    if (g.page && g.page !== 'lianliankan' && !fs.existsSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), 'games', `${g.page}.js`))) bad(`tale game ${id}`, `no board scripts/games/${g.page}.js`);
-    if (!(g.frames?.length >= 2 && g.frames.length <= 3)) bad(`tale game ${id}`, 'two or three frames');
-  }
-  for (const k of ['tale', 'tale_end']) if (!r.tables[k]) bad('rewards', `no ${k} table`);
-  const tiers = new Set(content.ladder.tiers.map(x => x.id)), cards = new Set((content.cards?.cards ?? []).map(c => c.id));
-  for (const d of r.tale?.drops ?? []) {
-    if (!tiers.has(d.tier)) bad('tale drop', `unknown tier ${d.tier}`);
-    if (d.item ? !ids.items.has(d.item) : !cards.has(d.card)) bad('tale drop', `unknown ${d.item ? 'item' : 'card'} ${d.item ?? d.card}`);
-  }
-}
-
-function lintSeeds(content, ids, bad) {
-  const kinds = new Set(Object.keys(content.tale?.seed_kinds ?? {}));
-  const seen = new Set();
-  for (const [province, doc] of Object.entries(content.seeds)) {
-    if (!content.dictionary.provinces[province]) bad(`seeds ${province}`, 'unknown province');
-    for (const seed of doc.seeds) {
-      const where = `seed ${seed.id}`;
-      if (seen.has(seed.id)) bad(where, 'duplicate id');
-      seen.add(seed.id);
-      if (!kinds.has(seed.kind)) bad(where, `unknown kind ${seed.kind}`);
-      if (!seed.line?.zh || !seed.line?.en) bad(where, 'needs a line in both languages');
-      if (seed.creature && !ids.creatures.has(seed.creature)) bad(where, `names unknown creature ${seed.creature}`);
     }
   }
 }
@@ -2209,7 +2153,7 @@ function lintArts(content, bad) {
 /* 出处 (cards.json `from`, cards.md): every card a player or a member can hold says where it comes
    from, and each source names a thing that exists — a scene, a board's task, a creature, an item,
    a party member. A card's `owner` is a member of party.json, or a creature (a foe's own art). */
-const FROM_KINDS = { story: 'scene', beat: 'task', beast: 'creature', shop: 'item', tame: 'creature', summon: 'item', member: 'member', foe: 'creature', tale: null };
+const FROM_KINDS = { story: 'scene', beat: 'task', beast: 'creature', shop: 'item', tame: 'creature', summon: 'item', member: 'member', foe: 'creature' };
 function lintFrom(content, bad) {
   const scenes = new Set(Object.values(content.chapters ?? {}).flatMap(ch => Object.keys(ch.scenes ?? {})));
   const has = {

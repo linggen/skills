@@ -197,7 +197,7 @@ export function withoutInterludes(content) {
 /* The world before 卷一 was walled (2026-10-05, world.mjs juanOpen): every
    卷 open — no `juan` on a chapter or a thing, no 卷一 map on 冀 — and the
    haunts the walling took off 卷一's map back where the old spine had them
-   (夫诸 at 泗水北岸, 狍鸮 at 河伯祠). The engine's fights, roads and rumors
+   (夫诸 at 泗水北岸, 狍鸮 at 河伯祠). The engine's fights and roads
    are tested on that world; tests/juan.test.mjs tests the wall as shipped.
    Mutates and returns the content it is given. */
 export function everyJuan(content) {
@@ -209,7 +209,6 @@ export function everyJuan(content) {
   for (const m of Object.values(content.party?.members ?? {})) delete m.juan;
   strip(content.items.items);
   strip(content.quests);
-  for (const d of Object.values(content.seeds ?? {})) strip(d.seeds);
   for (const l of Object.values(content.meets?.finds ?? {})) strip(l);
   const at = id => Object.values(content.places).flatMap(d => d.places).find(p => p.id === id);
   // The old spine's markets: each shop the province's shelf (`shop: true`), not its own goods (按店进货, 2026-10-05).

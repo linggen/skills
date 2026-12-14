@@ -31,7 +31,6 @@ const VERB_SYSTEM = {
   divine: () => 'divine',
   seclude: () => 'seclusion',
   meet: () => 'road',
-  tale: () => 'errands',
   trade: () => 'wealth',
   haggle: () => 'wealth', //   砍价 (rules/aigames.mjs): a shelf's, like Trade
   quest: (args, ctx) => (QUEST_ACTION_SYSTEM[args.action] !== undefined ? QUEST_ACTION_SYSTEM[args.action] : choreSystem(ctx, String(args.id ?? '')) ?? 'errands'),
@@ -84,7 +83,7 @@ const HIDES = {
   cultivation: ['tier', 'progress', 'next', 'practice_hint'],
   wealth: ['wealth', 'haggle', 'shops'],
   divine: ['divination', 'qian'],
-  errands: ['offers', 'work', 'handed', 'tale', 'known', 'story_due', 'story_why', 'lundao'],
+  errands: ['offers', 'work', 'handed', 'lundao'],
   road: ['chance'],
   seclusion: ['seclusion', 'julin'],
 };

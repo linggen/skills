@@ -17,7 +17,6 @@ export function questPays(content, state, now, q) {
 import { nameOf, shopOf } from './look.mjs';
 import { buyBack, visitorHere } from './visiting.mjs';
 import { choreGo, choreHow, choreOpen, choreTalk, isPool, questDone, todayChores } from './chores.mjs';
-import { canMakeTale, taleEvent, taleHanded, taleRow } from './tale.mjs';
 import { hashOf } from './travel.mjs';
 import { tideBegun } from './shouchao.mjs';
 import { gamesToday, wallOf, wallPosts } from './rotation.mjs';
@@ -106,12 +105,11 @@ function choresOf(content, state, ctx, lang) {
     });
 }
 
-/* Open, in the order taken; then the day's 传闻 (tale.mjs); then life's own. */
+/* Open, in the order taken; then life's own. */
 function bookOf(content, state, lang, ctx) {
   // Before a story gate the book holds nothing it keeps shut (state.mjs lockedOf).
   const shut = lockedOf(content, state), errands = !shut.includes('errands');
-  const tale = errands ? taleRow(content, state, { now: ctx?.now ?? new Date() }) : null;
-  return [...(errands ? errandsOf(content, state, lang, ctx?.now ?? new Date()) : []), ...(tale ? [tale] : []), ...(shut.includes('chores') ? [] : choresOf(content, state, ctx, lang))];
+  return [...(errands ? errandsOf(content, state, lang, ctx?.now ?? new Date()) : []), ...(shut.includes('chores') ? [] : choresOf(content, state, ctx, lang))];
 }
 
 /* 主线 · 人物线 · 杂务 (design.md § 剧情 × 开放世界): the errand's declared thread, else 杂务. */
@@ -373,9 +371,7 @@ export function advance(content, state, event, ctx = null) {
       held.have = { ...held.have, [i]: Math.min(need.n, (held.have?.[i] ?? 0) + 1) };
     });
   }
-  // 传闻's finale: a fight won or a beast tamed ends it (tale.mjs).
-  const tale = taleEvent(content, state, event, ctx);
-  return ctx ? [...tale, ...settleErrands(content, state, ctx)] : tale;
+  return ctx ? settleErrands(content, state, ctx) : [];
 }
 
 /* 交差 by itself (his pick, 2026-09-23): a tap that asks no choice is only a
@@ -426,7 +422,6 @@ function settleErrands(content, s, ctx) {
 
 /* One errand handed in, as the stage and Ling tell it. */
 function handedOne(content, state, h) {
-  if (h.tale) return taleHanded(content, state, h);
   const lang = state.lang, q = questOf(content, h.id), next = h.next ? questOf(content, h.next) : null;
   return { id: h.id, title: pick(q?.title, lang), who: q?.from?.who ? pick(q.from.who, lang) : null, paid: h.paid,
     ...(q?.grant?.item ? { gives: pick(itemOf(content, q.grant.item)?.name, lang) } : {}),
@@ -587,10 +582,8 @@ function directorBrief(content, state, ctx) {
   if (!place) return null;
   const roads = place.roads.map(id => placeOf(content, id)).filter(p => placeOpen(content, state, p, ctx.now));
   const closed = place.roads.map(id => placeOf(content, id)).filter(p => !placeOpen(content, state, p, ctx.now) && !hiddenRoom(content, state, p));
-  // Sealed (world.mjs sealedOf): nothing outside is offered — no hand-in, no work a walk away, no rumour.
+  // Sealed (world.mjs sealedOf): nothing outside is offered — no hand-in, no work a walk away.
   const sealed = Boolean(sealedOf(content, state));
-  // 今日传闻 is offered where the province's lore gathers (a place with seeds).
-  const rumor = !sealed && place.has?.seeds && canMakeTale(state, ctx.now) ? pick(content.dictionary.words.tale_today, state.lang) : null;
   const here = placeName(content, state, place);
   const near = roads.filter(p => !tooHard(content, state, p)).map(p => placeName(content, state, p));
   const thread = threadOf(content, state, ctx.now);
@@ -608,17 +601,16 @@ function directorBrief(content, state, ctx) {
     corridor: inCorridor(content, state),
     thread,
     pool: poolOf(content, state),
-    choice: atScene(content, state) ? null : choiceOf(state, here, near, toward ? { ...led, place: toward } : led, rumor, ctx.said, filler(content, state, ctx.said), sealed ? [] : bookOf(content, state, state.lang, ctx).filter(q => q.ready), sealed ? null : workOf(content, state, ctx)),
+    choice: atScene(content, state) ? null : choiceOf(state, here, near, toward ? { ...led, place: toward } : led, ctx.said, filler(content, state, ctx.said), sealed ? [] : bookOf(content, state, state.lang, ctx).filter(q => q.ready), sealed ? null : workOf(content, state, ctx)),
   };
 }
 
 /* The way forward while the world is open, ready for AskUser as it is: the
-   thread's place first, then the other roads, 今日传闻 when today's is still
-   to be told here, and a word to Yinyue so there are always two. Ling offers
-   it verbatim; a tapped label is its `move` (Move there at once), `tale`
-   (Tale seed, then make) or `ask` (Yinyue answers). A scene's own buttons
+   thread's place first, then the other roads, and a word to Yinyue so there are
+   always two. Ling offers it verbatim; a tapped label is its `move` (Move there
+   at once) or `ask` (Yinyue answers). A scene's own buttons
    take its place while one runs. */
-function choiceOf(state, here, near, thread, rumor, said, alone = null, ready = [], work = null) {
+function choiceOf(state, here, near, thread, said, alone = null, ready = [], work = null) {
   const zh = state.lang === 'zh';
   const first = thread?.place && near.find(p => p.id === thread.place.id);
   const places = first ? [first, ...near.filter(p => p.id !== first.id)] : near;
@@ -632,7 +624,6 @@ function choiceOf(state, here, near, thread, rumor, said, alone = null, ready = 
   // Work to be had, a walk away: the way on when the story is waiting.
   if (work && !work.here) options.push({ label: zh ? `${work.place.name} · 有差事` : `${work.place.name} · work to be had`, move: work.place.id });
   options.push(...places.filter(p => !(work && !work.here && p.id === work.place.id)).map(p => ({ label: p.name, move: p.id })));
-  if (rumor) options.push({ label: rumor, tale: true });
   if (options.length < 2) options.push(alone ?? { label: zh ? '看看四周' : 'Look around', look: true });
   return { header: here.name, question: zh ? '何去何从？' : 'What now?', options };
 }
@@ -803,4 +794,4 @@ function gearBrief(content, state, now = new Date()) {
   };
 }
 
-export { afterMet, layerMet, awayLine, bookOf, mootQuest, breakthroughOf, complete, countsOf, directorBrief, errandFor, filler, FILLERS, GEAR_SLOTS, gearBrief, HANDED_KEEP, handedHere, handedOne, itemBrief, itemOf, noticeAt, noticeOf, offersOf, questDoneBefore, questOf, questReady, settleErrands, withGiver, taskOf, threadOf, onStoryRoad, TIERS_ORDER, wayBack, waypointOf, whereAt, withinRoads, workOf };
+export { afterMet, layerMet, awayLine, bookOf, mootQuest, breakthroughOf, complete, countsOf, directorBrief, errandFor, filler, FILLERS, GEAR_SLOTS, gearBrief, HANDED_KEEP, handedHere, handedOne, itemBrief, itemOf, noticeAt, noticeOf, offersOf, questDoneBefore, questOf, questReady, settleErrands, withGiver, taskOf, threadOf, onStoryRoad, TIERS_ORDER, wayBack, waypointOf, workOf };

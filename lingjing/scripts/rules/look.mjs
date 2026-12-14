@@ -30,7 +30,6 @@ import { withoutLocked } from './locks.mjs';
 import { chanceBrief } from './road.mjs';
 import { julinBrief, seclusionBrief, seclusionHold } from './seclusion.mjs';
 import { chapterLook, nodeLook, recapLook } from './story.mjs';
-import { knownBrief, liveTale, storyDue, taleBrief } from './tale.mjs';
 import { choreGrant, choreHow, isOnce, kaifuBrief, kaifuReady, questDone, todayChores } from './chores.mjs';
 import { gongkeBoard, meaningOf } from './gongke.mjs';
 import { catchHere, errandAsking, errandWants, hostedHere, lundaoBrief, reopened, stallHere } from './tasks.mjs';
@@ -320,11 +319,10 @@ function sceneBrief(content, state, now = new Date()) {
 /* The fight as the scene draws it: the creature at the player's own realm —
    its numbers, its lean and the turns it takes — the player's roots and
    arms, and today's fight if one is open or done. */
-/* Why this fight is fought — the most specific reason that holds: a 传闻's
-   finale, an errand that asks for the beast, a road beast, its haunt; a
+/* Why this fight is fought — the most specific reason that holds: an errand
+   that asks for the beast, a road beast, its haunt; a
    spine scene's duel is fought for its chapter (redesign-v2 § 五). */
 const STAKE = {
-  tale: { zh: (t) => `传闻 · ${t} · 终局`, en: (t) => `Rumor · ${t} · Finale` },
   errand: { zh: (t) => `差事 · ${t}`, en: (t) => `Errand · ${t}` },
   road: { zh: (p) => `路上 · ${p}`, en: (p) => `On the road · ${p}` },
   // Only the place: the fight's header already says 降妖 (2026-09-25).
@@ -332,18 +330,10 @@ const STAKE = {
 };
 const staked = (kind, lang, what) => (what ? (STAKE[kind][lang] ?? STAKE[kind].zh)(what) : null);
 
-/* Today's rumor ends on this beast: its finale link, else null. */
-function taleFinaleOf(state, creature) {
-  const t = liveTale(state), link = t?.chain?.[t.n];
-  return link?.end && link.game === 'duel' && link.creature === creature ? { tale: t, link } : null;
-}
-
 function stakeOf(content, state, game) {
   const lang = state.lang;
   // A scene's fight is fought for the story: its 回 (卷一 · 沉鼎 · 第N回, the book's number, rules/hui.mjs).
   if (!game.id.startsWith('haunt:')) return chapterLabel(content, state, content.chapters?.[state.chapter], lang);
-  const finale = taleFinaleOf(state, game.creature);
-  if (finale) return staked('tale', lang, finale.tale.title);
   const errand = errandFor(content, state, game.creature);
   if (errand) return staked('errand', lang, pick(errand.title, lang));
   const place = placeOf(content, state.place);
@@ -351,12 +341,10 @@ function stakeOf(content, state, game) {
 }
 
 /* What the beast says: its own lines from its heritage (creatures.json
-   `says`), or — a rumor's finale — the lines Ling wrote with the tale. The
-   stage shows them; Ling does not say them again. `won` is the player's win. */
+   `says`). The stage shows them; Ling does not say them again. `won` is the player's win. */
 function saysOf(content, state, game) {
   const lang = state.lang, own = creatureOf(content, game.creature)?.says ?? {};
-  const boss = game.id.startsWith('haunt:') ? taleFinaleOf(state, game.creature)?.link.boss ?? {} : {};
-  const line = k => boss[k] ?? pick(own[k], lang) ?? null;
+  const line = k => pick(own[k], lang) ?? null;
   const says = { foe: line('open'), won: line('won'), lost: line('lost') };
   return Object.values(says).some(Boolean) ? says : null;
 }
@@ -804,8 +792,6 @@ export function look(state, content, ctx) {
     // 斗 (rules/fights.mjs): every place he can walk to where a beast stands now, with its door's setup — the map's marks, graded by the page.
     ...((fights => (fights.length ? { fights } : {}))(fightsNear(content, state, ctx.now))),
     ...(offersOf(content, state, lang, ctx.now).length ? { offers: offersOf(content, state, lang, ctx.now) } : {}),
-    // 今日传闻 (tale.mjs): the step open now and its people; `story_due` when nothing story-like happened for a while.
-    ...taleLook(content, state, ctx),
     // 小游戏抽屉 (rules/drawer.mjs, design.md § 小游戏抽屉): the one small game drawn for him, and the round open on it.
     ...((d => (d ? { drawer: d } : {}))(drawerLook(content, state, ctx.now))),
     // 秘境探险 (rules/mijing.mjs): inside a run its map and room; at the door the 重 and the 秘境令; after, what it paid.
@@ -861,12 +847,6 @@ export function look(state, content, ctx) {
   // brief) and as the page reads it. Read off `kept` alone, Look's stage never saw `home.next`, and 本王考考你 stood
   // over the 主页's next act and 卷一's 通关 (Hanli 2026-12-09: 「未序的剧情读完, 又蹦出来这个之前关掉的小游戏」).
   return { ...onStage(content, state, ctx, {}, view), ...view };
-}
-
-/* 传闻 as Look carries it: the tale, the people met in finished ones, and a nudge. */
-function taleLook(content, state, ctx) {
-  const tale = taleBrief(content, state, ctx.now), known = knownBrief(content, state), due = storyDue(content, state, ctx);
-  return { tale, ...(known.length ? { known } : {}), ...(due ? { story_due: true, story_why: due.why } : {}) };
 }
 
 /* The stage and the question, decided together and never twice (his law,

@@ -38,7 +38,7 @@ const files = (dir) => Object.fromEntries(fs.readdirSync(dir, { recursive: true 
 const CALLS = [
   ['look', '--said=看看'], ['look', '--at=x'], ['progress', '--for=yinyue'], ['story', '--short=true', '--for=ling'],
   ['resolve', '--exit=pay'], ['judge'], ['task', '--action=list'], ['task', '--action=done', '--id=x'], ['win', '--id=mijing-laonian'],
-  ['duel', '--id=x'], ['tame'], ['refine'], ['tale'], ['move', '--to=x'], ['trade'], ['make'], ['enter'], ['leave'], ['build'],
+  ['duel', '--id=x'], ['tame'], ['refine'], ['move', '--to=x'], ['trade'], ['make'], ['enter'], ['leave'], ['build'],
   ['worlds'], ['travel', '--world=jiuding'], ['amend'], ['art'], ['go'], ['saves'], ['save'], ['load', '--id=x'], ['forget'],
   ['seclude', '--action=enter', '--focus=progress'], ['seclude', '--action=leave'], ['undo'], ['init'], ['tell'], ['reading'],
   ['hergame'], ['wordboard'], ['gear'], ['quest', '--action=info'], ['divine'], ['track', '--action=status'], ['stats'], ['tupu'],

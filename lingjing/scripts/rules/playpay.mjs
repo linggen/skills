@@ -117,7 +117,7 @@ export function unitsPay(content, state, units) {
 }
 /* The units a grant is sized at (`units`), else null (a legacy number: a made scene's, Ling's). */
 export const grantUnits = (content, grant) => grant?.units ?? null;
-/* The units a table pays where the rules build the grant from the table alone (今日传闻's step and end, a 奇遇, a 路遇):
+/* The units a table pays where the rules build the grant from the table alone (a 奇遇, a 路遇):
    `play_pay.sized` (from master.xiuwei.units.tables), 0 where none. */
 export const sizedUnits = (content, table) => content.balance?.play_pay?.sized?.[table] ?? 0;
 

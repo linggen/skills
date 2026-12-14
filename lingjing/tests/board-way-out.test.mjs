@@ -1,6 +1,5 @@
 // Every board that is not a story scene's own shows its way out at every moment (Hanli 10-27: 「这个也没有跳过去的办法」):
-// the rules mark it leavable (Look's task `leave`, rules/skips.mjs leaveOf) and its card draws 收手 — the shell bar's ✕ — while it plays; a
-// 传闻's step board too: since 11-03 every board's bar has 留 · ✕ from the first moment.
+// the rules mark it leavable (Look's task `leave`, rules/skips.mjs leaveOf) and its card draws 收手 — the shell bar's ✕ — while it plays.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -34,17 +33,6 @@ test('its card draws 收手 as the shell bar\'s ✕ while it plays (any board ki
     const won = cardHtml({ card: 'board', id: t.id }, { look, lang: 'zh', words: WORDS.zh, content: {}, boardFor: () => ({ taskId: t.id, mod: fake, state: { won: true } }) });
     assert.doesNotMatch(won, /data-board-close|data-board-keep/, `${t.id}: won, no ✕ or 留`);
   }
-});
-
-test('a 传闻 step board wears the shell with ✕ from the first moment (Hanli 11-03), no word skip under it', async () => {
-  const { cardHtml: card } = await import('../scripts/cards.js');
-  const fake = { meta: { id: 'x', name: { zh: '某局', en: 'A game' }, how: { zh: '', en: '' } }, html: () => '<i>play</i>', act: () => ({}), newGame: () => ({}) };
-  const cards = read('../scripts/cards.js');
-  const body = cards.slice(cards.indexOf('function taleBody('), cards.indexOf('function taleBody(') + 1400);
-  assert.match(body, /closeOut\(ctx\.lang, `data-board-close="\$\{esc\(id\)\}"`\)/);
-  assert.match(body, /frameHtml\(\{ id, title:/);
-  assert.doesNotMatch(cards, /function skipBoard\(|data-game-skip/, 'the word skip is gone');
-  assert.ok(fake && card);
 });
 
 // One bar for every board (Hanli 10-27: 「问询改成右上的icon button也, 全局统一改」): ? · 🔊 · Ⅱ · ✕, the way out last.

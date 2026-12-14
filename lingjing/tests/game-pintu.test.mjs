@@ -10,9 +10,8 @@ import { coversOf, heldOf, mended } from '../scripts/games/pintu-mend.js';
 import { bot } from '../scripts/games/bots/pintu.js';
 import { parOf, starsFor } from '../scripts/games/kit/incense.js';
 import { loadContent } from '../scripts/content.mjs';
-import { everyJuan } from './prologue.mjs';
 import { fitWorld, newState, phaseScale } from '../scripts/state.mjs';
-import { look, tale } from '../scripts/rules.mjs';
+import { look } from '../scripts/rules.mjs';
 import { allPlaces } from '../scripts/rules/world.mjs';
 import { playTo, toldUpTo } from '../scripts/rules/progress.mjs';
 import { storyCellOf } from '../scripts/story-cell.mjs';
@@ -419,7 +418,7 @@ test('the board fetches its own stylesheet, once: a page open from before the in
 /* ── 七巧 gone from play ── */
 const TASKS = read('../worlds/jiuding/tasks/world.json').tasks;
 
-test('七巧 is gone from play: no task, place, errand or new 奇遇 / 传闻 deals it; 拼图 stands where it stood', () => {
+test('七巧 is gone from play: no task, place, errand or new 奇遇 deals it; 拼图 stands where it stood', () => {
   assert.ok(!fs.existsSync(new URL('../scripts/games/qiqiao.js', import.meta.url)), 'the module is deleted');
   assert.ok(!TASKS.some((t) => t.game === 'qiqiao' || t.id === 'qiqiao'));
   const cut = content.games.history.find((g) => g.id === 'qiqiao');
@@ -438,8 +437,6 @@ test('七巧 is gone from play: no task, place, errand or new 奇遇 / 传闻 de
   const pool = read('../worlds/jiuding/qiyu.json');
   const entries = JSON.stringify(pool);
   assert.match(entries, /"task":\s*"qiyu-pintu"/);
-  assert.equal(content.tale.games.qiqiao.retired, true);
-  assert.equal(content.tale.games.qiqiao.page, 'pintu', 'a tale made before the cut deals 拼图 at its 七巧 step');
   for (const id of ['pintu', 'qiyu-pintu', 'qiyu-qiqiao']) {
     const t = TASKS.find((x) => x.id === id);
     assert.equal(t.game, 'pintu');
@@ -457,16 +454,6 @@ test('an old save: a 七巧 offered is let go, a 七巧 done stays on the record
   assert.equal(fitted.tasks.qiqiao, undefined);
   const kept = fitWorld({ ...s, tasks: { ...(s.tasks ?? {}), qiqiao: { status: 'done' } } }, content);
   assert.equal(kept.tasks.qiqiao.status, 'done');
-});
-
-test('an old 传闻 holding a 七巧 step deals 拼图 there', () => {
-  const all = everyJuan(loadContent()), NOW = new Date('2026-09-11T12:00:00');
-  const s0 = { ...newState(all, 'zh', NOW), name: '青玄', step: 1, traits: ['water', 'wood'], scene: null, ended: ['00-prologue'], place: 'sishui', cast: [] };
-  const made = tale(s0, all, { now: NOW, quests: [] }, { action: 'make', tale: JSON.stringify(structuredClone(all.tale.example.zh)) }).state;
-  const at = made.tale.chain[0].at;
-  const old = { ...made, place: at, tale: { ...made.tale, chain: made.tale.chain.map((c, i) => (i === 0 ? { ...c, game: 'qiqiao' } : c)) } };
-  const board = look(old, all, { now: NOW, quests: [] }).tale?.step?.board;
-  assert.equal(board?.page, 'pintu', JSON.stringify(board));
 });
 
 /* ── 五色碎布 (三:285; Hanli 2026-12-13: a rung of 拼图, colours alone — I Love Hue's board) ── */

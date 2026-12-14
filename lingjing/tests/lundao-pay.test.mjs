@@ -1,5 +1,5 @@
 // 论道 and what a win pays (the builder, 2026-11-16: from 入门 on, every small game that is won pays something).
-// The inventory read tasks.mjs `lundao` — a win pays only through the errand (or 传闻 step) that asked for it — as a gap. It is
+// The inventory read tasks.mjs `lundao` — a win pays only through the errand that asked for it — as a gap. It is
 // not reachable: 论道 is a `word` task, and a word task is hosted only while an errand in the book asks for it
 // (tasks.mjs hostedHere; design.md § 小游戏: "never a daily chore"). With no errand the door is shut at every step — `open`,
 // `turn`, and the page's `win` — so a 论道 win with no errand asking cannot happen, and no pay branch is added for it.

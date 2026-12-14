@@ -22,7 +22,6 @@
     0.4306
    ],
    "has": {
-    "seeds": true,
     "scene": "08-arrive",
     "games": [
      "huarong"
@@ -141,8 +140,7 @@
     0.456
    ],
    "has": {
-    "creature": "qianyang",
-    "seeds": true
+    "creature": "qianyang"
    },
    "line": {
     "zh": "华山之首，上多松，下多洗石。",
@@ -169,7 +167,6 @@
     0.402
    ],
    "has": {
-    "seeds": true,
     "games": [
      "pintu"
     ]
@@ -198,7 +195,6 @@
     0.3933
    ],
    "has": {
-    "seeds": true,
     "games": [
      "wuziqi"
     ]

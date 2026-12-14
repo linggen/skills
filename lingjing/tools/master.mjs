@@ -252,7 +252,7 @@ export function derive(raw0, { ladder, items, fantong = null, cards = null }) {
   pp.seclusion = { night: X.units.seclusion_night };
   // A story step's 修为 (rules/playpay.mjs storyPlay, Hanli 2026-11-09): one small game's 体力 at R.
   pp.story = { units: X.units.story };
-  // What a table pays where the rules build the grant from the table alone (今日传闻's step and end, a 奇遇, a 路遇): its units.
+  // What a table pays where the rules build the grant from the table alone (a 奇遇, a 路遇): its units.
   pp.sized = { ...X.units.tables };
   // The one 修为 number written by hand (`told`, each with its why): a lump the book tells, paid as written (content.mjs toldOf).
   pp.told = structuredClone(X.told ?? {});

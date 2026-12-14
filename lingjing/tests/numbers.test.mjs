@@ -99,7 +99,7 @@ test('an authored 修为 number is a hard error; a source is red only above its 
   const r = await measure(loadContent());
   assert.ok(r.sources.length > 0 && r.sources.every(x => x.game > 0), 'every source weighed against a small game where it is met (the reference)');
   // Designed: never red where the rules pay what the size says.
-  for (const x of r.sources.filter(y => ['闭关', '功课', 'wall', 'tale', 'tale_end', 'chance', 'meet'].includes(y.kind) || (y.kind === 'pill' && y.want != null))) {
+  for (const x of r.sources.filter(y => ['闭关', '功课', 'wall', 'chance', 'meet'].includes(y.kind) || (y.kind === 'pill' && y.want != null))) {
     assert.ok(x.want != null && x.over === false, `${x.id}: ${x.xw} against its size ${x.want}`);
   }
   assert.ok(r.sources.some(x => x.kind === '闭关' && x.x > 0) && r.sources.filter(x => x.kind === '闭关').every(x => !r.red.some(y => y.src === 'sources' && y.id === x.id)), 'a night\'s 闭关 is never red');

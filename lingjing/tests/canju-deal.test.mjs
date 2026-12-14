@@ -85,7 +85,7 @@ test('each mate pattern first appears at its own level — the first level holdi
 });
 
 // A level that brings a pattern holds no other: the first board he plays there — dealt by the place (canjuDeal) or by the
-// seed (the 秘境, 传闻 and 游戏厅: newGame) — is the pattern its name says; the patterns met before are the 残谱 · 古谱 levels'.
+// seed (the 秘境 and 游戏厅: newGame) — is the pattern its name says; the patterns met before are the 残谱 · 古谱 levels'.
 test('a level that brings a pattern deals only the patterns it names, whichever puzzle the place or the seed picks', () => {
   const met = new Set();
   for (const l of LEVELS) {
@@ -98,7 +98,7 @@ test('a level that brings a pattern deals only the patterns it names, whichever 
 });
 
 // 象棋 stays branch-only (Hanli 2026-12-13, the review's § 6 (1)): the book has no game of it, so no scene plays a board of it —
-// the ladder is met at the places that host it, the 秘境's room, 传闻 and the 游戏厅, never in the reading.
+// the ladder is met at the places that host it, the 秘境's room and the 游戏厅, never in the reading.
 test('象棋 is branch-only: no story board plays it; its boards are a place\'s or the 秘境\'s', () => {
   assert.deepEqual(teachingBoards(content, 'xiangqi'), [], 'no scene of the story plays 象棋');
   const boards = content.tasks.tasks.filter((t) => t.game === 'xiangqi');
@@ -144,7 +144,7 @@ test('a fresh save climbing every 层 of 练气 and 筑基 meets deeper mates or
   assert.ok(reach.slice(0, 9).every((l) => deepest(l) <= 3), '练气: mates in three or less');
 });
 
-test('a board that is not a place\'s deals nothing here: the 秘境 room, a 传闻 step and the 游戏厅 lay the level\'s puzzles (its knob), a story board its own', () => {
+test('a board that is not a place\'s deals nothing here: the 秘境 room and the 游戏厅 lay the level\'s puzzles (its knob), a story board its own', () => {
   const mijing = content.tasks.tasks.find((t) => t.id === 'mijing-zhen-xiangqi');
   assert.deepEqual(canjuDeal(content, save('foundation', 0), mijing, NOW), {});
   assert.deepEqual(SERIES.knob, ['puzzles', 'name']);

@@ -17,7 +17,7 @@ export const heroOf = content => {
   return h ? { name: h.name?.zh ?? h.name?.en ?? null, gender: h.gender === 'female' ? 'female' : 'male' } : null;
 };
 
-/* What a save's daily draws are seeded by (deck order, riddles, notices, 传闻,
+/* What a save's daily draws are seeded by (deck order, riddles, notices,
    road meets, 论道 …). It was the save's name; with the hero fixed
    (2026-09-30) every save has the same name, so each save carries its own
    `seed`: a new save's creation time; an old save, once, the name it was
@@ -40,7 +40,7 @@ export function newState(content, lang, now) {
     place: first.scenes[first.first_scene]?.at ?? content.places[first.province]?.start ?? null,
     // The first scene's boards are offered as any scene's are on entry (core.mjs offerTasks; 接雨, 2026-10-14).
     tasks: Object.fromEntries((first.scenes[first.first_scene]?.offers?.tasks ?? []).map(id => [id, { status: 'offered' }])),
-    chores: {}, quests: {}, wins: {}, story: '', seeds_used: [],
+    chores: {}, quests: {}, wins: {}, story: '',
     made: { scenes: {}, at: null },
     day: { key: dayKey(now), progress: 0, wealth: 0 },
     stamina: content.rewards.stamina.max, stamina_at: at,
@@ -64,7 +64,7 @@ export const LOCKABLE = {
   chores: '人间功课: the apps\' real-life chores',
   kaifu: '开府: the Linggen setup milestones',
   divine: '问卦: the day\'s coins, their chip and card',
-  errands: '差事, 榜文 and 今日传闻: the book and its 事 chip',
+  errands: '差事 and 榜文: the book and its 事 chip',
   road: '路上 and 机缘: what the road meets',
   seclusion: '闭关',
 };
@@ -991,8 +991,10 @@ function renamedCards(content, state) {
    断案's cases (both 2026-10-27); the player-asks 二十问's day (`twenty`, 2026-10-28 — 录's `animals` stay); the 秘境
    rerun's run and its clocks (`rerun`, `reruns`, 2026-10-28 — runLeft lets an open run go first). */
 // …and the 小游戏池's hold, its play stamps, 收着的棋局 and the light board's declines (the 小游戏抽屉, 2026-12-09: no
-// old-save keeping — Hanli 「不用兼容」 for unpublished saves).
-const RETIRED_KEYS = ['mishi', 'mishi_offer', 'mishi_log', 'cases', 'twenty', 'rerun', 'reruns', 'pool_hold', 'pool_played', 'kept', 'declined_boards', 'skipped'];
+// old-save keeping — Hanli 「不用兼容」 for unpublished saves), and 今日传闻's: the tale, the people it left (`known`), the
+// seeds it used and its nudge's stamp (2026-12-14, Hanli: 「去掉吧」).
+const RETIRED_KEYS = ['mishi', 'mishi_offer', 'mishi_log', 'cases', 'twenty', 'rerun', 'reruns', 'pool_hold', 'pool_played', 'kept', 'declined_boards', 'skipped',
+  'tale', 'known', 'seeds_used', 'story_told'];
 /* Things the world no longer has, dropped from the bag on load: the test-only 体力卡 (Hanli 11-03: 「体力卡删掉」). */
 export const RETIRED_ITEMS = ['tili-ka'];
 /* Cards no longer held, dropped from what he holds on load (cards, the picked deck and its leftovers, 新, where each came
@@ -1028,7 +1030,7 @@ function runLeft(state) {
   return { fix, drop };
 }
 export function fitWorld(saved, content) {
-  // 奇遇 (Branch) went 2026-09-24 for 今日传闻: an open one is closed quietly, unpaid.
+  // 奇遇 (Branch) went 2026-09-24: an open one is closed quietly, unpaid.
   const { branch, ...rest } = saved;
   let state = 'branch' in saved ? rest : saved;
   // The book set aside at a scene the save no longer stands on (rules/aside.mjs): let go, so Move is never kept shut.
@@ -1112,6 +1114,8 @@ export function fitWorld(saved, content) {
   if (state.read_whole_check) { const sc = chapter?.scenes?.[state.scene]; if (readWhole(state, sc)) fix.read_whole = sc.id; }
   // Cards retired since (RETIRED_CARDS) go — after their old names were carried onto the new (renamedCards above).
   Object.assign(fix, retiredCards({ ...state, ...fix }));
+  // A 今日传闻's hand-in still on the stage's 所得 (`tale: true`, no errand behind it) goes with the tale.
+  if (state.handed?.some(h => h.tale)) fix.handed = state.handed.filter(h => !h.tale);
   // A scene given a board after the save walked into it (the opening's beats, 2026-10-14):
   // its tasks are offered now, as entering it would have — a save standing there is never shut out.
   const here = chapter?.scenes?.[fix.scene ?? state.scene];

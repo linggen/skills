@@ -21,7 +21,6 @@
     0.7377
    ],
    "has": {
-    "seeds": true,
     "scene": "06-arrive",
     "games": [
      "huarong"
@@ -138,8 +137,7 @@
     0.871
    ],
    "has": {
-    "creature": "gui",
-    "seeds": true
+    "creature": "gui"
    },
    "line": {
     "zh": "湘水北流入洞庭，岸上是两位夫人的祠。",
@@ -165,9 +163,7 @@
     0.5384,
     0.6295
    ],
-   "has": {
-    "seeds": true
-   },
+   "has": {},
    "line": {
     "zh": "卞和在这山里得过一块璞玉。",
     "en": "Where Bian He found an uncut jade in the hills."
@@ -193,7 +189,6 @@
     0.67
    ],
    "has": {
-    "seeds": true,
     "games": [
      "wuziqi"
     ]

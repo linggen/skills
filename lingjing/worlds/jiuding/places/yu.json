@@ -20,7 +20,6 @@
     0.4335
    ],
    "has": {
-    "seeds": true,
     "scene": "09-arrive",
     "games": [
      "xiangqi"
@@ -137,8 +136,7 @@
     0.4461
    ],
    "has": {
-    "creature": "mafu",
-    "seeds": true
+    "creature": "mafu"
    },
    "line": {
     "zh": "伊水从两山之间流过，像一道门，传说是禹凿开的。",
@@ -167,7 +165,6 @@
     0.4557
    ],
    "has": {
-    "seeds": true,
     "games": [
      "wuziqi"
     ]
@@ -198,9 +195,7 @@
     0.7242,
     0.4481
    ],
-   "has": {
-    "seeds": true
-   },
+   "has": {},
    "line": {
     "zh": "天下之中的商城。陶朱公在这儿三聚三散。",
     "en": "The merchant city at the centre of the world. Here Lord Tao made three fortunes and gave three away."

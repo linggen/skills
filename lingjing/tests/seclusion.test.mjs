@@ -144,7 +144,7 @@ test('in 闭关 the world holds still: Look carries it, the stage is its card al
   assert.ok(l.seclusion.progress.paid > 0);
   assert.deepEqual(l.stage, [{ card: 'seclusion' }]);
   assert.equal(l.ask, null);
-  for (const [verb, args] of [['move', {}], ['resolve', {}], ['duel', {}], ['trade', {}], ['quest', { action: 'take' }], ['tale', { action: 'make' }]]) {
+  for (const [verb, args] of [['move', {}], ['resolve', {}], ['duel', {}], ['trade', {}], ['quest', { action: 'take' }]]) {
     assert.equal(seclusionHold(s, verb, args)?.result.refused, 'in-seclusion', verb);
   }
   for (const [verb, args] of [['look', {}], ['progress', {}], ['story', {}], ['lang', {}], ['show', {}], ['quest', { action: 'info' }], ['seclude', { action: 'leave' }]]) {

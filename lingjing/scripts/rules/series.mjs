@@ -50,7 +50,7 @@ function storyLevel(content, task) {
   return cellLevelOf(content, cell)?.level ?? { id: null, ...(task.deal ?? {}) };
 }
 /* The fields of a knob series' level the page plays by (the registry's `knob`: 五子棋's `ai`, 华容道's `rung` and `layout`),
-   laid on a deal — the one translation from a level to what the page reads (Look's place deal, the 秘境 room's, 传闻's step). */
+   laid on a deal — the one translation from a level to what the page reads (Look's place deal, the 秘境 room's). */
 
 /* Who deals a task's level: 'story' (its cell in the levels table places it as this game — a tombstone included) · 'branch' (a
    story slot the series deals, story-cell.mjs dealtBySeries) · 'mijing' · 'place'; null, too, for every board off the story where

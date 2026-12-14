@@ -18,13 +18,12 @@ test('flags: story nodes converse, the other big ones are hers alone, asked ones
   // A seal on the stage: she is woken at once (now), so her word meets it. Her joy is hers: no turn of Ling's after it
   // (2026-10-31 — he answered SILENT, at a whole turn's tokens, 22 times in 27).
   assert.deepEqual(flagsOf('rise'), { big: true, now: true });
-  assert.deepEqual(flagsOf('finale'), { big: true });
   for (const id of ['scene_end', 'cauldron', 'memory']) assert.equal(flagsOf(id).converse, true, id);
-  for (const id of ['rise', 'chapter', 'tamed', 'finale', 'tale_end', 'spent', 'node_quiet']) assert.equal(flagsOf(id).converse, undefined, id);
+  for (const id of ['rise', 'chapter', 'tamed', 'spent', 'node_quiet']) assert.equal(flagsOf(id).converse, undefined, id);
   assert.deepEqual(flagsOf('reading'), { asked: true });
   assert.deepEqual(flagsOf('lost'), { big: true });
   assert.deepEqual(flagsOf('won'), {});
-  for (const id of ['rise', 'chapter', 'tamed', 'finale', 'tale_end', 'spent']) assert.equal(MOMENTS[id].priority, 'big', id);
+  for (const id of ['rise', 'chapter', 'tamed', 'spent']) assert.equal(MOMENTS[id].priority, 'big', id);
   // 历练, 疗伤, 伤势 and the elite's own rules were cut (redesign-v2 § 四): no moments for them.
   for (const id of ['journey', 'tended', 'wounded', 'elite']) assert.equal(MOMENTS[id], undefined, id);
 });

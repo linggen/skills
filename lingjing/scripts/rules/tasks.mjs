@@ -117,8 +117,8 @@ function reopened(content, state, id, now) {
 /* A game the place hosts (places' has.games) is played there when an errand
    in the book asks for it — a market's notice, 「去碣石：洛书」 — never as a
    daily chore (redesign-v2 § 四, 2026-09-24: the practice boards are not
-   功课 any more; the mini-games live on as 今日传闻's steps, a scene's
-   boards, and the errands that ask for them). */
+   功课 any more; the mini-games live on as a scene's boards and the
+   errands that ask for them). */
 function hostedHere(content, state, id, now = new Date()) {
   const t = taskOf(content, id);
   // A board of a game's series with no level for his realm sits out (rules/series.mjs seriesShut), never an easier one.
@@ -593,7 +593,7 @@ function unmark(s, log) {
    readers work. `true` holds the verb; a function holds only the calls it
    says. Anything not named is left alone. */
 const FIGHT_HOLDS = {
-  resolve: true, move: true, go: true, enter: true, leave: true, trade: a => a.action === 'buy', tale: a => !['info', 'seed'].includes(a.action),
+  resolve: true, move: true, go: true, enter: true, leave: true, trade: a => a.action === 'buy',
   meet: true, tame: true, refine: true, task: a => a.action !== 'list',
   win: true, travel: true, build: true, load: true, make: true, amend: true, lundao: true, haggle: true, duizi: a => ['open', 'reverse'].includes(a.action),
   divine: true, fate: true, ring: true, greet: true, deck: true, yaoshou: a => a.action !== 'info', quest: a => !['info', 'kaifu'].includes(a.action), mijing: a => !['info', 'close'].includes(a.action ?? 'info'),
@@ -642,7 +642,7 @@ export function closeStaleFight(state, now) {
 
 /* 论道 — word games with the scholar at 稷下 (his, 2026-09-23: build the
    mini-games), played when an errand asks for them there (a notice's game,
-   never a daily chore — redesign-v2) or as a step of 今日传闻 (tale.mjs). The rules deal the prompt and check the form: the keyword is
+   never a daily chore — redesign-v2). The rules deal the prompt and check the form: the keyword is
    in the line (飞花令), the idiom chains from the last character (成语接龙),
    the lower line is as long as the upper (对对联). Ling judges the meaning —
    a real verse, a real idiom, a fitting couplet — and says it as `ok`, and
@@ -782,4 +782,4 @@ function waveSettled(content, s, place, cid, outcome, now) {
   stampForm(s, 'yaoshou', 'wave', now);
 }
 
-export { catchHere, doneThisPeriod, errandAsking, hostedHere, stallHere, lundaoBrief, lundaoForm, lundaoName, questCheck, questDone, reopened };
+export { catchHere, doneThisPeriod, errandAsking, hostedHere, stallHere, lundaoBrief, lundaoName, questCheck, questDone, reopened };

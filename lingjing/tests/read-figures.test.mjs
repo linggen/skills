@@ -245,7 +245,7 @@ test('录 holds a 图鉴: met entries by kind, the unmet as empty slots; a tap o
   // a creature's card carries its 山海经 line
   assert.match(codexHtml(CODEX.get('longzhi'), { src }), /九尾、九首、虎爪/);
   // 人物谱 is merged into the 图鉴 (his, 2026-09-29): no second list of the same people
-  const known = { ...book, people: [{ id: 'masan', name: '马三', kind: 'story' }, { id: 'known:x', name: '渔人老七', kind: 'known' }] };
+  const known = { ...book, people: [{ id: 'masan', name: '马三', kind: 'story' }, { id: 'x', name: '渔人老七', kind: 'fought' }] };
   const merged = luHtml(known, { lang: 'zh', artBase: 'A/', codex: CODEX, codexKinds: FILES.codex.kinds });
   assert.doesNotMatch(merged, /<h3>人物谱<\/h3>/);
   assert.doesNotMatch(merged, /class="luperson[^"]*"[^>]*><b>马三<\/b>/, 'one met with an entry is in the grid, not a name chip');

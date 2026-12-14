@@ -1,7 +1,7 @@
 // 画猜 in the story (Hanli 10-19: 「ai游戏放到游戏中吧, 还挺好玩的. 但要结合剧情」, 「秘境里也放一个.
 // AI猜都是Yinyue猜」, 「秘境里可以有随机游戏」, 「AI猜画可以多放几个地方」). The guesser is always 银月,
 // and only where she is: 第六回's 家信 (娘 cannot read: a picture beside each line), 本王考考你 at any
-// hour she is awake (after 入门, a capped few a day), and a 今日传闻 step (the 秘境 rerun's 奇遇 went with the rerun,
+// hour she is awake (after 入门, a capped few a day) (the 秘境 rerun's 奇遇 went with the rerun,
 // 2026-10-28; its pool and frames, worlds/jiuding/qiyu.json, wait for the roguelite) (never while she sleeps — the rules', not a prompt's).
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -9,7 +9,7 @@ import fs from 'node:fs';
 import { loadContent } from '../scripts/content.mjs';
 import { storyCellOf } from '../scripts/story-cell.mjs';
 import { dayKey, newState } from '../scripts/state.mjs';
-import { look, playTo, tale, task, win, VERBS } from '../scripts/rules.mjs';
+import { look, playTo, task, win, VERBS } from '../scripts/rules.mjs';
 import { letterGrade, matches, normalize, roundsOf, stubReply } from '../scripts/games/drawguess-rules.js';
 import { kaoWords } from '../scripts/rules/kao.mjs';
 import { describeWord, describeDeal } from '../scripts/games/drawguess-words.js';
@@ -18,7 +18,6 @@ import { lookTurn } from '../scripts/games/drawguess-ling.js';
 import { stageCards } from '../scripts/stage.mjs';
 import { WORDS, trayHtml } from '../scripts/cards.js';
 import { PLAY_KINDS } from '../scripts/rules/aside.mjs';
-import { everyJuan } from './prologue.mjs';
 
 process.env.LINGJING_STAMINA_LIMIT = '0';
 const content = loadContent();
@@ -101,39 +100,6 @@ test('creature descriptions travel to the card, never to a guess turn', () => {
     assert.ok(!JSON.stringify(turn).includes(beast.look.zh));
     assert.ok(!JSON.stringify(turn).includes(beast.look.en));
   }
-});
-
-/* ── 今日传闻 ── */
-const TALE_NOW = new Date('2026-09-11T12:00:00');
-const tc = (extra = {}) => ({ now: TALE_NOW, quests: [], ...extra });
-const juan = everyJuan(loadContent());
-function taleOpen() {
-  const s = newState(juan, 'zh', TALE_NOW);
-  return { ...s, name: '青玄', step: 1, traits: ['water', 'wood'], scene: null, ended: ['00-prologue'], place: 'sishui', cast: [] };
-}
-const drawTale = (word) => {
-  const t = structuredClone(juan.tale.example.zh);
-  t.steps[0] = { game: 'drawguess', at: 'sishui', giver: 'old-fisher', line: '哑巴老汉只会比划，画下来叫银月认。', clue: '他看见的是一盏灯。', ...(word ? { word } : {}) };
-  return t;
-};
-
-test('今日传闻: 你画我猜 is Ling\'s to pick once 银月 is met — from the 木牌 too (its round wakes her, 2026-10-19) — the seed and the lint, not a prompt', () => {
-  const seedOf = (s) => tale(s, juan, tc(), { action: 'seed' }).result.shape.games.map((g) => g.id);
-  assert.ok(!seedOf(taleOpen()).includes('drawguess'), 'not met: not in the seed');
-  assert.ok(seedOf(asleep(taleOpen())).includes('drawguess'), 'asleep in the 木牌: in the seed — the round wakes her');
-  const up = tale(awake(taleOpen()), juan, tc(), { action: 'seed' }).result.shape.games.find((g) => g.id === 'drawguess');
-  assert.ok(up && up.frames.length === 3 && up.words.includes('灯'), 'awake: in the seed, with its frames and words');
-  const refused = tale(taleOpen(), juan, tc(), { action: 'make', tale: JSON.stringify(drawTale()) }).result;
-  assert.equal(refused.refused, 'not-playable');
-  assert.ok(refused.problems.some((p) => /steps\[0\]\.game.*Yinyue/.test(p)), JSON.stringify(refused.problems));
-  const bad = tale(awake(taleOpen()), juan, tc(), { action: 'make', tale: JSON.stringify(drawTale('飞机')) }).result;
-  assert.ok(bad.problems.some((p) => /steps\[0\]\.word/.test(p)), 'a word not in the list');
-  const made = tale(awake(taleOpen()), juan, tc(), { action: 'make', tale: JSON.stringify(drawTale('灯')) });
-  assert.equal(made.result.ok, true, JSON.stringify(made.result));
-  const step = look(made.state, juan, tc()).tale.step;
-  assert.equal(step.board.page, 'drawguess');
-  assert.equal(step.board.deal.who, 'yinyue');
-  assert.equal(step.board.deal.word.zh, '灯', 'Ling\'s word is the thing drawn');
 });
 
 /* ── 本王考考你 and the 秘境's 奇遇: a save past the 秘境 story (古六's door) ── */

@@ -27,7 +27,7 @@
   a 秘境). Inside, its rooms are the whole map: offer only the roads Look
   gives, and a way out is Move's refusal with `say`. The world outside is
   frozen — no errand, 令, chore, 货郎, 机缘, festival or weather is in Look,
-  and never speak of one; Quest, Tale, Meet and Seclude are refused `sealed`.
+  and never speak of one; Quest, Meet and Seclude are refused `sealed`.
   The one thing to do is `goal`. It all comes back on the way out. The rooms
   hold play between the beats (a pool's beast, a board); a room that holds the
   way on (Look's place `guard`) stops the walk there — Move's `guarded` line —
@@ -42,7 +42,7 @@
   Move with `met` reached what an errand sent them for: speak its `seen` as
   the sight before them, and say it is done (`handed` says it paid itself; a
   `carry` still ready leads with 交差). With no `met`: a haunt is a beast on
-  the stage, a market a shelf; where `tale`'s step is `here`, it is.
+  the stage, a market a shelf.
 - **路上 — no arrival is empty** (`place.meet`): the page reveals it after a
   short mist and tells you then; tell the story of what was revealed and
   follow `then` (Meet's description). Once per place per day. Look's
@@ -82,4 +82,4 @@
 
 **Meet** — 路上 — the one thing an arrival met on the road (`place.meet` in Move and Look), at most one: the day's 机缘 where it lies, else — where the place holds nothing of its own — a find, a traveller, a beast, a 抉择. It arrives VEILED (`meet.veiled`): the page plays a short mist and reveals it itself, then tells you `[scene] arrived` — Look, tell what was revealed in a line or two and follow its `then`. Never call `reveal`, never build toward it and never name it before. Revealed: `chance` (机缘) or `find`: one line for what lies there (a find's `line`); 收下 is their tap on the stage. `riddle`: a traveller asks — it stands on the stage's road card with its answers and *不答，赶路*, and the page answers it itself (Meet `answer` / `pass`); you set the traveller there and have them dare him to guess, in a line or two — never the riddle's words or its answers, never AskUser, never Meet. Only when the player TYPES an answer: Meet `answer` with it; on `wrong-answer` say the `hint`. `beast`: it blocks the road — say so in one line; the fight is the card on the stage. `trial` (抉择): YOU write it — see § 抉择; the page never reveals it: set the moment, then Meet `offer` with `options` (it reveals). A find with the 储物袋 full is refused `bag-full` (its line) and stays there to take. Refusals for every kind: `nothing-here`, `gone` (a 机缘 past its hour — its line), `not-veiled`, `unknown-action`. You never deal one yourself and never promise one.
 
-**储物袋** — the bag has room (slots by realm, plus the one bigger 储物袋 he wears — another is swapped in, never added). When it is full, what a fight, an errand or a rumor gives waits at the door for his choice (Look's `full_offer`, the page's 「储物袋满了」 card: drop a stack for it, or let it go): a result carries `pouch_full` — say it once, in a line; the choice is his tap on the page. You never list or count the bag.
+**储物袋** — the bag has room (slots by realm, plus the one bigger 储物袋 he wears — another is swapped in, never added). When it is full, what a fight, an errand gives waits at the door for his choice (Look's `full_offer`, the page's 「储物袋满了」 card: drop a stack for it, or let it go): a result carries `pouch_full` — say it once, in a line; the choice is his tap on the page. You never list or count the bag.

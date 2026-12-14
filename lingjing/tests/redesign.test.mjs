@@ -12,7 +12,6 @@ import { loadContent } from '../scripts/content.mjs';
 import { everyJuan } from './prologue.mjs';
 import { migrate, newState, STATE_VERSION, staminaCost } from '../scripts/state.mjs';
 import { deckFor, look, VERBS } from '../scripts/rules.mjs';
-import { sizedUnits, unitsPay } from '../scripts/rules/playpay.mjs';
 
 // The engine on the old spine, every 卷 open (prologue.mjs everyJuan); tests/juan.test.mjs walls 卷一.
 const content = everyJuan(loadContent());
@@ -144,7 +143,7 @@ test('the cut verbs are gone from the rules and from Ling\'s tools', () => {
   for (const verb of ['write', 'bond', 'tend', 'journey', 'nourish']) assert.ok(!new RegExp(`rules\\.mjs ${verb}\\b`).test(fm), verb);
 });
 
-test('the day resets three things: 今日传闻, the day\'s 人间功课 pick, 问卦 — a place\'s game is not one of them', () => {
+test('the day resets two things: the day\'s 人间功课 pick, 问卦 — a place\'s game is not one of them', () => {
   const s = { ...migrate(oldSave(), content), chapter: '04-xu', scene: null, place: 'yunlong', tier: 'core', ended: ['00-prologue', '01-ji', '02-yan', '03-qing'], tasks: {} };
   const l = look(s, content, ctx());
   // (本王考考你 is a light offer while she is awake, at any hour since 2026-10-26 — no daily chore.)
@@ -154,18 +153,4 @@ test('the day resets three things: 今日传闻, the day\'s 人间功课 pick, �
   // What a market posts is an errand like any other: the board is its giver.
   const notice = look({ ...s, place: 'pengcheng' }, content, ctx()).offers?.find(o => o.id.startsWith('daily-'));
   if (notice) assert.ok(notice.who && notice.say && notice.pays, 'a giver, its words, what it pays');
-});
-
-test('the economy after the cuts: a fight still pays best per 体力, and a normal day lands near the day before', () => {
-  const { tables: t, tale } = content.rewards, cost = { duel: staminaCost(content, 'duel'), game: staminaCost(content, 'game'), move: staminaCost(content, 'move') };
-  // The rumor's side re-banded 2026-11-10 (its step and end are sizes, units × R at 练气一层); the fight side reads the haunt
-  // table's 30 as before — a cap no fight has paid since 2026-11-02 (rules/playpay.mjs fightPlay): this compares a cap.
-  const s1 = { tier: 'qi', step: 1 }, at1 = u => unitsPay(content, s1, u);
-  const fight = t.haunt.progress / cost.duel, step = at1(sizedUnits(content, 'tale')) / (cost.game + cost.move);
-  assert.ok(fight > step, `a fight ${fight.toFixed(2)} a point, a rumor's step ${step.toFixed(2)}`);
-  assert.ok(0.85 * fight > step, 'even at the gate\'s win rate');
-  // _economy's normal 练气 day: ~2.5 fights won, story and errands ~20, a 4-step rumor.
-  const before = 64 + 30 + 20 + 65;
-  const after = 2.5 * t.haunt.progress + 20 + at1(Math.min(tale.cap.units, 3 * sizedUnits(content, 'tale') + sizedUnits(content, 'tale_end')));
-  assert.ok(Math.abs(after - before) / before < 0.1, `after ${after}, before ${before}`);
 });

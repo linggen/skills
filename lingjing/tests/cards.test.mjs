@@ -546,8 +546,6 @@ test('a board done for the day never enters the stage — not even one Ling show
   const again = { ...look, tasks: [{ ...done, status: 'offered', for_errand: true }] };
   assert.equal(boardDoneToday(again, 'alchemy-daily'), false);
   assert.ok(stageCards(again, { focus: [] }).some((c) => c.card === 'board' && c.id === 'alchemy-daily'));
-  // A rumor's own board is its `tale:` id, never the day's practice.
-  assert.equal(boardDoneToday(look, 'tale:x/1'), false);
   // Drawn anyway: a plain word, no tiles.
   for (const lang of ['zh', 'en']) {
     const html = cardHtml({ card: 'board', id: 'alchemy-daily' }, { look, lang, words: WORDS[lang], boardFor: () => { throw new Error('no deal'); } });

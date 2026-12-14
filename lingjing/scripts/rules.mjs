@@ -3,7 +3,7 @@
 // either apply it or refuse with a reason Ling can narrate.
 //
 //   node rules.mjs <verb> [--key value …]
-//   verbs: init look progress story resolve judge task win duel tame refine tale summarize move trade lang make enter leave
+//   verbs: init look progress story resolve judge task win duel tame refine summarize move trade lang make enter leave
 //          build worlds travel amend art go saves save load forget seclude undo seed shift tell (the page's)
 //   --save=<name> on any verb plays a scratch save in data/saves/<name>/ (files.mjs);
 //   `seed --save=<name> --from=fresh|real|<fixture>` begins it (never touching data/state.json);
@@ -96,7 +96,6 @@ export { duizi, duiziBrief, markFor } from './rules/duizi.mjs';
 export { go, lang, move, summarize, trade } from './rules/travel.mjs';
 export { chooseLang, inPlay, langNow, langOfTag, stateText, writeGlobalLang } from './rules/language.mjs';
 export { chapterLook, owesRecap, recapLook, story, storyNode } from './rules/story.mjs';
-export { lintTale, tale } from './rules/tale.mjs';
 export { seclude, seclusionBrief, seclusionHold } from './rules/seclusion.mjs';
 export { endRun as mijingEnd, keyDrop, mapOf as mijingMap, mapReaches, mijing, mijingBrief, nextRooms, rowsOf, tierOpen } from './rules/mijing.mjs';
 export { quest, show, VERBS } from './rules/verbs.mjs';
@@ -221,7 +220,7 @@ function trackPay(verb, args, result, before, after, content, now) {
   } catch { /* the log is never the game's problem */ }
 }
 
-const PAGE_ACTIONS = { task: ['skip'], tale: ['skip'], quest: ['menu', 'share'], seals: ['learn', 'cast'], drawer: ['move'] };
+const PAGE_ACTIONS = { task: ['skip'], quest: ['menu', 'share'], seals: ['learn', 'cast'], drawer: ['move'] };
 export const pageOnly = (verb, args = {}) => Boolean(PAGE_ACTIONS[verb]?.includes(String(args.action ?? '')));
 function runLocked(verb, args, stateFile, reader) {
   const logFile = path.join(dataDir(), 'log.jsonl');
@@ -355,7 +354,7 @@ function runLocked(verb, args, stateFile, reader) {
     if (weighed.strong_odds) next.strong_odds = weighed.strong_odds; else delete next.strong_odds;
     oddsOn(content, next, out.result.way, now, game);
   }
-  // Something of the story happened: 传闻's quiet clock starts again (tale.mjs storyDue).
+  // Something of the story happened: `story_at`, the later-story tie-break the cloud sync's `further` rule reads (SKILL.md).
   if (next && out.result?.ok && STORY_VERBS.has(verb)) next.story_at = now.toISOString();
   if (next) {
     // 小游戏抽屉 (rules/drawer.mjs pinOffer): the offer Look shows is pinned on the save, so a write never redraws it.
@@ -386,14 +385,8 @@ function runLocked(verb, args, stateFile, reader) {
     asking.node = withHerBeat(null, out.result.her_beat, now);
     writeAtomic(stateFile, stateText(asking));
   }
-  // 传闻's nudge is handed to Ling once a span: written down like her place in
-  // page_did — never logged, so Undo still takes back the last real move.
-  if (reader === 'ling' && verb === 'look' && out.result?.story_due) {
-    asking.story_told = now.toISOString();
-    writeAtomic(stateFile, stateText(asking));
-  }
   // A festival's opening line is Ling's once a day (rules/festival.mjs): told
-  // the moment her Look carries it — never logged, like 传闻's nudge.
+  // the moment her Look carries it — never logged.
   if (reader === 'ling' && verb === 'look' && out.result?.today?.festival?.line) {
     asking.festival_told = out.result.today.date;
     writeAtomic(stateFile, stateText(asking));

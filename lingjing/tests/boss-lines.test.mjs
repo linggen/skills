@@ -1,13 +1,12 @@
 // 首领有台词 (redesign-v2 § 五, step 5 part 2): a fight opens with the beast
 // speaking one line and ends with one line from it, and the fight's header
 // names why it is fought. A haunt's and a road beast's lines are the
-// creature's own (creatures.json `says`); a 传闻 finale's are Ling's, written
-// with the tale (`finale.boss`), and win over the creature's for that fight.
+// creature's own (creatures.json `says`).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadContent } from '../scripts/content.mjs';
 import { dayKey, newState } from '../scripts/state.mjs';
-import { duel, look, resolve, tale, task, win } from '../scripts/rules.mjs';
+import { duel, look, resolve, task, win } from '../scripts/rules.mjs';
 import { battleHtml, boutSays, WORDS } from '../scripts/battle-card.js';
 import { begin, offers, view } from '../scripts/battle.js';
 import { beforeChapterOne, TO_HALL, TO_WAIMEN, walk } from './prologue.mjs';
@@ -102,49 +101,6 @@ test('a spine scene\'s duel: its 回, as the book names it (卷一 · 古四\'s 
   const exit = look(s, content, ctx()).scene.exits.find(e => e.duel);
   assert.equal(exit.duel.stake, huiLabel(content, content.chapters[s.chapter].scenes[s.scene].hui, 'zh'));
   assert.ok(exit.duel.stake.startsWith('卷一') && exit.duel.stake.endsWith(` · ${bookNo(content, 'h04')}`), exit.duel.stake);
-});
-
-/* 今日传闻 — the finale's beast speaks Ling's lines. */
-const taleOpen = () => ({ ...newState(content, 'zh', NOW), name: '青玄', traits: ['water', 'wood'], scene: null, ended: ['00-prologue'], place: 'sishui', cast: [] });
-const example = () => structuredClone(content.tale.example.zh);
-const make = (t, s = taleOpen()) => tale(s, content, ctx(), { action: 'make', tale: JSON.stringify(t) });
-/* Made, and walked straight to its finale at 夫诸's haunt. */
-function atFinale(t) {
-  const out = make(t);
-  assert.equal(out.result.ok, true, JSON.stringify(out.result));
-  const s = out.state;
-  s.tale.n = s.tale.chain.length - 1;
-  return { ...s, place: 'sibei' };
-}
-
-test('a 传闻 finale: 传闻 · title · 终局, and the tale\'s lines over the beast\'s own', () => {
-  const t = example();
-  const s = atFinale(t);
-  const brief = must(duel, s, { id: 'haunt:fuzhu' }).result.duel;
-  assert.equal(brief.stake, `传闻 · ${t.title} · 终局`);
-  assert.deepEqual(brief.says, { foe: t.finale.boss.open, won: t.finale.boss.won, lost: t.finale.boss.lost });
-  // a line left out falls back to the beast's own
-  const partial = example();
-  delete partial.finale.boss.lost;
-  const b2 = must(duel, atFinale(partial), { id: 'haunt:fuzhu' }).result.duel;
-  assert.equal(b2.says.lost, content.creatures.creatures.find(c => c.id === 'fuzhu').says.lost.zh);
-  // no boss at all: the beast's own lines, and the tale is fine
-  const none = example();
-  delete none.finale.boss;
-  const b3 = must(duel, atFinale(none), { id: 'haunt:fuzhu' }).result.duel;
-  assert.equal(b3.says.foe, content.creatures.creatures.find(c => c.id === 'fuzhu').says.open.zh);
-});
-
-test('tale make: bad boss lines are not playable, each problem named', () => {
-  const problems = (fn) => { const t = example(); fn(t); const r = make(t).result; assert.equal(r.refused, 'not-playable'); return r.problems; };
-  const has = (list, re) => assert.ok(list.some(p => re.test(p)), list.join('\n'));
-  has(problems(t => { t.finale.boss.open = '水'.repeat(41); }), /finale\.boss\.open: at most 40/);
-  has(problems(t => { t.finale.boss.won = '吾退了3步'; }), /finale\.boss\.won: no digits/);
-  has(problems(t => { t.finale.boss.lost = '  '; }), /finale\.boss\.lost: words/);
-  has(problems(t => { t.finale.boss.lost = 'Go home.'; }), /finale\.boss\.lost: in the player's language/);
-  has(problems(t => { t.finale.boss = '井是吾的'; }), /finale\.boss: an object/);
-  has(problems(t => { t.finale.boss.after = '再会'; }), /finale\.boss\.after: only open, won, lost/);
-  assert.equal(make(Object.assign(example(), { finale: { ...example().finale, boss: undefined } })).result.ok, true, 'no boss is fine');
 });
 
 /* The card: the open line under the beast, the last word in the seal. */

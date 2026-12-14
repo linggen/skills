@@ -113,11 +113,11 @@ test('the box offers 先放一放 only with something to play meanwhile; the tra
   const r = readingAt(back.items, '00-baicai', null, 0, 0);
   assert.match(storyHtml(r, { aside: true }), /data-dlg-aside>先放一放</);
   assert.doesNotMatch(storyHtml(r, { aside: false }), /data-dlg-aside/);
-  const look = { aside: { on: true, offers: [{ kind: 'drawer', id: 'drawer', title: '五子' }, { kind: 'her', id: 'tale' }] } };
-  const words = { asideTitle: 'T', asideHint: 'H', asideNone: 'N', asideResume: 'R', asideKinds: { drawer: '小游戏 · {title}', tale: '今日传闻' } };
+  const look = { aside: { on: true, offers: [{ kind: 'drawer', id: 'drawer', title: '五子' }, { kind: 'her', id: 'fate' }] } };
+  const words = { asideTitle: 'T', asideHint: 'H', asideNone: 'N', asideResume: 'R', asideKinds: { drawer: '小游戏 · {title}', fate: '定数' } };
   const html = asideHtml({ look, words });
   assert.match(html, /data-drawer-play>小游戏 · 五子</);
-  assert.match(html, /<span class="chip">今日传闻<\/span>/, 'a kind with no opener of its own is named, not a dead button');
+  assert.match(html, /<span class="chip">定数<\/span>/, 'a kind with no opener of its own is named, not a dead button');
   assert.match(html, /data-aside-resume/);
   assert.equal(asideHtml({ look: {}, words }), '');
 });

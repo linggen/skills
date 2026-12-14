@@ -1,6 +1,6 @@
 // 银月's presence follows the book, and she wakes only for a small game that needs her (Hanli,
 // 2026-10-19: 「平时和剧情对齐, 只有在小游戏里需要时醒着」). In 卷一 she sleeps in 吴婆婆's 木牌 from
-// 00-xiuxian (out the 火锅 night, wm-laoyin → wm-jiaxin); a task or 传闻 game that declares
+// 00-xiuxian (out the 火锅 night, wm-laoyin → wm-jiaxin); a task game that declares
 // `needs: "her"` is offered from the 木牌, and its round holds her out (rules/hergame.mjs): the rules
 // answer it (companion.mjs herAwake), the engine's presence flag follows (fitPresence →
 // `companion.awake`), and when the round ends she is back in the 木牌.

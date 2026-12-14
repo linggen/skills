@@ -40,7 +40,7 @@ test('SKILL.md stays small: the laws and the outline, never the whole game again
 
 test('what moved out is all still somewhere Ling can read it', () => {
   const all = topics().map(t => fs.readFileSync(path.join(ROOT, 'guide', `${t}.md`), 'utf8')).join('\n');
-  for (const words of ['先降后收', '杀招', '望气术', '榜文', '开府', 'Meet `offer`', 'Tale `seed`', 'reference_down', 'GenerateImage', '前情提要', '`page_did`', '`director`', '目前任务', 'not-beaten', 'road-closed']) {
+  for (const words of ['先降后收', '杀招', '望气术', '榜文', '开府', 'Meet `offer`', 'reference_down', 'GenerateImage', '前情提要', '`page_did`', '`director`', '目前任务', 'not-beaten', 'road-closed']) {
     assert.ok(all.includes(words), words);
   }
 });
@@ -50,12 +50,12 @@ test('a part is handed over once a session, when it becomes live — and again i
   const fight = { ok: true, fight: { id: 'x' } };
   const a = withGuides({ verb: 'look', said: '[scene] won x', result: fight, state, session: 's1' });
   assert.ok(a.result.guide.look && a.result.guide.fight, 'the first answer: look, and the fight');
-  assert.ok(!a.result.guide.tale && !a.result.guide.made, 'nothing not yet live');
+  assert.ok(!a.result.guide.divine && !a.result.guide.made, 'nothing not yet live');
   const b = withGuides({ verb: 'look', said: '[scene] won x', result: fight, state: { ...state, guided: a.guided }, session: 's1' });
   assert.equal(b.result.guide, undefined, 'the same session: never twice');
   assert.equal(b.guided, null);
-  const c = withGuides({ verb: 'tale', said: '', result: { ok: true }, state: { ...state, guided: a.guided }, session: 's1' });
-  assert.deepEqual(Object.keys(c.result.guide), ['tale']);
+  const c = withGuides({ verb: 'divine', said: '', result: { ok: true }, state: { ...state, guided: a.guided }, session: 's1' });
+  assert.deepEqual(Object.keys(c.result.guide), ['divine']);
   const d = withGuides({ verb: 'look', said: '', result: fight, state: { ...state, guided: c.guided }, session: 's2' });
   assert.ok(d.result.guide.look && d.result.guide.fight, 'a new session starts afresh');
   assert.equal(withGuides({ verb: 'guide', result: { ok: true }, state, session: 's1' }).result.guide, undefined);

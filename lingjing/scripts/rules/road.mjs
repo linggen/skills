@@ -76,7 +76,7 @@ const chanceReachable = (content, state, now) => {
 };
 const chanceLive = (state, now) => Boolean(state.chance && !state.chance.taken && dayKey(now) === state.chance.day && now < new Date(state.chance.until));
 
-/* Where today's 机缘 lies and how long it lasts — the rumor Ling may speak and
+/* Where today's 机缘 lies and how long it lasts — the 机缘 Ling may speak of and
    the book counts down; `here` when he stands on it. */
 function chanceBrief(content, state, now) {
   const c = state.chance;
@@ -100,9 +100,8 @@ const meetsToday = (state, now) => (state.meets?.day === dayKey(now) ? state.mee
 const meetHere = (state, now) => meetsToday(state, now)[state.place] ?? null;
 
 /* What the place holds by itself: a scene, an errand offered, a shelf, a
-   beast still to be met. Any of these IS the arrival. A seed is not: 今日传闻
-   is one more option in the question, and a place that offered only that was
-   the empty arrival he complained of (吕梁洪, 2026-09-21). */
+   beast still to be met. Any of these IS the arrival; a place that
+   offered nothing else was the empty arrival he complained of (吕梁洪, 2026-09-21). */
 function ownHere(content, state, ctx) {
   const place = placeOf(content, state.place), has = place?.has ?? {};
   if (atScene(content, state) || has.shop || visitorHere(content, state, place, ctx.now)) return true;

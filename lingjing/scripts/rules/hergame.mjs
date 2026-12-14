@@ -3,7 +3,7 @@
 //
 // The book has her asleep in 吴婆婆's fox token through 卷一 (companion.asleep). A game that needs
 // her says so where it is declared — a task row's `needs: "her"` (tasks/*.json: the 家信, 本王考考你,
-// the 秘境's 你画我猜), a 传闻 game's (tale.json) — and the page holds her out for its round:
+// the 秘境's 你画我猜) — and the page holds her out for its round:
 // `hergame --hold=1 --task=<id>` as a round begins (renewed by each round), `--hold=0` when the board
 // settles (the page's verb, never logged). While it holds, companion.mjs herAwake answers true, and
 // fitPresence writes `companion.awake` — the flag the engine's presence reads (SKILL.md
@@ -12,25 +12,18 @@
 // guesser holds as `arcade:<game>` — a game some her-task plays.
 import { herAway, herGameNow } from './companion.mjs';
 import { sceneOf } from './world.mjs';
-import { boardId, liveTale } from './tale.mjs';
 
 const tasksOf = content => content.tasks?.tasks ?? [];
 const herTask = (content, id) => tasksOf(content).some(t => t.id === id && t.needs === 'her');
-/* Today's 传闻 step, when its game needs her and the board is this one. */
-function herTale(content, state, id) {
-  const t = liveTale(state);
-  const link = t?.chain?.[t.n];
-  return Boolean(t && link && id === boardId(t) && content.tale?.games?.[link.game]?.needs === 'her');
-}
 const herArcade = (content, id) => {
   const game = String(id).startsWith('arcade:') ? String(id).slice(7) : null;
   return Boolean(game) && tasksOf(content).some(t => t.needs === 'her' && t.game === game);
 };
 
-/* Does the board `id` need her? A task or 传闻 step that declares it, or the 游戏厅's game of one. */
+/* Does the board `id` need her? A task that declares it, or the 游戏厅's game of one. */
 export function needsHer(content, state, id) {
   if (!id) return false;
-  return herTask(content, id) || herTale(content, state, id) || herArcade(content, id);
+  return herTask(content, id) || herArcade(content, id);
 }
 
 /* The page's `hergame --hold=1|0 --task=<id>`: the hold begun (or renewed), or ended. `keep` the save

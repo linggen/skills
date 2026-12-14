@@ -106,7 +106,7 @@ export const mysteryOf = (ch, state, lang = state.lang) => {
 const nameOf = (content, id, lang) => pick(CAST[id] ?? creatureOf(content, id)?.name, lang) ?? null;
 
 /* 人物谱: who the story has put before the player — the scenes passed, the
-   beasts that walk with them, the ones fought, the people of finished rumors.
+   beasts that walk with them, the ones fought.
    Yinyue is her own page of the book; Ling narrates and is no one. */
 function peopleOf(content, state) {
   const lang = state.lang, her = companionOf(content)?.id, out = new Map();
@@ -120,7 +120,6 @@ function peopleOf(content, state) {
     for (const id of castShown(state, at?.scene)) if (id !== her && id !== 'ling') add(id, nameOf(content, id, lang), 'story', when);
   }
   for (const [id, d] of Object.entries(state.duels ?? {})) if (d?.outcome && d.outcome !== 'open') add(id, nameOf(content, id, lang), 'fought');
-  for (const k of state.known ?? []) add(`known:${k.id}`, k.name, 'known', k.from);
   return [...out.values()];
 }
 

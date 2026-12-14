@@ -19,7 +19,7 @@
 //   - the routine first, where it stands open and once past 零层 (it takes no 修为): the day's 功课
 //     (a share of the layer, `play_pay.chore`, done on `gongke` of the days); pool fights (a pool on the map: one win per pool per
 //     `cooldowns.pool_rest_min` of a sitting); the 饭桶 (once he holds it: `fantong_units` a
-//     feed, one an hour); 今日传闻 where the map is not walled (a heavy player's: the `tale` cap);
+//     feed, one an hour);
 //     闭关 overnight (`seclude` hours, focus 修为, the rules' rate and its table's cap);
 //   - every pay lands 修为 up to the cap — the full mark of a layer he may not grind past (the 回's cap, a stage
 //     quest ahead) or a share mark — and the rest as 灵石 (at `convert`, Hanli 2026-11-12); the day's limit is 体力 alone;
@@ -29,7 +29,7 @@
 //     (ladder.json caps.hui gates) waits until the layer is full;
 //   - minutes left while it waits go to more pool fights, as the pool's rest allows;
 //   - inside a sealed instance (a key beat that declares `sealed`, world.mjs sealedOf: from the scene after its entry
-//     through its last) the world outside is frozen as the rules freeze it — no 功课, 闭关, 饭桶, 今日传闻, wall tags or
+//     through its last) the world outside is frozen as the rules freeze it — no 功课, 闭关, 饭桶, wall tags or
 //     errands; what pays is the instance's own: its open rooms' pools (the old rest)
 //     and the practice boards its rooms host (hosted, not a stall), each won replay paying as the first;
 //   - 体力 ON, as players will have it: full after the night, refilled between sittings
@@ -269,7 +269,6 @@ export function play(content, player, { model = content.balance.model, ladder = 
      as any pool, by its rest (`pool_rest_min`). The drawer's rounds — its practice boards, 兽潮, 切磋, 妖兽出没's one fight — are
      not played here, as the practice boards outside a sealed instance never were. */
   const chapterOf = () => walk[Math.min(i, walk.length - 1)].chapter;
-  const walled = () => Boolean(content.chapters[chapterOf()]?.map?.home);
   /* Inside a sealed instance (world.mjs sealedOf) where the story stands: its rooms open now (a room in `opens` once
      that scene is behind him, or the scene's own room) — the whole map while he is in. Null outside. */
   const inside = () => {
@@ -462,7 +461,6 @@ export function play(content, player, { model = content.balance.model, ladder = 
         if (k === 0 && !sealedNow && player.chores_long && day > 0) for (const [period, every] of [['week', 7], ['month', 30]]) if (day % every === 0) gain((chorePlay(content, { ...s, need: need() }, period) ?? 0) * player.gongke, false, 'gongke', 'gongke');
         for (let f = 0; f < Math.min(share(player.fights, k, n), poolCap) && left >= T.fight && spend(C.duel); f++) { left -= T.fight; fought += 1; poolFight(); const g = [...gates.values()].find(x => x.wait == null); if (g) g.did.fights += 1; }
         if (holdsFantong()) for (let f = 0; f < share(player.fantong, k, n) && left >= T.fantong; f++) { left -= T.fantong; gain(U(model.fantong_units), false, 'pill', 'fantong'); }
-        if (k === 0 && !sealedNow && !walled() && player.tale && left >= T.tale) { left -= T.tale; gain(U(content.rewards.tale.cap.units) * player.tale, false, null, 'tale'); }
         if (k === 0 && player.walls && wallsOpen().length) { left -= playWalls(left, Math.min(1, player.walls)); wallsOn = day; wallsTaken = Math.min(1, player.walls); }
       }
       let extra = 0;

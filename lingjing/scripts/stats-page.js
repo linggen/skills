@@ -11,7 +11,7 @@ const when = (iso) => { const d = new Date(iso); const p = (n) => String(n).padS
 const fmt = (v, d = '—') => (v == null || Number.isNaN(v) ? d : String(v));
 const pc = (v) => (v == null ? '—' : `${v}%`);
 const OUTCOME = { won: '成', lost: '败', skipped: '跳过', left: '离开' };
-const SOURCE = { story: '剧情', tray: '托盘', errand: '差事', today: '今日', tale: '传闻', arcade: '游戏厅', show: '灵展示' };
+const SOURCE = { story: '剧情', tray: '托盘', errand: '差事', today: '今日', arcade: '游戏厅', show: '灵展示' };
 const CAT = { games: '小游戏', errands: '差事', fights: '斗法', story: '剧情', chores: '人间功课', seclusion: '闭关', shop: '买卖', other: '其他' };
 const GATE = { cap: '回的修为上限', stamina: '体力耗尽' };
 

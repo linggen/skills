@@ -133,7 +133,7 @@ const PREVIEW = (() => {
 })();
 
 // Tools that change the state: the scene re-reads Look once they have run.
-const WRITERS = new Set(['Divine', 'Resolve', 'Practice', 'Tale', 'Lang', 'Summarize', 'Move', 'Trade', 'Tame', 'Make', 'Enter', 'Leave', 'Restart', 'Go', 'Undo', 'Load', 'Build', 'Travel', 'Amend', 'Art', 'Lundao', 'Meet', 'Quest', 'Refine', 'Ring', 'Remember', 'Haggle', 'Case', 'Duizi', 'AppTool']);
+const WRITERS = new Set(['Divine', 'Resolve', 'Practice', 'Lang', 'Summarize', 'Move', 'Trade', 'Tame', 'Make', 'Enter', 'Leave', 'Restart', 'Go', 'Undo', 'Load', 'Build', 'Travel', 'Amend', 'Art', 'Lundao', 'Meet', 'Quest', 'Refine', 'Ring', 'Remember', 'Haggle', 'Case', 'Duizi', 'AppTool']);
 
 /* A 斗法 in play, held by the page: the setup the rules handed over at the
    door, the fight itself, and every action taken so far. When it ends the page
@@ -230,12 +230,12 @@ const GAMES = {};
 const beats = beatHost({ boardFor: (id) => boardFor(id), lang: () => lang(), onSettled: (g, r) => beatSettled(g, r), onLost: (g) => boardLostNow(g), prefetch: (id, g) => prefetchFor(id, g) });
 /* 数据埋点 (track.js): the play log, local only — ids, times, outcomes; never what is typed. */
 const tracker = createTracker({ send: trackSender(SCRATCH), scratch: SCRATCH });
-/* Where a board on the stage came from, for the log: the story's own, the tray, an errand's, the day's, 传闻, the 游戏厅. */
+/* Where a board on the stage came from, for the log: the story's own, the tray, an errand's, the day's, the 游戏厅. */
 function boardCtx(id) {
   const task = look?.tasks?.find((t) => t.id === id);
-  const source = isArcadeBoard(id) ? 'arcade' : isTale(id) ? 'tale' : (look?.scene?.show ?? []).some((c) => c.card === 'board' && c.id === id) ? 'story'
+  const source = isArcadeBoard(id) ? 'arcade' : (look?.scene?.show ?? []).some((c) => c.card === 'board' && c.id === id) ? 'story'
     : view.opened?.id === id ? 'tray' : task?.for_errand ? 'errand' : task?.practice || task?.period === 'day' ? 'today' : 'show';
-  const game = task?.game ?? (isTale(id) ? look?.tale?.step?.board?.page : null) ?? (task ? 'lianliankan' : null);
+  const game = task?.game ?? (task ? 'lianliankan' : null);
   return { game, level: task?.level ?? null, source, scene: look?.scene?.id ?? null, task: task?.id ?? null };
 }
 function gameMod(id) {
@@ -245,26 +245,6 @@ function gameMod(id) {
   import(`./games/${id}.js`).then((m) => { GAMES[id] = m; render(); })
     .catch((e) => { GAMES[id] = false; console.warn('[lingjing] game', id, e); render(); });
   return null;
-}
-/* 传闻's step board: its own instance, dealt from the step's id and the deal
-   the rules set (its game's series level, rules/tale.mjs stepSeries) — never the day's practice board, never re-dealt by the day. */
-function taleBoard(taskId) {
-  const b = look?.tale?.step?.board;
-  if (!b || b.id !== taskId) return boards.get(taskId) ?? null;
-  if (boards.has(taskId)) return boards.get(taskId);
-  if (b.page === 'lianliankan') {
-    boards.set(taskId, newBoard(authored.herbs.map((h) => ({ id: h.id, tile: h.tile, label: h.name[lang()] })), taskId, { level: levelIn(b.deal), seed: `${taskId}|${look.seed ?? ''}` }));
-    return boards.get(taskId);
-  }
-  const mod = gameMod(b.page);
-  if (!mod) return null;
-  // A step dealt nothing (rules/tale.mjs stepSeries: no level of the game's series fits his realm) refuses, one line
-  // (games/mount.js dealtNothing) — never the page's own default instead.
-  if (dealtNothing(b.deal)) boards.set(taskId, { taskId, mod: nothingBoard(mod), day: taskId, nothing: true, data: b.deal, state: { won: false } });
-  // A game that keeps only the mount() contract (画猜: 银月 reads the picture) is dealt by its own mount, with the step's deal.
-  else if (mountOnly(mod)) boards.set(taskId, { taskId, mod, day: taskId, data: mountData(b), state: { won: false } });
-  else boards.set(taskId, { taskId, mod, day: taskId, state: mod.newGame(`${taskId}|${look.seed ?? ''}`, 1, b.deal ?? {}) });
-  return boards.get(taskId);
 }
 /* What a mount-only board is dealt (beat-host.js hands it to mount): the task's deal from Look, the
    game's own chat (`session`: a model turn — 画猜's look — runs there, as hers), and on a 测试存档 the
@@ -285,7 +265,7 @@ function mountData(task) {
   deal.sealed = (args) => write('seals', args);
   deal.shared = () => sharedOut();
   deal.openBook = () => openGear('seals'); // 「印谱」 from the lesson's card
-  // A board that needs her (Look's `her`: the task or 传闻 game declares `needs: "her"`) wakes her out
+  // A board that needs her (Look's `her`: the task declares `needs: "her"`) wakes her out
   // of the 木牌 as its round begins, and puts her back as it ends (rules/hergame.mjs).
   if (task?.her && task.id) { deal.wake = () => herOut(task.id, true); deal.rest = () => herOut(task.id, false); }
   // 收手 from inside the board (画猜's result card: 下一题 · 收手) puts it down as the card's own 收手 does.
@@ -305,7 +285,6 @@ function mountData(task) {
   }
   return deal;
 }
-const isTale = (id) => String(id ?? '').startsWith('tale:');
 /* 银月 out of the 木牌 for a round of a game that needs her, or back in it (Hanli, 2026-10-19:
    「平时和剧情对齐, 只有在小游戏里需要时醒着」): the rules hold her presence (`companion.awake`, what the
    engine reads) and the chip follows their answer. Awake by the book already, nothing changes. */
@@ -320,7 +299,6 @@ async function herOut(taskId, on) {
 
 const boardFor = (taskId) => tracker.boardSeen(taskId, dealtBoard(taskId), boardCtx);
 function dealtBoard(taskId) {
-  if (isTale(taskId)) return taleBoard(taskId);
   const task = look?.tasks?.find((t) => t.id === taskId);
   if (task?.game && task.game !== 'lianliankan') {
     const mod = gameMod(task.game);
@@ -365,8 +343,7 @@ function sendHeldWins() {
     // A board left (skipGame) is never a win to send again.
     if (!won || g.sent || g.skipped) continue;
     const task = look?.tasks?.find((t) => t.id === g.taskId);
-    const tale = isTale(g.taskId) && look?.tale?.step?.board?.id === g.taskId && !look.tale.step.won;
-    if (!tale && (!task || task.status !== 'offered' || task.won)) continue;
+    if (!task || task.status !== 'offered' || task.won) continue;
     if (g.refusedAt && g.refusedAt === (look?.place?.id ?? null)) continue;
     // Only a board on the stage now: it counts where it is open.
     const id = CSS.escape(g.taskId);
@@ -1493,7 +1470,7 @@ function timedIn(cards = []) {
 /* Is this board's game still on its way (gameMod: `null` while the import runs)? One that failed to load (`false`) is
    not: the 签 and the moments never wait on a board that will not come (2026-12-14). */
 function gameLoading(taskId) {
-  const game = isTale(taskId) ? look?.tale?.step?.board?.page : look?.tasks?.find((t) => t.id === taskId)?.game;
+  const game = look?.tasks?.find((t) => t.id === taskId)?.game;
   return Boolean(game) && GAMES[game] === null;
 }
 /// The first open of a day not yet drawn: the card pops up once (this browser's, per save and day).
@@ -2022,11 +1999,10 @@ function inQueue(c) {
 }
 
 /// What waits, by its own name and its kind (「蠪侄 · 图鉴」): a face or a thing from the 图鉴,
-/// a board by its task's title, a 传闻 by its label; else the kind alone.
+/// a board by its task's title; else the kind alone.
 function queueLabel(c) {
   const w = words(), kind = w.queueKinds[c.card] ?? '';
   if (c.card === 'board') return { name: look?.tasks?.find((t) => t.id === c.id)?.title ?? '', kind };
-  if (c.card === 'tale') return { name: look?.tale?.label ?? '', kind };
   if (c.id && ['creature', 'codex', 'meet'].includes(c.card)) return { name: codexNow()?.get?.(c.id)?.name ?? '', kind };
   // A fight is named by its beast (「还有：獙獙 · 斗法 ›」): the place's, or a scene exit's.
   if (c.card === 'duel') return { name: (look?.place?.encounter?.game?.id === c.id ? look.place.encounter.creature?.name : (look?.scene?.exits ?? []).find((x) => x.game?.id === c.id)?.duel?.creature?.name) ?? '', kind };
@@ -2503,7 +2479,6 @@ async function onWin(taskId) {
 async function settleWin(taskId, won, grade) {
   // A board the scene stands on its stage is a story beat (the opening's 接雨, 射鹿 …), not a day's practice.
   const story = (look?.scene?.show ?? []).some((c) => c.card === 'board' && c.id === taskId);
-  if (isTale(taskId)) return taleWon(taskId);
   if (isArcadeBoard(taskId)) return arcadeWon(taskId, grade);
   const stars = won?.state?.stars; // a small game's stars (喂饼's corners), kept on the save
   // The game it was played as (caps.js chooseBoard: an `alt` on a device with a camera), so it pays by that row (rules/playpay.mjs playedRow).
@@ -2564,25 +2539,6 @@ function arcadeWon(taskId, grade) {
 }
 
 const isTask = (id) => Boolean(look?.tasks?.some((t) => t.id === id));
-
-/* 传闻: a step's board won, its riddle answered, a kept win counted — the
-   rules pay it and open the next step at once, page-side; the story beat is
-   Ling's, one hidden line: `[scene] tale step` (the next step opened) or
-   `[scene] tale end`. A win kept on an empty pool tells her nothing yet. */
-async function taleDone(r) {
-  keep({ doNote: r.ok ? null : refusal(r) });
-  await refresh();
-  if (r.ok && !r.kept && r.ended) taleEnded(r.handed?.[0]?.title);
-  if (r.ok && !r.kept && (r.ended || r.step)) await report(`[scene] tale ${r.ended ? 'end' : 'step'}`);
-  return r.ok;
-}
-async function taleWon(id) {
-  const r = await write('tale', { action: 'win', board: id }).catch(failed);
-  if (!r.ok) return refusedWin(id, r);
-  tracker.boardEnd(id, 'won');
-  return taleDone(r);
-}
-const taleAnswer = async (answer) => taleDone(await write('tale', { action: 'answer', answer }).catch(failed));
 
 /// 变着花样 on a result (rules/locks.mjs: the ONE field `result.variety = { kinds, at, paid }` on every play that can pay it —
 /// a board, 兽潮, 切磋, a duel at a haunt, the 妖兽 wave): its pay and its line, or null. Each settle point calls it once.
@@ -2649,17 +2605,11 @@ let payingKept = false;
 async function payKeptWins() {
   if (payingKept || !look || look.stamina?.empty || look.fight || look.seclusion) return;
   const kept = (look.tasks ?? []).filter((t) => t.won && t.status !== 'done');
-  const tale = Boolean(look.tale?.step?.won);
-  if (!kept.length && !tale) return;
+  if (!kept.length) return;
   payingKept = true;
   let paid = false;
   try {
     for (const t of kept) paid = (await payWin(t.id))?.ok || paid;
-    if (tale) {
-      const r = await write('tale', { action: 'turn' }).catch(failed);
-      if (r.ok) paid = (await taleDone(r)) || paid;
-      else keep({ doNote: refusal(r) });
-    }
   } finally {
     payingKept = false;
   }
@@ -3785,9 +3735,6 @@ async function doTap(action, id, inRow = false) {
   if (r.ok && action === 'turn' && r.meaning) tellGongke(r);
   // An errand handed in: the book is put away and its payoff stands on the stage, with the way back to the story.
   if (r.ok && action === 'turn' && r.turned) show({ bookOpen: false, handin: { place: look?.place?.id ?? null, title: r.title ?? '', seen: r.seen ?? null, paid: r.paid ?? null } });
-  // 交差 on 传闻's line counts a kept win: the next step is the story's.
-  if (r.ok && id === 'tale' && r.ended) taleEnded(r.handed?.[0]?.title ?? r.title);
-  if (r.ok && id === 'tale' && (r.ended || r.step)) await report(`[scene] tale ${r.ended ? 'end' : 'step'}`);
 }
 /* 砍价 (kanjia.js, Hanli 2026-10-28): the shop's own haggle panel over the shelf. Every tap is the rules' `haggle`;
    the keeper's lines come from a hidden call in his voice, in a side session of the panel's own (npc-ask.js) — never
@@ -3880,12 +3827,6 @@ function showTurned(id, r) {
   show({ turned: { id, title: r.title ?? '', paid: stamina ? { ...(paid ?? {}), stamina } : paid, at } });
   setTimeout(() => { if (view.turned?.at === at) show({ turned: null }); }, TURNED_MS + 50);
 }
-/* 今日传闻 finished — a big moment for her (a fight that ends it is its finale). */
-function taleEnded(title, finale = false) {
-  const t = title ? `「${title}」` : '';
-  tellYinyue(finale ? 'finale' : 'tale_end', `${finale ? '打赢了收尾的一仗，' : ''}今日传闻${t}走完了`, `${finale ? 'Won the closing fight — ' : ''}today's rumor${title ? ` "${title}"` : ''} is finished`, { mood: 'happy' });
-}
-
 /* 接下 seen: the row takes a 已接下 seal and fades, so a second errand rising
    into its place never reads as a tap that did nothing (his, 2026-09-24). */
 const TOOK_MS = 1600;
@@ -4364,7 +4305,7 @@ function closeBoard(id) {
 }
 async function onSkip(g, action = 'skip') {
   const id = g.taskId;
-  const r = isTale(id) ? await write('tale', { action: 'skip', board: id }).catch(failed) : await write('task', { action, id }).catch(failed);
+  const r = await write('task', { action, id }).catch(failed);
   if (!r.ok) {
     console.warn('[lingjing] skip refused', r);
     g.skipped = false;
@@ -4376,7 +4317,6 @@ async function onSkip(g, action = 'skip') {
   tracker.boardEnd(id, 'skipped');
   // Left, not won: a gentle word from her, never guilt (hersay.js skipped, once in 30 min).
   herSay.say('skipped', '');
-  if (isTale(id)) return taleDone(r);
   await refresh();
   const on = winExit(id, null, true);
   if (on && !look?.tell_owed) await panelTap(on.id, look?.scene?.panel?.taps?.find((t) => t.id === on.id)?.label ?? on.id);
@@ -4690,7 +4630,6 @@ const CLICKS = [
   ['[data-qian-close]', () => closeQian()],
   ['[data-qian-backdrop]', (el, e) => { if (e?.target !== el) return false; closeQian(); }],
   ['[data-trial]', (el) => run('trial', () => chooseWay(Number(el.dataset.trial)))],
-  ['[data-tale-answer]', (el) => run('tale', () => taleAnswer(el.dataset.taleAnswer))],
   ['[data-drop]', (el) => run(`drop:${el.dataset.drop}`, () => dropErrand(el.dataset.drop))],
   // A line of the book opens where it lies — the page reads it from the rules.
   ['[data-offerrow]', (el, e) => { if (e.target.closest('button')) return false; toggleOffer(el.dataset.offerrow); }],
@@ -4758,8 +4697,7 @@ function boardLostNow(g) {
     await refresh();
     if (boards.get(g.taskId) !== g) return;
     const task = look?.tasks?.find(t => t.id === g.taskId);
-    const tale = isTale(g.taskId) && look?.tale?.step?.board?.id === g.taskId;
-    if (r.ok && !tale && (!task || task.status !== 'offered')) {
+    if (r.ok && (!task || task.status !== 'offered')) {
       g.left = true;
       show(putBoardAway(g.taskId, view, look, boards, id => beats.leave(id), forgetShell, r.say ?? null));
     } else g.lossPending = false;
@@ -5284,12 +5222,10 @@ async function settleBout(b, out = {}) {
     await refresh();
     return;
   }
-  const finale = (r.handed ?? []).find((h) => h.tale && h.ended);
-  if (finale && r.outcome === 'won') taleEnded(finale.title, true);
   // Every win and every loss gets her (hersay.js) — the closing word said in the fight is not said
   // twice; a beast that walked off is told to her quietly, as before.
   // 收服之试 (battle.js § spared): won by sparing it — the 收服 seal on the stage, and her word is the taming's (hersay.js tamed).
-  else if (r.spared) wonOver([r.spared.creature], lang() === 'en'
+  if (r.spared) wonOver([r.spared.creature], lang() === 'en'
     ? `Spared ${r.spared.creature.name} at a quarter of its Life, two turns unstruck; it follows by ${r.spared.pool.name ?? 'that stretch'} now.`
     : `${r.spared.creature.name}只剩四分之一气血时，两回合没打它，收服了；它从此在${r.spared.pool.name ?? '那一带'}随你。`);
   else if ((r.outcome === 'won' || r.outcome === 'lost') && !b.lossOut) herFightOver(b, r);
@@ -5314,9 +5250,7 @@ async function settleBout(b, out = {}) {
   // The strip counts up once the room has closed and the eye is back on it.
   riseAfter = performance.now() + 600;
   keep({ walkedOut: null });
-  // A fight that ended today's rumor is its ending: one beat, the tale's.
-  const ended = (r.handed ?? []).some((h) => h.tale && h.ended);
-  await report(ended ? '[scene] tale end' : `[scene] ${r.outcome} ${id}`);
+  await report(`[scene] ${r.outcome} ${id}`);
   await refresh();
   // The rules' Look is in and any passage owed is drawn (watchTell): 所得 may stand, after it.
   if (view.spoils?.pending) show({ spoils: { ...view.spoils, pending: false } });

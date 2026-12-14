@@ -24,7 +24,7 @@ export const hasCompanion = state => Boolean(state.companion?.joined);
    Asleep she walks with the player — her past, her card in the bag — but she is not present: no
    lines of hers, no moments, no fights, and the engine keeps her out of the chat (SKILL.md
    `absent_until: companion.awake`). One thing wakes her outside the book: a small game that needs
-   her (a task or 传闻 game declaring `needs: "her"` — the 画猜 rounds), for as long as its round
+   her (a task game declaring `needs: "her"` — the 画猜 rounds), for as long as its round
    holds (`her_game`, rules/hergame.mjs; Hanli, 2026-10-19: 「平时和剧情对齐, 只有在小游戏里需要时醒着」).
    The game over, she is back in the 木牌. */
 export const HER_GAME_TTL_MS = 5 * 60 * 1000;
@@ -45,7 +45,7 @@ export function herOnStage(content, state, now = new Date()) {
   return Boolean(sc && sc.id === state.her_game.stage && sc.her === 'human');
 }
 /* Met and on her own line, awake or in the 木牌: a game that needs her may be offered from the token
-   (本王考考你, the 秘境 and 传闻 drawings) — starting it wakes her. */
+   (本王考考你, the 秘境 drawings) — starting it wakes her. */
 export const herNear = (content, state) => Boolean(state.companion?.joined && !herAway(content, state));
 /* Asleep by the book, as the save has walked it: the last scene passed whose ways on all put her to
    sleep (`sleeps`) or all wake her (`wakes`) says which — null when none has. Never a made world's. */

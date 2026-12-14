@@ -2,7 +2,7 @@
 // 「先补yinyue的游戏进目录吧」). They are rows of games.json `tupu.beside` (tupu-catalog.js besideCards reads them, tupu.js draws them):
 // adding the next one is one row. This holds the rows to the rules' own declared lists — every kind of the 小游戏抽屉
 // (rules/drawer-games.mjs DRAWER_KINDS, but its generic `board` and `story` families, which are their levels) and every daily game
-// out of the drawer (the `her` kind of rules/aside.mjs PLAY_KINDS: 今日传闻, 问签) has its card, 闭关 has none — and holds each
+// out of the drawer (the `her` kind of rules/aside.mjs PLAY_KINDS: 问签) has its card, 闭关 has none — and holds each
 // card's story tags to the story, and the player's page to what plays alone there.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -27,8 +27,8 @@ const page = (who) => execFileSync(process.execPath, [new URL('../tools/arcade-p
 
 /* The drawer's kinds a card must stand for: all but the generic families, whose levels are the 游戏 view's level cards already. */
 const LEVEL_FAMILIES = ['board', 'story'];
-/* The daily games out of the drawer: what the `her` kind opens on a day that has everything (a tale, no 签 drawn, nothing locked). */
-const DAILY = PLAY_KINDS.find((k) => k.kind === 'her').open(null, null, { tale: { title: '—' } }).map((o) => o.id);
+/* The daily games out of the drawer: what the `her` kind opens on a day that has everything (no 签 drawn, nothing locked). */
+const DAILY = PLAY_KINDS.find((k) => k.kind === 'her').open(null, null, {}).map((o) => o.id);
 
 test('every kind of the 小游戏抽屉 has one card beside the story — a new kind without one fails', () => {
   const kinds = DRAWER_KINDS.filter((k) => !LEVEL_FAMILIES.includes(k));
@@ -37,8 +37,8 @@ test('every kind of the 小游戏抽屉 has one card beside the story — a new 
   for (const r of rows.filter((x) => x.drawer)) assert.ok(kinds.includes(r.drawer), `${r.id}: drawer ${r.drawer} is a kind of rules/drawer-games.mjs`);
 });
 
-test('every daily game out of the drawer (今日传闻, 问签) has one card; 闭关 has none', () => {
-  assert.deepEqual(DAILY, ['tale', 'divine']);
+test('every daily game out of the drawer (问签) has one card; 闭关 has none', () => {
+  assert.deepEqual(DAILY, ['divine']);
   for (const d of DAILY) assert.equal(rows.filter((r) => r.daily === d).length, 1, `daily ${d}: one row`);
   for (const r of rows) assert.ok(Boolean(r.drawer) !== Boolean(r.daily), `${r.id}: a drawer kind or a daily game, one of them`);
   for (const r of rows.filter((x) => x.daily)) assert.ok(DAILY.includes(r.daily), `${r.id}: daily ${r.daily}`);

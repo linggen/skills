@@ -21,7 +21,6 @@
     0.6802
    ],
    "has": {
-    "seeds": true,
     "scene": "05-arrive",
     "games": [
      "wuziqi"
@@ -136,7 +135,6 @@
     0.6058
    ],
    "has": {
-    "seeds": true,
     "games": [
      "pintu"
     ]
@@ -167,8 +165,7 @@
     0.8193
    ],
    "has": {
-    "creature": "changyou",
-    "seeds": true
+    "creature": "changyou"
    },
    "line": {
     "zh": "彭蠡既猪，阳鸟攸居——大雁在这里过冬。",
@@ -196,7 +193,6 @@
     0.7438
    ],
    "has": {
-    "seeds": true,
     "games": [
      "wuziqi"
     ]

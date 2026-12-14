@@ -8,7 +8,6 @@ import { newState } from '../scripts/state.mjs';
 import { look, move } from '../scripts/rules.mjs';
 import { juanOpen, ofJuan, provinceOpen, placeOf, allPlaces, encounterOf } from '../scripts/rules/world.mjs';
 import { shelfOf } from '../scripts/rules/look.mjs';
-import { pickSeed } from '../scripts/rules/tale.mjs';
 import { dealMeet } from '../scripts/rules/road.mjs';
 import { drop } from '../scripts/rules/arms.mjs';
 import { inkMapOf } from '../scripts/rules/inkmap.mjs';
@@ -82,16 +81,6 @@ test('nothing of a later 卷 is met, sold, found, dropped or told', () => {
   // No shelf sells a thing of a later 卷.
   for (const p of allPlaces(content).filter(p => p.has?.shop)) {
     for (const i of shelfOf(content, p, free(p.id), NOW)) assert.ok((i.juan ?? 1) <= 1, `${p.id}: ${i.id}`);
-  }
-  // A seed of a later 卷 is never the day's.
-  for (let d = 1; d <= 40; d += 1) {
-    const now = new Date(Date.UTC(2026, 9, d, 4));
-    for (const place of ['ye', 'sishui']) {
-      const seed = pickSeed(content, free(place), now);
-      if (!seed) continue;
-      const prov = placeOf(content, place).province;
-      assert.ok(ofJuan(content, content.seeds[prov].seeds.find(x => x.id === seed.id), now), `${place} ${seed.id}`);
-    }
   }
   // The road deals no later beast and no later find.
   for (let d = 1; d <= 40; d += 1) {

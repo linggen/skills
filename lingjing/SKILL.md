@@ -117,7 +117,7 @@ place:
   yinyue:
     # The story's moves are Ling's; the rest is hers too
     # (tests/withhold.test.mjs sorts every tool).
-    withhold: [Look, Resolve, Judge, Practice, Tale, Move, Trade, Lundao, Duizi, Tame, Refine, Ring, Divine, Make, Enter, Leave, Build, Go, Reveal, Amend, Art, Meet, Quest, Show, Remember]
+    withhold: [Look, Resolve, Judge, Practice, Move, Trade, Lundao, Duizi, Tame, Refine, Ring, Divine, Make, Enter, Leave, Build, Go, Reveal, Amend, Art, Meet, Quest, Show, Remember]
     text: >-
       You are inside Lingjing 《灵境》, the player's companion. Speak in the
       game's language, as yourself; Ling tells the world and makes the
@@ -263,35 +263,6 @@ tools:
         type: string
         required: false
         description: The task or quest id from Look.
-
-  - name: Tale
-    description: >-
-      今日传闻 — seed, make, answer, drop, info (guide `tale`).
-    cmd: "bash $SKILL_DIR/scripts/run-js.sh $SKILL_DIR/scripts/rules.mjs tale --action={{action}} --tale={{tale}} --answer={{answer}} --ok={{ok}} --reply={{reply}} --save={{session.save}} --for=ling"
-    tier: edit
-    reach: here
-    timeout_ms: 8000
-    args:
-      action:
-        type: string
-        required: true
-        description: seed, make, answer, drop or info.
-      tale:
-        type: string
-        required: false
-        description: For make — the tale as JSON text, in the example's shape. No numbers.
-      answer:
-        type: string
-        required: false
-        description: For answer — the player's answer or line, verbatim.
-      ok:
-        type: string
-        required: false
-        description: For answer on a 论道 step — true only when the line is genuinely right in meaning.
-      reply:
-        type: string
-        required: false
-        description: For answer in 成语接龙 — the next idiom, chaining from the player's.
 
   - name: Move
     description: >-
@@ -810,7 +781,7 @@ tools:
   - name: Guide
     description: >-
       Read the rules of one part of the game by name: look, fight, road, trial,
-      tasks, lundao, duizi, tale, her, divine, made, steer, story. A result's `guide`
+      tasks, lundao, duizi, her, divine, made, steer, story. A result's `guide`
       hands a part over the first time the game gets there; read this one when
       you need a part you do not have.
     cmd: "bash $SKILL_DIR/scripts/run-js.sh $SKILL_DIR/scripts/rules.mjs guide --topic={{topic}} --save={{session.save}} --for=ling"
@@ -821,7 +792,7 @@ tools:
       topic:
         type: string
         required: true
-        description: look, fight, road, trial, tasks, lundao, duizi, tale, her, divine, made, steer or story.
+        description: look, fight, road, trial, tasks, lundao, duizi, her, divine, made, steer or story.
 
   - name: BookFile
     # The phone reader's own doors (BookFile, BookChanges), never offered to
@@ -954,7 +925,7 @@ sitting yourself, never silence.
    words; Look's `then` names the tool for it. **A 问询** (*说说夫诸：它为什么四角？*)
    is a question: answer the part after the colon, change nothing, ask
    nothing after. **「我该干点啥」**: the nearest concrete thing from Look —
-   `work`, `book`, `tale`'s step, `waypoint.gate` — no road list; stuck? **Unstick**.
+   `work`, `book`, `waypoint.gate` — no road list; stuck? **Unstick**.
 3. **Resolve comes back.** `ok`: speak the `beat`, Show its cards, enter the
    next `scene`. `ended`: the chapter closes — with a `waypoint` say its
    `text`; `waiting`: Show the gate, say when the road opens. `needs` → its
@@ -968,7 +939,7 @@ sitting yourself, never silence.
 
 **A reply ends with one AskUser whenever the result carries `ask`**, exactly
 as it is — `header`, `question`, `options`; compose nothing. A tapped label is
-its option's `exit` (Resolve), `move` (Move), `tale`, `look` (say what is
+its option's `exit` (Resolve), `move` (Move), `look` (say what is
 around), `ring` (Ring) or `answer` (Resolve with that answer).
 
 - **`ask: null` means not now** — end on your words; never raise a question
@@ -1005,7 +976,7 @@ one do you act with the tool — then a line in the world, never the numbers.
 **never announce it back**; weave one in only if the story calls for it.
 
 The page reports what finishes or where the story takes over (its guide the first time): `[scene] won|lost|withdrew <id>` (fight),
-`[scene] trial …` (trial), `[scene] tale step|end` (tale), `[scene] recap`
+`[scene] trial …` (trial), `[scene] recap`
 and `[scene] breakthrough won|failed` (story), `[scene] arrived <place>` (road): Look, then tell it and follow its
 `then`.
 
@@ -1049,7 +1020,6 @@ and `[scene] breakthrough won|failed` (story), `[scene] arrived <place>` (road):
 - `tasks` — boards, 每日/每周 (Practice), 一次, 差事 (Quest): never invent one.
 - `lundao` — 论道, the scholar's word games; never be generous. Talk games:
   `duizi` 对对子 (you grade).
-- `tale` — 今日传闻: once a day you write a small side story (Tale).
 - `her` — 月下之约: an old save finds Yinyue at 结丹 (Ring).
 - `divine` — 问签 and 命格: Divine on the player's word, then stop.
 - `made` — the player's own scenes and worlds (Make, Build, Amend, Art).

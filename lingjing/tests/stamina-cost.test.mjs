@@ -47,7 +47,7 @@ test('a board is priced by the game played: the 塔防 kits apart, 华容道 by 
   assert.deepEqual(['shouqiang', 'shoulu', 'sadoushou', 'sadou'].map(id => boardCost(content, 'game', row(id))), [5, 3, 1, 2]);
   assert.equal(boardCost(content, 'game', row('huarong')), pp.minutes['解谜']);
   assert.equal(boardCost(content, 'game', row('jinchat')), 1);
-  assert.equal(boardCost(content, 'game'), pp.minutes.default, '对对子 · 论道 · a 传闻 board: the default');
+  assert.equal(boardCost(content, 'game'), pp.minutes.default, '对对子 · 论道: the default');
   assert.equal(boardMinutes(content, { id: 'nope', mechanic: 'nope' }), pp.minutes.default);
   // 兽潮 is priced the same way, by tonight's kit.
   assert.equal(content.rewards.stamina.cost.shouchao, 'board');

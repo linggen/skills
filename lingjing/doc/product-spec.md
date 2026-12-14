@@ -42,8 +42,7 @@ All of it: story/jiuding-lu/DESIGN.md.
   you type and for what the rules hand her. The full book is one tap away (书).
 - **The fight is a card game** in 《炉石传说》's shape: cards you have earned,
   灵兽 you have tamed, 银月 in hand, 五行 counters.
-- **Errands** as in 《魔兽世界》: take, track, hand in where you stand; a daily
-  side story Ling writes (今日传闻); mini-games (洛书, 华容道, 炼丹, 论道 …).
+- **Errands** as in 《魔兽世界》: take, track, hand in where you stand; mini-games (洛书, 华容道, 炼丹, 论道 …).
 - **Your real life counts.** A workout, a disk scan, a review in the other
   Linggen apps pays 体力 and 修为 — the app is the witness, never a claim.
 - **The world remembers you.** Your own words, kept in the 恩仇簿, come back.

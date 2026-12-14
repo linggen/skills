@@ -31,7 +31,7 @@ export const FIELDS = {
   session: { op: ID, active_s: NUM, wall_s: NUM, why: ID },
   // A passage read on the stage: its scene, how many characters, how long it stood, skipped or read through.
   read: { scene: ID, chars: NUM, ms: NUM, active_s: NUM, skipped: BOOL, beats: NUM },
-  // A board, open → end. `source`: story · tray · errand · today · tale · arcade · show.
+  // A board, open → end. `source`: story · tray · errand · today · arcade · show.
   board: { id: ID, game: ID, level: ID, source: ID, scene: ID, task: ID, ms: NUM, active_s: NUM, outcome: ID, stars: NUM, grade: ID, retries: NUM, hints: NUM, asks: NUM, why: ID },
   // A fight: the beast, where, the hand, how it went, its turns, the odds chip the card showed.
   fight: { id: ID, beast: ID, place: ID, hand: NUM, outcome: ID, turns: NUM, chip: ID, odds: NUM, ms: NUM, active_s: NUM, source: ID },

@@ -8,12 +8,12 @@ import { afterBook, bookAhead, boxGivesWay, huiLineOf, MOMENTS, momentMay, onSta
 import { CARD_KINDS } from '../scripts/stage.mjs';
 import { sceneUnder } from '../scripts/dialogue.js';
 
-const cards = [{ card: 'meet', id: 'yinyue' }, { card: 'panel' }, { card: 'people' }, { card: 'board', id: 'deer-wind' }, { card: 'duel', id: 'longzhi' }, { card: 'tale' }, { card: 'lundao' }, { card: 'offer' }];
+const cards = [{ card: 'meet', id: 'yinyue' }, { card: 'panel' }, { card: 'people' }, { card: 'board', id: 'deer-wind' }, { card: 'duel', id: 'longzhi' }, { card: 'lundao' }, { card: 'offer' }];
 
-test('the games wait for the book: while a passage is ahead, no board, duel, 传闻 or 论道 stands; after it, all of them', () => {
+test('the games wait for the book: while a passage is ahead, no board, duel or 论道 stands; after it, all of them', () => {
   assert.deepEqual(afterBook(cards, true).map(c => c.card), ['panel', 'people']);
   assert.deepEqual(afterBook(cards, false), cards);
-  for (const k of ['board', 'duel', 'tale', 'lundao', 'meet', 'breakthrough', 'born', 'value']) assert.ok(!STANDS.has(k), k);
+  for (const k of ['board', 'duel', 'lundao', 'meet', 'breakthrough', 'born', 'value']) assert.ok(!STANDS.has(k), k);
 });
 
 // Live 2026-10-14: 可接的差事 stood behind 秦雁's large 亮相 card while the box told on. One thing on the
@@ -33,7 +33,7 @@ test('nothing stands while the story is told: only the header, the page\'s momen
 
 // Hanli, 2026-10-14 (at 三试: the box's 「继续」 under the 降妖 card's 出手): the early rule is gone —
 // no game stands over the passage, a fight no more than a board.
-test('no game stands over the passage: a fight, a 传闻, a 论道 wait for the book like a board', () => {
+test('no game stands over the passage: a fight, a 论道 wait for the book like a board', () => {
   assert.deepEqual(afterBook(cards, true).map(c => c.card), ['panel', 'people']);
   assert.equal(afterBook.length, 2, 'no `early` switch left');
   const page = fs.readFileSync(new URL('../scripts/lingjing.js', import.meta.url), 'utf8');
@@ -210,7 +210,7 @@ test('every card kind the stage can queue has a queue word in both languages, �
   const { WORDS } = await import('../scripts/cards.js');
   for (const lang of ['zh', 'en']) {
     assert.ok(WORDS[lang].queueKinds.next, `${lang} next`);
-    for (const k of ['handed', 'quest', 'road', 'offer', 'duel', 'tale', 'lundao', 'board', 'replay']) assert.ok(WORDS[lang].queueKinds[k], `${lang} ${k}`);
+    for (const k of ['handed', 'quest', 'road', 'offer', 'duel', 'lundao', 'board', 'replay']) assert.ok(WORDS[lang].queueKinds[k], `${lang} ${k}`);
   }
   const src = fs.readFileSync(new URL('../scripts/lingjing.js', import.meta.url), 'utf8');
   const body = src.slice(src.indexOf('function queueLabel'), src.indexOf('function putOff'));

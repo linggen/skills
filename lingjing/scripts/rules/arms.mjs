@@ -65,16 +65,9 @@ function convertDup(content, state, row) {
 /* What a creature carries, as a list: `drops` is one id or several. */
 export const dropsOf = creature => [creature?.drops ?? []].flat().filter(Boolean);
 
-/* One 符 into the bag — a rumor's finale leaves it. Null when the world has none. */
-function giveCharm(content, state) {
-  const charm = charmOf(content), n = content.rewards.growth?.charm?.tale_end ?? 0;
-  if (!charm || !n) return null;
-  return stow(content, state, charm.id, n, 'charm');
-}
-
 /* 一重 … 九重. The treasure grows with the story, never from a daily tap
    (redesign-v2 § 四: 温养 and 强化 were cut): one 重 each time a chapter ends
-   and each time 今日传闻's finale is won (rewards.json `growth.treasure`). */
+   and each night of 闭关 (rewards.json `growth.treasure`). */
 export const TREASURE_TOP = 9;
 /* The realm a cultivator may bind one at, and the material that names its element. */
 const REFINE_TIER = 'core';
@@ -98,7 +91,7 @@ function treasureBrief(content, state) {
   };
 }
 
-/* The story's growth, by what happened (`chapter` or `tale_end`): the 重 it
+/* The story's growth, by what happened (`chapter` or `seclusion`): the 重 it
    rose to, or null when there is no treasure, nothing to give, or it is at 九重. */
 function growTreasure(content, state, why) {
   const n = content.rewards.growth?.treasure?.[why] ?? 0;
@@ -177,4 +170,4 @@ const wornOf = (content, state, slot) => (state.wear?.[slot] && state.bag[state.
    fish for an easier one. */
 const duelSeed = (state, creature, now) => `${dayKey(now)}|${creature.id}|${seedOf(state)}`;
 
-export { lootOf, convertDup, artBrief, artOf, artsBrief, canRefine, charmOf, drop, duelSeed, giveCharm, growTreasure, learn, refineWith, tierRank, treasureBrief, wornOf };
+export { lootOf, convertDup, artBrief, artOf, artsBrief, canRefine, charmOf, drop, duelSeed, growTreasure, learn, refineWith, tierRank, treasureBrief, wornOf };

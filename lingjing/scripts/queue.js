@@ -29,8 +29,8 @@ export const STANDS = new Set(['people', 'goal', 'memory', 'homing', 'doors', 'u
 export const MOMENTS = ['piece', 'doors', 'feat', 'memory', 'homing', 'unfold'];
 
 /* No game stands over the passage (Hanli, 2026-10-14: 「小游戏，和剧情不要同时显示」; then at
-   三试, the box's 「继续」 under the 降妖 card's 出手 — two things to tap). A board, a fight, a
-   传闻 or a 论道 waits for the passage that leads into it, like every card that does not STAND;
+   三试, the box's 「继续」 under the 降妖 card's 出手 — two things to tap). A board, a fight
+   or a 论道 waits for the passage that leads into it, like every card that does not STAND;
    a scene's own game waits for the box to be put away (lingjing.js stageNow), and the box
    steps aside for a game in play (boxGivesWay `game`). The early rule (2026-10-05: the scene's
    fights over the box past its caption) is gone. */

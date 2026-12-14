@@ -347,7 +347,7 @@ function pillAt(content, s, id) {
 
 /* Every single 修为 source, each at the layer it is met on, weighed against its own declared size (Hanli 2026-11-10: a rule red
    on designed things is noise). Two kinds of row:
-   - designed — a night's 闭关, a day's · week's · month's 功课, a day's wall tags, the sized tables (今日传闻's step and end, a
+   - designed — a night's 闭关, a day's · week's · month's 功课, a day's wall tags, the sized tables (a
      奇遇, a 路遇), a family pill by its 转's nights: its size is the master table's, so it is weighed against that size as the
      rules pay it (`want`), red only when they pay more (`over`);
    - authored — a scene's way on, a board's own grant, an errand's, a thing's, a 人间功课 meaning, a trial win, an 对子 mark, the
@@ -404,7 +404,7 @@ function sources(ctx) {
     for (const [k, m] of Object.entries(content.gongke?.kinds ?? {})) if (m.own) put('own', `${k}:${l.key}`, `${k} (own) · ${l.name}`, at, ownXiuwei(content, s, m.own), (m.own.xiuwei_games ?? m.own.games) != null ? authored('share_games', m.own.xiuwei_games ?? m.own.games) : authored('gongke', m.own.units));
     // 师父传印's lesson, drill and errand step (tasks/happenings.json `own`, chuanyin.json): the board pays so many small games, against the same class.
     for (const t of content.tasks.tasks) if (t.own?.games) put('own', `${t.id}:${l.key}`, `${t.id} (own) · ${l.name}`, at, ownXiuwei(content, s, t.own), authored('share_games', t.own.games));
-    for (const t of ['chance', 'meet', 'tale', 'tale_end']) put(t, `${t}:${l.key}`, `${t} · ${l.name}`, at, unitsPay(content, s, sizedUnits(content, t)), { class: t, ...want(sizedUnits(content, t)) });
+    for (const t of ['chance', 'meet']) put(t, `${t}:${l.key}`, `${t} · ${l.name}`, at, unitsPay(content, s, sizedUnits(content, t)), { class: t, ...want(sizedUnits(content, t)) });
     for (const [d, w] of Object.entries(content.meets?.trial?.win ?? {})) put('trial', `trial-${d}:${l.key}`, `trial ${d} · ${l.name}`, at, unitsPay(content, s, w.units), authored('trial', w.units));
   }
   // A family pill (its 转's nights of 闭关, content.mjs pillPay) where it is met: against those nights there.

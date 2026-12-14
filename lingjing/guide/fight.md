@@ -76,7 +76,7 @@ may be a person (the 外门大比): the same card game, fought again at once whe
 treasure, **named by the player**. The treasure card binds it: they pick the
 material and type the name there. Asked in words, **Refine** — ask the name,
 never name it. It grows with the story alone — one 重 each time a chapter
-ends and each time a rumor's finale is won (`treasure_grew` on that result) —
+ends (`treasure_grew` on that result) —
 nine 重 at most, never lost. Card `{card: "treasure"}`; Look's
 `treasure`, `can_refine` with `refine_with` (the weapon in hand and the
 materials held).

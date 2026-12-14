@@ -345,7 +345,7 @@ const placeName = (content, state, place) => ({ id: place.id, name: pick(place.n
    day, and a taming by what it likes from the bag. Nothing while a scene
    runs here — the scene's own exits take over. */
 const hauntId = creature => `haunt:${creature}`;
-/* A haunt whose beast is fought — a bounty, a road beast, a rumor's finale;
+/* A haunt whose beast is fought — a bounty, a road beast;
    a beast caught instead (`catch`) is never offered as a fight. */
 const huntable = (content, p, now = new Date()) => Boolean(p?.has?.creature) && metNow(content, p.has.creature, now) && !creatureOf(content, p.has.creature)?.catch;
 const caughtBy = (state, creature) => Boolean(creature.catch) && state.tasks?.[creature.catch]?.status === 'done';
@@ -645,7 +645,7 @@ function placeBrief(content, state, now = new Date()) {
     ...(state.pass ? { pass: { to: placeName(content, state, placeOf(content, state.pass.to)), quest: state.pass.quest } } : {}),
     has: {
       creature: has.creature && metNow(content, has.creature, now) && !waitingHere(content, state).has(has.creature) ? { id: has.creature, name: pick(creatureOf(content, has.creature).name, lang) } : null,
-      seeds: Boolean(has.seeds), shop: Boolean(has.shop || visitor), scene: has.scene ?? null,
+      shop: Boolean(has.shop || visitor), scene: has.scene ?? null,
     },
     ...(shop ? { shop: { name: pick(shop.name, lang) ?? null, keeper: pick(shop.keeper, lang) ?? null, open: shopOpen(shop, state, content), ...(!shopOpen(shop, state, content) && shop.shut ? { shut: pick(shop.shut, lang) } : {}) } } : {}),
     roads: roadsOf(content, state, place).map(id => placeOf(content, id)).filter(p => !hiddenRoom(content, state, p)).map(p => ({

@@ -22,7 +22,6 @@
     0.3411
    ],
    "has": {
-    "seeds": true,
     "scene": "03-arrive"
    },
    "line": {
@@ -74,7 +73,7 @@
     0.8596,
     0.3088
    ],
-   "has": { "seeds": true, "games": ["xiangqi", "lundao"] },
+   "has": { "games": ["xiangqi", "lundao"] },
    "line": {
     "zh": "稷门之下，先生们还在争。",
     "en": "Under the Ji Gate the masters are still arguing."
@@ -157,8 +156,7 @@
     0.3505
    ],
    "has": {
-    "creature": "tongtong",
-    "seeds": true
+    "creature": "tongtong"
    },
    "line": {
     "zh": "岱宗。日观峰上看得见海。",
@@ -186,7 +184,7 @@
     0.9061,
     0.3856
    ],
-   "has": { "seeds": true, "games": ["pintu"] },
+   "has": { "games": ["pintu"] },
    "line": {
     "zh": "秦始皇在这儿望过海。碑上的字磨平了一半。",
     "en": "The First Emperor looked out to sea from here. Half the stone's characters are worn away."
@@ -211,7 +209,7 @@
     0.9943,
     0.2842
    ],
-   "has": { "seeds": true, "games": ["huarong"] },
+   "has": { "games": ["huarong"] },
    "line": {
     "zh": "天尽头。太阳从这儿出来。",
     "en": "The end of the land. The sun rises here first."
@@ -236,7 +234,7 @@
     0.9595,
     0.3411
    ],
-   "has": { "seeds": true, "games": ["wuziqi"] },
+   "has": { "games": ["wuziqi"] },
    "line": {
     "zh": "海上第一名山。道士在山里。",
     "en": "The first mountain on the sea. Daoists live in its hills."

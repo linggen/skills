@@ -34,12 +34,6 @@ export function lineHere(look) {
 const ON_ROAD = { chance: m => !m.missed && !m.taken, find: () => true, riddle: () => true, trial: m => Boolean(m.options) };
 export const onRoad = m => Boolean(m && !m.veiled && ON_ROAD[m.kind]?.(m));
 
-/* 传闻's step, when it is to be played on this very spot. */
-export function taleHere(look) {
-  const t = look?.tale;
-  return t?.step?.at?.here && !t.ended && !t.dropped ? t.step : null;
-}
-
 /* 银月 walks with him and is awake — and not away on another line (a 今
    interlude, companion.mjs herAway): the coins are hers to throw. */
 export const herAwake = look => Boolean(look?.companion?.joined && !look.companion.asleep && !look.companion.away);
@@ -185,8 +179,6 @@ export const CARD_KINDS = {
   //                               day's 机缘, or the ways of a 抉择, until it is answered
   item: { holds: true }, //        a shelf to buy from
   quest: { holds: look => Boolean(lineHere(look)) }, // the search's step, only when it can be taken on this spot
-  // 传闻's step where he stands: its board, its riddle, its 论道. A fight finale's own duel card holds instead.
-  tale: { holds: look => Boolean(taleHere(look)) && look.tale.step.game !== 'duel' },
   // A beast that can still be met today. Won, withdrawn or tamed, its card is a record, not an ask.
   duel: { holds: (look, card) => { const e = look?.place?.encounter; return !e || e.game?.id !== card.id || !(e.won || e.withdrawn || e.tamed); } },
   hexagram: { holds: false }, //   the day's coins: optional, never what an arrival is about
@@ -216,8 +208,8 @@ export function stageHolds(look, cards) {
 
 /* A board whose task is done for the day (the tray's 已完成) never stands on
    the stage — not even one Ling showed (his, 2026-09-24: 「炼丹卡住了，不让点」).
-   An errand or a 传闻 step that reopens it is another board: `for_errand`
-   (offered again), or the rumor's own `tale:` board. A board named by its
+   An errand that reopens it is another board: `for_errand`
+   (offered again). A board named by its
    game (lianliankan) is its task's. */
 const taskOfBoard = (look, id) => (look?.tasks ?? []).find(t => t.id === id) ?? (look?.tasks ?? []).find(t => t.kind === 'board' && t.game === id);
 export const boardDoneToday = (look, id) => {
@@ -257,8 +249,6 @@ export function stageCards(look, { focus = [], fight = false } = {}) {
   // …save inside a 秘境 run paid at the door (rules/mijing.mjs `door_paid`): its rooms cost nothing, the run goes on.
   if (look.stamina?.empty && !(look.mijing?.inside && look.mijing.door_paid)) head.push({ card: 'empty' });
   if (look.quest) head.push({ card: 'quest' });
-  // 传闻: the step before him — one card, in the queue near the search's.
-  if (taleHere(look)) head.push({ card: 'tale' });
   // Where the story waits — one slim line, no buttons. It was a whole card
   // with the book under it until 2026-09-21, and three tall cards crowded the
   // stage (his: 「current UI is crowded」); the card and the book now open from
@@ -483,7 +473,7 @@ export const MAIN = [
   { kinds: ['fight', 'seclusion', 'seclude'] }, //                      the fight, 闭关
   { kinds: ['meet', 'panel', 'value', 'born', 'breakthrough'], together: true }, // the scene waiting on a choice, its new faces first
   { kinds: ['board', 'duel', 'lundao', 'duizi', 'mijing'] }, //  a game to play here
-  { kinds: ['handed', 'quest', 'tale', 'road', 'offer'] }, //            the line, one at a time
+  { kinds: ['handed', 'quest', 'road', 'offer'] }, //                   the line, one at a time
   { kinds: ['building', 'empty'] }, //                                   the page's own notices
   { kinds: ['next'] }, //                                                where the story goes, when nothing else is a thing to do
   { kinds: ['codex', 'creature', 'item', 'map', 'traits', 'gate', 'tribulation', 'treasure'] }, // what Ling showed
@@ -557,7 +547,7 @@ export function stageSlots(look, cards = [], { skip = [] } = {}) {
    on a card is never also an option in the chat, whichever side it came from.
 
    The keys match an `ask` option's own fields: `divine`, `ring`,
-   `tale`, `move:<place>`, `exit:<id>`, `tame:<creature>` — and only
+   `move:<place>`, `exit:<id>`, `tame:<creature>` — and only
    those: a key no option can carry owns nothing (the `quest:` and `duel:`
    keys went, review 2026-09-24 — the question never offers 接下 or 出手). */
 export function stageOwns(look, cards) {
@@ -591,7 +581,7 @@ export function askMinusStage(ask, owns) {
   if (!ask) return null;
   // A riddle's answer to an exit is that exit's too: a panel holding the exit holds its answers (cards.js
   // riddleTapHtml) — asked in the chat as well, the AskUser held the turn over chips already on the stage (11-04).
-  const key = o => (o.divine ? 'divine' : o.ring && !o.answer ? 'ring' : o.tale ? 'tale'
+  const key = o => (o.divine ? 'divine' : o.ring && !o.answer ? 'ring'
     : o.move ? `move:${o.move}` : o.exit ? `exit:${o.exit}` : o.tame ? `tame:${o.tame}` : null);
   const options = ask.options.filter(o => { const k = key(o); return !k || !owns.has(k); });
   // A question needs two ways out of it; fewer than that and the stage is the

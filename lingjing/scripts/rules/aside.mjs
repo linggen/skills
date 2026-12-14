@@ -64,13 +64,10 @@ export const PLAY_KINDS = [
     // Never dealt by a draw (Hanli 11-09: 「手机上闭关不用放主页面常驻, 全部里有就行」): it stands in 全部 all day
     // (rules/agenda.mjs `standing`).
     tray: (content, state, view) => (secludable(content, state, view) ? [{ id: 'seclusion', left: { unit: 'today' }, opens: 'seclude', stage: 'seclude', standing: true }] : []) },
-  { kind: 'her', // 今日传闻 (rules/tale.mjs): the story's own thread, on its card — and 论道 · 定数, her words with him — and
+  { kind: 'her', // 论道 · 定数, her words with him — and
     // 问签 (rules/fortune.mjs), once a real day: never in the 小游戏抽屉 (Hanli 2026-12-09: 「问签不进抽屉」), its own way in.
-    open: (content, state, view) => [
-      ...(view?.tale && !view.tale.dropped ? [{ id: 'tale', title: view.tale.title ?? null }] : []),
-      ...(view && !view.divination && !lockedIn(view, 'divine') ? [{ id: 'divine' }] : []),
-    ],
-    takes: verb => ['tale', 'lundao', 'divine', 'fate'].includes(verb),
+    open: (content, state, view) => (view && !view.divination && !lockedIn(view, 'divine') ? [{ id: 'divine' }] : []),
+    takes: verb => ['lundao', 'divine', 'fate'].includes(verb),
     // In the tray: 问签, till the day's 签 is drawn.
     tray: (content, state, view) => (view && !view.divination && !lockedIn(view, 'divine') ? [{ id: 'divine', left: { unit: 'today' }, opens: 'divine', stage: 'hexagram' }] : []) },
   // `in: 'shi'`: the 事 book lists it (cards.js bookPopHtml) — one place for one thing, the tray holds games only
@@ -106,7 +103,7 @@ export const ASIDE_REFUSED = new Set(['move', 'go', 'resolve', 'judge', 'travel'
   // 旁炉 (rules/panglu.mjs): a batch at the 丹房's side furnace — no kind takes it; it waits for the book.
   'panglu']);
 /* Verbs some kind may take (a call each kind's `takes` answers); else refused. */
-export const ASIDE_KIND_VERBS = new Set(['drawer', 'task', 'win', 'duel', 'reroll', 'tame', 'yaoshou', 'seclude', 'duizi', 'kao', 'tale',
+export const ASIDE_KIND_VERBS = new Set(['drawer', 'task', 'win', 'duel', 'reroll', 'tame', 'yaoshou', 'seclude', 'duizi', 'kao',
   'lundao', 'divine', 'fate']);
 
 /* What may be played now, while set aside (or, before, whether the control has anything to offer). */

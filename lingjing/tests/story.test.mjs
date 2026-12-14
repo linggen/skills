@@ -83,14 +83,13 @@ test('mid-chapter: the chapters ended and the current one, recaps in the order p
   for (const sc of Object.values(content.chapters['03-qing'].scenes)) assert.equal(text.includes(pz(sc.recap)), false);
 });
 
-test('the people met: the scenes\' cast, beasts tamed and fought, rumor folk — and her memories once she walks along', () => {
-  const s = at('02-yan', [], { cast: ['fuzhu'], duels: { paoxiao: { day: '2026-09-10', outcome: 'won' } }, known: [{ id: 'old-li', name: '老李', role: '渔夫', voice: '慢', from: '河上灯' }] });
+test('the people met: the scenes\' cast, beasts tamed and fought — and her memories once she walks along', () => {
+  const s = at('02-yan', [], { cast: ['fuzhu'], duels: { paoxiao: { day: '2026-09-10', outcome: 'won' } } });
   const r = story(s, content, ctx()).result;
   const kinds = Object.fromEntries(r.people.map(p => [p.id, p.kind]));
   assert.equal(kinds.fuzhu, 'tamed');
   assert.equal(kinds.longzhi, 'story', 'met in the prologue\'s third trial');
   assert.equal(kinds.paoxiao, 'fought', 'no longer at 冀\'s altar (古十, 2026-09-30): fought, never met in a scene');
-  assert.equal(kinds['known:old-li'], 'known');
   assert.ok(!r.people.some(p => p.id === 'yinyue'), 'she is her own page');
   // 「银月记起的」 is 银月的记忆 unlocked (memories.json), none before a 鼎 brings one home.
   assert.deepEqual(story({ ...s, companion: { joined: '2026-09-01' } }, content, ctx()).result.her, []);
@@ -248,8 +247,9 @@ test('the command line: owed on the first call after a while away, kept without 
 
 test('the page\'s book draws the read as it is — every word escaped, a dark cauldron its province only', async () => {
   const { luHtml, titleCardHtml } = await import('../scripts/lu.js');
-  const s = at('02-yan', roadOf('02-yan').slice(0, 1), { companion: { joined: '2026-09-01' }, memories: [1], known: [{ id: 'x', name: '<img src=x onerror=alert(1)>', role: 'r', voice: 'v', from: '"t"' }] });
-  const book = story(s, content, ctx()).result;
+  const s = at('02-yan', roadOf('02-yan').slice(0, 1), { companion: { joined: '2026-09-01' }, memories: [1] });
+  const book = { ...story(s, content, ctx()).result };
+  book.people = [...book.people, { id: 'x', name: '<img src=x onerror=alert(1)>', kind: 'fought', from: '"t"' }];
   const html = luHtml(book, { lang: 'zh', her: '银月' });
   assert.equal(html.includes('<img src=x'), false);
   assert.ok(html.includes('&lt;img'));

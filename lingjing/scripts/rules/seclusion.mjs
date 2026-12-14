@@ -307,7 +307,7 @@ function julinLaid(content, s, now, n) {
    verb stand. `true` holds the verb; a function holds only the calls it says. 问签 (`divine`) stands too: the day's
    签 is drawn in the morning, often before 出关 (Hanli 11-03: 「闭关也能摇签」). */
 const SECLUSION_HOLDS = {
-  resolve: true, move: true, go: true, enter: true, leave: true, trade: true, tale: a => !['info', 'seed'].includes(a.action),
+  resolve: true, move: true, go: true, enter: true, leave: true, trade: true,
   meet: true, tame: true, refine: true, task: a => a.action !== 'list', win: true, duel: true, travel: true, build: true,
   load: true, make: true, amend: true, lundao: true, ring: true, deck: true, fantong: a => a.action === 'feed', haggle: true, duizi: a => ['open', 'reverse'].includes(a.action),
   quest: a => !['info', 'kaifu'].includes(a.action), drawer: a => a.action === 'play',
