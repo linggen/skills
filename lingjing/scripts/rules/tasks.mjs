@@ -11,7 +11,7 @@ import { addStamina, boardCost, dayKey, staminaCost, lockedOf, periodKey, pick, 
 import { drop } from './arms.mjs';
 import { cardCatalog, fightPill, fightSetup, grantFrom, readOf, recordDuelOutcome, spentCharms, winCard } from './cards.mjs';
 import { POUCH_MAX } from '../battle.js';
-import { clone, gainsOf, pay, refuse, replaying, spendStamina } from './core.mjs';
+import { clone, fightHeld, gainsOf, pay, refuse, replaying, spendStamina } from './core.mjs';
 import { choreCounts, choreGrant, isOnce, ownOf, questDone } from './chores.mjs';
 import { payMeaning } from './gongke.mjs';
 import { advance, countsOf, questDoneBefore, questOf, taskOf } from './errands.mjs';
@@ -461,6 +461,7 @@ export function duel(state, content, ctx, args) {
     if (!hunt && !again && today?.day === day && today.outcome === 'withdrew') return refuse('spent-today', null, { game: id });
     if (!hunt && today?.day === day && today.outcome === 'won') return refuse('subdued-today', null, { game: id });
     if (exit && s.wins?.[id]) return refuse('won-already', null, { game: id, exit: exit.id });
+    if (exit && fightHeld(s, exit)) return refuse('needs', pick(exit.refuse, state.lang), { game: id, task: exit.needs.task });
     if (s.fight && s.fight.game !== id) return refuse('in-a-fight', null, { game: s.fight.game });
     // Roots unread, only a trial is fought (the 三试, before the 入门仪式): with the rootless starter (cards.mjs fightSetup).
     if (!s.traits?.length && !game.retry) return refuse('no-traits', null);

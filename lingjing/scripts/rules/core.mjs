@@ -32,6 +32,12 @@ import { closeStretch, endsStretch, floorOf, joinPaid, landedOnly, stretchShown,
 const refuse = (refused, say, extra = {}) => ({ state: null, result: { ok: false, refused, say: say ?? null, ...extra } });
 const clone = state => structuredClone(state);
 
+/* A scene's fight waits on the board before it in the passage (守家 phase 2, 2026-12-13: 灵草谷's ridges, then the 犰狳): the
+   exit's `needs.task`, which content.mjs gives every way on from the last board. Until that board is played the fight is not
+   offered — never a fight won and its way on then refused. The one decision; read by Look (exitBrief `held`: stage.mjs stands no
+   出手 card) and by the duel verb's door (tasks.mjs duel). The panel's taps wait under an open board already (cards.js gameOpen). */
+export const fightHeld = (state, exit) => Boolean(exit?.needs?.task) && state.tasks?.[exit.needs.task]?.status !== 'done';
+
 export function meets(state, needs, now = new Date(), sceneId = state.scene) {
   if (needs.bag && !(state.bag[needs.bag] > 0)) return false;
   if (needs.task && state.tasks[needs.task]?.status !== 'done') return false;

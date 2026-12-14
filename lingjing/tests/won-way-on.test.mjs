@@ -109,7 +109,10 @@ test('every exit duel in the world goes the same way: one per scene, with a way 
       // A stay (古八's 腊八 final, 09-dabi/dabi) leads on by its mark: the scene's next way waits on it.
       const onward = e.stay && e.mark && sc.exits.some(x => x !== e && x.next && x.needs?.mark === e.mark);
       assert.ok(e.next || e.ends || onward, `${sc.id}/${e.id}: a won fight leads somewhere`);
-      assert.ok((!e.stay || onward) && !e.needs, `${sc.id}/${e.id}: nothing but the win stands before it`);
+      // The one need a fight's exit may carry is the board before it in the passage, the one content.mjs derives (`needs.task`
+      // = the scene's last board): the fight itself waits for that board (rules/core.mjs fightHeld), so once won nothing stands.
+      const board = sc.offers?.tasks?.at(-1);
+      assert.ok((!e.stay || onward) && (!e.needs || (board && JSON.stringify(e.needs) === JSON.stringify({ task: board }))), `${sc.id}/${e.id}: nothing but the win stands before it`);
       // What Look hands the page for it, won: the one way on.
       const l = { scene: { exits: sc.exits.map(x => ({ id: x.id, ...(gameOf(x) ? { game: gameOf(x), won: x === e } : {}) })) } };
       assert.equal(wonWayOn(l)?.id, e.id, `${sc.id}`);
@@ -119,6 +122,25 @@ test('every exit duel in the world goes the same way: one per scene, with a way 
   // 三试, 秘境, 药园, 冰夷's 双龙, and the nine 鼎 fights (the 外门大比's three rounds are 格斗 boards since 2026-10-31).
   for (const at of ['00-longzhi/subdue', '01-rise/stand', '02-lake/subdue']) assert.ok(duels.includes(at), at);
   for (const at of ['wm-fushi/flip', 'wm-lun2/dodge', 'wm-juesai/face']) assert.ok(!duels.includes(at), `${at}: 格斗 now`);
+});
+
+/* 灵草谷 (守家 phase 2, 2026-12-13): the first scene with a board before its fight — the ridges' night, then the 犰狳. The 出手
+   waits for the board (rules/core.mjs fightHeld): no card, the door refuses with the board's line; the board played, the card
+   stands; the fight won, 「接着」 leads on — never a win then a refused way on. */
+test('a fight with a board before it: no 出手 until the board is played, then the card, then the win leads on', () => {
+  const CH = content.chapters['00-zhuji'], sc = CH.scenes['09-lingcao'], e = sc.exits.find((x) => gameOf(x)?.kind === 'duel');
+  const s0 = { ...newState(content, 'zh', NOW), chapter: '00-zhuji', scene: '09-lingcao', place: sc.at, ended: ['00-prologue', '00-waimen'], tier: 'qi', step: 5,
+    traits: ['metal', 'wood'], stamina: 100, stamina_at: NOW.toISOString(), done_scenes: ['wm-heluo'] };
+  const open = { ...s0, tasks: { 'lingcao-shouye': { status: 'offered' } } }, played = { ...s0, tasks: { 'lingcao-shouye': { status: 'done' } } };
+  const cards = (s) => stageCards(look(s, content, ctx())).map((c) => `${c.card}:${c.id ?? ''}`);
+  assert.ok(cards(open).includes('board:lingcao-shouye') && !cards(open).includes(`duel:${e.game.id}`), JSON.stringify(cards(open)));
+  const door = duel(open, content, ctx(), { id: e.game.id }).result;
+  assert.equal(door.refused, 'needs');
+  assert.equal(door.say, '三更还没到——先守住田埂。');
+  assert.ok(cards(played).includes(`duel:${e.game.id}`), JSON.stringify(cards(played)));
+  const won = { ...played, wins: { [e.game.id]: NOW.toISOString() } };
+  assert.equal(wonWayOn(look(won, content, ctx()))?.id, e.id);
+  assert.equal(resolve(won, content, ctx(), { exit: e.id }).state.scene, e.next);
 });
 
 /* The same class (2026-10-15, live at 00-hall): the story view played the

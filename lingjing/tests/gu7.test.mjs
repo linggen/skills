@@ -48,6 +48,8 @@ BOARDS['09-furnace'] = ['furnace-ding'];
 Object.assign(BOARDS, { '09-xie': ['nianyao-canju'], '09-jiuge': ['jiuge-xunsi', 'jiuge-yubu'], '09-furnace': ['furnace-deng', 'furnace-ding'], '09-danfang': ['danfang-min'], '09-year': ['year-kanlu'], '09-fangshi': ['fangshi-qian', 'fangshi-liuyun'], '09-futian': ['futian-suifeng', 'futian-spar'] }, YEARS);
 // the reading cap (2026-12-10): 灵草谷's night told at the market's head, 守墙关 · 集珠 over it; 一水's 跑 after the reed
 Object.assign(BOARDS, { '09-fangshi': ['lingcao-jizhu', 'fangshi-qian', 'fangshi-liuyun'], '09-yishui': ['yishui-reed', 'yishui-pao'] });
+// 守家 phase 2 (2026-12-13): 灵草谷's ridges before the 犰狳, its fight waiting on it (rules/core.mjs fightHeld)
+BOARDS['09-lingcao'] = ['lingcao-shouye'];
 const THREE = { '09-fangshi': '2026-12-10, for Hanli: 灵草谷\'s night moved to the market\'s head, its board before 钱掌柜 and 流云剑' };
 const RISES = { '09-furnace/fire': 5, '09-year/futian': 5, '09-yishui/night': 6, '09-futian/spar': 7 };
 
@@ -136,6 +138,7 @@ test('walking 古七 by its boards and fights: 修为 rises at each cultivation 
   assert.deepEqual([s.scene, s.step], ['09-lingcao', 5], '伏天 moves nothing (and holds nothing since 2026-11-03)');
   const lc = look(s, content, ctx()).scene.exits.find((e) => e.id === 'fight');
   assert.equal(lc.duel.creature.id, 'qiuyu');
+  s = play(s, 'lingcao-shouye'); // 守家 · 田埂上一夜 (2026-12-13): the ridges first, then the 犰狳
   s = go({ ...s, wins: { ...s.wins, 'lingcao-qiuyu': NOW.toISOString() } }, 'fight');
   assert.equal(s.scene, '09-fangshi');
   s = go(play(play(play(s, 'lingcao-jizhu'), 'fangshi-qian'), 'fangshi-liuyun'), 'autumn');

@@ -369,3 +369,15 @@ ledges, a bare stretch; wind and grit drawn), its 塔防 row and `zl-cliff-shang
 **The last three fights, after (2026-10-31):** 邹青松 (第五回 · wm-xirang), 九层师兄 (第八回 · 09-laba), 老井 (第九回 · 01-laojing) are 格斗
 boards (§ 格斗: every story fight); per 回 第五回 5 · 0 · 2 · 0 → 5 · 1 · 2 · 0, 第八回 10 · 1 · 3 · 2 → 10 · 2 · 3 · 2, 第九回 2 · 0 · 1 · 1 →
 2 · 1 · 1 · 1; 古 50 · 11 · 13 · 7 → 50 · 14 · 13 · 7 (塔防 60%).
+
+## 守家 phase 2 (2026-12-13)
+
+The 守家 rebuild's second phase (design.md § 守家; review `shoujia.md`). Two changes to where 守家 stands in the book:
+
+- **古二–三's four 守家 boards whose scene has no 守 deal from the ladder now.** 练功 · 水桶 (`zl-notice-shuitong`), 腿缝里 ·
+  钻过去 (`zl-steps-tuifeng`), 门板 (`zl-shijie-menban`) and 正殿外 (`zl-hall-hong`) are gone as story levels; their tasks keep their
+  slot and are retitled 「… · 岔路」, a cell `deal: "series"` each, so the reader meets the ladder's 零 steps there (two mouths, the
+  fork, 顶, 柴垛). 交租 stays the book's.
+- **New: 灵草谷 · 田埂上一夜** (`lingcao-shouye`, 第七回 · 09-lingcao, after ¶6 — the hoe handle — before 「三个人在田埂上蹲了一夜」):
+  the night on the ridges before 三更; two ridges join before the herb rows; 阿禾's 木藤 with the talismans. The 犰狳 stays the
+  scene's card fight after it.

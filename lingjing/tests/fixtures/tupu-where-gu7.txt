@@ -127,10 +127,11 @@
    ¶ 4  灵石呢，起先是执事堂西墙上挣的。  (16)
    ¶ 5  年三入了秋，他揭了头一块牌：蒙山北灵草谷…  (212)
    ¶ 6  灵草谷在蒙山北，走大半天，谷里的田全种着…  (265)
+   ▸ board after ¶6: lingcao-shouye · 灵草谷 · 田埂上一夜 · shoulu.lingcao-shouye
    ¶ 7  三个人在田埂上蹲了一夜。三更过后，那东西…  (109)
    ¶ 8  她蹲下去，没看那只妖的肚皮，看的是它身上…  (117)
    ¶ 9  那只犰狳的眼皮动了。  (10)
-   read between nodes: start → end (+ exit): 2,774  !! over 2,200
+   read between nodes: start → lingcao-shouye: 750 | lingcao-shouye → end (+ exit): 2,024
 
 == 09-fangshi  蒙山北灵草谷 → 彭城坊市 · 钱掌柜的铺子 → 后山崖顶   (00-zhuji · h11 · main line 7/12)
    1,979 字 · 14 ¶ · exit autumn → 09-suifeng, 0 字
@@ -258,7 +259,8 @@
    09-furnace → 09-furnace:furnace-ding: 932
    09-furnace:furnace-ding → 09-danfang: 1,708
    09-danfang → 09-year: 1,978
-   09-year → 09-lingcao/fight: 1,833
+   09-year → 09-lingcao: 1,597
+   09-lingcao → 09-lingcao/fight: 236
    09-lingcao/fight → 09-fangshi: 1,961
    09-fangshi → 09-fangshi:fangshi-qian: 848
    09-fangshi:fangshi-qian → 09-fangshi:fangshi-liuyun: 958

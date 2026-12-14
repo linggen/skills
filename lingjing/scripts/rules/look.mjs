@@ -20,7 +20,7 @@ import { doorOffers } from './pouch.mjs';
 const hintsOf = (state, game, lang) => { const h = (game.hints ?? []).filter(x => heldMark(state, x.mark)).map(x => pick(x.say, lang)); return h.length ? { hints: h } : {}; };
 import { callDue, companionOf, hasCompanion, herAwake, herAway, herCard, herGameNow, questBrief, recalledOf } from './companion.mjs';
 import { fightStuck } from './skips.mjs';
-import { clone, paysOf, riddleOf, riddleOpen, triedToday } from './core.mjs';
+import { clone, fightHeld, paysOf, riddleOf, riddleOpen, triedToday } from './core.mjs';
 import { staminaBrief } from './daily.mjs';
 import { danduBrief } from './dandu.mjs';
 import { pangluBrief } from './panglu.mjs';
@@ -457,6 +457,7 @@ function exitBrief(content, state, exit, button, ctxNow = new Date(), scene = sc
       brief.duel = duelBrief(content, state, game, ctxNow);
       // A story fight may be left from the first moment (rules/skips.mjs fightStuck).
       if (fightStuck(content, state, game)) brief.stuck = true;
+      if (fightHeld(state, exit)) brief.held = true; // the board before it first (core.mjs fightHeld)
     }
   }
   if (exit.value) brief.value = { field: exit.value.field, max_chars: exit.value.max_chars, label: fill(pick(exit.label, state.lang), state), ...(exit.value.gender ? { gender: true } : {}), offers: drawnOffers(state, exit).map(o => ({ label: pick(o, state.lang), value: o.zh })) };

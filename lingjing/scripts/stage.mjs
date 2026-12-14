@@ -341,7 +341,8 @@ export function stageCards(look, { focus = [], fight = false } = {}) {
     // (「接着 ›」, cards.js panelActsHtml — wonWayOn), never the beaten beast's 出手 again.
     const won = look.scene?.panel ? wonWayOn(look) : null;
     for (const e of look.scene?.exits ?? []) {
-      if (e.game?.kind === 'duel' && e.id !== won?.id && !has('duel', e.game.id)) cards.push({ card: 'duel', id: e.game.id });
+      // …and one whose board before it is not yet played waits for it (rules/core.mjs fightHeld).
+      if (e.game?.kind === 'duel' && e.id !== won?.id && !e.held && !has('duel', e.game.id)) cards.push({ card: 'duel', id: e.game.id });
     }
     const haunt = look.place?.encounter;
     // A beast caught, not fought (狰): its 出手 is offered only until the catch — then it is 收服's.

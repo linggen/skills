@@ -41,6 +41,10 @@
 // Recaptured 2026-12-13 at 守墙关 phase 3 (09-heisong, the book's 黑松岭 as a scene, with two story boards): the saves along the
 // story are every fifth scene, so the new scene moved seven of them one scene on (21 keys, with the days); 09-cliff's `all` digest
 // moved (3 fields) with the two boards in its set; no draw, pair or 秘境 deal.
+// Recaptured 2026-12-13 at 守家 phase 2 (灵草谷 · 田埂上一夜, a new story board at 09-lingcao), first on its own branch: 3 places'
+// `all` digests moved (09-cliff · 09-nianyao · 09-suifeng, 9 with the days: the played board joins the drawer's set), no draw,
+// no pair, no 秘境 deal. Joined onto 守墙关 phase 3 (rebased, recaptured again): 2 places' `all` digests moved (09-cliff ·
+// 09-yishui, 6 with the days, the saves standing one scene on since 09-heisong); no draw, pair or 秘境 deal.
 //   node tests/pool-draws.mjs --write     capture (only ever before a pool's data moves — a change that must move a draw retires the fixture)
 import fs from 'node:fs';
 import zlib from 'node:zlib';

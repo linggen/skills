@@ -23,7 +23,8 @@ const card = (brief) => challengeHtml(brief, { words: BATTLE_WORDS.zh, lang: 'zh
 test('a story fight run dry (or lost) today is open again at once, and the card and Look say it is not over', () => {
   const out = playTo(content, newState(content, 'zh', START), '09-lingcao', { now: START, policy: 'win' });
   // …and walked to where the scene stands (its `at`, the 山门), on the run's own clock.
-  const s0 = { ...out.state, place: 'shanmen' }, at = out.now;
+  // …its board before the fight (守家 · 田埂上一夜, 2026-12-13) played: a fight he has had waits on it (rules/core.mjs fightHeld).
+  const s0 = { ...out.state, place: 'shanmen', tasks: { ...out.state.tasks, 'lingcao-shouye': { status: 'done' } } }, at = out.now;
   assert.equal(s0.scene, '09-lingcao');
   const ctx = (now = at) => ({ now, quests: [] }), NOW = at;
   for (const outcome of ['withdrew', 'lost']) {

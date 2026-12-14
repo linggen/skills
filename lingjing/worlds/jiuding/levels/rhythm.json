@@ -2978,8 +2978,30 @@
       },
       {
        "kind": "read",
-       "chars": 1833,
-       "run": 1833,
+       "chars": 1597,
+       "run": 1597,
+       "over": false
+      },
+      {
+       "kind": "board",
+       "id": "lingcao-shouye",
+       "scene": "09-lingcao",
+       "title": {
+        "zh": "灵草谷 · 田埂上一夜",
+        "en": "Spirit Herb Valley · A night on the ridges"
+       },
+       "mechanic": "塔防",
+       "variety": "塔防·shoulu",
+       "game": "shoulu",
+       "address": "shoulu.lingcao-shouye",
+       "level": "lingcao-shouye",
+       "zhuli": true,
+       "same": true
+      },
+      {
+       "kind": "read",
+       "chars": 236,
+       "run": 236,
        "over": false
       },
       {
@@ -3325,14 +3347,14 @@
       }
      ],
      "counts": {
-      "board": 22,
+      "board": 23,
       "fight": 1,
       "riddle": 0,
       "seen": 0,
       "breakthrough": 0,
       "piece": 1
      },
-     "zhuli": 17,
+     "zhuli": 18,
      "longest": 2134,
      "roaming": 3,
      "side": []

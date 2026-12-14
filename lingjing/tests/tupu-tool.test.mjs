@@ -29,7 +29,10 @@ test('where 古7: every scene numbered by paragraph, the boards at their `at`, t
   if (process.env.UPDATE_SNAPSHOT) fs.writeFileSync(snap, r.stdout);
   assert.equal(r.stdout, fs.readFileSync(snap, 'utf8'), 'regenerate with UPDATE_SNAPSHOT=1 when the story was moved on purpose');
   assert.match(r.stdout, /▸ board after ¶12: jiuge-xunsi/);
-  assert.match(r.stdout, /!! over 2,200/);
+  assert.match(r.stdout, /▸ board after ¶6: lingcao-shouye/);
+  // 古七's one long read (灵草谷, 2,774) was cut by 守家's board there (2026-12-13): the flag is shown on 古八's
+  assert.doesNotMatch(r.stdout, /!! over 2,200/);
+  assert.match(tool(['where', '古8']).stdout, /!! over 2,200/);
 });
 
 test('where: a scene id works, an unknown name exits non-zero', () => {
