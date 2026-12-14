@@ -7,6 +7,11 @@
 set -uo pipefail
 cd "$(dirname "$0")/.."
 
+# One time zone for every run, the Mac's and CI's alike: UTC. A test that hangs on the zone (a save seeded at a wall-clock
+# time — lingjing/tests/day-one-place.test.mjs) then fails on the Mac as it would in CI; until 2026-12-14 the Mac ran in its
+# own zone and CI sat red for weeks unseen. CHECK_TZ runs the whole check in another zone (a sweep: CHECK_TZ=Asia/Shanghai).
+export TZ=${CHECK_TZ:-UTC}
+
 # Test files run in parallel: node's default on CI (one runner per job); at most 3 at a time on a
 # dev machine, where agents run several of these checks at once (2026-12-11/12: three at a time drove
 # a 12-core Mac to load 80–127 and failed timing tests). CHECK_JOBS overrides either.

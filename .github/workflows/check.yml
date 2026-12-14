@@ -25,7 +25,9 @@ jobs:
           fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
-          node-version: 24
+          # The Mac's Node (26). On 24 a sort whose comparator draws from the rng calls it another number of times, so
+          # 五子棋's measured table (lingjing/tools/wuziqi-sweep.json) replays otherwise; 26 and the engine's bun agree.
+          node-version: 26
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
