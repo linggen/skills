@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 import { loadContent } from '../scripts/content.mjs';
 import { newState } from '../scripts/state.mjs';
 import { playTo, VERBS } from '../scripts/rules.mjs';
-import { bossNight, finaleOf, shouchaoRow, tonight } from '../scripts/rules/shouchao.mjs';
+import { bossNight, finaleOf, shouchaoRow, tonight, markOf } from '../scripts/rules/shouchao.mjs';
 import { kitOf } from '../scripts/rules/reveal.mjs';
 import { huiOrder } from '../scripts/rules/hui.mjs';
 import { TIDES } from '../scripts/games/tide.js';
@@ -295,7 +295,7 @@ test('a save in the middle of the tides keeps its sequence: what it has `seen` s
   assert.equal(a.n, 15);
   assert.deepEqual([a.sig, a.finale, a.game], [b.sig, b.finale, b.game]);
   assert.ok(!loaded.shouchao.seen.includes(a.sig), 'a new layout');
-  assert.ok(nights.every(({ t }) => loaded.shouchao.seen.includes(t.sig) || t.row), 'every night held is seen');
+  assert.ok(nights.every(({ t }) => loaded.shouchao.seen.includes(markOf(t.sig)) || t.row), 'every night held is seen (by its mark)');
   // a save that has `seen` a stored level never gets it again; one that has not, gets it as it is
   const next = nights.find(({ t }) => stored.has(t.sig)).t;
   const fresh = { ...at('09-qulao'), shouchao: { n: next.n - 1, won: ['shouchao-1', 'shouchao-2', 'shouchao-3', 'shouchao-4', 'shanmen'], told: true, seen: [], kits: {} } };
