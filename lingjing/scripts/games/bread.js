@@ -4,13 +4,13 @@
 // wraps a corner for tomorrow's breakfast — the corner 银月 eats at dawn, the root of
 // 「本王欠你一张饼」. Here the 饼 hangs on vines in the cave; cut them (a tap or a swipe across
 // a vine) so it swings and drops to the fox's mouth. A stone to bounce off, a gust from the cave
-// mouth (tap the puff), and on most levels a 饼角 on the way: caught, it is a corner saved for
-// breakfast — a star; three in the beat. Thought, never reflexes: each level is solved by the
+// mouth (tap the puff), and a 饼角 on the way: caught, it is a corner saved for breakfast. Since
+// 2026-12-15 (Hanli's trimmed games: 「古1 另外 3 关喂饼删掉」) the beat is one round, two vines and a corner. Thought, never reflexes: each level is solved by the
 // ORDER of cuts, made while the 饼 hangs still. A miss (on the floor, out of the cave, at rest
 // where no wind can reach) retries the level at once; 重来 any time.
 // The levels are the world's (tasks/world.json, bread-share's `deal.levels`), never code.
 // The win's `grade`: half (a corner saved, the book's way) or most (all to the fox) — either
-// opens 分它一半; `stars` (corners caught, 0–3) goes on the save for pay to scale on later.
+// opens 分它一半; `stars` (starsOf: the corners caught, out of three) goes on the save for pay to scale on later.
 // Physics: matter.js (physics.js), stepped only in `tick` at a fixed 1/60 s, so the bot and the
 // page play the same world whatever the tick size. Pure module: newGame / html / act / tick.
 import { Matter } from './physics.js';
@@ -88,9 +88,15 @@ export function newGame(seed, _level = 1, deal = {}) {
 }
 
 /** Corners caught over the beat: a level's best (caught once is kept, a retry never loses it). */
-export const starsOf = (s) => s.got.filter(Boolean).length;
+export const caughtOf = (s) => s.got.filter(Boolean).length;
+/** The win's stars, the task's three: the corners caught out of those hung, at least one for the fox fed
+ *  (since 2026-12-15 the beat is one round with one corner: caught 3, missed 1); no corner hung, three. */
+export const starsOf = (s) => {
+  const total = piecesIn(s.levels);
+  return total ? Math.max(1, Math.round((3 * caughtOf(s)) / total)) : 3;
+};
 /** half: a corner saved, the book's way; most: everything to the fox. Both open 分它一半. */
-export const gradeOf = (stars) => (stars > 0 ? 'half' : 'most');
+export const gradeOf = (caught) => (caught > 0 ? 'half' : 'most');
 
 /** Stuck (stuck.js): the same level missed again and again. */
 export const stuck = (s) => !s.won && (s.misses?.[s.li] ?? 0) >= STUCK_MISSES;
@@ -146,8 +152,7 @@ function miss(s) {
 
 function advance(s) {
   if (s.li + 1 < s.levels.length) return lay({ ...s, note: 'lay' }, s.li + 1);
-  const stars = starsOf(s);
-  return { ...s, phase: 'end', live: false, won: true, stars, grade: gradeOf(stars), note: 'end' };
+  return { ...s, phase: 'end', live: false, won: true, stars: starsOf(s), grade: gradeOf(caughtOf(s)), note: 'end' };
 }
 
 const PHASES = {
@@ -313,8 +318,10 @@ function lineOf(s, t) {
 
 function head(s, t) {
   const total = piecesIn(s.levels);
-  const corners = total ? `<span>${t.pieces} <b>${starsOf(s)}</b> / ${total}</span>` : '';
-  return `<div class="g-head g-bread-head"><span>${t.level.replace('{i}', String(s.li + 1)).replace('{n}', String(s.levels.length))}</span>${corners}</div>`;
+  const corners = total ? `<span>${t.pieces} <b>${caughtOf(s)}</b> / ${total}</span>` : '';
+  // 「第 1 / 1 处」 says nothing: the spot count shows only when the beat has more than one.
+  const spot = s.levels.length > 1 ? `<span>${t.level.replace('{i}', String(s.li + 1)).replace('{n}', String(s.levels.length))}</span>` : '';
+  return `<div class="g-head g-bread-head">${spot}${corners}</div>`;
 }
 
 function controls(s, t) {
@@ -336,7 +343,7 @@ export function html(state, lang = 'zh') {
   const t = T[lang] || T.zh;
   if (state.phase === 'empty') return `<div class="g-bread g-ink"><p class="g-line-say">${t.empty}</p></div>`;
   if (state.won) {
-    const kept = state.stars ? t.kept.replace('{s}', String(state.stars)) : t.none;
+    const kept = caughtOf(state) ? t.kept.replace('{s}', String(caughtOf(state))) : t.none;
     return `<div class="g-bread g-ink is-won">${endScene(state)}<p class="g-line-say">${t.end}<br>${kept}</p></div>`;
   }
   return `<div class="g-bread g-ink">${head(state, t)}${playScene(state)}<p class="g-line-say">${lineOf(state, t)}</p>${controls(state, t)}</div>`;

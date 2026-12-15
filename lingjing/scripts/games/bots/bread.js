@@ -1,11 +1,9 @@
 // The human-like player for 喂饼 (games/bread.js; tools/board-bots.mjs). Thought, not reflexes:
 // it knows each level's answer (the order of cuts and puffs) and makes every move only once the
 // 饼 has hung still a moment — never on the swing. A corner missed is played again once.
+// One round since 2026-12-15: `one` is the two vines with the corner (was `two`).
 const PLANS = {
-  one: [['cut', 0]],
-  two: [['cut', 0], ['cut', 1]],
-  stone: [['cut', 1], ['cut', 0]],
-  gust: [['gust'], ['cut', 0], ['gust']],
+  one: [['cut', 0], ['cut', 1]],
 };
 export const plans = PLANS;
 const CALM_SPEED = 0.12, CALM_MS = 400;

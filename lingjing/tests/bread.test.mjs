@@ -38,15 +38,16 @@ function playLevel(level, moves, { step = 10, calmMs = 400, limit = 20000 } = {}
   return s;
 }
 
-test('the levels are the registry\'s: three or four, three corners, the beat\'s task names it', () => {
-  assert.ok(LEVELS.length >= 3 && LEVELS.length <= 4);
-  assert.equal(LEVELS.filter(l => l.piece).length, 3);
+// One round since 2026-12-15 (Hanli's trimmed games: 「古1 另外 3 关喂饼删掉」): two vines and the corner — the book's
+// corner saved for breakfast, so the round kept is the one that hangs it.
+test('the level is the registry\'s: one round, two vines, one corner; the beat\'s task names it', () => {
+  assert.deepEqual(LEVELS.map(l => l.id), ['one']);
+  assert.equal(LEVELS[0].vines.length, 2);
+  assert.ok(LEVELS[0].piece, 'the corner hangs');
   assert.equal(GAME.stars, 3);
   assert.equal(content.tasks.tasks.find(t => t.id === GAME.task)?.game, 'bread');
   assert.equal(content.tasks.tasks.find(t => t.id === 'bread-share').stars, 3);
   for (const l of LEVELS) assert.ok(l.say?.zh && l.say?.en, `${l.id} says what to do in both languages`);
-  // A stone, a gust and two vines are each met somewhere.
-  assert.ok(LEVELS.some(l => l.stones?.length) && LEVELS.some(l => l.gust) && LEVELS.some(l => l.vines.length > 1));
 });
 
 for (const level of LEVELS) {
@@ -68,7 +69,7 @@ test('thought, not reflexes: an answer made a whole second later than it could b
 });
 
 test('the wrong order misses, and the level is back at once — a miss counted', () => {
-  const two = LEVELS.find(l => l.id === 'two');
+  const two = LEVELS[0];
   let s = playLevel(two, [['cut', 1], ['cut', 0]], { limit: 9000 });
   assert.equal(s.phase, 'miss');
   assert.equal(s.misses[0], 1);
@@ -80,7 +81,7 @@ test('the wrong order misses, and the level is back at once — a miss counted',
 });
 
 test('重来 any time: the 饼 back on its vines; a corner caught before is kept', () => {
-  const two = LEVELS.find(l => l.id === 'two');
+  const two = LEVELS[0];
   let s = bread.newGame('t', 1, { levels: [two] });
   s = bread.act(s, { g: 'cut', v: '0', k: '2' }).state;
   assert.equal(s.swing.vines[0].cut, 2);
@@ -100,18 +101,21 @@ test('stuck once the same level is missed again and again (the page then lays �
   assert.equal(bread.stuck(s), true);
 });
 
-test('the whole beat by the board bot: won, three corners, grade half; the ending is the fox\'s', () => {
+test('the whole beat by the board bot: won, the corner, three stars, grade half; the ending is the fox\'s', () => {
   const r = playOnce(bread, bot, { seed: 'bot-1', deal: { levels: LEVELS } });
   assert.equal(r.won, true);
   assert.equal(r.grade, 'half');
   let s = bread.newGame('t', 1, { levels: LEVELS });
   // The ending, drawn: the fox's line from the book and the corners kept.
-  s = { ...s, phase: 'end', won: true, live: false, stars: 3, grade: 'half', got: [false, true, true, true] };
+  s = { ...s, phase: 'end', won: true, live: false, stars: 3, grade: 'half', got: [true] };
   assert.match(bread.html(s, 'zh'), /连个谢字也没有/);
-  assert.match(bread.html(s, 'zh'), /省下 3 块饼角/);
-  assert.match(bread.html({ ...s, stars: 0 }, 'en'), /All the bread went to the fox/);
+  assert.match(bread.html(s, 'zh'), /省下 1 块饼角/);
+  assert.match(bread.html({ ...s, stars: 1, got: [false] }, 'en'), /All the bread went to the fox/);
+  // Stars out of three by the corners caught; the fox fed with none is one.
+  assert.equal(bread.starsOf({ levels: LEVELS, got: [true] }), 3);
+  assert.equal(bread.starsOf({ levels: LEVELS, got: [false] }), 1);
   assert.equal(bread.gradeOf(0), 'most');
-  assert.equal(bread.gradeOf(2), 'half');
+  assert.equal(bread.gradeOf(1), 'half');
 });
 
 test('drawn in both languages: vines to cut (tap or swipe), the puff to tap, 重来; no levels draws a quiet card', () => {
@@ -122,7 +126,8 @@ test('drawn in both languages: vines to cut (tap or swipe), the puff to tap, 重
     assert.match(h, /data-g="retry"/);
     assert.doesNotMatch(h, /算了，往下走/, 'no skip of its own');
   }
-  const gusty = bread.newGame('t', 1, { levels: [LEVELS.find(l => l.gust)] });
+  // The kit still draws a puff for a level that hangs one (none does since 2026-12-15).
+  const gusty = bread.newGame('t', 1, { levels: [{ ...LEVELS[0], gust: { at: [24, 196], to: [1, 0] } }] });
   assert.match(bread.html(gusty, 'zh'), /data-g="gust"/);
   const none = bread.newGame('t', 1, {});
   assert.equal(none.live, false);

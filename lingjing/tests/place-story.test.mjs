@@ -60,7 +60,7 @@ test('the lock: a scene file that writes a board, offers, a story_after or an ex
 
 test('a cell naming no scene or task, two cells of one task, a tie, an `at` outside the text: each refused', () => {
   const two = structuredClone(LEVELS);
-  two.levels.find((r) => r.id === 'bread.two').story = { task: 'bread-share', scene: '00-cave' };
+  two.levels.find((r) => !r.story && !r._ladder).story = { task: 'bread-share', scene: '00-cave' }; // any row off the story
   assert.ok(placed(two).wrong.some((w) => w.includes('bread-share is placed by')));
   assert.ok(placed(moved('xiuxian-xue', { scene: 'no-such' })).wrong.some((w) => w.includes('no-such is no scene')));
   assert.ok(placed(moved('xiuxian-xue', { at: 99 })).wrong.some((w) => w.includes('at 99 is outside')));
