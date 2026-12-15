@@ -46,7 +46,7 @@
 // own End, so the after-class review starts). The clock starts at the first grant that connected and is not restarted by
 // a reconnect; it stops when the voice is gone or the talk ends. No cap named: no clock.
 // Every state and every failure is a CODE (STATES, and `code` below); the words are the page's labels.
-import { setupFrame, setupWaitsForGreeting, sessionAsk, openingFrames, micFrame, micEndFrames, nudgeFrames, cutFrames, forgetFrames, saysStart, heardOf, onlyListening, voiceStart, voiceOf, pageStopsHer, TURN_UNHEARD_MS, cardAnsweredBy, SOUND_LATE_MS, wrapUpFrames, wrapUpAfterMs, meaningOf, hasDialect, noUsage, addUsage, grantOf, GRANT_REFUSALS, refusalCode, lessonClock, cloudOf, HEARING_CLOUD, toolFrames, typedFrames, stopFrames, changeFrames, canChange, toolsInTalk, callOutput, noteFrames, lateNote, asideFrames, stateText, QUESTION_SECTION, rowsText, languageOfCaption, AUTO_LANGUAGE, PAGE_TOOLS, NEXT_UNIT, WRITE_BOARD, START_LESSON, LESSON_OVER } from './live.mjs';
+import { setupFrame, setupWaitsForGreeting, sessionAsk, openingFrames, micFrame, micEndFrames, nudgeFrames, cutFrames, forgetFrames, saysStart, heardOf, onlyListening, voiceStart, voiceOf, pageStopsHer, TURN_UNHEARD_MS, TURN_VERDICT_MS, cardAnsweredBy, SOUND_LATE_MS, wrapUpFrames, wrapUpAfterMs, meaningOf, hasDialect, noUsage, addUsage, grantOf, GRANT_REFUSALS, refusalCode, lessonClock, cloudOf, HEARING_CLOUD, toolFrames, typedFrames, stopFrames, changeFrames, canChange, toolsInTalk, callOutput, noteFrames, lateNote, asideFrames, stateText, QUESTION_SECTION, rowsText, languageOfCaption, AUTO_LANGUAGE, PAGE_TOOLS, NEXT_UNIT, WRITE_BOARD, START_LESSON, LESSON_OVER } from './live.mjs';
 import { createSeat, OPEN_CODES } from './live-seat.mjs';
 import * as boardRules from './board.mjs';
 import * as door from './door.js';
@@ -697,23 +697,25 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
   // waited for: every microphone piece goes through live.mjs voiceOf (THE ONE rule; the phone's copy is live_wire.dart VoiceCheck), and once
   // the student really speaks while her sound plays she stops at once, the one way her voice stops (breakOff). A reply still being made is
   // stopped at the service too and let go, or its next piece would play. What they said (a turn, or only "okay") is then decided as for
-  // the service's own cut (above); when the service says nothing of a turn (TURN_UNHEARD_MS), it heard none: as if it took one back. The
-  // phone does the same (live_talk.dart, "they speak over her").
+  // the service's own cut (above); when the service says nothing of a turn within its wait (live.mjs TURN_UNHEARD_MS, TURN_VERDICT_MS), it
+  // heard none: as if it took one back, and her voice is not stopped so again until it takes a turn of theirs. The phone does the same
+  // (live_talk.dart, "they speak over her").
   let voice = voiceStart();
-  let voiceEndAt = null; // when the newest piece of their voice came, since the last turn the service took (the turn's clock)
-  let unheardTimer = null;
+  let voiceEndAt = null; // when the newest piece of their voice came, since the last turn the service took or dropped (the turn's clock)
+  let turnWait = null; // after she was stopped so, while the service's word on the turn is waited for: { timer, started }
+  let stopsByVoice = true; // false after a voice the service never took for a turn, until it takes one
 
   function hear(level) {
     voice = voiceOf(voice, level, player.playing());
     if (voice.voiced) {
       voiceEndAt = deps.now();
-      if (unheardTimer !== null) waitForTurn(); // still speaking: the wait starts from their last voice
+      if (turnWait) waitForTurn(turnWait.started); // still speaking: the wait runs from their last voice
     }
     if (voice.over) spokeOver(level);
   }
 
   function spokeOver(level) {
-    if (state !== 'live' || !socket || socket.readyState !== 1 || !pageStopsHer(provider)) return;
+    if (state !== 'live' || !socket || socket.readyState !== 1 || !pageStopsHer(provider) || !stopsByVoice) return;
     disarmWatch();
     const making = ling.started && !ling.done;
     breakOff();
@@ -723,20 +725,25 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
       dropping = { items: [], stop: false };
     }
     deps.log('they spoke over her: she stopped at once (level ' + level.toFixed(3) + ', floor ' + voice.floor.toFixed(4) + (making ? ', her reply stopped while being made' : '') + ')');
-    waitForTurn();
+    waitForTurn(false);
     emit();
   }
 
-  function waitForTurn() {
+  // `started`: the service said they began; then its verdict is waited for longer.
+  function waitForTurn(started) {
     turnHeard();
-    unheardTimer = deps.setTimer(() => {
-      unheardTimer = null;
-      if (state === 'live') onEvent({ kind: 'turn_withdrawn' });
-    }, TURN_UNHEARD_MS);
+    turnWait = { started, timer: deps.setTimer(noTurnHeard, started ? TURN_VERDICT_MS : TURN_UNHEARD_MS) };
+  }
+  function noTurnHeard() {
+    turnWait = null;
+    if (state !== 'live') return;
+    stopsByVoice = false;
+    deps.log('the service heard no turn: she goes on, and is not stopped by voice until it takes one');
+    onEvent({ kind: 'turn_withdrawn' });
   }
   function turnHeard() {
-    if (unheardTimer !== null) deps.clearTimer(unheardTimer);
-    unheardTimer = null;
+    if (turnWait) deps.clearTimer(turnWait.timer);
+    turnWait = null;
   }
 
   // THE TURN'S CLOCK: one log line per reply to a spoken turn of theirs (Hanli 2026-12-15): from their last voice this Mac heard, when the
@@ -1077,7 +1084,7 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
     switch (event.kind) {
       case 'student_starts':
         speaks = true;
-        if (unheardTimer !== null) waitForTurn(); // it heard them: it is given the time to decide
+        if (turnWait) waitForTurn(true); // it heard them: its verdict is waited for
         askAgain(); // they spoke before her reply to a question began: it is asked later
         if (broken && broken.taken) answerIt(); // they say more: it was a turn
         sound.begins(event.at_ms === null ? OVERLAP_MS : sentMs - event.at_ms);
@@ -1087,6 +1094,7 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
         speaks = false;
         armWatch();
         turnHeard();
+        stopsByVoice = true;
         turnClock = { voiceEnd: voiceEndAt, taken: deps.now() };
         voiceEndAt = null;
         sound.isTaken();
@@ -1100,6 +1108,7 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
       case 'turn_withdrawn':
         speaks = false;
         turnHeard();
+        voiceEndAt = null;
         sound.withdrawn();
         busyMayHaveChanged();
         if (broken && broken.rest) { goOn(); break; }

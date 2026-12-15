@@ -444,10 +444,15 @@ export const VOICE_OVER_FLOOR = 4;
 export const FLOOR_RISE = 1.05;
 export const SPEAKS_OVER_PIECES = 5;
 export const VOICE_GAP_PIECES = 2;
-// After she was stopped so: the service says nothing of a turn this long after their last voice (or after its own late start) —
-// a short word it drops says nothing at all (measured) — so it heard none: as if it took the turn back (she goes on). Its start comes
-// 1.1 to 2.4 s after the first word, its end within a second of the last (measured), so 3 s is past both.
-export const TURN_UNHEARD_MS = 3000;
+// After she was stopped so, the page waits for the service's word on the turn. Until it says the student began, the wait is
+// TURN_UNHEARD_MS from their last voice: its start comes 1 to 4 s after the first word (above, student_starts), so at most 3.5 s after the
+// last of a voice that stopped her (500 ms or more), and a short word it drops says nothing at all (tsmart1*.log). Once it said they
+// began, the wait is TURN_VERDICT_MS from their last voice (a start it never closes, measured 2026-12-04 in tsmart2b.log; a learner's
+// pause inside a turn is not taken for an end). No word within the wait: it heard no turn, as if it took one back (she goes on). Then
+// the page stops her by voice no more until the service takes a turn of theirs: a voice it never confirms (her own echo on a speaker, a
+// long "okay") cuts her once, never in a loop.
+export const TURN_UNHEARD_MS = 4000;
+export const TURN_VERDICT_MS = 10000;
 export const voiceStart = () => ({ floor: FLOOR_LEAST, count: 0, gap: 0, voiced: false, over: false });
 // The next piece: its `level`, and whether her sound plays now. `over`: they speak over her, said once a run.
 export function voiceOf(was, level, herSound) {

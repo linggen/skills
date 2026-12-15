@@ -387,11 +387,11 @@ test('spoken over while her reply is still being made: it is stopped at the serv
   assert.equal(t.heardFromNow()[0], 5000);
 });
 
-test('the service says nothing of a turn (it drops a short word): 3 s after his last voice she goes on from where she stopped', async () => {
+test('the service says nothing of a turn (it drops a short word): 4 s after his last voice she goes on from where she stopped', async () => {
   const t = await explaining();
   await t.room.mic(HIS, 600); // a long "okay"
   assert.deepEqual(t.heardFromNow(), []);
-  await t.room.mic(ROOM, 2900);
+  await t.room.mic(ROOM, 3900);
   assert.deepEqual(t.heardFromNow(), [], 'the service is given its time');
   await t.room.mic(ROOM, 200);
   const on = t.heardFromNow();
@@ -409,8 +409,62 @@ test('the service says nothing after a reply stopped while being made: she is to
   await t.room.mic(HIS, 500);
   t.done('cancelled');
   assert.deepEqual(t.sent(), ['response.cancel']);
-  await t.room.mic(ROOM, 3000);
+  await t.room.mic(ROOM, 4000);
   assert.deepEqual(t.sent(), ['told', 'response.create']);
+});
+
+test('once the service said he began, its verdict is waited for (a pause inside his turn is no end), at most 10 s', async () => {
+  const t = await explaining();
+  await t.room.mic(HIS, 800);
+  t.starts(5000);
+  await t.room.mic(ROOM, 6000); // he thinks
+  assert.deepEqual(t.heardFromNow(), [], 'she does not go on in his pause');
+  await t.room.mic(HIS, 800);
+  t.taken('hers');
+  t.reply('answer', 'Yeast makes bread rise.', 2, 5000);
+  t.caption('So what is yeast?');
+  assert.deepEqual(t.sent(), ['told after hers']);
+  assert.equal(t.heardFromNow()[0], 5000);
+  const u = await explaining();
+  await u.room.mic(HIS, 800);
+  u.starts(5000); // a start it never closes
+  await u.room.mic(ROOM, 9900);
+  assert.deepEqual(u.heardFromNow(), []);
+  await u.room.mic(ROOM, 200);
+  assert.ok(u.heardFromNow().length > 0, 'she goes on');
+});
+
+test('the service speaks after the wait: she is stopped again, and his turn is answered with where she stopped', async () => {
+  const t = await explaining();
+  await t.room.mic(HIS, 600);
+  await t.room.mic(ROOM, 4100);
+  assert.ok(t.heardFromNow().length > 0, 'she went on');
+  t.starts(5000);
+  assert.deepEqual(t.heardFromNow(), [], 'its own cut stops her');
+  t.taken('hers');
+  t.reply('answer', 'Yeast is alive.', 2, 5000);
+  t.caption('What is yeast?');
+  assert.deepEqual(t.sent(), ['told after hers']);
+  assert.equal(t.heardFromNow()[0], 5000);
+});
+
+test('a voice the service never takes for a turn (her own echo, on a speaker) stops her once, never in a loop, until it takes one', async () => {
+  const t = await explaining();
+  await t.room.mic(0.1, 600);
+  await t.room.mic(ROOM, 4100);
+  for (let i = 0; i < 3; i++) { await t.room.mic(0.1, 600); await t.room.mic(ROOM, 300); }
+  assert.ok(t.heardFromNow().length > 0, 'she speaks on');
+  assert.equal(t.room.logs.filter(l => l.startsWith('they spoke over her')).length, 1);
+  assert.equal(t.room.logs.filter(l => l.startsWith('the service heard no turn')).length, 1);
+  t.starts(9000); // the service hears him and takes his turn: his voice stops her again from then on
+  t.taken('hers');
+  t.reply('answer', 'Yes?', 1, 5000);
+  t.caption('Sorry, one question.');
+  await t.room.at(1500);
+  t.reply('more', 'Bread needs flour and water. Then it needs salt and yeast.', 5, 6000);
+  await t.room.mic(HIS, 500);
+  assert.deepEqual(t.heardFromNow(), []);
+  assert.equal(t.room.logs.filter(l => l.startsWith('they spoke over her')).length, 2);
 });
 
 test('a service that says so in time stops her itself: the page never does', () => {
