@@ -113,8 +113,7 @@ export const TO_HALL = [
   // (镜光 · halfyear-mirror cut 2026-10-27: 第六回's 藏息 again)
   ['resolve', { exit: 'on' }],
   // 舅舅 (对话, 2026-10-26) at the table, the notice
-  ['win', { id: 'uncle-jiujiu' }],
-  ['task', { action: 'done', id: 'uncle-jiujiu' }],
+  // 舅舅 (uncle-jiujiu) cut 2026-12-15: the table talk reads whole.
   ['resolve', { exit: 'go' }],
   // 水桶落井 (气走经脉, the reading cap's third beat 2026-10-20): the breath sinks past the heart; 吴婆婆 the night before (2026-10-26)
   ['win', { id: 'notice-shuitong' }],

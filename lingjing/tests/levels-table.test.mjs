@@ -54,7 +54,7 @@ test('one row a level: ids unique, each `game.level`; every card of the 图谱\'
   for (const r of slots.filter((x) => !x.story.cut)) assert.ok(cards.some((c) => c.id === `${r.game}.${r.lv}` && c.tasks.includes(r.story.task)), `${r.id}: its ladder card ${r.lv}`);
   assert.deepEqual(levels.filter((r) => !unlisted.has(r.game) && !r._ladder && !r.story?.cut).map((r) => r.id).filter((id) => !cards.some((c) => c.id === id)), [], 'a row no card shows');
   // two registry rows that play one level are one row (结印's 讲堂: the kit's lesson and the story's board; 今线's chat 617 twice)
-  assert.ok(cards.length > levels.filter((r) => !unlisted.has(r.game) && !r._ladder).length);
+  assert.ok(cards.length > levels.filter((r) => !unlisted.has(r.game) && !r._ladder && !r.story?.cut).length);
 });
 
 test('levelKey: a level\'s own id in its game, else its task, else its chat, else the game', () => {
