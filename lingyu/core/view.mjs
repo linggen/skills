@@ -561,6 +561,7 @@ export function reminders(records, now, opts) {
 export const DEFAULT_TRACK = 'general';
 export const trackOfAim = aim => (aim && aim.track) || DEFAULT_TRACK;
 export const trackChoiceKey = language => 'course_track_' + language;
+export const isTrackChoice = key => typeof key === 'string' && key.startsWith('course_track_'); // a fact that is the page's own setting, not something she knows of the person
 export const chosenTrack = (log, language) => factsOf(log)[trackChoiceKey(language)] || DEFAULT_TRACK;
 export function courseUnit(ladder, id) {
   const band = ladder?.bands.find(b => b.units.some(u => u.id === id));

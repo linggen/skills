@@ -22,7 +22,7 @@
 // rows (transcript.mjs), read by the shell. The lines of a live talk come from `Heard`, the PAGE's verb (never a
 // model's tool): code handing over, one finished line at a time, what a recogniser produced. `End` ignores anything
 // else it is given, and `linesOfTalk` is the one answer to "what are the lines of this talk".
-import { FREE_TALK, DEFAULT_TRACK, trackOfAim, trackChoiceKey, chosenTrack, make, merge, problem, heldReason, canonical, view, today, week, reminders, dayNumber, wordRound, course, courseUnit, reviewWeakPoint, offer, onRecord, settlementFor, isPractisable, SETTLEMENT_PARTS, MAX_AIM_FOCUS, DEFAULT_AIM_FOCUS, MAX_SHORT_TEXT, isOtherKey, analysisRequestParts, acceptAnalysis, acceptSay, parseReply, scales, natureOf, LINE_SOURCES, isUsage } from '../core/index.mjs';
+import { FREE_TALK, DEFAULT_TRACK, trackOfAim, trackChoiceKey, isTrackChoice, chosenTrack, make, merge, problem, heldReason, canonical, view, today, week, reminders, dayNumber, wordRound, course, courseUnit, reviewWeakPoint, offer, onRecord, settlementFor, isPractisable, SETTLEMENT_PARTS, MAX_AIM_FOCUS, DEFAULT_AIM_FOCUS, MAX_SHORT_TEXT, isOtherKey, analysisRequestParts, acceptAnalysis, acceptSay, parseReply, scales, natureOf, LINE_SOURCES, isUsage } from '../core/index.mjs';
 import { isHereNow, keptRows, placeOf, rowsOfTalk, summariesIn } from './transcript.mjs';
 import { fitReply, textBytes, utf8Length, REPLY_BUDGET_BYTES } from './budget.mjs';
 
@@ -345,7 +345,7 @@ function pictureOf(w, language = w.openTalk?.language ?? latestLanguage(w.log)) 
       stage,
       ...(position ? { course: position } : {}),
       ...(tracks.length ? { course_tracks: tracks } : {}),
-      facts: v.facts,
+      facts: Object.fromEntries(Object.entries(v.facts).filter(([key]) => !isTrackChoice(key))), // the track choice is the page's setting; Look says the track in `course`
       missing_facts: asked.filter(key => !has(v.facts, key)),
       open_talk: openTalkFacts(openTalk, ctx),
       level: v.level,
@@ -382,7 +382,7 @@ function guideDueFor(w, stage, card, free = null) {
   if (!isChatId(ctx.sessionId)) return { due: true };
   const chat = ctx.chats[ctx.sessionId];
   const rows = chat && chat.rows ? chat.rows : [];
-  const now = { stage, summaries: summariesIn(rows), rows: rows.length, ...(card ? { course_lesson: card.briefing ? 'first' : true } : {}), ...(free ? { free: true } : {}) };
+  const now = { stage, summaries: summariesIn(rows), rows: rows.length, ...(card ? { course_lesson: (card.briefing ? 'first' : '') + (card.guide ? ':' + card.guide : '') || true } : {}), ...(free ? { free: true } : {}) };
   const known = w.guided[ctx.sessionId];
   const unchanged = known && known.stage === now.stage && known.course_lesson === now.course_lesson && known.free === now.free && known.summaries === now.summaries && rows.length >= known.rows;
   if (unchanged && args.guide !== 'true') return { due: false };

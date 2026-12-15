@@ -3,7 +3,8 @@
 // per-track course, the track's guide, its criteria); none names a unit's own words.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { applyChanges, call, tailsFrom } from '../scripts/lesson.mjs';
+import { applyChanges, call, stageGuide, tailsFrom } from '../scripts/lesson.mjs';
+import { GUIDE_ROOM_BYTES, utf8Length } from '../scripts/budget.mjs';
 import { readShipped } from '../scripts/store.mjs';
 import { make, course, chosenTrack } from '../core/index.mjs';
 import { PLACE_CHARS } from '../scripts/live.mjs';
@@ -130,4 +131,49 @@ test('a talk stays on the track its aim names, whatever is chosen after: Look, A
   assert.equal(shown.criteria[0].label, 'Fluency and coherence');
   const generalTalk = run('analyse', { for: 'ling', session: 'u1' }, stateFor(unitLog()));
   assert.doesNotMatch(generalTalk.reply.instruction, /criteria/, 'a general lesson is reviewed as it always was');
+});
+
+test('the real End keeps the aim\'s track in the session, and the review that follows is the mock test\'s', () => {
+  const chosen = choose(stateFor(otherLog()));
+  const begun = run('begin', begin, chosen);
+  const start = Math.floor(Date.parse(NOW) / 1000);
+  const row = (from, content, n) => ({ agent_id: 'ling', from_id: from, to_id: 'ling', content, timestamp: start + n, is_observation: false });
+  const say = ['I would like to talk about a trip.', 'We went to the coast by bus and it was a long day.', 'In the end we were tired but happy.'];
+  const rows = say.flatMap((text, i) => [row('ling', 'Please go on.', 10 + i * 60), row('user', text, 40 + i * 60)]);
+  const open = applyChanges(chosen, begun.changes);
+  const later = { ...env, now: new Date(Date.parse(NOW) + 6 * 60000).toISOString(), chats: { 'chat-main': { skill: 'lingyu', rows } } };
+  const ended = call('end', { for: 'page', talk: begun.reply.talk.id }, open, later, shipped);
+  assert.equal(ended.reply.ok, true, JSON.stringify(ended.reply));
+  const session = ended.changes.records.find(r => r.kind === 'session');
+  assert.equal(session.aim.track, 'ielts-g');
+  assert.ok(!('then' in session.aim));
+  const done = applyChanges(open, ended.changes);
+  const analysed = call('analyse', { for: 'ling', session: session.id }, done, later, shipped);
+  assert.match(analysed.reply.instruction, /criteria: this lesson is judged on these criteria/);
+});
+
+test('the guide is chosen again when the track changes, and the track choice is not one of the facts she is told', () => {
+  const state = stateFor(otherLog());
+  const generalOpen = applyChanges(state, run('begin', begin, state).changes);
+  const first = run('look', { for: 'ling' }, generalOpen);
+  assert.ok(first.reply.guide);
+  const guided = applyChanges(generalOpen, first.changes);
+  assert.equal(run('look', { for: 'ling' }, guided).reply.guide_kept, true, 'the same lesson keeps its guide');
+  const chosen = choose(state);
+  const mock = applyChanges(chosen, run('begin', begin, chosen).changes);
+  const next = run('look', { for: 'ling' }, { ...mock, guided: guided.guided });
+  assert.equal(next.reply.guide_kept, undefined, 'another track, another guide');
+  assert.ok(next.reply.guide.includes(shipped.references[ielts.lesson.guide].trim()));
+  assert.ok(!('course_track_en' in next.reply.facts) && !('course_track_en' in run('view', { for: 'page' }, chosen).reply.facts));
+});
+
+test('the guide of a track with a lesson of its own fits the room the budget leaves for the largest stage guide', () => {
+  const references = shipped.references;
+  for (const ladder of Object.values(shipped.ladders)) {
+    if (!ladder.lesson?.guide) continue;
+    for (const stage of ['lesson', 'proposed', 'planning']) {
+      const guide = references.persona.trim() + '\n\n' + stageGuide(stage, shipped, { guide: ladder.lesson.guide });
+      assert.ok(utf8Length(guide) + utf8Length(references.week) + 2_000 < GUIDE_ROOM_BYTES, `${ladder.track} ${stage}: ${utf8Length(guide)}`);
+    }
+  }
 });
