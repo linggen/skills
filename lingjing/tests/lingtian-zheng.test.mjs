@@ -5,6 +5,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import os from 'node:os';
+import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { loadContent, lint } from '../scripts/content.mjs';
 import { newState } from '../scripts/state.mjs';
@@ -338,4 +340,38 @@ test('the move is the field\'s one door: feeding writes through lingtian.mjs onl
   assert.deepEqual(out.lingtian.mastery, { luobo: 1 });
   assert.deepEqual(out.lingtian.patches, s.lingtian.patches);
   assert.deepEqual(out.lingtian.basket, { 'luobo:0': 1, 'huangjing:0': 1 });
+});
+
+test('a scene fight lost through the rules\' door (tasks.mjs) tires it too; the same fight\'s open door does not', () => {
+  const c = { ...content, chapters: { ...content.chapters, '00-prologue': { ...content.chapters['00-prologue'], scenes: { ...content.chapters['00-prologue'].scenes,
+    '00-fuzhu': JSON.parse(fs.readFileSync(new URL('./fixtures/scene-fuzhu.json', import.meta.url), 'utf8')) } } } };
+  const s = { ...structuredClone(pastYaoyuan), scene: '00-fuzhu', place: 'sibei', chapter: '00-prologue' };
+  delete s.lingtian;
+  const door = VERBS.duel(s, c, ctx(), { id: 'subdue-fuzhu' });
+  assert.equal(door.result.ok, true, JSON.stringify(door.result));
+  assert.equal(door.state.lingtian, undefined, 'opening the door tires nothing');
+  const lost = VERBS.duel(door.state, c, ctx(), { id: 'subdue-fuzhu', picks: Array(80).fill('end').join(',') });
+  assert.equal(lost.result.outcome, 'lost', JSON.stringify(lost.result).slice(0, 300));
+  assert.equal(lost.state.lingtian.zheng.tired_until, hours(Z.tired_hours).toISOString());
+});
+
+test('the realm line is crossed from the command line too: `--yaodan=true` (parseArgs takes no bare flag) reaches the line, not the basket', () => {
+  const data = fs.mkdtempSync(path.join(os.tmpdir(), 'lingtian-yaodan-'));
+  try {
+    fs.writeFileSync(path.join(data, 'state.json'), JSON.stringify({ ...pastYaoyuan, stamina: 50, stamina_at: START.toISOString() }));
+    const cli = (...args) => spawnSync(process.execPath, ['scripts/rules.mjs', ...args], { cwd: ROOT, encoding: 'utf8',
+      env: { ...process.env, LINGJING_STAMINA_LIMIT: '1', LINGJING_DATA: data, LINGJING_QUESTS: path.join(data, 'none'), LINGJING_NOW: START.toISOString() } });
+    const out = cli('lingtian', '--action=feed', '--yaodan=true');
+    assert.equal(out.status, 0, out.stderr);
+    assert.equal(JSON.parse(out.stdout).refused, 'no-line', out.stdout);
+    const herb = cli('lingtian', '--action=feed', '--id=luobo');
+    assert.equal(JSON.parse(herb.stdout).refused, 'none', 'a herb that is not in the basket');
+  } finally { fs.rmSync(data, { recursive: true, force: true }); }
+});
+
+test('the shelf lock is not vacuous: there are places, shops do list goods, and a sold item shows on a shelf', () => {
+  const places = allPlaces(content);
+  assert.ok(places.length > 20);
+  assert.ok(places.some(p => (p.has?.shop?.goods ?? []).length > 0), 'some shop lists goods');
+  assert.ok(places.some(p => shelfOf(content, p, null, START).length > 0), 'some shelf is not empty');
 });

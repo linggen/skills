@@ -7,7 +7,8 @@
 // and the knobs of growth, water, bugs, harvest and sale (every number a placeholder until the balance step). What a
 // herb is — its 五行, the 层 it may be planted from, its grow time — is items.json's `field` block.
 //
-// The record, `state.lingtian` (design.md § Player state), written only by a move in the field:
+// The record, `state.lingtian` (design.md § Player state), written only by a move in the field — and by `zhengTired`,
+// when a card fight is lost (the 狰's `tired_until`; that loss writes the starting record beside it):
 //   { patches: [{ soil, herb, age, planted_at, speed, grown, since, wet_at, bug_at, cleared_at, bonus }],
 //     seeds: { "<id>:<age>": n }, basket: { "<id>:<age>": n }, mastery: { <id>: n }, spring: { fill, at },
 //     zheng: { exp, wx: { <五行>: n }, yaodan, tired_until } }

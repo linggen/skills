@@ -2871,7 +2871,7 @@ Each 卷's 大场面 comes with its 卷 (§ 规矩).
 `done_scenes`, `place`, `quests`, `chores`, `ledger`,
 `memories`, `companion`, `marks`, `story` (≤600 characters, Ling's
 `Summarize`; the rules never read it), `lingtian` (the 灵田, written only by
-rules/lingtian.mjs and only by a move in the field: `{patches: [{soil, herb,
+rules/lingtian.mjs and only by a move in the field — or by `zhengTired` when a card fight is lost (the 狰's mark): `{patches: [{soil, herb,
 age, planted_at, speed, grown, since, wet_at, bug_at, cleared_at, bonus}], seeds: {"<id>:<age>": n},
 basket: {"<id>:<age>": n}, mastery: {<id>: n}, spring: {fill, at}, zheng: {exp, wx, yaodan, tired_until}}`; absent until that first
 move — open from wm-yaoyuan (lingtian.json `after`), every read before it
