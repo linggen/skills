@@ -1835,7 +1835,7 @@
        "variety": "塔防·sadoushou",
        "game": "sadoushou",
        "address": "sadoushou.zl-kunzhen-yabi",
-       "level": "bz-jiangtang-shuangyao",
+       "level": "bz-xiongya-qiuyu",
        "zhuli": true
       },
       {
@@ -1997,7 +1997,7 @@
        "variety": "塔防·sadoushou",
        "game": "sadoushou",
        "address": "sadoushou.zl-xirang-wumen",
-       "level": "bz-laolin-jiushou",
+       "level": "bz-jiangtang-shuangyao",
        "zhuli": true
       },
       {
@@ -2058,7 +2058,7 @@
       {
        "kind": "read",
        "chars": 919,
-       "run": 1792,
+       "run": 1975,
        "over": false
       }
      ],
@@ -2084,28 +2084,8 @@
      "items": [
       {
        "kind": "read",
-       "chars": 873,
-       "run": 1792,
-       "over": false
-      },
-      {
-       "kind": "board",
-       "id": "yaban-qian",
-       "scene": "wm-yaban",
-       "title": {
-        "zh": "钱掌柜 · 这木头",
-        "en": "Shopkeeper Qian · This wood"
-       },
-       "mechanic": "对话",
-       "variety": "对话",
-       "game": "jinchat",
-       "address": "jinchat.yaban-qian",
-       "level": "qian-gong"
-      },
-      {
-       "kind": "read",
-       "chars": 1110,
-       "run": 1110,
+       "chars": 1056,
+       "run": 1975,
        "over": false
       },
       {
@@ -2125,8 +2105,8 @@
       },
       {
        "kind": "read",
-       "chars": 1639,
-       "run": 1639,
+       "chars": 2062,
+       "run": 2062,
        "over": false
       },
       {
@@ -2145,8 +2125,8 @@
       },
       {
        "kind": "read",
-       "chars": 993,
-       "run": 993,
+       "chars": 1908,
+       "run": 1908,
        "over": false
       },
       {
@@ -2155,18 +2135,19 @@
        "scene": "wm-koujue",
        "title": {
         "zh": "扣 · 一炷香",
-        "en": "Holding · One incense stick"
+        "en": "Holding · One stick of incense"
        },
-       "mechanic": "对话",
-       "variety": "对话",
-       "game": "jinchat",
-       "address": "jinchat.koujue-kou",
-       "level": "chu-kou"
+       "mechanic": "节奏",
+       "variety": "节奏",
+       "game": "taiko",
+       "address": "taiko.kou-gu",
+       "level": "kou-gu",
+       "zhuli": true
       },
       {
        "kind": "read",
-       "chars": 1954,
-       "run": 1954,
+       "chars": 1543,
+       "run": 1543,
        "over": false
       },
       {
@@ -2222,9 +2203,9 @@
       },
       {
        "kind": "read",
-       "chars": 2371,
-       "run": 2371,
-       "over": true
+       "chars": 2088,
+       "run": 2088,
+       "over": false
       },
       {
        "kind": "board",
@@ -2244,8 +2225,8 @@
       },
       {
        "kind": "read",
-       "chars": 1790,
-       "run": 1790,
+       "chars": 2073,
+       "run": 2073,
        "over": false
       },
       {
@@ -2253,14 +2234,15 @@
        "id": "shuigang-qinyan",
        "scene": "wm-shuigang",
        "title": {
-        "zh": "秦雁 · 半瓢水",
-        "en": "Qin Yan · Half a ladle"
+        "zh": "台角 · 岔路",
+        "en": "The corner of the stage · A side path"
        },
-       "mechanic": "对话",
-       "variety": "对话",
-       "game": "jinchat",
-       "address": "jinchat.shuigang-qinyan",
-       "level": "qinyan"
+       "mechanic": "塔防",
+       "variety": "塔防·shouqiang",
+       "game": "shouqiang",
+       "address": "shouqiang.zl-shuigang-qinyan",
+       "level": "sq-jiangtang-mihou",
+       "zhuli": true
       },
       {
        "kind": "read",
@@ -2380,14 +2362,15 @@
        "id": "laoyin-qi",
        "scene": "wm-laoyin",
        "title": {
-        "zh": "祁长松 · 我送你下去",
-        "en": "Qi Changsong · I'll see you off"
+        "zh": "祁长松 · 一步一掌",
+        "en": "Qi Changsong · A step, a palm"
        },
-       "mechanic": "对话",
-       "variety": "对话",
-       "game": "jinchat",
-       "address": "jinchat.laoyin-qi",
-       "level": "qichangsong"
+       "mechanic": "躲避障碍",
+       "variety": "躲避障碍",
+       "game": "dash",
+       "address": "dash.laoyin-dash",
+       "level": "laoyin-dash",
+       "zhuli": true
       },
       {
        "kind": "read",
@@ -2424,11 +2407,12 @@
         "zh": "周衡 · 腊八结账",
         "en": "Zhou Heng · The Laba reckoning"
        },
-       "mechanic": "对话",
-       "variety": "对话",
-       "game": "jinchat",
-       "address": "jinchat.jiaxin-zhouheng",
-       "level": "zhouheng-laba"
+       "mechanic": "节奏",
+       "variety": "节奏",
+       "game": "taiko",
+       "address": "taiko.jiezhang-gu",
+       "level": "jiezhang-gu",
+       "zhuli": true
       },
       {
        "kind": "read",
@@ -2441,13 +2425,15 @@
        "id": "jiaxin-letter",
        "scene": "wm-jiaxin",
        "title": {
-        "zh": "家信 · 画给娘看",
-        "en": "The letter home · Drawn for Ma"
+        "zh": "大通铺 · 岔路",
+        "en": "The long bunks · A side path"
        },
-       "mechanic": "你画我猜",
-       "variety": "你画我猜",
-       "game": "drawguess",
-       "address": "drawguess.jiaxin-letter"
+       "mechanic": "塔防",
+       "variety": "塔防·sadoushou",
+       "game": "sadoushou",
+       "address": "sadoushou.zl-jiaxin-letter",
+       "level": "bz-laolin-jiushou",
+       "zhuli": true
       },
       {
        "kind": "read",
@@ -2478,15 +2464,15 @@
       }
      ],
      "counts": {
-      "board": 18,
+      "board": 17,
       "fight": 0,
       "riddle": 0,
       "seen": 0,
       "breakthrough": 0,
       "piece": 1
      },
-     "zhuli": 11,
-     "longest": 2371,
+     "zhuli": 16,
+     "longest": 2116,
      "roaming": 3,
      "side": []
     }

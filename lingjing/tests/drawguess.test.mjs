@@ -258,7 +258,7 @@ test('the module keeps the contract and the registry places it in the 游戏厅 
   assert.doesNotMatch(src, /<svg/i, 'nothing drawn as SVG: the paper and his strokes only');
   assert.ok(!ROW.task && !ROW.scene, 'the first row is the 游戏厅\'s own');
   const story = reg.games.filter((g) => g.id === 'drawguess' && g.task);
-  assert.deepEqual(story.map((g) => g.task), ['jiaxin-letter'], 'the story\'s 家信 is its second row (tests/drawguess-story.test.mjs)');
+  assert.deepEqual(story.map((g) => g.task), [], 'no story board draws since the trimmed games (2026-12-15): 家信 is a 撒豆 side path');
 });
 
 test('the 游戏厅\'s 试玩 of a game the model plays (Hanli 10-19) is the real game page on a test save, the board on its stage', async () => {

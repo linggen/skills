@@ -435,6 +435,52 @@
       "stars": [0, 3]
     },
     {
+      "id": "koujue",
+      "mode": "one",
+      "turnMs": 400,
+      "demoMs": 3000,
+      "auto": {
+        "stepMs": 2500,
+        "castMs": 700,
+        "endMs": 1400
+      },
+      "_teach": "古六's third day (wm-koujue, the trimmed games 2026-12-15; the table: 教扣 → 结印): 褚先生 teaches 扣 — 「先掐好，扣在手里，要用的时候，一松」 — and the five 脾气: 火午 · 水子 · 木卯 · 金酉 · 土在当中 (wm-qianye ¶6, the colours of wm-koujue ¶3). The marks in that order, each with its own line (`hint`); then `cast`: 午 once, held, and let go — the 火蛋 into the straw dummy. The `alt` of koujue-kou (tasks/world.json), as 讲堂's is of qianye-qiajue: no camera → this plays itself, then 扣 · 一炷香 (太鼓).",
+      "title": {
+        "zh": "扣 · 五个文",
+        "en": "Holding · The five marks"
+      },
+      "sequence": [
+        "wu",
+        "zi",
+        "mao",
+        "you",
+        "yuqing"
+      ],
+      "lead": {
+        "zh": "「先掐好，扣在手里，要用的时候，一松。」褚先生拇指掐着午文不动，四个指头一收。",
+        "en": "“Press it first, hold it in your hand, and when you need it, let go.” Master Chu keeps his thumb on the Wu mark and folds four fingers over it."
+      },
+      "cast": {
+        "sequence": [
+          "wu"
+        ],
+        "forgive": true,
+        "hits": 1,
+        "say": {
+          "zh": "五个都认得了。掐午文，扣住——一松。",
+          "en": "You know all five. Press Wu, hold it — and let go."
+        }
+      },
+      "art": {
+        "bg": "../zhazhai/art/place-jiangtang.webp",
+        "foe": "../zhazhai/art/dummy.webp"
+      },
+      "stars": [
+        0,
+        3
+      ]
+    },
+    {
       "id": "wanyin",
       "mode": "one",
       "title": { "zh": "试印 · 每一个印", "en": "Try every seal" },

@@ -43,7 +43,7 @@ test('卷一 by the book: asleep in the 木牌 — the save, the presence flag, 
 });
 
 test('the games that need her are declared, and offered from the 木牌', () => {
-  for (const id of ['jiaxin-letter', 'qiyu-drawguess']) assert.equal(needsHer(content, PLAYED.state, id), true, id);
+  for (const id of ['qiyu-drawguess']) assert.equal(needsHer(content, PLAYED.state, id), true, id); // 家信 a 撒豆 side path since 2026-12-15
   assert.equal(needsHer(content, PLAYED.state, 'arcade:drawguess'), true, 'the 游戏厅\'s 画猜, a game her tasks play');
   assert.equal(needsHer(content, PLAYED.state, 'arcade:huarong'), false);
   assert.deepEqual(lint(content), []);

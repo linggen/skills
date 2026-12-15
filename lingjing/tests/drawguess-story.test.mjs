@@ -44,28 +44,6 @@ test('the word lists: the 家信\'s lines, 本王考考你\'s met things, the �
   }
 });
 
-test('第六回\'s 家信: the board is drawn for 娘, 银月 reads it; the lines are the book\'s own, the passage untouched', () => {
-  const t = taskOf('jiaxin-letter');
-  assert.equal(t.game, 'drawguess');
-  assert.equal(t.period, 'once', 'old saves past it keep it done');
-  assert.equal(t.deal.who, 'yinyue');
-  assert.equal(t.deal.fixed, true);
-  assert.equal(t.deal.fallback, true, 'never stuck on a model: 就写字吧');
-  assert.equal(t.ledger[0].who, 'sunergou', '孙二狗\'s 恩仇簿 line kept');
-  const rounds = roundsOf(DATA.sets.jiaxin, DATA.words);
-  assert.deepEqual(rounds.map((r) => r.word.zh), ['盆', '弓', '月亮']);
-  const scene = content.chapters['00-waimen'].scenes['wm-jiaxin'];
-  const book = scene.exits.find((e) => e.id === 'rest').story.zh;
-  for (const r of rounds) assert.ok(book.includes(r.line.zh.replace(/。$/, '')), `「${r.line.zh}」 is the book's`);
-  assert.match(scene.story_after.zh, /银月钻了出来，蹲在锅沿上/, 'she is out that night (the 火锅)');
-  assert.deepEqual([3, 2, 0].map((n) => letterGrade(n, 3)), ['all', 'some', 'none']);
-  for (const g of ['all', 'some', 'none', 'written']) assert.ok(Object.hasOwn(t.marks, g), g);
-  assert.equal(t.ranks, undefined, 'no rank: a won board pays its play pay (2026-12-09)');
-  // The 游戏厅 keeps the old 写信 board; the story's row is drawguess at wm-jiaxin.
-  assert.ok(!reg.games.some((g) => g.id === 'letter'), 'the old 写信 board deleted 2026-10-19 (「没用在游戏中的, 都删了吧」)');
-  assert.ok(reg.games.some((g) => g.id === 'drawguess' && g.task === 'jiaxin-letter' && g.mechanic === '你画我猜'));
-  assert.deepEqual([storyCellOf(content, 'jiaxin-letter')?.game, storyCellOf(content, 'jiaxin-letter')?.story.scene], ['drawguess', 'wm-jiaxin'], 'its cell places it');
-});
 
 test('the scratch seam: a stub that misses once, then names the word — no model, no call', () => {
   const pen = DATA.words.find((w) => w.zh === '盆');

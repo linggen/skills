@@ -82,10 +82,10 @@ test('every level has a realm, a phase of the ladder, and says where it came fro
 });
 
 test('a story level\'s realm is written in the table itself (realm_by story): every live cell has one; games.json\'s live rows write none', () => {
-  // A level met in two places keeps it too: 讲堂's 结印 is the task's camera `alt` (its cell on zhazhai.jiangtang). (喂饼's other three
-  // levels were here until the beat became one round, 2026-12-15.)
+  // A level met in two places keeps it too: 讲堂's and 扣's 结印 are the tasks' camera `alt` (their cells on zhazhai.jiangtang and
+  // taiko.kou-gu). (喂饼's other three levels were here until the beat became one round, 2026-12-15.)
   const celless = levels.filter((x) => x.realm_by === 'story' && !x.story).map((x) => x.id);
-  assert.deepEqual(celless, ['jieyin.jiangtang']);
+  assert.deepEqual(celless, ['jieyin.jiangtang', 'jieyin.koujue']);
   for (const r of levels.filter((x) => x.story?.task && !x.story.cut)) {
     assert.equal(r.realm_by, 'story', `${r.id}: a story level writes its realm`);
     assert.equal(r.story.hui, table.byTask.get(r.story.task)?.id ?? r.story.hui, `${r.id}: its 回 is the one the 节奏 table plays it in`);

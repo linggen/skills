@@ -153,14 +153,13 @@
     {
       "id": "jiaxin-letter",
       "kind": "board",
-      "needs": "her",
       "period": "once",
-      "_game": "Hanli 10-19 (「ai游戏放到游戏中吧……但要结合剧情」; 「AI猜都是Yinyue猜」): 娘 cannot read, so beside each line of his first letter home 小满 draws a small picture (games.json drawguess `sets.jiaxin`: the basins, 爹's bow, the moon over the mountain) and 银月 — out at the 火锅 that night — has to read it; a line counts as written once she names it, in words only when she does not. Never stuck on the model: she cannot be asked (a blind model, no engine, a 测试存档) and 「就写字吧」 writes it in words (`written`). Up to 3 looks a line, no opening look: ~8.7k tokens a look, 9 at most (~78k). Was the 写信 · 擦了又写 tap (games/letter.js, 游戏厅 only now).",
+      "_board": "wm-jiaxin end (the trimmed games 2026-12-15): a 主力 塔防 board — the story slot `zl-jiaxin-letter` of sadoushou (its ladder level fixed in levels.json, tools/story-ladder.mjs). Was 你画我猜 (drawguess `sets.jiaxin`); the table read it, but a cut makes 腊八结账 → 白石 2,446 字. The letter reads whole in ¶15.",
       "title": {
-        "zh": "家信 · 画给娘看",
-        "en": "The letter home · Drawn for Ma"
+        "zh": "大通铺 · 岔路",
+        "en": "The long bunks · A side path"
       },
-      "deal": { "set": "jiaxin", "who": "yinyue", "fixed": true, "fallback": true, "maxLooks": 3, "context": "腊八夜里，大通铺上，小满就着月光给家里写第一封信。娘不识字，他在每句旁边画一样东西" },
+      "how": {"zh": "岔路上撒一把豆：按住左右挪，豆兵自己会打；两边的卡打大了再接。", "en": "Beans down a side path: hold left or right, the soldiers fire on their own; grow a side card, then take it."},
       "stars": 3,
       "marks": { "all": "jiaxin-drawn", "some": null, "none": null, "written": null },
       "grant": {
@@ -180,7 +179,7 @@
           }
         }
       ],
-      "refuse": {"zh": "信还没写完——就着月光，一笔一笔地写。", "en": "The letter isn't finished — by the moonlight, stroke by stroke."}
+      "refuse": {"zh": "岔路上的兽还没打完。", "en": "The beasts on the side path are not all down yet."}
     },
     {
       "_cut": "Off wm-heluo 2026-10-19 (the standing rule Hanli approved 10-19: a recall drill, button-only, fits no kit): 瞿老's 「你念开篇」 is answered in the way on's own passage, the rhyme whole; `cut` lets a save holding it offered let it go on load. Row and module stay in the 游戏厅.",
