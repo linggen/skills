@@ -1,0 +1,199 @@
+/* 灵田 — the field's panel over the stage (lingtian.js draws it, lingtian-page.js runs it). Q版 ink-wash: every picture is painted
+   (art/lingtian/…); what is drawn here is only layout and light. Every class is `lt-` and stands under `.lt-page`, so nothing
+   leaks into the story's page. The panel is a container: its width, not the window's, picks the phone's column or the Mac's side. */
+.ltbook { overflow: hidden; position: relative; display: flex; flex-direction: column; }
+.lt-page { container: ltp / size; flex: 1; min-height: 0; }
+.lt { height: 100%; display: flex; flex-direction: column; color: var(--text); font-family: var(--ui); font-size: 14px; line-height: 1.45; position: relative; }
+.lt button { font: inherit; color: inherit; cursor: pointer; }
+.lt img { display: block; }
+
+.lt-head { flex: none; display: flex; align-items: center; gap: 10px; padding: 7px 12px; background: var(--surface); border-bottom: 1px solid var(--line); min-height: 42px; }
+.lt-head h2 { margin: 0; font-family: var(--serif); font-size: 17px; letter-spacing: .12em; color: var(--ling); }
+.lt-line { flex: 1; min-width: 0; font-size: 12px; color: var(--dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lt-page .cardx.gshell-btn.gshell-close { position: static; flex: none; }
+.lt-page .lt-ncard > .cardx.gshell-btn.gshell-close { position: absolute; top: 8px; right: 8px; }
+.lt-x { flex: none; width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); color: var(--dim); font-size: 14px; line-height: 1; display: grid; place-content: center; padding: 0; }
+
+/* The field: a box that holds the scene as large as it can stand at the painted ground's own proportions; beside or under it,
+   the day's facts. */
+.lt-main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.lt-box { flex: 1; min-height: 0; container-type: size; display: grid; place-items: center; background: #ece3cf; }
+.lt-scene { --arn: .5629; position: relative; width: min(100cqw, calc(100cqh * var(--arn))); aspect-ratio: var(--arn); container-type: size; overflow: hidden; user-select: none; -webkit-user-select: none; }
+.lt-ground { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; }
+.lt-ground.is-wide { display: none; }
+@container ltp (min-width: 720px) {
+  .lt-main { display: grid; grid-template-columns: minmax(0, 1fr) 300px; }
+  .lt-scene { --arn: 1; }
+  .lt-ground.is-tall { display: none; }
+  .lt-ground.is-wide { display: block; }
+}
+
+/* A patch: a bed, the herb standing on it, its marks floating on it. */
+.lt-patches { position: absolute; inset: 0; }
+.lt-patch { --pw: min(25cqw, 19cqh); position: absolute; width: var(--pw); height: var(--pw); transform: translate(-50%, -62%); padding: 0; border: 0; background: none; -webkit-tap-highlight-color: transparent; }
+.lt-bed { position: absolute; left: 2%; width: 96%; bottom: 4%; height: 40%; object-fit: contain; }
+.lt-herb { position: absolute; left: 50%; bottom: 14%; width: 74%; height: 82%; object-fit: contain; object-position: 50% 100%; transform: translateX(-50%) scale(var(--s, 1));
+  transform-origin: 50% 100%; filter: drop-shadow(0 2px 1px #4a3a2026); transition: transform .7s cubic-bezier(.3, 1.5, .5, 1); }
+.lt-patch:active .lt-herb { transform: translateX(-50%) scale(calc(var(--s, 1) * .95)); }
+.lt-patch.is-sel .lt-bed { filter: drop-shadow(0 0 0 #0000) drop-shadow(0 0 5px var(--ling)); }
+.lt-wx { display: inline-grid; place-content: center; width: 18px; height: 18px; border-radius: 50%; font-family: var(--serif); font-size: 10.5px; font-weight: 700; color: #fff; background: var(--c); vertical-align: 1px; }
+.lt-patch .lt-wx { position: absolute; left: 2%; bottom: 8%; box-shadow: 0 0 0 1.5px #f6efdf, 0 1px 3px #0003; }
+.wx-木 { --c: var(--wood); } .wx-火 { --c: var(--fire); } .wx-土 { --c: var(--earth); } .wx-金 { --c: var(--metal); } .wx-水 { --c: var(--water); }
+.lt-age { position: absolute; right: 2%; bottom: 8%; font-size: 9.5px; color: #5a3d1c; background: #fbf1dacc; border-radius: 99px; padding: 0 5px; line-height: 1.5; white-space: nowrap; }
+.lt-halo { position: absolute; left: 6%; right: 6%; top: 6%; bottom: 14%; border-radius: 50%; background: radial-gradient(circle, rgba(255, 226, 140, .75), rgba(255, 226, 140, 0) 66%); animation: lt-halo 2.6s ease-in-out infinite; }
+@keyframes lt-halo { 50% { transform: scale(1.12); opacity: .65; } }
+.lt-patch.is-ripe .lt-herb { animation: lt-sway 3.2s ease-in-out infinite; }
+@keyframes lt-sway { 50% { transform: translateX(-50%) scale(var(--s, 1)) rotate(2.5deg); } }
+/* dry: the herb droops and pales; wet: the bed is dark with water */
+.lt-patch.is-dry .lt-herb { filter: saturate(.6) brightness(.97) drop-shadow(0 2px 1px #4a3a2026); transform: translateX(-50%) scale(var(--s, 1)) rotate(-3deg); }
+.lt-patch.is-wet .lt-bed { filter: brightness(.8) saturate(1.1); }
+.lt-patch.is-bugs .lt-herb { filter: saturate(.55) sepia(.3) drop-shadow(0 2px 1px #4a3a2026); }
+.lt-grub { position: absolute; width: 22%; animation: lt-crawl 1.8s ease-in-out infinite alternate; }
+@keyframes lt-crawl { to { transform: translate(6px, -3px) rotate(8deg); } }
+.lt-paws { position: absolute; right: 4%; bottom: 18%; width: 30%; opacity: .85; }
+.lt-patch.is-empty .lt-plus { position: absolute; left: 50%; bottom: 20%; transform: translateX(-50%); width: 34%; aspect-ratio: 1; border-radius: 50%; border: 1.5px dashed #2e7a5799;
+  color: #2e7a57aa; display: grid; place-content: center; font-size: calc(var(--pw) * .2); line-height: 1; animation: lt-breathe 2.6s ease-in-out infinite; }
+@keyframes lt-breathe { 50% { opacity: .55; } }
+/* the next patch to open: the overgrown edge and a stake sign */
+.lt-wild { position: absolute; left: -8%; width: 116%; bottom: 0; height: 78%; object-fit: contain; object-position: 50% 100%; opacity: .9; }
+.lt-stake { position: absolute; left: 50%; bottom: 4%; width: 74%; transform: translateX(-50%) rotate(-2deg); }
+.lt-stake img { width: 100%; filter: drop-shadow(0 2px 2px #4a3a2033); }
+.lt-sign { position: absolute; left: 6%; right: 6%; top: 6%; height: 38%; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #5a3d1c;
+  font-family: var(--serif); font-size: 10px; line-height: 1.2; text-align: center; white-space: nowrap; }
+.lt-sign b { display: block; font-size: 11.5px; color: #3e2a12; }
+
+/* The bubble a tap opens: what it is, where it stands, the one act it wants. */
+.lt-tip { position: absolute; width: 10px; height: 10px; background: var(--surface); border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); z-index: 6;
+  transform: translate(-50%, calc(-12cqw - 5px)) rotate(45deg); }
+.lt-pop { position: absolute; z-index: 7; min-width: 150px; max-width: 220px; left: clamp(116px, calc(var(--x) * 1%), calc(100% - 116px)); top: calc(var(--y) * 1%);
+  transform: translate(-50%, calc(-100% - 12cqw)); background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px 9px; box-shadow: 0 6px 18px rgba(60, 40, 15, .22); }
+.lt-pop.is-below { transform: translate(-50%, 6cqw); }
+.lt-pn { font-family: var(--serif); font-weight: 700; font-size: 16px; }
+.lt-pl { font-size: 12px; color: var(--dim); margin: 2px 0 7px; }
+.lt-pa { display: flex; gap: 6px; }
+.lt-pa button, .lt-go, .lt-sheet .is-gold, .lt-night .lt-go { flex: 1; border: 1px solid var(--ling); background: var(--ling); color: #fff; border-radius: 99px; padding: 5px 12px; font-size: 13.5px; letter-spacing: .12em; }
+.lt button.is-red { background: var(--seal); border-color: var(--seal); color: #fff; }
+.lt button.is-jade { background: var(--jade); border-color: var(--jade); color: #fff; }
+.lt button.is-water { background: var(--water); border-color: var(--water); color: #fff; }
+.lt-pa button:disabled, .lt button:disabled { background: var(--raised); color: var(--faint); border-color: var(--line); letter-spacing: 0; cursor: default; }
+.lt-toast { position: absolute; left: 50%; top: 10px; transform: translateX(-50%); z-index: 8; max-width: 90%; background: var(--surface); border: 1px solid var(--line); border-radius: 99px;
+  padding: 4px 14px; font-size: 13px; box-shadow: 0 4px 12px rgba(60, 40, 15, .2); animation: lt-fade .2s; text-align: center; }
+@keyframes lt-fade { from { opacity: 0; transform: translate(-50%, -4px); } }
+
+/* 灵泉 · 银月 on her stone · the big stone · the 狰 */
+.lt-spring { position: absolute; left: 39%; bottom: 1.5%; width: 21%; padding: 0; border: 0; background: none; }
+.lt-spring img { width: 100%; }
+.lt-gauge { position: absolute; right: -4%; top: 12%; bottom: 30%; width: 5px; border-radius: 3px; background: #0002; overflow: hidden; }
+.lt-gauge i { position: absolute; left: 0; right: 0; bottom: 0; background: var(--water); }
+.lt-sname { position: absolute; left: 0; right: 0; bottom: -2px; text-align: center; font-size: 10.5px; color: #3b4d5c; text-shadow: 0 0 3px #fffc; }
+.lt-her { position: absolute; left: 2%; bottom: 1%; width: 26%; }
+.lt-fig { position: relative; width: 100%; }
+.lt-fig > img:first-child { position: relative; z-index: 1; width: 62%; margin: 0 auto -12%; }
+.lt-stone { width: 100%; }
+.lt-say { position: absolute; left: 0; bottom: 100%; width: max(150px, 62cqw); max-width: 92cqw; z-index: 5; background: var(--yinyue-soft); border: 1px solid color-mix(in srgb, var(--yinyue) 35%, transparent); color: var(--yinyue);
+  border-radius: 12px 12px 12px 3px; padding: 6px 10px; font-family: var(--serif); font-size: 13.5px; line-height: 1.45; animation: lt-pop .35s ease-out; }
+.lt-say b { font-family: var(--ui); font-size: 11px; color: var(--yinyue); margin-right: 6px; }
+@keyframes lt-pop { 0% { transform: scale(.97); } 60% { transform: scale(1.015); } 100% { transform: scale(1); } }
+.lt-bigstone { position: absolute; right: 1%; top: 47%; width: 12%; pointer-events: none; }
+.lt-zslot { position: absolute; inset: 0; pointer-events: none; }
+.lt-z { position: absolute; width: 21cqw; transform: translate(-50%, -100%) scale(var(--d, 1)); transform-origin: 50% 100%; pointer-events: auto; cursor: pointer; transition: left var(--t, 0ms) linear, top var(--t, 0ms) linear; }
+.lt-zface { transform: scaleX(var(--f, 1)); }
+.lt-zface img { width: 100%; }
+.lt-zthink { position: absolute; left: 50%; top: -14%; width: 34%; transform: translateX(-50%); background: #fffdf6e6; border: 1px solid var(--line); border-radius: 50%; padding: 4px; }
+.lt-zthink img { width: 100%; }
+.lt-fly { position: absolute; width: 8cqw; transform: translate(-30%, -140%); }
+.lt-zz { display: none; position: absolute; right: 4%; top: 6%; font-family: var(--serif); color: #6a6458; }
+.lt-z.pose-sleep .lt-zz { display: block; }
+.lt-zz i { font-style: normal; display: inline-block; animation: lt-z 2.4s ease-in-out infinite; }
+.lt-zz i:nth-child(2) { animation-delay: .5s; } .lt-zz i:nth-child(3) { animation-delay: 1s; }
+@keyframes lt-z { 0%, 100% { opacity: 0; transform: translateY(4px); } 50% { opacity: 1; transform: translateY(-6px); } }
+/* by night everything standing on the field takes the moonlight (lighting, not drawing) */
+.lt-scene.is-night :is(.lt-patches, .lt-spring, .lt-bigstone, .lt-her > .lt-fig, .lt-z) { filter: brightness(.58) saturate(.55) hue-rotate(-12deg); }
+
+/* The day's facts: one line of work (or none left), the 狰, the basket, the seeds. */
+.lt-side { flex: none; display: flex; flex-wrap: wrap; gap: 6px; padding: 7px 10px; background: var(--surface); border-top: 1px solid var(--line); overflow-y: auto; }
+.lt-todo { flex-basis: 100%; list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12.5px; color: var(--dim); }
+.lt-todo i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 5px; background: var(--faint); }
+.lt-todo .is-ripe i, .lt-todo .is-bugs i { background: var(--seal); } .lt-todo .is-dry i { background: var(--water); } .lt-todo .is-plant i { background: var(--jade); }
+.lt-card { flex: 1 1 0; min-width: 0; text-align: left; border: 1px solid var(--line); background: var(--ground); border-radius: 10px; padding: 5px 9px; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; font-size: 12.5px; }
+.lt-card b { font-family: var(--serif); }
+.lt-c-zheng img { width: 34px; height: auto; }
+.lt-bar { display: block; flex-basis: 100%; height: 5px; border-radius: 3px; background: var(--raised); overflow: hidden; }
+.lt-bar i { display: block; height: 100%; background: var(--ling); }
+.lt-minis { display: none; flex-basis: 100%; flex-wrap: wrap; gap: 4px; }
+.lt-mini { display: inline-flex; align-items: center; gap: 3px; font-size: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 99px; padding: 1px 8px 1px 2px; }
+.lt-mini img { width: 20px; height: 20px; object-fit: contain; }
+.lt-mini em { font-style: normal; color: var(--ling); }
+@container ltp (min-width: 720px) {
+  .lt-side { flex-direction: column; flex-wrap: nowrap; gap: 10px; padding: 12px; border-top: 0; border-left: 1px solid var(--line); }
+  .lt-card { flex: none; }
+  .lt-todo { flex-basis: auto; }
+  .lt-minis { display: flex; }
+  .lt-c-zheng img { width: 56px; }
+}
+
+/* Sheets: a bottom sheet on a phone, the side column's own on a Mac. */
+.lt-veil { position: absolute; inset: 0; z-index: 10; background: #0004; }
+.lt-sheet { position: absolute; z-index: 11; left: 0; right: 0; bottom: 0; max-height: 80%; overflow-y: auto; background: var(--surface); border-radius: 16px 16px 0 0; padding: 12px 14px 18px; box-shadow: 0 -8px 24px #0003; }
+@container ltp (min-width: 720px) { .lt-sheet { left: auto; width: 360px; top: 0; max-height: none; border-radius: 0; } }
+.lt-sh-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.lt-sh-head h3, .lt-ncard h3 { margin: 0; font-family: var(--serif); font-size: 17px; letter-spacing: .1em; }
+.lt-sheet h4 { margin: 12px 0 5px; font-size: 12px; color: var(--dim); letter-spacing: .1em; }
+.lt-seeds, .lt-rows, .lt-feeds { display: grid; gap: 6px; }
+.lt-seed, .lt-row, .lt-feedbtn { display: flex; align-items: center; gap: 8px; text-align: left; border: 1px solid var(--line); background: var(--ground); border-radius: 10px; padding: 5px 9px; }
+.lt-seed img, .lt-row > img, .lt-feedbtn img { width: 34px; height: 34px; object-fit: contain; flex: none; }
+.lt-seed em, .lt-row em, .lt-feedbtn em { font-style: normal; color: var(--ling); font-size: 12px; }
+.lt-n { margin-left: auto; color: var(--dim); }
+.lt-feedbtn small { margin-left: auto; color: var(--jade); }
+.lt-rn { flex: 1; min-width: 0; }
+.lt-rb { display: flex; flex-wrap: wrap; gap: 4px; justify-content: flex-end; }
+.lt-rb button { border: 1px solid var(--line); background: var(--surface); border-radius: 99px; padding: 2px 9px; font-size: 12px; }
+.lt-empty { color: var(--faint); font-size: 13px; margin: 6px 0; }
+.lt-note { margin: 0 0 8px; padding: 5px 10px; background: var(--ling-soft); border-radius: 8px; font-size: 13px; }
+.lt-pot { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; padding: 6px 8px; border: 1px dashed var(--line); border-radius: 10px; }
+.lt-pot > img { width: 34px; flex: none; }
+.lt-potin { flex: 1; display: flex; gap: 4px; align-items: center; min-width: 0; }
+.lt-potin small { color: var(--faint); font-size: 12px; }
+.lt-potherb { padding: 0; width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); }
+.lt-potherb img { width: 100%; height: 100%; object-fit: contain; }
+.lt-pot .is-gold { flex: none; }
+.lt-zsheet { display: flex; gap: 12px; align-items: flex-start; }
+.lt-zcard { flex: none; width: 112px; }
+.lt-cardfb { position: relative; border: 2px solid var(--ling); border-radius: 10px; background: var(--ling-soft); padding: 6px; text-align: center; }
+.lt-cardfb img { width: 100%; }
+.lt-cardfb b { font-family: var(--serif); font-size: 13px; }
+.lt-zinfo { flex: 1; min-width: 0; display: grid; gap: 6px; }
+.lt-zlayer b { font-family: var(--serif); font-size: 17px; }
+.lt-zexp { font-size: 12.5px; } .lt-zcap { font-size: 12px; color: var(--dim); }
+.lt-seals { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.lt-seal { display: grid; justify-items: center; gap: 3px; }
+.lt-sbar { display: block; width: 100%; height: 5px; border-radius: 3px; background: var(--raised); overflow: hidden; }
+.lt-sbar i { display: block; height: 100%; background: var(--ling); }
+.lt-seal.is-full .lt-sbar i { background: var(--jade); }
+
+/* 昨夜: the card the first open of a day carries — over the field in its night colours. */
+.lt-night { position: absolute; inset: 0; z-index: 12; display: grid; place-items: center; background: #0007; padding: 14px; }
+.lt-ncard { position: relative; width: min(100%, 380px); max-height: 100%; overflow-y: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px; display: grid; gap: 10px; box-shadow: 0 10px 30px #0005; }
+.lt-ngrew { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; } .lt-ngrew b { font-family: var(--serif); margin-right: 4px; }
+.lt-nsays { margin: 0; padding-left: 18px; font-size: 13.5px; }
+.lt-nspring { display: grid; gap: 3px; font-size: 12.5px; color: var(--dim); }
+.lt-nher { display: flex; gap: 8px; align-items: flex-start; }
+.lt-nher img { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; border: 1.5px solid var(--yinyue); flex: none; }
+.lt-nher p { margin: 0; flex: 1; background: var(--yinyue-soft); color: var(--yinyue); border-radius: 4px 12px 12px 12px; padding: 6px 10px; font-family: var(--serif); font-size: 14px; }
+.lt-go { flex: none; width: 100%; }
+
+/* The bug round: the 接雨 kit in the shell's frame, over the field. */
+.lt-roundbox { position: absolute; inset: 0; z-index: 20; background: var(--ground); display: flex; flex-direction: column; padding: 8px 10px; overflow-y: auto; }
+.lt-roundbox[hidden], .lt-zthink[hidden], .lt-fly[hidden] { display: none; }
+.lt-roundbox > .gshell { flex: 1; min-height: 0; }
+.lt-rresult { flex: none; padding: 10px 14px 14px; background: var(--surface); border-top: 1px solid var(--line); display: grid; gap: 8px; text-align: center; }
+.lt-rresult p { margin: 0; font-family: var(--serif); }
+
+/* The way in: the footer's icon (a dot while work waits), the map's seal and the header's chip. */
+.lt-icon { position: relative; flex: none; width: 34px; height: 34px; padding: 3px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); }
+.lt-icon[aria-expanded="true"] { background: var(--ling-soft); border-color: var(--ling); }
+.lt-icon img { width: 100%; height: 100%; object-fit: contain; }
+.lt-dot { position: absolute; top: -1px; right: -1px; width: 10px; height: 10px; border-radius: 50%; background: var(--seal); border: 1.5px solid var(--surface); }
+.lt-mark.has-work::after { content: ''; display: inline-block; width: 5px; height: 5px; margin-left: 2px; border-radius: 50%; background: var(--seal); vertical-align: 5px; }
+
+@media (prefers-reduced-motion: reduce) { .lt-halo, .lt-grub, .lt-zz i, .lt-plus, .lt-patch.is-ripe .lt-herb, .lt-say, .lt-toast { animation: none; } .lt-z { transition: none; } }

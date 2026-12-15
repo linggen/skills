@@ -87,6 +87,8 @@ export const OVERLAYS = {
   lu: { root: 'lu', file: 'lu.js', close: 'data-lu-close', reopen: 'data-lu', esc: true, outside: false, what: '九鼎录' },
   pouch: { root: 'lu pouch', file: 'pouch.js', close: 'data-pouch-close', reopen: 'data-gear', esc: true, outside: false, what: '储物袋 · 物品' },
   log: { root: 'dlglog', file: 'dialogue.js', close: 'data-dlg-logclose', reopen: 'data-dlg-log', esc: true, outside: false, what: '回看' },
+  ltsheet: { root: 'lt-sheet', file: 'lingtian.js', close: 'data-lt-sheet-close', reopen: 'data-lt-sheet', esc: true, outside: true, what: '灵田 · 篓 / 狰 / 种子 sheets' },
+  ltnight: { root: 'lt-night', file: 'lingtian.js', close: 'data-lt-night-go', reopen: 'data-lt-open', esc: true, outside: true, what: '灵田 · 昨夜 card (once per night; the field itself is the way back)' },
   qian: { root: 'qianbox', file: 'lingjing.js', close: 'data-qian-close', reopen: 'data-divine', esc: true, outside: true, what: '问签 (the day\'s first open)' },
   codexBig: { root: 'boxcard', file: 'lingjing.js', close: 'data-box-close', reopen: 'data-codex-big', esc: true, outside: true, what: '图鉴, large' },
   spent: { root: 'spentcard', file: 'spent-card.js', close: 'data-spent-close', reopen: null, esc: true, outside: true, what: 'free tokens spent',

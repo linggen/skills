@@ -27,6 +27,8 @@ let arcadeDeal = { row: null, title: null };
 import { plateHtml } from './plate.js';
 import { shopHereHtml, shopsById, shopTagHtml } from './shopmark.js';
 import { fightMarkHtml, fightsById } from './fightmark.js';
+import { fieldChipHtml, fieldHereHtml } from './lingtian.js';
+import { createField } from './lingtian-page.js';
 import { holdPlaceholder } from './invite.js';
 import { addressSay, codexHtml, codexOf } from './codex.js';
 import { levelIn, newBoard, tapHeard } from './board.js';
@@ -34,7 +36,7 @@ import { sounded } from './games/kit/heard.js';
 import { REALMS, begin, missingCards, replayInto, shown as shownOf, view as boutView } from './battle.js';
 import { fightOdds, oddsKey } from './fightodds.js';
 import { withNext, FOOTER, sideLineOf, barHeld, barOf, capLineOf, duanOf, boardDoneToday, cardHoldsWay, companionShown, petStageUrl, sceneGame, slotKey, stageCards, stageSlots, stands, wonWayOn } from './stage.mjs';
-import { WORDS as BATTLE_WORDS, boutSays, boutWords, fightKind, spoilsHtml, winSpoils } from './battle-card.js';
+import { WORDS as BATTLE_WORDS, boutSays, cardFaceHtml, boutWords, fightKind, spoilsHtml, winSpoils } from './battle-card.js';
 import { since } from './battle-anim.js';
 import { travelHtml, wayOf, wayPoints } from './travel.js';
 import { drainAt, drainOf, trialNudge } from './beats.js';
@@ -54,7 +56,7 @@ import { HANDED_STAY_MS, TURNED_MS, convertedSay, handedStale } from './turned.j
 import { thinker, stillAsked } from './think.js';
 import { createVoice, nodeMoment } from './voice.js';
 import { bigPlay, createFightSay, cuesOf, fightFacts, strongFoe } from './fightsay.js';
-import { CLOSE_AT, POOR_AT, createHerSay, duelFacts, gearFacts, gearKey, gearWhat, herMode, mijingEndWhat, mijingWayWhat, wayFacts, whyFacts } from './hersay.js';
+import { lingtianNightVariant, lingtianNightWhat, CLOSE_AT, POOR_AT, createHerSay, duelFacts, gearFacts, gearKey, gearWhat, herMode, mijingEndWhat, mijingWayWhat, wayFacts, whyFacts } from './hersay.js';
 import { factsFor, prefetchLines } from './games/prefetch.js';
 import { skipLingAsk } from './games/drawguess-ling.js';
 import { PREFETCH_TITLE, askHer as askHerLines } from './games/prefetch-ling.js';
@@ -405,6 +407,8 @@ const view = {
   awayNow: [], //        …those the stage would hold now: the tray's 收起 chips bring each back
   shelfOpen: false, //   the 书 chip's popover: 九鼎录 · 读原著
   gearOpen: false, //    the 储物袋 chip's panel over the stage: what he wears and his pouch, together
+  fieldOpen: false, //   the 灵田's panel over the stage (lingtian-page.js): the field, its bubbles, the night card, the bug round
+  sat: false, //        the sitting's opening is told (her greeting, the recap): what pops by itself — the 昨夜 card — waits for it
   gear: null, //         the rules' `gear` read behind it, fetched when it opens
   pouchTab: 'all', //    the panel's tab (pouch.js TABS)
   pouchSel: null, //     the thing tapped, in the detail pane
@@ -1602,10 +1606,11 @@ function stageNow() {
    (draw: `solo`). The rest stands again once it ends. */
 /* A popover, sheet or book open over the stage (事 · 物品 · 书 · 天气 · 去往 · 恩仇簿 · 录 · 回看): a board in time waits under
    it (Hanli, 2026-10-26: 交差 tapped over 兽潮; holdUnseen). Its taps never reach the board (board-fence.js). */
-const popOpen = () => Boolean(view.bookOpen || view.gearOpen || view.shelfOpen || view.wxOpen || view.roadsOpen || view.ledgerOpen || view.luOpen || view.logOpen);
+const popOpen = () => Boolean(view.bookOpen || view.gearOpen || view.shelfOpen || view.wxOpen || view.roadsOpen || view.ledgerOpen || view.luOpen || view.logOpen || view.fieldOpen);
 /* Something over the stage: a popover, the 签's modal as it is drawn, one of the page's moments (a seal, a set piece,
    her memory, 鼎归, the doors, the map unfolding), a beast's 初见 (watchAppear) or a card's reveal (playReveals). */
-const stageCovered = () => popOpen() || Boolean(qianDrawn) || momentUp() || Boolean(view.appearing) || revealing || Boolean(window.LinggenUI?.isCovered());
+const overStage = () => Boolean(qianDrawn) || momentUp() || Boolean(view.appearing) || revealing || Boolean(window.LinggenUI?.isCovered());
+const stageCovered = () => popOpen() || overStage();
 /* A board in time runs only while he sees it (2026-12-14: 巽四's tune ran on under 筑基's map card, its board off the page,
    seven notes lost). THE one place that holds it: after every draw, each board in play (a mounted game, beat-host.js
    live(); a pure board running, live-games.js runsLive) that runs in time (games/shell.js timedOf) is held — its clock and
@@ -1616,11 +1621,13 @@ const UNSEEN = 'unseen';
 const unseenHeld = new Set();
 const framedNow = () => new Set([...document.querySelectorAll('.gshell[data-shell]')].map((f) => f.dataset.shell));
 function holdUnseen() {
-  const covered = stageCovered(), framed = framedNow();
-  const inPlay = new Set([...beats.live(), ...[...boards].filter(([, g]) => runsLive(g)).map(([id]) => id)]);
+  const covered = stageCovered(), framed = framedNow(), mine = field.boards();
+  const inPlay = new Set([...beats.live(), ...[...boards, ...mine].filter(([, g]) => runsLive(g)).map(([id]) => id)]);
   for (const id of inPlay) {
-    const g = boards.get(id);
-    const hold = Boolean(timedOf(g?.mod, g?.state) && (covered || !framed.has(id)));
+    const g = boards.get(id) ?? mine.get(id);
+    // The field's own round stands in the field's panel, which covers the story's boards but never the round it holds: it waits
+    // for anything else over the stage (a moment, the 签, a reveal), and for its frame to be on the page.
+    const hold = Boolean(timedOf(g?.mod, g?.state) && ((mine.has(id) ? overStage() : covered) || !framed.has(id)));
     setHeld(id, UNSEEN, hold);
     if (hold) unseenHeld.add(id); else unseenHeld.delete(id);
   }
@@ -1762,6 +1769,8 @@ const FOOT_CHIPS = {
   // over the stage from here, and the queue's 「还有 N 件 ›」 keeps its place.
   more: (slots) => `<span class="errands">${view.bookOpen ? bookPopHtml({ ...ctx(), doNote: view.doNote }) : ''}${moreHtml(slots)}</span>`,
   bag: () => gearChipHtml(ctx(), view.gearOpen),
+  // 灵田's icon: there once the story opens the field, a dot while something waits (stage.mjs FOOTER `field`).
+  field: () => fieldChipHtml(look, lang(), view.fieldOpen),
 };
 const IN_A_FIGHT = new Set(['more', 'bag']);
 function footChipsHtml(slots) {
@@ -1941,7 +1950,7 @@ async function senseCall(body = null) {
 }
 /* The footer's popovers, one open at a time: each opener shuts the rest (2026-10-15 review — 天气 then
    事 left both open, stacked on one anchor; the openers sit before the '*' catch-all, so it never ran). */
-const POPOVERS = ['bookOpen', 'roadsOpen', 'shelfOpen', 'wxOpen', 'ledgerOpen', 'gearOpen'];
+const POPOVERS = ['bookOpen', 'roadsOpen', 'shelfOpen', 'wxOpen', 'ledgerOpen', 'gearOpen', 'fieldOpen'];
 const othersShut = (open) => Object.fromEntries(POPOVERS.filter((k) => k !== open).map((k) => [k, false]));
 
 async function openWx() {
@@ -2221,7 +2230,7 @@ function draw() {
   // 「有铺子 · 药铺」 beside the place where he stands at an open shop (shopmark.js; Look's `shops`, steps 0) —
   // only while the header names that place, not a scene's room in it (邺城's 东街市 under 「邺城 · 客栈」).
   const headIsPlace = !look.sealed && (door ? !look.door.here : !look.chapter?.close?.place && (!look.scene?.place || look.scene.place === look.place?.name));
-  $('placeShop').innerHTML = headIsPlace ? shopHereHtml(look, lang()) : '';
+  $('placeShop').innerHTML = headIsPlace ? shopHereHtml(look, lang()) + fieldHereHtml(look, lang()) : '';
   $('placeCap').textContent = (look.scene?.panel?.caption ?? []).join(' ');
   } finally { look = realLook; }
   // She is always at the player's side: on the stage whenever the game is
@@ -2255,13 +2264,14 @@ function draw() {
   // The day's 签 never pops over a game that is up or a fight kept open (a board in play at midnight, 11-14): it waits,
   // unspent, and pops on the first draw after — an offered board in the column does not hold it back.
   if (!solo && !look.fight) qianAutoPop(slots);
+  if (!solo && !look.fight) fieldNightPop(slots); // 灵田's 昨夜 card: the same gate, after the 签
   { const realLook = look; look = headLook(); try { paintIf('headCards', headHtml(slots && look !== realLook ? { ...slots, header: headOf(look) } : slots)); } finally { look = realLook; } }
   paintIf('footRow', footRowHtml(slots));
   paintIf('footChips', footChipsHtml(slots));
   if (bout) paintFight(bout); else { $('focus').innerHTML = focusHtml(slots); moveHomeBar(); }
   // What this draw laid before him: a board in time (or still loading) in main, unless the focus stood empty (a seal owed or
   // up: focusHtml) — the page's moments wait for it (momentTurn). Read from the draw, never stageNow() from the poll.
-  timedShown = Boolean(slots && $('focus').innerHTML && timedIn(slots.main));
+  timedShown = Boolean(slots && $('focus').innerHTML && timedIn(slots.main)) || field.roundRunning();
   // The story on the full stage (lines.js): the beat's words over the picture, a sentence at a time.
   // 景: a beat marked with its set piece lays the piece's picture under its words (beatPiece).
   matchPace();
@@ -2284,6 +2294,7 @@ function draw() {
   keep({ castFresh: false });
   drawLu();
   drawPouch();
+  drawField();
   // The tray holds the world's boards; with none today it is not there at all
   // — 「今日无事」 under a book with things in it was a contradiction.
   // What already stands on the stage is not listed again in the tray (Hanli, 2026-10-05: the 九宫格 twice).
@@ -3251,8 +3262,8 @@ function syncLock() {
   if (on === document.body.classList.contains('storylock')) return;
   document.body.classList.toggle('storylock', on);
   // A popover left open when the passage came on is put away with it.
-  if (on && (view.bookOpen || view.gearOpen || view.roadsOpen || view.shelfOpen || view.wxOpen || view.ledgerOpen)) {
-    queueMicrotask(() => show({ bookOpen: false, gearOpen: false, roadsOpen: false, shelfOpen: false, wxOpen: false, ledgerOpen: false }));
+  if (on && (view.bookOpen || view.gearOpen || view.roadsOpen || view.shelfOpen || view.wxOpen || view.ledgerOpen || view.fieldOpen)) {
+    queueMicrotask(() => show({ bookOpen: false, gearOpen: false, roadsOpen: false, shelfOpen: false, wxOpen: false, ledgerOpen: false, fieldOpen: false }));
   }
 }
 /* …and Ling's hands with it (rules/reading.mjs): the rules hear when a passage holds and when it ends,
@@ -3862,6 +3873,31 @@ async function offerTap(action, args) {
   await refresh();
 }
 
+/* ── 灵田 (lingtian-page.js; the rules are rules/lingtian.mjs, Look's `lingtian`) ──
+   The footer's icon, the 药园's mark and chip, the 图谱's link and the night card open the panel over the stage, as the 储物袋's.
+   The page shows facts; 银月's word on the night is hers (hersay.js `lingtian_night`), said through the one moment door. */
+const field = createField({
+  host: () => $('ltbook'), look: () => look, lang, artBase, write, verb, refresh: () => refresh(), refusal, failed,
+  isOpen: () => Boolean(view.fieldOpen && look?.lingtian && !bout), setOpen: (on) => show(on ? { fieldOpen: true, luOpen: false, codexOpen: null, ...othersShut('fieldOpen') } : { fieldOpen: false }),
+  close: () => closeField(), holdNow: () => holdUnseen(), still: () => stillMotion() || (SCRATCH && new URLSearchParams(location.search).has('still')),
+  cardFace: (id) => cardFaceHtml(id, { catalog: cardCatalog(), pins: cardPins(), artBase: artBase(), lang: lang() }),
+  herNight: (n) => document.dispatchEvent(new CustomEvent('lingjing:her', { detail: { kind: 'lingtian_night', what: lingtianNightWhat(n, lang() !== 'en'), variant: lingtianNightVariant(n), key: `lingtian|${n.at}` } })),
+});
+const openField = () => field.open();
+function closeField() { show({ fieldOpen: false }); }
+function drawField() {
+  field.draw();
+  if (view.fieldOpen && look?.lingtian && !bout) document.body.classList.add('reading');
+}
+/* The 昨夜 card: the first open of a day with a night to tell comes up once, AFTER the sitting's opening (her greeting, the recap)
+   and the 问签 — and never over a board in time, a fight, a moment or a modal. The panel itself shows the card first, so a field
+   opened by hand before it also meets the night before any move (the move would rewrite it). */
+function fieldNightPop(slots) {
+  if (!view.sat || view.fieldOpen || bout || view.qianOpen || popOpen() || momentUp() || view.appearing || revealing) return;
+  if (!field.nightDue() || timedIn(slots?.main) || window.LinggenUI?.isCovered()) return;
+  field.open();
+}
+
 /* The panel in the stage's place while open, like the 录 book: redrawn only
    when it changed, so a stream token never resets its scroll. */
 let drawnPouch = null;
@@ -4029,6 +4065,7 @@ const ESC_LAYERS = [
   () => (view.logOpen ? (show({ logOpen: false }), lines.hold(false), true) : false),
   () => (view.ask ? (closeAsk(), true) : false),
   () => (view.pouchToss ? (show({ pouchToss: null }), true) : false),
+  () => (view.fieldOpen ? (field.esc() || (closeField(), true)) : false),
   () => (view.luOpen ? (show({ luOpen: false, codexOpen: null }), true) : false),
   () => (POPOVERS.some((k) => view[k]) ? (show(Object.fromEntries(POPOVERS.map((k) => [k, false]))), true) : false),
 ];
@@ -4394,6 +4431,9 @@ const CLICKS = [
   ['[data-again-go]', () => run('again', playAgain)],
   ['[data-arcade-open]', () => openArcadeFor(SCRATCH)],
   ['[data-gear]', () => (view.gearOpen ? shutPouch() : openGear())],
+  // 灵田: the icon, the 药园's chip and the 图谱's link open it; inside the panel its own taps (lingtian-page.js).
+  ['[data-lt-open]', () => { openField(); return true; }],
+  ['#ltbook', (el, e) => field.tap(e)],
   // A door to one pane of the panel (the tray's 饭桶 opens on 饭桶, not the 储物袋 — Hanli 11-02).
   ['[data-gear-open]', (el) => run(`gear:${el.dataset.gearOpen}`, () => openGear(el.dataset.gearOpen || null))],
   ['[data-do]', (el) => { if (!el.matches(':disabled')) run(`do:${el.dataset.do}:${el.dataset.id}`, () => doTap(el.dataset.do, el.dataset.id, Boolean(el.closest('.shelf .item')))); }],
@@ -4820,6 +4860,7 @@ const herSay = createHerSay({
     // The pool's words are the page's: copied into the chat as hers (her own line lands there by itself).
     if (line.from === 'fallback') quietCopy(`${look?.companion?.name ?? words().yinyue}${line.mode === 'asleep' ? (lang() === 'en' ? ' (from the tablet)' : '（木牌里）') : ''}：${line.text}`);
     showHerBub(line.text, line);
+    field.herSaid(line.text);
     // A loss's word stands on the fight's closing card too (boutCtx says.her).
     if (bout?.lossOut) boutRoom(bout)?.draw?.();
   },
@@ -4849,7 +4890,7 @@ function paintHerBub() {
 }
 /* A moment another part of the game raises (the 修行 stage quest's reward):
    `lingjing:her` with { kind, what, key } — hersay.js MOMENTS. */
-document.addEventListener('lingjing:her', (e) => { const d = e.detail ?? {}; if (d.kind) herSay.say(d.kind, d.what ?? '', { key: d.key ?? null }); });
+document.addEventListener('lingjing:her', (e) => { const d = e.detail ?? {}; if (d.kind) herSay.say(d.kind, d.what ?? '', { key: d.key ?? null, variant: d.variant ?? null }); });
 /* 阶段任务 (rules/gates.mjs, Look's `stage_quest`): the layer filled while the page watched — her
    word, once for that gate (hersay.js MOMENTS.quest, `once: 'key'`). Read across two Looks, so a
    save opened already full says nothing. */
@@ -5383,7 +5424,7 @@ function cheer(before) {
    The 录 chip opens it over the stage: the rules' `story` read (45 ms, no
    model), drawn by lu.js. Read-only: nothing in it writes or asks Ling. */
 async function openLu() {
-  show({ luOpen: true, bookOpen: false, gearOpen: false, shelfOpen: false });
+  show({ luOpen: true, bookOpen: false, gearOpen: false, shelfOpen: false, fieldOpen: false });
   const r = await verb('story').catch((e) => { console.warn('[lingjing] story', e); return null; });
   if (view.luOpen) show({ lu: r });
 }
@@ -5936,22 +5977,38 @@ async function enter() {
   await verb('quest', { action: 'menu' }).catch(() => null);
   await refresh();
   const fresh = await mountChat();
+  // The 图谱's 「去灵田」 (tupu.js): the game with `?field=1` opens the field once the sitting is told.
+  const toField = takeFieldParam();
   // In 闭关: 出关 is the first thing on the stage, and the opening waits for
   // its tap (his, 2026-09-24) — then goes on with what grew in it.
   if (look?.seclusion) { keep({ afterEmerge: (grew) => openSitting(fresh, grew) }); return; }
   await openSitting(fresh, null);
+  if (toField && look?.lingtian) openField();
+}
+/* `?field=1` is read once and forgotten, as `?seed=` is (scratchBoot): a reload plays on from where the page stands. */
+function takeFieldParam() {
+  const url = new URL(location.href), asked = url.searchParams.has('field');
+  if (!asked) return false;
+  url.searchParams.delete('field');
+  history.replaceState(null, '', url);
+  return true;
 }
 
 /// The sitting's opening: her greeting first — when she gives it, it is the
 /// opening and Ling waits; else, back from 闭关, she hears what grew.
 async function openSitting(fresh, grew) {
-  const greeted = await greetByHer(grew);
-  if (!greeted && grew && herHere()) await askHer('emerge', grew.zh, grew.en, 'happy');
-  if (fresh) openWith(chat?.getSessionId(), greeted);
-  // Ling opening a fresh chat herself tells the 前情提要 in her opening.
-  if (!fresh || greeted) recapWhenSettled(greeted);
-  // A result told after its passage and owed when the page last closed (tellAfter).
-  flushTells();
+  try {
+    const greeted = await greetByHer(grew);
+    if (!greeted && grew && herHere()) await askHer('emerge', grew.zh, grew.en, 'happy');
+    if (fresh) openWith(chat?.getSessionId(), greeted);
+    // Ling opening a fresh chat herself tells the 前情提要 in her opening.
+    if (!fresh || greeted) recapWhenSettled(greeted);
+    // A result told after its passage and owed when the page last closed (tellAfter).
+    flushTells();
+  } finally {
+    // The opening is told: what pops by itself on a day's first open (the 昨夜 card) may come now (fieldNightPop).
+    show({ sat: true });
+  }
 }
 
 /// 问候 — the day's first opening is hers (rules § 问候): the rules say

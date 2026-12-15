@@ -143,7 +143,7 @@ test('交N sits on 「全部 ›」: the count of what can be handed in, and now
 
 test('the footer has no 「事」 chip: 去往 · 木牌 · 天气 · 时辰 · 书 · 物品; every way that named 事 opens the list', () => {
   assert.ok(!FOOTER.includes('errands'));
-  assert.deepEqual(FOOTER.filter((p) => p !== 'more' && p !== 'festival'), ['her', 'weather', 'hour', 'books', 'bag']);
+  assert.deepEqual(FOOTER.filter((p) => p !== 'more' && p !== 'festival'), ['her', 'weather', 'hour', 'books', 'bag', 'field']);
   const src = fs.readFileSync(new URL('../scripts/lingjing.js', import.meta.url), 'utf8');
   const chips = src.slice(src.indexOf('const FOOT_CHIPS = {'), src.indexOf('const IN_A_FIGHT'));
   assert.doesNotMatch(chips, /bookChipHtml|allChipHtml|data-book/, 'no chip of 事 in the footer');

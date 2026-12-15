@@ -23,6 +23,7 @@ import { fightStuck } from './skips.mjs';
 import { clone, fightHeld, paysOf, riddleOf, riddleOpen, triedToday } from './core.mjs';
 import { staminaBrief } from './daily.mjs';
 import { danduBrief } from './dandu.mjs';
+import { lingtianBrief } from './lingtian.mjs';
 import { pangluBrief } from './panglu.mjs';
 import { bookOf, breakthroughOf, directorBrief, errandFor, handedHere, itemOf, offersOf, taskOf, waypointOf, workOf } from './errands.mjs';
 import { divinationBrief, fateBrief, prng, qianForReader, qianLook } from './fortune.mjs';
@@ -808,6 +809,8 @@ export function look(state, content, ctx) {
     ...(doorOffers(content, state).length ? { full_offer: doorOffers(content, state) } : {}),
     // 旁炉 (rules/panglu.mjs): at the 丹房's side furnace once it is his — the herbs he can put in, today's batches left.
     ...(pangluBrief(content, state, ctx.now) ? { panglu: pangluBrief(content, state, ctx.now) } : {}),
+    // 灵田 (rules/lingtian.mjs): his field once the scene that gives it is done — the footer icon's dot (`work`), 昨夜's card (`night`), the page's whole brief.
+    ...((f => (f ? { lingtian: f } : {}))(lingtianBrief(content, state, ctx.now, ctx.quests))),
     // 闭关 running: the hours in and what 出关 would grow now (rules/seclusion.mjs).
     ...(state.seclusion ? { seclusion: seclusionBrief(content, state, ctx.now) } : {}),
     // 聚灵阵 (rules/seclusion.mjs, on with balance.json julin.on): what the 闭关 card draws its choice from — facts only.

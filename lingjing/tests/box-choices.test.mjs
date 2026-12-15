@@ -86,7 +86,7 @@ test('the footer chips\' popovers are anchored to the footer, not clipped by the
 test('the footer\'s popovers stand one at a time: every opener shuts the others', () => {
   const src = fs.readFileSync(new URL('../scripts/lingjing.js', import.meta.url), 'utf8');
   const pops = /const POPOVERS = \[([^\]]+)\]/.exec(src)?.[1].match(/'(\w+)'/g).map((k) => k.slice(1, -1));
-  assert.deepEqual(pops?.sort(), ['bookOpen', 'gearOpen', 'ledgerOpen', 'roadsOpen', 'shelfOpen', 'wxOpen']);
+  assert.deepEqual(pops?.sort(), ['bookOpen', 'fieldOpen', 'gearOpen', 'ledgerOpen', 'roadsOpen', 'shelfOpen', 'wxOpen']);
   for (const k of pops) {
     const openers = [...src.matchAll(new RegExp(`${k}: (!view\\.${k}|true)`, 'g'))];
     assert.ok(openers.length, `${k} has an opener`);

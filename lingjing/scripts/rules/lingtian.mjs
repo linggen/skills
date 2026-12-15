@@ -444,6 +444,8 @@ function patchBrief(content, state, t, patch, i, now) {
     i, soil: patch.soil, herb: herbBrief(content, state, t, patch.herb, patch.age ?? 0),
     planted_at: patch.planted_at ?? null, ripe_at: at?.toISOString() ?? null, ripe: left === 0,
     ...(left ? { left_min: Math.ceil(left / 60_000) } : {}),
+    // `frac`: how far it has grown (0–1, of what it needs) — a fact for the herb's size on the page, never a time to wait.
+    frac: Math.round(Math.min(1, (w?.grown ?? 0) / (w?.need || 1)) * 100) / 100,
     speed: patch.speed ?? 1, wet: Boolean(w?.wet), bugs: Boolean(w?.bugs), ...(patch.bitten ? { bitten: true } : {}),
   };
 }
@@ -495,14 +497,17 @@ export function lingtianBrief(content, state, now, quests = []) {
   const w = wordsOf(t, state.lang), spring = springNow(content, t, field, { now, quests });
   const row = nextLand(t, field);
   return {
-    name: w.name ?? null, line: w.line ?? null,
+    name: w.name ?? null, line: w.line ?? null, at: t.at ?? null,
+    // Where each patch stands on the painted ground (lingtian.json `layout`): the same table the 相生 neighbours are counted on
+    // (`neighboursOf` reads `cols`), so what the page draws as beside is beside for the rules.
+    layout: { cols: t.layout?.cols ?? null, spots: t.layout?.spots ?? [] },
     patches: (field.patches ?? []).map((p, i) => patchBrief(content, state, t, p, i, now)),
     seeds: heldList(content, state, t, field.seeds),
-    basket: heldList(content, state, t, field.basket).map(h => ({ ...h, exp: herbExp(content, zhengTable(t), h.id, h.age) })),
+    basket: heldList(content, state, t, field.basket).map(h => ({ ...h, exp: herbExp(content, zhengTable(t), h.id, h.age), price: priceOf(content, state, t, h.id, h.age) })),
     mastery: masteryList(content, state, t, field),
     age_cap: { age: ageCap(content, state, t), name: (t.ages?.[state.lang] ?? t.ages?.zh ?? [])[ageCap(content, state, t)] ?? null },
     spring: { fill: spring.fill, cap: spring.cap },
-    zheng: zhengAt(content, state, field, now),
+    zheng: zhengAt(content, state, field, now), seal_full: zhengTable(t).seal?.full ?? 0,
     next_patch: row ? { soil: row.soil, ceng: row.level, layer: layerName(content, row.level, state.lang), price: landPrice(content, state, row) } : null,
     work: workOf(content, state, t, field, now, spring),
     night: raw ? nightBrief(content, state, t, rec, raw, w, now, quests) : null,

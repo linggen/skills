@@ -1,0 +1,254 @@
+// lingtian.js — 灵田's page, drawn (rules/lingtian.mjs is the one writer; Look's `lingtian` brief says every fact). Pure strings:
+// no DOM, no verbs — the controller is lingtian-page.js, the 狰's walking lingtian-zheng.js, the look lingtian.css.
+// The page shows facts and the rules' own words; 银月's lines are hers (hersay.js `lingtian_night`), never written here.
+// There is NO countdown anywhere (Hanli 2026-12-15: 「活干完自然结束, 不要倒计时」): a patch shows how far it has grown (`frac`),
+// never `left_min`, `ripe_at` or the brief's `work.next_at` — tests/lingtian-page.test.mjs locks it.
+import { esc } from './esc.js';
+import { closeX } from './card-close.js';
+
+/* The herbs the field has painted sprites for (art/lingtian/herbs/<item id>.webp; the folder is claimed whole by
+   tools/art-packs.mjs and tests/lingtian-page.test.mjs keeps this list equal to it). Any other herb stands as its item's own
+   painted picture (`art/items/<id>.webp`, the brief's `art`). */
+export const HERB_SPRITES = ['aicao', 'baimaogen', 'banxia', 'bohe', 'cangzhu', 'chaihu', 'cheqiancao', 'chonglou', 'fuling', 'ginseng', 'heshouwu',
+  'huangjing', 'jiucai', 'lingzhi', 'lugen', 'luobo', 'pugongying', 'shanyao', 'shihu', 'yuanzhi', 'zisu'];
+/* A broad picture drawn smaller so it sits inside its bed. */
+const FIT = { lingzhi: 0.78, fuling: 0.8 };
+/* The 狰's painted frames (art/lingtian/zheng/<name>.webp), by pose: lingtian-zheng.js plays them. */
+export const ZHENG_FRAMES = ['sit1', 'sit2', 'walk1', 'walk2', 'walk3', 'walk4', 'eat', 'roll', 'sleep', 'bristle'];
+export const PLACES = { yaoyuan: '药园' };
+
+const WORDS = {
+  zh: {
+    title: '灵田', close: '关', soil: (s) => `${s}田`, empty: '空着。邻处相生，长得快。', plant: '种', noSeed: '没有种子',
+    stages: ['出芽', '抽叶', '成苗', '熟了'], ripe: '熟了', bitten: '银月尝过一株', harvest: '收', bugs: '有虫，停着不长', clear: '除虫', clearCost: '体力 1',
+    dry: '没浇水', water: '浇水', spring: (f, c) => `灵泉 ${f}/${c}`, wet: '浇过了', growing: '长着', open: (l, p) => `${l}可开 · ${p} 灵石`, openAct: '开垄',
+    seeds: '种子', basket: '篓', basketEmpty: '篓里没有灵草', zheng: '狰', todayDone: '都照看过了。', todoRipe: (n) => `${n} 处可收`, todoBugs: (n) => `${n} 处有虫`,
+    todoDry: (n) => `${n} 处没浇水`, todoPlant: (n) => `${n} 处空着`, sell: '卖', feedZheng: '喂狰', toPot: '入桶', outPot: '取出', pot: '饭桶', fire: '开炉',
+    potHint: '点灵草放进饭桶，最多三样。', plantTitle: (s) => `种 · ${s}田`, exp: '经验', cap: (l) => `最多到${l}`, tired: '累了，歇着', gate: (n) => `要一颗${n}`, passGate: '给它妖丹',
+    next: '下一层', seals: '五行印', nightTitle: '昨夜灵田', nightGo: '去灵田', nightHer: '银月', spring2: (n) => `灵泉 +${n}`, grew: '长', stone: '灵石',
+    herbN: (n) => `×${n}`, her: '银月', icon: '灵田', iconWork: '灵田有活', mark: '田', here: '灵田',
+  },
+  en: {
+    title: 'Field', close: 'Close', soil: (s) => `${s} bed`, empty: 'Empty. Neighbours feed each other; it grows faster.', plant: 'Plant', noSeed: 'No seeds',
+    stages: ['Sprout', 'Leafing', 'Seedling', 'Ripe'], ripe: 'Ripe', bitten: 'Yinyue tasted one', harvest: 'Harvest', bugs: 'Bugs — it has stopped growing', clear: 'Catch bugs', clearCost: '1 stamina',
+    dry: 'Dry', water: 'Water', spring: (f, c) => `Spring ${f}/${c}`, wet: 'Watered', growing: 'Growing', open: (l, p) => `Opens at ${l} · ${p} stones`, openAct: 'Open it',
+    seeds: 'Seeds', basket: 'Basket', basketEmpty: 'No herbs in the basket', zheng: 'Zheng', todayDone: 'All looked after.', todoRipe: (n) => `${n} ripe`, todoBugs: (n) => `${n} with bugs`,
+    todoDry: (n) => `${n} dry`, todoPlant: (n) => `${n} empty`, sell: 'Sell', feedZheng: 'Feed Zheng', toPot: 'To the pot', outPot: 'Take out', pot: 'The pot', fire: 'Fire it',
+    potHint: 'Tap herbs to put them in the pot, three at most.', plantTitle: (s) => `Plant · ${s} bed`, exp: 'Exp', cap: (l) => `Up to ${l}`, tired: 'Tired, resting', gate: (n) => `Needs a ${n}`, passGate: 'Give the core',
+    next: 'Next layer', seals: 'Seals', nightTitle: 'The field last night', nightGo: 'To the field', nightHer: 'Yinyue', spring2: (n) => `Spring +${n}`, grew: 'Grew', stone: 'stones',
+    herbN: (n) => `×${n}`, her: 'Yinyue', icon: 'Field', iconWork: 'The field has work', mark: 'F', here: 'Field',
+  },
+};
+export const wordsOf = (lang) => WORDS[lang] ?? WORDS.zh;
+
+const art = (ctx, rel) => `${ctx.artBase}art/lingtian/${rel}.webp`;
+export const fieldArt = (ctx, name) => art(ctx, `field/${name}`);
+export const zhengArt = (ctx, name) => art(ctx, `zheng/${name}`);
+export const herbSrc = (ctx, h) => (HERB_SPRITES.includes(h.id) ? art(ctx, `herbs/${h.id}`) : `${ctx.artBase}${h.art ?? `art/items/${h.id}.webp`}`);
+const herbImg = (ctx, h, cls = '') => `<img class="${cls}" src="${esc(herbSrc(ctx, h))}" alt="">`;
+const wxDot = (wx) => `<span class="lt-wx wx-${esc(wx)}">${esc(wx)}</span>`;
+
+/* Where each patch stands on the painted ground, % of the scene (lingtian.json `layout.spots`, the table the 相生 neighbours are
+   counted on); a table that is short stands the rest in a grid of `cols`. */
+export function spotsOf(lt) {
+  const cols = lt.layout?.cols ?? 3, given = lt.layout?.spots ?? [];
+  return Array.from({ length: 9 }, (_, i) => given[i] ?? [20 + (i % cols) * 30, 38 + Math.floor(i / cols) * 18]);
+}
+
+/* How a patch looks: one of the stage names, from how far it has grown. */
+export const stageIndex = (p) => (p.ripe ? 3 : p.frac >= 0.67 ? 2 : p.frac >= 0.34 ? 1 : 0);
+const sizeOf = (p, id) => ((p.ripe ? 1 : 0.4 + 0.52 * (p.frac ?? 0)) * (FIT[id] ?? 1)).toFixed(3);
+/* What the patch needs of him now, one act (the bubble's button): null when it only grows. */
+export function patchNeed(p) {
+  if (!p.herb) return 'plant';
+  if (p.ripe) return 'harvest';
+  if (p.bugs) return 'bugs';
+  return p.wet ? null : 'water';
+}
+
+function patchHtml(ctx, lt, p, spot, sel) {
+  const at = `style="left:${spot[0]}%;top:${spot[1]}%"`, w = wordsOf(ctx.lang), key = `data-lt-patch="${p.i}"`;
+  if (!p.herb) {
+    return `<button type="button" class="lt-patch is-empty${sel ? ' is-sel' : ''}" ${key} ${at} aria-label="${esc(w.soil(p.soil))}"><img class="lt-bed" src="${esc(fieldArt(ctx, 'bed-empty'))}" alt=""><span class="lt-plus">＋</span>${wxDot(p.soil)}</button>`;
+  }
+  const h = p.herb, cls = ['lt-patch', p.ripe && 'is-ripe', p.bugs && 'is-bugs', !p.ripe && !p.bugs && !p.wet && 'is-dry', p.wet && !p.ripe && 'is-wet', p.bitten && 'is-bitten', sel && 'is-sel'].filter(Boolean).join(' ');
+  const grubs = p.bugs ? [[20, 40], [52, 52], [36, 30]].map(([x, y], k) => `<img class="lt-grub" src="${esc(fieldArt(ctx, 'grub'))}" alt="" style="left:${x}%;top:${y}%;animation-delay:${k * 0.5}s">`).join('') : '';
+  const sparks = p.ripe ? '<i class="lt-halo"></i>' : '';
+  const paws = p.bitten ? `<img class="lt-paws" src="${esc(fieldArt(ctx, 'paws'))}" alt="">` : '';
+  return `<button type="button" class="${cls}" ${key} ${at} aria-label="${esc(h.name)}"><img class="lt-bed" src="${esc(fieldArt(ctx, 'bed-empty'))}" alt="">${sparks}`
+    + `<img class="lt-herb" src="${esc(herbSrc(ctx, h))}" alt="" style="--s:${sizeOf(p, h.id)}">${grubs}${paws}${wxDot(p.soil)}${p.herb.age ? `<small class="lt-age">${esc(h.age_name ?? '')}</small>` : ''}</button>`;
+}
+
+/* The one locked sign: the next patch to open (Look's `next_patch`), standing where it will be. */
+function signHtml(ctx, lt, spot) {
+  const n = lt.next_patch, w = wordsOf(ctx.lang);
+  if (!n) return '';
+  return `<button type="button" class="lt-patch is-locked" data-lt-patch="next" style="left:${spot[0]}%;top:${spot[1]}%" aria-label="${esc(w.openAct)}"><img class="lt-wild" src="${esc(fieldArt(ctx, 'weeds-wild'))}" alt="">`
+    + `<span class="lt-stake"><img src="${esc(fieldArt(ctx, 'stake-sign'))}" alt=""><span class="lt-sign"><b>${esc(n.layer)}</b>${esc(n.price)}</span></span></button>`;
+}
+
+const springPic = (s) => (s.fill >= s.cap * 0.6 ? 'full' : s.fill >= 1 ? 'half' : 'dry');
+function springHtml(ctx, lt) {
+  const s = lt.spring, w = wordsOf(ctx.lang);
+  return `<button type="button" class="lt-spring" data-lt-spring aria-label="${esc(w.spring(s.fill, s.cap))}"><img src="${esc(fieldArt(ctx, `spring-${springPic(s)}`))}" alt=""><span class="lt-gauge"><i style="height:${Math.round(100 * s.fill / Math.max(1, s.cap))}%"></i></span><span class="lt-sname">${esc(w.spring(s.fill, s.cap))}</span></button>`;
+}
+
+/* The bubble over a patch (or the spring, or the sign): its name, where it stands, the one act it wants. */
+function popHtml(ctx, lt, ui) {
+  const w = wordsOf(ctx.lang), spots = spotsOf(lt), sel = ui.sel;
+  if (sel == null) return '';
+  let at, name, line = '', act = '';
+  if (sel === 'spring') {
+    at = [18, 82]; name = w.spring(lt.spring.fill, lt.spring.cap);
+  } else if (sel === 'next') {
+    at = spots[lt.patches.length] ?? [50, 50]; name = w.openAct; line = lt.next_patch ? w.open(lt.next_patch.layer, lt.next_patch.price) : '';
+    act = `<button type="button" class="is-gold" data-lt-act="expand">${esc(w.openAct)}</button>`;
+  } else {
+    const p = lt.patches[sel];
+    if (!p) return '';
+    at = spots[sel];
+    const need = patchNeed(p);
+    if (!p.herb) {
+      name = w.soil(p.soil); line = w.empty;
+      act = lt.seeds.length ? `<button type="button" class="is-jade" data-lt-act="plant" data-lt-i="${p.i}">${esc(w.plant)}</button>` : `<button type="button" disabled>${esc(w.noSeed)}</button>`;
+    } else {
+      name = `${p.herb.name} ${p.herb.age_name ?? ''}`;
+      const state = p.ripe ? w.ripe : p.bugs ? w.bugs : `${w.stages[stageIndex(p)]} · ${p.wet ? w.wet : w.dry}`;
+      line = `${w.soil(p.soil)} · ${state}${p.bitten ? ` · ${w.bitten}` : ''}`;
+      if (need === 'harvest') act = `<button type="button" class="is-red" data-lt-act="harvest" data-lt-i="${p.i}">${esc(w.harvest)}</button>`;
+      if (need === 'bugs') act = `<button type="button" class="is-red" data-lt-act="bugs" data-lt-i="${p.i}">${esc(w.clear)} · ${esc(w.clearCost)}</button>`;
+      if (need === 'water') act = `<button type="button" class="is-water" data-lt-act="water" data-lt-i="${p.i}">${esc(w.water)} · ${esc(w.spring(lt.spring.fill, lt.spring.cap))}</button>`;
+    }
+  }
+  return `<div class="lt-tip" style="left:${at[0]}%;top:${at[1]}%"></div><div class="lt-pop${at[1] < 30 ? ' is-below' : ''}" style="--x:${at[0]};--y:${at[1]}"><div class="lt-pn">${esc(name)}</div>${line ? `<div class="lt-pl">${esc(line)}</div>` : ''}${act ? `<div class="lt-pa">${act}</div>` : ''}</div>`;
+}
+
+/* 银月 on her stone, and what she last said (hersay.js's line, handed in as `ui.her`). */
+function herHtml(ctx, ui) {
+  const w = wordsOf(ctx.lang), line = ui.her && !ui.night ? `<div class="lt-say" role="status"><b>${esc(w.her)}</b>${esc(ui.her)}</div>` : '';
+  return `<div class="lt-her"><div class="lt-fig"><img src="${esc(fieldArt(ctx, 'yinyue'))}" alt="${esc(w.her)}"><img class="lt-stone" src="${esc(fieldArt(ctx, 'stone-seat'))}" alt=""></div>${line}</div>`;
+}
+
+/* The scene: the painted ground (by night while 昨夜 is up), the patches, the spring, 银月, the big stone — and a slot the
+   persistent 狰 is laid into after each draw (lingtian-zheng.js `attach`). */
+function sceneHtml(ctx, lt, ui) {
+  const spots = spotsOf(lt), night = Boolean(ui.night);
+  const patches = lt.patches.map((p) => patchHtml(ctx, lt, p, spots[p.i], ui.sel === p.i)).join('') + (spots[lt.patches.length] ? signHtml(ctx, lt, spots[lt.patches.length]) : '');
+  const ground = (k) => `<img class="lt-ground is-${k}${night ? ' is-night' : ''}" src="${esc(fieldArt(ctx, `ground-${night ? 'night' : 'day'}-${k}`))}" alt="">`;
+  return `<div class="lt-scene${night ? ' is-night' : ''}" data-lt-scene>${ground('tall')}${ground('wide')}<div class="lt-patches">${patches}</div>`
+    + `<img class="lt-bigstone" src="${esc(fieldArt(ctx, 'stone-big'))}" alt="">${springHtml(ctx, lt)}${herHtml(ctx, ui)}<div class="lt-zslot" data-lt-zslot></div>${popHtml(ctx, lt, ui)}${ui.toast ? `<div class="lt-toast" role="status">${esc(ui.toast)}</div>` : ''}</div>`;
+}
+
+/* The day's work as one line of facts — and when none is left, the field is done until the clock brings more. */
+export function todoOf(lt, lang) {
+  const w = wordsOf(lang), k = lt.work ?? {}, rows = [];
+  if (k.ripe) rows.push(['ripe', w.todoRipe(k.ripe)]);
+  if (k.bugs) rows.push(['bugs', w.todoBugs(k.bugs)]);
+  if (k.dry) rows.push(['dry', w.todoDry(k.dry)]);
+  if (k.plant) rows.push(['plant', w.todoPlant(k.plant)]);
+  return rows.length ? rows : [['done', w.todayDone]];
+}
+
+const stackKey = (s) => `${s.id}:${s.age}`;
+const miniHtml = (ctx, s) => `<span class="lt-mini">${herbImg(ctx, s)}${esc(s.name)}<em>${esc(s.age_name ?? '')}</em> ${esc(wordsOf(ctx.lang).herbN(s.n))}</span>`;
+
+/* The side column on a Mac, the strip on a phone: the 狰, the basket, the seeds — each opens its sheet. */
+function sideHtml(ctx, lt) {
+  const w = wordsOf(ctx.lang), z = lt.zheng, held = lt.basket.reduce((n, b) => n + b.n, 0);
+  const todo = todoOf(lt, ctx.lang).map(([k, t]) => `<li class="is-${k}"><i></i>${esc(t)}</li>`).join('');
+  return `<ul class="lt-todo">${todo}</ul>`
+    + `<button type="button" class="lt-card lt-c-zheng" data-lt-sheet="zheng"><img src="${esc(zhengArt(ctx, 'sit1'))}" alt=""><span><b>${esc(w.zheng)}</b> ${esc(z.stage?.name ?? '')} · ${esc(z.layer)}</span>`
+    + `<span class="lt-bar"><i style="width:${Math.min(100, Math.round(100 * z.exp / Math.max(1, z.next?.exp ?? 1)))}%"></i></span></button>`
+    + `<button type="button" class="lt-card lt-c-basket" data-lt-sheet="basket"><b>${esc(w.basket)}</b> ${held}<span class="lt-minis">${lt.basket.map((b) => miniHtml(ctx, b)).join('')}</span></button>`
+    + `<div class="lt-card lt-c-seeds"><b>${esc(w.seeds)}</b><span class="lt-minis">${lt.seeds.map((s) => miniHtml(ctx, s)).join('')}</span></div>`;
+}
+
+const sheetHead = (title, w) => `<div class="lt-sh-head"><h3>${esc(title)}</h3>${closeX('zh', 'data-lt-sheet-close', w.close)}</div>`;
+
+function plantSheet(ctx, lt, ui) {
+  const w = wordsOf(ctx.lang), p = lt.patches[ui.sheet.i];
+  const rows = lt.seeds.map((s) => `<button type="button" class="lt-seed" data-lt-seed="${esc(stackKey(s))}" data-lt-i="${ui.sheet.i}">${herbImg(ctx, s)}<span><b>${esc(s.name)}</b> ${wxDot(s.wx)} <em>${esc(s.age_name ?? '')}</em></span><span class="lt-n">${esc(w.herbN(s.n))}</span></button>`).join('');
+  return `${sheetHead(w.plantTitle(p?.soil ?? ''), w)}<div class="lt-seeds">${rows || `<p class="lt-empty">${esc(w.noSeed)}</p>`}</div>`;
+}
+
+function basketSheet(ctx, lt, ui) {
+  const w = wordsOf(ctx.lang), pot = ui.pot ?? [], potMax = 3;
+  const inPot = (s) => pot.filter((k) => k === stackKey(s)).length;
+  const rows = lt.basket.map((b) => {
+    const left = b.n - inPot(b);
+    return `<div class="lt-row" data-lt-stack="${esc(stackKey(b))}">${herbImg(ctx, b)}<span class="lt-rn"><b>${esc(b.name)}</b> ${wxDot(b.wx)} <em>${esc(b.age_name ?? '')}</em> ${esc(w.herbN(b.n))}</span>`
+      + `<span class="lt-rb"><button type="button" data-lt-feed="${esc(stackKey(b))}">${esc(w.feedZheng)} +${esc(b.exp)}</button>`
+      + `<button type="button" data-lt-sell="${esc(stackKey(b))}">${esc(w.sell)} ${esc(b.price ?? '')}</button>`
+      + `<button type="button" data-lt-topot="${esc(stackKey(b))}" ${left > 0 && pot.length < potMax ? '' : 'disabled'}>${esc(w.toPot)}</button></span></div>`;
+  }).join('');
+  const potRow = `<div class="lt-pot"><img src="${esc(fieldArt(ctx, 'fantong-pot'))}" alt=""><span class="lt-potin">${pot.length ? pot.map((k, i) => { const s = lt.basket.find((b) => stackKey(b) === k); return s ? `<button type="button" class="lt-potherb" data-lt-outpot="${i}" title="${esc(w.outPot)}">${herbImg(ctx, s)}</button>` : ''; }).join('') : `<small>${esc(w.potHint)}</small>`}</span>`
+    + `<button type="button" class="is-gold" data-lt-fire ${pot.length ? '' : 'disabled'}>${esc(w.fire)}</button></div>`;
+  const note = ui.sheetNote ? `<p class="lt-note" role="status">${esc(ui.sheetNote)}</p>` : '';
+  return `${sheetHead(w.basket, w)}${note}${potRow}<div class="lt-rows">${rows || `<p class="lt-empty">${esc(w.basketEmpty)}</p>`}</div>`;
+}
+
+/* The 狰: its layer and stage, how far to the next, the 五行 it has eaten (the seals), and what it may be fed. The card is drawn by
+   the page's own card face when the rules name one (`zheng.card`, step 8); until then its painted cub stands in a frame. */
+function zhengSheet(ctx, lt, ui) {
+  const w = wordsOf(ctx.lang), z = lt.zheng, full = lt.seal_full || 100;
+  const face = (z.card && ctx.cardFace?.(z.card.card ?? z.card)) || `<div class="lt-cardfb"><img src="${esc(zhengArt(ctx, 'card-you'))}" alt=""><b>${esc(z.stage?.name ?? '')}</b></div>`;
+  const seals = (z.seals ?? []).map((s) => `<span class="lt-seal${s.full ? ' is-full' : ''}">${wxDot(s.wx)}<span class="lt-sbar"><i style="width:${Math.min(100, Math.round(100 * s.n / full))}%"></i></span></span>`).join('');
+  const feeds = lt.basket.map((b) => `<button type="button" class="lt-feedbtn" data-lt-feed="${esc(stackKey(b))}">${herbImg(ctx, b)}${esc(b.name)} <em>${esc(b.age_name ?? '')}</em> ${esc(w.herbN(b.n))}<small>+${esc(b.exp)}</small></button>`).join('');
+  const gate = z.gate ? `<button type="button" class="is-gold" data-lt-yaodan>${esc(w.passGate)} · ${esc(w.gate(z.gate.name))}</button>` : '';
+  const note = ui.sheetNote ? `<p class="lt-note" role="status">${esc(ui.sheetNote)}</p>` : '';
+  return `${sheetHead(w.zheng, w)}<div class="lt-zsheet"><div class="lt-zcard">${face}</div><div class="lt-zinfo"><div class="lt-zlayer"><b>${esc(z.layer)}</b> ${esc(z.stage?.name ?? '')}</div>`
+    + `<div class="lt-zexp">${esc(w.exp)} ${esc(z.exp)}${z.next?.exp ? `/${esc(z.next.exp)}` : ''}<span class="lt-bar"><i style="width:${Math.min(100, Math.round(100 * z.exp / Math.max(1, z.next?.exp ?? 1)))}%"></i></span></div>`
+    + `<div class="lt-zcap">${esc(w.cap(z.cap?.layer ?? ''))}${z.tired ? ` · ${esc(w.tired)}` : ''}</div>${gate}</div></div>${note}`
+    + `<h4>${esc(w.seals)}</h4><div class="lt-seals">${seals}</div><h4>${esc(w.feedZheng)}</h4><div class="lt-feeds">${feeds || `<p class="lt-empty">${esc(w.basketEmpty)}</p>`}</div>`;
+}
+
+const SHEETS = { plant: plantSheet, basket: basketSheet, zheng: zhengSheet };
+function sheetHtml(ctx, lt, ui) {
+  if (!ui.sheet || !SHEETS[ui.sheet.kind]) return '';
+  return `<div class="lt-veil" data-lt-sheet-close></div><section class="lt-sheet" role="dialog" aria-modal="true">${SHEETS[ui.sheet.kind](ctx, lt, ui)}</section>`;
+}
+
+/* 昨夜: what the night did in the field, as facts — the herbs that grew, the rules' own lines, the spring's gain — and 银月's
+   word under them once she has said it (`ui.her`; hersay.js `lingtian_night`). Never a line of hers written here. */
+export function nightHtml(ctx, lt, ui) {
+  const n = lt.night, w = wordsOf(ctx.lang);
+  if (!ui.night || !n) return '';
+  const grew = (n.grew ?? []).map((g) => `<span class="lt-mini">${herbImg(ctx, g.herb)}${esc(g.herb.name)}</span>`).join('');
+  const says = (n.says ?? []).map((t) => `<li>${esc(t)}</li>`).join('');
+  const her = ui.her ? `<div class="lt-nher"><img src="${esc(fieldArt(ctx, 'yinyue-face'))}" alt=""><p>${esc(ui.her)}</p></div>` : '';
+  const sp = n.spring?.gain ? `<div class="lt-nspring"><span>${esc(w.spring2(n.spring.gain))}</span><span class="lt-bar"><i style="width:${Math.round(100 * lt.spring.fill / Math.max(1, lt.spring.cap))}%"></i></span></div>` : '';
+  return `<div class="lt-night" role="dialog" aria-modal="true"><div class="lt-ncard">${closeX('zh', 'data-lt-night-go', w.close)}<h3>${esc(w.nightTitle)}</h3>${grew ? `<div class="lt-ngrew"><b>${esc(w.grew)}</b>${grew}</div>` : ''}<ul class="lt-nsays">${says}</ul>${sp}${her}`
+    + `<button type="button" class="lt-go" data-lt-night-go>${esc(w.nightGo)}</button></div></div>`;
+}
+
+/* The panel's whole page. The persistent bits (the 狰, the bug round) are laid in by the controller, never drawn here. */
+export function fieldHtml(ctx, ui) {
+  const lt = ctx.look?.lingtian, w = wordsOf(ctx.lang);
+  if (!lt) return '';
+  return `<div class="lt${ui.night ? ' is-night' : ''}" lang="${esc(ctx.lang)}"><header class="lt-head"><h2>${esc(lt.name ?? w.title)}</h2><span class="lt-line">${esc(lt.line ?? '')}</span>`
+    + `${closeX('zh', 'data-lt-close', w.close)}</header>`
+    + `<div class="lt-main"><div class="lt-box">${sceneHtml(ctx, lt, ui)}</div><aside class="lt-side">${sideHtml(ctx, lt)}</aside></div>${sheetHtml(ctx, lt, ui)}${nightHtml(ctx, lt, ui)}</div>`;
+}
+
+/* ── The way in: the footer's icon, the map's mark, the header's chip ── */
+
+/* The icon: always there once the story has opened the field, a dot on it while something waits (`work.any`) — never a time. */
+export function fieldChipHtml(look, lang, open = false) {
+  const lt = look?.lingtian;
+  if (!lt) return '';
+  const w = wordsOf(lang), work = Boolean(lt.work?.any), label = work ? w.iconWork : w.icon;
+  return `<button type="button" class="lt-icon${work ? ' has-work' : ''}" data-lt-open aria-expanded="${open ? 'true' : 'false'}" title="${esc(label)}" aria-label="${esc(label)}"><img src="${esc(`../worlds/${look.world?.id ?? 'jiuding'}/art/lingtian/herbs/luobo.webp`)}" alt="">${work ? '<i class="lt-dot"></i>' : ''}</button>`;
+}
+/* The 药园's mark on the map and the 去往 list: the field's place (lingtian.json `at`), a small seal of its own. */
+export function fieldMarkHtml(look, placeId, lang) {
+  const lt = look?.lingtian;
+  if (!lt?.at || lt.at !== placeId) return '';
+  const w = wordsOf(lang);
+  return `<b class="shopmark lt-mark${lt.work?.any ? ' has-work' : ''}" title="${esc(w.here)}">${esc(w.mark)}</b>`;
+}
+/* The header's chip where he stands at it: a tap opens the field. */
+export function fieldHereHtml(look, lang) {
+  const lt = look?.lingtian;
+  if (!lt?.at || lt.at !== look.place?.id) return '';
+  return `<button type="button" class="shophere lt-here" data-lt-open>${esc(wordsOf(lang).here)}${lt.work?.any ? ' ·' : ''}</button>`;
+}

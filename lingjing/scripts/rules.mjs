@@ -74,6 +74,7 @@ export { pickStand, reroll, standFit, MATCH } from './rules/match.mjs';
 export { yaoshou, YAOSHOU } from './rules/yaoshou.mjs';
 export { drawer, drawerLook, weightOf, drawOne } from './rules/drawer.mjs';
 export { panglu, pangluBrief, pangluOpen } from './rules/panglu.mjs';
+import { lingtianOpen } from './rules/lingtian.mjs';
 export { lingtian, lingtianBrief, lingtianOpen, zhengAt, zhengNow, zhengTired } from './rules/lingtian.mjs';
 import { fitPresence } from './rules/companion.mjs';
 import { fitHeld, fitPouch } from './rules/pouch.mjs';
@@ -139,12 +140,14 @@ function run(verb, args, reader = null) {
 }
 
 /* The 图谱's one read of the save (arcade.js wonEntries): what it has won of a ladder the 图谱 names — 残局's patterns
-   (rules/canju.mjs canjuMatesWon; Hanli 2026-12-13: a pattern lights once won). The 游戏厅 writes nothing: never under the lock,
+   (rules/canju.mjs canjuMatesWon; Hanli 2026-12-13: a pattern lights once won) and whether 灵田 is open (`lingtian_open`). The 游戏厅 writes nothing: never under the lock,
    no stand fitted, no time away counted, and a missing save is none made — it has won nothing. */
 function tupuRead(stateFile) {
-  if (!fs.existsSync(stateFile)) return { ok: true, canju_mates: [] };
+  if (!fs.existsSync(stateFile)) return { ok: true, canju_mates: [], lingtian_open: false };
   const st = migrate(JSON.parse(fs.readFileSync(stateFile, 'utf8')));
-  return { ok: true, canju_mates: canjuMatesWon(loadWorld(knownWorld(st.world) ? st.world : DEFAULT_WORLD), st) };
+  const content = loadWorld(knownWorld(st.world) ? st.world : DEFAULT_WORLD);
+  // 灵田: the 图谱 offers the way into the field once the story has opened it (lingtianOpen, the one test).
+  return { ok: true, canju_mates: canjuMatesWon(content, st), lingtian_open: Boolean(lingtianOpen(content, st)) };
 }
 
 /* Ling's answer carries the rules of what just became live (rules/guide.mjs):

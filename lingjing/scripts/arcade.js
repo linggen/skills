@@ -31,8 +31,8 @@ const PLAYER = playerOnly(q);
 const lang = () => (q.get('lang') === 'en' ? 'en' : 'zh');
 const root = document.getElementById('arcade');
 const W = {
-  zh: { title: '图谱', note: '测试用 · 不存档、不结算', playerNote: '卷一通关 · 随便玩，不存档、不结算', all: '全部', back: '← 游戏厅', again: '再来', won: '成', grade: '评', left: '离开', lang: 'En', loading: '……', missing: '这个游戏没找到', home: '返回游戏', old: '旧版 · 已删或已被新游戏替换', test: '测试', levels: '关卡', cut: '已删', pick: '换一个', pickNote: '挑一个对手 · 手牌与同行照剧情此时', stats: '游戏记录', numbers: '数值', kept: '收着的棋局' },
-  en: { title: 'Atlas', note: 'Testing only · nothing saved, nothing paid', playerNote: 'Volume One cleared · play freely; nothing saved, nothing paid', all: 'All', back: '← Arcade', again: 'Again', won: 'Won', grade: 'grade', left: 'Left', lang: '中', loading: '…', missing: 'No such game', home: 'Back to game', old: 'Old versions · cut or replaced', test: 'Tests', levels: 'Levels', cut: 'Cut', pick: 'Pick another', pickNote: 'Pick a foe · your hand and party as the story has them there', stats: 'Play log', numbers: 'Numbers', kept: 'Kept for later' },
+  zh: { title: '图谱', note: '测试用 · 不存档、不结算', playerNote: '卷一通关 · 随便玩，不存档、不结算', all: '全部', back: '← 游戏厅', again: '再来', won: '成', grade: '评', left: '离开', lang: 'En', loading: '……', missing: '这个游戏没找到', home: '返回游戏', old: '旧版 · 已删或已被新游戏替换', test: '测试', levels: '关卡', cut: '已删', pick: '换一个', pickNote: '挑一个对手 · 手牌与同行照剧情此时', stats: '游戏记录', numbers: '数值', kept: '收着的棋局', field: '灵田' },
+  en: { title: 'Atlas', note: 'Testing only · nothing saved, nothing paid', playerNote: 'Volume One cleared · play freely; nothing saved, nothing paid', all: 'All', back: '← Arcade', again: 'Again', won: 'Won', grade: 'grade', left: 'Left', lang: '中', loading: '…', missing: 'No such game', home: 'Back to game', old: 'Old versions · cut or replaced', test: 'Tests', levels: 'Levels', cut: 'Cut', pick: 'Pick another', pickNote: 'Pick a foe · your hand and party as the story has them there', stats: 'Play log', numbers: 'Numbers', kept: 'Kept for later', field: 'Field' },
 };
 const w = () => W[lang()];
 // A row's `mechanic` (games.json) is its type, in Chinese — what kind of game a tile is before it opens
@@ -79,6 +79,10 @@ const view = VIEWS[q.get('view')] ?? VIEWS[storeGet()] ?? 'game';
 const kept = (en = lang() === 'en') => ({ dev: '1', ...(PLAYER ? { player: '1' } : {}), ...(en ? { lang: 'en' } : {}), ...(fromGame ? { from: 'game' } : {}), ...(save ? { save } : {}) });
 const langHref = () => `?${new URLSearchParams({ ...kept(lang() !== 'en'), view })}`;
 const href = (extra = {}) => `?${new URLSearchParams({ ...kept(), ...extra })}`;
+/* 灵田's way in (Hanli 2026-12-15: opened from the map's 药园 and the 图谱): a link to the game page with the field open, once the
+   story has opened it (`wonEntries` reads the save's say). */
+let fieldOpen = false;
+const fieldLink = () => (fieldOpen ? `<a class="arcade-view" href="index.html?${new URLSearchParams({ field: '1', ...(save ? { save } : {}), ...(lang() === 'en' ? { lang: 'en' } : {}) })}">${esc(w().field)}</a>` : '');
 const home = () => (fromGame ? `<a class="arcade-home" href="index.html${save ? `?save=${save}` : ''}">${esc(w().home)}</a>` : '');
 
 // The registry, the book (the 回's titles) and the kits' level files (worlds/jiuding/levels/<id>.json), each fetched once.
@@ -171,13 +175,13 @@ async function quietHtml(reg, opts) {
 function headHtml() {
   const tabs = tabsHtml(view, lang(), (v) => href({ view: v }));
   if (PLAYER) return `<header class="arcade-head"><h1>${esc(w().title)}</h1><span class="dim small">${esc(w().playerNote)}</span>${tabs}`
-    + `<a class="arcade-lang" href="${langHref()}">${esc(w().lang)}</a>${home()}</header>`;
+    + fieldLink() + `<a class="arcade-lang" href="${langHref()}">${esc(w().lang)}</a>${home()}</header>`;
   return `<header class="arcade-head"><h1>${esc(w().title)}</h1><span class="dim small">${esc(w().note)}</span>${tabs}`
     // 数值 (tools/numbers.mjs's report, Hanli 10-27: 「全局校验游戏数值」): its own page, the 游戏厅's dev gate kept.
     + `<a class="arcade-view" href="arcade-numbers.html${href()}">${esc(w().numbers)}</a>`
     // 游戏记录 (stats.html): the play log read back — the save's own when the arcade came from a test save.
     + `<a class="arcade-view" href="stats.html?dev=1${save ? `&save=${encodeURIComponent(save)}` : ''}">${esc(w().stats)}</a>`
-    + `<a class="arcade-lang" href="${langHref()}">${esc(w().lang)}</a>${home()}</header>`;
+    + fieldLink() + `<a class="arcade-lang" href="${langHref()}">${esc(w().lang)}</a>${home()}</header>`;
 }
 const keptHtml = () => {
   const list = keptRead();
@@ -226,6 +230,7 @@ async function cardHrefs(reg, model, opts) {
 async function wonEntries() {
   try {
     const out = await verb('tupu');
+    fieldOpen = Boolean(out?.ok && out.lingtian_open);
     return out?.ok ? new Set((out.canju_mates ?? []).map((k) => ladderEntryId('xiangqi', k))) : null;
   } catch { return null; }
 }

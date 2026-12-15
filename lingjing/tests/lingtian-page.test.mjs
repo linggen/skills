@@ -1,0 +1,137 @@
+// 灵田's page (build step 11; task 10kxoIVYr1; Hanli 2026-12-15: 「打开后显示一个图标, 随时能打开 … 活干完自然结束, 不要倒计时」):
+// the field drawn from Look's `lingtian` brief — facts only, no countdown anywhere; the way in (icon, map mark, header chip,
+// 图谱 link) shows once the story has opened it; the bug round is a registered board the cover rule holds; the 昨夜 card shows
+// once, before any move, and 银月's line under it is hers (hersay.js), never written here.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { loadContent } from '../scripts/content.mjs';
+import { newState } from '../scripts/state.mjs';
+import { look, playTo, VERBS } from '../scripts/rules.mjs';
+import { HERB_SPRITES, fieldChipHtml, fieldHereHtml, fieldHtml, fieldMarkHtml, herbSrc, nightHtml, spotsOf, todoOf, wordsOf } from '../scripts/lingtian.js';
+
+const ROOT = path.resolve(import.meta.dirname, '..');
+const content = loadContent();
+const START = new Date(2026, 9, 25, 9, 0);
+const HOUR = 3_600_000;
+const hours = (n) => new Date(START.getTime() + n * HOUR);
+const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
+
+function playedTo(scene) {
+  process.env.LINGJING_STAMINA_LIMIT = '0';
+  try { return playTo(content, newState(content, 'zh', START), scene, { now: START }).state; } finally { delete process.env.LINGJING_STAMINA_LIMIT; }
+}
+const atYaoyuan = playedTo('wm-yaoyuan');
+const past = playedTo('wm-chaifang');
+const move = (s, now, args) => {
+  const out = VERBS.lingtian({ ...s, stamina: 90, stamina_at: now.toISOString() }, content, { now, quests: [] }, args);
+  assert.equal(out.result.ok, true, JSON.stringify(out.result));
+  return out.state;
+};
+const lookAt = (s, now = START) => look(s, content, { now, quests: [] });
+const ctxOf = (lk, lang = 'zh') => ({ look: lk, lang, artBase: '../worlds/jiuding/' });
+const sown = (s, at = START, patches = [0, 1, 2]) => patches.reduce((x, i) => move(x, at, { action: 'plant', patch: i, id: 'luobo' }), s);
+
+test('the way in: nothing before the story opens the field; icon, header chip and map mark once it has — a dot only while work waits', () => {
+  assert.equal(lookAt(newState(content, 'zh', START)).lingtian, undefined, 'a fresh save: no field');
+  assert.equal(fieldChipHtml(lookAt(newState(content, 'zh', START)), 'zh'), '');
+  assert.equal(lookAt(atYaoyuan).lingtian, undefined, 'at the scene, not past it: closed');
+  const lk = lookAt(past);
+  assert.ok(lk.lingtian, 'wm-yaoyuan done: Look carries the field');
+  assert.equal(lk.lingtian.at, content.lingtian.at, 'the place it stands at is the table\'s');
+  assert.match(fieldChipHtml(lk, 'zh'), /data-lt-open/);
+  assert.match(fieldChipHtml(lk, 'zh'), /has-work/, 'empty beds and seeds in hand: there is something to do');
+  const done = [0, 1, 2].reduce((x, i) => move(x, START, { action: 'water', patch: i }), sown(past));
+  assert.equal(lookAt(done, hours(1)).lingtian.work.any, false, 'all sown and watered: the work is done');
+  assert.doesNotMatch(fieldChipHtml(lookAt(done, hours(1)), 'zh'), /lt-dot|has-work/, 'the work done: the icon stays, the dot goes');
+  assert.match(fieldChipHtml(lookAt(done, hours(1)), 'zh'), /data-lt-open/, 'and it is still there, to open any time');
+  const busy = lookAt(sown(past), hours(24));
+  assert.equal(busy.lingtian.work.any, true);
+  assert.match(fieldChipHtml(busy, 'zh'), /has-work/);
+  assert.match(fieldChipHtml(busy, 'zh'), /lt-dot/);
+  // the map's mark and the header's chip belong to the field's own place only
+  assert.match(fieldMarkHtml(lk, lk.lingtian.at, 'zh'), /lt-mark/);
+  assert.equal(fieldMarkHtml(lk, 'somewhere-else', 'zh'), '');
+  assert.equal(fieldHereHtml({ ...lk, place: { id: 'somewhere-else' } }, 'zh'), '');
+  assert.match(fieldHereHtml({ ...lk, place: { id: lk.lingtian.at } }, 'zh'), /data-lt-open/);
+});
+
+test('no countdown anywhere: neither the drawing nor the controller reads a time left, and the drawn field shows none', () => {
+  for (const f of ['scripts/lingtian.js', 'scripts/lingtian-page.js', 'scripts/lingtian-zheng.js']) {
+    assert.doesNotMatch(read(f).replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, ''), /left_min|ripe_at|next_at|\bleft_h\b/, `${f} reads no time`);
+  }
+  const lk = lookAt(sown(past), hours(2));
+  const html = fieldHtml(ctxOf(lk), {});
+  assert.doesNotMatch(html, /\d+\s*(分钟|小时|min|hour|h\b)/, 'no minutes or hours on the page');
+  assert.doesNotMatch(html, /倒计时|countdown/);
+});
+
+test('the field draws Look\'s facts: a bed\'s state, the work to do, the sign for the next bed, the empty bed asks for a seed', () => {
+  const lk = lookAt(sown(past, START, [0, 1]), hours(24)); // two ripe beds, the third empty
+  const html = fieldHtml(ctxOf(lk), {});
+  assert.equal(html.match(/data-lt-patch="\d/g).length, lk.lingtian.patches.length, 'every bed drawn once');
+  assert.match(html, /is-ripe|lt-ripe/, 'a ripe bed is marked');
+  const todo = todoOf(lk.lingtian, 'zh');
+  assert.ok(todo.length, 'work waits: the todo says so');
+  const idle = fieldHtml(ctxOf(lookAt(past)), {});
+  assert.doesNotMatch(idle, /lt-dot/);
+  assert.equal(spotsOf(lk.lingtian).length >= lk.lingtian.patches.length, true, 'a spot for every bed (lingtian.json layout)');
+  assert.equal(JSON.stringify(content.lingtian.layout.spots.every((s) => s[0] >= 0 && s[0] <= 100 && s[1] >= 0 && s[1] <= 100)), 'true');
+});
+
+test('every herb sprite named is a file, and every field sprite is named; a herb without one stands as its item\'s picture', () => {
+  const dir = path.join(ROOT, 'worlds/jiuding/art/lingtian/herbs');
+  const files = fs.readdirSync(dir).filter((f) => f.endsWith('.webp')).map((f) => f.replace(/\.webp$/, '')).sort();
+  assert.deepEqual([...HERB_SPRITES].sort(), files);
+  assert.match(herbSrc(ctxOf({}), { id: 'luobo' }), /art\/lingtian\/herbs\/luobo\.webp$/);
+  assert.match(herbSrc(ctxOf({}), { id: 'no-sprite-herb', art: 'art/items/no-sprite-herb.webp' }), /art\/items\/no-sprite-herb\.webp$/);
+});
+
+test('the 昨夜 card: facts and the rules\' own lines; her line only when she has said it; shown for a night that is owed, once', () => {
+  const s = sown(past);
+  const lk = lookAt(s, hours(24));
+  const n = lk.lingtian.night;
+  assert.ok(n?.any && !n.told, 'a night away: owed');
+  const bare = nightHtml(ctxOf(lk), lk.lingtian, { night: true });
+  assert.match(bare, /lt-night/);
+  assert.doesNotMatch(bare, /lt-nher/, 'no line of hers until she has said one');
+  for (const say of n.says) assert.ok(bare.includes(say), `the rules' line shown: ${say}`);
+  const said = nightHtml(ctxOf(lk), lk.lingtian, { night: true, her: '……本王替你尝的……' });
+  assert.match(said, /lt-nher/);
+  assert.match(said, /本王替你尝的/);
+  assert.equal(nightHtml(ctxOf(lk), lk.lingtian, {}), '', 'not asked: not drawn');
+  // a move rewrites last_act: after it no night is owed, so the card is shown before any move
+  const moved = lookAt(move(s, hours(24), { action: 'harvest', patch: 0 }), hours(24));
+  assert.ok(!moved.lingtian.night || !moved.lingtian.night.any, 'after a move the night is settled');
+  // told: the page writes it at show; a told night is not owed again
+  const told = VERBS.lingtian({ ...s }, content, { now: hours(24), quests: [] }, { action: 'told' });
+  assert.equal(told.result.ok, true);
+  assert.equal(lookAt(told.state, hours(24)).lingtian.night?.told, true);
+});
+
+test('the controller: the page-only verbs and the round are named once; a round is a registered board the cover rule holds', () => {
+  const src = read('scripts/lingtian-page.js');
+  assert.match(src, /export const ROUND_ID = 'lingtian-round'/);
+  // the bug round settles through the field's own verb, and only a round played is sent
+  assert.match(src, /action: 'bugs'/);
+  assert.match(src, /!rep\.finished && !rep\.played/);
+  // the 饭桶's pot through its own verb, from the field
+  assert.match(src, /from: 'field'/);
+  // the 昨夜 card writes `told` once, before any move, and asks 银月 for her words (hersay `lingtian_night`)
+  assert.match(src, /action: 'told'/);
+  const page = read('scripts/lingjing.js');
+  assert.match(page, /lingtian_night/);
+  assert.match(page, /holdUnseen\(\)/);
+  assert.equal(page.match(/setHeld\(/g).length, 2, 'the round is held through the one pass, never its own setHeld');
+});
+
+test('the way in from the 图谱 and the 饭桶 from the field are offered once the field is open', () => {
+  const tupu = VERBS.tupu ?? null; // the page-only read lives in rules.mjs (tests/canju-deal.test.mjs runs it for real)
+  assert.equal(tupu, null, 'tupu is not a game verb');
+  assert.match(read('scripts/arcade.js'), /lingtian_open/);
+  assert.match(read('scripts/arcade.js'), /field: '1'/);
+  assert.match(read('scripts/rules.mjs'), /lingtian_open: Boolean\(lingtianOpen\(content, st\)\)/);
+  assert.match(read('scripts/lingjing.js'), /takeFieldParam/);
+  assert.equal(wordsOf('zh').mark, '田');
+});
