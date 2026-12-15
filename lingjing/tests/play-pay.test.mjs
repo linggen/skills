@@ -80,7 +80,9 @@ test('古四 at 146/470: the place games at 沉鼎观 each pay their formula num
     assert.equal(d.state.stamina, 100 - cost, `${id}: ${cost} 体力`);
     s = d.state; plays += 1;
   }
-  assert.ok(plays >= 3, `${plays} plays`);
+  // The drawer's practice pool lost its puzzle boards (Hanli 2026-12-15: 华容道 · 五子棋 · 拼图 · 象棋 · 炼丹 out), so at 古四 one board
+  // stands where three did; the formula is what this holds.
+  assert.ok(plays >= 1, `${plays} plays`);
   // The layer asks sittings now (Hanli's formula): what is left of 一层 is more than a sitting's 100 体力 of boards.
   assert.ok((470 - 146) / (R(1) * BOARD / BOARD) > 100, 'more than one sitting');
 });

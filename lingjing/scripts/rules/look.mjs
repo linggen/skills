@@ -62,11 +62,10 @@ import { seasonBrief, storySky, weatherBrief, windBrief } from './weather.mjs';
 import { castShown, newHere, portraitOf } from './codex.mjs';
 import { withoutSealed } from './sealed.mjs';
 import { hotspotsOf, lookHint, seenLog, seenMet, SEEN_KEEP } from './examine.mjs';
-import { kaoHosted } from './kao.mjs';
 import { xinshiLook } from './xinshi.mjs';
 import { shouchaoHosted, shouchaoRow } from './shouchao.mjs';
 import { mijingBrief, mijingHosted, mijingRow } from './mijing.mjs';
-import { xinmoHere, xinmoRow } from './xinmo.mjs';
+import { ladderHere, ladderRow } from './ladder.mjs';
 import { qiecuoHosted, qiecuoRow } from './qiecuo.mjs';
 import { drawerLook } from './drawer.mjs';
 import { roundOf } from './drawer-round.mjs';
@@ -494,12 +493,11 @@ function tasksBrief(content, state, ctx) {
   // The 小游戏抽屉's board (rules/drawer.mjs), wherever he stands: opened from its card, never standing on the stage by itself —
   // a practice board, or a story level passed (drawer-games.mjs `story`), offered again as practice while its round is open.
   const round = roundOf(state);
-  if (round?.task && !hosted[round.task] && (round.kind === 'story' || xinmoHere(content, state, round.task) || hostedHere(content, state, round.task, ctx.now))) hosted[round.task] = { status: 'offered', practice: true };
+  if (round?.task && !hosted[round.task] && (round.kind === 'story' || ladderHere(content, state, round.task) || hostedHere(content, state, round.task, ctx.now))) hosted[round.task] = { status: 'offered', practice: true };
   // The board a beast here is caught with (狰's 守夜), until it is caught.
   const cid = placeOf(content, state.place)?.has?.creature, katch = cid ? creatureOf(content, cid)?.catch : null;
   if (katch && catchHere(content, state, katch)) hosted[katch] = { status: 'offered' };
-  // 本王考考你 (rules/kao.mjs) and 兽潮 (rules/shouchao.mjs): offered while the drawer's round is on it.
-  Object.assign(hosted, kaoHosted(content, state, ctx.now));
+  // 兽潮 (rules/shouchao.mjs): offered while the drawer's round is on it.
   Object.assign(hosted, shouchaoHosted(content, state));
   // 秘境探险 (rules/mijing.mjs): the board of the run's room he stands in.
   Object.assign(hosted, mijingHosted(content, state));
@@ -528,7 +526,7 @@ function tasksBrief(content, state, ctx) {
       const task = taskOf(content, id);
       // The deal: the task's own (and its game's levels) 兽潮's night (or 切磋's bout) and a 秘境探险 room's level laid over it — one deal.
       const own = dealOf(content, task, state, ctx.now);
-      const sc = task.shouchao ? shouchaoRow(content, state) : task.qiecuo ? qiecuoRow(content, state) : waveTask(content)?.id === id ? waveRow(content, state, ctx.now, lang) : {}, mj = task.mijing ? mijingRow(content, state, id) : {}, xm = task.xinmo ? xinmoRow(content, state, id) : {};
+      const sc = task.shouchao ? shouchaoRow(content, state) : task.qiecuo ? qiecuoRow(content, state) : waveTask(content)?.id === id ? waveRow(content, state, ctx.now, lang) : {}, mj = task.mijing ? mijingRow(content, state, id) : {}, xm = task.mijing ? ladderRow(content, state, id) : {};
       const deal = own.deal || sc.deal || mj.deal || xm.deal ? { deal: { ...own.deal, ...sc.deal, ...mj.deal, ...xm.deal, ...(own.deal?.sealsAllowed !== undefined ? { sealsAllowed: own.deal.sealsAllowed } : {}) } } : {};
       // A place's board of a series says the rung it is dealt's own how (捉虫's 瓢虫, its 狰), as the 游戏厅 does (tupu-page.js
       // howOf: the level's first); a story board, and a board no series deals, keeps its task's.

@@ -14,8 +14,9 @@
 //   family?                           its entries weigh as ONE game in the draw, one of them picked inside (rules/drawer.mjs
 //                                     drawOne): a kind with many entries (the story's levels) never swamps the card
 // `state`: the save the verb read.
-// A new small game joins the drawer by adding its kind here; nothing else changes. 闭关 and 问签 are never one (Hanli 12-09:
-// 「闭关不算小游戏」 · 「问签不进抽屉」): each keeps its own way in (rules/aside.mjs).
+// A new small game joins the drawer by adding its kind here; nothing else changes — a game with a series ladder, by one id in
+// pools.json `drawer.ladders` (Hanli 2026-12-15: 「抽屉应该从大部分小游戏里抽取…只有少数不进抽屉. 比如抽签, 灵田」). 闭关, 问签 and
+// the 灵田 are never one (Hanli 12-09: 「闭关不算小游戏」 · 「问签不进抽屉」): each keeps its own way in (rules/aside.mjs, rules/lingtian.mjs).
 import { boardCost, pick, staminaCost } from '../state.mjs';
 import { errandWants, winIsSkip } from './tasks.mjs';
 import { taskOf } from './errands.mjs';
@@ -33,7 +34,7 @@ import { waveTask, yaoshouWave } from './forms.mjs';
 import { sceneBoards } from './parts.mjs';
 import { storyBoard } from './skips.mjs';
 import { herNear } from './companion.mjs';
-import { xinmoEntry } from './xinmo.mjs';
+import { ladderEntries } from './ladder.mjs';
 
 const isTask = (args, r) => String(args?.id ?? '') === r.task;
 /* 妖兽出没's wave board (rules/forms.mjs waveTask), named on its entry (`wave`) and so on the round. */
@@ -62,7 +63,7 @@ const board = (kind, own) => ({ kind, opens: boardOpens, takes: boardTakes, move
 /* Every (board, place) the practice boards may stand at: each board of the pool `drawer.practice` (pools.json — which boards the
    drawer deals; out of the list is out of the drawer) at each place that hosts it (`has.games` · `has.games_pool`, rules/rotation.mjs
    gamesEver — where a board is hosted is the places' fact, read by the map, the errands and the gates too), a cut board none.
-   What a pool board has to be is tests/pools.test.mjs'. tests/pool-draws.mjs holds this set. */
+   What a pool board has to be is tests/pools.test.mjs'. */
 export function practicePairs(content) {
   const out = [], inPool = new Set(content.pools?.['drawer.practice'] ?? []);
   for (const p of allPlaces(content)) for (const id of gamesEver(p)) if (inPool.has(id) && !taskOf(content, id)?.cut) out.push([id, p.id]);
@@ -122,9 +123,10 @@ export const CATALOGUE = [
     entries: (content, state) => boutEntry(content, state),
     cost: (content, state, e) => staminaCost(content, taskOf(content, e.task)?.qiecuo?.cost ?? 'game'),
   }),
-  // 心魔 (rules/xinmo.mjs): the shadow his realm deals on 格斗's board; the 秘境's room (a run's board) is its own.
-  board('xinmo', {
-    entries: (content, state, now) => xinmoEntry(content, state, now),
+  // The games' ladders (rules/ladder.mjs; Hanli 2026-12-15): each 秘境 room's board of pools.json `drawer.ladders`, its game's
+  // level for his realm — 心魔 one of them; each its own game in the draw. The 秘境's room (a run's board) is its own.
+  board('ladder', {
+    entries: (content, state, now) => ladderEntries(content, state, now),
     cost: playedCost,
     takes: (verb, args, r, state) => !state?.mijing?.run && boardTakes(verb, args, r),
     ends: (verb, args, r, result, state) => (state?.mijing?.run ? null : boardEnds(verb, args, r, result)),

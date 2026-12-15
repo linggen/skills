@@ -80,7 +80,7 @@ export function boutOf(content, state) {
   if (!t) return null;
   const c = t.qiecuo, n = (state.qiecuo?.n ?? 0) + 1;
   // the rung the drawer's round was dealt rides on it (its entry's `lv`), so the win that counts the rung seen (rules/series.mjs
-  // seriesWon) leaves the bout it ends the same bout — as rules/xinmo.mjs keeps its shadow on the round
+  // seriesWon) leaves the bout it ends the same bout — as rules/ladder.mjs keeps its level on the round
   const held = roundOn(state, EVENT) ? roundOf(state)?.lv : null;
   const level = (held && levelOf(content, held)) || rungOf(content, state, t, n);
   if (!level) return null;

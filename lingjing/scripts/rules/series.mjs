@@ -243,13 +243,16 @@ export function seriesShut(content, state, task, { now = new Date(), floor = -1 
   return !levelFor(content, state, task.game, { place: task.id, now, floor, lane: task.id });
 }
 /* Won (in place on `s`, from the save `state` it was dealt on): the level the place dealt — or the 秘境 room's, kept on
-   the run (rules/mijing.mjs boardFor), or the 小游戏抽屉's round's (`lv`, rules/xinmo.mjs) — is played. A story board's is
+   the run (rules/mijing.mjs boardFor), or the 小游戏抽屉's round's (`lv`, rules/ladder.mjs) — is played. A story board's is
    counted by its win (seenOf). */
-/* A 秘境 board's level as played: the run's room's, else the drawer's round's (rules/xinmo.mjs). */
-const mijingLevel = (state, task) => (state.mijing?.run?.room?.board?.task === task.id ? state.mijing.run.room.board.lv : roundBoard(state, task.id) ? state.drawer.round.lv : null);
+/* A 秘境 board's level as played: the run's room's. */
+const mijingLevel = (state, task) => (state.mijing?.run?.room?.board?.task === task.id ? state.mijing.run.room.board.lv : null);
+/* The drawer's round's level (`lv`, rules/ladder.mjs): the level it dealt — whoever deals the board elsewhere (守墙's room board plays
+   a pool's levels in a run, the series' in the drawer). */
+const drawnLevel = (state, task) => (roundBoard(state, task.id) ? state.drawer.round.lv ?? null : null);
 export function seriesWon(s, content, state, task, now = new Date()) {
-  const who = dealerOf(content, task);
-  const lv = who === 'place' ? levelFor(content, state, task.game, { place: task.id, now, lane: task.id })?.id : who === 'branch' ? branchLevel(content, state, task.game, { place: task.id, now })?.id : who === 'mijing' ? mijingLevel(state, task) : null;
+  const who = dealerOf(content, task), drawn = state.mijing?.run ? null : drawnLevel(state, task);
+  const lv = drawn ?? (who === 'place' ? levelFor(content, state, task.game, { place: task.id, now, lane: task.id })?.id : who === 'branch' ? branchLevel(content, state, task.game, { place: task.id, now })?.id : who === 'mijing' ? mijingLevel(state, task) : null);
   if (lv) seriesPlayed(s, task.game, lv);
 }
 /* THE ONE WRITE of a series' `seen` (in place on `s`): this level of `game` is behind him, so the series deals another next.

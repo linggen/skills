@@ -103,7 +103,7 @@ export const ASIDE_REFUSED = new Set(['move', 'go', 'resolve', 'judge', 'travel'
   // 旁炉 (rules/panglu.mjs): a batch at the 丹房's side furnace — no kind takes it; it waits for the book.
   'panglu']);
 /* Verbs some kind may take (a call each kind's `takes` answers); else refused. */
-export const ASIDE_KIND_VERBS = new Set(['drawer', 'task', 'win', 'duel', 'reroll', 'tame', 'yaoshou', 'seclude', 'kao',
+export const ASIDE_KIND_VERBS = new Set(['drawer', 'task', 'win', 'duel', 'reroll', 'tame', 'yaoshou', 'seclude',
   'lundao', 'divine', 'fate']);
 
 /* What may be played now, while set aside (or, before, whether the control has anything to offer). */

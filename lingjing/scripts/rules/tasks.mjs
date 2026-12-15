@@ -27,9 +27,8 @@ import { boardGrant, linePay } from './lines.mjs';
 import { writeLedger } from './ledger.mjs';
 import { creatureOf, encounterOf, foeOf, huntKey, meetBeast, placeOf, poolOf, poolTally, rememberAt, restAfter, sceneOf, sealedOf, spareAt } from './world.mjs';
 import { strengthen } from './strengthen.mjs';
-import { kaoDone, kaoHere } from './kao.mjs';
 import { isTide, shouchaoDone, shouchaoFirst, shouchaoHere } from './shouchao.mjs';
-import { xinmoHere } from './xinmo.mjs';
+import { ladderHere } from './ladder.mjs';
 import { isMijingFight, keyDrop, mijingBoardDone, mijingBoardFree, mijingBoardHere, mijingDuel } from './mijing.mjs';
 import { isBout, qiecuoDone, qiecuoHere, qiecuoOver } from './qiecuo.mjs';
 import { yaoshouHere, yaoshouShare } from './yaoshou.mjs';
@@ -183,12 +182,12 @@ function taskOpen(content, state, id, now) {
   // 兽潮 is open as the drawer's round (rules/shouchao.mjs), never by the generic period — or as its errand's first night.
   if (isTide(content, id)) return shouchaoHere(content, state, id) || (shouchaoFirst(content, state, id) && reopened(content, state, id, now));
   // A 秘境探险 room's board: open while he stands in its room (rules/mijing.mjs).
-  if (t.mijing) return mijingBoardHere(content, state, id) || xinmoHere(content, state, id);
+  if (t.mijing) return mijingBoardHere(content, state, id) || ladderHere(content, state, id);
   // 妖兽出没's fight as a wave (rules/forms.mjs): open while the batch's beast here comes as one.
   if (waveTask(content)?.id === id) return waveHere(content, state, id, now);
   // …and 切磋's bout by its own (rules/qiecuo.mjs).
   if (isBout(content, id)) return qiecuoHere(content, state, id);
-  if (reopened(content, state, id, now) || hostedHere(content, state, id, now) || catchHere(content, state, id) || stallHere(content, state, id, now) || kaoHere(content, state, id)) return true;
+  if (reopened(content, state, id, now) || hostedHere(content, state, id, now) || catchHere(content, state, id) || stallHere(content, state, id, now)) return true;
   // The drawer's board, done once before today: open again while its round is on it.
   if (roundBoard(state, id)) return true;
   if (!held) return false;
@@ -197,15 +196,13 @@ function taskOpen(content, state, id, now) {
 
 /* The 小游戏抽屉's round on a board whose own task is the story's or the 秘境 room's (a story level passed; 心魔): a practice
    board's play — its play pay only, nothing of the task's own written. */
-const replaysBoard = (content, state, id) => roundBoard(state, id) && (roundOn(state, 'story') || xinmoHere(content, state, id));
+const replaysBoard = (content, state, id) => roundBoard(state, id) && (roundOn(state, 'story') || ladderHere(content, state, id));
 
 function taskDone(state, content, ctx, id) {
   const t = taskOf(content, id);
   if (!t) return refuse('unknown-task', null);
-  // 本王考考你 (rules/kao.mjs): a word named, paid by the ★ its looks earned.
-  if (kaoHere(content, state, id)) return kaoDone(state, content, ctx, id);
   // A 秘境探险 room's board (rules/mijing.mjs): the 气血 it cost, the room behind him; the run pays at its end.
-  if (t.mijing && !xinmoHere(content, state, id)) return mijingBoardHere(content, state, id) ? mijingBoardDone(state, content, ctx, id) : refuse('not-here', null);
+  if (t.mijing && !ladderHere(content, state, id)) return mijingBoardHere(content, state, id) ? mijingBoardDone(state, content, ctx, id) : refuse('not-here', null);
   // 妖兽出没's fight as a wave (rules/forms.mjs): settled as the duel's win would be.
   if (waveTask(content)?.id === id) return waveHere(content, state, id, ctx.now) ? yaoshouWaveDone(state, content, ctx, id) : refuse('not-here', null);
   // 兽潮 (rules/shouchao.mjs): the night counted — its 灵气, the pay by stars, the next night.
@@ -228,7 +225,7 @@ function taskDone(state, content, ctx, id) {
   // an empty pool counts whenever 体力 is back (the page says so).
   const wonHere = Boolean(t.hosted && state.wins?.[id] && errandWants(content, state, id));
   const stall = stallHere(content, state, id, ctx.now);
-  if (!state.tasks[id] && !again && !xinmoHere(content, state, id) && !hostedHere(content, state, id, ctx.now) && !catchHere(content, state, id) && !wonHere && !stall) return refuse('not-offered', null);
+  if (!state.tasks[id] && !again && !ladderHere(content, state, id) && !hostedHere(content, state, id, ctx.now) && !catchHere(content, state, id) && !wonHere && !stall) return refuse('not-offered', null);
   if (!wonHere && !taskOpen(content, state, id, ctx.now)) return refuse('already-done', null);
   if (!state.wins?.[id]) return refuse('not-won', null);
   const s = clone(state);

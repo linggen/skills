@@ -202,9 +202,7 @@ async function tupuData(reg, opts) {
   const ctx = tupuContext({ reg, table: opts.table, book, kits: opts.kits, tide, rhythm, things, ladder, levels, fights, tasks: tasks.flatMap((t) => t.tasks ?? []) }, { player: PLAYER });
   return { ctx, model: tupu(ctx, opts), cardNames: new Map((cards.cards ?? []).map((c) => [c.id, c.name?.[lang()] ?? c.name?.zh ?? c.id])) };
 }
-/* Where a card's ▶ plays: a 斗法 fight on its foe (the 斗法 row, `foe`), else the row and level its chip plays — the 游戏厅's door;
-   a small game beside the story (`play`, tupu-catalog.js besideCards) by its level's address, only where this page's own tiles
-   hold it (playAddress with the page's options: the player's page has no model game, so no ▶ there). */
+/* Where a card's ▶ plays: a 斗法 fight on its foe (the 斗法 row, `foe`), else the row and level its chip plays — the 游戏厅's door. */
 async function cardHrefs(reg, model, opts) {
   const cards = [...model.games.prime.flatMap((s) => s.games), ...model.games.other].flatMap((g) => g.cards)
     .concat(model.story.flatMap((s) => s.cards.filter((c) => c.play)));
@@ -215,12 +213,7 @@ async function cardHrefs(reg, model, opts) {
     const row = reg.games[c.n], mod = await modOf(row.id);
     out.set(key(c), c.foe ? href({ level: addressOf(reg, row.id, { foe: c.foe }) }) : await playHref(reg, mod, c.n, c.lv, { id: c.id, task: c.task }));
   }
-  const beside = new Map();
-  for (const c of model.beside ?? []) {
-    const at = c.play ? playAddress(reg, opts, c.play) : null;
-    beside.set(c, at ? await playHref(reg, await modOf(at.row.id), at.n, at.lv, { id: c.play }) : null);
-  }
-  return (c) => (beside.has(c) ? beside.get(c) : c.n == null ? null : out.get(key(c)) ?? null);
+  return (c) => (c.n == null ? null : out.get(key(c)) ?? null);
 }
 /* The 图谱: the header, the view (tupu.js), and — on 游戏, the builder's — the quiet foot. A tap on a clue chooses it (`el`, kept in
    the address): every card that uses it lights and the side panel lists them; the page is drawn again from what it holds. */

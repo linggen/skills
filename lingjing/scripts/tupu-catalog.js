@@ -9,7 +9,7 @@
 //   · the realm tag a card carries — `realmOf` (a clue's phase its table's row WRITES; a level's, the levels table's row — `levelKey` names
 //     the row, worlds/jiuding/levels.json holds it, tools/levels-table.mjs makes it; Hanli 2026-12-09: 「这个表其实和现在的图谱页面是对应的」);
 //   · the cards of each view, in their order — `gamesView`, `storyView`, `clueUses`, `sealCards`, `entryClues`; the small games met
-//     beside the story (the 小游戏抽屉's kinds, and 问签 in the 剧情 view) — `besideCards`, read from games.json `tupu.beside`.
+//     beside the story (问签 in the 剧情 view) — `besideCards`, read from games.json `tupu.beside`.
 // What is listed and which 回 a row is stays arcade-catalog.js's (gameTiles, huiOfRow): this file builds on it.
 import { gameTiles, huiOfTask, huiTag, tileWeight } from './arcade-catalog.js';
 import { storyCellOf } from './story-cell.mjs';
@@ -603,21 +603,20 @@ export function sealCards(ctx, games) {
 }
 
 /**
- * THE ONE PLACE that reads the small games met beside the story (games.json `tupu.beside`; Hanli 2026-12-09: 「除了闭关, 其他都放游戏
- * 目录吧」): the 小游戏抽屉's own kinds (`drawer`: the 游戏 view's first section, 抽屉) and the daily ones out of it (`daily`: 问签,
- * a card of the 剧情 view's 回 that first opens it — Hanli 2026-12-14). [{ id, name, what, where, drawer, daily, play, huis, realm }]
- * in the table's order: `huis` its first 回 (the tag a level card carries), `realm` its tag (realmOf), `play` the levels-table id its ▶
- * plays where the page's tiles hold it (tupu-page.js links it; none: a card that informs). No level card: the levels table, the clue
- * uses and the seals never count these. tests/tupu-beside.test.mjs holds the rows to the drawer.
+ * THE ONE PLACE that reads the small games met beside the story that no level card stands for (games.json `tupu.beside`): the daily
+ * ones out of the drawer (`daily`: 问签), a card of the 剧情 view's 回 that first opens it (Hanli 2026-12-14). [{ id, name, what, where,
+ * daily, huis, realm }] in the table's order: `huis` its first 回 (the tag a level card carries), `realm` its tag (realmOf).
+ * No level card: the levels table, the clue uses and the seals never count these. The 游戏 view's 抽屉 section is gone (Hanli
+ * 2026-12-15): the drawer deals the games the view lists. tests/tupu-beside.test.mjs holds the rows.
  */
 export const besideCards = (ctx) => ctx.tables.beside.map((b) => ({
-  id: b.id, name: b.name, what: b.what ?? null, where: b.where ?? null, drawer: b.drawer ?? null, daily: b.daily ?? null,
-  play: b.play ?? null, huis: b.first ? [b.first] : [], realm: realmOf(ctx, b.realm),
+  id: b.id, name: b.name, what: b.what ?? null, where: b.where ?? null, daily: b.daily ?? null,
+  huis: b.first ? [b.first] : [], realm: realmOf(ctx, b.realm),
 }));
 
 /** The whole 图谱 for one page: the tiles (arcade-catalog.js gameTiles with the page's options) and the four views' data. */
 export function tupu(ctx, tileOpts) {
   const tiles = gameTiles(ctx.reg, { levels: ctx.levels, taskOf: (task) => ctx.taskById.get(task) ?? null, ...tileOpts });
   const games = gamesView(ctx, tiles), story = storyView(ctx, tiles);
-  return { tiles, games, story, beside: besideCards(ctx).filter((c) => c.drawer), uses: clueUses(ctx, games, story), seals: sealCards(ctx, games) };
+  return { tiles, games, story, uses: clueUses(ctx, games, story), seals: sealCards(ctx, games) };
 }

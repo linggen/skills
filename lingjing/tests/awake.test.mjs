@@ -25,7 +25,6 @@ const START = new Date('2026-10-15T09:00:00+08:00');
 const PLAYED = playTo(content, newState(content, 'zh', START), 'wm-qianye', { now: START });
 const NIGHT = (() => { const d = new Date(PLAYED.now); d.setDate(d.getDate() + 1); d.setHours(22, 0, 0, 0); return d; })();
 const at = (now) => ({ now, quests: [] });
-const kaoRow = (s, now) => look(s, content, at(now)).tasks?.find((t) => t.id === 'benwang-kao') ?? null;
 const hold = (s, task, now = NIGHT) => fitPresence(content, pageHerGame(content, s, { hold: 1, task }, now).keep, now);
 
 test('卷一 by the book: asleep in the 木牌 — the save, the presence flag, Look, her chip', () => {
@@ -44,31 +43,24 @@ test('卷一 by the book: asleep in the 木牌 — the save, the presence flag, 
 });
 
 test('the games that need her are declared, and offered from the 木牌', () => {
-  for (const id of ['jiaxin-letter', 'benwang-kao', 'qiyu-drawguess']) assert.equal(needsHer(content, PLAYED.state, id), true, id);
+  for (const id of ['jiaxin-letter', 'qiyu-drawguess']) assert.equal(needsHer(content, PLAYED.state, id), true, id);
   assert.equal(needsHer(content, PLAYED.state, 'arcade:drawguess'), true, 'the 游戏厅\'s 画猜, a game her tasks play');
   assert.equal(needsHer(content, PLAYED.state, 'arcade:huarong'), false);
   assert.deepEqual(lint(content), []);
-  // 本王考考你 at night, she asleep: the 小游戏抽屉 deals it (its round), its Look row says it needs her
-  const drawn = VERBS.drawer({ ...PLAYED.state, drawer: { seq: 0, plays: {}, closes: {}, round: null, offer: { id: 'kao', seq: 0 } } }, content, at(NIGHT), { action: 'play' });
-  assert.equal(drawn.result.ok, true, JSON.stringify(drawn.result));
-  const row = kaoRow(drawn.state, NIGHT);
-  assert.ok(row, '本王考考你 offered from the 木牌');
-  assert.equal(row.her, true);
-  assert.equal(VERBS.kao(drawn.state, content, at(NIGHT), { action: 'open' }).result.ok, true, 'a round may begin');
 });
 
 test('a round of a game that needs her wakes her; its end puts her back', () => {
   const s = structuredClone(PLAYED.state);
-  const out = hold(s, 'benwang-kao');
-  assert.equal(out.her_game.task, 'benwang-kao');
+  const out = hold(s, 'qiyu-drawguess');
+  assert.equal(out.her_game.task, 'qiyu-drawguess');
   assert.equal(herAwake(out, NIGHT), true);
   assert.equal(out.companion.awake, true, 'the engine reads her present for the look');
   assert.equal(out.companion.asleep, true, 'the book\'s sleep is kept underneath');
   const l = look(out, content, at(NIGHT));
   assert.equal(l.companion.asleep, undefined);
-  assert.equal(l.companion.out_for, 'benwang-kao');
+  assert.equal(l.companion.out_for, 'qiyu-drawguess');
   assert.equal(herMode(l), 'awake');
-  const back = fitPresence(content, pageHerGame(content, out, { hold: 0, task: 'benwang-kao' }, NIGHT).keep, NIGHT);
+  const back = fitPresence(content, pageHerGame(content, out, { hold: 0, task: 'qiyu-drawguess' }, NIGHT).keep, NIGHT);
   assert.equal(back.her_game, undefined);
   assert.equal(back.companion.awake, undefined);
   assert.equal(herMode(look(back, content, at(NIGHT))), 'asleep', 'back in the 木牌');
@@ -81,7 +73,7 @@ test('only a game that needs her, and only her own line', () => {
   const s = structuredClone(PLAYED.state);
   assert.equal(pageHerGame(content, s, { hold: 1, task: 'kouzi-crowd' }, NIGHT).result.refused, 'not-hers');
   const unmet = { ...s, companion: undefined };
-  assert.equal(pageHerGame(content, unmet, { hold: 1, task: 'benwang-kao' }, NIGHT).result.refused, 'no-host');
+  assert.equal(pageHerGame(content, unmet, { hold: 1, task: 'qiyu-drawguess' }, NIGHT).result.refused, 'no-host');
 });
 
 test('the 火锅 night is the book\'s own wake: wm-laoyin `final` wakes her, wm-jiaxin `rest` puts her back', () => {

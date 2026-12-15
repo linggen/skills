@@ -82,7 +82,8 @@ test('cluesOf: a 塔防 level\'s beasts and plain towers come from its data, a t
   // the beasts a level sends: every 守家 story level that sends 野猪 shows it, with no `uses` naming them
   assert.ok(![...ctx.ix.uses.values()].flat().includes('yezhu'), '野猪 is never declared');
   assert.ok(storyCard('cave-fire').clues.includes('yezhu'));
-  assert.ok(cards.filter((c) => c.clues.includes('yezhu')).length > 46, 'the 兽潮 ladders too, off the story');
+  // 2026-12-15 the variety rule (tests/beast-variety.test.mjs) took 野猪 off most early leads: 38 cards then, over four ladders
+  assert.ok(cards.filter((c) => c.clues.includes('yezhu')).length > 30, 'the 兽潮 ladders too, off the story');
   // the kit's towers under their own names; a level that renames its cards (守白菜's 竹竿) is no 剑阵
   assert.ok(storyCard('yaoyuan-xunye').clues.includes('tdfu'));
   assert.ok(!storyCard('baicai-hens').clues.includes('tdfu'));
@@ -202,9 +203,7 @@ test('the 手印 section: the 17 seals of jieyin.json, each with the moves that 
 test('every level card of 游戏 plays: its link is the chip\'s, a 斗法 card its foe', () => {
   const html = page('game');
   const n = (re) => [...html.matchAll(re)].length;
-  // the level cards (a small game beside the story is a card of its own, tests/tupu-beside.test.mjs: its ▶ only where it plays alone)
-  const besides = n(/<div class="tp-card tp-bcard"/g), besidePlays = [...html.matchAll(/<div class="tp-card tp-bcard"[\s\S]*?<div class="tp-where">/g)].filter((m) => m[0].includes('class="tp-play"')).length;
-  assert.equal(n(/<div class="tp-card/g) - besides, n(/<a class="tp-play"/g) - besidePlays, 'a ▶ a level card');
+  assert.equal(n(/<div class="tp-card/g), n(/<a class="tp-play"/g), 'a ▶ a level card');
   // a link names its level (scripts/play-address.js): `?level=<game>.<level>`, a foe `kapai.<foe>`
   const linked = new Set([...html.matchAll(/href="\?([^"]*)"/g)].map((m) => new URLSearchParams(m[1].replace(/&amp;/g, '&')).get('level')).filter(Boolean));
   for (const f of model.games.prime.find((s) => s.mechanic === '斗法').games[0].cards) assert.ok(f.foe && linked.has(`kapai.${f.foe}`), f.name);

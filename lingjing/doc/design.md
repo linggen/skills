@@ -1636,8 +1636,8 @@ replaces those.
     (`has.games` · `has.games_pool`: the map's standing boards, errands, gates, Look, balance read it; the pool only says WHICH of them the
     drawer deals), so a pool row carries no `at`; whether it is dealt today is still placeOpen · hostedOpen · seriesShut · boardVaries.
     `tests/pools.test.mjs` locks the shape (a deal holds no ladder of its own; a pool board is a hosted practice board some place
-    hosts); `scripts/tupu-refs.mjs` the ids; `tests/pool-draws.test.mjs` is the proof the move dealt what it dealt before (retire it at the
-    first deliberate tuning). Not moved: 兽潮的梯子 (`levels/tide.json`, already a ladder by realm), `CATALOGUE`, a daily errand's pool
+    hosts); `scripts/tupu-refs.mjs` the ids; the proof the move dealt what it dealt before (`tests/pool-draws.test.mjs`) was retired at the
+    first deliberate tuning (2026-12-15: the drawer's practice pool trimmed, `drawer.ladders` added). Not moved: 兽潮的梯子 (`levels/tide.json`, already a ladder by realm), `CATALOGUE`, a daily errand's pool
     (`has.games_pool` is the day's boards of a place, not the drawer's).
   - Used as tables as they are: items, creatures, cards, people, places.
   - clues.json is folded into those tables, then deleted 【已建 2026-12-10】. `tupu-catalog.js entriesOf` is the one reader; every reader
@@ -2568,11 +2568,15 @@ One card under the stage deals every small game beside the story: no cooldown, d
 rules/drawer.mjs decides what is offered and settles the round; its catalogue (rules/drawer-games.mjs) says how each kind is
 found, opened, played and ended. tests/drawer.test.mjs, tests/drawer-lock.test.mjs.
 
-- **In the 图谱** 【已建 2026-12-10】: every kind here but the generic `board` and `story` families (their levels are its level cards
-  already) is a card of the 图谱's 游戏 view, and 问签 out of the drawer a card of its 剧情 view, a row of games.json `tupu.beside`; 闭关 is none
-  (§ The 图谱, tests/tupu-beside.test.mjs: a new kind added to the catalogue without its row fails).
-- **What is in it**: the practice boards on his map (the ids of pools.json `drawer.practice`, each dealt where a place that hosts it is open), 兽潮, 比武切磋, 妖兽出没, 本王考考你, **心魔** (Hanli 12-09: 「Should 心魔 go into the drawer? yes」; kind `xinmo`, rules/xinmo.mjs: the 格斗 shadow of the 心魔 series his realm deals — 心魔 · 一重 … 七重 — a practice board's pay and 体力, the 秘境's room unchanged; none where no level fits his realm) — and **the story's levels passed** (Hanli 12-09: 「剧情关也进抽屉. 没有重玩的限制了, 删掉吧.」; § Pay; kind `story`):
-  every board a scene shows that he won in the story (done, not left with 算了; not `cut`), while he stands outside its scene
+- **In the 图谱**: no section of its own (Hanli 2026-12-15: 「抽屉应该从大部分小游戏里抽取. 可以在图谱页拿掉这一个section. 只有少数
+  不进抽屉. 比如抽签, 灵田」) — the drawer deals the games the 游戏 view lists. 问签, out of the drawer, is a card of its 剧情 view, a row
+  of games.json `tupu.beside`; 闭关 is none (§ The 图谱, tests/tupu-beside.test.mjs).
+- **What is in it** (Hanli 2026-12-15: 「大部分小游戏」, all but a few): **the games' ladders** — each board of pools.json
+  `drawer.ladders`, one a game (守墙 · 撒豆 · 撒豆布阵 · 夺路 · 太鼓 · 抚琴 · 心魔: a 秘境 room's board), its own game in the draw, dealt the
+  level its series gives his realm (rules/ladder.mjs; series.mjs levelFor, `seen` shared with the room) once he has won a board of
+  it on the same ladder or the 秘境 is open (Hanli 12-09: 「Should 心魔 go into the drawer? yes」 — 心魔 was the first); the practice
+  boards on his map (pools.json `drawer.practice`, each dealt where a place that hosts it is open), 兽潮, 比武切磋, 妖兽出没;
+  and every board a scene shows that he won in the story (done, not left with 算了; not `cut`), while he stands outside its scene
   and no errand asks for it. Played as a practice board: its play pay and its 体力; nothing in the story moves — no task,
   scene, grade, mark, ledger line, gift or beat card (tasks.mjs win · taskDone on the round). A level played with 银月
   (`needs: 'her'`) is held while she is away. The story's card fights stay the scene's (a way on, its foe set there: 妖兽出没
@@ -2592,7 +2596,7 @@ found, opened, played and ended. tests/drawer.test.mjs, tests/drawer-lock.test.m
   after it half the round's 体力, rounded up; nothing paid**. The first move is the rules' (a 下联 sent, a fight's marks) or
   the page's `drawer move --rid` (a board's first input).
 - **Held, not redrawn**: in a fight, 闭关, a sealed instance or 秘境 run, a key beat, a 今 interlude, or its game's own hold
-  (银月 away for 考考你, nothing to feed the 饭桶), the card stays, unplayable (`held`). Inside a sealed instance (the 石室)
+  (银月 away for a level played with her, nothing to feed the 饭桶), the card stays, unplayable (`held`). Inside a sealed instance (the 石室)
   its own boards stand by themselves — the drawer is held there and they earn the room's stage gate (tasks.mjs hostedHere).
 - **No board stands at a place by itself** outside a round: a place's pools say what the drawer may deal; an errand's board
   stands where the errand puts it, and 观里的事 deals its own.

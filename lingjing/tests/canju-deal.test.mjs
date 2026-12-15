@@ -5,15 +5,9 @@
 // most its `cap` pieces; rules/series.mjs levelFor deals the level by his realm's phase, and rules/canju.mjs then picks the
 // puzzle of it he has solved least — none repeats while another of the level is left — by the save, the day and the task.
 import test from 'node:test';
-import fs from 'node:fs';
-import os from 'node:os';
-import path from 'node:path';
-import { execFileSync } from 'node:child_process';
 import assert from 'node:assert/strict';
 import { loadContent } from '../scripts/content.mjs';
 import { newState, phaseAt, phaseScale } from '../scripts/state.mjs';
-import { look, move, VERBS } from '../scripts/rules.mjs';
-import { playTo } from '../scripts/rules/progress.mjs';
 import { canjuDeal, canjuWon } from '../scripts/rules/canju.mjs';
 import { levelFor, ownTaught, seriesOf } from '../scripts/rules/series.mjs';
 import { html, newGame } from '../scripts/games/xiangqi.js';
@@ -199,66 +193,5 @@ test('deterministic from the save and the day; saves differ from each other', ()
   assert.ok(days.size > 3, 'and one save, different days');
 });
 
-// The whole way: the board at 执事堂 as a save is dealt it (the rules' Look), won as the page wins it (`win` with the
-// puzzle it dealt), dealt again — another puzzle.
-const world = { ...content, happenings: null };
-const ctx = { now: NOW };
-const run = (s, verb, args) => VERBS[verb](s, world, ctx, args);
-function atZhishi(tier, step) {
-  let s = playTo(world, newState(world, 'zh', NOW), 'wm-chaifang', { now: NOW, policy: 'skip' }).state;
-  s = { ...s, tier: 'qi', step: 1, progress: 100, stamina: 150, stamina_at: NOW.toISOString() };
-  const m = move(s, world, ctx, { place: 'zhishi' });
-  assert.equal(m.result.ok, true, JSON.stringify(m.result));
-  // …then he stands where the test says, the 小游戏抽屉's round on the endgame (rules/drawer.mjs: practice is the drawer's).
-  const at = { ...m.state, tier, step, stamina: 150, drawer: { seq: 0, plays: {}, closes: {}, round: null, offer: { id: 'board:xiangqi', seq: 0 } } };
-  const p = run(at, 'drawer', { action: 'play' });
-  assert.equal(p.result.ok, true, JSON.stringify(p.result));
-  return p.state;
-}
-const dealtBy = (s) => look(s, world, ctx).tasks.find((t) => t.id === 'xiangqi');
-
-test('the whole way: Look deals the rules\' puzzle of his level, the win counts it, the next deal is another', () => {
-  const s = atZhishi('foundation', 0);
-  const t = dealtBy(s);
-  assert.ok(t, 'the endgame stands at 执事堂');
-  assert.equal(t.deal.puzzle, canjuDeal(world, s, DAILY, NOW).puzzle, 'Look hands the rules\' pick to the page');
-  const g = newGame('any-seed', 1, t.deal);
-  assert.equal(g.puzzle, t.deal.puzzle, 'newGame deals exactly it, over the seed and the depth');
-  assert.equal(g.n, 4, '筑基 一层 (小成): a mate in four');
-  assert.ok(levelOf(s).puzzles.includes(g.puzzle), 'one of the level the series deals him');
-  const w = run(s, 'win', { id: 'xiangqi', stars: 3, puzzle: t.deal.puzzle });
-  assert.equal(w.result.ok, true, JSON.stringify(w.result));
-  assert.deepEqual(w.state.puzzles_won, { xiangqi: { [t.deal.puzzle]: 1 } });
-  const again = canjuDeal(world, w.state, DAILY, NOW).puzzle;
-  assert.notEqual(again, t.deal.puzzle, 'the one he solved is not dealt again');
-  assert.ok(w.state.series.xiangqi.seen.includes(levelOf(s).id), 'its level is played (rules/series.mjs seriesWon)');
-  assert.ok(levelOf(w.state).puzzles.includes(again), 'the next deal is one of the level the series deals him now');
-});
-
-test('a win whose page named no puzzle counts the one the rules dealt', () => {
-  const s = atZhishi('foundation', 0), dealt = dealtBy(s).deal.puzzle;
-  const w = run(s, 'win', { id: 'xiangqi', stars: 3 });
-  assert.equal(w.result.ok, true, JSON.stringify(w.result));
-  assert.deepEqual(w.state.puzzles_won, { xiangqi: { [dealt]: 1 } });
-});
-
-// The 图谱 lights a pattern once a board of it is won (Hanli 2026-12-13, the review of 象棋 § 6 (3)): the `tupu` verb, the 游戏厅's one
-// read, says which — off puzzles_won, in the ladder's order (rules/canju.mjs canjuMatesWon; tupu-page.js wonEntries asks it). Through
-// the page's door, on a scratch data folder: it writes nothing, and a missing save stays missing.
-test('a won board lights its pattern: the tupu verb names the patterns won, in the ladder\'s order, and writes nothing', () => {
-  const s = atZhishi('foundation', 0), dealt = dealtBy(s).deal.puzzle;
-  const w = run(s, 'win', { id: 'xiangqi', stars: 3, puzzle: dealt }).state;
-  const won = { ...w, puzzles_won: { xiangqi: { ...w.puzzles_won.xiangqi, qixing: 1 } } };
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lj-tupu-'));
-  const tupu = () => JSON.parse(execFileSync(process.execPath, [new URL('../scripts/rules.mjs', import.meta.url).pathname, 'tupu'], {
-    env: { ...process.env, LINGJING_DATA: dir, LINGJING_SAVE: '', LINGJING_CLOUD: '0' }, encoding: 'utf8' }).trim().split('\n').pop());
-  const files = () => fs.readdirSync(dir, { recursive: true }).sort().map((f) => [f, fs.statSync(path.join(dir, f)).mtimeMs]);
-  assert.deepEqual(tupu(), { ok: true, canju_mates: [], lingtian_open: false, sealsAllowed: false }, 'no save: none won');
-  assert.deepEqual(files(), [], 'and none made');
-  fs.writeFileSync(path.join(dir, 'state.json'), JSON.stringify(won));
-  const before = files();
-  const order = (ks) => ks.sort((a, b) => SERIES.order.indexOf(a) - SERIES.order.indexOf(b));
-  assert.deepEqual(tupu(), { ok: true, canju_mates: order([...new Set([byId[dealt].mate, 'shouhe'])]), lingtian_open: true, sealsAllowed: true }); // this save is played far past wm-yaoyuan: the 图谱 offers 灵田
-  assert.deepEqual(files(), before, 'a read: nothing written');
-  fs.rmSync(dir, { recursive: true, force: true });
-});
+// The drawer's route to 执事堂's endgame is gone: 象棋 left the drawer (Hanli 2026-12-15), and the game itself goes with the
+// trimmed games (task p2yejxtoWp) — this file goes then too.

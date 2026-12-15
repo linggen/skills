@@ -1,7 +1,7 @@
 // The pools (worlds/jiuding/pools.json; lingjing/doc/design.md § The 图谱 · pools; Hanli 2026-12-09: 「需求是每次调整时代价最小, 尽量动态」):
 // which levels a pool deals is an id list in one table, so putting a level into or out of a pool is one id. Here: the table's own shape,
-// that a pool has one reader and no second copy elsewhere, and what a change of one id does. What each pool deals today is
-// tests/pool-draws.test.mjs'; that every id is a row is tests/tupu-refs.test.mjs'.
+// that a pool has one reader and no second copy elsewhere, and what a change of one id does. That every id is a row is
+// tests/tupu-refs.test.mjs'.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadContent } from '../scripts/content.mjs';
@@ -43,7 +43,7 @@ test('a 秘境 pool is the levels of one 守关 deal, a cell a 重, each id a le
     assert.ok(cells.every((c) => (Array.isArray(c) ? c.length : 1)), `${d.lv_pool}: an empty cell`);
   }
   // …and every pool is read by something: a 秘境 pool by its one deal, the drawer's by the drawer.
-  for (const k of pools) assert.ok(k === 'drawer.practice' || named.some((d) => d.lv_pool === k), `${k}: no deal reads this pool`);
+  for (const k of pools) assert.ok(k.startsWith('drawer.') || named.some((d) => d.lv_pool === k), `${k}: no deal reads this pool`);
   assert.equal(new Set(named.map((d) => d.lv_pool)).size, named.length, 'a pool is one deal\'s');
 });
 
@@ -61,7 +61,7 @@ test('a level changed in a pool is the level a room is dealt; a list in a cell i
 
 test('the drawer\'s practice pool: boards that are practice boards by what they are, each hosted by a place, once', () => {
   const ids = P['drawer.practice'];
-  assert.ok(ids.length >= 10);
+  assert.ok(ids.length >= 5); // trimmed 2026-12-15: the 其他 games out, the ladders in `drawer.ladders` (rules/ladder.mjs)
   assert.equal(new Set(ids).size, ids.length, 'a board once');
   const hosted = new Set(practicePairs(content).map(([id]) => id));
   for (const id of ids) {
@@ -74,12 +74,12 @@ test('the drawer\'s practice pool: boards that are practice boards by what they 
 });
 
 test('a board put into or out of the drawer pool is dealt, or not, wherever its places are open; its places keep hosting it', () => {
-  const was = boards(content);
-  assert.ok(was.includes('xiangqi') && was.includes('huarong'));
-  const without = boards(withPools({ 'drawer.practice': P['drawer.practice'].filter((id) => id !== 'xiangqi') }));
-  assert.deepEqual(without, was.filter((id) => id !== 'xiangqi'), 'one id out: that board out, no other moved');
-  const hosts = Object.values(content.places).flatMap((f) => f.places).filter((p) => (p.has?.games ?? []).includes('xiangqi') || (p.has?.games_pool?.from ?? []).includes('xiangqi'));
-  assert.ok(hosts.length >= 4, 'xiangqi still stands in its places: the pool does not move a board off the map');
+  const B = 'chaifang-huangshulang', was = boards(content);
+  assert.ok(was.includes(B), `${B} dealt: ${was}`);
+  const without = boards(withPools({ 'drawer.practice': P['drawer.practice'].filter((id) => id !== B) }));
+  assert.deepEqual(without, was.filter((id) => id !== B), 'one id out: that board out, no other moved');
+  const hosts = Object.values(content.places).flatMap((f) => f.places).filter((p) => (p.has?.games ?? []).includes(B) || (p.has?.games_pool?.from ?? []).includes(B));
+  assert.ok(hosts.length >= 1, `${B} still stands in its places: the pool does not move a board off the map`);
   assert.deepEqual(boards(withPools({ 'drawer.practice': [] })), []);
   assert.deepEqual(practicePairs(withPools({ 'drawer.practice': [] })), []);
   assert.deepEqual(boards(withPools({ 'drawer.practice': [...P['drawer.practice'], 'no-such-board'] })), was, 'an id that is no task is dealt nothing');

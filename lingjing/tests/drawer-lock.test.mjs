@@ -34,7 +34,7 @@ const saveAt = () => {
 };
 
 /* The modules of the drawer's games: none decides when its game may be played. */
-const GAME_MODULES = ['shouchao', 'qiecuo', 'yaoshou', 'kao', 'xinmo', 'events', 'pool', 'tray'].map(m => `scripts/rules/${m}.mjs`);
+const GAME_MODULES = ['shouchao', 'qiecuo', 'yaoshou', 'ladder', 'events', 'pool', 'tray'].map(m => `scripts/rules/${m}.mjs`);
 const GATES = [/every_h/, /eventWait|eventUp\b/, /cooldown_min|fantong_min/, /rounds_left|reverse_left|per_day/, /next_at|nextAt\b/, /pool_hold|pinHold|drawPool/, /state\.kept\b|keepBoard|declined_boards/];
 
 test('no game module of the drawer carries a clock, a day\'s cap or a 时辰 draw of its own', () => {
@@ -68,13 +68,12 @@ test('Look carries the drawer\'s games in `drawer` alone: no tray row, aside off
     else assert.equal(l[key]?.drawn ?? (key === 'tray_hour' ? undefined : l[key]), undefined, key);
 });
 
-test('no day\'s cap: a game the drawer deals again is played again the same day (切磋, 考考你, 兽潮, a board)', () => {
+test('no day\'s cap: a game the drawer deals again is played again the same day (切磋, 兽潮, a ladder, a board)', () => {
   const again = {
     qiecuo: (s, r) => VERBS.task(VERBS.win(s, content, ctx(), { id: r.task, stars: 3 }).state, content, ctx(), { action: 'done', id: r.task }),
     shouchao: (s, r) => VERBS.task(s, content, ctx(), { action: 'lost', id: r.task }),
-    'board:wuziqi': (s) => VERBS.task(s, content, ctx(), { action: 'lost', id: 'wuziqi' }),
-    xinmo: (s, r) => VERBS.task(s, content, ctx(), { action: 'lost', id: r.task }),
-    kao: (s) => VERBS.kao(VERBS.kao(s, content, ctx(), { action: 'open' }).state, content, ctx(), { action: 'miss' }),
+    'board:chaifang-huangshulang': (s) => VERBS.task(s, content, ctx(), { action: 'lost', id: 'chaifang-huangshulang' }),
+    'ladder:mijing-xinmo': (s, r) => VERBS.task(s, content, ctx(), { action: 'lost', id: r.task }),
   };
   for (const [id, play] of Object.entries(again)) {
     let s = saveAt();

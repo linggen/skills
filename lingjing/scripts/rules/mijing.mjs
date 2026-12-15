@@ -143,7 +143,7 @@ export function atTier(v, n, key) {
   const cell = Array.isArray(v) ? v[Math.min(v.length, Math.max(1, Number(n) || 1)) - 1] : v;
   return Array.isArray(cell) ? cell[Math.floor(u(key) * cell.length)] ?? null : cell ?? null;
 }
-/* A deal's `lv` · `level` · `ai` for a room at 重 `n`, drawn by `key` — the one door to a deal's cells (tests/pool-draws.mjs holds it).
+/* A deal's `lv` · `level` · `ai` for a room at 重 `n`, drawn by `key` — the one door to a deal's cells.
    `lv` is the level of its game and lives in a pool (pools.json, the row's `lv_pool`: nine cells of `game.level` ids; a row with none —
    a game with a series, which deals by his realm — has no `lv`); `level` and `ai` are the row's own cells. */
 export function dealCell(content, row, field, n, key) {

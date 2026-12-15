@@ -22,7 +22,6 @@ import { look, stageAt } from './look.mjs';
 import { examine } from './examine.mjs';
 import { stageTurn } from './gates.mjs';
 import { fantong, fantongBook, fantongOpen, fantongRecipes } from './fantong.mjs';
-import { kao } from './kao.mjs';
 import { xinshi, xinshiDue, xinshiLook } from './xinshi.mjs';
 import { drawer } from './drawer.mjs';
 import { duel, lundao, questCheck, task, win } from './tasks.mjs';
@@ -99,8 +98,6 @@ export const VERBS = gated({
   appear, remember, unstick, xinshi,
   // A 对话 board's word game told on his outright ask (rules/wordboard.mjs): Ling's Reveal, 银月's Whisper.
   reveal,
-  // 本王考考你 (rules/kao.mjs): a round begun on the page, counted against the night's cap.
-  kao,
   // 小游戏抽屉 (rules/drawer.mjs): the one card — look · play · move · cancel.
   drawer,
   // The page's map: each province's places, and the 九州 in ink as the save stands (rules/inkmap.mjs).

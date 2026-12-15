@@ -98,16 +98,16 @@ test('the offer, pinned on a write, stands through a reload, a new 时辰, a new
 /* ════════ a round ════════ */
 
 test('✕ before his first move: nothing spent, the close counted, the next drawn', () => {
-  const s = offering(saveAt(), 'board:wuziqi');
+  const s = offering(saveAt(), 'board:chaifang-huangshulang');
   const p = ok(verb('drawer', s, { action: 'play' }), 'play');
-  assert.equal(p.drawer.round.id, 'board:wuziqi');
+  assert.equal(p.drawer.round.id, 'board:chaifang-huangshulang');
   assert.equal(p.stamina, 100, 'opening is no move and costs nothing');
   const c = verb('drawer', p, { action: 'cancel', rid: p.drawer.round.rid });
   const after = ok(c, 'cancel');
   assert.equal(after.stamina, 100);
   assert.equal(c.result.stamina, 0);
   assert.equal(after.drawer.round, null);
-  assert.equal(after.drawer.closes['board:wuziqi'], 1);
+  assert.equal(after.drawer.closes['board:chaifang-huangshulang'], 1);
   assert.equal(after.drawer.seq, 1, 'the next draw');
   assert.equal(after.progress, s.progress);
   assert.equal(after.wealth, s.wealth);
@@ -116,7 +116,7 @@ test('✕ before his first move: nothing spent, the close counted, the next draw
 });
 
 test('✕ after his first move: half the round\'s 体力, rounded up — once — and no reward', () => {
-  const s = offering(saveAt(), 'board:wuziqi');
+  const s = offering(saveAt(), 'board:chaifang-huangshulang');
   const p = ok(verb('drawer', s, { action: 'play' }));
   const cost = p.drawer.round.cost;
   assert.ok(cost > 0);
@@ -128,45 +128,45 @@ test('✕ after his first move: half the round\'s 体力, rounded up — once �
   assert.equal(drawerOf(m).round.half, Math.ceil(cost / 2), 'Look says what ✕ will cost');
   assert.equal(c.progress, s.progress);
   assert.equal(c.wealth, s.wealth);
-  assert.equal(c.drawer.plays['board:wuziqi'] ?? 0, 0, 'a cancel is no play');
+  assert.equal(c.drawer.plays['board:chaifang-huangshulang'] ?? 0, 0, 'a cancel is no play');
 });
 
 test('the board\'s own ✕ (收手 · its skip) is the drawer\'s cancel; its own first input starts the round', () => {
-  for (const out of [(x) => verb('task', x, { action: 'leave', id: 'wuziqi' }), (x) => verb('task', x, { action: 'skip', id: 'wuziqi' }), (x) => verb('win', x, { id: 'wuziqi', grade: 'skipped' })]) {
-    const p = ok(verb('drawer', offering(saveAt(), 'board:wuziqi'), { action: 'play' }));
+  for (const out of [(x) => verb('task', x, { action: 'leave', id: 'chaifang-huangshulang' }), (x) => verb('task', x, { action: 'skip', id: 'chaifang-huangshulang' }), (x) => verb('win', x, { id: 'chaifang-huangshulang', grade: 'skipped' })]) {
+    const p = ok(verb('drawer', offering(saveAt(), 'board:chaifang-huangshulang'), { action: 'play' }));
     const r = out(p);
     const after = ok(r);
     assert.equal(after.drawer.round, null);
-    assert.equal(after.drawer.closes['board:wuziqi'], 1);
+    assert.equal(after.drawer.closes['board:chaifang-huangshulang'], 1);
     assert.equal(after.stamina, 100);
   }
 });
 
 test('won and handed in, or lost: the round\'s 体力 taken once, a play counted, the next drawn; a duplicate does nothing', () => {
-  const s = offering(saveAt(), 'board:wuziqi');
+  const s = offering(saveAt(), 'board:chaifang-huangshulang');
   const p = ok(verb('drawer', s, { action: 'play' }));
   const cost = p.drawer.round.cost;
-  const w = ok(verb('win', p, { id: 'wuziqi', stars: 3 }));
+  const w = ok(verb('win', p, { id: 'chaifang-huangshulang', stars: 3 }));
   assert.equal(w.drawer.round.started, true, 'a win is a move');
-  const d = verb('task', w, { action: 'done', id: 'wuziqi' });
+  const d = verb('task', w, { action: 'done', id: 'chaifang-huangshulang' });
   const done = ok(d);
   assert.equal(100 - done.stamina, cost);
-  assert.equal(d.result.drawer.settled, 'board:wuziqi');
-  assert.equal(done.drawer.plays['board:wuziqi'], 1);
+  assert.equal(d.result.drawer.settled, 'board:chaifang-huangshulang');
+  assert.equal(done.drawer.plays['board:chaifang-huangshulang'], 1);
   assert.equal(done.drawer.round, null);
-  assert.notEqual(verb('task', done, { action: 'done', id: 'wuziqi' }).result.ok, true, 'handed in twice: refused');
-  const lost = ok(verb('task', ok(verb('drawer', offering(saveAt(), 'board:wuziqi'), { action: 'play' })), { action: 'lost', id: 'wuziqi' }));
+  assert.notEqual(verb('task', done, { action: 'done', id: 'chaifang-huangshulang' }).result.ok, true, 'handed in twice: refused');
+  const lost = ok(verb('task', ok(verb('drawer', offering(saveAt(), 'board:chaifang-huangshulang'), { action: 'play' })), { action: 'lost', id: 'chaifang-huangshulang' }));
   assert.equal(100 - lost.stamina, cost);
-  assert.equal(lost.drawer.plays['board:wuziqi'], 1);
+  assert.equal(lost.drawer.plays['board:chaifang-huangshulang'], 1);
 });
 
 test('a play refused: a card the other device moved past (stale), 体力 spent (the offer stays)', () => {
-  const s = offering(saveAt(), 'board:wuziqi');
-  assert.equal(verb('drawer', s, { action: 'play', id: 'kao' }).result.refused, 'stale');
+  const s = offering(saveAt(), 'board:chaifang-huangshulang');
+  assert.equal(verb('drawer', s, { action: 'play', id: 'yaoshou' }).result.refused, 'stale');
   const spent = { ...s, stamina: 0 };
   assert.equal(verb('drawer', spent, { action: 'play' }).result.refused, 'no-stamina');
   assert.equal(drawerOf(spent).affordable, false);
-  assert.equal(drawerOf(spent).offer.id, 'board:wuziqi');
+  assert.equal(drawerOf(spent).offer.id, 'board:chaifang-huangshulang');
 });
 
 /* ════════ each kind ════════ */
@@ -190,16 +190,10 @@ function fightOut(state, id, line = null) {
 /* How each kind's round is won or lost by its own verbs — every kind of the catalogue has its row (the lock below). */
 const ROUNDS = {
   story: { id: 'story:ahe-fenkai', won: (s) => verb('task', ok(verb('win', s, { id: 'ahe-fenkai', stars: 3 })), { action: 'done', id: 'ahe-fenkai' }), lost: (s) => verb('task', s, { action: 'lost', id: 'ahe-fenkai' }) },
-  board: { id: 'board:wuziqi', won: (s) => verb('task', ok(verb('win', s, { id: 'wuziqi', stars: 3 })), { action: 'done', id: 'wuziqi' }), lost: (s) => verb('task', s, { action: 'lost', id: 'wuziqi' }) },
+  board: { id: 'board:chaifang-huangshulang', won: (s) => verb('task', ok(verb('win', s, { id: 'chaifang-huangshulang', stars: 3 })), { action: 'done', id: 'chaifang-huangshulang' }), lost: (s) => verb('task', s, { action: 'lost', id: 'chaifang-huangshulang' }) },
   shouchao: { id: 'shouchao', won: (s, r) => verb('task', ok(verb('win', s, { id: r.task, stars: 3 })), { action: 'done', id: r.task }), lost: (s, r) => verb('task', s, { action: 'lost', id: r.task }) },
   qiecuo: { id: 'qiecuo', won: (s, r) => verb('task', ok(verb('win', s, { id: r.task, stars: 3 })), { action: 'done', id: r.task }), lost: (s, r) => verb('task', s, { action: 'lost', id: r.task }) },
-  xinmo: { id: 'xinmo', won: (s, r) => verb('task', ok(verb('win', s, { id: r.task, stars: 3 })), { action: 'done', id: r.task }), lost: (s, r) => verb('task', s, { action: 'lost', id: r.task }) },
-  kao: {
-    id: 'kao',
-    before: (s) => ({ ...s, companion: { ...(s.companion ?? {}), joined: true, asleep: false, away: null } }),
-    won: (s, r) => { const o = ok(verb('kao', s, { action: 'open' })); return verb('task', ok(verb('win', o, { id: r.task, stars: 3 })), { action: 'done', id: r.task }); },
-    lost: (s) => verb('kao', ok(verb('kao', s, { action: 'open' })), { action: 'miss' }),
-  },
+  ladder: { id: 'ladder:mijing-xinmo', won: (s, r) => verb('task', ok(verb('win', s, { id: r.task, stars: 3 })), { action: 'done', id: r.task }), lost: (s, r) => verb('task', s, { action: 'lost', id: r.task }) },
   yaoshou: { id: 'yaoshou', won: (s, r, open) => fightOut(s, open.arg), lost: (s, r, open) => fightOut(s, open.arg, 'pass'), either: true },
 };
 
@@ -231,13 +225,12 @@ test('every kind of the catalogue: won (and lost where it can be) takes the roun
   }
 });
 
-test('outside a round, the drawer\'s games are not played: a practice board, 兽潮, 切磋, 考考你', () => {
+test('outside a round, the drawer\'s games are not played: a practice board, 兽潮, 切磋', () => {
   const s = { ...saveAt(), companion: { ...(saveAt().companion ?? {}), joined: true, asleep: false, away: null }, bag: { ...(saveAt().bag ?? {}), kuye: 3 } };
-  assert.notEqual(verb('win', s, { id: 'wuziqi', stars: 3 }).result.ok, true, 'a practice board');
+  assert.notEqual(verb('win', s, { id: 'chaifang-huangshulang', stars: 3 }).result.ok, true, 'a practice board');
   const tide = drawerEntries(content, s, NOW).find(e => e.id === 'shouchao'), bout = drawerEntries(content, s, NOW).find(e => e.id === 'qiecuo');
   assert.notEqual(verb('win', s, { id: tide.task, stars: 3 }).result.ok, true, '兽潮');
   assert.notEqual(verb('win', s, { id: bout.task, stars: 3 }).result.ok, true, '切磋');
-  assert.notEqual(verb('kao', s, { action: 'open' }).result.ok, true, '考考你');
 });
 
 /* ════════ what stays outside ════════ */

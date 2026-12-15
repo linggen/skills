@@ -1,7 +1,8 @@
-// 心魔 in the 小游戏抽屉 (Hanli 2026-12-09: 「Should 心魔 go into the drawer? yes」; rules/xinmo.mjs). The shadow his realm deals on
-// 格斗's board — the 心魔 series' level (rules/series.mjs levelFor) — played as a practice board is: 体力, ✕, the play pay
-// (one function, playpay.mjs playGrant via lines.mjs boardGrant), nothing in the story moves. The 秘境's 心魔 room is the
-// room's: a run standing in it is never settled by, nor settles, the round.
+// The games' ladders in the 小游戏抽屉 (rules/ladder.mjs; Hanli 2026-12-15: 「抽屉应该从大部分小游戏里抽取…只有少数不进抽屉」; 心魔 first,
+// 2026-12-09: 「Should 心魔 go into the drawer? yes」). 心魔 stands for them all: the shadow his realm deals on 格斗's board — the
+// 心魔 series' level (rules/series.mjs levelFor) — played as a practice board is: 体力, ✕, the play pay (one function, playpay.mjs
+// playGrant via lines.mjs boardGrant), nothing in the story moves. The 秘境's 心魔 room is the room's: a run standing in it is
+// never settled by, nor settles, the round. The first test holds the list to pools.json `drawer.ladders`.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadContent } from '../scripts/content.mjs';
@@ -12,7 +13,9 @@ import { VERBS } from '../scripts/rules/verbs.mjs';
 import { drawerEntries } from '../scripts/rules/drawer.mjs';
 import { gameOfKind } from '../scripts/rules/drawer-games.mjs';
 import { levelFor } from '../scripts/rules/series.mjs';
-import { XINMO_PLACE, xinmoHere } from '../scripts/rules/xinmo.mjs';
+import { ladderBoards, ladderHere, ladderPlace } from '../scripts/rules/ladder.mjs';
+const XINMO_PLACE = ladderPlace('mijing-xinmo');
+const xinmoHere = ladderHere;
 
 const content = loadContent();
 const T0 = new Date(2026, 9, 20, 9, 0), NOW = new Date(2026, 9, 20, 15, 0);
@@ -34,8 +37,8 @@ function saveAt() {
 const verb = (name, s, args, c = ctx()) => VERBS[name](s, content, c, args);
 const ok = (out, what = '') => { assert.equal(out.result.ok, true, `${what} ${JSON.stringify(out.result).slice(0, 300)}`); return out.state; };
 const offering = (s, id) => ({ ...s, drawer: { seq: 0, plays: {}, closes: {}, round: null, ...(s.drawer ?? {}), offer: { id, seq: s.drawer?.seq ?? 0 } } });
-const entryOf = s => drawerEntries(content, s, NOW).find(e => e.kind === 'xinmo') ?? null;
-const play = s => ok(verb('drawer', offering(s, 'xinmo'), { action: 'play' }), 'play');
+const entryOf = s => drawerEntries(content, s, NOW).find(e => e.kind === 'ladder' && e.task === TASK) ?? null;
+const play = s => ok(verb('drawer', offering(s, 'ladder:mijing-xinmo'), { action: 'play' }), 'play');
 const won = (s, stars = 3) => verb('task', ok(verb('win', s, { id: TASK, stars }), 'win'), { action: 'done', id: TASK });
 const tier = id => content.ladder.tiers.find(t => t.id === id);
 
@@ -49,12 +52,29 @@ test('心魔 enters the drawer at a realm that has a level, dealt the level leve
   const high = { ...s, tier: content.ladder.tiers.at(-1).id, step: 0 };
   assert.equal(levelFor(content, high, 'fighter', { place: XINMO_PLACE, now: NOW, lane: 'mijing-xinmo' }), null);
   assert.equal(entryOf(high), null);
-  // after 入门 but before the 秘境 opens (its first 重 `after` wm-hetan): he has not met 心魔 yet, no card
+  // the story first: before the 秘境 opens (its first 重 `after` wm-hetan), 心魔 only once he has won one of its own slots
+  // (格斗's lane `mijing-xinmo`: 明牌 · 心魔), never for a 切磋 bout won (another lane)
   process.env.LINGJING_STAMINA_LIMIT = '0';
   let early;
   try { early = playTo(content, newState(content, 'zh', T0), 'wm-chu', { now: T0 }).state; } finally { delete process.env.LINGJING_STAMINA_LIMIT; }
   assert.ok(drawerEntries(content, early, NOW).length > 0, 'the drawer is open at wm-chu');
-  assert.equal(entryOf(early), null, 'no 心魔 before the 秘境 opens');
+  const slots = Object.entries(content.games.series.fighter.lanes).filter(([, rows]) => rows.includes(TASK)).map(([id]) => id);
+  const unmet = { ...early, tasks: Object.fromEntries(Object.entries(early.tasks ?? {}).filter(([id]) => !slots.includes(id))), stars: Object.fromEntries(Object.entries(early.stars ?? {}).filter(([id]) => !slots.includes(id))), pool_won: {} };
+  assert.equal(entryOf(unmet), null, 'no 心魔 before the 秘境 opens and none of its slots won');
+  assert.ok(slots.some(id => early.tasks?.[id]?.status === 'done'), 'wm-chu: 明牌\'s 心魔 won');
+  assert.ok(entryOf(early), 'so 心魔 is dealt');
+});
+
+test('the drawer\'s ladders: one board a game of pools.json `drawer.ladders`, each a 秘境 room\'s, and every one dealt by 筑基', () => {
+  const boards = ladderBoards(content);
+  assert.equal(boards.length, content.pools['drawer.ladders'].length, 'every id a task');
+  assert.equal(new Set(boards.map(t => t.game)).size, boards.length, 'one board a game');
+  for (const t of boards) assert.ok(t.mijing, `${t.id}: a 秘境 room's board`);
+  process.env.LINGJING_STAMINA_LIMIT = '0';
+  let late;
+  try { late = playTo(content, { ...newState(content, 'zh', T0), seed: SEED }, '01-tower', { now: T0 }).state; } finally { delete process.env.LINGJING_STAMINA_LIMIT; }
+  const dealt = drawerEntries(content, late, NOW).filter(e => e.kind === 'ladder').map(e => e.task);
+  assert.deepEqual(dealt, boards.map(t => t.id), 'at 01-tower each ladder has a level for him');
   // before 入门 the whole drawer is shut
   assert.deepEqual(drawerEntries(content, newState(content, 'zh', T0), NOW), []);
 });
@@ -79,7 +99,7 @@ test('won: the play pay and its 体力, the level counted played (the room share
   const out = won(p), after = ok(out, 'done');
   assert.ok(out.result.paid.progress > 0 || out.result.paid.wealth > 0, JSON.stringify(out.result.paid));
   assert.equal(after.drawer.round, null);
-  assert.equal(after.drawer.plays.xinmo, 1);
+  assert.equal(after.drawer.plays['ladder:mijing-xinmo'], 1);
   assert.equal(s.stamina - after.stamina, p.drawer.round.cost, 'the round\'s 体力, once');
   // the story's 心魔 slot on the way here (wm-mingpai, a branch slot since the 格斗 step 4) counted its shadow seen already
   assert.deepEqual(s.series?.fighter?.seen, ['xinmo-2']);
@@ -87,7 +107,8 @@ test('won: the play pay and its 体力, the level counted played (the room share
   assert.equal(after.tasks[TASK], undefined, 'no task row written: not the room\'s, not the story\'s');
   assert.deepEqual(after.mijing ?? null, s.mijing ?? null);
   assert.deepEqual(after.marks, s.marks);
-  assert.notEqual(entryOf(after).lv, lv, 'the next round is another shadow while the window has unplayed ones');
+  // the window (xinmo-2 · xinmo-3 at 外门) all played now: the next is the series' walk round it (levelFor topLv), a level of it
+  assert.ok(['xinmo-2', 'xinmo-3'].includes(entryOf(after).lv), 'the next round deals from the window');
 });
 
 test('won twice pays alike', () => {
@@ -108,11 +129,11 @@ test('lost: its 体力 and no pay; ✕ lets it go — before a move nothing, aft
   const lost = ok(verb('task', p, { action: 'lost', id: TASK }));
   assert.equal(s.stamina - lost.stamina, p.drawer.round.cost);
   assert.equal(lost.progress, s.progress);
-  assert.equal(lost.drawer.plays.xinmo, 1);
+  assert.equal(lost.drawer.plays['ladder:mijing-xinmo'], 1);
   for (const out of [(x) => verb('task', x, { action: 'leave', id: TASK }), (x) => verb('win', x, { id: TASK, grade: 'skipped' })]) {
     const after = ok(out(play(s)), '✕');
     assert.equal(after.drawer.round, null);
-    assert.equal(after.drawer.closes.xinmo, 1);
+    assert.equal(after.drawer.closes['ladder:mijing-xinmo'], 1);
     assert.equal(after.stamina, s.stamina);
     assert.equal(after.progress, s.progress);
   }
@@ -121,7 +142,7 @@ test('lost: its 体力 and no pay; ✕ lets it go — before a move nothing, aft
 });
 
 test('the room is the room\'s: while a run stands the round neither takes nor ends on the room\'s board', () => {
-  const s = saveAt(), p = play(s), round = p.drawer.round, g = gameOfKind('xinmo');
+  const s = saveAt(), p = play(s), round = p.drawer.round, g = gameOfKind('ladder');
   assert.equal(xinmoHere(content, p, TASK), true);
   assert.equal(g.takes('win', { id: TASK }, round, p), true);
   const run = { ...p, mijing: { run: { room: { phase: 'board', board: { task: TASK } } } } };

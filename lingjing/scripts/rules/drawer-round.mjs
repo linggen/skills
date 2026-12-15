@@ -8,7 +8,7 @@
 export function roundOf(state) {
   return state?.drawer?.round ?? null;
 }
-/* Is the round open on this catalogue kind (`shouchao`, `kao`, `board` …)? */
+/* Is the round open on this catalogue kind (`shouchao`, `ladder`, `board` …)? */
 export function roundOn(state, kind) {
   return roundOf(state)?.kind === kind;
 }
