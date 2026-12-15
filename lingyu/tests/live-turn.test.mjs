@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { loadLive, createRoom, tick } from './live-node.mjs';
-import { cutText, CUT_TAG } from '../scripts/live.mjs';
+import { cutText, CUT_TAG, pageStopsHer } from '../scripts/live.mjs';
 
 const { createLiveTalk } = await loadLive();
 
@@ -323,6 +323,115 @@ test('a short reply is over before the caption of the turn it answers: that turn
   await t.talk.end();
   assert.deepEqual(await t.lines(), ['student: clip 1', 'ling: Good.', 'student: And then I ate.', 'ling: I see.']);
   assert.equal(t.room.heardClips[0].length, 16000);
+});
+
+// ---- they speak over her: the page stops her itself (scripts/live.js, "they speak over her") ----------------------------------
+// The service says so 1 to 2.4 s late, or not at all for a short word: her sound stops on this Mac's own microphone. The phone runs the
+// same cases in test/lingyu_live_turn_test.dart.
+const ROOM = 0.001;
+const HIS = 0.3;
+
+test('he speaks over her: her sound stops at his fifth piece of voice (500 ms), before the service says a thing; his turn is then answered as any cut', async () => {
+  const t = await explaining();
+  await t.room.mic(ROOM, 300);
+  await t.room.mic(HIS, 400);
+  assert.ok(t.heardFromNow().length > 0, '400 ms of his voice: she still speaks');
+  await t.room.mic(HIS, 100);
+  assert.deepEqual(t.heardFromNow(), [], '500 ms: her voice stopped');
+  assert.equal(t.talk.view().speaking, false);
+  assert.match(t.talk.view().captions.ling, /^Bread needs .*…$/);
+  assert.deepEqual(t.sent(), [], 'her reply was all made: nothing to stop at the service');
+  assert.equal(t.room.logs.filter(l => l.startsWith('they spoke over her')).length, 1);
+  await t.room.mic(HIS, 1000);
+  t.starts(5400);
+  await t.room.mic(ROOM, 600);
+  t.taken('hers');
+  t.reply('answer', 'Sorry. Bread needs four things.', 2, 5000);
+  t.caption('Sorry, I did not understand.');
+  assert.deepEqual(t.sent(), ['told after hers'], 'she is told where her voice stopped, before his turn');
+  assert.equal(t.heardFromNow()[0], 5000, 'her answer is heard');
+  await t.room.at(5000);
+  assert.deepEqual(t.sent(), [], 'nothing more: no "she heard no turn"');
+});
+
+test('a short sound over her (a 嗯, 300 ms; a "yes", 400 ms) or a voice under the room\'s floor does not stop her', async () => {
+  const t = await explaining();
+  await t.room.mic(ROOM, 300);
+  await t.room.mic(HIS, 300);
+  await t.room.mic(ROOM, 500);
+  await t.room.mic(HIS, 400);
+  await t.room.mic(ROOM, 500);
+  await t.room.mic(0.009, 1000);
+  assert.ok(t.heardFromNow().length > 0, 'she still speaks');
+  assert.equal(t.talk.view().speaking, true);
+  assert.deepEqual(t.room.logs.filter(l => l.startsWith('they spoke over her')), []);
+});
+
+test('spoken over while her reply is still being made: it is stopped at the service, and what still comes of it is never heard', async () => {
+  const t = await talking();
+  t.begins('hers', WORDS);
+  t.sound(4, 1000);
+  await t.room.mic(ROOM, 1000);
+  await t.room.mic(HIS, 500);
+  assert.deepEqual(t.heardFromNow(), []);
+  assert.deepEqual(t.sent(), ['response.cancel']);
+  t.sound(8, 1000, 4); // on its way when she was stopped
+  t.done('cancelled');
+  assert.deepEqual(t.heardFromNow(), [], 'the rest of that reply does not play');
+  await t.room.mic(HIS, 500);
+  t.starts(1000);
+  t.taken('hers');
+  t.caption('Wait, what is yeast?');
+  t.reply('answer', 'Yeast makes bread rise.', 2, 5000);
+  assert.deepEqual(t.sent(), ['told after hers'], 'she is told; the answer is not let go');
+  assert.equal(t.heardFromNow()[0], 5000);
+});
+
+test('the service says nothing of a turn (it drops a short word): 3 s after his last voice she goes on from where she stopped', async () => {
+  const t = await explaining();
+  await t.room.mic(HIS, 600); // a long "okay"
+  assert.deepEqual(t.heardFromNow(), []);
+  await t.room.mic(ROOM, 2900);
+  assert.deepEqual(t.heardFromNow(), [], 'the service is given its time');
+  await t.room.mic(ROOM, 200);
+  const on = t.heardFromNow();
+  assert.ok(on.length > 0 && on[0] >= 1040 && on[0] <= 1060, 'from where it stopped: ' + on[0]);
+  assert.ok(on[on.length - 1] >= 1116, 'to its end');
+  assert.deepEqual(t.sent(), [], 'nobody is told of anything: nothing happened');
+  assert.equal(t.talk.view().captions.ling, WORDS);
+});
+
+test('the service says nothing after a reply stopped while being made: she is told where it stopped and asked to go on', async () => {
+  const t = await talking();
+  t.begins('hers', WORDS);
+  t.sound(4, 1000);
+  await t.room.mic(ROOM, 1000);
+  await t.room.mic(HIS, 500);
+  t.done('cancelled');
+  assert.deepEqual(t.sent(), ['response.cancel']);
+  await t.room.mic(ROOM, 3000);
+  assert.deepEqual(t.sent(), ['told', 'response.create']);
+});
+
+test('a service that says so in time stops her itself: the page never does', () => {
+  assert.equal(pageStopsHer('alibaba'), true);
+  assert.equal(pageStopsHer('google'), false);
+});
+
+test('one log line per reply to his spoken turn: from his last voice, when the service took it, to her first sound', async () => {
+  const t = await talking();
+  await t.room.mic(HIS, 1000);
+  await t.room.mic(ROOM, 800);
+  t.starts(0);
+  t.taken(null);
+  await t.room.at(400);
+  t.reply('answer', 'Good. And then?', 2, 5000);
+  t.caption('I slept well.');
+  await t.room.at(3000);
+  t.say({ type: 'response.created', response: { id: 'again' } }); // a reply nobody's turn asked for writes nothing
+  t.sound(1, 6000);
+  t.done();
+  assert.deepEqual(t.room.logs.filter(l => l.startsWith('turn:')), ['turn: their voice ended, taken +800 ms, first sound +1200 ms']);
 });
 
 test('LOCK: her player is cut in one place, so what was not heard is always known', () => {

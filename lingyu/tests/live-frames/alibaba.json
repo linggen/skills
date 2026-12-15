@@ -4,7 +4,8 @@
   "Cut from the logs of the real runs (qwen/events-audio-flash.log, qprobe-run1.log, qprobe-bargein2.log): the frame types, statuses and words are theirs; the logs kept no sound, so the voice pieces are a few PCM16 samples, base64. No key, no network.",
   "A frame may arrive as JSON text or as a binary message of UTF-8 JSON; tests/live.test.mjs sends each frame all four ways.",
   "setup and sent: the frames the page sends. The page connects directly; its first frame is the whole session setup (sent after session.created). There is no handle, so reopening sends the same setup.",
-  "Added 2026-12-04, from the real service with its own end-of-turn (smart_turn). `cut`: what she is told when her voice was stopped, and how parts of a reply are taken out. `heard` (what was heard of a reply) and `listening` (which turns are only listening) are the cases of live.mjs heardOf and isListening; the phone runs them on its copy."
+  "Added 2026-12-04, from the real service with its own end-of-turn (smart_turn). `cut`: what she is told when her voice was stopped, and how parts of a reply are taken out. `heard` (what was heard of a reply) and `listening` (which turns are only listening) are the cases of live.mjs heardOf and isListening; the phone runs them on its copy.",
+  "speaks_over (added 2026-12-15): the levels (RMS, 0..1) of microphone pieces of 100 ms, her sound playing from `her_from` (missing: 0; null: never), and the pieces at which scripts/live.mjs voiceOf says they speak over her. The phone runs the same (live_wire.dart VoiceCheck)."
  ],
  "provider": "alibaba",
  "model": "qwen-audio-3.1-realtime-flash",
@@ -816,5 +817,60 @@
    "可以了",
    "好，那为什么？"
   ]
- }
+ },
+ "speaks_over": [
+  {
+   "name": "he speaks over her: the fifth piece of his voice (500 ms) stops her",
+   "levels": [0.001, 0.001, 0.001, 0.08, 0.08, 0.08, 0.08, 0.08, 0.08],
+   "over": [7]
+  },
+  {
+   "name": "a 嗯 (300 ms) does not",
+   "levels": [0.001, 0.001, 0.001, 0.08, 0.08, 0.08, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001],
+   "over": []
+  },
+  {
+   "name": "a \"yes\" (400 ms) does not",
+   "levels": [0.001, 0.001, 0.001, 0.08, 0.08, 0.08, 0.08, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001],
+   "over": []
+  },
+  {
+   "name": "a pause of 200 ms between words keeps the count: \"wait, wait\"",
+   "levels": [0.08, 0.08, 0.08, 0.001, 0.001, 0.08, 0.08, 0.08],
+   "over": [6]
+  },
+  {
+   "name": "two short words 300 ms apart are two short words",
+   "levels": [0.08, 0.08, 0.08, 0.001, 0.001, 0.001, 0.08, 0.08, 0.08, 0.001, 0.001, 0.001],
+   "over": []
+  },
+  {
+   "name": "a long sentence stops her once",
+   "levels": [0.08, 0.08, 0.08, 0.08, 0.08, 0.08, 0.08, 0.08, 0.08, 0.08, 0.08, 0.08, 0.08, 0.08, 0.08, 0.08, 0.08, 0.08, 0.08, 0.08],
+   "over": [4]
+  },
+  {
+   "name": "a voice under 0.01 is the room",
+   "levels": [0.009, 0.009, 0.009, 0.009, 0.009, 0.009, 0.009, 0.009, 0.009, 0.009],
+   "over": []
+  },
+  {
+   "name": "a loud room she began in is the floor: only a voice over it stops her",
+   "levels": [0.03, 0.03, 0.03, 0.03, 0.03, 0.03, 0.03, 0.03, 0.03, 0.03, 0.03, 0.03, 0.03, 0.03, 0.03, 0.03, 0.03, 0.03, 0.03, 0.03, 0.03, 0.03, 0.03, 0.03, 0.03, 0.03, 0.03, 0.03, 0.03, 0.03, 0.03, 0.03, 0.03, 0.03, 0.03, 0.03, 0.03, 0.03, 0.03, 0.03, 0.03, 0.03, 0.03, 0.03, 0.03, 0.03, 0.03, 0.03, 0.03, 0.03, 0.03, 0.03, 0.03, 0.03, 0.03, 0.03, 0.03, 0.03, 0.03, 0.03, 0.03, 0.03, 0.03, 0.03, 0.03, 0.03, 0.03, 0.03, 0.03, 0.03, 0.2, 0.2, 0.2, 0.2, 0.2],
+   "her_from": 60,
+   "over": [74]
+  },
+  {
+   "name": "her sound not playing: a voice stops nothing",
+   "levels": [0.08, 0.08, 0.08, 0.08, 0.08, 0.08, 0.08, 0.08, 0.08, 0.08],
+   "her_from": null,
+   "over": []
+  },
+  {
+   "name": "his voice before her sound began counts from her first piece",
+   "levels": [0.08, 0.08, 0.08, 0.08, 0.08, 0.08, 0.08, 0.08, 0.08],
+   "her_from": 4,
+   "over": [8]
+  }
+ ]
 }

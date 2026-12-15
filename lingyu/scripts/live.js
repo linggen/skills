@@ -46,7 +46,7 @@
 // own End, so the after-class review starts). The clock starts at the first grant that connected and is not restarted by
 // a reconnect; it stops when the voice is gone or the talk ends. No cap named: no clock.
 // Every state and every failure is a CODE (STATES, and `code` below); the words are the page's labels.
-import { setupFrame, setupWaitsForGreeting, sessionAsk, openingFrames, micFrame, micEndFrames, nudgeFrames, cutFrames, forgetFrames, saysStart, heardOf, onlyListening, cardAnsweredBy, SOUND_LATE_MS, wrapUpFrames, wrapUpAfterMs, meaningOf, hasDialect, noUsage, addUsage, grantOf, GRANT_REFUSALS, refusalCode, lessonClock, cloudOf, HEARING_CLOUD, toolFrames, typedFrames, stopFrames, changeFrames, canChange, toolsInTalk, callOutput, noteFrames, lateNote, asideFrames, stateText, QUESTION_SECTION, rowsText, languageOfCaption, AUTO_LANGUAGE, PAGE_TOOLS, NEXT_UNIT, WRITE_BOARD, START_LESSON, LESSON_OVER } from './live.mjs';
+import { setupFrame, setupWaitsForGreeting, sessionAsk, openingFrames, micFrame, micEndFrames, nudgeFrames, cutFrames, forgetFrames, saysStart, heardOf, onlyListening, voiceStart, voiceOf, pageStopsHer, TURN_UNHEARD_MS, cardAnsweredBy, SOUND_LATE_MS, wrapUpFrames, wrapUpAfterMs, meaningOf, hasDialect, noUsage, addUsage, grantOf, GRANT_REFUSALS, refusalCode, lessonClock, cloudOf, HEARING_CLOUD, toolFrames, typedFrames, stopFrames, changeFrames, canChange, toolsInTalk, callOutput, noteFrames, lateNote, asideFrames, stateText, QUESTION_SECTION, rowsText, languageOfCaption, AUTO_LANGUAGE, PAGE_TOOLS, NEXT_UNIT, WRITE_BOARD, START_LESSON, LESSON_OVER } from './live.mjs';
 import { createSeat, OPEN_CODES } from './live-seat.mjs';
 import * as boardRules from './board.mjs';
 import * as door from './door.js';
@@ -147,6 +147,8 @@ function browserDeps() {
     newPlayerContext: () => new (window.AudioContext || window.webkitAudioContext)(),
     setTimer: (fn, ms) => window.setTimeout(fn, ms),
     clearTimer: id => window.clearTimeout(id),
+    // The talk's one log line kind: facts of its sound and timing (never words, never the address), for the page's console.
+    log: line => console.info('[lingyu live] ' + line),
   };
 }
 
@@ -630,6 +632,7 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
   }
   function forgetCut() {
     noLongerBroken();
+    turnHeard();
     dropping = null;
     owed = false;
   }
@@ -667,6 +670,7 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
     disarmWatch();
     owed = false;
     if (was.taken) {
+      turnClock = null; // the reply to it is never heard
       dropping = { items: [], stop: true };
       for (const event of was.hers) onEvent(event);
       student = { text: '', sound: null };
@@ -686,6 +690,66 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
     sendAll(socket, forgetFrames(provider, dropping.items));
     dropping = null;
     return false;
+  }
+
+  // ---- they speak over her -------------------------------------------------------------------------------------------
+  // Hanli 2026-12-15: 「经常我无法打断ling, 或者我开始说话后, 灵还讲几秒才停」. A service that says so late (live.mjs pageStopsHer) is not
+  // waited for: every microphone piece goes through live.mjs voiceOf (THE ONE rule; the phone's copy is live_wire.dart VoiceCheck), and once
+  // the student really speaks while her sound plays she stops at once, the one way her voice stops (breakOff). A reply still being made is
+  // stopped at the service too and let go, or its next piece would play. What they said (a turn, or only "okay") is then decided as for
+  // the service's own cut (above); when the service says nothing of a turn (TURN_UNHEARD_MS), it heard none: as if it took one back. The
+  // phone does the same (live_talk.dart, "they speak over her").
+  let voice = voiceStart();
+  let voiceEndAt = null; // when the newest piece of their voice came, since the last turn the service took (the turn's clock)
+  let unheardTimer = null;
+
+  function hear(level) {
+    voice = voiceOf(voice, level, player.playing());
+    if (voice.voiced) {
+      voiceEndAt = deps.now();
+      if (unheardTimer !== null) waitForTurn(); // still speaking: the wait starts from their last voice
+    }
+    if (voice.over) spokeOver(level);
+  }
+
+  function spokeOver(level) {
+    if (state !== 'live' || !socket || socket.readyState !== 1 || !pageStopsHer(provider)) return;
+    disarmWatch();
+    const making = ling.started && !ling.done;
+    breakOff();
+    cutWhileMaking();
+    if (making) {
+      sendAll(socket, stopFrames(provider));
+      dropping = { items: [], stop: false };
+    }
+    deps.log('they spoke over her: she stopped at once (level ' + level.toFixed(3) + ', floor ' + voice.floor.toFixed(4) + (making ? ', her reply stopped while being made' : '') + ')');
+    waitForTurn();
+    emit();
+  }
+
+  function waitForTurn() {
+    turnHeard();
+    unheardTimer = deps.setTimer(() => {
+      unheardTimer = null;
+      if (state === 'live') onEvent({ kind: 'turn_withdrawn' });
+    }, TURN_UNHEARD_MS);
+  }
+  function turnHeard() {
+    if (unheardTimer !== null) deps.clearTimer(unheardTimer);
+    unheardTimer = null;
+  }
+
+  // THE TURN'S CLOCK: one log line per reply to a spoken turn of theirs (Hanli 2026-12-15): from their last voice this Mac heard, when the
+  // service took the turn, to her first sound. Cleared once written, so a reply nobody's turn asked for (a note, a typed line) writes none.
+  // The phone writes the same line (live_talk.dart `_turnClock`).
+  let turnClock = null; // { voiceEnd, taken }
+  function firstSound() {
+    const { voiceEnd, taken } = turnClock;
+    const now = deps.now();
+    turnClock = null;
+    deps.log(voiceEnd === null
+      ? 'turn: taken, first sound +' + Math.round(now - taken) + ' ms (their voice was not heard here)'
+      : 'turn: their voice ended, taken +' + Math.round(taken - voiceEnd) + ' ms, first sound +' + Math.round(now - voiceEnd) + ' ms');
   }
 
   // ---- a missed answer -----------------------------------------------------------------------------------------------
@@ -1013,6 +1077,7 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
     switch (event.kind) {
       case 'student_starts':
         speaks = true;
+        if (unheardTimer !== null) waitForTurn(); // it heard them: it is given the time to decide
         askAgain(); // they spoke before her reply to a question began: it is asked later
         if (broken && broken.taken) answerIt(); // they say more: it was a turn
         sound.begins(event.at_ms === null ? OVERLAP_MS : sentMs - event.at_ms);
@@ -1021,6 +1086,9 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
       case 'student_done':
         speaks = false;
         armWatch();
+        turnHeard();
+        turnClock = { voiceEnd: voiceEndAt, taken: deps.now() };
+        voiceEndAt = null;
         sound.isTaken();
         owed = true;
         uncaptioned = true;
@@ -1031,6 +1099,7 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
         return;
       case 'turn_withdrawn':
         speaks = false;
+        turnHeard();
         sound.withdrawn();
         busyMayHaveChanged();
         if (broken && broken.rest) { goOn(); break; }
@@ -1063,6 +1132,7 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
       case 'ling_audio': {
         if (!ling.started || ling.done) lingBegins();
         const samples = voiceSamples(event.data);
+        if (ling.spokenMs === 0 && turnClock) firstSound();
         ling.allCame = false;
         ling.voice.push(samples);
         ling.rate = event.rate;
@@ -1123,9 +1193,11 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
   // The microphone's 16 kHz pieces: sent while live, kept for the student's turn while not paused (createTurnSound).
   // How loud a piece is (its peak, 0..1), kept for the level bar; and the one thing worth saying about a microphone:
   // that it has given no sound at all since the talk began (the wrong device, or one that is muted).
+  // Answers its level (RMS), for hear.
   function listenTo(samples) {
     let peak = 0;
-    for (let i = 0; i < samples.length; i++) { const a = samples[i] < 0 ? -samples[i] : samples[i]; if (a > peak) peak = a; }
+    let squares = 0;
+    for (let i = 0; i < samples.length; i++) { const a = samples[i] < 0 ? -samples[i] : samples[i]; if (a > peak) peak = a; squares += a * a; }
     level = Math.max(peak, level * LEVEL_FALL);
     if (peak >= SPEECH_PEAK) {
       micHeard = true;
@@ -1134,12 +1206,14 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
       quietMs += PIECE_MS;
       if (quietMs >= SILENT_AFTER_MS) { micSilent = true; emit(); }
     }
+    return samples.length ? Math.sqrt(squares / samples.length) : 0;
   }
 
   function onPiece(samples) {
     if (state === 'paused' || state === 'ending' || state === 'ended' || state === 'broken') { level = 0; return; }
-    listenTo(samples);
+    const rms = listenTo(samples);
     sound.add(samples, player.playing(), saysStart(provider) ? HELD_MS : OVERLAP_MS);
+    hear(rms); // after its sound is kept as heard while she played
     if (state !== 'live' || !socket || socket.readyState !== 1) return;
     socket.send(JSON.stringify(micFrame(provider, pcmBase64(samples))));
     sentMs += (samples.length / SPEECH_RATE) * 1000;

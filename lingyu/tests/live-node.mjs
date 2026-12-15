@@ -5,7 +5,7 @@
 //   const room = createRoom();                            the deps of createLiveTalk (room.deps) and what a test does with them:
 //     room.at(ms)          move time (timers and her player's clock alike)
 //     room.mic(value, ms)  the microphone hears: pieces of 100 ms, each sample `value`
-//     room.heardClips      the turns' sound sent to be heard; room.played: what her player was given
+//     room.heardClips      the turns' sound sent to be heard; room.played: what her player was given; room.logs: the talk's log lines
 //     room.door.lines      the lines that reached the door
 //     room.talks           the engine's side of the talk (live-talks-fake.mjs)
 //   `openSocket`: the caller's, so the same talk can be held with a fake service or a real one.
@@ -41,7 +41,7 @@ export function createRoom({ openSocket, instruction = 'THE INSTRUCTION', tools 
   let timers = [];
   let nextId = 1;
   let slept = 0;
-  const room = { heardClips: [], played: [], door: { lines: [], parts: [], resumes: 0, ends: 0 } };
+  const room = { heardClips: [], played: [], logs: [], door: { lines: [], parts: [], resumes: 0, ends: 0 } };
   globalThis.__lingyuDoor = {
     begin: async () => ({ ok: true, talk: { id: 't1' }, instruction, tools }),
     heard: async line => { room.door.lines.push(line); return { ok: true }; },
@@ -85,6 +85,7 @@ export function createRoom({ openSocket, instruction = 'THE INSTRUCTION', tools 
     newPlayerContext: () => player,
     setTimer: (fn, ms) => { if (realTime) return setTimeout(fn, ms); timers.push({ id: nextId, at: now + ms, fn }); return nextId++; },
     clearTimer: id => { if (realTime) clearTimeout(id); else timers = timers.filter(t => t.id !== id); },
+    log: line => room.logs.push(line),
   };
   room.talks = createFakeTalks({ setTimer: room.deps.setTimer });
   room.at = async by => {

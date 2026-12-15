@@ -14,6 +14,7 @@
 //   setupFrame(provider, { model, instruction, handle })   the first frame of a connection (handle: reopen the same talk)
 //   micFrame(provider, base64Pcm16k)           one piece of the microphone: one frame
 //   heardOf / isListening / cutFrames / forgetFrames      she is cut off: what was heard, whether the student only listens, what she is told
+//   voiceOf(was, level, herSound) / pageStopsHer(provider) they speak over her: a microphone piece by piece, and whether the page stops her
 //   micEndFrames(provider) / textFrames(provider, text) / openingFrames(provider) / nudgeFrames(provider)
 //                                              what the page sends for an act (the nudge: "answer the turn you took"): a
 //                                              LIST of frames, since one act may be several frames for one service and
@@ -205,6 +206,9 @@ const alibaba = Object.freeze({
   voiceRate: ALIBABA_VOICE_RATE,
   greets: true,
   saysStart: true,
+  // Spoken over, it says so late: `speech_started` 1.1 to 2.4 s after the student began, and for a short word nothing at all (measured
+  // 2026-12-04 with smart_turn, lingyu-voice-tests tsmart1*.log). So the page stops her itself (THEY SPEAK OVER HER, below).
+  stopsLate: true,
   // The session this lesson needs, in this service's words. There is no handle: a new connection
   // remembers nothing (the talk so far rides in the instruction instead).
   ask({ instruction, tools = [] }) {
@@ -365,6 +369,9 @@ export const cutFrames = (provider, after, { heard, unheard }) => providerNamed(
 export const forgetFrames = (provider, ids) => providerNamed(provider).forget(ids);
 // Whether the service says at every turn where in the sound the student began.
 export const saysStart = provider => providerNamed(provider).saysStart === true;
+// Whether the page stops her itself when the student speaks over her (voiceOf), because the service says it too late. One that
+// says it in time (Gemini's `interrupted`) stops her by its own cut_off, and keeps track of what was heard itself.
+export const pageStopsHer = provider => providerNamed(provider).stopsLate === true;
 // The frames that open a talk: the tag her guide calls "the student pressed Begin", so she speaks first. A voice
 // service waits for the student otherwise, and a lesson in which the teacher waits is not this teacher's.
 export const START_TAG = '[start]';
@@ -418,6 +425,39 @@ export function isListening(text) {
 // their answer to it, which she answers for them (the engine's text_side answer; design-one-agent-many-models § 11.1). So the turn is
 // answered. isListening itself stays as it is: the phone, which has no text side, holds the same rule (live_wire.dart).
 export const onlyListening = (text, cardAsked) => !cardAsked && isListening(text);
+
+// ---- they speak over her ----------------------------------------------------------------------------------------
+// Hanli 2026-12-15: 「我主动打断了很多次, 是因为她说太快, 我没听懂」 — when the student speaks over her, her voice stops at once. A service
+// that says so late (pageStopsHer) is not waited for: the page hears it on its own microphone (echo cancellation on), one piece of 100 ms
+// at a time. THE ONE RULE, pure; the phone's copy is live_wire.dart VoiceCheck, and both run tests/live-frames/alibaba.json `speaks_over`.
+//   a piece is VOICE when its level (RMS, 0..1) stands VOICE_OVER_FLOOR times over the room's floor. The floor follows a quieter piece at
+//       once and a louder one by FLOOR_RISE a piece (a steady room is the floor within seconds), never under FLOOR_LEAST: nothing under
+//       0.01 (−40 dBFS) is voice.
+//   they SPEAK OVER HER once SPEAKS_OVER_PIECES pieces of voice came while her sound plays, pauses of up to VOICE_GAP_PIECES between
+//       them kept. Measured on synthesised clips (`say`, 16 kHz, three voices each): 嗯, 对, 是的, "yes", "right", 好的, "uh huh" are 3 or 4
+//       pieces ("uh huh" up to 6); 我没听懂, 再说一遍, 等一下, 慢一点, "again please", "sorry, I didn't understand" 6 to 19. So 500 ms: a
+//       short word does not stop her; a longer "okay" or "mm hmm" (5 to 11) may, and then the turn is decided as for any cut ("she is
+//       cut off": she goes on). A lone "what?" (3 or 4 pieces) does not: the service's own cut is left for it.
+// What it decides is only that she stops now. Whether what they said was a turn stays the service's and the caption's.
+export const FLOOR_LEAST = 0.0025;
+export const VOICE_OVER_FLOOR = 4;
+export const FLOOR_RISE = 1.05;
+export const SPEAKS_OVER_PIECES = 5;
+export const VOICE_GAP_PIECES = 2;
+// After she was stopped so: the service says nothing of a turn this long after their last voice (or after its own late start) —
+// a short word it drops says nothing at all (measured) — so it heard none: as if it took the turn back (she goes on). Its start comes
+// 1.1 to 2.4 s after the first word, its end within a second of the last (measured), so 3 s is past both.
+export const TURN_UNHEARD_MS = 3000;
+export const voiceStart = () => ({ floor: FLOOR_LEAST, count: 0, gap: 0, voiced: false, over: false });
+// The next piece: its `level`, and whether her sound plays now. `over`: they speak over her, said once a run.
+export function voiceOf(was, level, herSound) {
+  const voiced = level >= was.floor * VOICE_OVER_FLOOR;
+  const floor = Math.max(FLOOR_LEAST, Math.min(level, was.floor * FLOOR_RISE));
+  let count = was.count;
+  let gap = was.gap;
+  if (!herSound) { count = 0; gap = 0; } else if (voiced) { count++; gap = 0; } else if (++gap > VOICE_GAP_PIECES) { count = 0; gap = 0; }
+  return { floor, count, gap, voiced, over: herSound && voiced && count === SPEAKS_OVER_PIECES };
+}
 
 // The bytes of UTF-8 text -> the text (a frame may arrive as a binary message). No TextDecoder: not every runtime has one.
 function utf8Text(bytes) {

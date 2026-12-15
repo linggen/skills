@@ -187,8 +187,8 @@ test('LOCK: the nudge is sent from one place, the watchdog, which only a turn sh
   assert.equal((page.match(/\barmWatch\(/g) || []).length, 4, 'armed in three places (and defined once)');
   assert.match(page, /sendAll\(socket, frames\);\s*armWatch\(\);/, 'armed by a late result told');
   assert.match(page, /case 'student_done':\s*speaks = false;\s*armWatch\(\);/, 'armed by the service taking the student\'s turn');
-  assert.match(page, /case 'turn_withdrawn':[\s\S]{0,160}?if \(!owed\) return;[\s\S]{0,120}?armWatch\(0\);/, 'and by a turn taken back, only while she owes a reply');
-  for (const where of [/case 'ling_starts':[\s\S]{0,400}?disarmWatch\(\)/, /case 'cut_off': \{[\s\S]{0,800}?disarmWatch\(\)/, /function pause\(why = null\) \{[\s\S]{0,120}?disarmWatch\(\)/, /async function comeBack\(to\) \{[\s\S]{0,400}?disarmWatch\(\)/, /function closeVoice\(\) \{[\s\S]{0,200}?disarmWatch\(\)/, /async function end\(\) \{[\s\S]{0,200}?disarmWatch\(\)/, /function goBroken\(why\) \{[\s\S]{0,60}?disarmWatch\(\)/]) {
+  assert.match(page, /case 'turn_withdrawn':[\s\S]{0,200}?if \(!owed\) return;[\s\S]{0,120}?armWatch\(0\);/, 'and by a turn taken back, only while she owes a reply');
+  for (const where of [/case 'ling_starts':[\s\S]{0,400}?disarmWatch\(\)/, /case 'cut_off': \{[\s\S]{0,800}?disarmWatch\(\)/, /function pause\(why = null\) \{[\s\S]{0,120}?disarmWatch\(\)/, /async function comeBack\(to\) \{[\s\S]{0,400}?disarmWatch\(\)/, /function closeVoice\(\) \{[\s\S]{0,200}?disarmWatch\(\)/, /async function end\(\) \{[\s\S]{0,200}?disarmWatch\(\)/, /function goBroken\(why\) \{[\s\S]{0,60}?disarmWatch\(\)/, /function spokeOver\(level\) \{[\s\S]{0,200}?disarmWatch\(\)/]) {
     assert.match(page, where, 'disarmed: ' + where);
   }
 });
@@ -221,7 +221,10 @@ test('LOCK: live.js names no provider and no provider field, makes and reads fra
   assert.match(code, /from '\.\/live\.mjs'/);
   for (const fn of ['setupFrame', 'micFrame', 'micEndFrames', 'meaningOf']) assert.ok(new RegExp('\\b' + fn + '\\(').test(code), 'live.js does not use ' + fn);
   assert.ok(!/JSON\.parse/.test(code), 'live.js parses a frame itself');
-  assert.ok(!/\bconsole\./.test(code), 'live.js logs');
+  // It logs through one door (deps.log): facts of its sound and timing, never words or the address.
+  assert.deepEqual(code.match(/\bconsole\.[a-z]+/g), ['console.info'], 'live.js logs through one door');
+  assert.match(code, /log: line => console\.info\('\[lingyu live\] ' \+ line\)/);
+  assert.ok(!/deps\.log\([^)]*(?:text|caption|grant|address|socket)\b/.test(code), 'a log line carries words or the address');
   assert.ok(!/localStorage|sessionStorage|indexedDB/.test(code), 'live.js stores');
   // The engine's grant is read by live.mjs grantOf alone (the address and model checked, the cap and count read, the refusal
   // named); here its address is opened once, into the socket, and the token field is never read at all.
