@@ -412,8 +412,8 @@
       },
       {
        "kind": "read",
-       "chars": 1135,
-       "run": 1135,
+       "chars": 1836,
+       "run": 1836,
        "over": false
       },
       {
@@ -421,19 +421,20 @@
        "id": "rent-bluff",
        "scene": "00-bluff",
        "title": {
-        "zh": "吓马三 · 弓呢",
-        "en": "Scaring Ma San · Where's the bow"
+        "zh": "护住围脖 · 马小宝",
+        "en": "Hold on to the scarf · Ma Xiaobao"
        },
-       "mechanic": "对话",
-       "variety": "对话",
-       "game": "jinchat",
-       "address": "jinchat.rent-bluff",
-       "level": "masan"
+       "mechanic": "格斗",
+       "variety": "格斗",
+       "game": "fighter",
+       "address": "fighter.weibo-ma",
+       "level": "weibo-ma",
+       "zhuli": true
       },
       {
        "kind": "read",
-       "chars": 2045,
-       "run": 2045,
+       "chars": 1344,
+       "run": 1344,
        "over": false
       },
       {
@@ -586,7 +587,7 @@
       "breakthrough": 0,
       "piece": 0
      },
-     "zhuli": 8,
+     "zhuli": 9,
      "longest": 2166,
      "roaming": 0,
      "side": []

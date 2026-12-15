@@ -83,11 +83,11 @@ test('each move after the 讲堂 is first the 回 whose text first names it (禹
 });
 
 test('every 格斗 level of the table says how far the book has read, and offers exactly what the book has given by its 回 (古五\'s three: no 火 · 绝 · 符 · 技)', () => {
-  assert.equal(ROWS.length, 30); // 23, the 切磋 row's nine rungs for its three (step 3, 2026-12-11), and 腊八's 北风 first bout (step 4, 2026-12-12)
+  assert.equal(ROWS.length, 31); // 23, the 切磋 row's nine rungs for its three (step 3, 2026-12-11), 腊八's 北风 first bout (step 4, 2026-12-12), and 古二's 护住围脖 (the trimmed games, 2026-12-15)
   for (const row of ROWS) assert.ok(LEVELS.get(row.level)?.me?.book, `${row.id}: me.book`);
   assert.deepEqual(offenders(ROWS, armsOfRow), []);
   const bare = ROWS.filter((r) => LECTURE.some((a) => !armsOfRow(r)[a])).map((r) => r.level);
-  assert.deepEqual(bare, ['xinmo-1', 'xinmo-2', 'zou-chase', 'jin-qiu-ge'], 'the levels before 古六 (今线\'s 今2 reads before 古五: fists, kicks and the 剑, as its how-line says)');
+  assert.deepEqual(bare, ['xinmo-1', 'xinmo-2', 'weibo-ma', 'zou-chase', 'jin-qiu-ge'], 'the levels before 古六 (今线\'s 今2 reads before 古五: fists, kicks and the 剑, as its how-line says)');
   for (const id of bare) assert.ok(armsOfRow(ROWS.find((r) => r.level === id)).feijian, `${id}: the 飞剑 stays`);
 });
 
