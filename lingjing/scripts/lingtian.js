@@ -161,7 +161,7 @@ function sideHtml(ctx, lt) {
     + `<button type="button" class="lt-card lt-c-zheng" data-lt-sheet="zheng"><img src="${esc(zhengArt(ctx, 'sit1'))}" alt=""><span><b>${esc(w.zheng)}</b> ${esc(z.stage?.name ?? '')} · ${esc(z.layer)}</span>`
     + `<span class="lt-bar"><i style="width:${Math.min(100, Math.round(100 * z.exp / Math.max(1, z.next?.exp ?? 1)))}%"></i></span></button>`
     + `<button type="button" class="lt-card lt-c-basket" data-lt-sheet="basket"><b>${esc(w.basket)}</b> ${held}<span class="lt-minis">${lt.basket.map((b) => miniHtml(ctx, b)).join('')}</span></button>`
-    + `<div class="lt-card lt-c-seeds"><b>${esc(w.seeds)}</b><span class="lt-minis">${lt.seeds.map((s) => miniHtml(ctx, s)).join('')}</span></div>`;
+    + `<div class="lt-card lt-c-seeds"><b>${esc(w.seeds)}</b> ${lt.seeds.reduce((n, s) => n + s.n, 0)}<span class="lt-minis">${lt.seeds.map((s) => miniHtml(ctx, s)).join('')}</span></div>`;
 }
 
 const sheetHead = (title, w) => `<div class="lt-sh-head"><h3>${esc(title)}</h3>${closeX('zh', 'data-lt-sheet-close', w.close)}</div>`;

@@ -363,6 +363,33 @@
         "why": "board-overlap"
       },
       "note": "The control: the same banner-and-hint-high gap on the page under test — the ranks keep their floor and the field its two rows, no part of the board over another (the hand, plates or the scroll give)"
+    },
+    {
+      "id": "field-header-line-cut",
+      "ref": "0bb309d66",
+      "sizes": "430x932",
+      "fights": 1,
+      "flags": "--only=field",
+      "expect": {
+        "kind": "layout",
+        "why": "ellipsis-cut",
+        "tag": "field-open"
+      },
+      "note": "灵田's header line (药园西头崖根底下的一角…) was cut by an ellipsis at 430, and the beds' boxes (25% of the scene on a 22% pitch) covered each other by 20%; the first play of the field (build step 15, 2026-12-15) saw both. Pinned at the commit before the fix."
+    },
+    {
+      "id": "field-header-line-whole-control",
+      "ref": "HEAD",
+      "sizes": "430x932",
+      "fights": 1,
+      "flags": "--only=field",
+      "absent": true,
+      "expect": {
+        "kind": "layout",
+        "why": "ellipsis-cut",
+        "tag": "field-open"
+      },
+      "note": "The control: the header line wraps on the page under test."
     }
   ]
 }

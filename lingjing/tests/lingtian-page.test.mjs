@@ -175,3 +175,11 @@ test('a bed is no wider than the gap between neighbours on a row, and the header
   for (const [y, xs] of rows) for (let k = 1; k < xs.length; k += 1) assert.ok(xs[k] - xs[k - 1] >= pw, `row ${y}: beds at ${xs[k - 1]} and ${xs[k]} (% of the scene) are closer than a bed's ${pw}% — one covers the other`);
   assert.doesNotMatch(css.match(/\.lt-line \{[^}]*\}/)?.[0] ?? '', /ellipsis|nowrap/, 'the header line wraps, never cut by an ellipsis');
 });
+
+test('the seeds card says how many seeds he holds, as the basket card does (on a phone the kinds are hidden: a bare title read as none; the play bot, 2026-12-15)', () => {
+  const lk = lookAt(past);
+  const html = fieldHtml(ctxOf(lk), { sel: null, sheet: null, pot: [], night: false });
+  const n = lk.lingtian.seeds.reduce((a, s) => a + s.n, 0);
+  assert.ok(n > 0);
+  assert.match(html, new RegExp(`lt-c-seeds"><b>种子</b> ${n}<`));
+});

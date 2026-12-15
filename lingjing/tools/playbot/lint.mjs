@@ -19,7 +19,9 @@ export const LINT = ({ minShown = 0.9, band = 100, scope = null, cardFloor = 120
   // A result laid over a finished fight (败 / 胜, the 完 card) or a pause veil: what is under it is meant to be.
   // The beast's card shown a moment over the field as it plays it (battle-anim.js showFoeCard `.bshown`, a card in flight
   // `.bflight`) stands over the ranks on purpose, on its turn (11-06: 狍鸮 and 夔牛 read as covered by its cost).
-  const OVERLAY = '.bover, .closecard, .gshell-veil, [role=dialog], .bshown, .bflight';
+  // 灵田's bubble over a bed, the spring or the locked sign (`.lt-pop`, tapped away) and the 狰 walking over the field (`.lt-z`)
+  // lie over the scene on purpose (the play bot's first walk of the field, 2026-12-15: the beds under the sign's bubble, the spring under the 狰).
+  const OVERLAY = '.bover, .closecard, .gshell-veil, [role=dialog], .bshown, .bflight, .lt-pop, .lt-z';
   const root = (scope && document.querySelector(scope)) || document.body;
   const vis = (e) => {
     if (!e.getClientRects().length) return false;
