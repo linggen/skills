@@ -499,6 +499,15 @@ function gameCards(ctx, tile) {
   });
 }
 
+/** THE ONE PLACE that orders a game's cards: by realm, low to high (气·零 → 气·小 … → 筑基, then the side lines' 今·生 …), the tile's
+    order kept within a realm; a card with no realm written (待分级) last. Numbered after (`k`); `tileK` keeps its number in the
+    tile, the order the levels table keeps (tools/levels-table.mjs cardsOf). Hanli 2026-12-15 (the 图谱's 撒豆布阵):
+    「撒豆布阵的关卡应该按等级排列, 前面的是练气0, 一直到1,2,3.. 到筑基」 · 「其他游戏的关卡也这么排」. */
+export function byRealm(cards) {
+  const rankOf = (c) => c.realm?.rank ?? Infinity;
+  return cards.map((c, i) => [c, i]).sort((a, b) => rankOf(a[0]) - rankOf(b[0]) || a[1] - b[1]).map(([c], i) => ({ ...c, k: i + 1, tileK: c.k }));
+}
+
 /** A type's games, the one holding most levels first (as arcade-catalog.js typeSections orders the types); ties keep the registry's. */
 const byWeight = (tiles) => tiles.map((t, i) => [t, i]).sort((a, b) => tileWeight(b[0]) - tileWeight(a[0]) || a[1] - b[1]).map(([t]) => t);
 /**
@@ -506,7 +515,7 @@ const byWeight = (tiles) => tiles.map((t, i) => [t, i]).sort((a, b) => tileWeigh
  * then every other type's games, the same way. A game: { id, tile, mechanic, fam, cards }.
  */
 export function gamesView(ctx, tiles) {
-  const game = (t) => ({ id: t.id, tile: t, mechanic: t.mechanic, fam: famOf(ctx.tables, t.mechanic), cards: gameCards(ctx, t) });
+  const game = (t) => ({ id: t.id, tile: t, mechanic: t.mechanic, fam: famOf(ctx.tables, t.mechanic), cards: byRealm(gameCards(ctx, t)) });
   return {
     prime: ctx.tables.prime.map(([mechanic, fam]) => ({ mechanic, fam, games: byWeight(tiles.filter((t) => t.mechanic === mechanic)).map(game) })).filter((s) => s.games.length),
     other: byWeight(tiles.filter((t) => !ctx.tables.prime.some(([m]) => m === t.mechanic))).map(game),

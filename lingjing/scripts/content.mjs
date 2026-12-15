@@ -504,7 +504,9 @@ export function placeStory(chapters, levels, tasks) {
     else if (parts.length > 1) sc.story_after = parts;
     sc.show = [...(sc.show ?? []), ...ids.map(id => ({ card: 'board', id }))];
     sc.offers = { ...sc.offers, tasks: ids };
-    const last = ids.at(-1), refuse = refuses.get(last);
+    // the exit's refusal: its last board's, else a cut board's of this scene (a slot that left the story, tools/story-ladder.mjs,
+    // hands its line to the board now last)
+    const last = ids.at(-1), refuse = refuses.get(last) ?? tombed.filter(({ cell }) => cell.scene === sid).map(({ cell }) => refuses.get(cell.task)).find(Boolean);
     for (const e of sc.exits ?? []) {
       if (e.stay) continue;
       e.needs = { task: last, ...e.needs };

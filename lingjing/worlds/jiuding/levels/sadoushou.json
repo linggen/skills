@@ -6639,7 +6639,7 @@
      "id": "bz-houshan-zhijia",
      "kit": "sadoushou",
      "realm": "branch",
-     "story": "00-hall",
+     "story": "00-queue",
      "hui": "h04",
      "wall": 100,
      "stars": [
@@ -7344,7 +7344,7 @@
      "id": "bz-shiao-xiong",
      "kit": "sadoushou",
      "realm": "branch",
-     "story": "wm-baoming",
+     "story": "wm-dianmao",
      "hui": "h05",
      "wall": 100,
      "stars": [
@@ -7716,8 +7716,8 @@
      "id": "bz-shishi-bing",
      "kit": "sadoushou",
      "realm": "branch",
-     "story": "j04-trial",
-     "hui": "j04",
+     "story": "wm-baoming",
+     "hui": "h05",
      "wall": 100,
      "stars": [
       0.75,
@@ -8108,7 +8108,7 @@
       "set": "full"
      },
      "cast": "quanjin",
-     "realmPhase": "xinsheng-xiao"
+     "realmPhase": "qi-xiao"
     },
     {
      "id": "bz-xiongya-qiuyu",
@@ -8499,7 +8499,7 @@
      "id": "bz-jiangtang-shuangyao",
      "kit": "sadoushou",
      "realm": "branch",
-     "story": "wm-kaikai",
+     "story": "wm-shishi",
      "hui": "h07",
      "wall": 100,
      "stars": [
@@ -8913,8 +8913,8 @@
      "id": "bz-laolin-jiushou",
      "kit": "sadoushou",
      "realm": "branch",
-     "story": "wm-lun1",
-     "hui": "h08",
+     "story": "wm-kaikai",
+     "hui": "h07",
      "wall": 100,
      "stars": [
       0.75,
@@ -9309,7 +9309,7 @@
       "set": "full"
      },
      "cast": "quanjin",
-     "realmPhase": "qi-zhong"
+     "realmPhase": "qi-xiao"
     },
     {
      "id": "bz-yaoyuan-chai",
@@ -9706,8 +9706,8 @@
      "id": "bz-dianmao-lianzhu",
      "kit": "sadoushou",
      "realm": "branch",
-     "story": "09-suifeng",
-     "hui": "h11",
+     "story": "09-shenshi",
+     "hui": "h09",
      "wall": 100,
      "stars": [
       0.75,
@@ -10093,8 +10093,8 @@
      "id": "bz-houshan-cangying",
      "kit": "sadoushou",
      "realm": "branch",
-     "story": null,
-     "hui": "h08",
+     "story": "09-shenshi",
+     "hui": "h09",
      "wall": 100,
      "stars": [
       0.75,
@@ -10506,14 +10506,14 @@
       "set": "full"
      },
      "cast": "bingzhui",
-     "realmPhase": "qi-zhong"
+     "realmPhase": "qi-da"
     },
     {
      "id": "bz-yanwu-leifu",
      "kit": "sadoushou",
      "realm": "branch",
-     "story": "09-nianyao",
-     "hui": "h11",
+     "story": "09-dingfeng",
+     "hui": "h09",
      "wall": 100,
      "stars": [
       0.75,
@@ -11408,7 +11408,7 @@
      "id": "bz-heisong-kusheng",
      "kit": "sadoushou",
      "realm": "branch",
-     "story": "09-shenshi",
+     "story": "09-dingfeng",
      "hui": "h09",
      "wall": 100,
      "stars": [
@@ -12729,7 +12729,7 @@
      "id": "bz-dingfeng-fenbing",
      "kit": "sadoushou",
      "realm": "branch",
-     "story": null,
+     "story": "09-yanceng",
      "hui": "h09",
      "wall": 100,
      "stars": [
@@ -13626,7 +13626,7 @@
      "id": "bz-jiangtang-qizheng",
      "kit": "sadoushou",
      "realm": "branch",
-     "story": null,
+     "story": "09-heisong",
      "hui": "h09",
      "wall": 100,
      "stars": [

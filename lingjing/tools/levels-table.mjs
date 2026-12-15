@@ -117,7 +117,8 @@ function source(lang, written) {
     levels: { levels: [...written.values()], beat_uses: writtenBeatUses() ?? {} } });
   return { ctx, model: tupu(ctx, { table, kits, lang, levelName: bundleName(lang) }) };
 }
-const cardsOf = (model) => [...model.games.prime.flatMap((s) => s.games), ...model.games.other].flatMap((g) => g.cards);
+// in the tile's order (`tileK`), not the view's realm order (tupu-catalog.js byRealm): a cell placed by hand lands where its card will
+const cardsOf = (model) => [...model.games.prime.flatMap((s) => s.games), ...model.games.other].flatMap((g) => [...g.cards].sort((a, b) => a.tileK - b.tileK));
 
 /* `uses`, its empty columns left out; no column at all, no `uses`. */
 const usesOf = (o) => { const u = Object.fromEntries(Object.entries(o).filter(([, v]) => v.length)); return Object.keys(u).length ? { uses: u } : {}; };
