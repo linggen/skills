@@ -7,6 +7,8 @@
 //   field-countdown  the field's page shows a time left (minutes, hours, a countdown) — design.md § Never: no countdown on a visit
 //   field-wilt       the field's page says something wilted or died — nothing wilts, the 狰 never starves
 // Everything else the walk meets is listed in played.json as steps (each with the rules' answer) or in unplayable.
+import fs from 'node:fs';
+import path from 'node:path';
 export const SAVE_AT = '09-suifeng';
 /* The words a field page never shows (lingtian-page.test.mjs locks the code; this reads the drawn page, as a player does). */
 const COUNTDOWN = /\d+\s*(分钟|分钟后|小时|小時|秒|min\b|mins\b|minutes?|hours?|hrs?\b|sec\b|seconds?)|倒计时|countdown|还剩|剩余|后成熟|until ripe/i;
@@ -16,19 +18,23 @@ export const wiltIn = (text) => String(text).match(WILT)?.[0] ?? null;
 
 /* What the walk may do, by step: `c` is playbot.mjs's kit (page, shot, tap, REACH, rules, patchSave, verbs, findings, …). */
 export async function walkField(c) {
-  const { page, size, phone, name, sleep, shot, tap, tapAt, open, clear, rules, patchSave, verbs, played, unplayable, findings, where } = c;
+  const { page, size, phone, name, data, sleep, shot, tap, tapAt, open, clear, rules, patchSave, verbs, played, unplayable, findings, where } = c;
   const steps = [];
   const FIELD_VERBS = new Set(['lingtian', 'fantong']);
   const say = (o) => o?.say ?? o?.line ?? null;
   const field = () => rules(name, 'look', []).lingtian ?? null;
-  /* The clock put `days` ahead. The verb is refused `busy` while the page's own call holds the save: asked again until it is taken. */
-  async function shiftTo(days) {
+  /* The clock put `more` days ahead of where it stands: a seed already begins some days on (the story's own waits), and `shift --days=N`
+     is a day count from the real day, not a step — so the target is read from the save's clock first. The verb is refused `busy` while
+     the page's own call holds the save: asked again until it is taken. */
+  const clockDays = () => { try { return Number(JSON.parse(fs.readFileSync(path.join(data, 'saves', name, 'clock.json'), 'utf8')).days) || 0; } catch { return 0; } };
+  async function shiftBy(more) {
+    const days = clockDays() + more;
     for (let k = 0; k < 20; k += 1) {
       const r = rules(name, 'shift', [`--days=${days}`]);
-      if (r.ok && r.days === days) { const lt = field(); steps.push({ step: `shift --days=${days}`, ok: true, ripe: lt?.work?.ripe ?? null, nights: lt?.night?.nights ?? null }); return true; }
+      if (r.ok && r.days === days) { const lt = field(); steps.push({ step: `clock +${more} days (to ${days})`, ok: true, ripe: lt?.work?.ripe ?? null, nights: lt?.night?.nights ?? null }); return true; }
       await sleep(300);
     }
-    steps.push({ step: `shift --days=${days}`, ok: false });
+    steps.push({ step: `clock +${more} days`, ok: false });
     return false;
   }
   /* The 昨夜 card: it pops by itself a moment after 问签 is put away, or at the icon's tap; waited for, then asked for. */
@@ -150,7 +156,7 @@ export async function walkField(c) {
   } else cannot('the bug round', 'the page did not come back with the field open');
 
   // ── two days on: the herbs are ripe; the 昨夜 card meets him before any move
-  await shiftTo(3);
+  await shiftBy(3);
   if (await reopen()) {
     if (!(await pageShowsRipe())) cannot('the ripe field', 'after two days the page still draws fewer ripe beds than Look counts');
     if (await nightCard()) {
@@ -190,7 +196,7 @@ export async function walkField(c) {
     }
     await look('field-replanted');
   } else cannot('the harvest', 'the page did not come back with the field open');
-  await shiftTo(9);
+  await shiftBy(6);
   if (await reopen()) {
     if (await nightCard()) { await look('field-night-2', '.lt-night'); await press('[data-lt-night-go]', '去灵田'); } else cannot('the second 昨夜 card', 'six days away and no card');
     await look('field-ripe-2');

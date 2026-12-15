@@ -937,7 +937,7 @@ export async function run(opts) {
       const s = seed(name, FIELD_AT);
       if (s.ok) {
         const at = verbs.length;
-        await walkField({ page, size, phone, name, where, sleep, shot, tap, tapAt, open, clear, rules, patchSave, verbs, played, unplayable, findings, REACH, VISIBLE, rel: (f) => path.relative(out, f) });
+        await walkField({ page, size, phone, name, data, where, sleep, shot, tap, tapAt, open, clear, rules, patchSave, verbs, played, unplayable, findings, REACH, VISIBLE, rel: (f) => path.relative(out, f) });
         noteRefusals(at, where);
       } else unplayable.push({ where, why: `seed failed: ${s.error ?? JSON.stringify(s)}` });
     }
