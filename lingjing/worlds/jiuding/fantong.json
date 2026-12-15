@@ -39,7 +39,7 @@
   "tiers": {
     "_about": "品阶 of every thing, in and out (Hanli 10-20: 「玩家等级高, 喂入等级高, 出高等级概率大」): 0 凡物 · 1 一阶 · 2 二阶 · 3 三阶 · 4 the top (仙丹; the 九转筑基丹 is the story's, 2026-11-12 — in no pool, so it has no 品阶 here). An item not listed is 0. The pot's tier is its HIGHEST input (one good thing lifts the pot, so the third slot is never a trap — a mean would punish adding a 凡物). An output's tier sets how much the power lifts it (`odds.tier`).",
     "1": ["jinglu-fu", "chenlian-fu", "anshen-xiang", "dingtai", "yaoyin", "huangjing", "fuling", "cangzhu", "chaihu", "yuanzhi", "banxia", "songmo", "yaodan-1", "deer-hide", "hu-pi", "li-pi", "she-tui", "she-dan", "ying-yu", "chai-ya", "zhu-ya", "lang-pi", "houer-jiu", "tie-sha", "cishi", "xionghuang", "chishizhi", "dansha", "talisman", "lianxi-fu", "tama-fu", "penti-fu", "qi-pill", "mend-pill", "huiqi-pill", "bamboo-sword", "duan-dao", "iron-sword", "pi-kanjian", "shi-zhui", "qiuyu-ci", "baina-dai", "pouch-low", "baoge-ling", "yinyue-lingdang", "fangzi-canye", "sang-paper", "jade-fish"],
-    "2": ["hushan-qi", "longxu-cao", "qi-pill-2", "lingzhi", "ginseng", "huangjing-10", "heshouwu", "chonglou", "shihu", "yaodan-2", "xiong-dan", "congcong-zhua", "xiegou-yu", "lingling-pi", "yumu", "jingjing-wei", "bibi-ling", "dangkang-ya", "geju-zong", "qique-zhua", "yunmu", "shujin", "qi-pill-3", "mend-pill-3", "wulei-fu", "yangyang-zhen", "zipai-jing", "niuzhi-ganlu", "lipi-kanjian", "chaiya-zhui", "jade-ring", "heyu-dao", "heyu-ao", "shisui-zhui", "chitong-hulu"],
+    "2": ["hushan-qi", "longxu-cao", "qi-pill-2", "mend-pill-2", "huiqi-pill-2", "huiqi-pill-3", "lingzhi", "ginseng", "huangjing-10", "heshouwu", "chonglou", "shihu", "yaodan-2", "xiong-dan", "congcong-zhua", "xiegou-yu", "lingling-pi", "yumu", "jingjing-wei", "bibi-ling", "dangkang-ya", "geju-zong", "qique-zhua", "yunmu", "shujin", "qi-pill-3", "mend-pill-3", "wulei-fu", "yangyang-zhen", "zipai-jing", "niuzhi-ganlu", "lipi-kanjian", "chaiya-zhui", "jade-ring", "heyu-dao", "heyu-ao", "shisui-zhui", "chitong-hulu"],
     "3": ["yaodan-3", "zixu-zhi", "langgan", "qingtong-jian", "anhe-yu", "foundation-pill", "qi-pill-9", "mend-pill-9", "xizhu"],
     "4": ["xian-pill"]
   },
@@ -94,6 +94,19 @@
       { "item": "fangzi-canye", "w": 2, "family": "pill", "hui": "h11" },
       { "item": "tama-defu", "w": 1 }
     ]
+  },
+  "field": {
+    "_about": "灵田's herbs in the pot (build step 7, rules/fantong-field.mjs; Hanli 2026-12-14: herbs give pills only, 五行 tilts which pill, 年份 → 转: 当年 and 十年 一转, 五十年 二转, 百年 三转). `fantong feed --from=field --herbs=id:年份,…` takes up to three herbs of the 灵田's basket instead of the bag, still needs the 饭桶 held, takes 炉炭 from the bag as any pot does (at least `fuel_min`; a piece counts `fuel_stones` 灵石 here, not ten — a field pill is worth little), and rolls on a table of its own: only the pills of the lines the herbs lean to (`tilt`: a herb's 五行 → the pill line; a line's weight is 1 + `lean` × the herbs leaning to it) at no more 转 than the pot's mean 年份 gives (`zhuan`, by 年份; beyond the list the last holds), and now and then a 催生丹 (`cuisheng`, weight `w`). No 方子, no story pot, no 银月's hair, no glimpse. `age_worth` / `pill_worth`: what a herb is worth in the pot by its 年份, and a pill by its 转 (field pills differ by line and 转 alone, not by shop price, so the worth rules above hold). `tier_by_ceng`: the 品阶 of a field-only herb by its 层 (rules/fantong-roll.mjs withFieldHerbs) — no id of one is named here.",
+    "_placeholder": ["field.lean", "field.age_worth[]", "field.pill_worth[]", "field.fuel_stones", "field.tier_by_ceng[]", "field.cuisheng.w"],
+    "fuel_min": 0,
+    "tier_by_ceng": [1, 1, 1, 2, 2, 2, 2, 3, 3, 3],
+    "tilt": { "金": "qi", "火": "qi", "木": "mend", "水": "mend", "土": "huiqi" },
+    "lean": 2,
+    "zhuan": [1, 1, 2, 3],
+    "age_worth": [0.8, 0.8, 4, 7.5],
+    "pill_worth": [2, 8, 16],
+    "fuel_stones": 1,
+    "cuisheng": { "item": "cuisheng-pill", "w": 0.15 }
   },
   "pages": {
     "_about": "方子残页: every one that lands is counted on the save; at `need` the 方子 named by `recipe` is worked out (said once, kept in 录) — 古七's third 方子, 回气丹.",

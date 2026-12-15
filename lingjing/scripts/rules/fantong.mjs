@@ -12,12 +12,15 @@
 // 方子 (`recipes`, `pages`), the book's fixed outputs (`recipes.story`) and the 银月 gag (`events`). No item id
 // is named here. The roll is the rules', seeded by the day, the save's feed count, what went in and the 炉炭 —
 // never the press (the page's timing result), so timing can't re-roll; the press only lifts the grade a
+// notch. A pot may be the 灵田's herbs instead (`feed --from=field`, rules/fantong-field.mjs): the same roll on a closed table of pills.
 // notch. The page only shows (games/kailu.js): every output carries its name and one line of small print
 // (`hint`), never its effect.
 import { dayKey, itemName, layerNo, pick } from '../state.mjs';
 import { clone, refuse } from './core.mjs';
 import { itemOf } from './errands.mjs';
+import { fieldIn } from './fantong-field.mjs';
 import { huiNow, huiOrder } from './hui.mjs';
+import { takeHerbs } from './lingtian.mjs';
 import { freeSlot, hasFound, pouchBrief, stow, fullLine } from './pouch.mjs';
 import { LINGSHI, familyOfKind, kindOf, odds, roll, shownOf, tierOfItem } from './fantong-roll.mjs';
 
@@ -218,7 +221,8 @@ const ACTIONS = {
   feed: feed,
 };
 
-/* Fantong — `look`, or `feed --ids=a,b,c [--fuel=n] [--press=1]` (`--id=x` is a pot of one). */
+/* Fantong — `look`, or `feed --ids=a,b,c [--fuel=n] [--press=1]` (`--id=x` is a pot of one); or `feed --from=field --herbs=id:年份,… [--fuel=n]`, the herbs
+   of the 灵田's basket instead of the bag's things (rules/fantong-field.mjs: pills only). */
 export function fantong(state, content, ctx, args = {}) {
   const t = tableOf(content);
   if (!t) return refuse('no-fantong', null);
@@ -234,24 +238,32 @@ const liftOf = (content, state, ids) => Object.keys(state.bag ?? {}).find(id => 
 
 const idsOf = args => (Array.isArray(args.ids) ? args.ids : String(args.ids ?? args.id ?? '').split(',')).map(x => String(x).trim()).filter(Boolean);
 
-function feed(state, content, ctx, args, t) {
-  const lang = state.lang, w = wordsOf(t, lang), now = ctx.now;
-  const ids = idsOf(args), fuel = Number(args.fuel ?? 0) || 0, press = Number(args.press ?? 0) > 0;
+function feed(state, content, ctx, args, t0) {
+  const lang = state.lang, w = wordsOf(t0, lang), now = ctx.now;
+  // `--from=field`: the herbs are the 灵田's basket's, the table to roll on is the pot's own (pills only), and there is no bag stack to hold.
+  const field = args.from === 'field' ? fieldIn(content, t0, args) : null;
+  if (args.from === 'field' && !field) return refuse('not-feedable', w.not_feedable ?? null);
+  const t = field?.table ?? t0;
+  const ids = field ? field.ids : idsOf(args), fuel = Number(args.fuel ?? 0) || 0, press = Number(args.press ?? 0) > 0;
   if (!ids.length) return refuse('not-feedable', w.not_feedable ?? null);
   if (ids.length > (t.max_in ?? 3)) return refuse('too-many', w.too_many ?? null);
   // Each thing in the pot must be fed — and a stack must hold as many as the pot asks of it.
   const need = {};
-  for (const id of ids) need[id] = (need[id] ?? 0) + 1;
+  for (const id of field ? [] : ids) need[id] = (need[id] ?? 0) + 1;
   const how = {};
   for (const [id, n] of Object.entries(need)) {
     how[id] = feedable(content, state, t, id);
     if (!how[id] || spareOf(content, t, state, id) < n) return refuse('not-feedable', w.not_feedable ?? null, { id });
   }
+  if (field && fuel < field.fuelMin) return refuse('no-fuel', w.no_fuel ?? null);
+  // The herbs of the basket: asked for before the roll, so a pot that holds none is refused whole — the save with them out is used once it has fed.
+  const took = field ? takeHerbs(state, content, ctx, field.herbs) : null;
+  if (took && !took.state) return took;
   // (A call from before 2026-11-12 may still send `lingshi`: it is read as no fuel, without a word.)
   if (!Number.isInteger(fuel) || fuel < 0 || fuel > fuelCap(content, state, t)) return refuse('bad-fuel', null);
   if (fuel && (state.bag?.[t.fuel.item] ?? 0) < fuel) return refuse('no-fuel', w.no_fuel ?? null);
   // The book's pot, once its thing is his: refused, nothing spent.
-  const story = storyFor(content, t, ids);
+  const story = field ? null : storyFor(content, t, ids);
   if (story && (hasFound(state, story.out) || Object.values(state.wear ?? {}).includes(story.out))) return refuse('had', w.had ?? null);
 
   const f = state.fantong ?? {};
@@ -260,7 +272,8 @@ function feed(state, content, ctx, args, t) {
   // A thing in the bag that clears the furnace (effect `kailu: 'lift'`) lifts this pot a notch and is spent with it.
   const lift = liftOf(content, state, ids);
   const roll = rollFeed(t, {
-    seed: `${state.world}|${state.name ?? ''}|${today}|${n}|${[...ids].sort().join('+')}|${fuel}${f.spat ? `|${f.spat}` : ''}`, ids, fuel, press, lift: Boolean(lift), herHere,
+    seed: `${state.world}|${state.name ?? ''}|${today}|${n}|${[...(field?.keys ?? ids)].sort().join('+')}|${fuel}${f.spat ? `|${f.spat}` : ''}`, ids, fuel, press, lift: Boolean(lift), herHere,
+    ...(field ? { worths: field.worths } : {}),
     realm: realmOf(content, state, t), pity: f.dry ?? 0, found: f.recipes ?? [], content, state,
   });
   // It chews and spits the pot back whole: nothing spent, no wait — the gag, not a loss.
@@ -271,7 +284,7 @@ function feed(state, content, ctx, args, t) {
     return { state: s, result: { ok: true, spat_back: true, say: w.spat_back, fed: { ids, fuel }, outs: [], fantong: fantongBrief(content, s, now) } };
   }
 
-  const s = clone(state);
+  const s = took ? took.state : clone(state);
   for (const [id, k] of Object.entries(need)) { s.bag[id] -= k; if (s.bag[id] <= 0) delete s.bag[id]; }
   if (fuel) { s.bag[t.fuel.item] -= fuel; if (s.bag[t.fuel.item] <= 0) delete s.bag[t.fuel.item]; }
   const lifted = lift && !roll.story && !roll.event ? lift : null;
@@ -314,6 +327,7 @@ function feed(state, content, ctx, args, t) {
     // `grade` here is what the page and the play show: the grade of what came out. The grade rolled is `rolled`.
     grade: shown, grade_name: wordsOf(t, lang).grades?.[shown] ?? shown, rolled: roll.grade,
     ...(lifted ? { lifted: { id: lifted, name: itemName(itemOf(content, lifted), s, lang) } } : {}),
+    ...(field ? { field: { herbs: field.herbs, zhuan: field.zhuan, lean: field.lean } } : {}),
     ...(ev ? { her: true } : {}), ...(roll.story ? { story: roll.story } : {}), ...(fresh.length ? { first: fresh } : {}), say,
     ...(newRecipe ? { discovered: fantongRecipes(content, s).find(r => r.id === newRecipe) } : {}),
     fantong: fantongBrief(content, s, now), pouch: pouchBrief(content, s),

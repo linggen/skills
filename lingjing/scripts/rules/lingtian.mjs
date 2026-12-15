@@ -700,3 +700,17 @@ function crossLine(state, content, ctx, t, w) {
   take(out.state.bag, gate.item);
   return out;
 }
+
+/* The 饭桶's field door (rules/fantong.mjs feed --from=field, fantong-field.mjs): take herbs out of the basket for a pot. `herbs`: [{ id, age }], each
+   one of the basket per entry. Like selling or feeding the 狰 it spends a harvest — free of 体力, but a move: the night is settled into the field first and
+   `last_act` moves, as `moved` does. Returns the save with the basket less those herbs, or a refusal (nothing written) when the field is not his or the
+   basket does not hold them. The only way another module touches the basket. */
+export function takeHerbs(state, content, ctx, herbs) {
+  const t = tableOf(content), w = t ? wordsOf(t, state.lang) : {};
+  if (!t || !lingtianOpen(content, state)) return refuse('not-yet', w.not_yet ?? null);
+  const now = ctx.now ?? new Date(), field = clone(fieldAt(content, state, t, now).field), need = {};
+  for (const { id, age } of herbs) need[seedKey(id, age)] = (need[seedKey(id, age)] ?? 0) + 1;
+  for (const [key, n] of Object.entries(need)) if (held(field.basket, key) < n) return refuse('none', w.none ?? null, fromKey(key));
+  for (const [key, n] of Object.entries(need)) take(field.basket, key, n);
+  return moved(state, content, { ...ctx, now }, field, {}, { free: true });
+}

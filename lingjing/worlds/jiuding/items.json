@@ -1973,6 +1973,116 @@
       "art_source": "The 回春丹's picture."
     },
     {
+      "id": "mend-pill-2",
+      "kind": "pill",
+      "level": 1,
+      "tier": "qi",
+      "zhuan": 2,
+      "of": "mend",
+      "only": "field-pot",
+      "name": {
+        "zh": "二转回春丹",
+        "en": "Two-turn mending pill"
+      },
+      "art": "art/items/mend-pill.webp",
+      "about": {
+        "zh": "田里的草炼的回春丹，两道纹，一股青草气。药铺柜台上的是一转，它多一道。",
+        "en": "A mending pill from the field's herbs, two rings, a green smell. The shop's is one-turn; this has one more."
+      },
+      "hint": {
+        "zh": "青草味，两道。",
+        "en": "Green and two-ringed."
+      },
+      "sold": [],
+      "effect": {
+        "table": "pill"
+      },
+      "_about": "灵田's 饭桶 door (build step 7, rules/fantong-field.mjs): a pill only a pot of field herbs gives (`only: 'field-pot'` keeps it out of the ordinary pool); the 年份 → 转 table (fantong.json field.zhuan) is why it exists. Never sold.",
+      "art_source": "The 回春丹's picture."
+    },
+    {
+      "id": "huiqi-pill-2",
+      "kind": "pill",
+      "level": 1,
+      "tier": "qi",
+      "zhuan": 2,
+      "of": "huiqi",
+      "only": "field-pot",
+      "name": {
+        "zh": "二转回气丹",
+        "en": "Two-turn qi-return pill"
+      },
+      "art": "art/cards/huiqi.webp",
+      "about": {
+        "zh": "田里的草炼的回气丹，两道纹。丹田空了吞一颗，灌回来的比一转的多。",
+        "en": "A qi-return pill from the field's herbs, two rings. One when the dantian runs dry; it refills more than the one-turn."
+      },
+      "hint": {
+        "zh": "灌得比一转满。",
+        "en": "Fuller than one-turn."
+      },
+      "sold": [],
+      "effect": {
+        "table": "pill"
+      },
+      "_about": "灵田's 饭桶 door (build step 7, rules/fantong-field.mjs): a pill only a pot of field herbs gives (`only: 'field-pot'` keeps it out of the ordinary pool); the 年份 → 转 table (fantong.json field.zhuan) is why it exists. Never sold.",
+      "art_source": "The 回气丹's picture."
+    },
+    {
+      "id": "huiqi-pill-3",
+      "kind": "pill",
+      "level": 1,
+      "tier": "qi",
+      "zhuan": 3,
+      "of": "huiqi",
+      "only": "field-pot",
+      "name": {
+        "zh": "三转回气丹",
+        "en": "Three-turn qi-return pill"
+      },
+      "art": "art/cards/huiqi.webp",
+      "about": {
+        "zh": "百年的草炼的回气丹，三道纹。丹田空了吞一颗，一口灵力灌回来满满一缸。",
+        "en": "A qi-return pill from hundred-year herbs, three rings. One when the dantian runs dry, and the vat comes back full."
+      },
+      "hint": {
+        "zh": "一缸，灌满。",
+        "en": "A whole vat, refilled."
+      },
+      "sold": [],
+      "effect": {
+        "table": "pill"
+      },
+      "_about": "灵田's 饭桶 door (build step 7, rules/fantong-field.mjs): a pill only a pot of field herbs gives (`only: 'field-pot'` keeps it out of the ordinary pool); the 年份 → 转 table (fantong.json field.zhuan) is why it exists. Never sold.",
+      "art_source": "The 回气丹's picture."
+    },
+    {
+      "id": "cuisheng-pill",
+      "kind": "material",
+      "level": 1,
+      "only": "field-pot",
+      "name": {
+        "zh": "催生丹",
+        "en": "Growth-urging pill"
+      },
+      "unit": {
+        "zh": "颗",
+        "en": "pill"
+      },
+      "art": "art/items/qi-pill.webp",
+      "about": {
+        "zh": "田里的草在饭桶里偶尔滚出来的一颗小丹，青里透金。撒在一垄地上，那垄的草能长一个年份。",
+        "en": "Now and then the Rice Bucket rolls out a small green-gold pill from field herbs. Scattered on a patch, it lifts the herb there one age."
+      },
+      "hint": {
+        "zh": "撒在地里，长一年份。",
+        "en": "Scatter it; one age older."
+      },
+      "sold": [],
+      "_about": "灵田's 催生丹 (design.md § The upgrade system: lifts one planted herb a 年份). Only a pot of field herbs gives it (fantong.json field.cuisheng); never sold. Its use on a patch is NOT built (a later step: a lingtian action).",
+      "art_source": "The 聚气丹's picture."
+    },
+    {
       "id": "baina-dai",
       "kind": "pouch",
       "level": 1,

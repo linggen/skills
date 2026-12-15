@@ -65,14 +65,15 @@ export function familyOf(t, ids, info = null) {
   return leadOf(n) ?? MIXED;
 }
 const TIERS = new WeakMap();
-/* 品阶 of a thing (fantong.json `tiers`), 0 when unlisted. */
+/* 品阶 of a thing (fantong.json `tiers`), 0 when unlisted. Cached by the lists, so a table derived for one pot (fantong-field.mjs) shares them. */
 export function tierOfItem(t, id) {
-  if (!TIERS.has(t)) {
+  const key = t.tiers ?? t;
+  if (!TIERS.has(key)) {
     const m = new Map();
     for (const [n, ids] of Object.entries(t.tiers ?? {})) if (n !== '_about') for (const x of ids) m.set(x, Number(n));
-    TIERS.set(t, m);
+    TIERS.set(key, m);
   }
-  return TIERS.get(t).get(id) ?? 0;
+  return TIERS.get(key).get(id) ?? 0;
 }
 const potTier = (t, ids) => Math.max(0, ...ids.map(id => tierOfItem(t, id)));
 /* The pot's power: what went in, who feeds it, the 灵石 (fantong.json odds.power). */
@@ -104,7 +105,9 @@ export function worthOf(t, id, info = null) {
   const i = info?.(id), sell = i?.sell;
   return sell > 0 ? sell : i?.worth ?? t.worth?.tier?.[tierOfItem(t, id)] ?? 0;
 }
-export const potWorth = (t, ids, fuel = 0, info = null) => ids.reduce((n, id) => n + worthOf(t, id, info), 0) + fuel * fuelStones(t) * lsWorth(t);
+/* `worths`: what each thing is worth in this pot, in the order of `ids`, where it is not its own price — a field herb is worth what its 年份 says
+   (fantong-field.mjs); none for the bag's things. */
+export const potWorth = (t, ids, fuel = 0, info = null, worths = null) => ids.reduce((n, id, i) => n + (worths?.[i] ?? worthOf(t, id, info)), 0) + fuel * fuelStones(t) * lsWorth(t);
 /* A grade's floor: minutes of income at the pot's level (`floor_ls`, batch 2), else a number of 灵石 (`floor`). */
 const floorOf = (t, grade) => { const g = t.worth?.grades?.[grade] ?? {}; return g.floor_ls != null ? g.floor_ls * (t.worth?.income ?? 1) : g.floor ?? 0; };
 export function targetOf(t, grade, worth) {
@@ -181,7 +184,7 @@ const withPotIncome = (t, ids, info) => {
    a gold puff), `lift` (a thing that clears the furnace, spent on this pot), `herHere`, `pity` (the 凡 in a row before this), `recipe` (the 方子 row this pot is, or null),
    `story` (the book's fixed pot this is, or null), `open(row, beyond)` (a pool row this save may draw — `beyond`: for the
    glimpse; all, if not given), `info(id)` → { kind, sell } (items.json, for the kinds and the worth). */
-export function roll(t0, { seed, ids, fuel = 0, realm = 0, press = false, lift = false, herHere = false, pity = 0, recipe = null, story = null, open = null, info = null }) {
+export function roll(t0, { seed, ids, fuel = 0, realm = 0, press = false, lift = false, herHere = false, pity = 0, recipe = null, story = null, open = null, info = null, worths = null }) {
   info ??= infoOfTable(t0);
   const t = withPotIncome(t0, ids, info);
   const u = stream(hash(seed));
@@ -192,7 +195,7 @@ export function roll(t0, { seed, ids, fuel = 0, realm = 0, press = false, lift =
   if (quirk >= off && quirk < off + (q.refuse ?? 0)) return { refused: true, outs: [] };
   const twin = quirk >= off + (q.refuse ?? 0) && quirk < off + (q.refuse ?? 0) + (q.twin ?? 0);
   const power = powerOf(t, { tier: potTier(t, ids), realm, fuel });
-  const family = familyOf(t, ids, info), worth = potWorth(t, ids, fuel, info);
+  const family = familyOf(t, ids, info), worth = potWorth(t, ids, fuel, info, worths);
   let glimpsed = false; // one glimpse to a pot, the twin's included
   const one = (pityNow) => {
     let grade = weighted(u(), gradeWeights(t, recipe ? 0 : power, recipe?.grades ?? t.odds?.grades));
@@ -231,11 +234,11 @@ export function roll(t0, { seed, ids, fuel = 0, realm = 0, press = false, lift =
    roll): item id → chance, grade → chance, the family it leans to, what went in is worth (`worth`) and what comes out
    is worth on average (`value`, 灵石; tools/numbers.mjs weighs the two). The glimpse is counted: its share of each grade's
    draws goes to the things above the pot's reach, where there are any within reach of the grade's worth. */
-export function odds(t0, { ids, fuel = 0, realm = 0, press = false, pity = 0, open = null, info = null }) {
+export function odds(t0, { ids, fuel = 0, realm = 0, press = false, pity = 0, open = null, info = null, worths = null }) {
   info ??= infoOfTable(t0);
   const t = withPotIncome(t0, ids, info);
   const power = powerOf(t, { tier: potTier(t, ids), realm, fuel });
-  const family = familyOf(t, ids, info), worth = potWorth(t, ids, fuel, info);
+  const family = familyOf(t, ids, info), worth = potWorth(t, ids, fuel, info, worths);
   const gw = gradeWeights(t, power), total = gw.reduce((n, [, w]) => n + w, 0);
   const rolled = Object.fromEntries(GRADES.map(g => [g, 0]));
   for (const [g, w] of gw) {
@@ -288,6 +291,20 @@ export function bookRows(t, items, infoOf) {
       ...rest, ...(mine ? { only: true } : {}), ...(worth_ls != null ? { worth_ls } : {}) };
   });
 }
+/* THE 灵田's HERBS (build step 7): the herbs only the field grows (items.json `only: 'field'`, a `field` block) are a herb to the pot and have a 品阶
+   by their 层 (`field.tier_by_ceng`) — decided here from the item's own block, so no id of one is written in fantong.json (the herbs the
+   book already knew keep the kind and the 品阶 its lists give them). A field pot is a feed of these (fantong-field.mjs). */
+export function withFieldHerbs(t, items) {
+  const bands = t.field?.tier_by_ceng, mine = (items ?? []).filter(i => i.only === 'field' && i.field);
+  if (!bands || !mine.length) return t;
+  const tiers = { ...t.tiers };
+  for (const i of mine) {
+    const n = bands[Math.min(bands.length, i.field.ceng) - 1] ?? 0;
+    if (n > 0) tiers[n] = [...(tiers[n] ?? []), i.id];
+  }
+  return { ...t, tiers, kinds: { ...t.kinds, herb: { ...t.kinds.herb, items: [...(t.kinds.herb.items ?? []), ...mine.map(i => i.id)] } } };
+}
+
 /* The table with its worth (balance.json `kailu`) and what it knows of each thing (`item_info`: id → { kind, sell },
    the shop's `sell` from balance.json `prices`): content.mjs withBalance folds both in; the 游戏厅's sample does the same. */
 export function withWorth(t, balance, items = null) {
@@ -298,7 +315,7 @@ export function withWorth(t, balance, items = null) {
   const x = balance?.economy?.income ?? null, tierM = balance?.kailu?.tier ?? {}, lv = new Map((items ?? []).map(i => [i.id, i.level ?? 1]));
   const back = balance?.master?.economy?.sell_back ?? 1 / 3;
   const of = (id, m) => (x ? Math.round(m * incomeOf(x, lv.get(id) ?? 1)) : m);
-  const tbl = { ...t, ...(balance?.kailu ? { worth: { ...balance.kailu, earn: balance?.economy?.earn ?? 1, ...(x ? { income: incomeOf(x, 1), income_of: x } : {}) } } : {}) };
+  const tbl = withFieldHerbs({ ...t, ...(balance?.kailu ? { worth: { ...balance.kailu, earn: balance?.economy?.earn ?? 1, ...(x ? { income: incomeOf(x, 1), income_of: x } : {}) } } : {}) }, items);
   const info = items ? Object.fromEntries(items.map(i => {
     const sell = balance?.prices?.[i.id]?.sell ?? i.sell ?? 0, buy = balance?.prices?.[i.id]?.buy ?? i.buy ?? 0;
     const worth = sell > 0 ? null : buy > 0 ? Math.max(1, Math.round(buy * back)) : x ? of(i.id, tierM[tierOfItem(tbl, i.id)] ?? 0) : null;
