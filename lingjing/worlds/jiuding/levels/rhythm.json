@@ -1206,7 +1206,7 @@
        "variety": "塔防·sadoushou",
        "game": "sadoushou",
        "address": "sadoushou.zl-dianmao-canju",
-       "level": "bz-shiao-xiong",
+       "level": "bz-chaifang-huodan",
        "zhuli": true
       },
       {
@@ -1262,14 +1262,15 @@
        "id": "zhishi-zhouheng",
        "scene": "wm-zhishi",
        "title": {
-        "zh": "周衡 · 只认账",
-        "en": "Zhou Heng · Only the accounts"
+        "zh": "执事房 · 岔路",
+        "en": "The steward's room · A side path"
        },
-       "mechanic": "对话",
-       "variety": "对话",
-       "game": "jinchat",
-       "address": "jinchat.zhishi-zhouheng",
-       "level": "zhouheng"
+       "mechanic": "塔防",
+       "variety": "塔防·sadoushou",
+       "game": "sadoushou",
+       "address": "sadoushou.zl-zhishi-zhouheng",
+       "level": "bz-shiao-xiong",
+       "zhuli": true
       },
       {
        "kind": "read",
@@ -1391,8 +1392,8 @@
       },
       {
        "kind": "read",
-       "chars": 1178,
-       "run": 1178,
+       "chars": 1613,
+       "run": 1613,
        "over": false
       },
       {
@@ -1412,28 +1413,8 @@
       },
       {
        "kind": "read",
-       "chars": 2030,
-       "run": 2030,
-       "over": false
-      },
-      {
-       "kind": "board",
-       "id": "duizhang-ahe",
-       "scene": "wm-duizhang",
-       "title": {
-        "zh": "阿禾 · 对账",
-        "en": "Ahe · Checking the accounts"
-       },
-       "mechanic": "对话",
-       "variety": "对话",
-       "game": "jinchat",
-       "address": "jinchat.duizhang-ahe",
-       "level": "duizhang"
-      },
-      {
-       "kind": "read",
-       "chars": 876,
-       "run": 876,
+       "chars": 1856,
+       "run": 1856,
        "over": false
       },
       {
@@ -1453,8 +1434,8 @@
       },
       {
        "kind": "read",
-       "chars": 1554,
-       "run": 1554,
+       "chars": 2135,
+       "run": 2135,
        "over": false
       },
       {
@@ -1462,19 +1443,20 @@
        "id": "baoming-yinyue",
        "scene": "wm-baoming",
        "title": {
-        "zh": "银月 · 最后一颗",
-        "en": "Yinyue · The very last one"
+        "zh": "木草泥马 · 绕着柴墩",
+        "en": "The mud-horse · Round the chopping block"
        },
-       "mechanic": "对话",
-       "variety": "对话",
-       "game": "jinchat",
-       "address": "jinchat.baoming-yinyue",
-       "level": "yinyue-pill"
+       "mechanic": "躲避障碍",
+       "variety": "躲避障碍",
+       "game": "dash",
+       "address": "dash.muma-dash",
+       "level": "muma-dash",
+       "zhuli": true
       },
       {
        "kind": "read",
-       "chars": 1387,
-       "run": 1387,
+       "chars": 1421,
+       "run": 1421,
        "over": false
       },
       {
@@ -1500,15 +1482,15 @@
       }
      ],
      "counts": {
-      "board": 19,
+      "board": 18,
       "fight": 0,
       "riddle": 0,
       "seen": 2,
       "breakthrough": 0,
       "piece": 0
      },
-     "zhuli": 14,
-     "longest": 2117,
+     "zhuli": 16,
+     "longest": 2135,
      "roaming": 15,
      "side": []
     },
