@@ -164,11 +164,8 @@
           "en": "The herb garden is restless at night; Ahe wants you along."
         }
       ],
-      "_deals": "捉虫 (yaoyuan-zhuochong), 赶黄鼠狼 (chaifang-huangshulang — the 柴房's weasels come over the wall by night) and the 药园's night watch at the furnace (yaoyuan-kanlu: 「药气飘上后山」 · 「天亮的时候」).",
+      "_deals": "赶黄鼠狼 (chaifang-huangshulang — the 柴房's weasels come over the wall by night) and the 药园's night watch at the furnace (yaoyuan-kanlu: 「药气飘上后山」 · 「天亮的时候」). 捉虫 left this happening (2026-12-15, 灵田 build step 6): its rungs are dealt only as the field's bug round (rules/lingtian.mjs), and as the errand 九节菖蒲's board.",
       "deals": [
-        {
-          "task": "yaoyuan-zhuochong"
-        },
         {
           "task": "chaifang-huangshulang"
         },

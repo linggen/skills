@@ -21,7 +21,8 @@
 //   id, name {zh, en}, how {zh, en}   the level's name and its how-to text (howOf)
 //   spots [{zh, en}]                  the spots that leak, one or more; `cols` the grid's columns (3)
 //   need                              leaks caught to win          cap    drops in one leak
-//   limit                             ms until the rain stops      flood  puddles that lose the try
+//   limit                             ms until the rain stops      flood  puddles that lose the try (0: none — the rain
+//                                     never floods the try; the field's bug round, rules/lingtian.mjs roundLevel)
 //   dry                               puddles at most for the good grade
 //   lead                              ms the stain shows before the first drop
 //   gap [dusk, end]                   ms leak-wave to leak-wave    beat [dusk, end]  ms drop to drop
@@ -367,6 +368,12 @@ export function sounds(b, a) {
 /* The night lost: the floor a river, every basin back, the same rain again after a breath. */
 const flooded = (s) => ({ ...s, t: -CALM, k: 0, e: 0, basins: levelOf(s).spots.map(() => null), ...(s.full ? { full: s.full.map(() => null) } : {}), caught: 0, puddles: 0, busy: null, floods: (s.floods ?? 0) + 1, note: 'flood' });
 
+/** How a round went, for a host that settles it itself (the field's bug round, rules/lingtian.mjs `bugs`; the page mounts the
+    kit with `peek` and reads this once the mount settles): `caught` of `need`, `finished` (the rain stopped or `need` was
+    caught — a round that ran out is `finished` with `caught` short), and `played`: a hand was put to it — a basket set or a
+    wasted trip (`busy`) — so ✕ before the first move is free and after it is not. */
+export const report = (s) => ({ caught: s.caught ?? 0, need: levelOf(s).need, finished: Boolean(s.won), played: Boolean(s.busy != null || (s.caught ?? 0) > 0 || (s.basins ?? []).some((b) => b != null) || (s.full ?? []).some((f) => f != null)) });
+
 /** Lost the night again and again: the page may offer its 「算了，往下走」 (stuck.js). */
 export const stuck = (s) => (s.floods ?? 0) >= 3;
 
@@ -393,7 +400,7 @@ export function tick(state, ms) {
       if (b != null) s.basins[d.spot] = b + 1;
       else { s.puddles += 1; s.note = 'spill'; }
       s.k += 1;
-      if (s.puddles >= L.flood) return flooded(s);
+      if (L.flood && s.puddles >= L.flood) return flooded(s);
     } else {
       const b = s.basins[l.spot];
       if (b != null) {
@@ -469,7 +476,7 @@ function spotHtml(s, i, t, lang, L) {
 }
 
 /* The floor's count: wet past the level's dry, close to the flood in its last five. */
-const floorMark = (L, p) => (p >= L.flood - 5 ? 'is-wet is-near' : p > L.dry ? 'is-wet' : '');
+const floorMark = (L, p) => (L.flood && p >= L.flood - 5 ? 'is-wet is-near' : p > L.dry ? 'is-wet' : '');
 
 const bowls = (L, full) => `<div class="g-rain-pips" aria-hidden="true">${Array.from({ length: L.need }, (_, i) => `<i class="${i < full ? 'is-on' : ''}"></i>`).join('')}</div>`;
 
@@ -488,7 +495,7 @@ export function html(state, lang = 'zh') {
   const s = fit(state);
   const spots = L.spots.map((_, i) => spotHtml(s, i, t, lang, L)).join('');
   return `<div class="g-rain g-ink">`
-    + `<div class="g-rain-head g-head"><span>${t.full} <b>${full}</b> / ${L.need}</span><span class="${floorMark(L, s.puddles)}">${t.floor} <b>${s.puddles}</b> / ${L.flood}</span></div>`
+    + `<div class="g-rain-head g-head"><span>${t.full} <b>${full}</b> / ${L.need}</span><span class="${floorMark(L, s.puddles)}">${t.floor} <b>${s.puddles}</b>${L.flood ? ` / ${L.flood}` : ''}</span></div>`
     + bowls(L, full)
     + `<div class="g-rain-house"${L.cols ? ` style="--rain-cols:${Number(L.cols)}"` : ''}>${spots}</div>`
     + `<p class="g-line-say">${t[s.note] ?? ''}</p></div>`;

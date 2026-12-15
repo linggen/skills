@@ -2595,6 +2595,10 @@ found, opened, played and ended. tests/drawer.test.mjs, tests/drawer-lock.test.m
   its own boards stand by themselves — the drawer is held there and they earn the room's stage gate (tasks.mjs hostedHere).
 - **No board stands at a place by itself** outside a round: a place's pools say what the drawer may deal; an errand's board
   stands where the errand puts it, and 观里的事 deals its own.
+  One stated exception, like 开炉 (「开炉不算小游戏」): the **灵田's bug round** (build step 6, rules/lingtian.mjs `bugs`) — a patch
+  with bugs is a board he may play when he looks, not a card the drawer deals. It is the 捉虫 ladder's rung by his realm
+  (series.mjs levelFor, the field a place of its own) laid in the field's skin, ~30 s, costs 体力 only (no 修为 or 灵石); 捉虫 is
+  no longer in `drawer.practice` or 药园巡夜 (the errand 九节菖蒲 still asks it at the 药园). tests/lingtian-bugs.test.mjs.
 - **The page**: the round's game opens where its kind opens (a board on the stage alone, a fight, the 储物袋 with the 饭桶,
   a card the round opened — alone, as an opened board). Shutting that window is the round's ✕: the board's or the card's ✕, the
   储物袋's.

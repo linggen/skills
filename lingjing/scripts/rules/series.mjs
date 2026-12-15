@@ -250,10 +250,15 @@ const mijingLevel = (state, task) => (state.mijing?.run?.room?.board?.task === t
 export function seriesWon(s, content, state, task, now = new Date()) {
   const who = dealerOf(content, task);
   const lv = who === 'place' ? levelFor(content, state, task.game, { place: task.id, now, lane: task.id })?.id : who === 'branch' ? branchLevel(content, state, task.game, { place: task.id, now })?.id : who === 'mijing' ? mijingLevel(state, task) : null;
-  if (!lv) return;
-  const was = s.series?.[task.game]?.seen ?? [];
+  if (lv) seriesPlayed(s, task.game, lv);
+}
+/* THE ONE WRITE of a series' `seen` (in place on `s`): this level of `game` is behind him, so the series deals another next.
+   A place's or a room's win comes here through seriesWon; the 灵田's bug round (rules/lingtian.mjs `bugs`), which is no task,
+   comes here itself — tests/lingtian-bugs.test.mjs locks that no other rules file writes `.series`. */
+export function seriesPlayed(s, game, lv) {
+  const was = s.series?.[game]?.seen ?? [];
   if (was.includes(lv)) return;
-  s.series = { ...(s.series ?? {}), [task.game]: { ...(s.series?.[task.game] ?? {}), seen: [...was, lv] } };
+  s.series = { ...(s.series ?? {}), [game]: { ...(s.series?.[game] ?? {}), seen: [...was, lv] } };
 }
 // A save from before the series is carried by state.mjs seriesCarry: the page loads state.mjs, and this module's
 // imports reach node:fs (tests/page-imports.test.mjs).

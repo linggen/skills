@@ -12,6 +12,7 @@ import { loadContent } from '../scripts/content.mjs';
 import { look, VERBS } from '../scripts/rules.mjs';
 import { placeOf } from '../scripts/rules/world.mjs';
 import { gamesEver } from '../scripts/rules/rotation.mjs';
+import { practicePairs } from '../scripts/rules/drawer-games.mjs';
 
 process.env.LINGJING_STAMINA_LIMIT ??= '1';
 const content = loadContent();
@@ -140,34 +141,18 @@ test('a deal names its rung (`lv`, rules/series.mjs): the kit plays that one; a 
   assert.notDeepEqual(rain.newGame('2026-10-27|x|yaoyuan-zhuochong', 1, deal).sched, rain.newGame('2026-10-28|x|yaoyuan-zhuochong', 1, deal).sched, 'another day, another rain');
 });
 
-test('the 药园 pools it; the drawer\'s round on it stands it, Look deals the series\' rung for his realm, and a win deals the next unplayed', () => {
-  // A world without 观里的事 (since 2026-11-10 药园巡夜 deals 捉虫 there — tests/happenings.test.mjs); the board dealt by the
-  // 小游戏抽屉 (rules/drawer.mjs, 2026-12-09), played where he stands.
-  const p = placeOf(plain, 'yaoyuan');
-  assert.ok(gamesEver(p).includes('yaoyuan-zhuochong'));
+test('捉虫 left the dealers (灵田 build step 6): the drawer and 药园巡夜 no longer deal it; the 药园 still hosts it for the errand that asks, and the field deals its rungs (tests/lingtian-bugs.test.mjs)', () => {
+  // The errand 九节菖蒲 (quests/guan.json guan-jiujie-2) asks this board at the 药园: the place keeps it in its pool as the errand's
+  // route (rules/tasks.mjs hostsNow) — a pool is no dealer by itself ("no board stands at a place by itself", design.md § 小游戏抽屉).
+  assert.ok(gamesEver(placeOf(plain, 'yaoyuan')).includes('yaoyuan-zhuochong'), 'the errand\'s board is still hosted there');
+  assert.equal((plain.pools['drawer.practice'] ?? []).includes('yaoyuan-zhuochong'), false, 'out of the 小游戏抽屉\'s pool');
+  assert.equal(practicePairs(plain).some(([id]) => id === 'yaoyuan-zhuochong'), false, 'so the drawer has no pair for it');
+  const dealt = (content.happenings?.happenings ?? []).flatMap((h) => h.deals ?? []).map((d) => d.task);
+  assert.equal(dealt.includes('yaoyuan-zhuochong'), false, 'no 观里的事 deals it');
+  assert.ok(dealt.includes('yaoyuan-kanlu') && dealt.includes('chaifang-huangshulang'), 'the 药园巡夜 keeps its others');
+  // …and the errand still has its board where it sends him.
   const SAVE = JSON.parse(fs.readFileSync(new URL('./fixtures/saves/waimen.json', import.meta.url), 'utf8'));
-  const day = (k) => new Date(2026, 9, 27 + k, 10);
-  const here = (now, extra = {}) => ({ ...SAVE, place: 'yaoyuan', tier: 'qi', step: 1, progress: 100, stamina: 100, stamina_at: now.toISOString(), ...extra });
-  const dealt = (s, now) => {
-    const r = VERBS.drawer({ ...s, drawer: { seq: 0, plays: {}, closes: {}, ...(s.drawer ?? {}), round: null, offer: { id: 'board:yaoyuan-zhuochong', seq: s.drawer?.seq ?? 0 } } }, plain, { now, quests: [] }, { action: 'play' });
-    assert.equal(r.result.ok, true, JSON.stringify(r.result));
-    return r.state;
-  };
-  const now = day(0), c = { now, quests: [] };
-  const s = dealt(here(now), now);
-  const row = look(s, plain, c).tasks.find((t) => t.id === 'yaoyuan-zhuochong');
-  assert.ok(row, 'the round stands it');
-  assert.equal(row.practice, true);
-  assert.equal(row.deal.lv, 'yaoyuan-yichong', '练气一层 (小成): his own phase\'s rung first');
-  assert.equal(row.how, ROW.levels.find((l) => l.id === 'yaoyuan-yichong').how.zh, 'the frame says the dealt rung\'s own how (its 瓢虫)');
-  const won = VERBS.win(s, plain, c, { id: 'yaoyuan-zhuochong', stars: 3 });
-  assert.equal(won.result.ok, true, JSON.stringify(won.result));
-  assert.deepEqual(won.state.series?.rain?.seen, ['yaoyuan-yichong'], 'the rung behind him');
-  const done = VERBS.task(won.state, plain, c, { action: 'done', id: 'yaoyuan-zhuochong' });
-  assert.equal(done.result.ok, true, JSON.stringify(done.result));
-  assert.ok(done.state.progress > 100, 'a practice board pays its minutes');
-  const tomorrow = day(2), again = dealt({ ...done.state, stamina: 100, stamina_at: tomorrow.toISOString() }, tomorrow);
-  const next = look(again, plain, { now: tomorrow, quests: [] }).tasks.find((t) => t.id === 'yaoyuan-zhuochong');
-  assert.equal(next?.deal?.lv, 'yaoyuan-3', 'two days on, the next unplayed rung of his own phase');
+  const now = new Date(2026, 9, 27, 10);
+  const e = { ...SAVE, place: 'yaoyuan', tier: 'qi', step: 1, progress: 100, stamina: 100, stamina_at: now.toISOString(), quests: { 'guan-jiujie-2': { took: '2026-10-27' } } };
+  assert.ok(look(e, plain, { now, quests: [] }).tasks.some((t) => t.id === 'yaoyuan-zhuochong'), 'the errand\'s board stands at the 药园');
 });
-
