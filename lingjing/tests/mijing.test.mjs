@@ -36,6 +36,7 @@ function atDoor(keys = 3) {
     try { cached = playTo(content, { ...newState(content, 'zh', NOW), seed: SEED }, 'wm-yaban', { now: NOW }).state; } finally { delete process.env.LINGJING_STAMINA_LIMIT; }
   }
   const s = structuredClone(cached);
+  delete s.lingtian; // the bot that walked the story may have lost a fight on the way and left the 狰 tired (rules/lingtian.mjs zhengTired): not this test's subject
   s.place = 'shimen';
   s.bag[M.key] = keys;
   return s;
@@ -213,7 +214,7 @@ test('秘境令 drops: a 兽潮 night always, a pool\'s beast now and then — n
 });
 
 test('a run: 气血 carried from fight to fight, a board\'s stars cost it, a 灵泉 heals, the 大妖 clears it and pays', () => {
-  let s = call('mijing', atDoor(), { action: 'enter', tier: 1, seed: 'clear' }).state;
+  let s = call('mijing', atDoor(), { action: 'enter', tier: 1, seed: 'clear2' }).state; // 'clear' dealt a fight no line of the bot wins once the 狰 is one forced card of the ten (step 8): a deal shift, another seed
   // A card duel on the way (a map deals it once at most, anywhere): the first row's rooms, for the fight's 气血 to carry.
   for (const r of run(s).map.layers[0]) Object.assign(r, { kind: 'yao', deal: 'duel' });
   const r0 = run(s);

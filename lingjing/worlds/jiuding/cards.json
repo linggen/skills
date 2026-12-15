@@ -2663,8 +2663,9 @@
       "effect": {
         "draw": 1
       },
-      "art": "art/zheng.webp",
-      "art_source": "古本原图 — 见 art/CREDITS.md（山海经的妖用古本，不由模型重画）。",
+      "art": "art/lingtian/zheng/card-you.webp",
+      "art_source": "Q版淡墨的小狰 (灵田 · 狰, Hanli 2026-12-14 「狰卡牌上的图也用上面这个Q版的吧」)；每个阶段的画等 10b 画好再换 —— 这一行的 art 是 幼崽 的。",
+      "_about": "灵田 · 狰 (rules/lingtian.mjs): 幼崽 is this row; 成年 · 灵兽 · 独角生光 are the rows below (lingtian.json zheng.stages[].card). His fight deals the stage's row, always (rules/cards.mjs fightDeck); 攻/血 are these numbers plus the 层 lift (zhengAt), the frame is the stage's (rules/pin.mjs STAGE_PINS). The wild 狰 an enemy plays has its own row, `zheng-wild`.",
       "from": [
         {
           "kind": "tame",
@@ -2677,6 +2678,99 @@
           "src": "书"
         }
       ]
+    },
+    {
+      "id": "zheng-wild",
+      "kind": "minion",
+      "is": "beast",
+      "name": {
+        "zh": "狰",
+        "en": "Five-tailed Leopard"
+      },
+      "cost": 2,
+      "element": "fire",
+      "atk": 2,
+      "hp": 2,
+      "keywords": [
+        "battlecry"
+      ],
+      "effect": {
+        "draw": 1
+      },
+      "_token": true,
+      "_wild": "zheng",
+      "art": "art/zheng.webp",
+      "art_source": "古本原图 — 见 art/CREDITS.md（山海经的妖用古本，不由模型重画）。",
+      "_about": "The WILD 狰's own card (creatures.json zheng.deck): the old print and the old 钻石 frame (rules/pin.mjs WILD_PINS). Never held, dealt or collected (`_token`, no `from`) — his own 狰 is the `zheng` row and its stage rows, which grow (灵田 · 狰, lingtian.json zheng.stages)."
+    },
+    {
+      "id": "zheng-cheng",
+      "kind": "minion",
+      "is": "beast",
+      "name": {
+        "zh": "成年狰",
+        "en": "Grown Zheng"
+      },
+      "cost": 3,
+      "element": "fire",
+      "atk": 3,
+      "hp": 3,
+      "keywords": [
+        "battlecry"
+      ],
+      "effect": {
+        "draw": 1
+      },
+      "_stage": "zheng",
+      "art": "art/lingtian/zheng/card-you.webp",
+      "art_source": "同 幼崽 的画，等 10b 画好各阶段再换 (rules/lingtian.mjs zheng.stages).",
+      "_about": "灵田 · 狰 的 成年狰 阶段牌 (lingtian.json zheng.stages): no `from` — never dealt or collected as a card, it is the 狰's own face while it stands at this stage (rules/cards.mjs fightDeck)."
+    },
+    {
+      "id": "zheng-lingshou",
+      "kind": "minion",
+      "is": "beast",
+      "name": {
+        "zh": "灵兽狰",
+        "en": "Spirit Zheng"
+      },
+      "cost": 4,
+      "element": "fire",
+      "atk": 5,
+      "hp": 5,
+      "keywords": [
+        "battlecry"
+      ],
+      "effect": {
+        "draw": 1
+      },
+      "_stage": "zheng",
+      "art": "art/lingtian/zheng/card-you.webp",
+      "art_source": "同 幼崽 的画，等 10b 画好各阶段再换 (rules/lingtian.mjs zheng.stages).",
+      "_about": "灵田 · 狰 的 灵兽狰 阶段牌 (lingtian.json zheng.stages): no `from` — never dealt or collected as a card, it is the 狰's own face while it stands at this stage (rules/cards.mjs fightDeck)."
+    },
+    {
+      "id": "zheng-guang",
+      "kind": "minion",
+      "is": "beast",
+      "name": {
+        "zh": "独角狰",
+        "en": "Lit-horn Zheng"
+      },
+      "cost": 4,
+      "element": "fire",
+      "atk": 6,
+      "hp": 6,
+      "keywords": [
+        "battlecry"
+      ],
+      "effect": {
+        "draw": 1
+      },
+      "_stage": "zheng",
+      "art": "art/lingtian/zheng/card-you.webp",
+      "art_source": "同 幼崽 的画，等 10b 画好各阶段再换 (rules/lingtian.mjs zheng.stages).",
+      "_about": "灵田 · 狰 的 独角狰 阶段牌 (lingtian.json zheng.stages): no `from` — never dealt or collected as a card, it is the 狰's own face while it stands at this stage (rules/cards.mjs fightDeck)."
     },
     {
       "id": "doufu-xishi",

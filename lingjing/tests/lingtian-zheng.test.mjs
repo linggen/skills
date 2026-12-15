@@ -231,11 +231,13 @@ test('stages follow the 层: cub, grown at 4, spirit beast at 10 (past the first
   assert.equal(lvl10.stage.id, 'lingshou');
 });
 
+const DEALT = { you: { pet: { id: 'zheng' } } }; // a fight's frozen setup that dealt the 狰 in (rules/cards.mjs fightSetup `you.pet`)
+
 test('tired: a lost fight tires it for `tired_hours` — fights only; feeding works, its 层 and exp stand, it is never hurt', () => {
   const s = at(3, 100, { lingtian: { ...at(3, 100).lingtian, basket: { 'luobo:0': 2 } } });
   const before = zOf(s);
   const lost = structuredClone(s);
-  zhengTired(content, lost, START);
+  zhengTired(content, lost, START, DEALT);
   assert.equal(s.lingtian.zheng.tired_until, null, 'the caller\'s save is the one written');
   assert.equal(lost.lingtian.zheng.tired_until, hours(Z.tired_hours).toISOString());
   assert.equal(Z.tired_hours, 24);
@@ -251,18 +253,22 @@ test('tired: a lost fight tires it for `tired_hours` — fights only; feeding wo
   assert.ok(fed.state.lingtian.zheng.exp > before.exp);
   // a second loss never shortens it; a later one moves it on
   const again = structuredClone(lost);
-  zhengTired(content, again, hours(10));
+  zhengTired(content, again, hours(10), DEALT);
   assert.equal(again.lingtian.zheng.tired_until, hours(34).toISOString());
   const earlier = structuredClone(again);
-  zhengTired(content, earlier, hours(5));
+  zhengTired(content, earlier, hours(5), DEALT);
   assert.equal(earlier.lingtian.zheng.tired_until, hours(34).toISOString());
+  // a fight it sat out cannot tire it (step 8: the setup carries `you.pet` only when the 狰 was dealt in)
+  const sat = structuredClone(s);
+  zhengTired(content, sat, START, { you: {} });
+  assert.deepEqual(sat, s, 'a fight without the 狰 writes nothing');
   // nothing before the field opens
   const early = playedTo('wm-yaoyuan');
-  zhengTired(content, early, START);
+  zhengTired(content, early, START, DEALT);
   assert.equal(early.lingtian, undefined);
   // a save with no field yet gets one with its starting seeds when the first loss writes it
   const fresh = { ...pastYaoyuan };
-  zhengTired(content, fresh, START);
+  zhengTired(content, fresh, START, DEALT);
   assert.equal(fresh.lingtian.zheng.tired_until, hours(24).toISOString());
   assert.deepEqual(fresh.lingtian.seeds, { 'luobo:0': 3 });
 });

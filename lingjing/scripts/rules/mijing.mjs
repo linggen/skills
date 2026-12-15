@@ -639,7 +639,7 @@ export function mijingDuel(state, content, ctx, args) {
   delete s.fight;
   const won = played.outcome === 'won';
   recordDuelOutcome(s, creature.id, played.outcome, args.lesson);
-  if (played.outcome === 'lost') zhengTired(content, s, ctx.now); // the 狰 sits out a day (rules/lingtian.mjs; tasks.mjs the other place)
+  if (played.outcome === 'lost') zhengTired(content, s, ctx.now, setup); // the 狰 sits out a day (rules/lingtian.mjs; tasks.mjs the other place)
   const firsts = creature.person ? {} : meetBeast(s, creature.id, won, ctx.now);
   // What the fight spent of his own: the pills taken and the 符 spent (rules/cards.mjs spentCharms), win or lose.
   const used = [...played.log.filter(e => e.act === 'pill' && e.who === 'you').map(e => e.id), ...spentCharms(content, setup, played)];

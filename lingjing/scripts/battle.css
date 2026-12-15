@@ -400,6 +400,20 @@
   .pin-yin > .bpin, .pin-yin .rv-frame { --corner: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%228%22 fill=%22%23D2D8DE%22 stroke=%22%235E6B79%22 stroke-width=%222%22/%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%222%22 fill=%22%2355616F%22/%3E%3C/svg%3E"); }
 }
 
+/* 灵田 · 狰: the 层 and the five 五行 seals on his 狰's card (battle-card.js petHtml). The 层 on the top edge, the seals down the right edge; an unfed seal
+   is a pale ring, a half-fed one half lit, a full one burns in its element's colour. Above the frame band like the corner stats. */
+.bceng, .bwxs { position: absolute; z-index: 4; pointer-events: none; }
+.bceng { left: 50%; top: 4px; transform: translateX(-50%); padding: 0 4px; border-radius: 3px; background: rgba(243, 238, 226, 0.92); box-shadow: 0 0 0 1px rgba(31, 28, 24, 0.35); font: 600 10px/14px var(--serif); color: var(--ink); white-space: nowrap; }
+.bceng .balone { display: none; }
+.bwxs { right: 3px; top: 30%; display: flex; flex-direction: column; gap: 2px; }
+.bwx { display: grid; place-items: center; width: 14px; height: 14px; border-radius: 50%; font: normal 9px/1 var(--serif); color: var(--el); background: rgba(243, 238, 226, calc(.55 + .4 * var(--eaten, 0))); box-shadow: 0 0 0 1px color-mix(in srgb, var(--el) calc(30% + 70% * var(--eaten, 0)), transparent); opacity: calc(.55 + .45 * var(--eaten, 0)); }
+.bwx.full { color: #FFF8DF; background: var(--el); box-shadow: 0 0 0 1px var(--el), 0 0 7px var(--el); opacity: 1; }
+.bminion .bceng { left: auto; right: 2px; top: auto; bottom: 24px; transform: none; font-size: 8px; line-height: 11px; padding: 0 2px; }
+.bminion .bceng .bfull { display: none; }
+.bminion .bceng .balone { display: inline; }
+.bminion .bwxs { right: 2px; top: 36%; gap: 1px; }
+.bminion .bwx { width: 10px; height: 10px; font-size: 7px; }
+
 /* Keep the corner stats above the band and its ornaments, without moving them. */
 :is(.bleaf, .bminion):is(.pin-yin, .pin-jin, .pin-baoshi, .pin-zuanshi) > :is(.batk, .bhp) { z-index: 4; }
 .bleaf:is(.pin-yin, .pin-jin, .pin-baoshi, .pin-zuanshi) { padding: max(4.5px, calc(6% + 1.5px)); padding-bottom: max(14px, calc(6% + 1.5px)); }

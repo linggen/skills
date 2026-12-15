@@ -51,5 +51,6 @@ export function oddsWithin(setup, catalog, deals, low, high, from = { won: 0, k:
   return { won, k, out: k < deals ? outOf() : null, win: won / deals };
 }
 
-/* A setup's key for the page's keeping: what decides the fight, not the deal. */
-export const oddsKey = setup => JSON.stringify({ you: { ...setup.you, fresh: undefined }, foe: setup.foe });
+/* A setup's key for the page's keeping: what decides the fight, not the deal — and not what only draws it: `fresh` (新) and `pet` (the 狰's 层 and seals
+   on its face, in the language of the save; its numbers are in `lifts`). */
+export const oddsKey = setup => JSON.stringify({ you: { ...setup.you, fresh: undefined, pet: undefined }, foe: setup.foe });

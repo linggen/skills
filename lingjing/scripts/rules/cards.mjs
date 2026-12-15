@@ -14,6 +14,7 @@ import { atLevel, clampTo, powerKnobs, powerOf } from './power.mjs';
 import { chapterLabel, huiLabel, huiNow, sceneHui, zhNumber } from './hui.mjs';
 import { PINS, pinRow } from './pin.mjs';
 import { lendOf } from './lend.mjs';
+import { lingtianOpen, zhengCards, zhengDeal } from './lingtian.mjs';
 
 /* ── 斗法 v3: the ten cards a player takes in ──
    Until the skill tree picks a deck, the deck is WHO THEY ARE: the cards of
@@ -83,11 +84,25 @@ export function strikeOf(content, state) {
    unworn. (Until 2026-11-04 the strike joined his hand and the ten were dealt again from it: with a big hand the curve could
    leave the strike out and reshuffle the rest — Hanli's 灵草谷, 「带了火柴还是遁走了」: no 火柴 in the ten, and 金刃 gone.) */
 export function fightDeck(content, state, o = {}) {
-  const ten = deckFor(content, state, o), id = strikeOf(content, state);
-  if (!id || ten.includes(id)) return ten;
+  const field = lingtianOpen(content, state), pet = field ? zhengDeal(content, state, o.now) : null;
+  // His 狰 is one card of his ten, the stage's own row, and never two (灵田 · 狰, build step 8): every 狰 row is out of the deal
+  // below and the stage's goes in after — and a tired one is simply not dealt (zhengDeal).
+  const ten = deckFor(content, field ? withoutCards(content, state, zhengCards(content)) : state, o), strike = strikeOf(content, state);
+  const kept = [strike, pet?.id].filter(Boolean);
+  return kept.reduce((deck, id) => putIn(content, state, deck, id, kept), ten);
+}
+/* The state as it is dealt from with some cards out of it: not held, not picked. */
+function withoutCards(content, state, ids) {
+  const out = new Set(ids);
+  return { ...state, cards: ownedCards(content, state).filter(id => !out.has(id)), ...(Array.isArray(state.deck) ? { deck: state.deck.filter(id => !out.has(id)) } : {}) };
+}
+/* A card forced into the ten: appended while there is room, else in the place of the cheapest card, the last dealt of them (a
+   filled card before one he picked) — never one of `keep`, the forced cards already in. */
+function putIn(content, state, ten, id, keep) {
+  if (ten.includes(id)) return ten;
   if (ten.length < MODES.pve.deck) return [...ten, id];
   const catalog = cardCatalog(content), picked = new Set(pickedCards(content, state));
-  const rank = i => (picked.has(ten[i]) ? 100 : 0) + (catalog[ten[i]]?.cost ?? 1);
+  const rank = i => (keep.includes(ten[i]) ? 1000 : 0) + (picked.has(ten[i]) ? 100 : 0) + (catalog[ten[i]]?.cost ?? 1);
   const at = ten.reduce((best, _, i) => (rank(i) <= rank(best) ? i : best), 0);
   return ten.map((c, i) => (i === at ? id : c));
 }
@@ -329,10 +344,12 @@ export function fightSetup(content, state, creature0, now, game = null, deal = n
   // 银月 is a member, never a card in hand: asleep in the 木牌 through 卷一, she stands in the row from the 卷 she wakes in.
   const lend = lendOf(content, duelLost(state, creature.id), state.duel_lesson?.[creature.id] ?? state.duel_streak_lesson);
   const withHer = party.some(m => m.id === 'yinyue');
-  const gear = gearFight(content, state), lifts = withHer ? herLifts(content, state) : null;
+  const gear = gearFight(content, state), pet = lingtianOpen(content, state) ? zhengDeal(content, state, now) : null;
+  // Lifts: 银月's and the 狰's, one object (battle.js bodyOf / effectOf / keywordsOf read it by card id).
+  const lifts = { ...(withHer ? herLifts(content, state) : null), ...(pet?.lift ? { [pet.id]: pet.lift } : {}) };
   // Before the root test (the 三试 comes first) he fights with what no root claims:
   // the rootless things he holds (deckFor reads no roots, so a 功法 stays out).
-  const deck = fightDeck(content, state, { ten: evenDuel(content, state, creature) });
+  const deck = fightDeck(content, state, { ten: evenDuel(content, state, creature), now });
   // 新: a card gained and not yet played (cards_new), marked in the hand until it is.
   const fresh = (state.cards_new ?? []).filter(id => deck.includes(id));
   // 丹囊: the pills he carries in (his last pick, as the bag still holds them).
@@ -353,7 +370,9 @@ export function fightSetup(content, state, creature0, now, game = null, deal = n
       ...(party.length ? { party } : {}),
       ...(fresh.length ? { fresh } : {}),
       ...(pouch.length ? { pouch } : {}),
-      ...(lifts ? { lifts } : {}),
+      ...(Object.keys(lifts).length ? { lifts } : {}),
+      // 灵田 · 狰: the 层 and seals its card's face draws (battle-card.js ctx.pet) — only when it is in this ten.
+      ...(pet && deck.includes(pet.id) ? { pet: pet.pet } : {}),
       // 望气: how much of the beast's plan he can read — the scroll (items
       // `learn`), or the day's reading at 吉/大吉.
       ...(insight ? { insight } : {}),

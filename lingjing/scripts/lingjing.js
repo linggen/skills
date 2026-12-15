@@ -2345,7 +2345,7 @@ function boutCtx() {
     foeName: c.name, foeArt: c.art ? `${artBase()}${c.art}` : null,
     youName: look.name ?? '', herName: look.companion?.name ?? null, herCard: look.companion?.id ?? null,
     // 小队 (battle-party.js): who stands beside him, and the cards new since the last fight (新).
-    party: bout.brief.setup?.you?.party ?? [], fresh: bout.brief.setup?.you?.fresh ?? [],
+    party: bout.brief.setup?.you?.party ?? [], fresh: bout.brief.setup?.you?.fresh ?? [], pet: bout.brief.setup?.you?.pet ?? null,
     // 丹囊 (danang.js): each pill's name and painting, from the world's items.
     ...pillWords(),
     // The closing card waits for the rules' word, not for the last blow (the room's, games/kapai.js).

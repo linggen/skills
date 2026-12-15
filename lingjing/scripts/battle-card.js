@@ -483,7 +483,7 @@ export function minionHtml(m, side, index, ctx, picked) {
     </span>
     <span class="bname">${name(m, ctx.lang)}</span>
     <span class="batk">${shown(ctx.st, side === 'theirs' ? dealt(ctx.st, 'foe', m.atk, m.element, null) : m.atk)}</span><span class="bhp">${shown(ctx.st, m.hp)}</span>
-    ${marks.length ? statusHtml(parts) : ''}${badge}
+    ${side === 'mine' ? petHtml(m.id, ctx) : ''}${marks.length ? statusHtml(parts) : ''}${badge}
   </button>`;
 }
 
@@ -501,6 +501,17 @@ const artOf = (c, ctx) => (c?.art ? `${ctx.artBase ?? ''}${c.art}` : null);
 /* 框 — the card's 品 drawn as its frame (design.md § 斗法 v4 · 品 · 框): one mark laid over the leaf, never in its flow, so
    the rule text keeps every pixel it had. 凡 has none: a plain card's markup is what it always was. */
 const pinMark = (pin) => (pinClass(pin) ? `<i class="bpin" aria-hidden="true"></i>` : '');
+/* 灵田 · 狰 (build step 8): his 狰's card carries its 层 and its five 五行 seals — read off `ctx.pet` (the setup's `you.pet`, rules/lingtian.mjs
+   zhengDeal), drawn only on HIS card of that id (the wild 狰 plays the same row on the beast's side: no 层 there). A seal lights in
+   proportion to what it has eaten and burns when full. */
+function petHtml(id, ctx) {
+  const pet = ctx.pet;
+  if (!pet || pet.id !== id) return '';
+  const seals = pet.seals.map(x => `<i class="bwx el-${esc(x.el)}${x.full ? ' full' : ''}" style="--eaten:${x.part}">${GLYPH[x.el] ?? ''}</i>`).join('');
+  // The full name on a card (练气九层); a body on the rank is 98px wide and says the 层 alone (9层 / L9).
+  const alone = ctx.lang === 'en' ? `L${pet.ceng}` : `${pet.ceng}层`;
+  return `<b class="bceng" title="${esc(pet.layer)}"><span class="bfull">${esc(pet.layer)}</span><span class="balone">${esc(alone)}</span></b><span class="bwxs" aria-hidden="true">${seals}</span>`;
+}
 function leafHtml(c, ctx, o = {}) {
   const pic = artOf(c, ctx), pin = ctx.pins?.[c.id];
   const body = c.kind === 'minion' ? `<span class="batk">${o.atk ?? c.atk}</span><span class="bhp">${o.hp ?? c.hp}</span>` : '';
@@ -511,7 +522,7 @@ function leafHtml(c, ctx, o = {}) {
       <span class="bname">${name(c, ctx.lang)}</span>
       <small class="btext">${o.text ?? esc(sayEffect(c, ctx))}</small>
       ${body}
-      ${o.why ? `<small class="bwhy">${esc(o.why)}</small>` : ''}
+      ${o.why ? `<small class="bwhy">${esc(o.why)}</small>` : ''}${o.pet ? petHtml(c.id, ctx) : ''}
     </span>`;
 }
 
@@ -570,7 +581,7 @@ function handHtml(st, ctx, picked) {
     const shownWhy = why && why !== 'not-your-turn' ? (w.why[why] ?? why) : null;
     const text = `${esc(sayEffect({ ...c, effect: shownEffect(st, st.you, effectOf(st.you, c)), keywords: keywordsOf(st.you, c) }, ctx))}${liftOf(st.you, c, ctx)}${onBeast(st, c, ctx)}${backlash(st, c, ctx)}`;
     return `<button class="bcard el-${esc(c.element ?? 'none')}${herOf(id, ctx)}${c.lent ? ' lent' : ''}${held ? ' held' : ''}${why ? ' dim' : ''}${!why && !held ? ' can' : ''}" data-spot="hand" data-index="${index}" data-id="${esc(id)}" style="${fanOf(index, n)}"${why ? ` title="${esc(w.why[why] ?? why)}"` : ''}>
-      ${leafHtml(c, ctx, { cost: costOf(st.you, c), atk: shown(st, b.atk), hp: shown(st, b.hp), text, why: shownWhy })}${sealHtml(c, st, ctx)}${freshHtml(id, ctx)}${c.lent ? `<span class="blent-mark">${ctx.lang === 'en' ? 'Lent' : '借'}</span>` : ''}
+      ${leafHtml(c, ctx, { cost: costOf(st.you, c), atk: shown(st, b.atk), hp: shown(st, b.hp), text, why: shownWhy, pet: true })}${sealHtml(c, st, ctx)}${freshHtml(id, ctx)}${c.lent ? `<span class="blent-mark">${ctx.lang === 'en' ? 'Lent' : '借'}</span>` : ''}
     </button>`;
   }).join('');
 }

@@ -35,7 +35,8 @@
 // 人间功课 done — never a step count.
 // The 狰 (build step 4) is his pet on his own ladder: `zhengAt` is the one place that decides its 层 — exp from the herbs it is
 // fed, held at a limit and never lost: never above his 层 + `cap_over`, and stopped at a realm's ninth 层 until a 妖丹 is fed.
-// A lost fight tires it a day (`zhengTired`, called where a card fight's loss is settled); it is never hurt, never starves.
+// A lost fight it was dealt into tires it a day (`zhengTired`, called where a card fight's loss is settled); it is never hurt, never starves.
+// In 斗法 (build step 8) it is always one card of his ten (`zhengDeal`: the stage's own row, its lift, its face's `pet`), unless tired.
 // 昨夜灵田 (build step 5): `nightRaw` is the one place that decides what the night away did — what ripened, what bugs came, whether
 // 银月 ate a ripe herb or tended the field (water, bugs), what the 狰 did — from the record, the clock and the save's seed, on every
 // read, writing nothing. The record's `last_act` (written by `moved`, the move's one door) is when he last worked the field. His
@@ -45,7 +46,7 @@
 // by a sure move — `roundLevel` is the one place that lays the skin on the rung the series deals (`levelFor`, the field a place of
 // its own); the page plays it and reports how many it caught (the page is its only witness: `bugs` is refused to Ling and 银月),
 // and `bugs --caught` settles it through `moved`: 体力 only, the patch always cleared, one more herb for a round caught enough.
-// Not yet (later steps): the 狰 as a card (step 8), 灵泉 levels.
+// Not yet (later steps): 灵泉 levels, the 狰's stage paintings (10b), the 守墙关 unit.
 import { dayKey, itemName, lockSay, lockedOf, periodStart, pick } from '../state.mjs';
 import { FEEDS } from '../wuxing.js';
 import { isOnce } from './chores.mjs';
@@ -53,6 +54,7 @@ import { herAway } from './companion.mjs';
 import { clone, refuse, spendStamina } from './core.mjs';
 import { hash, stream } from './fantong-roll.mjs';
 import { levelOf, stonesAt } from './playpay.mjs';
+import { STAGE_PINS } from './pin.mjs';
 import { levelFor, seriesPlayed } from './series.mjs';
 
 const HOUR = 3_600_000;
@@ -242,6 +244,20 @@ function herbExp(content, z, id, age) {
   return Math.max(1, Math.round(f.ceng * (e.per_ceng ?? 0) * (e.age_mult ?? 1) ** age * fav));
 }
 
+/* The 狰's card at a stage (build step 8): which row of cards.json it is (`card`, the stage's), its frame (rules/pin.mjs STAGE_PINS),
+   the 攻/血 it stands at (the row's own plus the lift), and the lift itself — what `fightSetup` hands the fight as `you.lifts`
+   (battle.js bodyOf / effectOf / keywordsOf read it): each 层 past the stage's first adds `card.per_ceng` (rounded), and a FULL seal adds
+   what `seal.gives` says. Nothing here is a number of its own: the table and the card row decide. */
+function cardAt(content, z, stage, L, seals) {
+  const row = stage ? (content.cards?.cards ?? []).find(c => c.id === stage.card) : null;
+  if (!row) return {};
+  const per = z.card?.per_ceng ?? {}, steps = L - stage.from, lift = {};
+  const add = (key, n) => { if (n) lift[key] = (lift[key] ?? 0) + n; };
+  for (const key of ['atk', 'hp']) add(key, Math.round(steps * (per[key] ?? 0)));
+  for (const s of seals.filter(x => x.full)) for (const [key, n] of Object.entries(z.seal?.gives?.[s.wx] ?? {})) add(key, n);
+  return { card: row.id, frame: STAGE_PINS[row.id] ?? null, atk: row.atk + (lift.atk ?? 0), hp: row.hp + (lift.hp ?? 0), lift };
+}
+
 /* The 狰 as it stands — THE ONE PLACE its 层 is decided (every view, the card and the fight read it; nothing else sets one).
    Its exp (held, never lost) gives a 层; that 层 is held down by two limits: never above his own 层 + `cap_over` (Hanli
    2026-12-14), and never past the realm line it has not been given a 妖丹 for (`yaodan` of them spent: the line out of realm
@@ -260,13 +276,15 @@ export function zhengAt(content, state, field, now) {
   const stage = [...(z.stages ?? [])].reverse().find(s => L >= s.from) ?? null;
   const item = line < top && L === line ? (z.gate?.items ?? [])[Math.min(Math.floor(L / LAYERS) - 1, (z.gate?.items?.length ?? 1) - 1)] ?? null : null;
   const until = Date.parse(rec.tired_until ?? '');
+  const seals = FIVE.map(wx => { const n = Math.min(z.seal?.full ?? 0, rec.wx[wx] ?? 0); return { wx, el: ELEMENT[wx], n, full: n >= (z.seal?.full ?? Infinity) }; });
   return {
     L, layer: layerName(content, L, lang), exp: rec.exp,
     stage: stage ? { id: stage.id, name: pick(stage.name, lang) } : null,
+    ...cardAt(content, z, stage, L, seals),
     cap: { L: cap, layer: layerName(content, cap, lang) },
     next: L < top ? { exp: Math.max(0, expFor(z, L + 1) - rec.exp), ready, blocked } : null,
     gate: item ? { item, name: itemName(itemOf(content, item), state, lang) ?? item } : null,
-    seals: FIVE.map(wx => { const n = Math.min(z.seal?.full ?? 0, rec.wx[wx] ?? 0); return { wx, n, full: n >= (z.seal?.full ?? Infinity) }; }),
+    seals,
     tired: now.getTime() < until, tired_until: Number.isFinite(until) ? rec.tired_until : null,
   };
 }
@@ -277,11 +295,37 @@ export const zhengNow = (content, state, now) => {
   return field ? zhengAt(content, state, field, now) : null;
 };
 
-/* A card fight of his was lost (called where the loss is settled — rules/tasks.mjs, rules/mijing.mjs): the 狰 is tired for
-   `tired_hours` — it sits out fights; feeding still works, it is never hurt. Writes the save given (as recordDuelOutcome
+/* ── The 狰 in 斗法 (build step 8) ── */
+
+/* The rows of cards.json that are the 狰 at some stage (lingtian.json `zheng.stages[].card`). */
+export const zhengCards = content => (zhengTable(tableOf(content)).stages ?? []).map(s => s.card);
+
+/* What a fight deals of the 狰: its stage's card, the `pet` the card's face draws (层 and seals — battle-card.js ctx.pet), and its
+   lift (zhengAt) — or null: the field is not open, or it is tired and sits this one out (feeding still works). `now` is the
+   fight's door; without one nothing is tired (a view of the ten that has no clock). The ONE place the deal reads the 狰;
+   rules/cards.mjs fightDeck and fightSetup call it. */
+export function zhengDeal(content, state, now) {
+  const field = fieldOf(content, state);
+  if (!field) return null;
+  const z = zhengAt(content, state, field, now ?? new Date(0));
+  if (!z.card || (now && z.tired)) return null;
+  const whole = zhengTable(tableOf(content)).seal?.full || 1;
+  const pet = { id: z.card, L: z.L, ceng: ((z.L - 1) % LAYERS) + 1, layer: z.layer, stage: z.stage, seals: z.seals.map(({ wx, el, n, full }) => ({ wx, el, n, full, part: Math.round((n / whole) * 100) / 100 })) };
+  return { id: z.card, pet, lift: Object.keys(z.lift).length ? z.lift : null };
+}
+
+/* Why the 狰's card is not in today's ten, in one line — null when it is dealt (or the field is not open). The 装备 page's card list says it. */
+export function zhengRestSay(content, state, now) {
+  const z = zhengNow(content, state, now);
+  return z?.tired ? wordsOf(tableOf(content), state.lang).zheng_tired ?? null : null;
+}
+
+/* A card fight of his was lost (called where the loss is settled — rules/tasks.mjs, rules/mijing.mjs, with the fight's frozen
+   `setup`): the 狰 is tired for `tired_hours` — it sits out fights; feeding still works, it is never hurt. Only a fight it was
+   dealt into tires it (`setup.you.pet`, set by fightSetup): a fight it sat out cannot. Writes the save given (as recordDuelOutcome
    does) — this module stays the only writer of the field. Nothing before the field opens. */
-export function zhengTired(content, state, now) {
-  if (!lingtianOpen(content, state)) return;
+export function zhengTired(content, state, now, setup) {
+  if (!lingtianOpen(content, state) || !setup?.you?.pet) return;
   const field = clone(fieldOf(content, state)), rec = zhengRec(field);
   const until = new Date(now.getTime() + (zhengTable(tableOf(content)).tired_hours ?? 0) * HOUR);
   field.zheng = { ...rec, tired_until: Date.parse(rec.tired_until ?? '') > until.getTime() ? rec.tired_until : until.toISOString() };

@@ -271,7 +271,7 @@ export function shuffle(ids, seed) {
 
 /* `setup` is the configuration locked at the door (design.md § 副本契约):
    { mode, seed, you: { tier, step, root, deck, extra, power?, armor?, ward?, boost?, wounds?, lifts?, insight?, fatigue? (false: a dry deck costs nothing) }, foe: { tier, root, deck, hp?, signature?, feint? } }
-   `lifts` is { cardId: { atk, hp, heal, damage, taunt } } — a card that stands
+   `lifts` is { cardId: { atk, hp, heal, damage, draw, taunt } } — a card that stands
    taller for this side (银月 by the realm and the cauldrons found,
    rules/companion.mjs herLifts): its body (`bodyOf`), a number added to what
    it does (`effectOf`; a `damage` it lacked is a blow at the beast itself, no
@@ -1193,8 +1193,8 @@ export function effectOf(side, c) {
 }
 /* A lift on what the card does: each number it names added on, a 齐心 it
    lacked given (her ③ heals more and mends the rank, her ⑨ strikes the beast
-   — rewards.json `her_card`). */
-const LIFTED = ['heal', 'damage', 'rally'];
+   — rewards.json `her_card`; the 狰's full 水 seal draws one more — lingtian.json `zheng.seal.gives`). */
+const LIFTED = ['heal', 'damage', 'rally', 'draw'];
 const addOn = (v, n) => (typeof n === 'number' ? (v ?? 0) + n : Object.fromEntries([...new Set([...Object.keys(v ?? {}), ...Object.keys(n)])].map(k => [k, (v?.[k] ?? 0) + (n[k] ?? 0)])));
 function lifted(e, l) {
   const on = LIFTED.filter(k => l?.[k]);

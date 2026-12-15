@@ -1168,7 +1168,7 @@ function lintPlaces(content, ids, bad) {
         else if (content.creatures.creatures.find(c => c.id === b.creature)?.person) bad(`pool ${id}`, `${b.creature} is a person, fought in a scene`);
         if (b.weight != null && !(Number.isInteger(b.weight) && b.weight >= 1)) bad(`pool ${id}`, `${b.creature}: weight is a whole number from 1`);
         // The pool's own deck (world.mjs foeOf): a deck of real, dealt cards, standing over the creature's.
-        const known = new Set((content.cards?.cards ?? []).filter(c => !c._token).map(c => c.id));
+        const known = new Set((content.cards?.cards ?? []).filter(c => !c._token || c._wild).map(c => c.id)); // `_wild`: a beast's own card in the wild (cards.json zheng-wild) — a token, but a pool beast plays it
         if (b.deck != null && !(Array.isArray(b.deck) && b.deck.length === 12 && b.deck.every(c => known.has(c)))) bad(`pool ${id}`, `${b.creature}: deck is twelve known cards`);
         // creatures.json `_hunt`: an entry waits for a 回 of the book, and keeps to night or day.
         if (b.from != null && !huiOf(content, b.from)) bad(`pool ${id}`, `${b.creature}: from names no 回 of the book (${b.from})`);
@@ -2146,11 +2146,15 @@ function lintFrom(content, bad) {
     creature: id => content.creatures.creatures.some(c => c.id === id), item: id => content.items.items.some(i => i.id === id),
     member: id => Boolean(content.party?.members?.[id]),
   };
+  // 灵田 · 狰 (lingtian.json zheng.stages[].card): a later stage's row (cards.json `_stage`) is his pet's own face, never collected — no 出处 asked
+  // of it — and the table must name it (and name only cards that exist).
+  const stageCards = new Set((content.lingtian?.zheng?.stages ?? []).map(s => s.card));
+  for (const id of stageCards) if (!(content.cards?.cards ?? []).some(c => c.id === id)) bad(`lingtian zheng stage card ${id}`, 'is not a card of cards.json');
   for (const c of content.cards?.cards ?? []) {
     const where = `card ${c.id}`;
+    if (c._stage && !stageCards.has(c.id)) bad(where, 'is marked `_stage` but lingtian.json zheng.stages does not name it');
     if (c.owner && !has.member(c.owner) && !has.creature(c.owner)) bad(where, `owned by unknown ${c.owner}`);
-    if (!c._token && !c.gear && !c.lent && !(c.from ?? []).length) bad(where, 'says no 出处 (from)');
-    // A sword's strike (`gear`): the weapon names it back (`effect.strike`), and nothing deals it as a card.
+    if (!c._token && !c.gear && !c.lent && !c._stage && !(c.from ?? []).length) bad(where, 'says no 出处 (from)');
     if (c.gear && content.items.items.find(i => i.id === c.gear)?.effect?.strike !== c.id) bad(where, `the strike of ${c.gear}, which does not name it`);
     if (c.gear && (c.from ?? []).length) bad(where, 'a sword\'s strike comes from nowhere but the sword');
     // What a 随从 is (cards.json `_is`, 2026-10-27): its face says it, never guessed from kind (a man in armour is no 灵兽).

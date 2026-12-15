@@ -22,10 +22,10 @@ const byPin = () => {
 // the beast ends a 重; 冰夷双龙's 双龙 is a person's (foe-*) and its three called bodies tokens: 78 → 100 collected.
 // Stage two (2026-12-11): seven beasts' skill cards (金) and 苍鹰 九格崖's 大妖 (its 俯冲 金 → 宝石); 天马, 收服 by the Si (钻石).
 // 2026-12-12: 当康, 收服 outside the herb garden (钻石) — the first 收服, at 气·中; 豆腐西施 (护人's body, a token) not collected.
-test('today\'s data gives the design\'s split: 凡 23 · 银 26 · 金 27 · 宝石 15 · 钻石 20 = 111 collected, 37 not', () => {
-  const g = byPin(), want = { fan: 23, yin: 26, jin: 27, baoshi: 15, zuanshi: 20, none: 37 };
+test('today\'s data gives the design\'s split: 凡 23 · 银 27 · 金 28 · 宝石 16 · 钻石 20 = 111 collected + the 狰\'s three later stage rows + the wild 狰\'s frame, 37 not', () => {
+  const g = byPin(), want = { fan: 23, yin: 27, jin: 28, baoshi: 16, zuanshi: 21, none: 37 };
   for (const [pin, n] of Object.entries(want)) assert.equal(g[pin].length, n, `${pin}: ${g[pin].join(' ')}`);
-  assert.equal(Object.keys(pinsOf(content)).length, 111);
+  assert.equal(Object.keys(pinsOf(content)).length, 115); // 111 collected + the 狰's three later stage rows (a frame by stage, rules/pin.mjs STAGE_PINS) + the wild 狰's old frame (WILD_PINS)
 });
 
 test('no card carries its grade: cards.json holds no pin or rarity key on any card', () => {
@@ -41,7 +41,7 @@ test('each source kind sets its grade: story · beat · shop 凡, beast 银, a b
   assert.equal(pinOf(content, card('xiongzai')), 'yin', 'beast');
   assert.equal(pinOf(content, card('luying')), 'yin', 'what a person leaves the first time is 银 too');
   assert.equal(pinOf(content, card('huilang')), 'jin', 'the wolf\'s own');
-  assert.equal(pinOf(content, card('zheng')), 'zuanshi', 'tame');
+  assert.equal(pinOf(content, card('jingwei')), 'zuanshi', 'tame');
   assert.equal(pinOf(content, card('gui')), 'zuanshi', 'summon');
 });
 
@@ -76,7 +76,7 @@ test('not collected: a companion\'s card, a person\'s art, tokens and blows', ()
 /* ── The frame on the markup, in every place a card is drawn ── */
 const catalog = Object.fromEntries(content.cards.cards.map(x => [x.id, { ...x, name: x.name.zh }]));
 const pins = pinsOf(content);
-const FRAMED = { yin: 'xiongzai', jin: 'huilang', baoshi: 'jiushou', zuanshi: 'zheng' }; // a 随从 of each grade
+const FRAMED = { yin: 'xiongzai', jin: 'huilang', baoshi: 'jiushou', zuanshi: 'jingwei' }; // a 随从 of each grade
 const ctxOf = (extra = {}) => ({ lang: 'zh', words: BW.zh, catalog, board: 5, artBase: '', ...extra });
 
 /* The plain card's markup, rendered exactly as tests/fixtures/pin-fan-main.json was from main before the frames — from
@@ -125,7 +125,7 @@ test('a framed card wears its grade on the leaf in the hand, the 牌组, the spo
 });
 
 test('a body on the rank wears its frame on either side — a beast\'s card on the beast\'s side too', () => {
-  const st = begin({ mode: 'pve', seed: 'pin-rank', you: { tier: 'qi', root: 'fire', deck: Array(10).fill('zheng') }, foe: { tier: 'qi', root: 'wood', deck: Array(10).fill('jiushou') } }, catalog);
+  const st = begin({ mode: 'pve', seed: 'pin-rank', you: { tier: 'qi', root: 'fire', deck: Array(10).fill('jingwei') }, foe: { tier: 'qi', root: 'wood', deck: Array(10).fill('jiushou') } }, catalog);
   st.you.mana = 6; act(st, { kind: 'play', index: 0 });
   st.whose = 'foe'; st.foe.mana = 6; st.foe.powerUsed = false; act(st, { kind: 'play', index: 0 }, 'foe'); st.whose = 'you';
   const html = battleHtml(view(st), offers(st), ctxOf({ pins }));

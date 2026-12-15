@@ -105,7 +105,7 @@ function ctxOf(room) {
     catalog, pins, codex: room.codex, artBase: WORLD, lang, words: boutWords(BATTLE_WORDS[lang] ?? BATTLE_WORDS.zh, c, lang), board: room.st.mode.board,
     title: duelTitle(c, WORDS[lang] ?? WORDS.zh, lang), foeName: c.name, foeArt: c.art ? `${WORLD}${c.art}` : null,
     youName: (WORDS[lang] ?? WORDS.zh).you, herName: null, herCard: null,
-    party: setup.you?.party ?? [], fresh: setup.you?.fresh ?? [],
+    party: setup.you?.party ?? [], fresh: setup.you?.fresh ?? [], pet: setup.you?.pet ?? null,
     pillNames: Object.fromEntries(Object.entries(pills).map(([id, p]) => [id, name(p.name)])),
     pillArt: Object.fromEntries(Object.entries(pills).filter(([, p]) => p.art).map(([id, p]) => [id, p.art])),
     ended: Boolean(room.ended), omenOpen: Boolean(room.omenOpen), stake: brief.stake ?? null, way: room.result?.way?.[0] ?? null,

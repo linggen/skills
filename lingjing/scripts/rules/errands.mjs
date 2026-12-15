@@ -4,6 +4,7 @@ import { offLadderTier } from '../content.mjs';
 import { costOf } from '../battle.js';
 import { dayKey, fill, itemName, lockedOf, periodKey, pick, peakName, stepName, staminaMax, staminaRest, threshold, tierOf, seedOf } from '../state.mjs';
 import { canPick, cardCatalog, fightDeck, gearFight, ownedCards, pickedCards, rootsOf, usable } from './cards.mjs';
+import { zhengCards, zhengRestSay } from './lingtian.mjs';
 import { companionOf, hasCompanion, herCard, nearestPlace } from './companion.mjs';
 import { readingOf } from './scrolls.mjs';
 import { meets, pay, paysOf, paysOfAll } from './core.mjs';
@@ -781,7 +782,10 @@ function gearBrief(content, state, now = new Date()) {
     // 牌 — every card he holds, cheapest first, and which ten a fight deals
     // today (fightDeck: a worn sword's strike in them); a party member's held card marked theirs. Roots he lacks are marked, not hid.
     cards: (() => {
-      const catalog = cardCatalog(content), ten = new Set(fightDeck(content, state)), roots = rootsOf(content, state), picked = new Set(pickedCards(content, state));
+      const catalog = cardCatalog(content), ten = new Set(fightDeck(content, state, { now })), roots = rootsOf(content, state), picked = new Set(pickedCards(content, state));
+      // His 狰 is held as its first row; whichever stage's row the fight deals, that row is the one lit — and a tired one says so (灵田 · 狰).
+      const [zheng] = zhengCards(content), rest = zhengRestSay(content, state, now);
+      if (zhengCards(content).some(id => ten.has(id))) ten.add(zheng);
       return ownedCards(content, state).map(id => catalog[id]).filter(Boolean)
         .sort((a, b) => a.cost - b.cost || String(a.element ?? '').localeCompare(String(b.element ?? '')))
         .map(c => ({ id: c.id, name: pick(c.name, state.lang), cost: c.cost, kind: c.kind, element: c.element ?? null,
@@ -789,6 +793,7 @@ function gearBrief(content, state, now = new Date()) {
           // A party member's card (cards.json owner: 阿禾's, 孙二狗's, 银月) is theirs to play, never in his ten.
           ...(c.owner ? { member: pick(content.party?.members?.[c.owner]?.name, state.lang) ?? c.owner } : Array.isArray(state.deck) && canPick(content, state) ? (picked.has(c.id) ? { deck: true, picked: true } : ten.has(c.id) ? { fill: true } : {}) : ten.has(c.id) ? { deck: true } : {}),
           ...(!usable(c, roots) ? { off_root: true } : {}),
+          ...(rest && c.id === zheng ? { tired: true, say: rest } : {}),
           }));
     })(),
   };
