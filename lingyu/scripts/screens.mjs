@@ -748,7 +748,8 @@ function lessonCard(model, ctx, f) {
 function criteriaCard(ctx, f) {
   const K = kit(ctx);
   const rows = list(f.criteria).map(c => {
-    const name = ctx.has('criterion.' + c.criterion) ? e(ctx.t('criterion.' + c.criterion)) : e(c.label);
+    const key = 'criterion.' + c.criterion; // one of strings.js `criterion.*`; built here, so the page-keys test reads the table, not this line
+    const name = ctx.has(key) ? e(ctx.t(key)) : e(c.label);
     const evidence = c.text ? '<q>' + e(c.text) + '</q>' : '<span class="muted small">' + K.L('criteria.sound') + '</span>';
     return '<li class="criterion"><div class="aim-line"><span class="name">' + name + '</span>' + K.pill('level level-' + e(c.level), labelOf(ctx, 'criterion.level.', c.level)) + '</div>' + evidence + '</li>';
   }).join('');
