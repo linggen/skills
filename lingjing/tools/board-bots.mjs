@@ -87,6 +87,12 @@ function playPiped(mod, bot, { seed = 'bot-1', level = 1, deal, reaction = REACT
   while (t < limit) {
     reply();
     if (state.won) return { won: true, ms: t, grade: state.grade ?? null, acts };
+    // The runner's loss card is a player action, not an automatic respawn.
+    if (state.phase === 'lost' && mod.meta?.id === 'dash') {
+      queue.length = 0;
+      apply({ g: 'restart' });
+      nextLook = t;
+    }
     while (queue.length && t >= queue[0].at) apply(queue.shift().a);
     if (t >= nextLook) {
       const a = bot(state, { lead: reaction, t, pending: queue.map(q => ({ a: q.a, in: q.at - t })) });

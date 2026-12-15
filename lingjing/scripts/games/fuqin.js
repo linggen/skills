@@ -614,9 +614,7 @@ export async function mount(container, opts = {}) {
         return;
       }
       if (s.phase === 'failed' && !again) {
-        // a string snaps: the tune from the top, under the shell's lead card (a story board never settles a loss)
-        again = (shell?.lead ? shell.lead(t.again, { count: true, lang, reducedMotion: still }) : new Promise((r) => win.setTimeout(r, 1500)))
-          .then(() => { anew(); again = null; });
+        if (shell?.loss) again = shell.loss(container, { lang, again: () => { again?.(); anew(); again = null; } });
       }
       raf = win.requestAnimationFrame(frame);
     };

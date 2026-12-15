@@ -366,7 +366,7 @@ export function sounds(b, a) {
 }
 
 /* The night lost: the floor a river, every basin back, the same rain again after a breath. */
-const flooded = (s) => ({ ...s, t: -CALM, k: 0, e: 0, basins: levelOf(s).spots.map(() => null), ...(s.full ? { full: s.full.map(() => null) } : {}), caught: 0, puddles: 0, busy: null, floods: (s.floods ?? 0) + 1, note: 'flood' });
+const flooded = (s) => ({ ...s, lost: true, floods: (s.floods ?? 0) + 1, note: 'flood' });
 
 /** How a round went, for a host that settles it itself (the field's bug round, rules/lingtian.mjs `bugs`; the page mounts the
     kit with `peek` and reads this once the mount settles): `caught` of `need`, `finished` (the rain stopped or `need` was
@@ -378,7 +378,7 @@ export const report = (s) => ({ caught: s.caught ?? 0, need: levelOf(s).need, fi
 export const stuck = (s) => (s.floods ?? 0) >= 3;
 
 export function tick(state, ms) {
-  if (!state.live || state.won) return state;
+  if (!state.live || state.won || state.lost) return state;
   const prev = fit(state);
   const s = { ...prev, t: prev.t + ms, basins: [...prev.basins] };
   const L = levelOf(s);

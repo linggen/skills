@@ -481,7 +481,10 @@ function step(s) {
   const dt = STEP_MS / 1000, L = s.lay;
   s.clock += STEP_MS; s.t += STEP_MS;
   if (s.phase === 'dead') {
-    if (s.t >= DEAD_MS) { s.attempt += 1; restartAt(s, s.practice ? s.cpAt : 0, s.practice ? s.cpH : 0); s.phase = 'play'; }
+    if (s.t >= DEAD_MS) {
+      if (s.practice) { s.attempt += 1; restartAt(s, s.cpAt, s.cpH); s.phase = 'play'; }
+      else s.phase = 'lost';
+    }
     return;
   }
   if (s.phase === 'ready') { if (!s.first && s.t >= READY_MS) s.phase = 'play'; return; }
@@ -901,12 +904,16 @@ export async function mount(container, opts = {}) {
     const apply = (g) => { act(s, { g }); paint(); };
     const press = () => { if (!s.holding) apply('hold'); };
     const lift = () => { if (!keyDown && !pointerDown) apply('release'); };
+    let clearLoss = null;
     const frame = (now) => {
       if (done) return;
       const dt = Math.min(100, now - prev);
       prev = now;
       if (doc.visibilityState === 'visible' && !paused()) { s = tick(s, dt); paint(); }
       if (s.won) return settle();
+      if (s.phase === 'lost' && !clearLoss && shell?.loss) {
+        clearLoss = shell.loss(container, { lang, stuck: stuck(s), again: () => { clearLoss?.(); clearLoss = null; apply('restart'); } });
+      }
       raf = win.requestAnimationFrame(frame);
     };
     on(host, 'pointerdown', (e) => {

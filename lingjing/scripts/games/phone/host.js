@@ -37,6 +37,7 @@ import { forget, moved, nudgeOf, setNudge, setPaused, settle, shellFor, watchHan
 import { nudgeLineOf } from '../nudge.js';
 import { sound, unlockOn } from '../kit/sound.js';
 import { enablePlayback } from './audio-session.js';
+import { mountLossCard } from '../kit/lost.js';
 
 // The native audio session does not set WebKit's own Web Audio category.
 enablePlayback();
@@ -237,6 +238,8 @@ async function mountBoard(spec) {
   if (!mount) { post({ t: 'error', error: `${game} has no mount` }); return; }
   const shell = {
     ...shellFor(ID, game),
+    // The native bar's _close must handle this request; abort alone only ends the page.
+    loss: (container, options) => mountLossCard(container, { ...options, leave: () => post({ t: 'close' }) }),
     say: (who, text, ms) => post({ t: 'say', who, text, ms }),
     // The lead card is Flutter's: the page asks for it and the game waits for `go()`.
     lead: (text, o) => new Promise((resolve) => { go = resolve; post({ t: 'lead', text, auto: o?.auto ?? null }); }),

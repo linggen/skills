@@ -22,6 +22,7 @@
 import { SPEEDS, paceOf, sentencesOf } from '../lines.js';
 import { onSoundReload, sound, unlockOn } from './kit/sound.js';
 import { nudgeRow, nudgeShown, nudgeTouched } from './nudge.js';
+import { mountLossCard } from './kit/lost.js';
 
 const W = {
   zh: { pause: '暂停', resume: '继续', paused: '暂停中', won: '成', lost: '未成', again: '再来', next: '下一关', start: '开始', mute: '静音', unmute: '取消静音', restart: '重来', ask: '问询', keep: '留着以后玩', close: '不玩了', away: '收起来了' },
@@ -356,6 +357,7 @@ export function shellFor(id, game) {
     onPause: (fn) => onShell((k, s) => { if (k === id) fn(s.paused); }),
     // lines the pause veil shows for this game (its move list); none clears them
     note: (lines) => { entry(id).note = lines?.length ? [...lines] : null; paint(id); },
+    loss: (container, options) => mountLossCard(container, { ...options, leave: () => container.closest('.gshell')?.querySelector('.gshell-close')?.click() }),
   };
 }
 

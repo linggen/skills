@@ -97,9 +97,19 @@ function run(mod, container, { data = {}, lang: dealt = 'zh', seed = String(Date
       done = true;
       clearInterval(clock);
       off.forEach((f) => f());
+      clearLoss?.();
       resolve(result);
     };
-    const check = () => { if (g.state?.won && !done) { done = true; clearInterval(clock); off.forEach((f) => f()); setTimeout(() => resolve(settled(g.state)), winHold); } };
+    let clearLoss = null, losses = 0;
+    const check = () => {
+      if (g.state?.won && !done) { done = true; clearInterval(clock); off.forEach((f) => f()); clearLoss?.(); setTimeout(() => resolve(settled(g.state)), winHold); return; }
+      if (!g.state?.lost || clearLoss || !shell?.loss) return;
+      losses += 1;
+      clearLoss = shell.loss(container, { lang, stuck: Boolean(mod.stuck?.({ ...g.state, floods: losses })),
+        again: () => { clearLoss?.(); clearLoss = null; const fresh = { ...mod.newGame(seed, level, data), floods: losses }; g.state = mod.act(fresh, { g: 'start' }).state ?? fresh; paint(); },
+        leave: () => shell.leave?.(container),
+      });
+    };
     // `refused`: a press on a drag pad the game turned down (it answered the same state) rings too —
     // a drag's press changes the board only later, so only a refusal is judged (射鹿 · 等风 mid-flight).
     const apply = (d, el = null, refused = null) => {

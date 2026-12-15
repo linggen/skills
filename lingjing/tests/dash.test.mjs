@@ -38,15 +38,18 @@ test('famidash\'s cube, on our 20-unit tile: its speeds, jump, gravity, fall cap
   assert.ok(d.SPEEDS.normal * d.airtime() > 3 * d.TILE && d.SPEEDS.normal * d.airtime() < 5 * d.TILE);
 });
 
-test('a spike ends the attempt: the run starts over, the attempt counted; a press on the beat clears it', () => {
+test('a spike ends the attempt until retry; a press on the beat clears it', () => {
   const L = flat([[4, 's']]);
   let s = d.act(d.newGame('t', 1, { levels: [L] }), { g: 'hold' }).state;
   s = d.act(s, { g: 'release' }).state;
   while (s.deaths === 0 && s.clock < 20000) s = d.tick(s, 10);
   assert.equal(s.deaths, 1, 'never pressed: it runs into the spike');
   s = d.tick(s, 800);
+  assert.equal(s.phase, 'lost');
+  assert.equal(s.attempt, 1);
+  s = d.act(s, { g: 'restart' }).state;
   assert.equal(s.attempt, 2);
-  assert.ok(s.x < d.TILE, 'from the start again');
+  assert.ok(s.x < d.TILE, 'retry starts from the start');
   // the press that clears it falls on beat 4
   const won = play(L, perfect);
   assert.equal(won.won, true);

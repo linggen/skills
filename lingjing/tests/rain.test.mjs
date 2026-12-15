@@ -83,26 +83,28 @@ test('"cover everything at the start" holds no more than the live leaks, and end
   function s0(seed) { return rain.schedule(seed).leaks[0].from; }
 });
 
-test('an idle hand floods the house well before the fifth watch; the same night starts again at once, no re-reading', () => {
+test('an idle hand floods the house and stays lost until retry', () => {
   for (const seed of ['a', 'b', 'c']) {
     let s = started(seed), t = 0;
     while (!s.floods) { s = rain.tick(s, 50); t += 50; }
     assert.ok(t < 15000, `idle floods in ${t} ms`);
     assert.equal(s.won, false, 'not a win: a fail');
-    assert.equal(s.live, true, 'the rain comes again by itself');
-    assert.equal(s.puddles, 0);
-    assert.ok(s.basins.every((b) => b == null));
-    assert.equal(rain.fullCount(s), 0);
+    assert.equal(s.lost, true);
+    assert.ok(s.puddles > 0);
     assert.equal(s.note, 'flood');
     assert.match(rain.html(s, 'zh'), /屋里成河了/);
     assert.match(rain.html(s, 'en'), /The house is a river/);
     const calm = rain.tick(s, 1000);
     assert.equal(calm.note, 'flood', '娘\'s line stands a breath');
-    assert.equal(calm.puddles, 0);
+    assert.equal(calm.puddles, s.puddles);
   }
-  let s = started('a');
+  let s = started('a'), losses = 0;
   assert.equal(rain.stuck(s), false);
-  while (s.floods < 3) s = rain.tick(s, 50);
+  while (losses < 3) {
+    while (!s.lost) s = rain.tick(s, 50);
+    losses = s.floods;
+    if (losses < 3) s = rain.act({ ...rain.newGame('a'), floods: losses }, { g: 'start' }).state;
+  }
   assert.equal(s.won, false);
   assert.equal(rain.stuck(s), true, 'three nights lost: the page may offer its skip');
 });

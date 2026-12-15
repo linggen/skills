@@ -55,6 +55,16 @@
     html[data-board=qimai] #stage, html[data-board=dash] #stage { justify-content: center; }
     html[data-board=qimai] #stage > *, html[data-board=dash] #stage > * { margin-top: 0; }
   }
+  /* Short landscape phones: the runner takes the width; its status sits over the field. */
+  @media (orientation: landscape) and (max-height: 500px) {
+    html[data-board=dash] #stage { padding: 0 0 var(--safe-b); overflow: hidden; justify-content: center; }
+    html[data-board=dash] .g-dash:not(:has(> .is-climb)) { display: flex; position: relative; width: 100%; gap: 0; }
+    html[data-board=dash] .g-dash > .g-dash-board:not(.is-climb) { width: 100%; }
+    html[data-board=dash] .g-dash:not(:has(> .is-climb)) > :not(.g-dash-board) { position: absolute; z-index: 2; }
+    html[data-board=dash] .g-dash:not(:has(> .is-climb)) > .g-dash-head { top: 4px; left: 8px; right: 8px; pointer-events: none; }
+    html[data-board=dash] .g-dash:not(:has(> .is-climb)) > .g-line-say { top: 35px; left: 8px; right: 8px; pointer-events: none; }
+    html[data-board=dash] .g-dash:not(:has(> .is-climb)) > .g-qm-row { right: 8px; bottom: 4px; }
+  }
   /* 格斗 on its side: its touch face is as tall as the page less the home indicator's band, and as wide as the screen up
      to 2.4 : 1 (fighter.js; draw.js fieldOf draws the world wider, never stretched — Hanli 11-03: 「两边目前黑的比较多」).
      The notch side is the app's (lingjing_board.dart: the webview inside the safe area's left and right). */
