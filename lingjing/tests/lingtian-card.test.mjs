@@ -273,6 +273,10 @@ test('秘境 deals it too — the door\'s setup (mijingSetup wraps fightSetup) h
   const setup = door.state.fight.setup;
   assert.deepEqual(fam(setup.you.deck), ['zheng-cheng'], 'the 秘境 fight\'s ten holds the stage card');
   assert.equal(setup.you.pet.id, 'zheng-cheng');
+  // Its lift rides in the setup beside the card (battle.js applies it): the 层 inside the stage, from zhengAt — not an empty one.
+  const lift = zhengDeal(c, base, now).lift;
+  assert.ok(lift && lift.atk > 0 && lift.hp > 0, `the fixture's 狰 stands past its stage's first 层: ${JSON.stringify(lift)}`);
+  assert.deepEqual(setup.you.lifts['zheng-cheng'], lift, 'the 秘境 fight carries the 狰\'s lift');
   const lost = duel(door.state, { id, picks: Array(80).fill('end').join(',') });
   assert.equal(lost.result.outcome, 'lost');
   assert.equal(lost.state.lingtian.zheng.tired_until, new Date(now.getTime() + Z.tired_hours * HOUR).toISOString(), 'dealt in, lost: tired');
@@ -283,6 +287,7 @@ test('秘境 deals it too — the door\'s setup (mijingSetup wraps fightSetup) h
   const door2 = duel(second.s, { id: second.id }, later);
   assert.deepEqual(fam(door2.state.fight.setup.you.deck), []);
   assert.equal(door2.state.fight.setup.you.pet, undefined);
+  assert.equal(door2.state.fight.setup.you.lifts?.['zheng-cheng'], undefined, 'tired: no lift of its own either');
   const lost2 = duel(door2.state, { id: second.id, picks: Array(80).fill('end').join(',') }, later);
   assert.equal(lost2.state.lingtian.zheng.tired_until, lost.state.lingtian.zheng.tired_until, 'a fight it sat out does not tire it again');
 });
