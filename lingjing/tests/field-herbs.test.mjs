@@ -68,7 +68,8 @@ test('a new herb enters no pool: no shelf, no price, no 图谱, no 饭桶, and n
     else if (x && typeof x === 'object') for (const [k, v] of Object.entries(x)) { out.add(k); if (k !== 'frame') wordsOf(v, out); }
     return out;
   };
-  const files = walk(WORLD).filter(f => f.endsWith('.json') && !/\/(items|balance)\.json$/.test(f));
+  // lingtian.json's `story_seeds` is the one other file that names a herb: the table of where the story first gives its seed (tests/lingtian-sources.test.mjs).
+  const files = walk(WORLD).filter(f => f.endsWith('.json') && !/\/(items|balance|lingtian)\.json$/.test(f));
   const named = files.map(f => [f, wordsOf(JSON.parse(fs.readFileSync(f, 'utf8')))]);
   for (const i of NEW) for (const [f, words] of named) assert.ok(!words.has(i.id), `${i.id} is named in ${path.relative(WORLD, f)}`);
   const prices = content.balance?.prices ?? {};
