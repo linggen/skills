@@ -354,7 +354,8 @@
     {
       "id": "sim-unavailable", "group": "system", "label": "Simulator for a removed Xcode",
       "find": { "kind": "cmd", "paths": ["~/Library/Developer/CoreSimulator/Devices/*"],
-        "sh": "xcrun simctl list devices unavailable 2>/dev/null | grep -oE '[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}' | while read -r u; do printf '%s\\tname=%s\\n' \"$HOME/Library/Developer/CoreSimulator/Devices/$u\" \"$u\"; done" },
+        "_why_guard": "simctl on an Xcode whose first launch is not done pops a Touch ID install window (xcodebuild -runFirstLaunch) on every scan; -checkFirstLaunchStatus asks without one (Hanli 2026-12-15).",
+        "sh": "xcodebuild -checkFirstLaunchStatus >/dev/null 2>&1 && xcrun simctl list devices unavailable 2>/dev/null | grep -oE '[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}' | while read -r u; do printf '%s\\tname=%s\\n' \"$HOME/Library/Developer/CoreSimulator/Devices/$u\" \"$u\"; done" },
       "regen": "not needed — its runtime is gone",
       "remove": { "method": "tool", "cmd": "xcrun simctl delete {name}", "cwd": "~" }, "safety": "safe"
     },
