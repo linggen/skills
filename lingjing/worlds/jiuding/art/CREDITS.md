@@ -287,6 +287,18 @@ the house look of the card faces, 672×480 kept at 448×320. Two seeds a card we
 contact sheet; 蝗 took three more (the first two read as a green pod, not a locust: seed 4 kept). Seeds with a painted
 seal or a scrawl of fake text in the corner lost to a clean one where the two were otherwise even. No outside source.
 
+## 灵田 · 狰 — the field's paintings (2026-12-14)
+
+`lingtian/` is the field's whole look, one style: Q版 pale ink and light watercolour on warm paper, painted, never drawn in code.
+`field/` (the four grounds by day and night, the empty bed, weeds, stones, the stake sign, the 灵泉 at three levels, paw prints, the
+grub, ladybird, butterfly and leaves, three pills, the 饭桶 pot, 银月 and her face), `herbs/<item id>.webp` (21 of the 50 field herbs
+so far; the file name is items.json's id) and `zheng/` (walk ×4, eat, sleep, roll, sit ×2, bristle). Painted by Codex (gpt-6.1-terra
+image tool), 2026-12-14, every prompt written by hand, every picture looked at; the 狰's frames repainted a second time with the card
+portrait as the first reference, so the set matches it (five tails each, counted). `zheng/card-you.webp` is the 狰 cub's card
+portrait, the Q版 picture Hanli chose in the prototype's second round (it stays as it was painted; the woodcut `zheng.webp` is the
+wild 狰's). Prompts, references and sessions: the build's `art/painted.md`. Kept at the size they were painted (480–1254 px, alpha
+where the thing stands alone on the ground). No outside source.
+
 ## Sounds
 
 `worlds/jiuding/sound/deer/` — the old 射鹿 board's sound effects (CC0: Kenney, artisticdude, ezwa / qubodup, Jan Schupke)

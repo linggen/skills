@@ -58,6 +58,10 @@
 //  items-comic/   icons by item id for the 开炉 / 饭桶 and the small games (games/items-comic.js comicArt): the kailu
 //                 board's art dir (tools/phone/board-kit.json) → core. `src/` is the paint source and is never loaded.
 //  cards/         cards.json: core (cards are the whole game's).
+//  lingtian/      the 灵田's own paintings (field/, herbs/<item id>, zheng/ frames and card stages): the whole folder is
+//                 claimed at the chapter of the scene lingtian.json `after` (the field opens there, so its pictures are
+//                 needed from then on; wm-yaoyuan is 00-waimen's, so today that is core). Page code names them by a
+//                 built path (`art/lingtian/herbs/${id}.webp`), which no literal scan sees: the folder is the rule.
 //  plates/        the untouched scans the woodcuts were cut from: only creatures.json `art_source` / CREDITS.md text
 //                 names them, nothing loads them → unplaced, with what names them.
 //  games/         games.json rows (a live row = no `replaced`, no `cut`): a row is reached at its `scene`'s chapter,
@@ -457,6 +461,9 @@ export function buildArtPacks(skill = DEFAULT_SKILL, opts = {}) {
     claimAll(artOf(it.art), r === INFINITE ? SHARED : r, `item ${it.id}: ${(it.juan ?? 1) > 1 ? `juan ${it.juan}` : 'a thing a player can hold'}`);
   }
   for (const c of j('cards.json')?.cards ?? []) claimAll(artOf(c.art), SHARED, `card ${c.id}: the whole game's`);
+  const fieldAfter = j('lingtian.json')?.after; // the 灵田 (rules/lingtian.mjs): his from that scene on
+  const fieldRank = w.sceneRank.has(fieldAfter) ? w.sceneRank.get(fieldAfter) : SHARED;
+  claimAll(artRels.filter((r) => r.startsWith('lingtian/')), fieldRank, `灵田 art: the field opens at scene ${fieldAfter ?? '(none)'} (lingtian.json after)`);
 
   /* ── everything else in the world data: a string that names an art file claims it at its context ───────── */
   const catalogs = new Set(['items.json', 'people.json', 'creatures.json', 'cards.json', 'backdrops.json', 'festivals.json', 'games.json', 'memories.json', 'mijing.json', 'codex.json']);

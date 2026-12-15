@@ -90,6 +90,23 @@ test('a place of a later chapter is not core: 漳水南岸 (zhangnan, scene 01-a
   assert.equal(byPath.get('worlds/jiuding/art/places/zhangnan.webp')?.pack, 'ch-01-ji');
 });
 
+test('the 灵田\'s paintings ride with the scene the field opens at (lingtian.json after), and each herb sprite is named by a field herb\'s id', () => {
+  const doc = JSON.parse(fs.readFileSync(path.join(SKILL, 'worlds/jiuding/lingtian.json'), 'utf8'));
+  const chapter = res.world.chapters.find((c) => c.scenes.some((s) => s.id === doc.after));
+  assert.ok(chapter, `scene ${doc.after} is in some chapter`);
+  const want = ['00-prologue', '00-waimen'].includes(chapter.id) ? 'core' : `ch-${chapter.id}`;
+  const mine = res.files.filter((f) => f.path.startsWith('worlds/jiuding/art/lingtian/'));
+  assert.ok(mine.length > 40, `${mine.length} 灵田 files`);
+  for (const f of mine) assert.equal(f.pack, want, f.path);
+  // page code builds `art/lingtian/herbs/${id}.webp` — the id is items.json's, so the file name is too
+  const items = JSON.parse(fs.readFileSync(path.join(SKILL, 'worlds/jiuding/items.json'), 'utf8')).items;
+  const fieldIds = new Set(items.filter((i) => i.field).map((i) => i.id));
+  const sprites = mine.filter((f) => f.path.includes('/lingtian/herbs/')).map((f) => path.basename(f.path, '.webp'));
+  assert.ok(sprites.length >= 21);
+  assert.deepEqual(sprites.filter((id) => !fieldIds.has(id)), []);
+  assert.ok(byPath.has('worlds/jiuding/art/lingtian/zheng/card-you.webp'), 'the 狰\'s 幼 card portrait');
+});
+
 test('--check exits 1 exactly when something is unplaced or missing, and says what', () => {
   const r = spawnSync(process.execPath, [path.join(SKILL, 'tools/art-packs.mjs'), '--check'], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
   const unplaced = res.files.filter((f) => f.pack === 'unplaced').length;
