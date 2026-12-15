@@ -82,7 +82,7 @@ test('a Mac window: the story\'s game card takes the stage up to 720, a tall fie
   assert.equal(tallStyle(await import('../scripts/games/sadou.js')), `--ar:${9 / 16};--beside:0px`);
   assert.equal(tallStyle(await import('../scripts/games/zhazhai.js')), '');
   assert.match(cardHtml({ card: 'board', id: 'tk' }, ctx({ mod: { mount, meta: {} }, state: {} })), /class="gshell"/);
-  assert.match(read('../scripts/arcade.js'), /tall: tallOf\(mod\)/);
+  assert.match(read('../scripts/tupu-page.js'), /tall: tallOf\(mod\)/);
   // The width, the height a board sized by the window is told, the bar back over a landscape field or on a narrow
   // stage — on a Mac only, so the phone's card is the one it was.
   const css = read('../scripts/games/shell.css');
@@ -124,10 +124,10 @@ test('every game in the registry can be hosted in the shell, and every place a g
     assert.ok(typeof mod.mount === 'function' || (typeof mod.html === 'function' && typeof mod.act === 'function'), `${id}: neither a mount() nor a pure board`);
   }
   assert.deepEqual(missing, [], 'a registry row with no module');
-  // The three places: the story's card (cards.js), the 游戏厅 (arcade.js), the try page; a mounted story
+  // The three places: the story's card (cards.js), the 游戏厅 (tupu-page.js), the try page; a mounted story
   // game hears the shell (beat-host.js); the story page's clock stops for its pause (lingjing.js).
   assert.match(read('../scripts/cards.js'), /frameHtml\(\{ id, title/);
-  assert.match(read('../scripts/arcade.js'), /playAlone\(card, mount/);
+  assert.match(read('../scripts/tupu-page.js'), /playAlone\(card, mount/);
   assert.match(read('../scripts/try-game.html'), /playAlone\(document\.getElementById\('play'\), mount/);
   assert.match(read('../scripts/beat-host.js'), /shell: shellFor\(id, g\.mod\.meta\?\.id\)/);
   assert.match(read('../scripts/lingjing.js'), /paused: \(\) => stageCovered\(\) \|\| anyPaused\(\)/); // 回看, every popover, the 签, a moment (covered-hold.test.mjs)
@@ -138,7 +138,7 @@ test('every game in the registry can be hosted in the shell, and every place a g
   assert.match(page, /focus\.innerHTML = frameHtml\(\{ id, title: duelTitle/);
   assert.match(page, /shell: shellFor\(fightShell\(b\), 'kapai'\), story: boutHooks\(b\)/);
   assert.doesNotMatch(page, /wireDrag\(|battleHtml\(|\['\[data-spot\]'/, 'no second room, drag or tap route on the page');
-  for (const page of ['index.html', 'arcade.html', 'try-game.html']) assert.match(read(`../scripts/${page}`), /games\/shell\.css/, page);
+  for (const page of ['index.html', 'tupu.html', 'try-game.html']) assert.match(read(`../scripts/${page}`), /games\/shell\.css/, page);
   // Pause reaches every clock a game runs on: the pure boards' (mountPure) and 气走经脉's own frame loop.
   assert.match(read('../scripts/games/mount.js'), /doc\.visibilityState !== 'visible' \|\| paused\(\)/);
   assert.match(read('../scripts/games/qimai.js'), /doc\.visibilityState === 'visible' && !paused\(\)/);
@@ -221,7 +221,7 @@ test('the catalogue: every story beat with a board — and its camera alt — ha
 
 test('the catalogue: a cut row opens nothing, and no registry row stands on a seeded save (the stage rows went with 对对子, 2026-12-14)', () => {
   assert.ok(!REG.games.some((g) => g.stage), 'no row names a `stage`: tools/arcade-saves.mjs and its fixtures are gone');
-  const src = read('../scripts/arcade.js');
+  const src = read('../scripts/tupu-page.js');
   assert.match(src, /if \(g\.replaced === 'cut'\) return cutTile\(g\)/);
 });
 
@@ -413,6 +413,6 @@ test('the 游戏厅 and try-game lay the board\'s own ? for a board that answers
   assert.equal(askOf(await import('../scripts/games/pintu.js')), true);
   assert.equal(askOf({ meta: {} }), false);
   assert.match(askHtml('arcade-huarong', 'zh'), /class="gshell-btn gshell-ask"[^>]*data-g="hint" data-gfor="arcade-huarong"/);
-  for (const page of ['../scripts/arcade.js', '../scripts/try-game.html']) assert.match(read(page), /ask: askOf\(mod\)/, page);
+  for (const page of ['../scripts/tupu-page.js', '../scripts/try-game.html']) assert.match(read(page), /ask: askOf\(mod\)/, page);
   assert.match(frameHtml({ id: 'x', ask: askHtml('x', 'zh') }), /gshell-ask/);
 });

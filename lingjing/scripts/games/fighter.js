@@ -90,7 +90,7 @@ const CSS = `
 .g-fighter .gf-field { position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden; background: #e4d6b8; }
 .g-fighter canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 /* On a desk the field is as wide as its card and as tall as the page lets it (--gf-hm, set by the card's host: the
-   story's games/shell.css, the 游戏厅's arcade.css), from 16:9 down to 2.4:1 (Hanli 11-03: 「mac上格斗的屏幕似乎也可以同样
+   story's games/shell.css, the 游戏厅's tupu-page.css), from 16:9 down to 2.4:1 (Hanli 11-03: 「mac上格斗的屏幕似乎也可以同样
    比例, 画面更大些」): wider than 16:9, more of the world at its sides (draw.js fieldOf), never stretched. With no
    --gf-hm, 16:9 as ever. */
 .g-fighter:not(.is-touch) { container-type: inline-size; }

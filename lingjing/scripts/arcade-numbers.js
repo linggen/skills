@@ -8,7 +8,7 @@ const q = new URLSearchParams(location.search);
 const root = document.getElementById('numbers');
 const tip = document.getElementById('tip');
 const SRC = { pills: '丹药', boards: '小游戏', errands: '差事', shops: '铺子', gear: '装备', cards: '卡牌', fights: '斗法', layers: '每层时长', paces: '每回天数', gates: '关口等待', claims: '文字 vs 数值' };
-const back = () => `arcade.html?${new URLSearchParams({ dev: '1', ...(q.get('save') ? { save: q.get('save') } : {}), ...(q.get('from') ? { from: q.get('from') } : {}) })}`;
+const back = () => `tupu.html?${new URLSearchParams({ dev: '1', ...(q.get('save') ? { save: q.get('save') } : {}), ...(q.get('from') ? { from: q.get('from') } : {}) })}`;
 const pct = (x) => (x == null ? '—' : `${Math.round(x * 1000) / 10}%`);
 const v = (x) => (x == null || x === '' ? '—' : x);
 

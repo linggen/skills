@@ -2,7 +2,7 @@
 // Three keys open it: the developer account (the engine's /api/account gate says developer: true), a scratch save
 // (?save=, 测试存档) — the builder's test page, 「游戏厅（测试）」 — and, since 2026-12-08, a player who has cleared
 // 卷一 (Look's `arcade`, rules/tongguan.mjs; Hanli: 「或者把游戏厅直接给玩家?」): 「游戏厅」, opened in its player
-// mode (arcade.js `player=1`: no builder's views). A player who has cleared nothing never sees it.
+// mode (tupu-page.js `player=1`: no builder's views). A player who has cleared nothing never sees it.
 // tests/small-games.test.mjs holds that this module is the arcade's only link.
 
 const WORD = { zh: '游戏厅（测试）', en: 'Arcade (test)' };
@@ -30,7 +30,7 @@ let asPlayer = false; // opened by 通关 alone (not the developer, not a scratc
 const label = () => (asPlayer ? PLAYER_WORD : WORD)[document.documentElement.lang === 'en' ? 'en' : 'zh'];
 
 /// The arcade's address; a scratch save rides along so its 返回游戏 lands back on that save. `player`: its player mode.
-export const arcadeUrl = (scratch, player = false) => `arcade.html?dev=1&from=game${player ? '&player=1' : ''}${scratch ? `&save=${encodeURIComponent(scratch)}` : ''}`;
+export const arcadeUrl = (scratch, player = false) => `tupu.html?dev=1&from=game${player ? '&player=1' : ''}${scratch ? `&save=${encodeURIComponent(scratch)}` : ''}`;
 
 function openUrl(url) {
   // A new tab where the shell allows popups (its iframe sandbox does); else this frame goes there.

@@ -61,7 +61,7 @@ test('the 游戏厅 and the try page wear the same two (shell.js playAlone); the
   // ✕ puts it away, never deals it again (Hanli 11-08: 「点右上角关闭, 关闭后会马上再出来」 — the 11-03 shell dealt afresh on ✕).
   assert.match(alone, /else if \(act === 'close'\) away\(\);/, '✕ puts it away');
   assert.match(alone, /else if \(act === 'keep'\) \{ onKeep\?\.\(\); away\(\); \}/);
-  assert.match(read('../scripts/arcade.js'), /onKeep: \(\) => keptAdd\(/);
+  assert.match(read('../scripts/tupu-page.js'), /onKeep: \(\) => keptAdd\(/);
   assert.match(read('../scripts/games/phone/host.js'), /\/\/ No stuck wait any more[^\n]*\n\s*post\(\{ t: 'stuck' \}\);/, 'the phone\'s way out from the first moment');
 });
 

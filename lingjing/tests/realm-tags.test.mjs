@@ -142,5 +142,5 @@ test('a section lists its clues by realm, then 回: the catalog sorts, the page 
     }
   }
   const src = (f) => fs.readFileSync(new URL(`../scripts/${f}`, import.meta.url), 'utf8');
-  for (const f of ['tupu.js', 'arcade.js']) assert.doesNotMatch(src(f), /realm_note|games\[[^\]]*\]\??\.realm|\bclues?\.realm\b/, `${f} reads no written realm: the catalog's realmOf is the one place`);
+  for (const f of ['tupu.js', 'tupu-page.js']) assert.doesNotMatch(src(f), /realm_note|games\[[^\]]*\]\??\.realm|\bclues?\.realm\b/, `${f} reads no written realm: the catalog's realmOf is the one place`);
 });

@@ -129,8 +129,8 @@ test('the controller: the page-only verbs and the round are named once; a round 
 test('the way in from the 图谱 and the 饭桶 from the field are offered once the field is open', () => {
   const tupu = VERBS.tupu ?? null; // the page-only read lives in rules.mjs (tests/canju-deal.test.mjs runs it for real)
   assert.equal(tupu, null, 'tupu is not a game verb');
-  assert.match(read('scripts/arcade.js'), /lingtian_open/);
-  assert.match(read('scripts/arcade.js'), /field: '1'/);
+  assert.match(read('scripts/tupu-page.js'), /lingtian_open/);
+  assert.match(read('scripts/tupu-page.js'), /field: '1'/);
   assert.match(read('scripts/rules.mjs'), /lingtian_open: Boolean\(lingtianOpen\(content, st\)\)/);
   assert.match(read('scripts/lingjing.js'), /takeFieldParam/);
   assert.equal(wordsOf('zh').mark, '田');

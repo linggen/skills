@@ -59,7 +59,7 @@ export function canjuWon(s, before, content, task, args, now = new Date()) {
 }
 
 /* The patterns of the boards he has won (象棋's MATES keys, 守和 for a hold), in the order the ladder teaches them: what the 图谱
-   lights (Hanli 2026-12-13 — the review of 象棋, § 6 (3): a win lights its pattern's name; tupu.js, arcade.js asks by the story verb).
+   lights (Hanli 2026-12-13 — the review of 象棋, § 6 (3): a win lights its pattern's name; tupu.js, tupu-page.js asks by the story verb).
    Read off `puzzles_won`, nothing new kept. */
 export function canjuMatesWon(content, state, game = 'xiangqi') {
   const table = PUZZLES_OF[game], won = state.puzzles_won?.[game] ?? {};

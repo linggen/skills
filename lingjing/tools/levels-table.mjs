@@ -97,7 +97,7 @@ export function capPhaseAt(scene) {
 const rankOf = (id) => MAIN.findIndex((p) => p.id === id);
 const later = (a, b) => (rankOf(a) >= rankOf(b) ? a : b);
 
-/* Everything the 图谱 reads, as the page fetches it (arcade.js tupuData), with the table's hand-written rows (`written`: the story's
+/* Everything the 图谱 reads, as the page fetches it (tupu-page.js tupuData), with the table's hand-written rows (`written`: the story's
    cells place its boards, gameTiles) — this makes the rest. */
 /* The name of a series level whose words live in its kit's bundle (`from`: 砸寨's rungs, built from tools/zhazhai/src/data — Hanli
    2026-12-14: the 图谱 shows 柴房 · 头一只, not chaifang-1): read from the built file, never copied by hand; the page reads the

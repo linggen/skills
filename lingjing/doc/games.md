@@ -82,7 +82,7 @@ A swapped boar elite keeps its life budget as the row's mythic beast. Every stor
 ## The throws — levels of 砸寨 (10-20)
 
 Hanli 10-20: 「射鹿可以用砸寨代替. 其他投掷类都用砸寨的不同关卡代替」. Every throw in the story is a level of 砸寨, the one throw
-kit (tools/zhazhai/src/data/throws.ts; a task's `deal.lv` names it; 游戏厅 `arcade.html?dev=1&game=zhazhai&lv=<key>`). A level
+kit (tools/zhazhai/src/data/throws.ts; a task's `deal.lv` names it; 游戏厅 `tupu.html?dev=1&game=zhazhai&lv=<key>`). A level
 sets its place (a painted backdrop), its target (a body and a behaviour: `deer` bolts on a throw whizzing past and comes
 back elsewhere, `gourd` shows its light only after a stone lands in the dark, `lu` turns every blow but at the wing root
 while it breathes), props of wood and stone drawn as the things they are (log, boulder, pine, dead tree — a pine is
@@ -618,7 +618,7 @@ His ask: 「不只是剑诀往前戳, 一些手势都可以类似处理, 往前�
 
 ### Built (10-21): the engine and 法术试炼
 
-- **法术试炼** (`doufa`, 游戏厅 only): `arcade.html?dev=1&game=doufa`. Beasts (守墙关's art) walk down three lanes toward 小满;
+- **法术试炼** (`doufa`, 游戏厅 only): `tupu.html?dev=1&game=doufa`. Beasts (守墙关's art) walk down three lanes toward 小满;
   合窳 steps out at 40 s and fills the 灵力; 90 s, stars at 6 · 12 · 18 down; nothing lost when one gets by (a trial). Tap a
   beast to aim at it. The legend under the field lists every move by tier with its cost. Camera only; no camera picture —
   the hand hint (the held fist glows its element). Field numbers: levels/doufa.json; moves: jieyin.json `doufa`.
@@ -896,7 +896,7 @@ seal's shape: jieyin.json `seals.jian`.
   on pause, hidden page, end, leave. No camera / denied / no WebGL: one line, nothing else.
 - **Tested** on synthetic hands (pose.js turned and depth-squashed, near-misses, a bot through the whole pipe to ★★★);
   the live page by the dev feed (`?dev=1&feed=1`, `zhidianFeed.bot()` — synthetic hands, no camera). Real-camera play
-  is Hanli's: `arcade.html?dev=1&game=zhidian`.
+  is Hanli's: `tupu.html?dev=1&game=zhidian`.
 
 ## 施法特写 — the casting close-up (test, 10-21)
 

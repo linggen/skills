@@ -529,7 +529,7 @@ function tasksBrief(content, state, ctx) {
       const own = dealOf(content, task, state, ctx.now);
       const sc = task.shouchao ? shouchaoRow(content, state) : task.qiecuo ? qiecuoRow(content, state) : waveTask(content)?.id === id ? waveRow(content, state, ctx.now, lang) : {}, mj = task.mijing ? mijingRow(content, state, id) : {}, xm = task.xinmo ? xinmoRow(content, state, id) : {};
       const deal = own.deal || sc.deal || mj.deal || xm.deal ? { deal: { ...own.deal, ...sc.deal, ...mj.deal, ...xm.deal } } : {};
-      // A place's board of a series says the rung it is dealt's own how (捉虫's 瓢虫, its 狰), as the 游戏厅 does (arcade.js
+      // A place's board of a series says the rung it is dealt's own how (捉虫's 瓢虫, its 狰), as the 游戏厅 does (tupu-page.js
       // howOf: the level's first); a story board, and a board no series deals, keeps its task's.
       const how = (dealerOf(content, task) === 'place' ? deal.deal?.levels?.[0]?.how : null) ?? task.how;
       const seclusionHeld = task.kind === 'board' ? seclusionHold(state, 'task', { action: 'play', id }) : null;

@@ -24,7 +24,7 @@
   <!-- One small game, alone, through its mount() contract (games/mount.js) — for trying it by hand.
        A test page, never linked in the game: it opens only with ?dev=1.
        ?dev=1&game=rain|deer|…&lang=zh|en&seed=… — nothing is saved and nothing is paid. The 游戏厅
-       (arcade.html?dev=1) lists them all. -->
+       (tupu.html?dev=1) lists them all. -->
   <div class="try" id="try"></div>
   <script type="module">
     import { mountPure } from './games/mount.js';
@@ -39,7 +39,7 @@
       const lang = q.get('lang') === 'en' ? 'en' : 'zh';
       const mod = await import(`./games/${id}.js`);
       const mount = mod.mount ?? mountPure(mod);
-      root.innerHTML = `<nav><a href="arcade.html?dev=1${lang === 'en' ? '&lang=en' : ''}">游戏厅</a>`
+      root.innerHTML = `<nav><a href="tupu.html?dev=1${lang === 'en' ? '&lang=en' : ''}">游戏厅</a>`
         + `<a href="?dev=1&game=${id}&lang=${lang === 'en' ? 'zh' : 'en'}">${lang === 'en' ? '中' : 'En'}</a><a href="?dev=1&game=${id}&lang=${lang}">↺</a></nav><div id="play"></div>`;
       // &data=<json>: the deal a story or daily board would hand it (a 饭桶 tool day: {"els":[…],"must":"spring"}) — tools/play-human.mjs.
       let data;

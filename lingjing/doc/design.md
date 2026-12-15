@@ -197,7 +197,7 @@ published entry of a played 卷 is a scene's. Then that 「完」 card is **「�
 `tongguan`; cards.js tongguanCard): ink fireworks (vermilion, ink, gold; still under reduced motion), the chapter's
 `close.thanks` signed 小满 / Xiaoman, the run from the save (days, realm, fights won, beasts met, cards), and two gifts —
 **重玩一遍** (one confirm, then the run kept as a named save 「卷一 · 通关 · 名字」 and Restart's `init`; never a plain
-wipe) and **the 游戏厅**, opened to the player in its player mode (`arcade.html?…&player=1`: the 图谱's four views, the boards only — no
+wipe) and **the 游戏厅**, opened to the player in its player mode (`tupu.html?…&player=1`: the 图谱's four views, the boards only — no
 数值, records, 测试, 旧版, AI or seeded-save rows; dev-arcade.js still the one door). The unlock is `state.cleared`, carried across
 `init` (rules.mjs, tongguan.mjs carryCleared), so a replay keeps it. The wait cards after it carry the same two buttons.
 
@@ -1501,7 +1501,7 @@ story. Try one alone: `scripts/try-game.html?dev=1&game=<id>&lang=zh|en`.
 from `mountPure`, and the story page keeps drawing those itself; a game that keeps only `mount` is laid into its board card by `beat-host.js`, mounted once, and its result goes the
 way every board's win does (`onWin` → the rules' `win` → the pay → `beat-won.js` `beatWon(id, {grade})`,
 the one hook the 得牌 reveal listens on). Every game is listed in `worlds/jiuding/games.json`. Test
-pages, never linked in the game and blank without `?dev=1`: the 游戏厅 `scripts/arcade.html?dev=1`
+pages, never linked in the game and blank without `?dev=1`: the 游戏厅 `scripts/tupu.html?dev=1`
 (all of them, tap to play, phone and Mac) and the try page above — save that a player who cleared 卷一 is given the
 游戏厅 in its player mode (§ 未 · 序 and 卷一 · 通关).
 
@@ -1509,7 +1509,7 @@ pages, never linked in the game and blank without `?dev=1`: the 游戏厅 `scrip
 「一个游戏关卡是一个卡牌, 里面的剑有个图标就可以, 妖怪和法术也是, 不用fullname, 可以鼠标悬停显示全名」 · 「物品和技能里面能用上图标吗?」 ·
 「游戏里面能标出用到的手印吗?」). The page is titled 图谱 and has four views over the same games. What is listed, and which 回 a row is, is decided by
 `scripts/arcade-catalog.js`. What a card carries, and the order of every view, is decided by `scripts/tupu-catalog.js`. `tupu.js` only draws, and
-`arcade.js` fetches the data, links the cards and plays them. `tests/arcade-catalog.test.mjs` and `tests/tupu-catalog.test.mjs` hold all of this
+`tupu-page.js` fetches the data, links the cards and plays them. `tests/arcade-catalog.test.mjs` and `tests/tupu-catalog.test.mjs` hold all of this
 through `tools/arcade-page.mjs`.
 - **A level is a card.** It shows its number, its 回 tags (**古1…古9**, **今1…今4**, from the row's `hui` through `huiOfRow`), ▶, and a short name.
   Under that are icons only. The full name shows on hover.
@@ -1583,7 +1583,7 @@ through `tools/arcade-page.mjs`.
     `her` kind of rules/aside.mjs opens; `what` · `where`; `scene` the scene that opens it, `first` its 回, `realm`; `play` a levels-table
     id). The next such game is one row. `tupu-catalog.js besideCards` is the one reader (`tupu()` hands the 游戏 view the `drawer` rows, `storyView` the `daily` rows); `tupu.js` draws; `tupu-refs.mjs` checks `scene`
     and `play`.
-  - **▶ only where it plays alone:** a card's ▶ is the level card's own link where the page's tiles hold `play` (arcade.js cardHrefs →
+  - **▶ only where it plays alone:** a card's ▶ is the level card's own link where the page's tiles hold `play` (tupu-page.js cardHrefs →
     play-address.js playAddress). On the player's page a model game (本王考考你) and a daily game (no `play`) are
     cards that inform; 兽潮 (守墙关's first night), 比武切磋, 妖兽出没 (a pool's beast) and 心魔 (一重) play as the other boards.
   - **The lock:** `tests/tupu-beside.test.mjs` fails when a drawer kind or a daily game has no row, when 闭关 has one, when a row's `first`
@@ -1598,7 +1598,7 @@ through `tools/arcade-page.mjs`.
   carries a changed name, `--check` (and tests/levels-table.test.mjs) fails while it is stale. A level of yards (`chaifang-top`,
   `caoren-top`: one of several dealt a day) names itself in games.json.
 - The phone draws the 图谱 from the same modules (linggen-mobile tool/lingjing_tupu.mjs). Not yet changed there (2026-12-10): it must hand
-  `tupuContext` the entry tables (`readThings`) as arcade.js does, and tool/lingjing_assets.sh take the icons from `entriesOf`; until then
+  `tupuContext` the entry tables (`readThings`) as tupu-page.js does, and tool/lingjing_assets.sh take the icons from `entriesOf`; until then
   its build stops on the missing clues.json. Nor does it carry the 「抽屉」 cards yet (`model.beside`: its viewOf picks the views'
   fields by name, so it leaves them out).
 
@@ -1640,7 +1640,7 @@ replaces those.
     (`has.games_pool` is the day's boards of a place, not the drawer's).
   - Used as tables as they are: items, creatures, cards, people, places.
   - clues.json is folded into those tables, then deleted 【已建 2026-12-10】. `tupu-catalog.js entriesOf` is the one reader; every reader
-    (arcade.js, tools/levels-table.mjs, the phone, the tests) hands `tupuContext` the files `entryFiles` names (`readThings`).
+    (tupu-page.js, tools/levels-table.mjs, the phone, the tests) hands `tupuContext` the files `entryFiles` names (`readThings`).
     - An entry keeps the 图谱's id (爷爷的弓 is `gong`, its item `old-bow`: the page and levels.json `uses.clues` cite it). A row the game uses
       carries its entry as `tupu` — kind, the book's name where it is not the row's, first · scene · realm · book, an icon where it is not the
       row's `art`, and the other rows it stands for (筑基丹 on `foundation-pill`: `items: ["foundation-pill-9"]`).
@@ -1663,10 +1663,10 @@ replaces those.
   runs the same rules engine. The database cannot check an item id against a JSON table: the server checks it when granting, and an id a new
   version removed is carried by a migration (as the save's `cut` today). If items gain per-copy state (a crack, a level), the bag holds instances
   (own id + the table id as template).
-- One name: the tables and the page are the 图谱 (arcade.html → tupu.html). The page draws from data alone: the 精品 types, the 物品 / 法术技能
+- One name: the tables and the page are the 图谱 (tupu.html → tupu.html). The page draws from data alone: the 精品 types, the 物品 / 法术技能
   sections and the task files it reads move from code into the tables 【已建 2026-12-09: games.json `tupu`】. 守炉 is renamed 守家 in games.json, for the whole game (done 2026-12-09: the module's name, its level titles, the 图谱 no longer rewrites it).
   The 塔防 type is shown 阵法 (Hanli 2026-12-10: 「阵法 可以」) 【已建 2026-12-10】: the word is the type's `tupu.prime` name, which the legend,
-  the 游戏 view's sections and a tile's kind all read (arcade.js kindOf); `mechanic: "塔防"` stays the rows' key, never shown. 问签's 守御 line
+  the 游戏 view's sections and a tile's kind all read (tupu-page.js kindOf); `mechanic: "塔防"` stays the rows' key, never shown. 问签's 守御 line
   says 阵法 · 兽潮 (qian.json). Not changed: the phone's own words for the type, until the phone 图谱 is regenerated.
 - Realm tags: every item, beast and skill, and every small-game level, carries a realm phase (小成 · 中成 · 大成), written in the data and set from
   the story. A lock holds that nothing is tagged earlier than the cap of the scene where it first appears. Why: the 图谱 showed 野猪 in 66 levels and
@@ -2258,7 +2258,7 @@ Phase 2 (Hanli 2026-12-13: 「上面的都按你建议做」, the review § 6):
   `series.xiangqi.tupu`; tupu-catalog.js ladderEntries — no table of their own, no 回), shown in the 法术技能 view's 杀法 · 守和
   section and as an icon on every 残局 level holding it (cluesOf, the one decider). A pattern is lit once a board of it is won:
   read off `puzzles_won` (rules/canju.mjs canjuMatesWon, by the `tupu` verb — rules.mjs tupuRead, a read that writes nothing, not
-  even a missing save; arcade.js asks it for the save the page is opened with); unwon ones are dim; with no engine to ask, nothing
+  even a missing save; tupu-page.js asks it for the save the page is opened with); unwon ones are dim; with no engine to ask, nothing
   lit and nothing dimmed. No save field. What lights: a win on the game page (a place board, the drawer, the 秘境 room — `win`
   counts the puzzle, rules/canju.mjs canjuWon); the 游戏厅 itself counts nothing.
 - 【待建】 一炷香 (a time limit), 连环局 (the next board from this one's end), more holds and more puzzles a level from 《橘中秘》,

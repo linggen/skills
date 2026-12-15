@@ -1,5 +1,5 @@
-// tools/arcade-page.mjs — the 游戏厅's HTML as arcade.js draws it, in node: a stub document, the registry and level files read from
-// this checkout. One page a process (arcade.js reads its address once, at load).
+// tools/arcade-page.mjs — the 游戏厅's HTML as tupu-page.js draws it, in node: a stub document, the registry and level files read from
+// this checkout. One page a process (tupu-page.js reads its address once, at load).
 //   node tools/arcade-page.mjs <game|story|item|skill> [tester|player] [zh|en]   → the page's HTML on stdout
 // tests/arcade-catalog.test.mjs runs it for each view and each audience.
 import fs from 'node:fs';
@@ -17,6 +17,6 @@ globalThis.fetch = async (url) => {
 };
 // games/physics.js adds a script tag on a page that has a document; here it is handed the bundle it would have loaded.
 globalThis.Matter = createRequire(import.meta.url)(new URL('scripts/vendor/matter-0.20.0.min.js', SKILL).pathname);
-await import(new URL('scripts/arcade.js', SKILL));
+await import(new URL('scripts/tupu-page.js', SKILL));
 for (let i = 0; i < 200 && !root.innerHTML; i++) await new Promise((r) => setTimeout(r, 50));
 process.stdout.write(root.innerHTML);

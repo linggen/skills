@@ -70,18 +70,18 @@ test('the fight is a registered game: its own group, the shell\'s mount contract
   assert.equal(typeof mod.mount, 'function');
   assert.equal(mod.meta.pause, true, 'the shell can pause it');
   assert.equal(mod.meta.pick, true);
-  const arcade = read('../scripts/arcade.js');
+  const arcade = read('../scripts/tupu-page.js');
   assert.match(arcade, /mod\?\.meta\?\.pick && !/);
   assert.match(arcade, /pickPage\(id, row, mod\)/);
-  for (const css of ['battle.css', 'battle-party.css', 'danang.css', 'story.css']) assert.match(read('../scripts/arcade.html'), new RegExp(`href="${css}"`));
+  for (const css of ['battle.css', 'battle-party.css', 'danang.css', 'story.css']) assert.match(read('../scripts/tupu.html'), new RegExp(`href="${css}"`));
 });
 
 test('a mounted fight writes nothing: no verb, no save, only the world\'s files read', () => {
   const src = read('../scripts/games/kapai.js');
   assert.doesNotMatch(src, /from '\.\.\/rules\.js'|verb\(|\/api\/|method: 'POST'|localStorage/);
   // the 游戏厅 writes nothing: its one verb is `tupu`, a read that writes nothing (rules.mjs tupuRead; tests/canju-deal.test.mjs) —
-  // the 图谱 asks which of 残局's patterns the save has won (Hanli 2026-12-13, arcade.js wonEntries); no other verb, no route of its own
-  const arcade = read('../scripts/arcade.js');
+  // the 图谱 asks which of 残局's patterns the save has won (Hanli 2026-12-13, tupu-page.js wonEntries); no other verb, no route of its own
+  const arcade = read('../scripts/tupu-page.js');
   assert.deepEqual(arcade.match(/verb\([^)]*\)/g), ["verb('tupu')"]);
   assert.doesNotMatch(arcade, /\/api\/skills/);
 });

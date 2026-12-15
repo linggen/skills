@@ -243,7 +243,7 @@ test('a win whose page named no puzzle counts the one the rules dealt', () => {
 });
 
 // The 图谱 lights a pattern once a board of it is won (Hanli 2026-12-13, the review of 象棋 § 6 (3)): the `tupu` verb, the 游戏厅's one
-// read, says which — off puzzles_won, in the ladder's order (rules/canju.mjs canjuMatesWon; arcade.js wonEntries asks it). Through
+// read, says which — off puzzles_won, in the ladder's order (rules/canju.mjs canjuMatesWon; tupu-page.js wonEntries asks it). Through
 // the page's door, on a scratch data folder: it writes nothing, and a missing save stays missing.
 test('a won board lights its pattern: the tupu verb names the patterns won, in the ladder\'s order, and writes nothing', () => {
   const s = atZhishi('foundation', 0), dealt = dealtBy(s).deal.puzzle;

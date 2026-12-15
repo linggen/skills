@@ -6,7 +6,7 @@
 // again at 图谱 step 9: the 41 待分级 levels graded (a realm chip where 待分级 stood; the player's 游戏 view gains those chips) and the
 // builder's 低 hint (realmFit `low`) — every page otherwise equal with the realm chips set aside. Captured again (游戏 only) when the
 // 游戏 view gained its first section, 抽屉 · 每日 (games.json `tupu.beside`) — every page otherwise equal with that section set aside.
-// Captured again when 塔防 came to be shown 阵法 (Hanli 2026-12-10; games.json `tupu.prime` names it, arcade.js kindOf reads it) — every
+// Captured again when 塔防 came to be shown 阵法 (Hanli 2026-12-10; games.json `tupu.prime` names it, tupu-page.js kindOf reads it) — every
 // page otherwise equal with the type's word put back.
 // Captured again (game · story · item) at the realm pass's step 1 (2026-12-10): the 18 beasts of the pools the book has not each carry a
 // 图谱 entry (creatures.json `tupu`) — with creatures.json, games.json and levels.json put back as they were, every page was equal to

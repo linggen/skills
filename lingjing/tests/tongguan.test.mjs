@@ -76,7 +76,7 @@ test('the card: ink fireworks, the thanks, the run, the wait, both rewards; 重�
   // The two gifts are the card's main actions, equal; 合上 is quiet, a row under them.
   assert.match(html, /<div class="acts tgacts"><button class="act tggift" data-arcade-open>去游戏厅<\/button><button class="act tggift" data-again>重玩一遍<\/button><\/div><div class="acts tgshut"><button class="act quiet closeshut tgclose" data-close-chapter="w01">/);
   assert.doesNotMatch(asked0(), /tgclose/, 'while the ask stands, 算了 is the way back');
-  assert.doesNotMatch(html, /arcade\.html/, 'the one door stays dev-arcade.js');
+  assert.doesNotMatch(html, /tupu\.html/, 'the one door stays dev-arcade.js');
   const asked = asked0();
   assert.match(asked, /先把这一局存成「卷一 · 通关 · 清玄」，再从头开始？/);
   assert.match(asked, /data-again-go>存档并重玩</);

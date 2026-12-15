@@ -1,4 +1,4 @@
-// arcade.js — 游戏厅: every small game in the registry (worlds/jiuding/games.json), tap to play.
+// tupu-page.js — 游戏厅: every small game in the registry (worlds/jiuding/games.json), tap to play.
 // Hanli's test page, and a player's once he clears 卷一 (`player=1`, dev-arcade.js): the page draws nothing without ?dev=1, and only
 // dev-arcade.js links to it. Each game plays alone through its mount() contract (games/mount.js) — no save,
 // no seeding, no pay; the result is shown, and 再来 deals a fresh one. A game the model plays (画猜,

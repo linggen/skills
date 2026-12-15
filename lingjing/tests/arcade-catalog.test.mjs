@@ -1,5 +1,5 @@
 // The 游戏厅's catalog (arcade-catalog.js: what is listed, which 回 a row is) and its page, the 图谱 (Hanli 2026-12-09: 「可以, 叫图谱,
-// 原型改成4个视图」 · 「游戏视图按照关卡排序, 不按剧情排」 · 「按类型里面标出, 剧情的位置, 比如"今1""古2"」), held on the page as arcade.js
+// 原型改成4个视图」 · 「游戏视图按照关卡排序, 不按剧情排」 · 「按类型里面标出, 剧情的位置, 比如"今1""古2"」), held on the page as tupu-page.js
 // draws it (tools/arcade-page.mjs: a stub document, this checkout's files). What a card carries is tests/tupu-catalog.test.mjs's.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -170,8 +170,8 @@ test('playableRow: the one decision of what the player 游戏厅 lists — a boa
   assert.equal(playableRow({ id: 'x' }, { exists: false, ai: false }), false, 'no module');
   assert.equal(playableRow({ id: 'x' }, { ai: false }), false, 'nothing known of the module: not listed');
   assert.equal(playableRow({ id: 'x' }, { exists: true, ai: true }), false, 'a model plays half of it');
-  // arcade.js hands it what it loads and nothing else decides: no second copy of the conditions on the page.
-  const page = fs.readFileSync(new URL('../scripts/arcade.js', import.meta.url), 'utf8');
-  assert.ok(page.includes('playableRow(g, {'), 'arcade.js asks playableRow');
-  assert.ok(!/!g\.test\s*&&/.test(page), 'arcade.js keeps no copy of the filter');
+  // tupu-page.js hands it what it loads and nothing else decides: no second copy of the conditions on the page.
+  const page = fs.readFileSync(new URL('../scripts/tupu-page.js', import.meta.url), 'utf8');
+  assert.ok(page.includes('playableRow(g, {'), 'tupu-page.js asks playableRow');
+  assert.ok(!/!g\.test\s*&&/.test(page), 'tupu-page.js keeps no copy of the filter');
 });

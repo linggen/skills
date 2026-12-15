@@ -27,7 +27,7 @@ test('no live games.json row says where the story plays it: no `scene`, `hui` or
   }
 });
 
-// A row's own how-to (arcade.js howOf, 2026-10-22: 雪夜柴垛's tile said 「点虚线圈布符…选中银月」, the kit's, though the level
+// A row's own how-to (tupu-page.js howOf, 2026-10-22: 雪夜柴垛's tile said 「点虚线圈布符…选中银月」, the kit's, though the level
 // has neither) is its story task's, word for word — one how-to for the board, in the story and the 游戏厅.
 test('a 游戏厅 row that carries a how-to carries its task\'s', () => {
   for (const g of reg.games.filter((r) => r.how && !r.replaced)) { // a board the story gave to another kit (旧版) keeps the how it had
@@ -41,5 +41,5 @@ test('a 游戏厅 row that carries a how-to carries its task\'s', () => {
     const lv = kit?.levels?.find((l) => l.id === cell.lv);
     if (lv?.how) assert.deepEqual(lv.how, content.tasks.tasks.find((x) => x.id === cell.story.task)?.how, `${cell.id}: its level's how is its task's`);
   }
-  assert.match(fs.readFileSync(new URL('../scripts/arcade.js', import.meta.url), 'utf8'), /how: howOf\(mod, row, lv != null \? opts\?\.kits\?\.\[id\]/);
+  assert.match(fs.readFileSync(new URL('../scripts/tupu-page.js', import.meta.url), 'utf8'), /how: howOf\(mod, row, lv != null \? opts\?\.kits\?\.\[id\]/);
 });

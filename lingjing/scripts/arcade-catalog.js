@@ -53,7 +53,7 @@ export const listedRow = (g) => liveRow(g) && !g.not_small_game;
 /* THE ONE PLACE that decides what the player's 游戏厅 (a player who cleared a 卷, ?player=1) lists: a row that plays on its own, as
    a board — not a builder's test (games.json `test`), not a replaced row, and a board
    module of its own (`exists`) that no model plays half of (`ai`: the module's `meta.ai`). The caller says what it knows of the
-   module: the Mac page (arcade.js) loads it; the phone's build (linggen-mobile tool/lingjing_arcade.mjs) cannot load a browser
+   module: the Mac page (tupu-page.js) loads it; the phone's build (linggen-mobile tool/lingjing_arcade.mjs) cannot load a browser
    module in node and reads the file and its `meta` text instead. Both ask here; tests/arcade-catalog.test.mjs holds it. */
 export const playableRow = (g, { exists = false, ai = false } = {}) => !g.test && !g.replaced && !g.not_small_game && Boolean(exists) && !ai;
 /** The rows whose levels live in worlds/jiuding/levels/<id>.json: a kit's own row of the groups games.json `tupu.kit_groups` names

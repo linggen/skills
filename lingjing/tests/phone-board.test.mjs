@@ -301,7 +301,7 @@ test('packs leave out a later chapter\'s art and the world JSON the rules hold; 
   for (const f of world) assert.ok(fs.existsSync(path.join(SKILL, f)), f);
 });
 
-// Hanli 2026-12-09: a 游戏厅 board never touches the player's save, on either device. The Mac's arcade.js mounts a board with its deal
+// Hanli 2026-12-09: a 游戏厅 board never touches the player's save, on either device. The Mac's tupu-page.js mounts a board with its deal
 // alone; the phone host deals the rules seams (roll · begin · sealBook · sealed · wake) to a STORY board (`task`) only. The app's
 // LingjingBoard.rulesOpenFor holds the same line a second time (linggen-mobile test/lingjing_arcade_test.dart).
 test('the phone host deals no rules seam to a 游戏厅 board: every one comes after `if (!task) return d;`', () => {

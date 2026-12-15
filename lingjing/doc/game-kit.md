@@ -53,7 +53,7 @@ pause, the result screen. A kit only plays.
 ## The shell, as built (10-20)
 
 `scripts/games/shell.js` + `shell.css`. Every game, Phaser or not, plays inside one frame in all three places: the
-story's board card (`cards.js`), the 游戏厅 (`arcade.js`) and the try page. The frame wraps the game's own host
+story's board card (`cards.js`), the 游戏厅 (`tupu-page.js`) and the try page. The frame wraps the game's own host
 (`[data-game]`, `[data-mount]` or the slot) untouched:
 
 - **Bar:** title and pause (shown for a game in time: `tick`, or `meta.pause` for a kit with its own loop).

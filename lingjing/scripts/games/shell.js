@@ -1,6 +1,6 @@
 // shell.js — the one outer shell every small game wears (Hanli 2026-10-20: 「确保所有小游戏一套外壳」; doc/game-kit.md
 // layer 2). Two parts, shared by the three places a game plays — the story's board card (cards.js), the 游戏厅
-// (arcade.js) and the try page (try-game.html):
+// (tupu-page.js) and the try page (try-game.html):
 //
 //   frame       one HTML string around whatever the game draws in: the bar (title, type, pause), the how-to
 //               line, the stage the game lives on (its own `[data-game]` / `[data-mount]` / slot node, kept

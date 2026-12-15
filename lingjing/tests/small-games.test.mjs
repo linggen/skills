@@ -29,9 +29,9 @@ test('every registered game is a module on the contract: a mount of its own, or 
 test('every registered game has a type (`mechanic`) from the 游戏厅\'s small vocabulary, with its English', () => {
   // Hanli 10-19: 「能在游戏大厅标一下游戏类型吗, 是割绳子还是投掷等」. A new row picks one of these; a new type
   // is added on purpose, not by a typo: a 精品 type in games.json `tupu.prime` (its own zh and en name — 塔防 is shown 阵法),
-  // any other in arcade.js's KIND_EN (its English).
+  // any other in tupu-page.js's KIND_EN (its English).
   const prime = (reg.tupu?.prime ?? []).filter((x) => x.name?.zh && x.name?.en).map((x) => x.mechanic);
-  const vocab = new Set([...prime, ...[...read('../scripts/arcade.js').match(/const KIND_EN = \{([\s\S]*?)\};/)[1].matchAll(/([^\s,:'{}]+):\s*'/g)].map((m) => m[1])]);
+  const vocab = new Set([...prime, ...[...read('../scripts/tupu-page.js').match(/const KIND_EN = \{([\s\S]*?)\};/)[1].matchAll(/([^\s,:'{}]+):\s*'/g)].map((m) => m[1])]);
   assert.ok(vocab.size >= 8 && vocab.size <= 21, `a small vocabulary (${vocab.size})`); // 19: + 格斗 (秦雁's bout, 10-26); 20: + 夺路 (the dash runner, 10-27); 21: + 记忆 (Simon, 禹步's, 10-27)
   // (a row that is no small game, 开炉 2026-12-12, has no type in the 游戏厅)
   for (const g of reg.games.filter((r) => r.replaced !== 'cut' && !r.not_small_game)) assert.ok(vocab.has(g.mechanic), `${g.id}: mechanic ${g.mechanic ?? '(none)'} is one of ${[...vocab].join(' ')}`);
@@ -46,16 +46,16 @@ test('the beats polished on 10-16 export mount() themselves', async () => {
 });
 
 test('the 游戏厅 and the try page are test pages: they draw nothing without ?dev=1, and nothing in the game links to them', () => {
-  assert.match(read('../scripts/arcade.js'), /params\.get\('dev'\) === '1'/);
+  assert.match(read('../scripts/tupu-page.js'), /params\.get\('dev'\) === '1'/);
   assert.match(read('../scripts/try-game.html'), /q\.get\('dev'\) !== '1'/);
   for (const page of ['index.html', 'lingjing.js', 'cards.js', 'read.html', 'read.js']) {
     const src = read(`../scripts/${page}`);
-    assert.doesNotMatch(src, /arcade\.html|try-game\.html/, `${page} links a test page`);
+    assert.doesNotMatch(src, /tupu\.html|try-game\.html/, `${page} links a test page`);
   }
   for (const doc of ['../SKILL.md', '../guide']) {
     const p = new URL(doc, import.meta.url);
     const files = fs.statSync(p).isDirectory() ? fs.readdirSync(p).map((f) => new URL(`${doc}/${f}`, import.meta.url)) : [p];
-    for (const f of files) if (fs.statSync(f).isFile()) assert.doesNotMatch(fs.readFileSync(f, 'utf8'), /游戏厅|arcade\.html|try-game/, `${f.pathname} is player-facing`);
+    for (const f of files) if (fs.statSync(f).isFile()) assert.doesNotMatch(fs.readFileSync(f, 'utf8'), /游戏厅|tupu\.html|try-game/, `${f.pathname} is player-facing`);
   }
 });
 
@@ -63,7 +63,7 @@ test('the one door to the 游戏厅 is dev-arcade.js, and it opens only for the 
   // Every other script stays linking-free (the test above names the player-facing pages; this one sweeps them all).
   const dir = new URL('../scripts/', import.meta.url);
   const linking = fs.readdirSync(dir).filter((f) => /\.(js|mjs|html)$/.test(f) && !/^(arcade|try-)/.test(f))
-    .filter((f) => /arcade\.html|try-game\.html/.test(fs.readFileSync(new URL(f, dir), 'utf8')));
+    .filter((f) => /tupu\.html|try-game\.html/.test(fs.readFileSync(new URL(f, dir), 'utf8')));
   assert.deepEqual(linking, ['dev-arcade.js']);
   // lingjing.js reaches it through the import alone, passing the scratch save in — and, once a Look says the player has
   // cleared a 卷 (rules/tongguan.mjs `arcade`), that too; the 通关 card's button opens it through the same module.
@@ -81,18 +81,18 @@ test('the one door to the 游戏厅 is dev-arcade.js, and it opens only for the 
   let asked = false;
   assert.equal(await arcadeAllowed({ scratch: 'test', readAccount: async () => { asked = true; return null; } }), true, 'a scratch save');
   assert.equal(asked, false, 'a scratch save never reads the account');
-  assert.equal(arcadeUrl(null), 'arcade.html?dev=1&from=game');
-  assert.equal(arcadeUrl('test'), 'arcade.html?dev=1&from=game&save=test');
-  // A player who cleared 卷一 gets the arcade in its player mode: none of the builder's views (arcade.js playerOnly).
-  assert.equal(arcadeUrl(null, true), 'arcade.html?dev=1&from=game&player=1');
-  const arcade = read('../scripts/arcade.js');
+  assert.equal(arcadeUrl(null), 'tupu.html?dev=1&from=game');
+  assert.equal(arcadeUrl('test'), 'tupu.html?dev=1&from=game&save=test');
+  // A player who cleared 卷一 gets the arcade in its player mode: none of the builder's views (tupu-page.js playerOnly).
+  assert.equal(arcadeUrl(null, true), 'tupu.html?dev=1&from=game&player=1');
+  const arcade = read('../scripts/tupu-page.js');
   assert.match(arcade, /export const playerOnly = \(params\) => params\.get\('player'\) === '1';/);
   assert.match(arcade, /const playable = async \(g\) => \{[\s\S]*?playableRow\(g, \{/, 'no stage, test, AI or missing row: arcade-catalog.js playableRow decides (tests/arcade-catalog.test.mjs)');
   assert.match(arcade, /\.\.\.\(open \? \{ keep: \(_, n\) => open\.has\(n\) \} : \{\}\)/, 'both views list only the rows it lets through');
   // A row a player may not see is marked in the registry, never named in code.
   const { games } = JSON.parse(fs.readFileSync(new URL('../worlds/jiuding/games.json', import.meta.url), 'utf8'));
   assert.deepEqual(games.filter((g) => g.test).map((g) => g.id), ['doufa', 'zhidian', 'texie']);
-  // The player's page, as arcade.js draws it (tools/arcade-page.mjs): the 图谱's four views, no 数值 · 游戏记录 · 测试 · 旧版
+  // The player's page, as tupu-page.js draws it (tools/arcade-page.mjs): the 图谱's four views, no 数值 · 游戏记录 · 测试 · 旧版
   // (tests/arcade-catalog.test.mjs holds the rows).
   const { execFileSync } = await import('node:child_process');
   const page = (view, who) => execFileSync(process.execPath, [new URL('../tools/arcade-page.mjs', import.meta.url).pathname, view, who], { encoding: 'utf8', maxBuffer: 1 << 26 });
@@ -102,8 +102,8 @@ test('the one door to the 游戏厅 is dev-arcade.js, and it opens only for the 
     assert.ok(page(view, 'tester').includes('arcade-numbers.html'), `tester ${view}`);
   }
   // The arcade, opened from the game, shows the way back.
-  assert.match(read('../scripts/arcade.js'), /from'\) === 'game'/);
-  assert.match(read('../scripts/arcade.js'), /返回游戏/);
+  assert.match(read('../scripts/tupu-page.js'), /from'\) === 'game'/);
+  assert.match(read('../scripts/tupu-page.js'), /返回游戏/);
 });
 
 test('beat-won: every listener hears a won beat with its grade; a listener that throws stops nothing; one can stop listening', () => {

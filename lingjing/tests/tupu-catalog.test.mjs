@@ -94,12 +94,12 @@ test('cluesOf: a 塔防 level\'s beasts and plain towers come from its data, a t
   assert.ok(storyCard('jiuge-yubu').clues.includes('yubu'));
 });
 
-test('one function decides clue use, one decides seals: the page and arcade.js call neither, nor read an entry\'s mappings', () => {
+test('one function decides clue use, one decides seals: the page and tupu-page.js call neither, nor read an entry\'s mappings', () => {
   const src = (f) => fs.readFileSync(new URL(`../scripts/${f}`, import.meta.url), 'utf8');
   const catalog = src('tupu-catalog.js');
   assert.equal([...catalog.matchAll(/\bcluesOf\(/g)].length, 2, 'defined, called once (a card)');
   assert.equal([...catalog.matchAll(/\bsealsOf\(/g)].length, 2, 'defined, called once (a card)');
-  for (const f of ['tupu.js', 'arcade.js']) {
+  for (const f of ['tupu.js', 'tupu-page.js']) {
     assert.doesNotMatch(src(f), /\b(cluesOf|sealsOf|sealsOfMove|beastsOf|plainTowersOf|taskItems)\b/, f);
     assert.doesNotMatch(src(f), /\bix\.(beasts|towers|items|uses)\b|\b(c|clue)\.(beasts|towers|items|creatures|uses)\b/, `${f} reads no clue mapping`);
   }

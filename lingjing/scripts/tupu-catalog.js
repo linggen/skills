@@ -124,7 +124,7 @@ export const chipTask = (chip, row) => (chip.cell ? chip.cell.story.task : row?.
 const ENTRY_TABLES = { skills: { own: null }, items: { own: 'items', codex: true }, creatures: { own: 'creatures', codex: true }, people: { own: null, codex: true }, places: { own: null } };
 const tableOfFile = (f) => (f.startsWith('places/') ? 'places' : f.replace(/\.json$/, ''));
 /** The files the 图谱's entries are read from, under worlds/jiuding/: skills.json, items.json, creatures.json, people.json, the
-    places files games.json `tupu.place_files` names, and codex.json (the scene a thing with a 图鉴 card is first met in). Every reader (arcade.js tupuData, tools/levels-table.mjs, the phone's
+    places files games.json `tupu.place_files` names, and codex.json (the scene a thing with a 图鉴 card is first met in). Every reader (tupu-page.js tupuData, tools/levels-table.mjs, the phone's
     tool/lingjing_tupu.mjs, the tests) reads these and hands them to `tupuContext` as `things`: { [file]: its parsed JSON }. */
 export const entryFiles = (reg) => [...Object.keys(ENTRY_TABLES).filter((t) => t !== 'places').map((t) => `${t}.json`), ...tablesOf(reg).placeFiles.map((f) => `places/${f}.json`), 'codex.json'];
 /** `things` for tupuContext, read by a caller's own `read(file under worlds/jiuding/)`. */
@@ -171,7 +171,7 @@ export function entriesOf(files, order = []) {
 /* The names of a series' elements, by game: a series the book never meets that names its elements in the 图谱 (games.json
    `series.<game>.tupu`, the entries' kind) reads them here — 残局's mate patterns (Hanli 2026-12-13: a pattern's name lights once won). */
 const ELEMENT_NAMES = { xiangqi: MATES };
-/** A ladder entry's id: the game and the element (`xiangqi-baimian`). arcade.js lights the ones the save has won by it. */
+/** A ladder entry's id: the game and the element (`xiangqi-baimian`). tupu-page.js lights the ones the save has won by it. */
 export const ladderEntryId = (game, element) => `${game}-${element}`;
 /**
  * The 图谱's entries that are a ladder's own (the review of 象棋, § 4.3 (2) — 「赢了点亮杀法名（图谱）」): each element of a series that
@@ -596,7 +596,7 @@ export function sealCards(ctx, games) {
  * 目录吧」): the 小游戏抽屉's own kinds (`drawer`: the 游戏 view's first section, 抽屉) and the daily ones out of it (`daily`: 问签,
  * a card of the 剧情 view's 回 that first opens it — Hanli 2026-12-14). [{ id, name, what, where, drawer, daily, play, huis, realm }]
  * in the table's order: `huis` its first 回 (the tag a level card carries), `realm` its tag (realmOf), `play` the levels-table id its ▶
- * plays where the page's tiles hold it (arcade.js links it; none: a card that informs). No level card: the levels table, the clue
+ * plays where the page's tiles hold it (tupu-page.js links it; none: a card that informs). No level card: the levels table, the clue
  * uses and the seals never count these. tests/tupu-beside.test.mjs holds the rows to the drawer.
  */
 export const besideCards = (ctx) => ctx.tables.beside.map((b) => ({

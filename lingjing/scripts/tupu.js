@@ -2,9 +2,9 @@
 // 法术技能. A level is a card (「一个游戏关卡是一个卡牌, 里面的剑有个图标就可以, 妖怪和法术也是, 不用fullname, 可以鼠标悬停显示全名」):
 // its number, its 回, ▶, its short name, then icons only — the clues it uses and the 手印 it offers — the full name on hover.
 // A tap on an icon lights every card that uses it and opens a side panel listing them all.
-// Nothing is decided here: what a card carries, and in what order, is tupu-catalog.js's. arcade.js fetches, links and re-draws.
+// Nothing is decided here: what a card carries, and in what order, is tupu-catalog.js's. tupu-page.js fetches, links and re-draws.
 // A ladder's own entry (残局's mate patterns, tupu-catalog.js ladderEntries) is a collection: where the page knows what the save has
-// won (`o.won`, arcade.js), the won ones are lit and the rest dim, on its card and on every icon of it.
+// won (`o.won`, tupu-page.js), the won ones are lit and the rest dim, on its card and on every icon of it.
 import { esc } from './esc.js';
 import { clueRealm, entryClues, isGap, realmFit } from './tupu-catalog.js';
 
@@ -140,7 +140,7 @@ function gameNode(p, g, open) {
     + `<div class="tp-grid">${g.cards.map((c) => levelCard(p, g, c)).join('')}</div></details>`;
 }
 /* The small games met beside the story (tupu-catalog.js besideCards: the 小游戏抽屉's kinds), the 游戏 view's first
-   section: a card each — its first 回, its realm, ▶ where the page can play it alone (arcade.js), its name, what it is and where
+   section: a card each — its first 回, its realm, ▶ where the page can play it alone (tupu-page.js), its name, what it is and where
    he meets it. No clue or seal: what it deals varies by the save. */
 const said = (v, l) => v?.[l] ?? v?.zh ?? '';
 function besideCard(p, c) {

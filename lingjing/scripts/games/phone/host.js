@@ -128,7 +128,7 @@ async function bookRead() {
 /* What a board is dealt beyond its data: the seams to this host (the Mac's lingjing.js mountData does the same with its
    own chat and verbs). A chat or a 画猜 asks the app's model. Every other seam goes through the app's rules and writes the
    player's save — 开炉's feed, 印谱's book and its writes, a `begin` verb (本王考考你), 银月 woken for a round — so only a STORY
-   board (`task`) gets them. A 游戏厅 board (no `task`) is dealt none, as the Mac's arcade.js mounts it (its deal alone: 开炉 plays
+   board (`task`) gets them. A 游戏厅 board (no `task`) is dealt none, as the Mac's tupu-page.js mounts it (its deal alone: 开炉 plays
    its sample pot, kailu.js `sample`, with no `roll`): 不存档、不结算. The app holds the same line a second time, where it
    answers a rules call (linggen-mobile LingjingBoard.rulesOpenFor); change one, change the other. */
 async function dealOf(game, data, task) {

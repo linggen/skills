@@ -1,4 +1,4 @@
-/* 游戏厅 (arcade.html, ?dev=1 only) — the small games on one page, in the house look: rice paper,
+/* 游戏厅 (tupu.html, ?dev=1 only) — the small games on one page, in the house look: rice paper,
    ink, a cinnabar seal; phone first (one column, 16px gutters), two or three columns on a Mac. */
 body { overflow: auto; }
 .arcade { max-width: 980px; margin: 0 auto; padding: 16px 16px 48px; }

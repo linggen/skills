@@ -41,7 +41,7 @@ export const meta = {
   how: { zh: '出牌、催随从、主灵根一击；打光对手的气血就赢。', en: 'Play cards, send your rank, strike with your root; take all its Life to win.' },
   // Turn-based, but the shell may pause it: the hand is put away and the beast's turn waits (shell.css).
   pause: true,
-  // The 游戏厅 opens a foe picker before it (arcade.js): one fight a foe.
+  // The 游戏厅 opens a foe picker before it (tupu-page.js): one fight a foe.
   pick: true,
   id: 'kapai',
   // Its sounds are the fight's log, entry by entry as it is drawn (battle.js acts; the card kit's row in sounds.json).
@@ -71,7 +71,7 @@ export function fightOf(table, key) {
 
 /* The picker's words: the story's fights by 回, then the beasts that roam (the 游荡 pools) by 回. */
 const PICK = { zh: { story: '剧情', roam: '游荡', party: '同行' }, en: { story: 'The story', roam: 'Roaming', party: 'With' } };
-/** The 游戏厅's picker (arcade.js): every fight of the table as a tile — key, name, portrait, one line, where it is
+/** The 游戏厅's picker (tupu-page.js): every fight of the table as a tile — key, name, portrait, one line, where it is
     met and who stands with him — in sections (the story's · the roaming beasts'), each by 回. */
 export async function pickRows(lang = 'zh') {
   const t = await fightTable(), w = PICK[lang] ?? PICK.zh, at = (v) => (v && typeof v === 'object' ? v[lang] ?? v.zh : v) ?? '';
