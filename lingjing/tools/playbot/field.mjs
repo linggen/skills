@@ -25,7 +25,7 @@ export async function walkField(c) {
   async function shiftTo(days) {
     for (let k = 0; k < 20; k += 1) {
       const r = rules(name, 'shift', [`--days=${days}`]);
-      if (r.ok && r.days === days) return true;
+      if (r.ok && r.days === days) { const lt = field(); steps.push({ step: `shift --days=${days}`, ok: true, ripe: lt?.work?.ripe ?? null, nights: lt?.night?.nights ?? null }); return true; }
       await sleep(300);
     }
     steps.push({ step: `shift --days=${days}`, ok: false });
@@ -71,6 +71,16 @@ export async function walkField(c) {
     await open(name); await clear();
     if (await page.locator('.lt-page').isVisible().catch(() => false)) return true;
     return open_();
+  }
+  /* The page shows what the rules say after a clock shift: the ripe beds it draws are the ones Look counts. A page that came up
+     under load before the shift was read gets one more load; one still stale is said in the steps. */
+  async function pageShowsRipe() {
+    const want = field()?.work?.ripe ?? 0;
+    for (let tries = 0; tries < 2; tries += 1) {
+      for (let k = 0; k < 12; k += 1) { if ((await page.locator('.lt-patch.is-ripe').count().catch(() => 0)) >= want) return true; await sleep(300); }
+      if (tries === 0) { steps.push({ step: 'the page showed too few ripe beds: loaded again', ok: false }); await reopen(); }
+    }
+    return false;
   }
   const patch = (i, step) => press(`[data-lt-patch="${i}"]`, step ?? `田 ${i}`, { soft: true });
   const act = (kind, step, opts) => press(`[data-lt-act=${kind}]`, step ?? kind, opts);
@@ -142,6 +152,7 @@ export async function walkField(c) {
   // ── two days on: the herbs are ripe; the 昨夜 card meets him before any move
   await shiftTo(3);
   if (await reopen()) {
+    if (!(await pageShowsRipe())) cannot('the ripe field', 'after two days the page still draws fewer ripe beds than Look counts');
     if (await nightCard()) {
       await look('field-night', '.lt-night');
       await press('[data-lt-night-go]', '去灵田');
