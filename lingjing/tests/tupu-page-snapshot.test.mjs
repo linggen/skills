@@ -145,6 +145,9 @@ import { promisify } from 'node:util';
 // Captured again (game) when 夺路's ship before 筑基 became 御叶, a leaf (2026-12-14): with the leaf words put back to the sword's,
 // every page equal to the one before.
 
+// Captured again (all four views) at 守家 phase 4 (2026-12-14, the ladder follows the book): 守家 58 → 30 levels, every one the story's
+// and in the book's order; its 游戏厅 ladder, branch slots and seven dropped boards gone; the story view's 守家 cards name their fixed
+// levels; the 阵法 section's order follows the count (撒豆布阵 · 守墙关 · 守家 · 撒豆冲关).
 const run = promisify(execFile);
 const TOOL = new URL('../tools/arcade-page.mjs', import.meta.url).pathname;
 // A visiting shop's play link moves the clock to the shop's next day (`&days=N`, arcade-board.js visitDays): N turns on today's

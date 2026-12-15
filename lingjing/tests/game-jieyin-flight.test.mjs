@@ -7,6 +7,7 @@ import fs from 'node:fs';
 import { lookOf, lookArts, loopAt, arcAt, fanAt } from '../scripts/games/jieyin/flight.js';
 import { jieyinCast, newGame, spawnAt, step, levelsFrom } from '../scripts/games/shoulu/core.js';
 import * as sd from '../scripts/games/sadoushou/core.js';
+import { withEngine } from './shoulu-levels.mjs';
 
 const read = (p) => JSON.parse(fs.readFileSync(new URL(p, import.meta.url), 'utf8'));
 const kit = read('../worlds/jiuding/levels/jieyin.json');
@@ -48,7 +49,7 @@ test('the arc and the fan end on the beast', () => {
   assert.ok(Math.abs(fanAt(a, b, 0.5, 0, 3).x - fanAt(a, b, 0.5, 2, 3).x) > 30, 'fanned apart in the middle');
 });
 
-const reg = read('../worlds/jiuding/games.json'), host = kit.hosts.shoulu, levels = levelsFrom(reg.games.find((g) => g.id === 'shoulu' && g.levels));
+const reg = read('../worlds/jiuding/games.json'), host = kit.hosts.shoulu, levels = levelsFrom(withEngine(reg.games.find((g) => g.id === 'shoulu' && g.levels)));
 const cfg = { ...host, ...(host.paces?.intense ?? {}), when: 'always' };
 
 test('守家: a cast shown flies first — nothing hurt in the air — then lands, and the number is the harm done', () => {

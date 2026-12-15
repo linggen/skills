@@ -236,8 +236,5 @@ test('双龙: both heads down — the pair is gone and the board can be won; a h
   assert.ok(f.a.dead, 'never pulled back up');
 });
 
-test('漳水岸 (the branch ladder\'s 筑基 step, since the 守家 rebuild) brings 冰夷双龙 as its 大妖', () => {
-  const wali = levels.find((l) => l.id === 'sj-zhangshui-shuanglong');
-  assert.equal(wali.realmPhase, 'foundation-xiao');
-  assert.ok(wali.waves.at(-1).some(([t]) => t === 'shuanglong'));
-});
+/* No 守家 board sends 冰夷双龙 since phase 4 (2026-12-14: 漳水岸 · 冰夷双龙 dropped — the book's dragons are 01-rise's card fight);
+   the kit keeps the pair for design.md's phase 3, and the tests above hold how it plays. */

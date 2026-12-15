@@ -14,6 +14,7 @@ import { jieyinCast, levelsFrom, newGame as shouluGame, spawnAt, step as shouluS
 import { jieyinCfg } from '../scripts/games/shoulu.js';
 import { aim as sdAim, castJieyin as sdCast, colMid, dpsOf, jieyinState as sdState, newGame as sdGame, step as sdStep, TOP } from '../scripts/games/sadoushou/core.js';
 import { ladderOf } from '../scripts/games/sadoushou.js';
+import { withEngine } from './shoulu-levels.mjs';
 
 const at = (p) => new URL(`../${p}`, import.meta.url);
 const json = (p) => JSON.parse(fs.readFileSync(at(p), 'utf8'));
@@ -125,7 +126,7 @@ test('守墙关: a cast on a plain beast does power × the reference unit (× it
 
 test('守家: a cast on its target does power × the host\'s unit — the same ratio as 守墙关 and the dummy', () => {
   const reg = json('worlds/jiuding/games.json'), host = jieyin.hosts.shoulu;
-  const lv = levelsFrom(reg.games.find((g) => g.id === 'shoulu' && g.levels)).find((l) => l.pace === 'intense');
+  const lv = levelsFrom(withEngine(reg.games.find((g) => g.id === 'shoulu' && g.levels))).find((l) => l.pace === 'intense'); // 后山, the engine's fixed board (tests/shoulu-levels.mjs)
   for (const m of host.moves) {
     const g = shouluGame(lv, { seed: `lock-${m.id}`, headless: true }), cfg = jieyinCfg(host, lv);
     const b = spawnAt(g, 'yezhu', 300);

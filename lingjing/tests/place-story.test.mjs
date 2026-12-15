@@ -181,10 +181,10 @@ function scratchWorld(edit, extraTasks = []) {
   if (extraTasks.length) fs.writeFileSync(path.join(dir, 'tasks', 'zz-by-hand.json'), JSON.stringify({ tasks: extraTasks }));
   return { dir, content: loadContent(dir), done: () => fs.rmSync(tmp, { recursive: true, force: true }) };
 }
-/* ONE row: an existing 守炉 level gets a place at the end of 古7's 09-yishui, its task id new. */
+/* ONE row: an existing 撒豆布阵 side-path level (守家 has none off the story since its phase 4) gets a place at the end of 古7's 09-yishui, its task id new. */
 const NEW_TASK = 'yishui-new';
 const addTheRow = (levels) => {
-  levels.levels.find((r) => r.id === 'shoulu.shiao').story = { task: NEW_TASK, scene: '09-yishui', seq: 1 };
+  levels.levels.find((r) => r.id === 'sadoushou.bz-yaoyuan-chai').story = { task: NEW_TASK, scene: '09-yishui', seq: 1 };
 };
 const sceneIn = (c, id) => Object.values(c.chapters).map((ch) => ch.scenes[id]).find(Boolean);
 /* Standing in 09-yishui, its own boards played. */
@@ -205,21 +205,21 @@ test('step 5: a new row with no task row loads — a once-board in default words
     assert.deepEqual(w.content.story_wrong, []);
     assert.deepEqual(lint(w.content), []);
     const made = w.content.tasks.tasks.find((t) => t.id === NEW_TASK);
-    assert.deepEqual(made, { id: NEW_TASK, kind: 'board', period: 'once', title: { zh: '石坳村 · 灶火', en: "Shi'ao · the hearth" }, stars: 3, grant: { table: 'task', units: 2.5 }, default_words: true, game: 'shoulu', deal: { lv: 'shiao' } },
-      'the level\'s name, once, 2.5 units, the 守炉 boards\' stars, no `how` (the game says it), no done_line; the refusal moved to the exits; game and deal from the row');
+    assert.deepEqual(made, { id: NEW_TASK, kind: 'board', period: 'once', title: { zh: '药园夜袭 · 豺', en: 'The herb garden at night · Dholes' }, stars: 3, grant: { table: 'task', units: 2.5 }, default_words: true, game: 'sadoushou' },
+      'the level\'s name, once, 2.5 units, the 塔防 boards\' stars, no `how` (the game says it), no done_line; the refusal moved to the exits; the game from the row (a 撒豆布阵 board is dealt by its cell, no `deal`)');
     const sc = sceneIn(w.content, '09-yishui');
     assert.deepEqual(sc.show.map((c) => c.id), ['yishui-reed', 'yishui-pao', NEW_TASK]);
     assert.deepEqual(sc.offers.tasks, ['yishui-reed', 'yishui-pao', NEW_TASK]);
     const exit = sc.exits.find((e) => e.next);
     assert.equal(exit.needs.task, NEW_TASK);
     assert.deepEqual(exit.refuse, LEVELS.defaults.refuse);
-    assert.deepEqual(defaultWordLevels(w.content, JSON.parse(fs.readFileSync(path.join(w.dir, 'levels.json'), 'utf8'))), [{ row: 'shoulu.shiao', task: NEW_TASK, scene: '09-yishui' }]);
+    assert.deepEqual(defaultWordLevels(w.content, JSON.parse(fs.readFileSync(path.join(w.dir, 'levels.json'), 'utf8'))), [{ row: 'sadoushou.bz-yaoyuan-chai', task: NEW_TASK, scene: '09-yishui' }]);
   } finally { w.done(); }
 });
 
 test('step 5: Look stages the made board, the exit waits for it, a win pays what a hand-written row of the same words pays, and he goes on', () => {
   const mine = scratchWorld(addTheRow);
-  const hand = scratchWorld(addTheRow, [{ id: NEW_TASK, kind: 'board', period: 'once', title: { zh: '石坳村 · 灶火', en: "Shi'ao · the hearth" }, stars: 3, grant: { table: 'task', units: 2.5 }, refuse: LEVELS.defaults.refuse }]);
+  const hand = scratchWorld(addTheRow, [{ id: NEW_TASK, kind: 'board', period: 'once', title: { zh: '药园夜袭 · 豺', en: 'The herb garden at night · Dholes' }, stars: 3, grant: { table: 'task', units: 2.5 }, refuse: LEVELS.defaults.refuse }]);
   try {
     const ctx = { now: NOW, quests: [] };
     const out = {};
@@ -227,7 +227,7 @@ test('step 5: Look stages the made board, the exit waits for it, a win pays what
       let s = atYishui(c);
       const row = look(s, c, ctx).tasks.find((t) => t.id === NEW_TASK);
       assert.equal(row.status, 'offered', `${name}: Look stages it`);
-      assert.equal(row.game, 'shoulu');
+      assert.equal(row.game, 'sadoushou');
       const shut = resolve(s, c, ctx, { exit: 'night' });
       assert.deepEqual([shut.result.ok, shut.result.refused, shut.result.say], [false, 'needs', LEVELS.defaults.refuse.zh], `${name}: the exit waits`);
       const won = taskVerb(win(s, c, ctx, { id: NEW_TASK, grade: 'win' }).state, c, ctx, { action: 'done', id: NEW_TASK });

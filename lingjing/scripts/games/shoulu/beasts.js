@@ -39,5 +39,11 @@ export const BEASTS = {
   // 鯥 (第七回, 沂水东岸): 守墙关's (levels/shouqiang.json `lu6`, its art), at 守家's scale — not a 大妖 here but the 沂水 rung's
   // herd of them; 张翅 (the breath before the wings, struck then ×3) and 拖牛 (an ox dragged back to the river).
   lu6: { hp: 260, speed: 30, reward: 12, r: 16, color: '#2f4a52', bite: 12, frames: ['walk-1', 'walk-2', 'hit'], skills: ['zhangchi', 'tuoniu'] },
+  // 古九's road (天马 领胡 人鱼, 基·小; 2026-12-14, 守家 phase 4 — Hanli: 「后面关卡没有更难, 还一直在打野猪」): 守墙关's (levels/shouqiang.json,
+  // its art) at 守家's scale, ×2.2 of its life as a boar is. 天马 takes wing once it sees you (腾空); 领胡 is hide (皮厚); 人鱼 wails
+  // like a child, and while it wails it takes more (哭, 合窳's at a small beast's size).
+  tianma: { hp: 57, speed: 58, reward: 6, r: 11, color: '#d8d2c4', bite: 8, frames: ['walk-1', 'walk-2', 'hit'], skills: ['teng'] },
+  linghu: { hp: 185, speed: 26, reward: 12, r: 14, color: '#7a3b2a', bite: 14, frames: ['walk-1', 'walk-2', 'hit'], skills: ['houpi'] },
+  renyu: { hp: 105, speed: 30, reward: 9, r: 12, color: '#5a7a86', bite: 10, frames: ['walk-1', 'walk-2', 'hit'], cry: { every: 6, for: 1.6, guard: 0.7, mult: 1.6 }, skills: ['ku'] },
   shuanglong: { hp: 1440, speed: 21, reward: 50, r: 22, color: '#3d6a7a', boss: true, dmg: 2, bite: 30, frames: ['walk-1', 'hit'], twinArt: 'shuanglong2', skills: ['shuanglong'] },
 };

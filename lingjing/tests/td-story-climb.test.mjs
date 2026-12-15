@@ -26,8 +26,8 @@ const boards = storyBoards(), hosted = hostedBoards();
 
 test('the story boards are read: three kits, every phase from 零 to 大, each board its level', () => {
   for (const kit of KITS) assert.ok(boards.some((b) => b.game === kit), kit);
-  // 筑 (古九) is the series' ladders' alone: every 塔防 board there is a side path (守家 · 守墙关 · 撒豆布阵, 2026-12-11)
-  assert.deepEqual([...new Set(boards.map((b) => b.phase))], PHASES.slice(0, 4));
+  // 筑 (古九): 守家's 漳水岸 · 二十五只船 (its phase 4, 2026-12-14); 守墙关's and 撒豆布阵's 筑 boards are their side paths (2026-12-11)
+  assert.deepEqual([...new Set(boards.map((b) => b.phase))], PHASES);
   for (const b of [...boards, ...hosted]) assert.ok(b.level, `${b.task}: its level ${b.lv}`);
   assert.deepEqual(Object.keys(EASED).filter((id) => !boards.some((b) => b.lv === id)), [], 'an EASED board that is no story board');
 });
@@ -111,7 +111,7 @@ test('撒豆布阵: power cards by phase — 小成 火弹 or 冰符, 中成 + �
   }
 });
 
-test('守家: 雷符 first comes in 中成 (古七, from the third wave), and 筑基\'s board ends on its own 大妖, 冰夷双龙 (双龙, 2026-12-11)', () => {
+test('守家: 雷符 first comes in 中成 (古七, from the third wave), and stays from there on', () => {
   const road = boards.filter((b) => b.game === 'shoulu');
   for (const b of road) {
     const lei = b.level.towers.includes('lei');
@@ -119,5 +119,4 @@ test('守家: 雷符 first comes in 中成 (古七, from the third wave), and �
     if (b.hui === 'h11') assert.ok(lei && b.level.unlock?.lei === 3, `${b.lv}: 雷 from the third wave`);
     if (b.phase === '大' || b.phase === '筑') assert.ok(lei, `${b.lv}: 雷`);
   }
-  // 筑基's 冰夷双龙 is the branch ladder's top since the 守家 rebuild (2026-12-11): tests/shoulu-branch.test.mjs
 });

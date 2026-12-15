@@ -5,9 +5,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { HP, build, eliteKind, levelsFrom, newGame, spawnAt, step } from '../scripts/games/shoulu/core.js';
+import { withEngine } from './shoulu-levels.mjs';
 
 const table = JSON.parse(readFileSync(new URL('../worlds/jiuding/games.json', import.meta.url), 'utf8')).games.find((g) => g.id === 'shoulu' && g.levels);
-const levels = levelsFrom(table), at = (id) => levels.find((l) => l.id === id);
+const levels = levelsFrom(withEngine(table)), at = (id) => levels.find((l) => l.id === id);
 const quiet = (id = 'yaoyuan') => { const g = newGame({ ...at(id), realmPhase: 'qi-zhong' }, { seed: 'b', headless: true }); g.nextTimer = 1e9; return g; };
 
 test('狰 steals fire at the furnace and runs back; struck down it is caught and the fire is back; out, it is gone with it', () => {

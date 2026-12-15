@@ -578,13 +578,14 @@
        "id": "notice-shuitong",
        "scene": "00-notice",
        "title": {
-        "zh": "练功 · 岔路",
-        "en": "Practice · A side path"
+        "zh": "蒙山前山 · 围猎散了",
+        "en": "The front hills · After the hunt"
        },
        "mechanic": "塔防",
        "variety": "塔防·shoulu",
        "game": "shoulu",
-       "address": "shoulu.zl-notice-shuitong",
+       "address": "shoulu.sj-qianshan-weilie",
+       "level": "sj-qianshan-weilie",
        "zhuli": true
       },
       {
@@ -872,13 +873,14 @@
        "id": "shijie-menban",
        "scene": "00-shijie",
        "title": {
-        "zh": "门板 · 岔路",
-        "en": "The door · A side path"
+        "zh": "黑松岭断碑 · 两个口",
+        "en": "The broken stele · Two mouths"
        },
        "mechanic": "塔防",
        "variety": "塔防·shoulu",
        "game": "shoulu",
-       "address": "shoulu.zl-shijie-menban",
+       "address": "shoulu.sj-duanbei-liangqun",
+       "level": "sj-duanbei-liangqun",
        "zhuli": true
       },
       {
@@ -913,13 +915,14 @@
        "id": "steps-tuifeng",
        "scene": "00-steps",
        "title": {
-        "zh": "石阶底下 · 岔路",
-        "en": "The foot of the steps · A side path"
+        "zh": "石坳村口 · 路分两股",
+        "en": "Shiao's gate · The road splits"
        },
        "mechanic": "塔防",
        "variety": "塔防·shoulu",
        "game": "shoulu",
-       "address": "shoulu.zl-steps-tuifeng",
+       "address": "shoulu.sj-shiao-fencha",
+       "level": "sj-shiao-fencha",
        "zhuli": true
       },
       {
@@ -1028,13 +1031,14 @@
        "id": "hall-hong",
        "scene": "00-hall",
        "title": {
-        "zh": "正殿外 · 岔路",
-        "en": "Outside the hall · A side path"
+        "zh": "石坳村 · 守柴垛",
+        "en": "Shiao village · The woodpile"
        },
        "mechanic": "塔防",
        "variety": "塔防·shoulu",
        "game": "shoulu",
-       "address": "shoulu.zl-hall-hong",
+       "address": "shoulu.sj-shiao-chaiduo",
+       "level": "sj-shiao-chaiduo",
        "zhuli": true
       },
       {
@@ -1162,13 +1166,14 @@
        "id": "zhoutian-sanguan",
        "scene": "wm-zhoutian",
        "title": {
-        "zh": "小周天 · 岔路",
-        "en": "The small circuit · A side path"
+        "zh": "后山溪口 · 赤狐",
+        "en": "The back-hill stream · Red foxes"
        },
        "mechanic": "塔防",
        "variety": "塔防·shoulu",
        "game": "shoulu",
-       "address": "shoulu.zl-zhoutian-sanguan",
+       "address": "shoulu.sj-houshan-hanfu",
+       "level": "sj-houshan-hanfu",
        "zhuli": true
       },
       {
@@ -1284,13 +1289,14 @@
        "id": "dianmao-ahe",
        "scene": "wm-dianmao",
        "title": {
-        "zh": "阿禾 · 岔路",
-        "en": "Ahe · A side path"
+        "zh": "后山崖顶 · 夜里有狼",
+        "en": "The back cliff · Wolves at night"
        },
        "mechanic": "塔防",
        "variety": "塔防·shoulu",
        "game": "shoulu",
-       "address": "shoulu.zl-dianmao-ahe",
+       "address": "shoulu.sj-houshan-langhao",
+       "level": "sj-houshan-langhao",
        "zhuli": true
       },
       {
@@ -1365,13 +1371,14 @@
        "id": "chaifang-xiaozheng",
        "scene": "wm-chaifang",
        "title": {
-        "zh": "怀里这一团红毛 · 岔路",
-        "en": "The ball of red fur in his arms · A side path"
+        "zh": "银叶谷 · 熊",
+        "en": "Silver Leaf Valley · The bear"
        },
        "mechanic": "塔防",
        "variety": "塔防·shoulu",
        "game": "shoulu",
-       "address": "shoulu.zl-chaifang-xiaozheng",
+       "address": "shoulu.sj-yingu-xiong",
+       "level": "sj-yingu-xiong",
        "zhuli": true
       },
       {
@@ -1481,13 +1488,14 @@
        "id": "yan-tieshua",
        "scene": "wm-yan",
        "title": {
-        "zh": "铁刷子 · 岔路",
-        "en": "The iron brush · A side path"
+        "zh": "药园西头 · 崖根",
+        "en": "The herb garden · Under the cliff"
        },
        "mechanic": "塔防",
        "variety": "塔防·shoulu",
        "game": "shoulu",
-       "address": "shoulu.zl-yan-tieshua",
+       "address": "shoulu.sj-yaoyuan-zheng",
+       "level": "sj-yaoyuan-zheng",
        "zhuli": true
       },
       {
@@ -1819,13 +1827,14 @@
        "id": "shiting-fanban",
        "scene": "wm-shiting",
        "title": {
-        "zh": "别踩第三块 · 岔路",
-        "en": "Not the third stone · A side path"
+        "zh": "秘境石室门前 · 门闩",
+        "en": "Before the stone room · The bar"
        },
        "mechanic": "塔防",
        "variety": "塔防·shoulu",
        "game": "shoulu",
-       "address": "shoulu.zl-shiting-fanban",
+       "address": "shoulu.sj-shishi-gui",
+       "level": "sj-shishi-gui",
        "zhuli": true
       },
       {
@@ -2152,13 +2161,14 @@
        "id": "hetan-nidian",
        "scene": "wm-hetan",
        "title": {
-        "zh": "人多的那边 · 岔路",
-        "en": "The way with the most people · A side path"
+        "zh": "柴房后院 · 軨軨",
+        "en": "Behind the woodshed · Lingling"
        },
        "mechanic": "塔防",
        "variety": "塔防·shoulu",
        "game": "shoulu",
-       "address": "shoulu.zl-hetan-nidian",
+       "address": "shoulu.sj-chaifang-lingling",
+       "level": "sj-chaifang-lingling",
        "zhuli": true
       },
       {
@@ -2238,13 +2248,14 @@
        "id": "yaban-maxiaobao",
        "scene": "wm-yaban",
        "title": {
-        "zh": "马小宝 · 岔路",
-        "en": "Ma Xiaobao · A side path"
+        "zh": "后山崖口 · 苍鹰",
+        "en": "The cliff mouth · The goshawk"
        },
        "mechanic": "塔防",
        "variety": "塔防·shoulu",
        "game": "shoulu",
-       "address": "shoulu.zl-yaban-maxiaobao",
+       "address": "shoulu.sj-yabi-cangying",
+       "level": "sj-yabi-cangying",
        "zhuli": true
       },
       {
@@ -2458,13 +2469,14 @@
        "id": "yingjian-yipeiwu",
        "scene": "wm-yingjian",
        "title": {
-        "zh": "一赔五 · 岔路",
-        "en": "Five to one · A side path"
+        "zh": "演武场 · 大比前一夜",
+        "en": "The drill ground · The night before the contest"
        },
        "mechanic": "塔防",
        "variety": "塔防·shoulu",
        "game": "shoulu",
-       "address": "shoulu.zl-yingjian-yipeiwu",
+       "address": "shoulu.sj-yanwu-leifu",
+       "level": "sj-yanwu-leifu",
        "zhuli": true
       },
       {
@@ -3090,13 +3102,14 @@
        "id": "suifeng-yading",
        "scene": "09-suifeng",
        "title": {
-        "zh": "老松 · 岔路",
-        "en": "The old pine · A side path"
+        "zh": "后山 · 豺",
+        "en": "The back hill · Dholes"
        },
        "mechanic": "塔防",
        "variety": "塔防·shoulu",
        "game": "shoulu",
-       "address": "shoulu.zl-suifeng-yading",
+       "address": "shoulu.sj-houshan-chai",
+       "level": "sj-houshan-chai",
        "zhuli": true
       },
       {
@@ -3213,13 +3226,14 @@
        "id": "nianyao-canju",
        "scene": "09-xie",
        "title": {
-        "zh": "碾船 · 岔路",
-        "en": "The grinding boat · A side path"
+        "zh": "蒙山北 · 灵草谷外",
+        "en": "North of Mengshan · Outside the herb valley"
        },
        "mechanic": "塔防",
        "variety": "塔防·shoulu",
        "game": "shoulu",
-       "address": "shoulu.zl-nianyao-canju",
+       "address": "shoulu.sj-lingcao-qiuyu",
+       "level": "sj-lingcao-qiuyu",
        "zhuli": true
       },
       {
@@ -3294,13 +3308,14 @@
        "id": "nianyao-ahe",
        "scene": "09-nianyao",
        "title": {
-        "zh": "阿禾 · 岔路",
-        "en": "Ahe · A side path"
+        "zh": "药园 · 熬药那几夜",
+        "en": "The herb garden · The brewing nights"
        },
        "mechanic": "塔防",
        "variety": "塔防·shoulu",
        "game": "shoulu",
-       "address": "shoulu.zl-nianyao-ahe",
+       "address": "shoulu.sj-yaoyuan-sanchong",
+       "level": "sj-yaoyuan-sanchong",
        "zhuli": true
       },
       {
@@ -3519,13 +3534,14 @@
        "id": "dingfeng-qulao",
        "scene": "09-dingfeng",
        "title": {
-        "zh": "瞿老 · 岔路",
-        "en": "Elder Qu · A side path"
+        "zh": "后山崖顶 · 鬿雀",
+        "en": "The back cliff · Qique"
        },
        "mechanic": "塔防",
        "variety": "塔防·shoulu",
        "game": "shoulu",
-       "address": "shoulu.zl-dingfeng-qulao",
+       "address": "shoulu.sj-houshan-qique",
+       "level": "sj-houshan-qique",
        "zhuli": true
       },
       {
@@ -3617,13 +3633,14 @@
        "id": "yanceng-chu",
        "scene": "09-yanceng",
        "title": {
-        "zh": "褚先生 · 岔路",
-        "en": "Master Chu · A side path"
+        "zh": "讲堂后 · 褚先生的五样",
+        "en": "Behind the lecture hall · Master Chu's five"
        },
        "mechanic": "塔防",
        "variety": "塔防·shoulu",
        "game": "shoulu",
-       "address": "shoulu.zl-yanceng-chu",
+       "address": "shoulu.sj-jiangtang-muteng",
+       "level": "sj-jiangtang-muteng",
        "zhuli": true
       },
       {
@@ -4074,8 +4091,29 @@
       },
       {
        "kind": "read",
-       "chars": 607,
-       "run": 607,
+       "chars": 541,
+       "run": 541,
+       "over": false
+      },
+      {
+       "kind": "board",
+       "id": "jingtai-shuizhang",
+       "scene": "01-jingtai",
+       "title": {
+        "zh": "漳水岸 · 二十五只船",
+        "en": "The Zhang's bank · Twenty-five boats"
+       },
+       "mechanic": "塔防",
+       "variety": "塔防·shoulu",
+       "game": "shoulu",
+       "address": "shoulu.sj-zhangshui-shuizhang",
+       "level": "sj-zhangshui-shuizhang",
+       "zhuli": true
+      },
+      {
+       "kind": "read",
+       "chars": 66,
+       "run": 66,
        "over": false
       },
       {
@@ -4358,14 +4396,14 @@
       }
      ],
      "counts": {
-      "board": 12,
+      "board": 13,
       "fight": 1,
       "riddle": 1,
       "seen": 0,
       "breakthrough": 0,
       "piece": 3
      },
-     "zhuli": 7,
+     "zhuli": 8,
      "longest": 2146,
      "roaming": 7,
      "side": []

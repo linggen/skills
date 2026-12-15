@@ -16,6 +16,7 @@ import { gateOpen as gateShouqiang, offerJieyin as offerShouqiang } from '../scr
 import { gateOpen as gateShoulu, offerJieyin as offerShoulu } from '../scripts/games/shoulu.js';
 import { gateOpen as gateSadoushou, offerJieyin as offerSadoushou } from '../scripts/games/sadoushou.js';
 import { jieyinOf, movesOf } from '../scripts/games/sadoushou/core.js';
+import { withEngine } from './shoulu-levels.mjs';
 
 const at = (p) => new URL(`../${p}`, import.meta.url);
 const json = (p) => JSON.parse(fs.readFileSync(at(p), 'utf8'));
@@ -41,7 +42,7 @@ test('the three hosts hand the dock the level\'s ONE move, the same way (games/j
   const seen = [];
   const load = async () => ({ offerSeals: async (o) => { seen.push(o.moves.map(duelId)); return null; } });
   const wall = (id) => shouqiang.levels.find((l) => l.id === id), sd = (id) => sadoushou.levels.find((l) => l.id === id);
-  const home = (id) => content.games.games.find((g) => g.id === 'shoulu' && Array.isArray(g.levels)).levels.find((l) => l.id === id);
+  const home = (id) => withEngine(content.games.games.find((g) => g.id === 'shoulu' && Array.isArray(g.levels))).levels.find((l) => l.id === id);
   await offerShouqiang({ jieyin: shouqiang.jieyin }, box, { lang: 'zh', game, marks: undefined, level: wall('shanmen'), load });
   await offerShoulu(jieyin.hosts.shoulu, box, { lang: 'zh', now: () => ({ g: null }), marks: undefined, toast() {}, paused: () => false, aside: () => false, row: home('houshan'), load });
   await offerSadoushou({ ...sd('heisong'), jieyin: jieyinOf(sadoushou, sd('heisong')) }, box, { lang: 'zh', game, marks: undefined, load });

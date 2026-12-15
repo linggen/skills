@@ -157,10 +157,9 @@ test('sealsOf: 守家 offers a level\'s ONE cast (Hanli 2026-12-10); a gated one
   assert.equal(ctx.order[ctx.learnAt], '古6');
   assert.deepEqual(ids(card('shoulu', (c) => c.huis[0] === '古1')), [], '古1\'s 守火: 小满 alone, no 结印 (`jieyin: false`)');
   assert.deepEqual(ids(card('shoulu', (c) => c.lv === 'zl-rent-scale')), ['feijian'], '古2: the host\'s 飞剑');
-  const ahe = card('shoulu', (c) => c.lv === 'sj-lingcao-dangkang');
-  assert.deepEqual(ids(ahe), ['fuzhan'], '灵草谷 · 第二夜 (the ladder\'s 中成): its two-seal 缚斩');
+  const ahe = card('shoulu', (c) => c.lv === 'sj-jiangtang-muteng');
+  assert.deepEqual(ids(ahe), ['fuzhan'], '讲堂后 · 褚先生的五样 (古八): its two-seal 缚斩');
   assert.deepEqual([ahe.seals[0].phone, ahe.seals[0].desk], [['mao', 'you'], ['mao', 'chengjian']], '卯 → 酉; a Mac\'s 承剑');
-  assert.deepEqual(ids(card('shoulu', (c) => c.lv === 'shiao')), ['quanjin'], 'off the story: its own, dealt with no marks');
   assert.deepEqual(ids({ seals: sealsOf(ctx, { game: 'shoulu', def: ahe.def, learned: false }) }), ['feijian'], 'gated, before 古六: the host\'s 飞剑 stands in');
   assert.deepEqual(ids(card('shoulu', (c) => c.lv === 'zl-jin-chenmai')), [], '今线: none');
 });

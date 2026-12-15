@@ -533,7 +533,7 @@ Hanli: 「所有物品, 任务的数值请写一个工具进行校验 … 全局
 - Thresholds fit each line's own play time, and each line starts from zero.
 - Its boards and errands pay its own 修为. The 今 boards stop paying nothing.
 - The top bar keeps the character's name and that line's realm.
-- **Levels never repeat across lines; a game is one series** 【夺路 · 五子棋 · 残局 · 华容道 · 拼图 · 捉虫 · 柴房 · 太鼓 · 抚琴 · 心魔 已建 2026-12-06 (洛书's 4–1 ladder too, taken off 2026-12-12: no series now, below); 兽潮's 塔防 nights by their own rungs 已建 2026-12-06 (§ 兽潮 · By realm); 守家's branch ladder 已建 2026-12-11 (§ 小游戏 · the main line and its side paths); 守墙关's and 撒豆布阵's branch ladders and 撒豆冲关's series 已建 2026-12-11 (same §); 残局's fifteen pattern levels 已建 2026-12-12, its sixteenth, 守和 · 七星聚会, 已建 2026-12-13 (§ 小游戏 · 象棋残局); 五子棋's phase 2 — its rules as elements, graded by the hands' measure — 已建 2026-12-12 (§ 小游戏 · 五子棋); 华容道's rules a phase (phase 2) 已建 2026-12-12 (§ 小游戏 · the main line and its side paths); the 游戏厅's other 塔防 ladders 待建】 (Hanli 2026-12-06: 「越往后, 花样越多, 难度越高」 · 「难度可以设置个等级…根据玩家等级抽取相应难度小游戏关卡」 · 「按境界算吧」 · 「确保玩家筑基中, 不至于抽到练气初的游戏」).
+- **Levels never repeat across lines; a game is one series** 【夺路 · 五子棋 · 残局 · 华容道 · 拼图 · 捉虫 · 柴房 · 太鼓 · 抚琴 · 心魔 已建 2026-12-06 (洛书's 4–1 ladder too, taken off 2026-12-12: no series now, below); 兽潮's 塔防 nights by their own rungs 已建 2026-12-06 (§ 兽潮 · By realm); 守家's branch ladder 已建 2026-12-11, replaced 2026-12-14 by fixed levels in the book's order (§ 小游戏 · the main line and its side paths, phase 4); 守墙关's and 撒豆布阵's branch ladders and 撒豆冲关's series 已建 2026-12-11 (same §); 残局's fifteen pattern levels 已建 2026-12-12, its sixteenth, 守和 · 七星聚会, 已建 2026-12-13 (§ 小游戏 · 象棋残局); 五子棋's phase 2 — its rules as elements, graded by the hands' measure — 已建 2026-12-12 (§ 小游戏 · 五子棋); 华容道's rules a phase (phase 2) 已建 2026-12-12 (§ 小游戏 · the main line and its side paths); the 游戏厅's other 塔防 ladders 待建】 (Hanli 2026-12-06: 「越往后, 花样越多, 难度越高」 · 「难度可以设置个等级…根据玩家等级抽取相应难度小游戏关卡」 · 「按境界算吧」 · 「确保玩家筑基中, 不至于抽到练气初的游戏」).
   - A game's levels are ONE ladder across every place it is met (games.json `series`). Each level carries a `grade` on the realm phases (练气零层 · 练气小成 · 中成 · 大成 · 筑基小成 …; state.mjs `phaseScale`) and a `score`, written by `tools/series-grade.mjs`, never by hand.
   - Grade = the higher of the phase where the story first shows the level's newest element, and its pressure phase (its score against the story's own boards: each phase's anchor is the lowest score the story deals there).
   - A game the story meets too seldom to anchor (五子棋 once, 象棋 never) declares its anchors: `bands`, phase → least score, the one number per phase set by hand. Every story board of the game must still grade at or below its own scene; one that plays the page's own default (接雨 · 十七个盆) is shown, not held; a 砸寨 story yard is scored by its bundle level's numbers.
@@ -1949,7 +1949,27 @@ The rule for every small game (Hanli: 「原著故事是主线, 走一个分支�
     妴胡, 阿禾's 木藤 with the talismans; the 犰狳 itself is the scene's card fight after 三更, not on the board, and its 出手 waits for the board (rules/core.mjs
     fightHeld: the first scene with a board before its fight). It follows 看炉
     (09-year) with no board between, a kept pair (tests/arcade-rhythm KEPT_PAIRS): the review puts both in 古七.
-- 【待建 phase 3, new art or a scene】 沂水 鯥, 黑松岭 合窳 and 漳水 双龙 as main-line boards: 沂水's main-line board stays 砸寨's
+- 【已建 2026-12-14, phase 4 — the ladder follows the book; reverses the branch slots above】 (Hanli 2026-12-14, on the 图谱's
+  「58 关 · 剧情用到 28 关」: 「一共58, 前面的对应剧情前面的章节, 比如古1对应1-2 关,古2对应3-6, 然后里面的妖, 手印, 功法也要对应. 现在有点乱,
+  前面的关卡没用在剧情里. 后面关卡没有更难, 还一直在打野猪」; the mapping: ~/.cache/linggen-tasks/smallgames-review/shoujia-phase4.md;
+  locked by tests/shoulu-book.test.mjs, which replaces shoulu-branch):
+  - No 守家 series and no branch slot: each of the 17 slots names one fixed level (its levels.json row's `lv`, the cell moved onto
+    that level's row; the task id, pay and done line kept, the title the level's name). One cell added: 古九 漳水岸 · 二十五只船
+    (01-jingtai ¶12, `jingtai-shuizhang`), 古九's only 守家 board. Dropped, no place in the book under the reading cap (two boards a
+    scene; each other 古七–古九 place already holds two): 沂水东岸 · 牛圈 (守墙关's 沂水 board tells 鯥), 灵草谷 · 第二夜, 黑松岭深处 · 合窳
+    (守墙关's 黑松岭 night tells it), 空桑 · 一堵土墙, 漳水岸 · 冰夷双龙 (the book's dragons are 01-rise's card fight) and 邺城水门 · 瓦砾
+    (华容道's 瓦砾 is the moment); the 游戏厅's own five (石坳灶火 · 上山路 · 药园药炉 · 后山丹房 · 黑松岭九转), their places the book's
+    boards now; and 后山石缝 · 蝮蛇 (no 蝮蛇 in the book). 29 levels, every one the story's (the daily 再守一炉 aside).
+  - games.json lists them in the book's order (as levels.json places them), and the 游戏厅's ladder is that list (shoulu.js
+    ladderOf); the 图谱 orders a 回's chips by the 节奏 table (arcade-catalog.js seatOfTask).
+  - What he has by then: 小满's own night before 古四; 木藤 from 古六 (褚先生; 演武场 · 大比前一夜 gives it, no 雷符 now); 雷符 and
+    三重 ways from 古七; no boar from 古五 on; 古九 sends 基·小's road — 天马 · 领胡 · 人鱼 join 守家 (守墙关's art, at 守家's scale) with
+    鬿雀. 古八's 讲堂 · 木藤 ends on a 合窳 (the book shows it from 古八), the one 大妖 a story board sends (雷符's 天击 way is
+    picked there). 土墙 is in no story board now (空桑 dropped).
+  - Harder by chapter: each 古 回's mean load (tools/td-story.mjs loadOf) and its hardest board above the last, 古一 4.9k → 古九 18.8k;
+    the 今 line rises on its own; every board won by the human hand ≥17/20, idle 0.
+  - A save from before: statuses are by task id, so what he won stays won; a board ahead of him deals its fixed level.
+- 【待建 phase 3, new art or a scene; its ladder steps dropped 2026-12-14, phase 4 above】 沂水 鯥, 黑松岭 合窳 and 漳水 双龙 as main-line boards: 沂水's main-line board stays 砸寨's
   throw and 漳水 is 斗法's (双龙 护人), so each is a ladder step at its place for now (鯥拖牛 at 沂水东岸 · 土墙 with 合窳 at
   空桑 · 双龙互救 and 水涨 at 漳水岸). 黑松岭 is a scene now (09-heisong, 守墙关 phase 3, above), and its night is the main line's —
   守墙关's `heisong-tuqiang` (the climb, the 土墙 that splits, the 合窳 last) — so no 守家 step tells it: the 土墙 step is

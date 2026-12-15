@@ -6,9 +6,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { BEASTS, FORKS, STRATS, posOnPath, TORDER, TOWERS, build, forkOf, forkPick, forksOpen, levelsFrom, newGame, sim, spawnAt, step, upgrade } from '../scripts/games/shoulu/core.js';
+import { withEngine } from './shoulu-levels.mjs';
 
 const table = JSON.parse(readFileSync(new URL('../worlds/jiuding/games.json', import.meta.url), 'utf8')).games.find((g) => g.id === 'shoulu' && g.levels);
-const all = levelsFrom(table), byId = (id) => all.find((l) => l.id === id);
+const all = levelsFrom(table), byId = (id) => levelsFrom(withEngine(table)).find((l) => l.id === id);
 const forked = all.filter((l) => l.forks);
 const open = (over = {}) => { const g = newGame({ ...byId('zl-year-kanlu'), unlock: {}, ...over }, { seed: 'f', headless: true }); g.nextTimer = 1e9; g.money = 1e5; return g; };
 const third = (g, type, fork) => { build(g, 0, type); upgrade(g, 0); assert.ok(upgrade(g, 0, fork), `${type} → ${fork}`); return g.towers[0]; };

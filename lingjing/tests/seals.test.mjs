@@ -20,6 +20,7 @@ import { figureOf } from '../scripts/seal-figure.js';
 import { jieyinCast, jieyinState, newGame as newTide, levelsFrom, spawnAt } from '../scripts/games/shoulu/core.js';
 import { jieyinCfg } from '../scripts/games/shoulu.js';
 import { spellOf } from '../scripts/games/jieyin/spellbook.js';
+import { withEngine } from './shoulu-levels.mjs';
 
 process.env.LINGJING_STAMINA_LIMIT = '0';
 const content = loadContent();
@@ -218,7 +219,7 @@ test('mastery: thresholds in the data, a tapped cast half a camera one, and it n
 
 test('the kits: a seal at 熟 makes its spell 10% stronger in 守家; the proof (no mastery given) resolves exactly as before', () => {
   const reg = JSON.parse(fs.readFileSync(new URL('../worlds/jiuding/games.json', import.meta.url), 'utf8'));
-  const levels = levelsFrom(reg.games.find((g) => g.id === 'shoulu' && g.levels)), host = kit.hosts.shoulu, lv = levels.find((l) => l.id === 'houshan');
+  const levels = levelsFrom(withEngine(reg.games.find((g) => g.id === 'shoulu' && g.levels))), host = kit.hosts.shoulu, lv = levels.find((l) => l.id === 'houshan'); // the engine's fixed 后山 (tests/shoulu-levels.mjs)
   const dmg = (mastery) => {
     const g = newTide(lv, { seed: 'm', headless: true }), hot = { ...jieyinCfg(host, lv), ...(mastery ? { mastery } : {}) };
     const b = spawnAt(g, 'yezhu', 300), hp = b.hp;

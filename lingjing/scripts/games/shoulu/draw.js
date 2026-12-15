@@ -218,12 +218,12 @@ export function drawBeast(c, type, x, y, t, face, flash, s = 1, b = null) {
 /** A beast's painted height on the board (its figure's r is the hit size; the picture reads a little bigger). */
 export const BEAST_H = { yezhu: 50, zheng: 43, qiuyu: 52, qique: 44, heyu: 112, chai: 43, dangkang: 52, cangying: 46,
   lang: 44, xiong: 58, chihu: 40, shanli: 42, mihou: 46, fushe: 38, congcong: 42, xiegou: 42, gui: 52, lingling: 54, jingjing: 50,
-  yuanhu: 52, bibi: 46, shuanglong: 90, lu6: 64 };
+  yuanhu: 52, bibi: 46, shuanglong: 90, lu6: 64, tianma: 50, linghu: 60, renyu: 50 };
 /** The code figure a beast with none of its own borrows while its picture loads: a dog's shape (狰's) for the quick ones, a boar's
     for the heavy ones, a bird's for the winged; 冰夷双龙 the other 大妖's. */
 const LIKE = { chai: 'zheng', dangkang: 'yezhu', cangying: 'qique', lang: 'zheng', xiong: 'yezhu', chihu: 'zheng', shanli: 'zheng',
   mihou: 'zheng', fushe: 'zheng', congcong: 'zheng', xiegou: 'yezhu', gui: 'qiuyu', lingling: 'yezhu', jingjing: 'yezhu',
-  yuanhu: 'yezhu', bibi: 'qique', shuanglong: 'heyu', lu6: 'yezhu' };
+  yuanhu: 'yezhu', bibi: 'qique', shuanglong: 'heyu', lu6: 'yezhu', tianma: 'zheng', linghu: 'yezhu', renyu: 'qiuyu' };
 /** The painted beast (walk steps, the hit frame while it flashes); false while the picture loads. The art faces left. `art`: the
     frames' name (a second head's is its row's `twinArt`). */
 function beastArt(c, type, B, t, face, flash, s, fly, art = type) {

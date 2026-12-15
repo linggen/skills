@@ -7,10 +7,11 @@ import fs from 'node:fs';
 import { BEASTS, human, jieyinCast, jieyinState, jieyinTarget, levelsFrom, newGame, sim, spawnAt, step, withSeals } from '../scripts/games/shoulu/core.js';
 import { callFor, gateOpen, jieyinCfg, offerJieyin } from '../scripts/games/shoulu.js';
 import { spellOf } from '../scripts/games/jieyin/spellbook.js';
+import { withEngine } from './shoulu-levels.mjs';
 
 const read = (p) => JSON.parse(fs.readFileSync(new URL(p, import.meta.url), 'utf8'));
 const reg = read('../worlds/jiuding/games.json'), kit = read('../worlds/jiuding/levels/jieyin.json');
-const levels = levelsFrom(reg.games.find((g) => g.id === 'shoulu' && g.levels));
+const levels = levelsFrom(withEngine(reg.games.find((g) => g.id === 'shoulu' && g.levels)));
 const host = kit.hosts.shoulu;
 const lv = (id) => levels.find((l) => l.id === id);
 

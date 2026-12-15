@@ -1670,7 +1670,7 @@ test('chapter 1 (古十): waypoints, the market of Ye, the two failed plans, the
   s = answer(resolve, boardsDone(s, 'ye-chuan'), { exit: 'shrine' }).state; // 邺城's 撒豆布阵 first (2026-12-10)
   // 全文后的小游戏 第二批 (2026-10-26): the well in the inn's yard (阿禾 in the borrowed red) before the wedding
   assert.equal(s.scene, '01-jingtai');
-  s = answer(resolve, boardsDone(s, 'jingtai-jiayi'), { exit: 'dawn' }).state;
+  s = answer(resolve, boardsDone(s, 'jingtai-jiayi', 'jingtai-shuizhang'), { exit: 'dawn' }).state;
   assert.equal(s.place, 'hebo');
   const altar = look(s, content, octx()).scene;
   assert.equal(altar.id, '01-altar');
@@ -1738,7 +1738,7 @@ test('chapter 1 (古十): waypoints, the market of Ye, the two failed plans, the
 
 test('an old 问卦 cast (retired by 问签 v1) touches neither pay, a step, nor a fight; the battle engine\'s boost still works', () => {
   const castOn = (st, ask, grade, hexagram = 1) => ({ ...st, divination: { day: '2026-10-02', ask, throws: [[3, 2, 2], [3, 2, 2], [3, 2, 2], [3, 2, 2], [3, 2, 2], [3, 2, 2]], hexagram, changed: null, grade } });
-  const atShrine = () => answer(resolve, boardsDone(answer(resolve, boardsDone(answer(resolve, toJi(), { exit: 'town' }).state, 'ye-chuan'), { exit: 'shrine' }).state, 'jingtai-jiayi'), { exit: 'dawn' }).state;
+  const atShrine = () => answer(resolve, boardsDone(answer(resolve, boardsDone(answer(resolve, toJi(), { exit: 'town' }).state, 'ye-chuan'), { exit: 'shrine' }).state, 'jingtai-jiayi', 'jingtai-shuizhang'), { exit: 'dawn' }).state;
   const paidBy = st => must(resolve, boardsDone(st, 'altar-dagu'), { exit: 'send' }, octx()).result.paid;
   const plain = paidBy(atShrine());
   // A cast made before the merge that asked about cultivation or wealth, and a
@@ -1794,7 +1794,7 @@ test('chapter 1: the shaman sent first, then the dragons\' trial — fought out 
   let s = { ...toJi(), seed: '沈小满' };
   s = answer(resolve, s, { exit: 'town' }).state;
   assert.equal(s.place, 'ye');
-  s = answer(resolve, boardsDone(answer(resolve, boardsDone(s, 'ye-chuan'), { exit: 'shrine' }).state, 'jingtai-jiayi'), { exit: 'dawn' }).state; // the well first (2026-10-26); 邺城's board before it (2026-12-10)
+  s = answer(resolve, boardsDone(answer(resolve, boardsDone(s, 'ye-chuan'), { exit: 'shrine' }).state, 'jingtai-jiayi', 'jingtai-shuizhang'), { exit: 'dawn' }).state; // the well first (2026-10-26); 邺城's board before it (2026-12-10)
   assert.equal(s.place, 'hebo', 'the exit walks the one road to the shrine');
   s = answer(resolve, boardsDone(s, 'altar-dagu'), { exit: 'send' }).state; // the drum first (太鼓, 2026-10-28)
   s = answer(resolve, boardsDone(s, 'shore-xiashui'), { exit: 'on' }).state; // the bank: 下水 (夺路, 2026-12-11)

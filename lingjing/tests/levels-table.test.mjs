@@ -144,14 +144,14 @@ test('a cell is the source: a board swapped onto a level no card lists keeps its
 test('a level placed in the story with no realm written takes its scene\'s cap (realm_by cap); one written by hand wins', async () => {
   // 图谱 step 5: adding a level is one row — its realm is where the story stands when he meets it (Claude 2026-12-09).
   const { table: make, writtenRows, capPhaseAt } = await import('../tools/levels-table.mjs');
-  const w = writtenRows(), row = w.get('shoulu.shiao');
+  const w = writtenRows(), row = w.get('shoulu.zl-yaoyuan-kanlu');
   assert.ok(row && !row.story, 'a level not yet in the story');
   w.set(row.id, { ...row, realm: undefined, realm_by: undefined, story: { task: 'yishui-new', scene: '09-yishui' } });
-  const placed = make(w).levels.find((r) => r.id === 'shoulu.shiao');
+  const placed = make(w).levels.find((r) => r.id === 'shoulu.zl-yaoyuan-kanlu');
   assert.equal(placed.realm, capPhaseAt('09-yishui'));
   assert.equal(placed.realm_by, 'cap');
   w.set(row.id, { ...w.get(row.id), realm: 'qi-zero', realm_by: 'story' });
-  assert.equal(make(w).levels.find((r) => r.id === 'shoulu.shiao').realm, 'qi-zero', 'a hand-written realm wins');
+  assert.equal(make(w).levels.find((r) => r.id === 'shoulu.zl-yaoyuan-kanlu').realm, 'qi-zero', 'a hand-written realm wins');
 });
 
 /* The realm lock (图谱 step 9; doc/design.md § maintenance mode — Hanli 2026-12-09: 「练气.中的游戏, 尽量使用练气中的妖, 物品, 手印. 前面的

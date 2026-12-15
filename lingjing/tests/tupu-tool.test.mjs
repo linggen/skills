@@ -64,11 +64,11 @@ test('check lists a story level still on default words as 待写, before any ste
     fs.cpSync(ROOT, copy, { recursive: true, filter: (src) => !/[\\/]worlds[\\/]jiuding[\\/]art$/.test(src) && !src.endsWith(`${path.sep}node_modules`) });
     const file = path.join(copy, 'worlds', 'jiuding', 'levels.json');
     const doc = JSON.parse(fs.readFileSync(file, 'utf8'));
-    doc.levels.find((r) => r.id === 'shoulu.shiao').story = { task: 'yishui-new', scene: '09-yishui', seq: 1 };
+    doc.levels.find((r) => r.id === 'sadoushou.bz-yaoyuan-chai').story = { task: 'yishui-new', scene: '09-yishui', seq: 1 };
     fs.writeFileSync(file, JSON.stringify(doc));
     const r = tool(['check'], { root: copy });
     assert.match(r.stdout, /^1 level still on default words, 待写/);
-    assert.match(r.stdout, /shoulu\.shiao — task yishui-new, scene 09-yishui/);
+    assert.match(r.stdout, /sadoushou\.bz-yaoyuan-chai — task yishui-new, scene 09-yishui/);
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 

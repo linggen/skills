@@ -22,7 +22,11 @@ const cellOfLv = (lv) => LEVELS.levels.levels.find((r) => r.game === 'shoulu' &&
 const reg = JSON.parse(readFileSync(new URL('../worlds/jiuding/games.json', import.meta.url), 'utf8'));
 const row = reg.games.find((g) => g.id === 'shoulu' && g.levels);
 const all = levelsFrom(row);
-const levels = ladderOf(all); // the 游戏厅's ladder; the story levels (a `story` scene) stand after it
+// The engine's fixed boards: 守家's old 游戏厅 ladder (石坳 · 山路 · 药园 · 后山 · 黑松岭), dropped from the game 2026-12-14 (phase 4: every
+// level is the story's, tests/shoulu-book.test.mjs) and kept as a fixture for the mechanics below — 银月's orders and skills, the
+// counters, the difficulty knob. Their balance is no player's now: the story's boards hold theirs (shoulu-book).
+const ENGINE = JSON.parse(readFileSync(new URL('./fixtures/shoulu-engine-levels.json', import.meta.url), 'utf8')).levels;
+const levels = levelsFrom({ ...row, levels: ENGINE });
 const stories = all.filter((l) => l.story && !l.replaced); // a story level whose board a newer game took (`replaced`: 接镜, 格斗 since 2026-10-31) is the 游戏厅's 旧版 only
 // a kit beast is a creature by its id, or by its 图谱 entry's `beasts` (冰夷双龙 is foe-shuanglong's: tupu-catalog.js reads it so)
 // a story board's own beast with no 回 of its own (creatures.json `tupu_only`: 沂水's 鯥) is a 卷一 beast too
@@ -31,12 +35,12 @@ const creatures = new Set([...CREATURES.creatures.flatMap((c) => [c.id, ...(c.tu
 const places = new Set(['ji', 'jing', 'liang', 'qing', 'xu', 'yan', 'yang', 'yong', 'yu'].flatMap((p) => JSON.parse(readFileSync(new URL(`../worlds/jiuding/places/${p}.json`, import.meta.url), 'utf8')).places.map((x) => x.id)));
 const SEEDS = ['a', 'b', 'c', 'd', 'e'];
 
-test('registered: meta, the row in the 游戏厅, five levels', () => {
+test('registered: meta, the row in the 游戏厅, its ladder the book\'s boards', () => {
   assert.equal(meta.id, 'shoulu');
   assert.ok(meta.name.en && meta.how.zh && meta.how.en);
   assert.equal(row.mechanic, '塔防');
   assert.ok(reg.groups.some((g) => g.id === row.group));
-  assert.equal(levels.length, 5);
+  assert.ok(ladderOf(all).length >= 29 && ladderOf(all).every((l) => l.story), 'the 游戏厅\'s ladder is the story\'s boards');
   assert.equal(levelAsked({}, '?dev=1&game=shoulu&lv=3'), 3);
   assert.equal(levelAsked({ lv: 2 }, '?lv=5'), 2);
   assert.equal(levelAt(all, levelAsked({}, '?lv=x')), -1, 'no such level: the select');
@@ -91,23 +95,6 @@ test('every beast 守家 can send has its name on the page, both languages (the 
   for (const b of Object.keys(BEASTS)) assert.ok(BN.zh[b] && BN.en[b] && BEAST_H[b] > 0, b);
 });
 
-test('each level brings exactly one new beast, in the order 野猪 → 狰 → 犰狳 → 鬿雀 → 合窳, and its answer', () => {
-  const order = ['yezhu', 'zheng', 'qiuyu', 'qique', 'heyu'];
-  const towers = [['jian', 'huo'], ['jian', 'huo', 'han'], ['jian', 'huo', 'han'], ['jian', 'huo', 'han', 'lei'], ['jian', 'huo', 'han', 'lei']];
-  let seen = new Set();
-  levels.forEach((r, i) => {
-    const now = new Set(beastsOf(r)), fresh = [...now].filter((b) => !seen.has(b));
-    assert.deepEqual(fresh, [order[i]], `${r.id}: new beasts`);
-    assert.equal(r.new.beast, order[i]);
-    assert.deepEqual([...r.towers].sort(), [...towers[i]].sort(), `${r.id}: towers`);
-    seen = new Set([...seen, ...now]);
-  });
-  assert.equal(levels[3].unlock.lei, 3, '雷符 opens on 后山 from wave 3');
-  assert.ok(beastsOf(levels[4]).filter((b) => BEASTS[b].boss).length === 1 && levels[4].waves.at(-1).some(([b]) => b === 'heyu'), '合窳 in the last wave');
-  const n = levels.map((r) => r.waves.length);
-  assert.ok(n.every((x, i) => i === 0 || x >= n[i - 1]), `wave counts climb: ${n}`);
-});
-
 test('waves start on the countdown, never by a tap; calling early pays', () => {
   const g = newGame(levels[0], { seed: 's', headless: true });
   assert.equal(g.wave, 0);
@@ -139,26 +126,6 @@ test('银月 goes where she is sent, and holds two ground beasts there', () => {
 const run = (r, s, seeds = SEEDS) => seeds.map((seed) => sim(r, s, { seed }));
 const allWin = (rs) => rs.every((x) => x.result === 'win');
 const allLose = (rs) => rs.every((x) => x.result === 'lose');
-levels.forEach((r, i) => {
-  test(`balance L${i + 1} ${r.id}: mixed wins, none loses; the mono builds struggle`, () => {
-    const mixed = run(r, 'mixed');
-    assert.ok(allWin(mixed), `mixed: ${mixed.map((x) => `${x.result}@${x.wave}`)}`);
-    assert.ok(allLose(run(r, 'none')), 'none loses');
-    const jian = run(r, 'jian');
-    // L1–L2 are gentle enough that 剑阵 alone can scrape through; never cleanly, and never as well as a mixed build
-    const mean = (rs) => rs.reduce((a, x) => a + x.hp, 0) / rs.length;
-    if (i < 2) assert.ok(mean(jian) < mean(mixed) - 1.5, `剑阵 alone: ${jian.map((x) => x.hp)}`);
-    // 2026-12-11: the 犰狳 lost its shell (the book: 金克木), so 剑阵 alone no longer always loses where it comes;
-    // a one-talisman build still struggles — it loses some seeds, or keeps less fire than the mixed build
-    const huo = run(r, 'huo');
-    if (i > 0) assert.ok([jian, huo].some((rs) => rs.some((x) => x.result === 'lose')), `a one-talisman build loses some: 剑 ${jian.map((x) => x.hp)} 火 ${huo.map((x) => x.hp)}`);
-  });
-});
-test('balance climbs: the mixed build keeps the most fire on L1, less on L4 and L5', () => {
-  const hp = levels.map((r) => Math.min(...run(r, 'mixed').map((x) => x.hp)));
-  assert.ok(hp[0] >= 8 && hp[0] >= Math.max(...hp), `L1 is the tutorial, the most fire kept: ${hp}`);
-  assert.ok(hp[4] < hp[0] && hp[3] < hp[0], `the late levels are harder: ${hp}`);
-});
 test('the counters: a 犰狳 takes more from 剑阵 than from 火符 (金克木); 鬿雀 levels beat 火符 alone at once', () => {
   const g = newGame(levels[2], { headless: true }), a = spawnAt(g, 'qiuyu', 100);
   a.skills = a.skills.filter((k) => k !== 'mian'); a.hp = a.max = 1e6; a.speed = 0; g.nextTimer = 1e9; // its 眠 aside
@@ -170,33 +137,9 @@ test('the counters: a 犰狳 takes more from 剑阵 than from 火符 (金克木)
   assert.equal(waves(newGame(levels[4], { headless: true })), levels[4].waves.length);
 });
 
-/* The balance a person feels: the human-like bot over twenty seeds. */
+/* The human-like bot over twenty seeds (the story's boards are held by it in tests/shoulu-book.test.mjs). */
 const SEEDS20 = Array.from({ length: 20 }, (_, i) => `h${i}`);
 const share = (rs, f) => rs.filter(f).length / rs.length;
-const TARGET = [ // win share at least · and what its stars look like
-  // ★★★ needs the 炉火 whole AND a clear by the level's par (Hanli 10-21: 结印's help) — without casts ★★ is typical
-  { win: 0.95, ok: (rs) => share(rs, (x) => x.stars >= 2) >= 0.9, says: 'nearly always, ★★ or better' },
-  { win: 0.85, ok: (rs) => share(rs, (x) => x.stars >= 2) >= 0.6, says: '≥85%, usually 2–3★' },
-  { win: 0.85, ok: (rs) => share(rs, (x) => x.stars >= 2) >= 0.6, says: '≥85%, usually 2–3★' },
-  { win: 0.75, ok: (rs) => share(rs, (x) => x.stars === 3) <= 0.5, says: '≥75%, 1–2★ typical' },
-  { win: 0.65, ok: (rs) => share(rs, (x) => x.stars === 3) <= 0.5 && rs.reduce((a, x) => a + x.hp, 0) / rs.length <= 8, says: '≥65%, a real fight' },
-];
-levels.forEach((r, i) => {
-  test(`a human's balance L${i + 1} ${r.id}: ${TARGET[i].says}`, () => {
-    const rs = run(r, 'human', SEEDS20), T = TARGET[i];
-    const line = `win ${Math.round(share(rs, (x) => x.result === 'win') * 100)}%, ★ ${rs.map((x) => x.stars).join('')}`;
-    assert.ok(share(rs, (x) => x.result === 'win') >= T.win, line);
-    assert.ok(T.ok(rs), line);
-  });
-});
-// L5's bar is a little lower since the wider ranges (Hanli 10-20: 「怪物露头就可以开打了」): the optimal bot covers nearly
-// the whole road, and hp enough to make it bleed more would sink the human bot below ~85%. It still loses fire in about a quarter.
-test('the optimal bot still loses a few 炉火 on L4 and L5', () => {
-  for (const [i, top, some] of [[3, 9.5, 0.25], [4, 9.8, 0.2]]) {
-    const rs = run(levels[i], 'mixed', SEEDS20), mean = rs.reduce((a, x) => a + x.hp, 0) / rs.length;
-    assert.ok(allWin(rs) && mean <= top && share(rs, (x) => x.hp < 10) >= some, `L${i + 1} mixed: ${rs.map((x) => x.hp)}`);
-  }
-});
 test('the human bot is a human: late, never calls a wave early, moves 银月 now and then', () => {
   let early = 0, moves = 0, post = null;
   const r = sim(levels[2], (g) => { const w = g.wave, m = g.money; human(g); if (g.wave > w) early += 1; if (post && (post.x !== g.hero.post.x || post.y !== g.hero.post.y)) moves += 1; post = { ...g.hero.post }; }, { seed: 'h0' });
@@ -222,7 +165,7 @@ test('difficulty: default 1; a level\'s and the row\'s multiply; hp and count sc
   assert.equal(countAt('yezhu', 1, 0.3), 1, 'never none');
   assert.equal(countAt('heyu', 1, 2), 1, 'a boss stays one');
   const queued = (l) => { const g = newGame(l, { headless: true }); callWave(g); return g.queue.length; };
-  const base = levels[4], easy = { ...base, difficulty: 0.7 }, hard = levelsFrom({ ...row, difficulty: 1.5 })[4];
+  const base = levels[4], easy = { ...base, difficulty: 0.7 }, hard = levelsFrom({ ...row, levels: ENGINE, difficulty: 1.5 })[4];
   assert.ok(queued(easy) < queued(base) && queued(hard) > queued(base), `${queued(easy)} < ${queued(base)} < ${queued(hard)}`);
   const hp = (l) => spawnAt(newGame(l, { headless: true }), 'heyu').max;
   assert.equal(hp(easy), Math.round(hp(base) * 0.7));
@@ -478,20 +421,20 @@ const book = JSON.parse(readFileSync(new URL('story/jiuding-lu/book.json', ROOT)
 const HUI = book.volumes.flatMap((v) => v.hui).map((h) => h.id); // the 回 in the order they are read
 const sceneOf = playedScene; // as played: its boards placed from levels.json (tests/played.mjs)
 
-test('the ladder is the 游戏厅\'s; a story level stands off it, opened by its id — never by number, never as 下一关', () => {
-  assert.ok(stories.length >= 1 && all.indexOf(stories[0]) >= levels.length, 'after the ladder in the table');
-  assert.ok(stories.every((l) => typeof l.story === 'string' && !l.new), 'a story level names its scene and brings no ladder `new`');
+test('the 游戏厅\'s ladder is the book\'s boards in the book\'s order: a number opens one, 下一关 the next; an id opens any level', () => {
+  const ladder = ladderOf(all);
+  assert.ok(stories.every((l) => typeof l.story === 'string'), 'a story level names its scene');
   assert.equal(levelAsked({ lv: 'yaoyuan-xunye' }, ''), 'yaoyuan-xunye');
   assert.equal(levelAsked({}, '?lv=yaoyuan-xunye'), 'yaoyuan-xunye');
   assert.equal(all[levelAt(all, 'yaoyuan-xunye')].id, 'yaoyuan-xunye');
-  assert.equal(levelAt(all, 3), all.indexOf(levels[2]), 'a number is the ladder\'s');
-  assert.equal(levelAt(all, levels.length + 1), -1, 'no ladder level past the last');
+  assert.equal(levelAt(all, 1), all.indexOf(ladder[0]), 'a number is the ladder\'s');
+  assert.equal(ladder[0].id, 'shouhuo', '古一\'s 守火 first');
+  assert.equal(levelAt(all, ladder.length + 1), -1, 'no ladder level past the last');
   assert.equal(levelAt(all, 0), -1);
-  assert.equal(nextLv(all, levelAt(all, 'yaoyuan-xunye')), 0, 'a story level names no 下一关');
-  assert.equal(nextLv(all, all.indexOf(levels.at(-1))), 0, 'nor the ladder\'s last (黑松岭 → no story level)');
-  assert.equal(nextLv(all, all.indexOf(levels[0])), 2);
-  // the story deals only its story levels (rules/look.mjs dealOf); the id still finds its own there
-  assert.equal(stories[levelAt(stories, 'yaoyuan-xunye')].story, cellOfLv('yaoyuan-xunye').story.scene);
+  assert.equal(nextLv(all, all.indexOf(ladder[0])), 2);
+  assert.equal(nextLv(all, all.indexOf(ladder.at(-1))), 0, 'the last names no 下一关');
+  const room = all.find((l) => l.realm === 'mijing');
+  assert.equal(nextLv(all, all.indexOf(room)), 0, 'nor a 秘境 room, off the ladder');
 });
 
 test('each story level is a board its scene shows, its task names it, its cell places it by id', () => {

@@ -136,10 +136,10 @@ const TD = {
 // Every beast in beasts.js BEASTS has a name here (tests/game-shoulu.test.mjs locks it); the words are creatures.json's.
 export const BN = { zh: { yezhu: '野猪', zheng: '狰', qiuyu: '犰狳', qique: '鬿雀', heyu: '合窳', chai: '豺', dangkang: '当康', cangying: '苍鹰',
     lang: '狼', xiong: '熊', chihu: '赤狐', shanli: '山狸', mihou: '猕猴', fushe: '蝮蛇', congcong: '从从', xiegou: '絜钩', gui: '蛫', lingling: '軨軨',
-    jingjing: '精精', yuanhu: '妴胡', bibi: '獙獙', shuanglong: '冰夷双龙', lu6: '鯥' },
+    jingjing: '精精', yuanhu: '妴胡', bibi: '獙獙', shuanglong: '冰夷双龙', lu6: '鯥', tianma: '天马', linghu: '领胡', renyu: '人鱼' },
   en: { yezhu: 'Boar', zheng: 'Zheng', qiuyu: 'Qiuyu', qique: 'Qique', heyu: 'Heyu', chai: 'Dhole', dangkang: 'Dangkang', cangying: 'Goshawk',
     lang: 'Wolf', xiong: 'Bear', chihu: 'Red fox', shanli: 'Wildcat', mihou: 'Macaque', fushe: 'Viper', congcong: 'Congcong', xiegou: 'Xiegou', gui: 'Gui',
-    lingling: 'Lingling', jingjing: 'Jingjing', yuanhu: 'Yuanhu', bibi: 'Bibi', shuanglong: "Bingyi's twin dragons", lu6: 'Lu' } };
+    lingling: 'Lingling', jingjing: 'Jingjing', yuanhu: 'Yuanhu', bibi: 'Bibi', shuanglong: "Bingyi's twin dragons", lu6: 'Lu', tianma: 'Tianma', linghu: 'Linghu', renyu: 'Renyu' } };
 const INTRO = {
   zh: { zheng: '狰：偷了炉火就往回跑——半路打倒它，炉火就回来', qiuyu: '犰狳：木的底子，剑阵（金）伤它更重', qique: '鬿雀：飞越山道，唯剑阵、雷符可击', heyu: '合窳来了！一蹄入炉，损三点炉火',
     chai: '豺：一只在前头逗，两只从符后头钻出来', dangkang: '当康：身边的妖慢慢回血——先打它', cangying: '苍鹰：天上停一停，扑下来，符要歇一会',
@@ -147,14 +147,16 @@ const INTRO = {
     yezhu: '野猪：挡路的人要挨它一顶', lang: '狼：进了符的射程就嚎，一嚎跑得更快',
     xiong: '熊：不从前头来，绕到符后头上路', lingling: '軨軨：皮厚，打掉一半的血才见疼', fushe: '蝮蛇：近了咬一口，符僵一会儿', xiegou: '絜钩：近了啄一口，符僵一会儿',
     gui: '蛫：会御火，火符烧不动它——用剑', bibi: '獙獙：天上停一停，扑下来，符要歇一会',
-    shuanglong: '冰夷双龙：一头倒下，另一头会拉它起来——两头一起打', lu6: '鯥：到了炉边拖一头牛往河里走——半路打倒它，牛就回来' },
+    shuanglong: '冰夷双龙：一头倒下，另一头会拉它起来——两头一起打', lu6: '鯥：到了炉边拖一头牛往河里走——半路打倒它，牛就回来',
+    tianma: '天马：见了人就腾空，跑得更快', linghu: '领胡：皮厚，打掉一半的血才见疼', renyu: '人鱼：一哭就站住——哭的时候打它最疼' },
   en: { zheng: 'Zheng: it steals fire and runs. Strike it down and the fire comes back.', qiuyu: 'Qiuyu: wood at heart; swords (metal) cut it deeper.', qique: 'Qique fly over the road: only swords and thunder reach them.', heyu: 'The heyu! One hoof in the furnace costs 3 fire.',
     chai: 'Dholes: one teases, two slip out behind your talismans.', dangkang: 'Dangkang: the beasts near it mend. Strike it first.', cangying: 'Goshawk: it hangs up there, then stoops; a talisman goes quiet.',
     'qique.shiren': 'Qique carry off a talisman not yet upgraded. Hit them hard and they drop it.',
     yezhu: 'Boar: whoever stands in its way gets gored.', lang: 'Wolf: in range it howls, then runs faster.',
     xiong: 'Bear: it comes in behind your talismans, not from the front.', lingling: 'Lingling: thick hide. It only hurts past half.', fushe: 'Viper: up close it bites; a talisman freezes a while.',
     xiegou: 'Xiegou: up close it pecks; a talisman freezes a while.', gui: 'Gui: it wards off fire. Use swords.', bibi: 'Bibi: it hangs up there, then stoops; a talisman goes quiet.',
-    shuanglong: 'Twin dragons: one falls, the other pulls it up. Strike both.', lu6: 'Lu: at the furnace it drags an ox to the river. Strike it down and the ox comes back.' },
+    shuanglong: 'Twin dragons: one falls, the other pulls it up. Strike both.', lu6: 'Lu: at the furnace it drags an ox to the river. Strike it down and the ox comes back.',
+    tianma: 'Tianma: once it sees you it takes wing, faster.', linghu: 'Linghu: thick hide. It only hurts past half.', renyu: 'Renyu: it stops to wail. Strike it then.' },
 };
 /** A fork's icon: 守墙关's card art (shouqiang/art, in the phone's common pack with the beasts this board already draws from it). */
 const forkIcon = (f) => new URL(`./shouqiang/art/${f.icon}.webp`, import.meta.url).href;
@@ -162,22 +164,23 @@ const STARS_KEY = 'lingjing.shoulu.stars';
 const loadStars = () => { try { return JSON.parse(globalThis.localStorage?.getItem(STARS_KEY) ?? '{}') ?? {}; } catch { return {}; } };
 const keepStars = (id, n) => { try { const s = loadStars(); if ((s[id] ?? 0) < n) { s[id] = n; globalThis.localStorage?.setItem(STARS_KEY, JSON.stringify(s)); } } catch { /* a private window: this page only */ } };
 
-/** The level a link or a story asks for: 1… on the ladder, or a level's id (a story level's); none: 0, the level select. */
+/** The level a link or a story asks for: 1… on the ladder, or a level's id; none: 0, the level select. */
 export function levelAsked(data, search) {
   const raw = data?.lv ?? new URLSearchParams(search ?? '').get('lv');
   if (typeof raw === 'string' && /^[a-z][a-z0-9-]*$/.test(raw)) return raw;
   const n = Number(raw);
   return Number.isInteger(n) && n > 0 ? n : 0;
 }
-/** The 游戏厅's ladder: the levels with no `story`, in the order they climb. */
-export const ladderOf = (levels) => levels.filter((l) => !l.story && !l.realm);
+/** The 游戏厅's ladder: the book's boards, in the book's order (Hanli 2026-12-14: 「前面的对应剧情前面的章节」 — games.json lists them
+    as levels.json places them, tests/shoulu-book.test.mjs holds it); a replaced board, a 秘境 room's off it. */
+export const ladderOf = (levels) => levels.filter((l) => l.story && !l.replaced && !l.realm);
 /** Where the asked level sits in `levels` (-1: none asked, or none such): an id anywhere, a number on the ladder. */
 export function levelAt(levels, asked) {
   if (typeof asked === 'string') return levels.findIndex((l) => l.id === asked);
   const row = asked > 0 ? ladderOf(levels)[asked - 1] : null;
   return row ? levels.indexOf(row) : -1;
 }
-/** The ladder's next level after `levels[i]` (its 1-based ladder number), or 0: a story level, or the last. */
+/** The ladder's next level after `levels[i]` (its 1-based ladder number), or 0: the last, or a level off the ladder (a 秘境 room). */
 export function nextLv(levels, i) {
   const ladder = ladderOf(levels), k = ladder.indexOf(levels[i]);
   return k >= 0 && k + 1 < ladder.length ? k + 2 : 0;
@@ -379,8 +382,8 @@ export async function mount(container, { lang = 'zh', data = {}, signal, reduced
       const stars = loadStars();
       g = null; held = false; leadTok += 1; closeMenu(); root.classList.add('is-picking');
       card.innerHTML = `<h3>${t.select}</h3><div class="sl-levels">${ladderOf(levels).map((l, n) => {
-        const s = stars[l.id] ?? 0, nw = [l.new?.beast && BN[lang][l.new.beast], l.new?.tower && TN[lang][l.new.tower]].filter(Boolean).join(' · ');
-        return `<button type="button" class="sl-level" data-lv="${levels.indexOf(l)}"><span>${n + 1}</span><b>${word(l.name, lang)}<br><small>${t.newThing}：${nw}</small></b><em>${'★'.repeat(s)}${'☆'.repeat(3 - s)}</em></button>`;
+        const s = stars[l.id] ?? 0, nw = l.new ? word(l.new, lang) : '';
+        return `<button type="button" class="sl-level" data-lv="${levels.indexOf(l)}"><span>${n + 1}</span><b>${word(l.name, lang)}${nw ? `<br><small>${t.newThing}：${nw}</small>` : ''}</b><em>${'★'.repeat(s)}${'☆'.repeat(3 - s)}</em></button>`;
       }).join('')}</div>`;
       over.hidden = false;
     }
@@ -573,7 +576,7 @@ export async function mount(container, { lang = 'zh', data = {}, signal, reduced
       if (e.early) toast(t.earlyPaid(e.early));
       if (e.heroDown) toast(t.heroDown(e.heroDown));
       if (e.heroUp) toast(t.heroUp(e.heroUp));
-      if (e.cry) toast(t.cry);
+      if (e.cry && BEASTS[e.cry]?.boss) toast(t.cry); // 合窳's wail is called each time; a small wailer's (人鱼) is its intro card's
       if (e.flood) toast(t.flooded);
       if (e.wallDown != null) toast(t.wallDown);
       if (e.dropped && e.carry) toast(t.droppedBack);

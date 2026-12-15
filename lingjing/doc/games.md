@@ -48,6 +48,11 @@ wave early, against a mix of beasts) on its own map.
   the cave mouth at the top; 雪夜柴垛 runs up and down the yard in columns to the 柴垛; 泗水路 an S along the road; 巡夜 in
   from the west cliff's foot; 看炉 down the east ridge to the 丹炉, the 鬿雀 from the west.
 - Task ids, deals and pay as they were; the book's text untouched.
+- **The book's order** (2026-12-14, phase 4; Hanli: 「一共58, 前面的对应剧情前面的章节…后面关卡没有更难, 还一直在打野猪」): every
+  守家 level is one fixed story board, listed in games.json in the book's order, 古一 to 古九 then the 今 line; no level is dealt by
+  his realm any more and the 游戏厅's ladder is the same list. Each 回 is harder than the last (mean load and hardest board), sends
+  only beasts the book has shown by then (古九: 天马 · 领胡 · 人鱼), and offers only what 小满 has: 木藤 from 古六, 雷符
+  and 三重 from 古七 (doc/design.md § 小游戏 · the main line and its side paths, phase 4; tests/shoulu-book.test.mjs).
 
 ### 守家's beast skills, by realm (the realm pass, stage two, 2026-12-10)
 
