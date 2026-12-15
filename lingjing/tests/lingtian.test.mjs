@@ -13,7 +13,7 @@ import { loadContent, lint } from '../scripts/content.mjs';
 import { newState } from '../scripts/state.mjs';
 import { playTo, VERBS } from '../scripts/rules.mjs';
 import { readSave } from '../scripts/rules/worlds.mjs';
-import { firstField, lingtianOpen, ripeAt, seedKey } from '../scripts/rules/lingtian.mjs';
+import { firstField, lingtianOpen, ripeAt, seedKey, storySources } from '../scripts/rules/lingtian.mjs';
 import { levelOf, stonesAt } from '../scripts/rules/playpay.mjs';
 import { readIgnore } from '../tools/further.mjs';
 
@@ -27,6 +27,8 @@ const DERIVED = ['first.seeds[].n', 'speed.soil', 'speed.neighbour', 'water.hour
   'seed.minutes_per_hour', 'sell.minutes_per_hour', 'sell.age_mult', 'zheng.exp.per_ceng', 'zheng.exp.age_mult', 'zheng.exp.favourite_mult', 'zheng.need.base', 'zheng.need.per_layer', 'zheng.seal.per_herb', 'zheng.seal.full',
   'zheng.tired_hours', 'zheng.card.per_ceng.atk', 'zheng.card.per_ceng.hp', 'zheng.seal.gives.火.atk', 'zheng.seal.gives.木.hp', 'zheng.seal.gives.水.draw', 'zheng.seal.gives.金.damage',
   'zheng.seal.gives.土.taunt', 'night.dawn_hour', 'night.tend_after', 'night.eat_max_age'];
+/* Every kind the story gives a seed of: a fixture that means "exactly these seeds" stamps them given (tests/lingtian-sources.test.mjs holds the gift itself). */
+const ALL_SOWN = storySources(content).map(r => r.herb);
 const SEEDS = content.lingtian.first.seeds[0].n; // the 萝卜 he starts with: one for every patch the field can ever hold
 const hours = n => new Date(START.getTime() + n * 3_600_000);
 const ctx = (now = START) => ({ now, quests: [] });
@@ -76,7 +78,8 @@ test('the open point is the end of wm-yaoyuan: in the scene the verb refuses wit
   assert.equal(out.result.ok, true);
   const l = out.result.lingtian;
   assert.deepEqual(l.patches, [{ i: 0, soil: '金', herb: null }, { i: 1, soil: '木', herb: null }, { i: 2, soil: '土', herb: null }]);
-  assert.deepEqual(l.seeds.map(s => [s.id, s.age, s.age_name, s.n, s.wx]), [['luobo', 0, '当年', SEEDS, '金']]);
+  // …and the one seed the story has already given by the 柴房 (his mother's kitchen: 山药; the 黑松岭: 松针): the story's seeds are laid in on every read.
+  assert.deepEqual(l.seeds.map(s => [s.id, s.age, s.age_name, s.n, s.wx]), [['luobo', 0, '当年', SEEDS, '金'], ['shanyao', 0, '当年', 1, '土'], ['songzhen', 0, '当年', 1, '木']]);
   assert.deepEqual(l.basket, []);
   assert.equal(l.name, '灵田');
   assert.equal(pastYaoyuan.lingtian, undefined, 'no move yet: the save holds no field, the read gave the starting record');
@@ -94,7 +97,7 @@ test('the record\'s shape: the starting record is the documented shape; a stored
   // A record a move wrote (step 2b's shape): it wins over `first`, kinds by their 年份.
   const own = {
     patches: [{ soil: '金', herb: 'luobo', age: 0, planted_at: START.toISOString(), wet_at: null, cleared_at: null, bonus: 0 }, { soil: '木', herb: null }, { soil: '土', herb: null }],
-    seeds: { 'luobo:0': 2, 'huangjing:1': 1 }, basket: { 'luobo:0': 4 }, mastery: { luobo: 1 },
+    seeds: { 'luobo:0': 2, 'huangjing:1': 1 }, basket: { 'luobo:0': 4 }, mastery: { luobo: 1 }, sown: ALL_SOWN,
   };
   const l = field({ ...pastYaoyuan, lingtian: own }).result.lingtian;
   assert.deepEqual(l.seeds.map(s => [s.id, s.age_name, s.n]), [['luobo', '当年', 2], ['huangjing', '十年', 1]]);
@@ -134,7 +137,7 @@ test('an older save — past wm-yaoyuan, with no field — loads and gets the fi
     const loaded = readSave(file).state;
     assert.equal(loaded.lingtian, undefined);
     assert.equal(field(loaded).result.lingtian.seeds[0].id, 'luobo');
-    const own = { ...firstField(T), seeds: { 'luobo:0': 1 } };
+    const own = { ...firstField(T), sown: ALL_SOWN, seeds: { 'luobo:0': 1 } };
     fs.writeFileSync(file, JSON.stringify({ id: 'old', kind: 'named', state: { ...pastYaoyuan, lingtian: own } }));
     assert.deepEqual(readSave(file).state.lingtian, own);
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
@@ -230,7 +233,7 @@ test('the clock: nothing is ripe before it is, a clock earlier than the planting
 });
 
 test('refusals each say why, in both languages, in ≤20 words, and write nothing', () => {
-  const s = plant(NOBUGS, stood({ lingtian: { ...firstField(T), seeds: { 'luobo:0': 3, 'huangjing:0': 1 } } }), START, 0);
+  const s = plant(NOBUGS, stood({ lingtian: { ...firstField(T), sown: ALL_SOWN, seeds: { 'luobo:0': 3, 'huangjing:0': 1 } } }), START, 0);
   const cases = [
     [{ action: 'plant', patch: 7, id: 'luobo' }, 'no-patch'],
     [{ action: 'plant', patch: 'x', id: 'luobo' }, 'no-patch'],
@@ -267,14 +270,14 @@ test('refusals each say why, in both languages, in ≤20 words, and write nothin
 });
 
 test('the realm gate: at 练气三层 the 层 3 黄精 goes in; a seed of an unheld 年份 is not a seed', () => {
-  const s3 = stood({ step: 3, lingtian: { ...firstField(T), seeds: { 'huangjing:0': 1 } } });
+  const s3 = stood({ step: 3, lingtian: { ...firstField(T), sown: ALL_SOWN, seeds: { 'huangjing:0': 1 } } });
   assert.equal(levelOf(content, s3.tier, s3.step).level, 3);
   assert.equal(plant(NOBUGS, s3, START, 2, 'huangjing').lingtian.patches[2].herb, 'huangjing');
   assert.equal(refused(NOBUGS, s3, START, { action: 'plant', patch: 2, id: 'huangjing', age: 1 }).refused, 'no-seed');
 });
 
 test('water: faster for a day, never delays growth already earned, and is refused while wet or when ripe', () => {
-  const s7 = stood({ step: 7, lingtian: { ...firstField(T), seeds: { 'lingzhi:0': 1 } } });
+  const s7 = stood({ step: 7, lingtian: { ...firstField(T), sown: ALL_SOWN, seeds: { 'lingzhi:0': 1 } } });
   const planted = plant(NOBUGS, s7, START, 1, 'lingzhi'); // 火 on 木 soil: speed 1
   const base = ms(ripeAt(NOBUGS, planted.lingtian.patches[1]));
   assert.equal(base, ms(hours(lingzhiH)));
@@ -301,7 +304,7 @@ test('water: faster for a day, never delays growth already earned, and is refuse
 
 test('相生: a neighbour whose herb 生 this one grows it faster, fixed when planted — harvesting the neighbour later changes nothing', () => {
   // 土 生 金: a 山药 (土) beside the 萝卜 (金) on the row; 木 soil is neither's own
-  const seeded = stood({ lingtian: { ...firstField(T), seeds: { 'luobo:0': 3, 'shanyao:0': 1, 'aicao:0': 1 } } });
+  const seeded = stood({ lingtian: { ...firstField(T), sown: ALL_SOWN, seeds: { 'luobo:0': 3, 'shanyao:0': 1, 'aicao:0': 1 } } });
   const alone = plant(NOBUGS, seeded, START, 1);
   assert.equal(alone.lingtian.patches[1].speed, 1);
   const fed = plant(NOBUGS, plant(NOBUGS, seeded, START, 2, 'shanyao'), START, 1);
@@ -449,7 +452,7 @@ test('work: ripe, bugs, dry soil and an empty patch with a seed each light it; w
   // the starting field: three empty patches, seeds in hand → plant
   assert.deepEqual(workAt(NOBUGS, pastYaoyuan, START), { any: true, ripe: 0, bugs: 0, dry: 0, plant: 3, next_at: null });
   // no seed his 层 allows, nothing planted: no work
-  const noSeed = stood({ lingtian: { ...firstField(T), seeds: { 'huangjing:0': 1 } } }); // 层 3 > his 层 1
+  const noSeed = stood({ lingtian: { ...firstField(T), sown: ALL_SOWN, seeds: { 'huangjing:0': 1 } } }); // 层 3 > his 层 1
   assert.deepEqual(workAt(NOBUGS, noSeed, START), { any: false, ripe: 0, bugs: 0, dry: 0, plant: 0, next_at: null });
   // planted and dry: water
   const all3 = [0, 1, 2].reduce((s, i) => plant(NOBUGS, s, START, i), pastYaoyuan);
@@ -464,12 +467,12 @@ test('work: ripe, bugs, dry soil and an empty patch with a seed each light it; w
   assert.equal(workAt(NOBUGS, wet, new Date(Math.max(...ripes))).ripe, 3);
   assert.equal(workAt(NOBUGS, wet, new Date(Math.max(...ripes))).any, true);
   // the water dries before the herb ripens (a 灵芝, 48 h; water lasts T.water.hours): next work is the drying
-  const s7 = stood({ step: 7, lingtian: { ...firstField(T), seeds: { 'lingzhi:0': 1 } } });
+  const s7 = stood({ step: 7, lingtian: { ...firstField(T), sown: ALL_SOWN, seeds: { 'lingzhi:0': 1 } } });
   const dried = move(NOBUGS, move(NOBUGS, s7, START, { action: 'plant', patch: 1, id: 'lingzhi' }), START, { action: 'water', patch: 1 });
   assert.deepEqual(workAt(NOBUGS, dried, hours(1)), { any: false, ripe: 0, bugs: 0, dry: 0, plant: 0, next_at: hours(T.water.hours).toISOString() });
   assert.equal(workAt(NOBUGS, dried, hours(T.water.hours)).dry, 1, 'dry again: water');
   // bugs coming: the next work is the bugs' arrival, when it comes before ripening and the water drying
-  const one = stood({ lingtian: { ...firstField(T), seeds: { 'luobo:0': 1 } } }); // no seed left to plant
+  const one = stood({ lingtian: { ...firstField(T), sown: ALL_SOWN, seeds: { 'luobo:0': 1 } } }); // no seed left to plant
   const bugged = move(ALLBUGS, plant(ALLBUGS, one, START, 1), START, { action: 'water', patch: 1 });
   const arrives = Date.parse(bugged.lingtian.patches[1].bug_at);
   assert.equal(workAt(ALLBUGS, bugged, START).next_at, new Date(arrives).toISOString());

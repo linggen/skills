@@ -11,7 +11,8 @@
 // when a card fight is lost (the 狰's `tired_until`; that loss writes the starting record beside it):
 //   { last_act, patches: [{ soil, herb, age, planted_at, speed, grown, since, wet_at, bug_at, cleared_at, bonus, bitten }],
 //     seeds: { "<id>:<age>": n }, basket: { "<id>:<age>": n }, mastery: { <id>: n }, spring: { fill, at },
-//     zheng: { exp, wx: { <五行>: n }, yaodan, tired_until } }
+//     sown: [<herb id>], zheng: { exp, wx: { <五行>: n }, yaodan, tired_until } }
+// `sown`: the kinds whose first seed the story has given (lingtian.json `story_seeds`; `withStorySeeds`, the one place) — a stamp, so it is given once.
 // `spring` and `zheng` are absent until the first watering banks it (springNow reads the table's `start` till then); an absent `zheng` is a new-hatched one
 // (blankZheng).
 // An empty patch is { soil, herb: null }. `age` indexes `ages` (0 = 当年). Absent means no move yet: every read takes
@@ -49,6 +50,8 @@
 // Seeds (build step 9b, task ECevZSWt9D): the starting 萝卜 and the one a harvest gives back are not all — `buy` sells a kind's seeds at 当年 only,
 // for 灵石, once his 层 reaches the herb's (`field.ceng`; price `seedPrice`, balance.json master.lingtian.seed), and `hasten` spends a 催生丹
 // from the bag to lift one planted herb a 年份 within the realm's cap (`ageCap`). No age is ever sold; no step is bought outright.
+// The story's seeds (build step 13a, task VRJZnDONvV): the first seed of a kind comes from where the story first shows it — a scene, a person's gift,
+// a beast's first win, a 秘境 重 cleared (`story_seeds.sources`, one row a kind; `fieldOf` lays them in on every read, `moved` stamps them in `sown`).
 // Not yet (later steps): 灵泉 levels, the 狰's stage paintings (10b), the 守墙关 unit.
 import { dayKey, itemName, lockSay, lockedOf, periodStart, pick } from '../state.mjs';
 import { FEEDS } from '../wuxing.js';
@@ -93,9 +96,39 @@ export function firstField(t) {
   };
 }
 
-/* His field as it stands: the save's record, or — until his first move in the field writes one — the starting
-   record. null before it opens. A read: it never writes the save. */
-export const fieldOf = (content, state) => (lingtianOpen(content, state) ? state.lingtian ?? firstField(tableOf(content)) : null);
+/* ── Seeds from the story: the one place that decides them ── */
+
+/* What the save says of each kind of source (lingtian.json `story_seeds.sources[].kind`). A closed set: a row of a kind not here
+   is a lint failure (tests/lingtian-sources.test.mjs), never silently never given. */
+const SOURCE_MET = {
+  scene: (state, ref) => (state.done_scenes ?? []).includes(ref),
+  gift: (state, ref) => (state.done_scenes ?? []).includes(ref), // a person's, told in that scene: `who` names the person (the row's words)
+  beast: (state, ref) => (state.beasts?.[ref]?.won ?? 0) > 0,
+  mijing: (state, ref) => (state.mijing?.cleared ?? []).includes(ref),
+};
+export const STORY_SOURCE_KINDS = Object.keys(SOURCE_MET);
+export const storySources = content => tableOf(content)?.story_seeds?.sources ?? [];
+const sourceMet = (state, row) => Boolean(SOURCE_MET[row.kind]?.(state, row.ref));
+
+/* The record with the seeds the story now owes laid in: one 当年 seed of each kind whose source is met in the save and that the
+   record's `sown` does not hold yet, and `sown` stamped with it — given once, whatever becomes of the seed after. Pure: a read lays
+   them in, the next move writes them (`moved`), so a save already past a source gets it on its first read with no hook or migration.
+   The same record when nothing is owed. */
+function withStorySeeds(content, state, field) {
+  const given = new Set(field.sown ?? []);
+  const owed = storySources(content).filter(row => !given.has(row.herb) && sourceMet(state, row));
+  if (!owed.length) return field;
+  const seeds = { ...field.seeds };
+  for (const row of owed) seeds[seedKey(row.herb, 0)] = held(seeds, seedKey(row.herb, 0)) + 1;
+  return { ...field, seeds, sown: [...given, ...owed.map(row => row.herb)] };
+}
+
+/* His field as it stands: the save's record (or — until his first move in the field writes one — the starting record) with the
+   story's seeds laid in. null before it opens. A read: it never writes the save. */
+export const fieldOf = (content, state) => {
+  if (!lingtianOpen(content, state)) return null;
+  return withStorySeeds(content, state, state.lingtian ?? firstField(tableOf(content)));
+};
 
 /* ── Growth: the one place it is decided ── */
 
@@ -519,6 +552,16 @@ function workOf(content, state, t, field, now, spring) {
   return { any, ...out, next_at: any ? null : next?.toISOString() ?? null };
 }
 
+/* The kinds whose first seed the story has given, in the order given, each with where it came from (the row's `at`, in his language):
+   what the page and 银月's moment (hersay.js lingtianSeedWhat) read across two Looks to know a seed just came. */
+function sownList(content, state, t, field) {
+  const rows = new Map(storySources(content).map(r => [r.herb, r]));
+  return (field.sown ?? []).filter(id => rows.has(id)).map(id => {
+    const row = rows.get(id), item = itemOf(content, id);
+    return { id, name: itemName(item, state, state.lang) ?? id, art: item?.art ?? null, kind: row.kind, from: pick(row.at, state.lang) ?? null };
+  });
+}
+
 /* The field's facts, by the clock passed in: each patch (its soil, what grows, ripe or not, wet, bugs), the seeds in
    hand, the basket, the `work` waiting, and `night` — last night's card (null when none passed). null before it opens. */
 export function lingtianBrief(content, state, now, quests = []) {
@@ -533,6 +576,7 @@ export function lingtianBrief(content, state, now, quests = []) {
     layout: { cols: t.layout?.cols ?? null, spots: t.layout?.spots ?? [] },
     patches: (field.patches ?? []).map((p, i) => patchBrief(content, state, t, p, i, now)),
     seeds: heldList(content, state, t, field.seeds),
+    sown: sownList(content, state, t, field),
     shelf: shelfOf(content, state, t, field), pill: pillOf(content, state),
     basket: heldList(content, state, t, field.basket).map(h => ({ ...h, exp: herbExp(content, zhengTable(t), h.id, h.age), price: priceOf(content, state, t, h.id, h.age) })),
     mastery: masteryList(content, state, t, field),

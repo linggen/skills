@@ -15,7 +15,7 @@ import { nextRooms } from '../scripts/rules/mijing.mjs';
 import { levelOf } from '../scripts/rules/playpay.mjs';
 import { shelfOf } from '../scripts/rules/look.mjs';
 import { allPlaces } from '../scripts/rules/world.mjs';
-import { zhengAt, zhengNow, zhengTired } from '../scripts/rules/lingtian.mjs';
+import { storySources, zhengAt, zhengNow, zhengTired } from '../scripts/rules/lingtian.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const content = loadContent();
@@ -35,7 +35,7 @@ const qi = content.ladder.tiers[0].id, foundation = content.ladder.tiers[1].id;
 /* A save at a 层 of 练气 (level = step) with the 狰 holding `exp`, a basket and a bag. */
 const at = (step, exp, over = {}) => ({
   ...pastYaoyuan, tier: qi, step, stamina: 50, stamina_at: START.toISOString(),
-  lingtian: { patches: [{ soil: '金', herb: null }], seeds: {}, basket: {}, mastery: {}, zheng: { exp, wx: {}, yaodan: 0, tired_until: null } },
+  lingtian: { patches: [{ soil: '金', herb: null }], seeds: {}, basket: {}, mastery: {}, sown: storySources(content).map(r => r.herb), zheng: { exp, wx: {}, yaodan: 0, tired_until: null } },
   ...over,
 });
 const zOf = (s, now = START) => zhengNow(content, s, now);
@@ -269,7 +269,7 @@ test('tired: a lost fight tires it for `tired_hours` — fights only; feeding wo
   const fresh = { ...pastYaoyuan };
   zhengTired(content, fresh, START, DEALT);
   assert.equal(fresh.lingtian.zheng.tired_until, hours(24).toISOString());
-  assert.deepEqual(fresh.lingtian.seeds, { 'luobo:0': T.first.seeds[0].n });
+  assert.deepEqual(fresh.lingtian.seeds, { 'luobo:0': T.first.seeds[0].n, 'shanyao:0': 1, 'songzhen:0': 1 }, 'his starting seeds, and the two the story had already given');
 });
 
 test('a 秘境 fight lost through the rules\' door tires it, and opening its door tires nothing', () => {

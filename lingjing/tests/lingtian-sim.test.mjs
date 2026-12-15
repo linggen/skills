@@ -67,7 +67,8 @@ test('seeds against 灵石 income: the field grows more than the 萝卜 — new 
   for (const [name, r] of [['hourly', hourly], ['twice', twice], ['mac', mac]]) {
     const kinds = Object.keys(r.log.kinds);
     assert.ok(kinds.length >= 3 && kinds.includes('luobo'), `${name}: grew ${kinds.join(' ')}`);
-    assert.ok(r.log.bought >= 2 && r.log.bought === r.log.seedAt.length, `${name}: bought ${r.log.bought}`);
+    // (one kind of the three comes free from the story — 山药, his mother's kitchen — so the player buys at least one)
+    assert.ok(r.log.bought >= 1 && r.log.bought === r.log.seedAt.length, `${name}: bought ${r.log.bought}`);
     for (const x of r.log.seedAt) {
       assert.ok(x.ceng <= x.level, `${name} day ${x.day}: ${x.id} at 层 ${x.ceng}, he stood at ${x.level}`);
       const days = x.price / Math.max(1, pace.income[x.day]);

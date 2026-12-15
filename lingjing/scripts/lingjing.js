@@ -56,7 +56,7 @@ import { HANDED_STAY_MS, TURNED_MS, convertedSay, handedStale } from './turned.j
 import { thinker, stillAsked } from './think.js';
 import { createVoice, nodeMoment } from './voice.js';
 import { bigPlay, createFightSay, cuesOf, fightFacts, strongFoe } from './fightsay.js';
-import { lingtianNightVariant, lingtianNightWhat, CLOSE_AT, POOR_AT, createHerSay, duelFacts, gearFacts, gearKey, gearWhat, herMode, mijingEndWhat, mijingWayWhat, wayFacts, whyFacts } from './hersay.js';
+import { lingtianNightVariant, lingtianNightWhat, lingtianSeedWhat, CLOSE_AT, POOR_AT, createHerSay, duelFacts, gearFacts, gearKey, gearWhat, herMode, mijingEndWhat, mijingWayWhat, wayFacts, whyFacts } from './hersay.js';
 import { factsFor, prefetchLines } from './games/prefetch.js';
 import { skipLingAsk } from './games/drawguess-ling.js';
 import { PREFETCH_TITLE, askHer as askHerLines } from './games/prefetch-ling.js';
@@ -862,6 +862,7 @@ async function readOnce() {
     // The scene just left, kept for its header while its choice's passage is still told.
     if (look?.scene && seen?.scene?.id !== look.scene.id) leftLook(look);
     stageQuestDone(look, seen);
+    fieldSeedsGiven(look, seen);
     gainedThings(look, seen);
     gainedCards(look, seen);
     look = withArcade(withCaps(seen, caps), ARCADE_GAME, arcadeDeal);
@@ -4902,6 +4903,11 @@ function stageQuestDone(was, now) {
   if (!a || !b || a.met || !b.met || a.scene !== b.scene) return;
   const what = lang() === 'en' ? `Cultivated to ${b.step}: the stage quest is done, the story goes on.` : `修炼到了${b.step}，阶段任务成了，故事往下走。`;
   document.dispatchEvent(new CustomEvent('lingjing:her', { detail: { kind: 'quest', what, key: `stage|${b.hui}|${b.scene}` } }));
+}
+/* The story gave him a new kind's first seed for the 灵田 (Look's `lingtian.sown`, rules/lingtian.mjs): her word, read across two Looks. */
+function fieldSeedsGiven(was, now) {
+  const said = lingtianSeedWhat(was, now, lang() !== 'en');
+  if (said) document.dispatchEvent(new CustomEvent('lingjing:her', { detail: { kind: 'lingtian_seed', what: said.what, key: said.key } }));
 }
 /* A settled fight, for her: every win and every loss, weighed (hersay.js weighWin). */
 function herFightOver(b, r) {
