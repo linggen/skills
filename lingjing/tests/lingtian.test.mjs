@@ -531,6 +531,113 @@ test('熟练: the seed lifts one 年份 at a time and stops at the realm\'s cap 
   assert.equal(field(s, hours(9999)).result.lingtian.age_cap.name, '千年');
 });
 
+/* ── Step 3: more patches (his 层 + 灵石) and the 灵泉 (人间功课 done fill it; watering draws on it). ── */
+const say = (r, lang) => { const w = lang === 'en' ? r.say.split(/\s+/).length : [...r.say].length; return w; };
+const withQ = (quests, now = START) => ({ now, quests });
+const chore = (id, kind, at, period = 'day') => ({ id, kind, period, done_at: at.toISOString() });
+
+test('the land table: six more patches after the first three, soils of the 五行, ascending 层, all nine on the 3 × 3 layout, priced', () => {
+  const more = T.land.more;
+  assert.equal(T.first.patches.length + more.length, 9);
+  assert.equal(T.layout.cols, 3);
+  for (const row of more) assert.ok(['金', '木', '水', '火', '土'].includes(row.soil) && row.level >= 1 && row.minutes > 0, JSON.stringify(row));
+  assert.deepEqual(more.map(r => r.level), [...more.map(r => r.level)].sort((a, b) => a - b), 'they open in order, at rising 层');
+  assert.deepEqual(more.map(r => r.minutes), [...more.map(r => r.minutes)].sort((a, b) => a - b), 'and cost more');
+  for (const p of ['land.more[].level', 'land.more[].minutes', 'spring.start', 'spring.cap', 'spring.per_water', 'spring.other', 'mastery.need[]']) assert.ok(T._placeholder.includes(p), `${p} is named a placeholder`);
+});
+
+test('a new patch: refused below its 层 (naming it), refused without the 灵石, else bought at its price — no 体力, in order, until none is left', () => {
+  const next = field(pastYaoyuan).result.lingtian.next_patch;
+  const row = T.land.more[0];
+  assert.deepEqual([next.soil, next.ceng], [row.soil, row.level]);
+  assert.equal(next.price, Math.max(1, Math.round(stonesAt(content, pastYaoyuan, row.minutes, { level: row.level }))));
+  assert.match(next.layer, /练气三层/);
+  const rich = n => pool(80, { step: n, wealth: 100000 });
+  // the realm gate: 层 1 is under the 层 3 the first new patch asks
+  const low = refused(NOBUGS, rich(1), START, { action: 'expand' });
+  assert.deepEqual([low.refused, low.need, low.level], ['land-low', 3, 1]);
+  assert.match(low.say, /练气三层/);
+  // the price gate
+  const poor = refused(NOBUGS, pool(80, { step: 3, wealth: next.price - 1 }), START, { action: 'expand' });
+  assert.deepEqual([poor.refused, poor.price], ['no-stones', next.price]);
+  for (const lang of ['zh', 'en']) {
+    for (const r of [low, poor, refused(NOBUGS, { ...rich(1), lang }, START, { action: 'expand' })]) assert.ok(r.say);
+    for (const st of [{ ...rich(1), lang }, { ...pool(80, { step: 3, wealth: 0 }), lang }]) {
+      const r = refused(NOBUGS, st, START, { action: 'expand' });
+      assert.ok(say(r, lang) <= 20, `${lang}: ${r.say}`);
+    }
+  }
+  // bought: the patch (its soil), exactly the price off the stones, no 体力, the Look shows it
+  let s = pool(80, { step: 3, wealth: next.price + 7 });
+  const out = VERBS.lingtian(s, NOBUGS, ctx(START), { action: 'expand' });
+  assert.equal(out.result.ok, true);
+  assert.deepEqual([out.state.wealth, out.state.stamina, out.result.paid], [7, 80, { wealth: -next.price }]);
+  assert.deepEqual(out.state.lingtian.patches.map(p => p.soil), ['金', '木', '土', row.soil]);
+  assert.equal(out.result.lingtian.patches.length, 4);
+  assert.equal(out.result.opened.patch, 3);
+  assert.equal(s.lingtian, undefined, 'the move works on a copy');
+  assert.equal(out.result.lingtian.next_patch.ceng, T.land.more[1].level, 'the next one asks its own 层');
+  // it can be planted at once, and one more is for the next 层
+  const plantedNew = move(NOBUGS, out.state, START, { action: 'plant', patch: 3, id: 'luobo' });
+  assert.equal(plantedNew.lingtian.patches[3].herb, 'luobo');
+  // all six, in order, then none
+  s = pool(80, { step: 8, wealth: 1e6 });
+  for (let k = 0; k < 6; k += 1) s = move(NOBUGS, s, START, { action: 'expand' });
+  assert.deepEqual(s.lingtian.patches.map(p => p.soil), [...T.first.patches, ...T.land.more.map(r => r.soil)]);
+  assert.equal(refused(NOBUGS, s, START, { action: 'expand' }).refused, 'land-full');
+  assert.equal(field(s).result.lingtian.next_patch, null);
+});
+
+test('the 灵泉: done chores fill it, watering draws on it, an empty one refuses with a reason; a chore fills it once; a read banks nothing', () => {
+  const ONE = withT({ bugs: { ...T.bugs, chance: 0 }, spring: { ...T.spring, start: 1 } });
+  const lookAt = (s, now, quests) => VERBS.lingtian(s, ONE, withQ(quests, now), {}).result.lingtian;
+  const act = (s, now, quests, args) => VERBS.lingtian(s, ONE, withQ(quests, now), args);
+  let s = move(ONE, move(ONE, pool(80), START, { action: 'plant', patch: 0, id: 'luobo' }), START, { action: 'plant', patch: 1, id: 'luobo' });
+  assert.equal(lookAt(s, START, []).spring.fill, 1, 'the starting fill');
+  // drained by watering: one drop, then it is dry
+  s = act(s, START, [], { action: 'water', patch: 0 }).state;
+  assert.equal(s.lingtian.spring.fill, 0);
+  assert.equal(lookAt(s, START, []).spring.fill, 0);
+  assert.equal(lookAt(s, START, []).work.dry, 0, 'no water to draw: the dot is not lit for watering');
+  for (const lang of ['zh', 'en']) {
+    const r = act({ ...s, lang }, hours(1), [], { action: 'water', patch: 1 });
+    assert.equal(r.result.refused, 'spring-dry');
+    assert.equal(r.state, null, 'nothing written, nothing spent');
+    assert.ok(say(r.result, lang) <= 20 && r.result.say, `${lang}: ${r.result.say}`);
+  }
+  // filled by a chore: a body chore done after the last banking adds its kind's `spring`, read without writing
+  const body = chore('body-1', 'body', hours(2));
+  assert.equal(lookAt(s, hours(3), [body]).spring.fill, content.gongke.kinds.body.spring);
+  assert.equal(lookAt(s, hours(3), [body]).work.dry, 1, 'water to draw again: the dot lights');
+  assert.equal(VERBS.lingtian(s, ONE, withQ([body], hours(3)), {}).state, null, 'a read writes nothing');
+  assert.equal(lookAt(s, hours(1), [body]).spring.fill, 0, 'a chore not yet done by the clock counts nothing');
+  s = act(s, hours(3), [body], { action: 'water', patch: 1 }).state;
+  assert.deepEqual([s.lingtian.spring.fill, s.lingtian.spring.at], [content.gongke.kinds.body.spring - 1, hours(3).toISOString()]);
+  // the same chore never fills it twice; a new one does — a kind with no `spring` adds the table's `other`
+  assert.equal(lookAt(s, hours(4), [body]).spring.fill, content.gongke.kinds.body.spring - 1);
+  const odd = chore('odd-1', 'no-such-kind', hours(5));
+  assert.equal(lookAt(s, hours(6), [body, odd]).spring.fill, content.gongke.kinds.body.spring - 1 + T.spring.other);
+  // a kind without `spring` in gongke.json (a ledger chore), a rest chore, and the cap
+  assert.equal(content.gongke.kinds.ledger.spring, undefined);
+  const rest = chore('rest-1', 'rest', hours(5));
+  assert.equal(lookAt(s, hours(6), [rest]).spring.fill, content.gongke.kinds.body.spring - 1 + content.gongke.kinds.rest.spring);
+  const many = Array.from({ length: 10 }, (_, k) => chore(`b${k}`, 'body', hours(5)));
+  assert.equal(lookAt(s, hours(6), many).spring.fill, T.spring.cap, 'the spring holds only its cap');
+  // a milestone (once) is no chore of a day; a chore done before the field's first banking day counts nothing
+  assert.equal(lookAt(s, hours(6), [chore('once-1', 'body', hours(5), 'once')]).spring.fill, content.gongke.kinds.body.spring - 1);
+  const fresh = pool(80);
+  assert.equal(VERBS.lingtian(fresh, ONE, withQ([chore('old', 'body', hours(-12))], START), {}).result.lingtian.spring.fill, 1, 'yesterday\'s chore, before any banking: nothing');
+});
+
+test('the 灵泉 is real life only: nothing in the field fills it but a chore done — selling, planting, harvesting and the clock do not', () => {
+  const ONE = withT({ bugs: { ...T.bugs, chance: 0 }, spring: { ...T.spring, start: 1 } });
+  let s = move(ONE, pool(80), START, { action: 'plant', patch: 0, id: 'luobo' });
+  s = move(ONE, s, hours(200), { action: 'harvest', patch: 0 });
+  assert.equal(VERBS.lingtian(s, ONE, withQ([], hours(300)), {}).result.lingtian.spring.fill, 1);
+  const w = move(ONE, move(ONE, s, hours(300), { action: 'plant', patch: 0, id: 'luobo' }), hours(300), { action: 'water', patch: 0 });
+  assert.equal(VERBS.lingtian(w, ONE, withQ([], hours(900)), {}).result.lingtian.spring.fill, 0, 'days pass, the spring stays dry');
+});
+
 test('through the rules\' door: plant, harvest and sell on a scratch data folder; looks hours apart leave the field\'s bytes alone', () => {
   const IGNORE = JSON.parse(readIgnore(fs.readFileSync(path.join(ROOT, 'SKILL.md'), 'utf8')));
   const data = fs.mkdtempSync(path.join(os.tmpdir(), 'lingtian-moves-'));

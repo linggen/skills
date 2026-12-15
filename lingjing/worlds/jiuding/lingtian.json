@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "_about": "灵田 · 狰 (rules/lingtian.mjs; task pZKVuG28Sx, its build plan § P1 · P8). His own corner of the 药园, his from the night he tamed the 狰 with a 萝卜 (第四回, scene `after`). The field is the save's `state.lingtian`, absent until his first move in the field writes it: until then the rules read the starting record made from `first` (rules/lingtian.mjs fieldOf), so a save from before the field gets it on its first open and no read or migration ever writes it. `first.patches`: the soil (五行) of each patch he is given, in order — the first is 金, the 萝卜's own, so his first planting can take its soil's bonus. `first.seeds`: the seeds in hand, each kind at an age (`age` is the index into `ages`: 0 = 当年). What a herb is — its 五行, the 层 it may be planted from and its grow time — is items.json's `field` block, never copied here. Every number of the field is a placeholder until the balance step (the build plan § P9) derives it: `_placeholder` lists their paths. `layout.cols`: the patches stand in rows of that many; a patch's neighbours are the ones beside, above and below. `speed`: what a planting grows faster by — a share for a soil of the herb's own 五行 (`soil`) and for each neighbour whose herb 生 it (`neighbour`, 相生; the ring itself is scripts/wuxing.js FEEDS) — fixed when it is planted. `water`: a watered patch grows `boost` faster for `hours`. `bugs`: `chance` that bugs come to a planting (or to a patch just cleared), `from`–`to` the share of the herb's grow time at which they come, `slow` the share of its speed it grows at until they are cleared (never stopped, never killed). `harvest.seed_back`: seeds a harvest gives back, so the field never runs dry before seeds can be had another way — of the 年份 grown, or one older when 熟练 is full. `mastery.need`: the harvests of a kind (熟练, counted at harvest per kind) that fill its bar, by the 年份 being harvested (the last row for any older); the harvest that fills it keeps a seed one 年份 older, and the count starts again. `ages.cap_by_realm`: the oldest 年份 (index into `ages`) a realm holds — 练气 百年, 筑基 千年 — and a full bar waits for the realm when the next 年份 is past it. `sell`: a harvested herb sells for `minutes_per_hour` × its grow hours in minutes of income at its own 层 (× `age_mult` per 年份 step).",
+  "_about": "灵田 · 狰 (rules/lingtian.mjs; task pZKVuG28Sx, its build plan § P1 · P8). His own corner of the 药园, his from the night he tamed the 狰 with a 萝卜 (第四回, scene `after`). The field is the save's `state.lingtian`, absent until his first move in the field writes it: until then the rules read the starting record made from `first` (rules/lingtian.mjs fieldOf), so a save from before the field gets it on its first open and no read or migration ever writes it. `first.patches`: the soil (五行) of each patch he is given, in order — the first is 金, the 萝卜's own, so his first planting can take its soil's bonus. `first.seeds`: the seeds in hand, each kind at an age (`age` is the index into `ages`: 0 = 当年). What a herb is — its 五行, the 层 it may be planted from and its grow time — is items.json's `field` block, never copied here. Every number of the field is a placeholder until the balance step (the build plan § P9) derives it: `_placeholder` lists their paths. `layout.cols`: the patches stand in rows of that many; a patch's neighbours are the ones beside, above and below. `speed`: what a planting grows faster by — a share for a soil of the herb's own 五行 (`soil`) and for each neighbour whose herb 生 it (`neighbour`, 相生; the ring itself is scripts/wuxing.js FEEDS) — fixed when it is planted. `water`: a watered patch grows `boost` faster for `hours`. `bugs`: `chance` that bugs come to a planting (or to a patch just cleared), `from`–`to` the share of the herb's grow time at which they come, `slow` the share of its speed it grows at until they are cleared (never stopped, never killed). `harvest.seed_back`: seeds a harvest gives back, so the field never runs dry before seeds can be had another way — of the 年份 grown, or one older when 熟练 is full. `mastery.need`: the harvests of a kind (熟练, counted at harvest per kind) that fill its bar, by the 年份 being harvested (the last row for any older); the harvest that fills it keeps a seed one 年份 older, and the count starts again. `ages.cap_by_realm`: the oldest 年份 (index into `ages`) a realm holds — 练气 百年, 筑基 千年 — and a full bar waits for the realm when the next 年份 is past it. `land.more`: the patches he can open after `first`'s, in order — the soil, the 层 it opens at (`level`, 1 = 练气一层; 练气 holds all nine) and its price in `minutes` of income at that 层 (stonesAt, as `sell`). `spring`: the 灵泉 — `start` its fill before the first watering, `cap`, `per_water` what a watering draws (refused when it holds less), `other` what a done chore adds that gongke.json gives no `spring` (body and rest give more); it fills from 人间功课 done, never a step count. `sell`: a harvested herb sells for `minutes_per_hour` × its grow hours in minutes of income at its own 层 (× `age_mult` per 年份 step).",
   "after": "wm-yaoyuan",
-  "_placeholder": ["first.seeds[].n", "speed.soil", "speed.neighbour", "water.hours", "water.boost", "bugs.chance", "bugs.from", "bugs.to", "bugs.slow", "harvest.seed_back", "mastery.need[]", "sell.minutes_per_hour", "sell.age_mult"],
+  "_placeholder": ["first.seeds[].n", "speed.soil", "speed.neighbour", "water.hours", "water.boost", "bugs.chance", "bugs.from", "bugs.to", "bugs.slow", "harvest.seed_back", "mastery.need[]", "land.more[].level", "land.more[].minutes", "spring.start", "spring.cap", "spring.per_water", "spring.other", "sell.minutes_per_hour", "sell.age_mult"],
   "_placeholder_about": "P9 · numbers: each path in `_placeholder` is a guessed number until tools/master.mjs derives it (the build plan § P9). first.seeds[].n: how many seeds of that kind he starts with (萝卜: one a patch).",
   "first": {
     "patches": ["金", "木", "土"],
@@ -13,6 +13,11 @@
   "water": { "hours": 24, "boost": 0.1 },
   "bugs": { "chance": 0.5, "from": 0.25, "to": 0.75, "slow": 0.25 },
   "harvest": { "seed_back": 1 },
+  "land": { "more": [
+    { "soil": "水", "level": 3, "minutes": 30 }, { "soil": "火", "level": 4, "minutes": 45 }, { "soil": "金", "level": 5, "minutes": 60 },
+    { "soil": "木", "level": 6, "minutes": 90 }, { "soil": "土", "level": 7, "minutes": 120 }, { "soil": "水", "level": 8, "minutes": 180 }
+  ] },
+  "spring": { "start": 3, "cap": 6, "per_water": 1, "other": 1 },
   "mastery": { "need": [3, 4, 5, 6, 8, 10, 12, 15] },
   "sell": { "minutes_per_hour": 0.1, "age_mult": 3 },
   "ages": {
@@ -42,7 +47,12 @@
       "cleared": "虫除净了。",
       "harvested": "收了{n}份{name}。",
       "lifted": "熟练到了，留下{age}{name}种。",
-      "sold": "卖了{n}份{name}，得{total}灵石。"
+      "sold": "卖了{n}份{name}，得{total}灵石。",
+      "spring_dry": "灵泉干了。做点人间功课，它就回来。",
+      "land_full": "能开的地都开了。",
+      "land_low": "到{layer}，才开得了下一垄。",
+      "no_stones": "灵石不够，开垄要{price}。",
+      "opened": "新开一垄{soil}地，花了{price}灵石。"
     },
     "en": {
       "name": "The spirit field",
@@ -65,7 +75,12 @@
       "cleared": "The bugs are gone.",
       "harvested": "Harvested {n} {name}.",
       "lifted": " Mastery full: kept a {age} {name} seed.",
-      "sold": "Sold {n} {name} for {total} stones."
+      "sold": "Sold {n} {name} for {total} stones.",
+      "spring_dry": "The spring is dry. Real-life chores fill it again.",
+      "land_full": "Every patch there is to open is open.",
+      "land_low": "The next patch opens at {layer}.",
+      "no_stones": "Not enough stones; a new patch costs {price}.",
+      "opened": "Opened a new {soil} patch for {price} stones."
     }
   }
 }

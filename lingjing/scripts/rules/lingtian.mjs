@@ -9,7 +9,8 @@
 //
 // The record, `state.lingtian` (design.md § Player state), written only by a move in the field:
 //   { patches: [{ soil, herb, age, planted_at, speed, grown, since, wet_at, bug_at, cleared_at, bonus }],
-//     seeds: { "<id>:<age>": n }, basket: { "<id>:<age>": n }, mastery: { <id>: n } }
+//     seeds: { "<id>:<age>": n }, basket: { "<id>:<age>": n }, mastery: { <id>: n }, spring: { fill, at } }
+// `spring` is absent until the first watering banks it (springNow reads the table's `start` till then).
 // An empty patch is { soil, herb: null }. `age` indexes `ages` (0 = 当年). Absent means no move yet: every read takes
 // the starting record from `first` (fieldOf), so a save from before the field gets it on its first open with no
 // migration, and a read never writes. Every move starts from `fieldOf(...)`.
@@ -25,10 +26,14 @@
 //   bug_at    when bugs come — rolled by the move that planted or cleared it, seeded by the save and the patch; from
 //             then growth is slow (`bugs.slow`) until `clear`. Bugs slow, never stop or kill: nothing ever wilts.
 // Ripe herbs wait in the patch as long as he likes.
-// Not yet (later steps): the 灵泉 that water draws on (step 3), the bug round that replaces the free `clear` (step 6),
-// 熟练 and the kept seed one 年份 up (step 2c — `mastery` is not counted yet), the 狰 (step 4).
-import { itemName, lockSay, lockedOf, pick } from '../state.mjs';
+// A visit (Hanli 2026-12-15): every move — plant, water, clear, harvest — costs 1 体力, paid in `moved`; selling and buying
+// land cost none; no timer. Look's `work` is the icon's dot. 熟练 (masteryAfter) keeps a seed one 年份 older at a full bar,
+// capped by realm; more patches open by 层 and 灵石 (`expand`); watering draws on the 灵泉 (springNow), which fills from
+// 人间功课 done — never a step count.
+// Not yet (later steps): the bug round that replaces the sure `clear` (step 6), the 狰 (step 4), 灵泉 levels.
+import { itemName, lockSay, lockedOf, periodStart, pick } from '../state.mjs';
 import { FEEDS } from '../wuxing.js';
+import { isOnce } from './chores.mjs';
 import { clone, refuse, spendStamina } from './core.mjs';
 import { hash, stream } from './fantong-roll.mjs';
 import { levelOf, stonesAt } from './playpay.mjs';
@@ -151,6 +156,30 @@ function layerName(content, level, lang) {
   return tier ? `${pick(tier.name, lang)}${tier.steps?.[lang]?.[(level - 1) % 9 + (tier.zero ? 1 : 0)] ?? ''}` : String(level);
 }
 
+/* ── 灵泉: the water the field draws on, filled by his real life ── */
+
+/* The spring as it stands: the fill a move last banked (the starting fill before the first watering) plus what 人间功课
+   done since then adds, never past the cap. A chore adds `spring` of its kind (gongke.json) or the table's `other`, once:
+   only a chore done after the last banking counts (the app's row keeps its latest `done_at`), so a chore never fills it
+   twice. Milestones (`once`) are not chores of a day. Never a step count: only that a chore was done reaches the game.
+   A read: it banks nothing — watering banks (water). */
+function springNow(content, t, field, ctx) {
+  const sp = t.spring ?? {}, rec = field.spring, at = ctx.now.getTime();
+  const since = rec?.at ? Date.parse(rec.at) : periodStart('day', ctx.now).getTime();
+  const gain = (ctx.quests ?? []).reduce((sum, q) => {
+    const done = Date.parse(q?.done_at ?? '');
+    return isOnce(q) || !(done > since && done <= at) ? sum : sum + (content.gongke?.kinds?.[q.kind]?.spring ?? sp.other ?? 0);
+  }, 0);
+  return { fill: Math.min(sp.cap ?? 0, (rec?.fill ?? sp.start ?? 0) + gain), cap: sp.cap ?? 0, per_water: sp.per_water ?? 0 };
+}
+
+/* ── Land: more patches, opened by his 层 and bought with 灵石 ── */
+
+/* The next patch to open (lingtian.json `land.more`, in order), or null when all are open. */
+const nextLand = (t, field) => t.land?.more?.[field.patches.length - (t.first?.patches?.length ?? 0)] ?? null;
+/* Its price in 灵石: minutes of income at the 层 it opens at (playpay.mjs stonesAt, the one way 灵石 are sized). */
+const landPrice = (content, state, row) => Math.max(1, Math.round(stonesAt(content, state, row.minutes, { level: row.level })));
+
 /* ── 熟练: the seed kept one 年份 up ── */
 
 /* The oldest 年份 his realm lets the field hold (an index into `ages`): lingtian.json `ages.cap_by_realm`, a row a realm
@@ -207,10 +236,11 @@ const masteryList = (content, state, t, field) => Object.entries(field.mastery ?
 
 /* What there is to do now, for the icon's dot (Hanli 2026-12-15: a dot while there is work, none when not; no timer):
    a patch ripe (harvest), bugged (clear), growing and dry (water), an empty one with a seed his 层 allows (plant). Each
-   count uses the very test its move refuses on, so the dot is never lit for a move that would be refused. With no work
+   count uses the very test its move refuses on (water also needs the 灵泉 to hold some), so the dot is never lit for a
+   move that would be refused. It does not look at 体力: that is a pool, not work. With no work
    now, `next_at` is when the clock brings some — the earliest ripening, bugs coming, or water drying — else null. */
-function workOf(content, state, t, field, now) {
-  const at = now.getTime(), level = levelNow(content, state);
+function workOf(content, state, t, field, now, spring) {
+  const at = now.getTime(), level = levelNow(content, state), hasWater = spring.fill >= spring.per_water;
   const seedHeld = Object.entries(field.seeds).some(([key, n]) => n > 0 && itemOf(content, fromKey(key).id)?.field?.ceng <= level);
   const out = { ripe: 0, bugs: 0, dry: 0, plant: 0 };
   const coming = [];
@@ -219,7 +249,7 @@ function workOf(content, state, t, field, now) {
     const w = walk(content, patch, at);
     if (w.ripe && w.ripe.getTime() <= at) { out.ripe += 1; continue; }
     if (w.bugs) out.bugs += 1;
-    else if (!w.wet) out.dry += 1;
+    else if (!w.wet && hasWater) out.dry += 1;
     // what the clock brings to a growing patch before it ripens: its water drying, its bugs coming, then the ripening
     const before = d => d && d.getTime() > at && (!w.ripe || d < w.ripe);
     if (w.wet && before(w.wet_until)) coming.push(w.wet_until);
@@ -236,7 +266,8 @@ function workOf(content, state, t, field, now) {
 export function lingtianBrief(content, state, now, quests = []) {
   const field = fieldOf(content, state);
   if (!field) return null;
-  const t = tableOf(content), w = wordsOf(t, state.lang);
+  const t = tableOf(content), w = wordsOf(t, state.lang), spring = springNow(content, t, field, { now, quests });
+  const row = nextLand(t, field);
   return {
     name: w.name ?? null, line: w.line ?? null,
     patches: (field.patches ?? []).map((p, i) => patchBrief(content, state, t, p, i, now)),
@@ -244,16 +275,18 @@ export function lingtianBrief(content, state, now, quests = []) {
     basket: heldList(content, state, t, field.basket),
     mastery: masteryList(content, state, t, field),
     age_cap: { age: ageCap(content, state, t), name: (t.ages?.[state.lang] ?? t.ages?.zh ?? [])[ageCap(content, state, t)] ?? null },
-    work: workOf(content, state, t, field, now),
+    spring: { fill: spring.fill, cap: spring.cap },
+    next_patch: row ? { soil: row.soil, ceng: row.level, layer: layerName(content, row.level, state.lang), price: landPrice(content, state, row) } : null,
+    work: workOf(content, state, t, field, now, spring),
   };
 }
 
 /* ── The verb ── */
 
-const ACTIONS = { look, plant, water, clear, harvest, sell };
+const ACTIONS = { look, plant, water, clear, harvest, sell, expand };
 
 /* Lingtian — `look`, `plant --patch=<i> --id=<herb> [--age=<n>]`, `water --patch=<i>`, `clear --patch=<i>`,
-   `harvest --patch=<i>`, `sell --id=<herb> [--age=<n>] [--n=<n>|all]`. Refused `not-yet`, with the table's line, before
+   `harvest --patch=<i>`, `sell --id=<herb> [--age=<n>] [--n=<n>|all]`, `expand` (open the next patch). Refused `not-yet`, with the table's line, before
    the field is his. */
 export function lingtian(state, content, ctx, args = {}) {
   const t = tableOf(content);
@@ -317,7 +350,8 @@ function plant(state, content, ctx, args, t, w) {
   return moved(state, content, ctx, field, { planted: { patch: i, id, name, age }, say: fill(w.planted, { name }) });
 }
 
-/* Water: a patch that is growing, dry, and not bugged takes it. Free for now — the 灵泉 it will draw on is step 3. */
+/* Water: a patch that is growing, dry, and not bugged takes it, and draws `spring.per_water` from the 灵泉 — refused when
+   it holds less. The fill is banked here, with the chores it had earned since the last banking (springNow). */
 function water(state, content, ctx, args, t, w) {
   const { field, patch, i, refusal } = patchOf(state, content, args, w);
   if (refusal) return refusal;
@@ -326,11 +360,14 @@ function water(state, content, ctx, args, t, w) {
   if (walked.ripe && walked.ripe <= ctx.now) return refuse('ripe', w.ripe_no_water ?? null, { patch: i });
   if (walked.bugs) return refuse('bugs', w.bugs_no_water ?? null, { patch: i });
   if (walked.wet) return refuse('wet', w.wet ?? null, { patch: i });
+  const spring = springNow(content, t, field, ctx);
+  if (spring.fill < spring.per_water) return refuse('spring-dry', w.spring_dry ?? null, { fill: spring.fill, need: spring.per_water });
+  field.spring = { fill: spring.fill - spring.per_water, at: ctx.now.toISOString() };
   field.patches[i] = { ...banked(content, patch, ctx.now), wet_at: ctx.now.toISOString() };
   return moved(state, content, ctx, field, { watered: { patch: i }, say: w.watered });
 }
 
-/* Clear the bugs: for now a plain move, free and sure. TODO step 6: the field's bug round (30 s, 体力) settles it,
+/* Clear the bugs: for now a plain move (1 体力 like any), sure. TODO step 6: the field's bug round (30 s, 体力) settles it,
    and its `bonus` is paid here. Growth is banked first, then the next bugs are rolled from now. */
 function clear(state, content, ctx, args, t, w) {
   const { field, patch, i, refusal } = patchOf(state, content, args, w);
@@ -382,5 +419,22 @@ function sell(state, content, ctx, args, t, w) {
   out.state.wealth = (out.state.wealth ?? 0) + total;
   const name = itemName(itemOf(content, id), state, state.lang) ?? id;
   out.result = { ...out.result, sold: { id, name, age, n, each }, paid: { wealth: total }, wealth: out.state.wealth, say: fill(w.sold, { name, n, total }) };
+  return out;
+}
+
+/* Expand: open the next patch (lingtian.json `land.more`). Opened by his 层, bought with 灵石 through `wealth` as the shop
+   is (refused while the gate keeps 灵石 shut). A purchase, not a move in the field: it costs no 体力, as selling doesn't. */
+function expand(state, content, ctx, args, t, w) {
+  const field = clone(fieldOf(content, state)), row = nextLand(t, field);
+  if (!row) return refuse('land-full', w.land_full ?? null);
+  const level = levelNow(content, state);
+  if (level < row.level) return refuse('land-low', fill(w.land_low, { layer: layerName(content, row.level, state.lang) }), { need: row.level, level });
+  if (lockedOf(content, state).includes('wealth')) return refuse('locked', lockSay(content, state, 'wealth'));
+  const price = landPrice(content, state, row), have = state.wealth ?? 0;
+  if (have < price) return refuse('no-stones', fill(w.no_stones, { price }), { price, wealth: have });
+  field.patches.push({ soil: row.soil, herb: null });
+  const out = moved(state, content, ctx, field, {}, { free: true });
+  out.state.wealth = have - price;
+  out.result = { ...out.result, opened: { patch: field.patches.length - 1, soil: row.soil, price }, paid: { wealth: -price }, wealth: out.state.wealth, say: fill(w.opened, { soil: row.soil, price }) };
   return out;
 }

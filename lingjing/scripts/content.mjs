@@ -2200,6 +2200,7 @@ function lintGongke(content, bad) {
     if ((m.ls ?? 0) > (tables.chore_kind?.ls ?? 0)) bad(where, 'pays over the chore_kind table');
     if (m.units != null && !(m.units >= 0)) bad(where, 'its 修为 is a size: units ≥ 0');
     if (m.item && !items.has(m.item)) bad(where, `leaves unknown item ${m.item}`);
+    if (m.spring != null && !(Number.isInteger(m.spring) && m.spring >= 0)) bad(where, '`spring` (the 灵田 spring a done chore fills) is a whole number ≥ 0');
     // `own` (rules/chores.mjs ownOf): the chore's own pay — units of play and 灵石 on a table; a kind that has it adds no meaning pay.
     if (m.own) {
       const t = tables[m.own.table];
