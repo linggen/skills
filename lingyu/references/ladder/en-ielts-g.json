@@ -1,0 +1,738 @@
+{
+  "language": "en",
+  "track": "ielts-g",
+  "title": "IELTS General speaking",
+  "title_zh": "雅思G类口语",
+  "lesson": {
+    "guide": "talk-ielts-g",
+    "enter": "nearest",
+    "goes_on": false,
+    "origin": "Written for Linggen. The themes are everyday ones; every question and cue card is our own wording, none is taken from a prep site, a book or a past paper.",
+    "criteria": [
+      {
+        "key": "fluency",
+        "label": "Fluency and coherence"
+      },
+      {
+        "key": "lexical",
+        "label": "Lexical resource"
+      },
+      {
+        "key": "grammar",
+        "label": "Grammatical range and accuracy",
+        "verbatim": true
+      },
+      {
+        "key": "pronunciation",
+        "label": "Pronunciation",
+        "sound": true
+      }
+    ]
+  },
+  "bands": [
+    {
+      "band": "B1",
+      "can_do": "I can answer everyday questions with a reason and tell a short story about something I did.",
+      "units": [
+        {
+          "id": "b1-01",
+          "can_do": "I can answer everyday questions about my work or study and talk for two minutes about a day I remember.",
+          "point": {
+            "name": "Answer, then add a reason",
+            "rule": "In Part 1 do not stop after one word. Answer first, then add a short reason with because, so or that's why.",
+            "examples": [
+              "I work in a shop, because I like meeting people.",
+              "I study at night, so I am often tired in the morning.",
+              "I like my job. That's why I never miss a day."
+            ],
+            "slips": [
+              {
+                "said": "I work. Shop.",
+                "better": "I work in a shop, because I like meeting people."
+              },
+              {
+                "said": "Yes, I like.",
+                "better": "Yes, I like it, because it is quiet."
+              }
+            ]
+          },
+          "phrases": [
+            "I work as a",
+            "I'm studying",
+            "the best part is",
+            "what I like most is",
+            "because of that",
+            "most days",
+            "at the moment"
+          ],
+          "check": "Tell me what you do each day, and one thing you like about it.",
+          "mock": {
+            "theme": "Work and study",
+            "part1": [
+              "Do you work or are you a student?",
+              "What do you like most about it?",
+              "Is there anything you would like to change about it?",
+              "How do you usually get there each day?"
+            ],
+            "part2": {
+              "topic": "Describe a day at work or study that you remember well.",
+              "points": [
+                "when it was",
+                "who was with you",
+                "what happened that day"
+              ],
+              "explain": "why you still remember it"
+            },
+            "part3": [
+              "Why do some people prefer to work alone?",
+              "How has work changed since your parents' time?",
+              "Should people choose a job for money or for interest?",
+              "What helps people to learn new things at work?"
+            ]
+          }
+        },
+        {
+          "id": "b1-02",
+          "can_do": "I can talk about my home and give an example of what I do there, then describe a small job I did at home.",
+          "point": {
+            "name": "Add an example",
+            "rule": "When you say something general, follow it with an example: for example, like, such as. One example makes it real.",
+            "examples": [
+              "I like my kitchen. For example, I cook there every evening.",
+              "My street is busy, like a small market.",
+              "We have many plants, such as basil and mint."
+            ],
+            "slips": [
+              {
+                "said": "I like my room. Example, I read.",
+                "better": "I like my room. For example, I read there every night."
+              },
+              {
+                "said": "There are many things like for example tea, coffee and so on.",
+                "better": "There are many hot drinks, such as tea and coffee."
+              }
+            ]
+          },
+          "phrases": [
+            "for example",
+            "such as",
+            "I live in",
+            "next to",
+            "big enough for",
+            "I share it with",
+            "the thing I like is"
+          ],
+          "check": "Tell me about one room at home and give an example of what you do there.",
+          "mock": {
+            "theme": "Home",
+            "part1": [
+              "Do you live in a house or a flat?",
+              "Which room do you spend most time in?",
+              "What would you change at home if you could?",
+              "Do you prefer to be at home or to go out in the evening?"
+            ],
+            "part2": {
+              "topic": "Describe a small repair or improvement you made at home.",
+              "points": [
+                "what you fixed or changed",
+                "what you used or who helped you",
+                "how long it took"
+              ],
+              "explain": "how you felt when it was done"
+            },
+            "part3": [
+              "Why do some people like to do repairs themselves?",
+              "Is it better to rent or to buy a home? Why?",
+              "How are homes different now from fifty years ago?",
+              "What makes a home comfortable for guests?"
+            ]
+          }
+        },
+        {
+          "id": "b1-03",
+          "can_do": "I can talk about what I buy and where, and tell the story of something I bought, in order.",
+          "point": {
+            "name": "Say it in order",
+            "rule": "A Part 2 story needs order. Use first, then, after that and in the end, so the listener can follow you without effort.",
+            "examples": [
+              "First I looked online. Then I went to the shop.",
+              "After that I tried it on, and in the end I bought two.",
+              "At first I did not like it, but now I use it daily."
+            ],
+            "slips": [
+              {
+                "said": "I go shop, I buy, I come home, then buy again.",
+                "better": "First I went to the shop and bought bread. Then I bought milk."
+              },
+              {
+                "said": "In the end I go to the shop and first I choose.",
+                "better": "First I chose the one I liked, and in the end I paid."
+              }
+            ]
+          },
+          "phrases": [
+            "first of all",
+            "after that",
+            "in the end",
+            "I ended up",
+            "it was worth it",
+            "on sale",
+            "I'd been looking for"
+          ],
+          "check": "Tell me about something you bought lately, in the order it happened.",
+          "mock": {
+            "theme": "Shopping",
+            "part1": [
+              "Do you enjoy shopping?",
+              "Where do you usually buy your food?",
+              "Do you shop online or in shops, and why?",
+              "Have you ever bought something you did not need?"
+            ],
+            "part2": {
+              "topic": "Describe something useful that you bought not long ago.",
+              "points": [
+                "what it was",
+                "where and when you bought it",
+                "how you use it"
+              ],
+              "explain": "why it was a good choice"
+            },
+            "part3": [
+              "Why do people enjoy buying new things?",
+              "What are the good and bad sides of shopping online?",
+              "How do advertisements change what people buy?",
+              "Do you think people today buy too much? Why?"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "band": "B2",
+      "can_do": "I can speak for two minutes on a familiar topic and discuss it with a reason, a contrast and an opinion.",
+      "units": [
+        {
+          "id": "b2-01",
+          "can_do": "I can tell a Part 2 story with a beginning, a middle and an end, and say how it ended and how I felt.",
+          "point": {
+            "name": "A story in three steps",
+            "rule": "Plan your two minutes: set the scene (when, where), say what happened, then end with how it finished and how you felt.",
+            "examples": [
+              "It was a rainy Sunday when we left for the coast.",
+              "Then the bus broke down, so we walked the last hour.",
+              "In the end it was the best trip, because we laughed so much."
+            ],
+            "slips": [
+              {
+                "said": "We went the coast and it was fun and finish.",
+                "better": "We went to the coast and it was fun. In the end we were tired but happy."
+              },
+              {
+                "said": "Then I am very scared when the bus stop.",
+                "better": "Then the bus stopped, and I was very scared."
+              }
+            ]
+          },
+          "phrases": [
+            "it all started when",
+            "to my surprise",
+            "as it turned out",
+            "by the time we",
+            "looking back",
+            "the highlight was",
+            "I'll never forget"
+          ],
+          "check": "Tell me about a journey that did not go as planned, with a start, a middle and an end.",
+          "mock": {
+            "theme": "Travel",
+            "part1": [
+              "Do you like to travel? Why?",
+              "How do you usually get to places outside your town?",
+              "Who do you like to travel with?",
+              "Is there a place near you that visitors should see?"
+            ],
+            "part2": {
+              "topic": "Describe a journey that did not go as you planned.",
+              "points": [
+                "where you were going and why",
+                "what went wrong",
+                "how you solved it"
+              ],
+              "explain": "what you learned from it"
+            },
+            "part3": [
+              "Why do many people plan a trip carefully?",
+              "How has travel changed in the last twenty years?",
+              "What are the effects of tourism on small towns?",
+              "Is it better to travel alone or with others? Why?"
+            ]
+          }
+        },
+        {
+          "id": "b2-02",
+          "can_do": "I can compare the past with the present in a long answer, using used to and these days.",
+          "point": {
+            "name": "Compare past and present",
+            "rule": "Use used to or would for the past, and now or these days for the present. The contrast gives a long answer its order.",
+            "examples": [
+              "People used to know everyone in the building, but now we only nod.",
+              "We would borrow sugar; these days we send a message.",
+              "It used to be quiet here, whereas it is lively now."
+            ],
+            "slips": [
+              {
+                "said": "We are knowing our neighbours before.",
+                "better": "We used to know our neighbours well."
+              },
+              {
+                "said": "In the past, we borrow things. Now, we are not borrow.",
+                "better": "In the past we borrowed things. Now we do not."
+              }
+            ]
+          },
+          "phrases": [
+            "used to",
+            "these days",
+            "back then",
+            "nowadays",
+            "get along with",
+            "keep to themselves",
+            "a sense of community",
+            "whereas"
+          ],
+          "check": "Tell me how your neighbourhood is different from before.",
+          "mock": {
+            "theme": "Neighbours and community",
+            "part1": [
+              "Do you know your neighbours well?",
+              "What is the area where you live like?",
+              "Do you often talk to people who live near you?",
+              "Would you like to live somewhere different?"
+            ],
+            "part2": {
+              "topic": "Describe a neighbour, or someone who lives near you, who you remember.",
+              "points": [
+                "who this person is",
+                "how you met",
+                "what you did or talked about"
+              ],
+              "explain": "why this person is memorable"
+            },
+            "part3": [
+              "Why do people today know their neighbours less?",
+              "What can a town do to help people feel part of a community?",
+              "Are neighbours more important in a village or in a city?",
+              "How can people deal with a noisy neighbour politely?"
+            ]
+          }
+        },
+        {
+          "id": "b2-03",
+          "can_do": "I can give a reason and then say what follows from it, so my answers are longer and clear.",
+          "point": {
+            "name": "A reason, then a result",
+            "rule": "Link ideas with because, so and which means: say why, then what follows. It makes an answer longer and clearer.",
+            "examples": [
+              "I walk to work, so I do not need a gym.",
+              "I sleep badly when I am stressed, which means I am slow the next day.",
+              "Because the park is near, I run there three times a week."
+            ],
+            "slips": [
+              {
+                "said": "I walk because I healthy.",
+                "better": "I walk because it keeps me healthy."
+              },
+              {
+                "said": "I tired so because I sleep late.",
+                "better": "I am tired because I slept late."
+              }
+            ]
+          },
+          "phrases": [
+            "keep fit",
+            "good for you",
+            "it helps me to",
+            "which means",
+            "as a result",
+            "on a regular basis",
+            "a balanced diet",
+            "I try to"
+          ],
+          "check": "Tell me one thing you do for your health and why it helps.",
+          "mock": {
+            "theme": "Health and keeping fit",
+            "part1": [
+              "What do you do to stay healthy?",
+              "Do you eat at regular times each day?",
+              "How much sleep do you usually get?",
+              "Did you play sports when you were younger?"
+            ],
+            "part2": {
+              "topic": "Describe a time when you changed a habit to feel healthier.",
+              "points": [
+                "what the habit was",
+                "why you decided to change it",
+                "how you did it"
+              ],
+              "explain": "what difference it made"
+            },
+            "part3": [
+              "Why is it hard for people to change their habits?",
+              "Who should teach children about healthy food: schools or parents?",
+              "Do you think people exercise enough these days?",
+              "How can a workplace help people stay healthy?"
+            ]
+          }
+        },
+        {
+          "id": "b2-04",
+          "can_do": "I can give an opinion in Part 3 without sounding too sure, using a softener such as I'd say or it depends.",
+          "point": {
+            "name": "Soften an opinion",
+            "rule": "In Part 3 do not state a view as a fact. Soften it: I'd say, I tend to think, it depends on, to some extent.",
+            "examples": [
+              "I'd say home cooking is cheaper, but it depends on the person.",
+              "I tend to think children eat better when they cook.",
+              "To some extent, fast food is a matter of time."
+            ],
+            "slips": [
+              {
+                "said": "Fast food is bad. No doubt. Everyone knows.",
+                "better": "I'd say fast food is not great, though it depends on how often you eat it."
+              },
+              {
+                "said": "I think it is 100 percent wrong.",
+                "better": "I tend to think it is unwise."
+              }
+            ]
+          },
+          "phrases": [
+            "I'd say",
+            "I tend to think",
+            "it depends on",
+            "to some extent",
+            "in my experience",
+            "on the whole",
+            "as far as I know"
+          ],
+          "check": "Give me your opinion: is it better to cook at home or to eat out? Soften it.",
+          "mock": {
+            "theme": "Food and meals",
+            "part1": [
+              "What kind of food do you enjoy most?",
+              "Do you cook, or does someone else cook for you?",
+              "What is a meal your family eats on special days?",
+              "Have you ever tried a food that you did not like?"
+            ],
+            "part2": {
+              "topic": "Describe a meal that you shared with other people and enjoyed.",
+              "points": [
+                "who you ate with",
+                "what the food was like",
+                "where it happened"
+              ],
+              "explain": "why it was a special meal"
+            },
+            "part3": [
+              "Why do families eat together less often now?",
+              "Is it better to cook at home or to buy ready meals?",
+              "Do you think food culture is the same everywhere in the world?",
+              "How might the food people eat change in the future?"
+            ]
+          }
+        },
+        {
+          "id": "b2-05",
+          "can_do": "I can keep talking when I do not know a word, by saying what I mean in other words.",
+          "point": {
+            "name": "When stuck, rephrase",
+            "rule": "If a word does not come, do not stop: say what you mean in other words (what I mean is, it's a kind of, something you use to).",
+            "examples": [
+              "It's a kind of bag you wear on your back.",
+              "What I mean is, a thing that tells you the way.",
+              "It is something you use to keep your phone charged."
+            ],
+            "slips": [
+              {
+                "said": "I don't know the word. Sorry. Stop.",
+                "better": "What I mean is, a small machine that keeps time."
+              },
+              {
+                "said": "The thing, the thing, you know, it is the...",
+                "better": "It's a kind of screen you can carry in your pocket."
+              }
+            ]
+          },
+          "phrases": [
+            "what I mean is",
+            "it's a kind of",
+            "something you use to",
+            "or rather",
+            "in other words",
+            "how can I put it",
+            "I can't think of the word, but"
+          ],
+          "check": "Describe a gadget at home without saying its name; I will guess.",
+          "mock": {
+            "theme": "Technology in daily life",
+            "part1": [
+              "How often do you use a phone or a computer in a day?",
+              "What do you use technology for most?",
+              "Do you prefer to send messages or to call people?",
+              "What was the first device that you owned?"
+            ],
+            "part2": {
+              "topic": "Describe a gadget or an app that you use almost every day.",
+              "points": [
+                "what it is",
+                "what you use it for",
+                "how long you have had it"
+              ],
+              "explain": "how your life would change without it"
+            },
+            "part3": [
+              "Do you think people depend on technology too much?",
+              "How has technology changed the way families communicate?",
+              "Should children have their own phones? At what age?",
+              "What jobs might machines do instead of people in the future?"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "band": "C1",
+      "can_do": "I can discuss abstract questions fluently, with a wide range of words and sentence forms.",
+      "units": [
+        {
+          "id": "c1-01",
+          "can_do": "I can say the same idea in different words, so my answers show a wide range of vocabulary.",
+          "point": {
+            "name": "Paraphrase for range",
+            "rule": "Do not repeat a word. After you use it once, say it another way: good, valuable, helpful; big, considerable, significant.",
+            "examples": [
+              "She was a great help; in fact, her advice was invaluable.",
+              "It had a considerable effect, a significant change in my habits.",
+              "He is generous, even kind to people he hardly knows."
+            ],
+            "slips": [
+              {
+                "said": "She is a good teacher. She is good in explaining. Very good.",
+                "better": "She is a gifted teacher: she explains things clearly and patiently."
+              },
+              {
+                "said": "It was a big change, a big problem, a big surprise.",
+                "better": "It was a major change, a real problem and quite a surprise."
+              }
+            ]
+          },
+          "phrases": [
+            "invaluable",
+            "a considerable effect",
+            "looked up to",
+            "set an example",
+            "she had a way of",
+            "left a lasting impression",
+            "shaped the way I"
+          ],
+          "check": "Tell me about someone you admire without using the words good or very.",
+          "mock": {
+            "theme": "People who influence us",
+            "part1": [
+              "Who do you spend most of your free time with?",
+              "Are you more like your mother or your father?",
+              "Do you keep in touch with friends from school?",
+              "Who do you ask for advice when you have a problem?"
+            ],
+            "part2": {
+              "topic": "Describe a person who has influenced the way you think.",
+              "points": [
+                "who the person is and how you know them",
+                "something they said or did",
+                "how it changed your thinking"
+              ],
+              "explain": "why their influence has lasted"
+            },
+            "part3": [
+              "Are role models important for young people? Why?",
+              "How do the people around us shape our values?",
+              "Is it right to hold public figures up as examples?",
+              "In what ways does a teacher influence a student beyond lessons?"
+            ]
+          }
+        },
+        {
+          "id": "c1-02",
+          "can_do": "I can talk about the future and things nobody can know, using might, could and would.",
+          "point": {
+            "name": "Speculate with might and would",
+            "rule": "Part 3 asks about things nobody can know. Use might, could, would probably and if-sentences to speculate; it shows control of tenses.",
+            "examples": [
+              "If the centre were closed to cars, more people might walk.",
+              "It could become quieter, though shops would probably lose customers.",
+              "I would imagine that young people will leave first."
+            ],
+            "slips": [
+              {
+                "said": "If there will be more parks, people are happier.",
+                "better": "If there were more parks, people would be happier."
+              },
+              {
+                "said": "Maybe in the future cities are very bigger.",
+                "better": "In the future cities might be much bigger."
+              }
+            ]
+          },
+          "phrases": [
+            "I would imagine",
+            "it might well",
+            "if that were the case",
+            "there's a chance that",
+            "would probably",
+            "in the long run",
+            "I can't say for sure, but"
+          ],
+          "check": "Tell me what your town might look like in thirty years, and why.",
+          "mock": {
+            "theme": "Towns and public places",
+            "part1": [
+              "Where is a good place to meet friends in your town?",
+              "Do you prefer a busy place or a quiet place to relax?",
+              "How often do you visit parks or squares?",
+              "What do visitors usually notice first about your town?"
+            ],
+            "part2": {
+              "topic": "Describe a public place in your town where people like to gather.",
+              "points": [
+                "where it is and what it looks like",
+                "who goes there and when",
+                "what people do there"
+              ],
+              "explain": "what makes it important to the town"
+            },
+            "part3": [
+              "How might towns change if fewer people owned cars?",
+              "Who should pay for public spaces: the government or the people who use them?",
+              "Do cities make people lonelier or more connected?",
+              "What might a public space look like in fifty years?"
+            ]
+          }
+        },
+        {
+          "id": "c1-03",
+          "can_do": "I can show two sides of a question in one answer, using although, whereas and on the other hand.",
+          "point": {
+            "name": "Contrast two sides",
+            "rule": "Give both sides in one answer with although, whereas and on the other hand. It gives a Part 3 reply depth and shows grammatical range.",
+            "examples": [
+              "Although I enjoy team sports, I find solo ones less stressful.",
+              "Reading is slow; on the other hand, you remember more.",
+              "Some learn by doing, whereas others prefer to study first."
+            ],
+            "slips": [
+              {
+                "said": "I like running but I am slow but I like.",
+                "better": "Although I am slow, I like running."
+              },
+              {
+                "said": "On the other hand, I think too that.",
+                "better": "On the other hand, it is also expensive."
+              }
+            ]
+          },
+          "phrases": [
+            "although",
+            "whereas",
+            "on the other hand",
+            "that said",
+            "having said that",
+            "while some people",
+            "at the same time"
+          ],
+          "check": "Tell me what is good and what is hard about learning a new skill, using although or whereas.",
+          "mock": {
+            "theme": "Free time and learning a skill",
+            "part1": [
+              "What do you usually do in your free time?",
+              "Is there something you did as a child that you no longer do?",
+              "Do you prefer hobbies you do alone or with others?",
+              "How much free time do you have in a normal week?"
+            ],
+            "part2": {
+              "topic": "Describe a skill you learned that took patience.",
+              "points": [
+                "what the skill is",
+                "how you learned it and who helped you",
+                "what was the hardest part"
+              ],
+              "explain": "why you kept going"
+            },
+            "part3": [
+              "Is it better to learn a skill from a teacher or by yourself?",
+              "Why do adults often find it hard to learn something new?",
+              "Should hobbies be useful, or only fun?",
+              "How might schools help children to find their interests?"
+            ]
+          }
+        },
+        {
+          "id": "c1-04",
+          "can_do": "I can take a moment to think without long silences or fillers, and then give a clear answer to a hard question.",
+          "point": {
+            "name": "Buy time naturally",
+            "rule": "When you need to think, use a natural phrase (well, let me think, that's a good question) instead of um, then answer. It keeps the flow.",
+            "examples": [
+              "That's a good question. Well, I suppose it depends.",
+              "Let me think. I'd say the main reason is cost.",
+              "Hmm, how can I put it? People want to feel remembered."
+            ],
+            "slips": [
+              {
+                "said": "Um... er... um... I think... er...",
+                "better": "Well, let me think. I think people give gifts to show they care."
+              },
+              {
+                "said": "I don't know. I don't know about this.",
+                "better": "That's a hard one. I suppose it depends on the person."
+              }
+            ]
+          },
+          "phrases": [
+            "that's a good question",
+            "let me think",
+            "well, I suppose",
+            "to be honest",
+            "how can I put it",
+            "the way I see it",
+            "come to think of it"
+          ],
+          "check": "I will ask a hard question. Buy a moment with a phrase, then answer: why do people give gifts?",
+          "mock": {
+            "theme": "Gifts and special days",
+            "part1": [
+              "Do you like giving presents? Why?",
+              "What was the last gift you received?",
+              "How do people celebrate birthdays in your family?",
+              "Do you prefer a quiet day or a party on a special day?"
+            ],
+            "part2": {
+              "topic": "Describe a gift that you gave to someone and that they loved.",
+              "points": [
+                "who it was for and what it was",
+                "why you chose it",
+                "how they reacted"
+              ],
+              "explain": "what this gift meant to your relationship"
+            },
+            "part3": [
+              "Why do people feel they must give gifts at certain times of the year?",
+              "Has the meaning of gifts changed in modern life?",
+              "Is a handmade gift worth more than a bought one?",
+              "How do customs about celebrations differ between cultures?"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

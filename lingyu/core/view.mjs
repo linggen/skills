@@ -553,8 +553,15 @@ export function reminders(records, now, opts) {
 }
 
 // ---- the lesson's set-up and what is on record ---------------------------------------------------
-// Unit ids are local to a ladder. The host uses the general track until track selection is offered.
+// THE TRACKS OF A COURSE: a ladder file (references/ladder/<language>-<track>.json) is one track, and a track is what the student
+// chooses. Decided here and nowhere else: which track a talk is on (its aim says, `aim.track`; an aim without one is the general
+// track, as every talk was before tracks) and which track a student has chosen (the fact `course_track_<language>`, written by
+// apply.mjs's Track verb; none, or a track nobody ships, is the general one). Unit ids are local to a ladder (b2-01 is in every track).
 // The current card can also be looked up by the open talk's settled id, even if sync advances the course.
+export const DEFAULT_TRACK = 'general';
+export const trackOfAim = aim => (aim && aim.track) || DEFAULT_TRACK;
+export const trackChoiceKey = language => 'course_track_' + language;
+export const chosenTrack = (log, language) => factsOf(log)[trackChoiceKey(language)] || DEFAULT_TRACK;
 export function courseUnit(ladder, id) {
   const band = ladder?.bands.find(b => b.units.some(u => u.id === id));
   if (!band) return null;
@@ -563,11 +570,20 @@ export function courseUnit(ladder, id) {
 }
 
 // THE COURSE: enter one scale step above the judged low level. If the ladder lacks that band,
-// practise instead. Ignore units below entry; from entry, follow the declared order across bands, skipping the units that
+// practise instead; a ladder whose lesson says `enter: "nearest"` (a mock test: anyone may sit it) enters at its band nearest
+// to that step instead. Ignore units below entry; from entry, follow the declared order across bands, skipping the units that
 // are DONE. A unit is done when the latest proven finding of its lesson says the point was met, or partly, on a student line
 // (what was missing is asked again at the next lesson's start: `last_result`), and, whatever came of it, once it was taught in
 // UNIT_LESSONS judged lessons: nobody is held at one unit for a third time.
 export const UNIT_LESSONS = 2;
+// The index of the band a student enters at: the band of the entry step, or, for a ladder that enters at its nearest band, the first
+// band at or above the step (else its last), so a student below the ladder starts at its first band and one above it at its last.
+function entryBand(ladder, scale, entry) {
+  const exact = ladder.bands.findIndex(b => b.band === entry);
+  if (exact >= 0 || ladder.lesson?.enter !== 'nearest') return exact;
+  const above = ladder.bands.findIndex(b => scale.indexOf(b.band) >= scale.indexOf(entry));
+  return above >= 0 ? above : ladder.bands.length - 1;
+}
 export function course(records, ladder) {
   if (!ladder) return null;
   const log = merge([], records);
@@ -576,13 +592,13 @@ export function course(records, ladder) {
   const level = levelOf(language, analysed.filter(a => a.session.language === language), log);
   if (!level) return null;
   const scale = scales[language];
-  const entry = scale[scale.indexOf(level.low) + 1];
+  const entry = scale[scale.indexOf(level.low) + 1] ?? (ladder.lesson?.enter === 'nearest' ? last(scale) : undefined);
   if (!entry) return null;
-  const start = ladder.bands.findIndex(b => b.band === entry);
+  const start = entryBand(ladder, scale, entry);
   if (start < 0) return null;
   const units = ladder.bands.slice(start).flatMap(b => b.units);
   const ids = units.map(u => u.id);
-  const taught = sessionsOf(log).filter(s => s.language === language && ids.includes(s.aim?.unit)).sort(bySessionOrder);
+  const taught = sessionsOf(log).filter(s => s.language === language && trackOfAim(s.aim) === ladder.track && ids.includes(s.aim?.unit)).sort(bySessionOrder);
   const findings = new Map(analysed.map(a => [a.session.id, a.finding]));
   const shown = result => [AIM_RESULTS.met, AIM_RESULTS.partly].includes(result?.result) && Number.isInteger(result.line);
   const done = new Set();

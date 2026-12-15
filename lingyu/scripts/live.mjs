@@ -801,14 +801,22 @@ const labelOf = (look, language, key, aim) => {
 const daysAgo = n => (n === 0 ? 'today' : n === 1 ? 'yesterday' : n + ' days ago');
 const focusWords = (look, language, aim) => (isObject(aim) && Array.isArray(aim.focus) ? aim.focus : []).map(key => labelOf(look, language, key, aim)).join('; ');
 
-// THE UNIT'S LIFE: its scene, dialogue and practice items, all optional (a card without them is taught from its point alone). The
+// THE UNIT'S LIFE: its scene, dialogue and practice items, or the questions of its mock test (a track whose lesson is one; its ladder
+// names the guide that runs it), all optional (a card without them is taught from its point alone). The
 // ladders hold them; tests/ladder.test.mjs holds their shape and keeps what is told of one under LIFE_CHARS, so the longest lesson's text
 // still fits PLACE_CHARS (tests/live.test.mjs). The settled card (courseLines) and the next unit's card (nextUnit) tell them the same way.
 export const LIFE_CHARS = 1100;
 export function lifeLines(unit) {
-  const { scene, dialogue, practice, game } = unit;
+  const { scene, dialogue, practice, game, mock } = unit;
   const list = (label, items) => (Array.isArray(items) && items.length ? ['- ' + label + ': ' + items.join(' | ')] : []);
   const out = [];
+  if (isObject(mock)) {
+    const card = mock.part2;
+    out.push(`Mock test, theme "${mock.theme}" (these questions are the whole test; ask each in your own words, never more):`,
+      ...list('Part 1, one at a time', mock.part1),
+      `- Part 2 cue card: ${card.topic} You should say: ${card.points.join('; ')}; and explain ${card.explain}.`,
+      ...list('Part 3, one at a time, each with one follow-up', mock.part3));
+  }
   if (isObject(scene)) out.push(`Scene: ${scene.place}; ${(scene.people || []).join(' and ')}; ${scene.task}.`);
   if (Array.isArray(dialogue) && dialogue.length) out.push('Dialogue (role-play, you one person, they the other):', ...dialogue.map(line => line.who + ': ' + line.text));
   if (isObject(practice)) {

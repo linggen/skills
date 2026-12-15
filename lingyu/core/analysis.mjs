@@ -13,7 +13,7 @@
 // never counts toward a weak point, and a line that is a weak point's quote is not also a tip.
 //
 // Runs unchanged in node and JavaScriptCore: no `node:` import, no clock.
-import { MIN_QUOTES, showsCorrection, squashed, isKey, merge, isVerbatim, AIM_RESULTS, HOMEWORK_MARKS, WEAK_POINT_ANSWERS, MAX_HOMEWORK_ITEMS, MAX_SHORT_TEXT } from './records.mjs';
+import { MIN_QUOTES, showsCorrection, squashed, isKey, merge, isVerbatim, AIM_RESULTS, HOMEWORK_MARKS, WEAK_POINT_ANSWERS, CRITERION_LEVELS, MAX_HOMEWORK_ITEMS, MAX_SHORT_TEXT } from './records.mjs';
 import { scales, MAX_LEVEL_SPAN, isWrittenIn } from './scales.mjs';
 import { unsaidSpans } from './say.mjs';
 import { OTHER_KEY, isOtherKey, isHabit, kindsOf, declaredKind, quotesNeeded, quotesNeededByNature } from './weaknesses.mjs';
@@ -62,6 +62,29 @@ function tipSchema() {
     required: ['text', 'better'],
   };
 }
+
+// The criteria card's part of the shape, only for a lesson that lists criteria (settlementRules says which): any other request is as it was.
+function criteriaSchema() {
+  return {
+    criteria: {
+      type: 'array',
+      description: 'one item for each listed criterion the talk shows, never a number',
+      items: {
+        type: 'object',
+        properties: {
+          criterion: { type: 'string', description: 'a key from the request\'s list of criteria' },
+          level: { type: 'string', enum: RATED_LEVELS, description: 'a plain level word for this criterion in this talk' },
+          text: { type: 'string', description: 'a STUDENT sentence of this talk that is your evidence, copied letter for letter' },
+          line: { type: 'integer', minimum: 1, description: 'a hint: the number of the line it is in' },
+        },
+        required: ['criterion', 'level', 'text'],
+      },
+    },
+  };
+}
+
+// The level words a model may give a criterion (`not_assessed` is written by code only).
+const RATED_LEVELS = Object.keys(CRITERION_LEVELS).filter(word => word !== CRITERION_LEVELS.not_assessed);
 
 // The parts of the answer that settle the lesson (aim_result, homework_given, homework_marks, mood_note): all optional, declared like
 // `tips` (a property, never in `required`), so a review with none of them is as it always was. What each may claim is checkAimResult
@@ -118,7 +141,7 @@ function settlementSchema() {
   };
 }
 
-function schemaFor(language) {
+function schemaFor(language, settlement) {
   const keys = kindsOf(language).map(k => k.key).concat(OTHER_KEY);
   return {
     type: 'object',
@@ -143,6 +166,7 @@ function schemaFor(language) {
       },
       tips: { type: 'array', items: tipSchema(), description: 'sentences that are fine as said but have a more standard form; never mistakes' },
       ...settlementSchema(),
+      ...(Array.isArray(settlement?.criteria) && settlement.criteria.length ? criteriaSchema() : {}),
       words: {
         type: 'array',
         items: {
@@ -191,6 +215,19 @@ const aimLabel = (session, known, key, aim) => {
 // words of which are the student's own as said (checkAimResult).
 const aimIsAMistake = session => Boolean(session.aim) && session.aim.focus.some(key => claimsAMistake(session.language, key));
 
+// A track whose lessons are judged on named criteria (the ladder's `lesson.criteria`, handed over by apply.mjs) asks for a card of them.
+// What a criterion may claim is checkCriteria, below: its level is a word, its evidence a sentence the student said in this talk.
+function criteriaRules(criteria) {
+  if (!Array.isArray(criteria) || !criteria.length) return []; // no criteria listed: the request is as it always was
+  const rated = criteria.filter(c => !c.sound);
+  return ['  criteria: this lesson is judged on these criteria, each given by its key: ' + rated.map(c => c.key + ' (' + c.label + ')').join('; ')
+    + '. For each one the STUDENT\'s words in this talk can show, give criterion (its key), level (one of ' + RATED_LEVELS.join(', ') + '; a plain word, never a number or a band score) and text, '
+    + 'one whole STUDENT sentence of this talk, copied letter for letter, that shows that level: the code finds it, and a criterion whose sentence is not the student\'s is dropped. '
+    + 'Leave out a criterion the talk gives no sentence for; never guess.'
+    + (criteria.some(c => c.sound) ? ' ' + criteria.filter(c => c.sound).map(c => c.label).join(', ') + ' needs the sound of the voice, which these words do not carry: leave it out (the code marks it not assessed).' : '')
+    + (criteria.some(c => c.verbatim) ? ' A line marked ' + NOT_VERBATIM_MARK + ' may have had its grammar repaired by a recogniser: it is never the evidence of ' + criteria.filter(c => c.verbatim).map(c => c.label).join(', ') + '.' : '')];
+}
+
 function settlementRules(session, known, settlement) {
   const aim = session.aim || null;
   const open = settlement && Array.isArray(settlement.open_homework) ? settlement.open_homework : [];
@@ -220,6 +257,7 @@ function settlementRules(session, known, settlement) {
   lines.push('  homework_given: the work the TEACHER gave the student in this talk to do before the next lesson, at most ' + MAX_HOMEWORK_ITEMS + ' items, each task up to ' + MAX_SHORT_TEXT
     + ' characters and line the number of the TEACHER line that gave it (one task to a line); replaces only to name an open item above that it takes the place of. Leave it out when none was given.');
   lines.push('  mood_note: how the student seemed in this talk (tired, keen, frustrated), up to ' + MAX_SHORT_TEXT + ' characters, only when something showed.');
+  lines.push(...criteriaRules(settlement?.criteria));
   const weak = settlement?.weak_point;
   if (weak && !weak.asked) lines.push('  weak_point_answer: the reviewed weak point is ' + JSON.stringify({ key: weak.key, label: weak.label, said: weak.quote.text }) + '. When the teacher asked whether it was a slip of the tongue or something the student is unsure of, and the STUDENT answered, give its key (and label only for other), answer slip or gap, and the number of the STUDENT line that says so; otherwise leave it out. Never guess from how well they speak.');
   return lines;
@@ -279,7 +317,7 @@ function requestPieces(session, known, options) {
     ...settlementRules(session, known, options && options.settlement),
     'Answer with one JSON object of the given shape and nothing else.',
   ].join('\n');
-  return { opening, numbered, rules, schema: schemaFor(session.language) };
+  return { opening, numbered, rules, schema: schemaFor(session.language, options && options.settlement) };
 }
 
 // The whole request, for a talk that fits in one reply.
@@ -417,21 +455,22 @@ function quoteIsReal({ q, key }, session) {
   return !verbatimFault(line, key !== null && claimsAMistake(session.language, key));
 }
 
-// The lines a finding names in its OWN talk besides its quotes (records.mjs: homework_given, aim_result, homework_marks):
+// The lines a finding names in its OWN talk besides its quotes (records.mjs: homework_given, aim_result, homework_marks, criteria):
 // each must be a line of that talk spoken by the one the claim needs: the teacher gave the homework, the student's line
-// shows the aim reached or the homework done or not.
+// shows the aim reached or the homework done or not. A criterion also keeps the sentence it stands on, and the line must still hold it.
 const ownLinesOf = f => (f.homework_given || []).map(h => ({ line: h.line, who: 'teacher' }))
   .concat(f.aim_result && 'line' in f.aim_result ? [{ line: f.aim_result.line, who: 'student' }] : [])
   .concat(f.went_on && 'line' in f.went_on ? [{ line: f.went_on.line, who: 'student' }] : [])
   .concat((f.homework_marks || []).map(m => ({ line: m.line, who: 'student' })))
-  .concat(f.weak_point_answer ? [{ line: f.weak_point_answer.line, who: 'student' }] : []);
+  .concat(f.weak_point_answer ? [{ line: f.weak_point_answer.line, who: 'student' }] : [])
+  .concat((f.criteria || []).filter(c => c.level !== CRITERION_LEVELS.not_assessed).map(c => ({ line: c.line, who: 'student', text: c.text })));
 
 export function proofOf(finding, sessions) {
   let waits = false;
   const own = ownLinesOf(finding);
   const talk = sessions.get(finding.session);
   if (own.length && !talk) waits = true;
-  else if (own.some(({ line, who }) => !talk.lines[line - 1] || talk.lines[line - 1].who !== who)) return PROOF.unproven;
+  else if (own.some(({ line, who, text }) => !talk.lines[line - 1] || talk.lines[line - 1].who !== who || (text !== undefined && !holds(talk.lines[line - 1].text, text)))) return PROOF.unproven;
   for (const quote of quotesOfFinding(finding)) {
     const session = sessions.get(quote.q.session);
     if (!session) waits = true;
@@ -648,7 +687,7 @@ function checkStrengths(list, rejected) {
 // fails is DROPPED from the finding, with its code in `rejected`, and the rest of the answer stands: the review is never lost
 // for a settlement part (apply.mjs does not spend a try on one: FREE_PARTS). The one decision that is not a drop: `met` for an
 // aim that practises a mistake needs a student line that is verbatim (records.mjs isVerbatim), else the result is `not_checkable`.
-export const SETTLEMENT_PARTS = Object.freeze(['aim_result', 'homework_given', 'homework_marks', 'mood_note', 'weak_point_answer', 'went_on']);
+export const SETTLEMENT_PARTS = Object.freeze(['aim_result', 'homework_given', 'homework_marks', 'mood_note', 'weak_point_answer', 'went_on', 'criteria']);
 const isOneOf = (set, x) => typeof x === 'string' && Object.prototype.hasOwnProperty.call(set, x);
 const isLineNumber = x => Number.isInteger(x) && x >= 1;
 const lineOf = (session, n) => (isLineNumber(n) ? session.lines[n - 1] : undefined);
@@ -731,6 +770,37 @@ function checkWeakPointAnswer(value, session, weak, rejected) {
   return { key: value.key, ...(isOtherKey(value.key) ? { label: value.label } : {}), answer: value.answer, line: value.line };
 }
 
+// THE CRITERIA CARD of a track whose lesson is judged on criteria (`declared`: the ladder's `lesson.criteria`, as apply.mjs hands it over,
+// `[{key, label, sound?, verbatim?}]`). Each criterion the model rates is kept with a plain level word and the student's own sentence,
+// FOUND by code in a student line of THIS talk (the hint line is only a hint). Code writes the label, and writes `not_assessed` itself
+// for a criterion the words cannot show: one marked `sound` (pronunciation), or `verbatim` (grammar) whose sentence is only in a line a
+// recogniser wrote. A card with no criterion rated by the model is no card. The card follows the declared order.
+function checkCriteria(list, session, declared, rejected) {
+  const path = 'criteria';
+  if (!Array.isArray(declared) || !declared.length) return drop(rejected, path, 'criteria_not_declared');
+  if (!Array.isArray(list)) return drop(rejected, path, 'criteria_bad_shape');
+  const byKey = new Map(declared.map(c => [c.key, c]));
+  const kept = new Map();
+  list.forEach((c, i) => {
+    const at = path + '.' + i;
+    if (!isObject(c) || !isText(c.criterion) || !isText(c.text) || !isOneOf(CRITERION_LEVELS, c.level)) return rejected.push({ path: at, why: 'criterion_bad_shape' });
+    const spec = byKey.get(c.criterion.trim());
+    if (!spec) return rejected.push({ path: at, why: 'criterion_unknown' });
+    if (spec.sound) return rejected.push({ path: at, why: 'criterion_needs_sound' });
+    if (c.level === CRITERION_LEVELS.not_assessed) return rejected.push({ path: at, why: 'criterion_level_not_given' });
+    if (kept.has(spec.key)) return rejected.push({ path: at, why: 'criterion_duplicate' });
+    const text = c.text.trim();
+    if (!isWrittenIn(session.language, text)) return rejected.push({ path: at, why: 'quote_wrong_language' });
+    const hint = { session: session.id, line: Number.isInteger(c.line) ? c.line : 0 };
+    const said = studentPlaces(text, [session], hint);
+    if (!said.length) return rejected.push({ path: at, why: session.lines.some(l => l.who === 'teacher' && holds(l.text, text)) ? 'quote_teacher_line' : 'quote_not_said' });
+    const place = said.find(p => !spec.verbatim || verbatimFault(p.source.lines[p.line - 1], true) === null);
+    kept.set(spec.key, place ? { criterion: spec.key, label: spec.label, level: c.level, text, line: place.line } : { criterion: spec.key, label: spec.label, level: CRITERION_LEVELS.not_assessed });
+  });
+  if (![...kept.values()].some(c => c.level !== CRITERION_LEVELS.not_assessed)) return undefined; // no rated criterion, no card
+  return declared.map(spec => kept.get(spec.key) ?? (spec.sound ? { criterion: spec.key, label: spec.label, level: CRITERION_LEVELS.not_assessed } : null)).filter(Boolean);
+}
+
 // A claim that failed: its code is listed and nothing is kept (the caller returns this undefined).
 const drop = (rejected, path, why) => { rejected.push({ path, why }); };
 const isGiven = value => value !== undefined && value !== null;
@@ -742,6 +812,7 @@ function checkSettlement(answer, session, settlement, rejected) {
   if (isGiven(answer.weak_point_answer)) out.weak_point_answer = checkWeakPointAnswer(answer.weak_point_answer, session, settlement?.weak_point, rejected);
   if (isGiven(answer.aim_result)) out.aim_result = checkAimResult(answer.aim_result, session, rejected);
   if (isGiven(answer.went_on)) out.went_on = checkWentOn(answer.went_on, session, out.aim_result, rejected);
+  if (isGiven(answer.criteria)) out.criteria = checkCriteria(answer.criteria, session, settlement?.criteria, rejected);
   if (isGiven(answer.homework_given)) out.homework_given = checkHomeworkGiven(answer.homework_given, session, open, rejected);
   if (isGiven(answer.homework_marks)) out.homework_marks = checkHomeworkMarks(answer.homework_marks, session, open, rejected);
   if (isGiven(answer.mood_note)) {

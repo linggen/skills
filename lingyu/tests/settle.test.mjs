@@ -195,10 +195,11 @@ test('a unit aim settles through the same gate and advances the next lesson to a
 });
 
 // ---- locks ------------------------------------------------------------------------------------------------------------
-test('LOCK: Analyse shows the model what the gate will accept, from one function (settlementFor), and no other file of the door asks it', () => {
+test('LOCK: Analyse shows the model what the gate will accept, from one function (settlementOf over core settlementFor), and no other file of the door asks it', () => {
   const apply = readText('../scripts/apply.mjs');
-  assert.equal((apply.match(/settlementFor\(/g) || []).length, 2, 'Analyse and the judging of an answer each ask it once');
-  assert.ok(/function analyse\b[^]*settlementFor\([^]*\nfunction judgeAnswer\b[^]*settlementFor\(/.test(apply.replace(/\/\/[^\n]*/g, '')), 'the two asks are in analyse and judgeAnswer');
+  assert.equal((apply.match(/settlementFor\(/g) || []).length, 1, 'only settlementOf asks the core');
+  assert.equal((apply.match(/settlementOf\(/g) || []).length, 3, 'its definition, and Analyse and the judging of an answer each ask it once');
+  assert.ok(/function analyse\b[^]*settlementOf\([^]*\nfunction judgeAnswer\b[^]*settlementOf\(/.test(apply.replace(/\/\/[^\n]*/g, '')), 'the two asks are in analyse and judgeAnswer');
   for (const file of ['lesson.mjs', 'live.mjs', 'store.mjs', 'door.mjs']) assert.ok(!/settlementFor/.test(readText('../scripts/' + file)), file);
   assert.ok(/FREE_PARTS = Object\.freeze\(\['tips', \.\.\.SETTLEMENT_PARTS\]\)/.test(apply), 'a dropped settlement part costs no try, like a tip, by the core\'s own list');
 });

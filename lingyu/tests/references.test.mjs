@@ -7,6 +7,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { STAGES } from '../scripts/apply.mjs';
+import { readLadders } from '../scripts/ladder-files.mjs';
 import { parseRefusals, stageGuide } from '../scripts/lesson.mjs';
 import { GUIDE_ROOM_BYTES, utf8Length } from '../scripts/budget.mjs';
 import { stripComments } from '../core/test/support.mjs';
@@ -15,10 +16,12 @@ import { makeHome } from './door-support.mjs';
 
 const referenceFiles = () => readdirSync(here('../references/'), { withFileTypes: true }).filter(entry => entry.isFile()).map(entry => entry.name).sort();
 const REFS = name => readText('../references/' + name);
+// A track with a lesson of its own names its talk rules in its ladder (`lesson.guide`): that file is a reference too, and adding a track adds no line here.
+const guidesOfLadders = () => Object.values(readLadders(fileURLToPath(here('../references/')))).map(l => l.lesson?.guide).filter(Boolean);
 
 // ---- the stages are the files ----------------------------------------------------------------------
 test('the closed set of stages is exactly the stage files of references/, plus the persona, the shared talk rules, the weekly text and the refusals', () => {
-  assert.deepEqual(referenceFiles(), STAGES.map(s => 'stage-' + s + '.md').concat('free-talk.md', 'opening.md', 'opening-first.md', 'persona.md', 'refusals.md', 'talk.md', 'talk-practice.md', 'week.md').sort());
+  assert.deepEqual(referenceFiles(), STAGES.map(s => 'stage-' + s + '.md').concat('free-talk.md', 'opening.md', 'opening-first.md', 'persona.md', 'refusals.md', 'talk.md', 'talk-practice.md', 'week.md', ...guidesOfLadders().map(g => g + '.md')).sort());
 });
 
 test('every reference text is real text: not empty, one trailing newline, no placeholder, a streak only to refuse it', () => {

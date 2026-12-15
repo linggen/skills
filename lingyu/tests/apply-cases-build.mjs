@@ -59,6 +59,8 @@ function scenarioOf(fixture, analysis) {
       quiet('Plan: not JSON is refused with a line to follow', 'plan', 'ling', { plan: '{bad' }, plus(later, 1), { 'reply.refused.0.why': 'not_json', 'reply.next.0.why': 'not_json' }),
       quiet('Agree: the student agrees to the proposal', 'agree', 'page', { plan: { $var: 'plan' } }, plus(later, 2), { 'reply.ok': true, 'changes.records.0.kind': 'agreed' }),
       quiet('Agree again: already agreed', 'agree', 'page', { plan: { $var: 'plan' } }, plus(later, 2), { 'reply.refused.0.why': 'already_agreed' }),
+      quiet('Track: a track nobody ships is refused', 'track', 'page', { language: fixture.language, track: 'nonsense' }, plus(later, 2), { 'reply.refused.0.why': 'unknown_track', 'changes.records.length': 0 }),
+      quiet('Track: the general track is the choice already, so nothing is written', 'track', 'page', { language: 'en', track: 'general' }, plus(later, 2), { 'reply.ok': true, 'changes.records.length': 0 }),
       quiet('View: the plan is in force', 'view', 'page', {}, plus(later, 3), { 'reply.stage': 'lesson', 'reply.plan.id': { $var: 'plan' }, 'reply.proposal': null }),
       quiet('Object: the student doubts the level', 'object', 'page', { finding: { $var: 'finding' }, what: 'level' }, plus(later, 4), { 'reply.ok': true, 'changes.records.0.kind': 'objection', 'changes.records.0.what': 'level' }),
       quiet('Object: a part that cannot be doubted is refused', 'object', 'page', { finding: { $var: 'finding' }, what: 'zzz' }, plus(later, 4), { 'reply.refused.0.why': 'unknown_target' }),

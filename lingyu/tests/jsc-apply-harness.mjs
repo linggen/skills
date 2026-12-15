@@ -1,8 +1,8 @@
 // jsc-apply-harness.mjs — runs the cases of apply-cases.json inside JavaScriptCore (the `jsc` shell), through the
 // lesson's modules or through the phone bundle, and times a view on a big log. Started by jsc-apply-run.sh:
-//   jsc -m jsc-apply-harness.mjs -- modules <cases> <first-meeting.json> <scenes.json> <reference.md>...
+//   jsc -m jsc-apply-harness.mjs -- modules <cases> <first-meeting.json> <scenes.json> <ladder.json>... <reference.md>...
 //   jsc -m jsc-apply-harness.mjs -- bundle <cases> <lingyu-rules.js>
-//   jsc -m jsc-apply-harness.mjs -- time-modules <log.jsonl> <first-meeting.json> <scenes.json> <reference.md>...
+//   jsc -m jsc-apply-harness.mjs -- time-modules <log.jsonl> <first-meeting.json> <scenes.json> <ladder.json>... <reference.md>...
 //   jsc -m jsc-apply-harness.mjs -- time-bundle <log.jsonl> <lingyu-rules.js>
 // It uses only what the jsc shell has (`read`, `print`, `arguments`, `quit`), no node: module.
 import { runCases, moduleApi, bundleApi } from './apply-runner.mjs';
@@ -10,11 +10,14 @@ import { runCases, moduleApi, bundleApi } from './apply-runner.mjs';
 const [mode, first, ...rest] = arguments;
 const NOW = '2026-11-09T00:00:00.000Z';
 
+// The files after the first two: every `.json` is a ladder (its stem names it), every `.md` a reference.
 function shippedFrom(files) {
-  const [firstMeeting, scenes, ladder, ...references] = files;
+  const [firstMeeting, scenes, ...rest] = files;
+  const stem = file => file.slice(file.lastIndexOf('/') + 1).replace(/\.(md|json)$/, '');
   const named = {};
-  for (const file of references) named[file.slice(file.lastIndexOf('/') + 1).replace(/\.md$/, '')] = read(file);
-  return { firstMeeting: JSON.parse(read(firstMeeting)), scenes: JSON.parse(read(scenes)), references: named, ladders: { 'en-general': JSON.parse(read(ladder)) } };
+  const ladders = {};
+  for (const file of rest) (file.endsWith('.json') ? ladders : named)[stem(file)] = file.endsWith('.json') ? JSON.parse(read(file)) : read(file);
+  return { firstMeeting: JSON.parse(read(firstMeeting)), scenes: JSON.parse(read(scenes)), references: named, ladders };
 }
 
 function load(bundlePath) {

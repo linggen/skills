@@ -69,7 +69,7 @@ const views = [...recorded.map(r => ({ label: r.label, view: currentShape(r.view
 // other string of a View is text the student reads, and is wrapped.
 const CODE_FIELDS = new Set(['id', 'kind', 'key', 'nature', 'stage', 'direction', 'language', 'scene', 'confidence', 'session', 'chat_session', 'finding', 'plan',
   'what', 'code', 'at', 'device', 'started', 'last', 'first_seen', 'last_seen', 'week_start', 'from_session', 'focus', 'missing_facts', 'unanalysed',
-  'state', 'result', 'date', 'given_on']); // the teaching facts: a state and a result are closed sets (labels), a date is formatted by the clock
+  'state', 'result', 'date', 'given_on', 'criterion', 'level', 'track']); // the teaching facts: a state and a result are closed sets (labels), a date is formatted by the clock
 const wrap = text => String(text).split('\n').map(line => (line ? '⟦' + line + '⟧' : '')).join('\n');
 function mark(value, field) {
   if (typeof value === 'string') return CODE_FIELDS.has(field) ? value : wrap(value);
@@ -327,7 +327,7 @@ test('strings: every refusal code the door can give has a label, or is one the p
   for (const c of ['offline', 'no_runtime']) codes.add(c); // door.js's own, and run-js.sh's
   // Codes only a caller other than the page's buttons can cause (a wrong tool call, a stale id): the generic label.
   // (the codes of Ling's own verbs, Fact to Plan, come back to her with a `next` line instead; the page never sees them)
-  const GENERIC = ['bad_for', 'bad_save', 'error', 'unknown_verb', 'page_only', 'missing', 'unknown_language', 'unknown_scene', 'unknown_plan', 'already_agreed', 'not_the_proposal', 'unknown_finding', 'unknown_target', 'talk_live',
+  const GENERIC = ['bad_for', 'bad_save', 'error', 'unknown_verb', 'page_only', 'missing', 'unknown_language', 'unknown_scene', 'unknown_track', 'unknown_plan', 'already_agreed', 'not_the_proposal', 'unknown_finding', 'unknown_target', 'talk_live',
     'unknown_fact_key', 'too_long', 'unknown_part', 'say_too_long', 'reply_too_large', 'bad_position', 'unknown_session', 'analyse_first', 'tries_spent', 'not_json', 'plan_bad_shape',
     // Heard and Begin's mode, End's usage: only a fault in the page's own live code can cause these
     'unknown_mode', 'talk_typed', 'unknown_who', 'unknown_source', 'line_too_long', 'bad_usage',
@@ -946,4 +946,36 @@ test('LONG TEXT: one window-wide rule breaks long words, and the week is tiles t
   assert.ok(!/\.wk \{[^}]*repeat\(7/.test(css));
   // A container rule placed before the base rule it overrides loses (same weight, later wins): the narrow room's meter stays after the base.
   assert.ok(css.indexOf('@container (max-width: 760px)') > css.indexOf('.live-meter { display: inline-block'));
+});
+
+// ---- the second course track: the choice, and the criteria card of a mock test ---------------------------------------------
+test('Today offers the course tracks as chips only when there is a choice, and a pick is the door\'s Track', () => {
+  const offered = offeredView(currentShape(afterAgree));
+  const tracks = [{ track: 'general', title: 'General spoken English', title_zh: '生活英语', chosen: true }, { track: 'ielts-g', title: 'IELTS General speaking', title_zh: '雅思G类口语', chosen: false }];
+  const none = show('today', offered, { pick: { language: offered.offer.language, scene: 'work' } });
+  assert.ok(!none.includes('data-act="pick-track"'), 'one track: no chips');
+  const html = show('today', { ...offered, course_tracks: tracks }, { pick: { language: offered.offer.language, scene: 'work' } });
+  assert.ok(html.includes('«setup.track»'));
+  assert.equal((html.match(/data-act="pick-track"/g) || []).length, 2);
+  assert.ok(/class="pill pick on" data-act="pick-track"[^>]*data-value="general"/.test(html) && /class="pill pick" data-act="pick-track"[^>]*data-value="ielts-g"/.test(html));
+  const zh = renderPane({ ...MODEL, tab: 'today', view: mark({ ...offered, course_tracks: tracks }), pick: { language: offered.offer.language, scene: 'work' } }, { ...ctx, lang: 'zh' });
+  assert.ok(zh.includes('雅思G类口语') && !zh.includes('IELTS General speaking'));
+  const page = stripComments(readText('../scripts/lingyu.js'));
+  assert.ok(/'pick-track': el => pickTrack\(el\.dataset\.value\)/.test(page) && /door\.track\(/.test(page));
+});
+
+test('After class: a mock test\'s criteria card shows each level word with the student\'s sentence, and says what the words cannot show', () => {
+  const view = taught();
+  view.last_finding.criteria = [
+    { criterion: 'fluency', label: 'Fluency and coherence', level: 'secure', text: 'We walked for an hour because the bus broke down.', line: 2 },
+    { criterion: 'pronunciation', label: 'Pronunciation', level: 'not_assessed' },
+    { criterion: 'tone', label: 'A criterion the page has no name for', level: 'developing', text: 'It was fine.', line: 3 },
+  ];
+  const html = show('after', view);
+  const card = html.slice(html.indexOf('class="card criteria"'), html.indexOf('</section>', html.indexOf('class="card criteria"')));
+  assert.ok(card.includes('«criteria.title»') && card.includes('«criterion.fluency»') && card.includes('«criterion.level.secure»') && card.includes('<q>⟦We walked for an hour because the bus broke down.⟧</q>'));
+  assert.ok(card.includes('«criterion.pronunciation»') && card.includes('«criterion.level.not_assessed»') && card.includes('«criteria.sound»'));
+  assert.ok(card.includes('⟦A criterion the page has no name for⟧'), 'a track\'s own criterion shows the label it carries');
+  assert.ok(!/\b(band|score)\b/i.test(card) && !/>\s*\d/.test(card.replace(/data-[^>]*/g, '')), 'no number');
+  assert.ok(!show('after', taught()).includes('class="card criteria"'), 'no criteria, no card');
 });

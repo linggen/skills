@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { readLadders } from '../scripts/ladder-files.mjs';
 import { readShipped } from '../scripts/store.mjs';
@@ -66,6 +67,45 @@ function life(unit) {
   assert.ok(lifeLines(unit).join('\n').length <= LIFE_CHARS, `${unit.id}: its life is told in ${LIFE_CHARS} characters at most (the lesson's text must fit the engine's limit; tests/live.test.mjs)`);
 }
 
+// A track's lesson (optional; the general track has none): which reference runs it, where a student enters, whether it goes on to the
+// next unit in the same sitting, where its words come from, and the criteria its lesson is judged on (core analysis.mjs `criteria`).
+function lessonShape(ladder) {
+  const { lesson } = ladder;
+  keys(lesson, 'guide enter goes_on origin criteria');
+  assert.ok(existsSync(fileURLToPath(new URL(`../references/${lesson.guide}.md`, import.meta.url))), `${lesson.guide}.md is a reference`);
+  assert.equal(lesson.enter, 'nearest');
+  assert.equal(lesson.goes_on, false);
+  text(lesson.origin, 300);
+  assert.ok(Array.isArray(lesson.criteria) && lesson.criteria.length >= 2 && lesson.criteria.length <= 6);
+  const seen = new Set();
+  for (const c of lesson.criteria) {
+    assert.deepEqual(Object.keys(c).filter(k => !['key', 'label', 'sound', 'verbatim'].includes(k)), []);
+    assert.match(c.key, /^[a-z][a-z0-9_]*$/);
+    assert.ok(!seen.has(c.key), `criterion ${c.key} twice`);
+    seen.add(c.key);
+    text(c.label, 60);
+    for (const flag of ['sound', 'verbatim']) assert.ok(!has(c, flag) || c[flag] === true, flag);
+  }
+  assert.ok(lesson.criteria.some(c => !c.sound), 'at least one criterion the words can show');
+}
+
+// A mock unit's test, its own wording: a theme, Part 1 and Part 3 questions, and a Part 2 cue card (topic, three points, one to explain).
+function mockShape(unit) {
+  const { mock } = unit;
+  keys(mock, 'theme part1 part2 part3');
+  text(mock.theme, 40);
+  strings(mock.part1, 4, 4, 90);
+  for (const q of [...mock.part1, ...mock.part3]) assert.match(q, /\?$/, `${unit.id}: ${q} is a question`);
+  keys(mock.part2, 'topic points explain');
+  text(mock.part2.topic, 90);
+  assert.match(mock.part2.topic, /^Describe /);
+  strings(mock.part2.points, 3, 3, 60);
+  text(mock.part2.explain, 80);
+  strings(mock.part3, 4, 4, 110);
+  assert.doesNotMatch(JSON.stringify(mock), CHINESE);
+  assert.ok(lifeLines(unit).join('\n').length <= LIFE_CHARS, `${unit.id}: its mock test is told in ${LIFE_CHARS} characters at most`);
+}
+
 test('Mac and phone load the same declared ladders, including the English general track', () => {
   assert.ok(ladders['en-general']);
   assert.deepEqual(readShipped().ladders, ladders);
@@ -73,10 +113,12 @@ test('Mac and phone load the same declared ladders, including the English genera
 });
 
 for (const [name, ladder] of Object.entries(ladders)) test(`ladder shape: ${name}.json`, () => {
-  keys(ladder, 'language track title bands');
+  keys(ladder, 'language track title title_zh bands' + (has(ladder, 'lesson') ? ' lesson' : ''));
+  if (has(ladder, 'lesson')) lessonShape(ladder);
   for (const key of ['language', 'track']) assert.match(ladder[key], /^[a-z][a-z0-9-]*$/);
   assert.equal(name, `${ladder.language}-${ladder.track}`);
   text(ladder.title);
+  assert.match(ladder.title_zh, CHINESE, 'the track\'s name for a Chinese page');
   assert.ok(Array.isArray(ladder.bands) && ladder.bands.length);
   const ids = new Set();
   let previous = '';
@@ -88,7 +130,9 @@ for (const [name, ladder] of Object.entries(ladders)) test(`ladder shape: ${name
     text(band.can_do);
     assert.ok(Array.isArray(band.units) && band.units.length);
     for (const unit of band.units) {
-      keys(unit, 'id can_do point phrases check' + (has(unit, 'scene') ? LIFE_KEYS : ''));
+      keys(unit, 'id can_do point phrases check' + (has(unit, 'scene') ? LIFE_KEYS : '') + (has(unit, 'mock') ? ' mock' : ''));
+      assert.ok(!(has(unit, 'scene') && has(unit, 'mock')), 'a unit is a scene or a mock test');
+      assert.ok(!has(unit, 'mock') || has(ladder, 'lesson'), 'a mock unit is in a track with a lesson of its own');
       assert.match(unit.id, new RegExp(`^${band.band.toLowerCase()}-[0-9]+$`));
       assert.ok(!ids.has(unit.id), `duplicate unit ${unit.id}`);
       ids.add(unit.id);
@@ -110,6 +154,7 @@ for (const [name, ladder] of Object.entries(ladders)) test(`ladder shape: ${name
       for (const phrase of unit.phrases) text(phrase, 50);
       text(unit.check, 160);
       if (has(unit, 'scene')) life(unit);
+      if (has(unit, 'mock')) mockShape(unit);
     }
   }
 });

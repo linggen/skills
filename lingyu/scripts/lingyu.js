@@ -401,6 +401,15 @@ async function toLesson() {
   if (turned.ok) tellLing('start');
 }
 
+// The student picks a track of the course: the door keeps it as a fact and the next lesson follows it. What was set up for the old
+// track's offer is dropped with it.
+async function pickTrack(track) {
+  const chosen = await door.track(state.pick.language, track);
+  if (!chosen.ok) state.notice = codeOf(chosen);
+  else state.setup = setupRules.fresh();
+  await refresh();
+}
+
 async function agreeTo(planId) {
   const agreed = await door.agree(planId);
   if (!agreed.ok) state.notice = codeOf(agreed);
@@ -509,6 +518,7 @@ const actions = {
   'cards-close': () => { closeCards(); },
   tab: el => { if (state.round) { state.round.from = el.dataset.tab; closeCards(); } state.tab = el.dataset.tab; state.menu = null; savePrefs({ tab: state.tab }); noteSeen(); },
   'pick-language': el => { state.pick.language = el.dataset.value; savePrefs({ language: state.pick.language }); },
+  'pick-track': el => pickTrack(el.dataset.value),
   'pick-scene': el => { state.pick.scene = el.dataset.value; savePrefs({ scene: state.pick.scene }); },
   'setup-focus': el => { state.setup = setupRules.picked(state.setup, el.dataset.key, el.dataset.label || ''); },
   'setup-less': () => stepLength(-1),

@@ -42,6 +42,13 @@ the language they read easily, and only when it matters to them. Format of each 
 - homework_mark_line_not_student: a mark's line must be a STUDENT line of this talk. That mark was left out.
 - homework_mark_duplicate: one mark to an item. The second was left out.
 - mood_note_bad_shape: mood_note must be a short text. It was left out.
+- criteria_not_declared: this lesson's request listed no criteria, so there is no card to give. It was left out.
+- criteria_bad_shape: criteria must be a list of {criterion, level, text}. It was left out.
+- criterion_bad_shape: a criterion is {criterion, level, text} with a key, a level word from the list and one sentence the student said. That one was left out.
+- criterion_unknown: criterion must be a key from the request's list. That one was left out.
+- criterion_needs_sound: that criterion needs the sound of the voice, which the words do not carry. Leave it out; the code marks it not assessed.
+- criterion_level_not_given: not_assessed is written by the code, never by you. That one was left out.
+- criterion_duplicate: one level to a criterion. The second was left out.
 - weakness_not_in_this_talk: every quote of that weak point is from an earlier talk. Add at least one quote from the talk you are judging, or drop the weak point.
 - say_quote_not_said: your paragraph puts in quotation marks a sentence the student never said and that is not one of the corrections in your answer (the refusal names it in `span`). Quote only what they said, or a better you gave; for anything else, write it without quotation marks.
 - quote_duplicate: that line or sentence is already used. Inside one weak point a line counts once, and a habit's quotes must be different sentences; a sentence that is a weak point's quote is not also a tip (another sentence of the same line may be), and a tip is given once. Remove the repeat.
@@ -76,6 +83,7 @@ the language they read easily, and only when it matters to them. Format of each 
 
 - unknown_language: the page asked for a language that is not available. Nothing for you to do.
 - unknown_scene: the page asked for a scene that is not available. Nothing for you to do.
+- unknown_track: the page asked for a course track that is not available. Nothing for you to do.
 - not_lingyu_session: the chat is not a Lingyu chat. Nothing for you to do.
 - chat_other_save: the chat belongs to another save than this call. Nothing for you to do.
 - talk_open: a talk is already open. Nothing for you to do.

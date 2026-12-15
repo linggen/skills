@@ -913,6 +913,34 @@
      }
     },
     {
+     "name": "Track: a track nobody ships is refused",
+     "verb": "track",
+     "for": "page",
+     "flags": {
+      "language": "en",
+      "track": "nonsense"
+     },
+     "now": "2026-11-02T20:20:00.000Z",
+     "expect": {
+      "reply.refused.0.why": "unknown_track",
+      "changes.records.length": 0
+     }
+    },
+    {
+     "name": "Track: the general track is the choice already, so nothing is written",
+     "verb": "track",
+     "for": "page",
+     "flags": {
+      "language": "en",
+      "track": "general"
+     },
+     "now": "2026-11-02T20:20:00.000Z",
+     "expect": {
+      "reply.ok": true,
+      "changes.records.length": 0
+     }
+    },
+    {
      "name": "View: the plan is in force",
      "verb": "view",
      "for": "page",
@@ -2121,6 +2149,34 @@
      "now": "2026-11-09T12:52:00.000Z",
      "expect": {
       "reply.refused.0.why": "already_agreed"
+     }
+    },
+    {
+     "name": "Track: a track nobody ships is refused",
+     "verb": "track",
+     "for": "page",
+     "flags": {
+      "language": "zh",
+      "track": "nonsense"
+     },
+     "now": "2026-11-09T12:52:00.000Z",
+     "expect": {
+      "reply.refused.0.why": "unknown_track",
+      "changes.records.length": 0
+     }
+    },
+    {
+     "name": "Track: the general track is the choice already, so nothing is written",
+     "verb": "track",
+     "for": "page",
+     "flags": {
+      "language": "en",
+      "track": "general"
+     },
+     "now": "2026-11-09T12:52:00.000Z",
+     "expect": {
+      "reply.ok": true,
+      "changes.records.length": 0
      }
     },
     {

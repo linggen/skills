@@ -154,7 +154,9 @@ export function stageGuide(stage, shipped, card = null, free = null) {
   const put = (text, mark, name) => (text.includes(mark) ? text.replace(mark, () => (reference(shipped, name) || '').trim()) : text);
   const text = reference(shipped, 'stage-' + stage);
   // In a free talk the talk rules are its own (references/free-talk.md), whatever the stage.
-  return text && put(put(text, TALK_MARK, free ? 'free-talk' : card ? 'talk' : 'talk-practice'), OPENING_MARK, card?.briefing ? 'opening-first' : 'opening');
+  // A track with a shape of its own (a mock test) names its talk rules in its ladder (`lesson.guide`, carried on the card): a reference that has
+  // no `{{opening}}`, so the opening is put only where the text has the mark.
+  return text && put(put(text, TALK_MARK, free ? 'free-talk' : card ? card.guide ?? 'talk' : 'talk-practice'), OPENING_MARK, card?.briefing ? 'opening-first' : 'opening');
 }
 
 // HOW SHE TEACHES, as ONE text (references/persona.md), given to both models by this file alone: in front of the text model's

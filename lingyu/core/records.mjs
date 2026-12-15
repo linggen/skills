@@ -86,6 +86,9 @@ const hasGoodUsage = r => !('usage' in r) || isUsage(r.usage);
 //   finding.went_on    the same result and line for the second unit, when the lesson went on
 //   finding.homework_marks  [{ of: an item's identity, state: one of HOMEWORK_MARKS, line: the student's line that shows it }]
 //   finding.mood_note   one short text: the student's mood in this talk, for the next lesson
+//   finding.criteria   [{ criterion: a key the lesson's track declares, label, level: one of CRITERION_LEVELS, text, line }]: a track whose
+//                     lesson is judged on named criteria (ladder `lesson.criteria`). `text` is the student's own sentence on `line`
+//                     (a line of the finding's own talk that holds it); `not_assessed` has neither, and no number is ever kept
 //   finding.weak_point_answer  { key, label? (only for other), answer: slip or gap, line: the student's line }
 // That a `line` names a real line of the right speaker is the proof's (analysis.mjs `proofOf`), as for a quote.
 // (A closed set is built from its words, so a word that is a value and not a refusal code is not listed twice.)
@@ -93,6 +96,10 @@ const closedSet = words => Object.freeze(Object.fromEntries(words.map(w => [w, w
 export const AIM_RESULTS = closedSet(['met', 'partly', 'not_reached', 'not_checkable']);
 export const HOMEWORK_MARKS = closedSet(['done', 'not_done']);
 export const WEAK_POINT_ANSWERS = closedSet(['slip', 'gap']);
+// A plain level word for one criterion of a lesson: never a number (design-lingyu-teacher.md, 2026-12-15). `not_assessed` is what code
+// writes for a criterion the talk's text cannot show (a ladder's `sound: true`, such as pronunciation), never a word the model picks.
+export const CRITERION_LEVELS = closedSet(['starting', 'developing', 'secure', 'strong', 'not_assessed']);
+export const MAX_CRITERIA = 8;
 export const MAX_AIM_FOCUS = 3;
 export const MAX_HOMEWORK_ITEMS = 3;
 export const MAX_SHORT_TEXT = 160; // a task, an aim's note, an aim's other label, a mood note
@@ -113,10 +120,13 @@ const isAimResult = x => isObject(x) && isOneOf(AIM_RESULTS, x.result) && (!('li
 const isMark = x => isObject(x) && isText(x.of) && isOneOf(HOMEWORK_MARKS, x.state) && isLineNumber(x.line);
 const isWeakPointAnswer = x => isObject(x) && isKey(x.key) && (x.key === OTHER_KEY ? isShortText(x.label) : !('label' in x))
   && isOneOf(WEAK_POINT_ANSWERS, x.answer) && isLineNumber(x.line);
+const isCriterion = x => isObject(x) && isKey(x.criterion) && isShortText(x.label) && isOneOf(CRITERION_LEVELS, x.level)
+  && (x.level === CRITERION_LEVELS.not_assessed ? !('text' in x) && !('line' in x) : isText(x.text) && isLineNumber(x.line));
 const hasGoodAimAndHomework = r => (!('aim' in r) || isAim(r.aim)) && (!('homework' in r) || isHomeworkList(r.homework, isHomeworkItem));
 const hasGoodSettlement = r => (!('homework_given' in r) || (isHomeworkList(r.homework_given, isGivenItem) && hasDistinctLines(r.homework_given)))
   && (!('aim_result' in r) || isAimResult(r.aim_result)) && (!('went_on' in r) || isAimResult(r.went_on)) && (!('homework_marks' in r) || isListOf(r.homework_marks, isMark))
-  && (!('mood_note' in r) || isShortText(r.mood_note)) && (!('weak_point_answer' in r) || isWeakPointAnswer(r.weak_point_answer));
+  && (!('mood_note' in r) || isShortText(r.mood_note)) && (!('weak_point_answer' in r) || isWeakPointAnswer(r.weak_point_answer))
+  && (!('criteria' in r) || (isListOf(r.criteria, isCriterion) && r.criteria.length <= MAX_CRITERIA));
 
 const hasGoodSource = l => !('src' in l) || (l.who === 'student' && isLineSource(l.src));
 const isLine = l => isObject(l) && (l.who === 'student' || l.who === 'teacher') && typeof l.text === 'string' && hasGoodSource(l);
@@ -171,6 +181,7 @@ const hasGoodFields = r => isKey(r.language) && isText(r.scene) && isTime(r.star
 const isFutureWord = (set, x) => isKey(x) && !isOneOf(set, x);
 const knownSource = l => (isObject(l) && isFutureWord(LINE_SOURCES, l.src) ? { ...l, src: LINE_SOURCES.typed } : l);
 const knownAimResult = a => (isObject(a) && isFutureWord(AIM_RESULTS, a.result) ? { ...a, result: AIM_RESULTS.met } : a);
+const knownCriterion = c => (isObject(c) && isFutureWord(CRITERION_LEVELS, c.level) ? { criterion: c.criterion, label: c.label, level: CRITERION_LEVELS.not_assessed } : c);
 const knownMark = m => (isObject(m) && isFutureWord(HOMEWORK_MARKS, m.state) ? { ...m, state: HOMEWORK_MARKS.done } : m);
 const knownSettlementValues = r => ({
   ...r,
@@ -178,6 +189,7 @@ const knownSettlementValues = r => ({
   ...('went_on' in r ? { went_on: knownAimResult(r.went_on) } : {}),
   ...('weak_point_answer' in r ? { weak_point_answer: isObject(r.weak_point_answer) && isFutureWord(WEAK_POINT_ANSWERS, r.weak_point_answer.answer) ? { ...r.weak_point_answer, answer: WEAK_POINT_ANSWERS.gap } : r.weak_point_answer } : {}),
   ...(Array.isArray(r.homework_marks) ? { homework_marks: r.homework_marks.map(knownMark) } : {}),
+  ...(Array.isArray(r.criteria) ? { criteria: r.criteria.map(knownCriterion) } : {}),
 });
 
 // kind -> required fields + a validator for the whole record (+ optionally `fault`, a finer reason

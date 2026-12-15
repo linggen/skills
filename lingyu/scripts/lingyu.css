@@ -171,6 +171,8 @@ ul, ol { padding: 0; list-style: none; }
 .setup .k { margin-bottom: 0; }
 .setup-line { font-size: 15px; overflow-wrap: anywhere; }
 .setup-line .k { display: inline; margin-right: 4px; }
+.setup-track { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.setup-track .k { margin-right: 4px; }
 .setup-focus { display: flex; flex-wrap: wrap; gap: 8px; }
 .setup-focus .pill { font-size: 13px; text-align: left; overflow-wrap: anywhere; }
 .setup-length { display: flex; align-items: center; gap: 10px; }
@@ -213,6 +215,9 @@ ul, ol { padding: 0; list-style: none; }
 .aim .key, .given .key { margin-bottom: 4px; }
 .aim-line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
 .aim-line > span { min-width: 0; overflow-wrap: anywhere; }
+.criteria-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.criterion q { display: block; margin-top: 4px; overflow-wrap: anywhere; }
+.criterion .name { font-weight: 600; }
 .pill.aim { border: 0; font-size: 12px; padding: 1px 10px; background: var(--chip); color: var(--mut); }
 .pill.aim-met { background: color-mix(in srgb, var(--ok) 18%, transparent); color: var(--ok); }
 .pill.aim-partly { background: var(--tag-warn); color: var(--warn); }

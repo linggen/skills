@@ -1,4 +1,4 @@
-// apply.mjs — the ONE place that decides what each of the ten verbs does to the student's records.
+// apply.mjs — the ONE place that decides what each of the eleven verbs does to the student's records.
 //
 // door.mjs (the shell) reads the files, hands this file the state and the facts of the moment, and
 // writes back what this file returns. Nothing here reads a file, a clock or a random source: the
@@ -22,7 +22,7 @@
 // rows (transcript.mjs), read by the shell. The lines of a live talk come from `Heard`, the PAGE's verb (never a
 // model's tool): code handing over, one finished line at a time, what a recogniser produced. `End` ignores anything
 // else it is given, and `linesOfTalk` is the one answer to "what are the lines of this talk".
-import { FREE_TALK, make, merge, problem, heldReason, canonical, view, today, week, reminders, dayNumber, wordRound, course, courseUnit, reviewWeakPoint, offer, onRecord, settlementFor, isPractisable, SETTLEMENT_PARTS, MAX_AIM_FOCUS, DEFAULT_AIM_FOCUS, MAX_SHORT_TEXT, isOtherKey, analysisRequestParts, acceptAnalysis, acceptSay, parseReply, scales, natureOf, LINE_SOURCES, isUsage } from '../core/index.mjs';
+import { FREE_TALK, DEFAULT_TRACK, trackOfAim, trackChoiceKey, chosenTrack, make, merge, problem, heldReason, canonical, view, today, week, reminders, dayNumber, wordRound, course, courseUnit, reviewWeakPoint, offer, onRecord, settlementFor, isPractisable, SETTLEMENT_PARTS, MAX_AIM_FOCUS, DEFAULT_AIM_FOCUS, MAX_SHORT_TEXT, isOtherKey, analysisRequestParts, acceptAnalysis, acceptSay, parseReply, scales, natureOf, LINE_SOURCES, isUsage } from '../core/index.mjs';
 import { isHereNow, keptRows, placeOf, rowsOfTalk, summariesIn } from './transcript.mjs';
 import { fitReply, textBytes, utf8Length, REPLY_BUDGET_BYTES } from './budget.mjs';
 
@@ -260,6 +260,7 @@ function lastFindingOf(log, v) {
     strengths: finding.strengths,
     weaknesses: finding.weaknesses.map(x => ({ ...x, nature: natureOf(language, x.key) })),
     tips: has(finding, 'tips') ? finding.tips : [],
+    ...(has(finding, 'criteria') ? { criteria: finding.criteria } : {}),
     words: finding.words.map(w => ({ ...w, sentence: lineOf(w.line) })),
   };
 }
@@ -283,9 +284,23 @@ function openTalkFacts(openTalk, ctx) {
   return { id, language, scene, started, chat_session: chatSession, ...(openTalk.aim ? { aim: openTalk.aim } : {}), ...freeMark(openTalk), ...liveMark(openTalk), ...talkState(openTalk, chat ? chat.rows : null, ctx.now) };
 }
 
-// Slice 1 has no track choice. A ladder for any language can ship as <language>-general.json.
-const ladderFor = (ctx, language) => ctx.ladders?.[language + '-general'];
-const unitFor = (ctx, talk) => courseUnit(ladderFor(ctx, talk?.language), talk?.aim?.unit);
+// THE LADDER A LESSON IS ON, decided by these three and nowhere else (the track ids themselves: core view.mjs). A ladder is one file,
+// references/ladder/<language>-<track>.json. A TALK is on the track its aim names; the student's CHOICE (the fact core `chosenTrack`)
+// is only for a lesson not begun yet, and a choice nobody ships is the general track. Adding a track adds a file and changes none of this.
+const ladderOfTrack = (ctx, language, track) => ctx.ladders?.[language + '-' + track];
+const ladderOfTalk = (ctx, talk) => ladderOfTrack(ctx, talk?.language, trackOfAim(talk?.aim));
+const ladderChosen = (ctx, log, language) => ladderOfTrack(ctx, language, chosenTrack(log, language)) ?? ladderOfTrack(ctx, language, DEFAULT_TRACK);
+// What the picture is of: the open lesson's own ladder, else the chosen one.
+const ladderNow = (w, language) => (w.openTalk?.aim && w.openTalk.language === language ? ladderOfTalk(w.ctx, w.openTalk) : ladderChosen(w.ctx, w.log, language));
+const unitFor = (ctx, talk) => courseUnit(ladderOfTalk(ctx, talk), talk?.aim?.unit);
+
+// The tracks a student may choose between for a language (only when there is a choice): `[{ track, title, chosen }]`.
+function tracksOf(ctx, log, language) {
+  const prefix = language + '-';
+  const own = Object.entries(ctx.ladders || {}).filter(([name]) => name.startsWith(prefix)).map(([, ladder]) => ladder);
+  const chosen = ladderChosen(ctx, log, language)?.track;
+  return own.length > 1 ? own.map(l => ({ track: l.track, title: l.title, title_zh: l.title_zh, chosen: l.track === chosen })) : [];
+}
 
 function courseLessonOf(ladder, position, openTalk, records, level, plan) {
   const card = courseUnit(ladder, openTalk?.aim?.unit);
@@ -302,6 +317,7 @@ function courseLessonOf(ladder, position, openTalk, records, level, plan) {
   } : null;
   return {
     ...card,
+    ...(ladder.lesson?.guide ? { guide: ladder.lesson.guide } : {}), // a track with its own shape of lesson (lesson.mjs stageGuide)
     done: band ? band.units.filter(u => (position?.done || []).includes(u.id)).length : 0,
     ...(then ? { then } : {}),
     ...(briefing ? { briefing } : {}),
@@ -316,17 +332,19 @@ function courseLessonOf(ladder, position, openTalk, records, level, plan) {
 // The part of the picture Look and View share.
 function pictureOf(w, language = w.openTalk?.language ?? latestLanguage(w.log)) {
   const { log, openTalk, ctx } = w;
-  const ladder = ladderFor(ctx, language);
+  const ladder = ladderNow(w, language);
   const position = course(log, ladder);
   const opts = { utcOffsetMinutes: ctx.utcOffsetMinutes, position };
   const v = view(log, ctx.now, opts);
   const asked = ctx.firstMeeting.facts.filter(f => f.ask).map(f => f.key);
   const stage = stageOf(log, v);
+  const tracks = tracksOf(ctx, log, language);
   return {
     v, ladder,
     shared: {
       stage,
       ...(position ? { course: position } : {}),
+      ...(tracks.length ? { course_tracks: tracks } : {}),
       facts: v.facts,
       missing_facts: asked.filter(key => !has(v.facts, key)),
       open_talk: openTalkFacts(openTalk, ctx),
@@ -458,7 +476,7 @@ function viewVerb(w) {
     tips: v.tips,
     unproven: v.unproven, // findings with a quote that is not a line of the talk it names (the view judges)
     words,
-    ...(isFree(w.openTalk) ? { free_talk: freeTalkOf(w, ladderFor(w.ctx, w.openTalk.language), shared.course) } : {}), // is there a lesson to turn to
+    ...(isFree(w.openTalk) ? { free_talk: freeTalkOf(w, ladderNow(w, w.openTalk.language), shared.course) } : {}), // is there a lesson to turn to
     round: wordRound(words, dayNumber(w.ctx.now, w.ctx.utcOffsetMinutes)), // the cards of a review of the words that are due
     last_finding: lastFindingOf(w.log, v),
     week: week(w.log, w.ctx.now, opts),
@@ -480,6 +498,14 @@ function fact(w) {
   return done({ ok: true, fact: record.key }, { records: [record] });
 }
 
+// WHAT A TALK'S REVIEW MAY SETTLE: the core's facts (settlementFor) and, from the ladder of the talk's own track, the criteria its lesson is
+// judged on (`lesson.criteria`), when it declares any. Analyse shows them to the model and Finding holds the answer to them: one function, both ends.
+function settlementOf(w, session) {
+  const settlement = settlementFor(w.log, session, w.ctx.now, { utcOffsetMinutes: w.ctx.utcOffsetMinutes });
+  const criteria = ladderOfTalk(w.ctx, session)?.lesson?.criteria;
+  return criteria ? { ...settlement, criteria } : settlement;
+}
+
 const sessionNamed = (log, id) => sessionsOf(log).find(s => s.id === id) || null;
 
 // A talk too long for one reply comes in parts (core analysisRequestParts, each under the reply budget): the call
@@ -489,9 +515,9 @@ function analyse(w) {
   const session = sessionNamed(log, args.session);
   if (!session) return refused('session', 'unknown_session');
   const known = view(log, ctx.now, { utcOffsetMinutes: ctx.utcOffsetMinutes });
-  const settlement = settlementFor(log, session, ctx.now, { utcOffsetMinutes: ctx.utcOffsetMinutes });
+  const settlement = settlementOf(w, session);
   const card = unitFor(ctx, session);
-  const then = courseUnit(ladderFor(ctx, session.language), session.aim?.then);
+  const then = courseUnit(ladderOfTalk(ctx, session), session.aim?.then);
   const parts = analysisRequestParts(session, known, { meaningLanguage: ctx.meaningLanguage, settlement: { ...settlement, ...(card ? { unit: card.unit } : {}), ...(then ? { then: then.unit } : {}) } }, { measure: textBytes, maxBytes: REPLY_BUDGET_BYTES });
   const asked = args.part.trim() === '' ? 1 : Number(args.part);
   if (!Number.isInteger(asked) || asked < 1 || asked > parts.length) return refused('part', 'unknown_part');
@@ -504,7 +530,7 @@ function analyse(w) {
 function judgeAnswer(w, session) {
   const parsed = parseReply(w.args.reply);
   if (parsed.not_json) return { fatal: [{ path: 'reply', why: 'not_json' }] };
-  const settlement = settlementFor(w.log, session, w.ctx.now, { utcOffsetMinutes: w.ctx.utcOffsetMinutes });
+  const settlement = settlementOf(w, session);
   const accepted = acceptAnalysis(parsed.json, session, w.log, settlement);
   if (!accepted.finding) return { fatal: accepted.rejected };
   // The paragraph the student reads may quote only what is real (core acceptSay): it is judged against the
@@ -580,7 +606,8 @@ const talkIdOf = (device, chatId, now) => 's-' + device + '-' + tailOf(chatId) +
 // point of, or a label with no `other` in the focus, is `unknown_target`; `other` in the focus with no label takes the offer's.
 function settleAim(w, log) {
   const { args, ctx } = w;
-  const position = course(log, ladderFor(ctx, args.language));
+  const ladder = ladderChosen(ctx, log, args.language);
+  const position = course(log, ladder);
   const opts = { utcOffsetMinutes: ctx.utcOffsetMinutes, position };
   const v = view(log, ctx.now, opts);
   if (!hasAim(stageOf(log, v))) return { aim: null };
@@ -591,7 +618,9 @@ function settleAim(w, log) {
   const note = args.subject.trim();
   if (offered.unit) {
     if (note.length > MAX_SHORT_TEXT) return { refusal: refused('subject', 'too_long') };
-    return { aim: { focus: [], minutes, unit: offered.unit, ...(position.then ? { then: position.then.unit.id } : {}), ...(note ? { note } : {}) } };
+    // `track` only off the general track (an aim without one is general, as every aim was); `then` only for a track whose lesson may go on to the next unit.
+    const goesOn = position.then && ladder.lesson?.goes_on !== false;
+    return { aim: { focus: [], minutes, unit: offered.unit, ...(ladder.track !== DEFAULT_TRACK ? { track: ladder.track } : {}), ...(goesOn ? { then: position.then.unit.id } : {}), ...(note ? { note } : {}) } };
   }
   const given = args.focus.trim() === '' ? null : args.focus.split(',').map(k => k.trim()).filter(Boolean);
   const keys = given || offered.focus.slice(0, DEFAULT_AIM_FOCUS).map(f => f.key);
@@ -630,7 +659,7 @@ function begin(w) {
   // A free talk has no aim, and is for a student she knows: before a first review there is a meeting to hold, or a talk to judge.
   const free = args.scene === FREE_TALK;
   const log = merge(w.log, records);
-  if (free && !hasAim(stageOf(log, view(log, ctx.now, { utcOffsetMinutes: ctx.utcOffsetMinutes, position: course(log, ladderFor(ctx, args.language)) })))) return refused('scene', 'too_soon');
+  if (free && !hasAim(stageOf(log, view(log, ctx.now, { utcOffsetMinutes: ctx.utcOffsetMinutes, position: course(log, ladderChosen(ctx, log, args.language)) })))) return refused('scene', 'too_soon');
   const settled = free ? { aim: null } : settleAim(w, log);
   if (settled.refusal) return settled.refusal;
   const aim = settled.aim ? { aim: settled.aim } : {};
@@ -731,6 +760,18 @@ function word(w) {
   if (args.answer !== 'done' && !found.due) return refused('word', 'not_due');
   const record = make('review', { word: found.id, ...WORD_ANSWERS[args.answer] }, { device: ctx.device, now: ctx.now, id: ctx.newId('review') });
   return done({ ok: true, word: found.id }, { records: [record] });
+}
+
+// THE STUDENT CHOOSES A TRACK of a language's course (the ladders of core `tracksOf`): kept as a fact, which syncs by account with the rest and
+// needs no kind an older build would not know. The next Begin takes it; a talk already begun stays on the track its aim names.
+function track(w) {
+  const { args, log, openTalk, ctx } = w;
+  if (!has(scales, args.language)) return refused('language', 'unknown_language');
+  if (!ladderOfTrack(ctx, args.language, args.track)) return refused('track', 'unknown_track');
+  if (openTalk && !openTalkFacts(openTalk, ctx).idle) return refused('talk', 'talk_open');
+  if (chosenTrack(log, args.language) === args.track) return done({ ok: true, track: args.track });
+  const record = make('fact', { key: trackChoiceKey(args.language), value: args.track }, { device: ctx.device, now: ctx.now, id: ctx.newId('fact') });
+  return done({ ok: true, track: args.track }, { records: [record] });
 }
 
 function agree(w) {
@@ -912,6 +953,8 @@ export const VERBS = Object.freeze({
   // `usage`: a live talk's sum of what the voice service counted, as JSON text, kept in the session record (never read).
   end: { page: true, tier: 'edit', args: { talk: true, abandoned: false, usage: false }, run: end },
   word: { page: true, tier: 'edit', args: { word: true, answer: true }, run: word },
+  // The student's choice among a language's course tracks (the page's chips); the next Begin follows it.
+  track: { page: true, tier: 'edit', args: { language: true, track: true }, run: track },
   agree: { page: true, tier: 'edit', args: { plan: true }, run: agree },
   object: { page: true, tier: 'edit', args: { finding: true, what: true }, run: object },
   // Page-only, and the only verbs that read the log as it is (raw), not merged: sync passes records between a person's own devices.

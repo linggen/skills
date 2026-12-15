@@ -242,7 +242,9 @@ test('the request tells the model the aim and the open homework by id, and its a
   assert.match(request.instruction, /^ {4}e1#L5 \(given 2026-11-20\): Write five sentences\.$/m);
   assert.match(request.instruction, /^ {4}e1#L7 \(given 2026-11-20\): Read page two\.$/m);
   assert.deepEqual(request.schema.required, ['level', 'strengths', 'weaknesses', 'words'], 'every settlement part may be left out');
-  for (const part of SETTLEMENT_PARTS) assert.ok(part in request.schema.properties, part);
+  // `criteria` is in the shape only for a lesson that lists criteria (criteria.test.mjs).
+  for (const part of SETTLEMENT_PARTS.filter(p => p !== 'criteria')) assert.ok(part in request.schema.properties, part);
+  assert.ok(!('criteria' in request.schema.properties));
   assert.deepEqual(request.schema.properties.aim_result.properties.result.enum, Object.keys(AIM_RESULTS));
   assert.deepEqual(request.schema.properties.homework_marks.items.required, ['of', 'state', 'line']);
   const none = analysisRequest(thisTalk(), null, { meaningLanguage: 'English' }).instruction;

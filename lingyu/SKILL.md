@@ -375,6 +375,25 @@ tools:
         description: >-
           The proposal's id.
 
+  - name: Track
+    description: >-
+      The student chooses which track of a language's course they follow (its ladder's track id).
+    page_only: true
+    cmd: "bash $SKILL_DIR/scripts/run-js.sh $SKILL_DIR/scripts/door.mjs track --for=page --language={{language}} --track={{track}} --save={{session.save}}"
+    tier: edit
+    timeout_ms: 15000
+    args:
+      language:
+        type: string
+        required: true
+        description: >-
+          The language of the course.
+      track:
+        type: string
+        required: true
+        description: >-
+          The track id, as the course lists it.
+
   - name: Object
     description: >-
       The student says part of a finding is wrong: the level, the words, or one weak point
@@ -517,7 +536,7 @@ The page sends a tag as a hidden message. Each one is a trigger; what to say com
 
 ## Your tools
 
-Look, Fact, Analyse, Finding, Plan are the lesson's. The student's own buttons on the page (Begin, End, Agree, Object) are
+Look, Fact, Analyse, Finding, Plan are the lesson's. The student's own buttons on the page (Begin, End, Agree, Track, Object) are
 not yours: you cannot end a talk, agree to your own plan or object for them.
 
 Lines and Take are not yours either. They pass whole records between one person's own devices, and a record

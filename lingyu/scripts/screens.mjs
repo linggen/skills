@@ -509,7 +509,17 @@ function setupStep(model, ctx) {
     K.button('setup-more', '+', { cls: 'step', disabled: !now.canMore, aria: ctx.t('setup.longer') }) + '</div>';
   const subject = '<label class="setup-subject"><span class="k">' + K.L('setup.subject') + '</span><input class="setup-subject-input" name="subject" type="text" maxlength="' + SUBJECT_MAX + '" value="' + e(setup.subject) +
     '" placeholder="' + e(ctx.t('setup.subject.hint')) + '" autocomplete="off"></label>';
-  return '<div class="setup">' + (course || '<p class="setup-line"><span class="k">' + K.L('setup.suggest') + '</span> ' + suggested + '</p>' + chips) + stepper + subject + '</div>';
+  return '<div class="setup">' + trackRow(model, ctx, K) + (course || '<p class="setup-line"><span class="k">' + K.L('setup.suggest') + '</span> ' + suggested + '</p>' + chips) + stepper + subject + '</div>';
+}
+
+// The tracks of the course, when the language has more than one (the door's `course_tracks`, which says which is chosen): one chip each,
+// named by the track's own title (the ladder's, in the page's language when it gives one). A pick is the door's Track.
+function trackRow(model, ctx, K) {
+  const tracks = list(model.view.course_tracks);
+  if (tracks.length < 2) return '';
+  const title = t => e(ctx.lang === 'zh' && t.title_zh ? t.title_zh : t.title);
+  return '<div class="setup-track" role="group" aria-label="' + e(ctx.t('setup.track')) + '"><span class="k">' + K.L('setup.track') + '</span>' +
+    tracks.map(t => K.chip('pick-track', title(t), t.chosen, { value: t.track })).join('') + '</div>';
 }
 
 // The words that are due, offered before the lesson: the student is here already. Nothing when none is.
@@ -733,6 +743,18 @@ function lessonCard(model, ctx, f) {
     (given.length ? '<div class="given">' + K.key(K.L('after.homework')) + '<ul class="hw-list">' + given.map(h => '<li class="hw"><span class="task">' + e(h.task) + '</span></li>').join('') + '</ul></div>' : ''));
 }
 
+// THE CRITERIA CARD of a lesson judged on criteria (a mock test): each criterion with its plain level word and the student's own sentence;
+// one the words cannot show says so. The names are the page's own for the four public ones, else the label the finding carries.
+function criteriaCard(ctx, f) {
+  const K = kit(ctx);
+  const rows = list(f.criteria).map(c => {
+    const name = ctx.has('criterion.' + c.criterion) ? e(ctx.t('criterion.' + c.criterion)) : e(c.label);
+    const evidence = c.text ? '<q>' + e(c.text) + '</q>' : '<span class="muted small">' + K.L('criteria.sound') + '</span>';
+    return '<li class="criterion"><div class="aim-line"><span class="name">' + name + '</span>' + K.pill('level level-' + e(c.level), labelOf(ctx, 'criterion.level.', c.level)) + '</div>' + evidence + '</li>';
+  }).join('');
+  return rows ? K.card('criteria', K.key(K.L('criteria.title')) + '<ul class="criteria-list">' + rows + '</ul>') : '';
+}
+
 // "Next": what is next, in at most two short lines made of the View's facts: the homework still open, then a plan that
 // waits (with the way to see it) or the plan's focus for the next lesson. With none of these there is no card.
 function nextCard(model, ctx) {
@@ -774,7 +796,7 @@ function afterScreen(model, ctx) {
   const objection = '<div class="row">' + K.button('object', K.L('object.wrong'), { cls: 'quiet', data: { finding: f.id, what: 'level' } }) + '</div>';
   const host = threeCard ? 'three' : tips ? 'tips' : 'words';
   const place = (name, card) => (name === host ? appendToCard(card, objection) : card);
-  return '<div class="cols after"><div class="col">' + usageLine + lessonCard(model, ctx, f) + says + place('three', threeCard) + '</div>' +
+  return '<div class="cols after"><div class="col">' + usageLine + lessonCard(model, ctx, f) + says + criteriaCard(ctx, f) + place('three', threeCard) + '</div>' +
     '<div class="col">' + place('tips', tips) + place('words', words) + nextCard(model, ctx) + '</div></div>';
 }
 
