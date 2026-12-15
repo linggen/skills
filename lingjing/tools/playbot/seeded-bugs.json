@@ -390,6 +390,29 @@
         "tag": "field-open"
       },
       "note": "The control: the header line wraps on the page under test."
+    },
+    {
+      "id": "field-her-twice",
+      "ref": "c711b82c2",
+      "sizes": "430x932",
+      "fights": 1,
+      "flags": "--only=field",
+      "expect": {
+        "kind": "field-her-twice"
+      },
+      "note": "灵田 open: 银月's footer bubble stood over the basket sheet (half hiding a row and its 喂狰) and repeated the line the 昨夜 card held; the play of build step 15 saw it. Pinned at the commit before the fix."
+    },
+    {
+      "id": "field-her-twice-control",
+      "ref": "HEAD",
+      "sizes": "430x932",
+      "fights": 1,
+      "flags": "--only=field",
+      "absent": true,
+      "expect": {
+        "kind": "field-her-twice"
+      },
+      "note": "The control: while the field is open her word is held by the panel alone."
     }
   ]
 }

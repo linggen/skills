@@ -69,6 +69,8 @@ export async function walkField(c) {
     for (const [kind, hit] of [['field-countdown', countdownIn(text)], ['field-wilt', wiltIn(text)]]) {
       if (hit) findings.push({ kind, hard: true, size, where, tag, found: hit, text: text.slice(0, 200), shot: c.rel(file) });
     }
+    // 银月's word stands once while the field is open — on the card or the scene; the footer's bubble lies over the sheets and would repeat it.
+    if (await page.locator('.slotfoot > .yysay').count().catch(() => 0)) findings.push({ kind: 'field-her-twice', hard: true, size, where, tag, found: '.slotfoot > .yysay over the open field', shot: c.rel(file) });
     return text;
   }
   const open_ = async () => (await press('[data-lt-open]', '灵田的图标', { soft: true })) && (await page.waitForSelector('.lt-page', { state: 'visible', timeout: 4000 }).then(() => true, () => false));
@@ -161,6 +163,8 @@ export async function walkField(c) {
     if (!(await pageShowsRipe())) cannot('the ripe field', 'after two days the page still draws fewer ripe beds than Look counts');
     if (await nightCard()) {
       await look('field-night', '.lt-night');
+      // her word on the night comes after the pool's wait (hersay.js WAIT_MS): the card holds it, the footer and the chat do not repeat it
+      await page.waitForSelector('.lt-nher', { timeout: 9000 }).then(() => look('field-night-said', '.lt-night'), () => steps.push({ step: 'her word on the night', ok: false, why: 'none came in 9 s' }));
       await press('[data-lt-night-go]', '去灵田');
     } else cannot('the 昨夜 card', 'two days away and no card came up on opening the field');
     await look('field-ripe');

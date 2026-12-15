@@ -189,3 +189,32 @@ test('银月\'s bubble on the scene is not drawn under a sheet or the night card
   assert.match(fieldHtml(ctx, { sel: null, sheet: null, pot: [], night: false, her: '本王替你尝的' }), /lt-say/, 'on the open field her line stands on the scene');
   assert.doesNotMatch(fieldHtml(ctx, { sel: null, sheet: { kind: 'basket' }, pot: [], night: false, her: '本王替你尝的' }), /lt-say/, 'a sheet up: no bubble under it');
 });
+
+test('the icon carries its word 灵田 like the footer\'s other chips, and is a chip (the radish alone was not read as a door; play bot 2026-12-15)', () => {
+  const lk = lookAt(past);
+  assert.match(fieldChipHtml(lk, 'zh'), /class="bookchip lt-icon/, 'a chip like 书 and 物品');
+  assert.match(fieldChipHtml(lk, 'zh'), />灵田(<|$)/);
+  assert.match(fieldChipHtml(lk, 'en'), /alt="">Field/, 'en: its word too');
+});
+
+test('银月\'s word stands once while the field is open: the panel takes it, and the page says it in neither the footer bubble nor the chat copy', () => {
+  const src = read('scripts/lingjing.js'), page = read('scripts/lingtian-page.js');
+  assert.match(page, /herSaid\(text\) \{\s*if \(!d\.isOpen\(\) \|\| !text\) return false;[\s\S]*?return true;/, 'the panel says whether it took her line');
+  const onLine = src.slice(src.indexOf('const herSay = createHerSay'), src.indexOf('function showHerBub'));
+  assert.ok(onLine.indexOf('field.herSaid(line.text)') > 0 && onLine.indexOf('field.herSaid(line.text)') < onLine.indexOf('quietCopy('), 'the panel is asked before the chat copy');
+  assert.ok(onLine.indexOf('field.herSaid(line.text)') < onLine.indexOf('showHerBub(line.text'), 'and before the footer bubble');
+  const paint = src.slice(src.indexOf('function paintHerBub'), src.indexOf('/* A moment another part'));
+  assert.match(paint, /!field\.holdsHer\(\)/, 'a bubble already up is not drawn over an open panel either');
+});
+
+test('the Mac column holds a beds card, one line per bed, shown only where the column is (a phone keeps its strip; the play bot 2026-12-15: a dead band under three cards)', () => {
+  const lk = lookAt(sown(past)), html = fieldHtml(ctxOf(lk), { sel: null, sheet: null, pot: [], night: false, her: null });
+  const rows = html.match(/data-lt-bed="\d+"/g) ?? [];
+  assert.equal(rows.length, lk.lingtian.patches.length, 'every bed has its line');
+  assert.match(html, /lt-c-beds[\s\S]*萝卜/, 'a herb\'s name stands on its line');
+  const css = read('scripts/lingtian.css');
+  assert.match(css, /\.lt-c-beds \{ display: none; \}/, 'off by default (a phone)');
+  const wide = css.slice(css.indexOf('.lt-side { flex-direction: column;') - 60, css.indexOf('.lt-c-zheng img { width: 56px; }'));
+  assert.match(wide, /@container ltp \(min-width: 720px\)[\s\S]*\.lt-c-beds \{ display: flex; \}/, 'on in the wide container');
+  assert.match(read('scripts/lingtian-page.js'), /\['\[data-lt-bed\]'/, 'a tap on a line picks the bed');
+});

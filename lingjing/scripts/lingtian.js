@@ -23,7 +23,7 @@ const WORDS = {
     stages: ['出芽', '抽叶', '成苗', '熟了'], ripe: '熟了', bitten: '银月尝过一株', harvest: '收', bugs: '有虫，停着不长', clear: '除虫', clearCost: '体力 1',
     dry: '没浇水', water: '浇水', spring: (f, c) => `灵泉 ${f}/${c}`, wet: '浇过了', growing: '长着', open: (l, p) => `${l}可开 · ${p} 灵石`, openAct: '开垄',
     seeds: '种子', basket: '篓', basketEmpty: '篓里没有灵草', zheng: '狰', todayDone: '都照看过了。', todoRipe: (n) => `${n} 处可收`, todoBugs: (n) => `${n} 处有虫`,
-    todoDry: (n) => `${n} 处没浇水`, todoPlant: (n) => `${n} 处空着`, sell: '卖', feedZheng: '喂狰', toPot: '入桶', outPot: '取出', pot: '饭桶', fire: '开炉',
+    todoDry: (n) => `${n} 处没浇水`, todoPlant: (n) => `${n} 处空着`, beds: '垄', bedEmpty: '空着', bedBugs: '有虫', sell: '卖', feedZheng: '喂狰', toPot: '入桶', outPot: '取出', pot: '饭桶', fire: '开炉',
     potHint: '点灵草放进饭桶，最多三样。', plantTitle: (s) => `种 · ${s}田`, exp: '经验', cap: (l) => `最多到${l}`, tired: '累了，歇着', gate: (n) => `要一颗${n}`, passGate: '给它妖丹',
     next: '下一层', seals: '五行印', nightTitle: '昨夜灵田', nightGo: '去灵田', nightHer: '银月', spring2: (n) => `灵泉 +${n}`, grew: '长', stone: '灵石',
     herbN: (n) => `×${n}`, shelf: '种子铺', buy: '买', price: (p) => `${p} 灵石`, have: (n) => `有 ${n}`, pill: (n) => `催生丹 ×${n}`, her: '银月', icon: '灵田', iconWork: '灵田有活', mark: '田', here: '灵田',
@@ -33,7 +33,7 @@ const WORDS = {
     stages: ['Sprout', 'Leafing', 'Seedling', 'Ripe'], ripe: 'Ripe', bitten: 'Yinyue tasted one', harvest: 'Harvest', bugs: 'Bugs — it has stopped growing', clear: 'Catch bugs', clearCost: '1 stamina',
     dry: 'Dry', water: 'Water', spring: (f, c) => `Spring ${f}/${c}`, wet: 'Watered', growing: 'Growing', open: (l, p) => `Opens at ${l} · ${p} stones`, openAct: 'Open it',
     seeds: 'Seeds', basket: 'Basket', basketEmpty: 'No herbs in the basket', zheng: 'Zheng', todayDone: 'All looked after.', todoRipe: (n) => `${n} ripe`, todoBugs: (n) => `${n} with bugs`,
-    todoDry: (n) => `${n} dry`, todoPlant: (n) => `${n} empty`, sell: 'Sell', feedZheng: 'Feed Zheng', toPot: 'To the pot', outPot: 'Take out', pot: 'The pot', fire: 'Fire it',
+    todoDry: (n) => `${n} dry`, todoPlant: (n) => `${n} empty`, beds: 'Beds', bedEmpty: 'Empty', bedBugs: 'Bugs', sell: 'Sell', feedZheng: 'Feed Zheng', toPot: 'To the pot', outPot: 'Take out', pot: 'The pot', fire: 'Fire it',
     potHint: 'Tap herbs to put them in the pot, three at most.', plantTitle: (s) => `Plant · ${s} bed`, exp: 'Exp', cap: (l) => `Up to ${l}`, tired: 'Tired, resting', gate: (n) => `Needs a ${n}`, passGate: 'Give the core',
     next: 'Next layer', seals: 'Seals', nightTitle: 'The field last night', nightGo: 'To the field', nightHer: 'Yinyue', spring2: (n) => `Spring +${n}`, grew: 'Grew', stone: 'stones',
     herbN: (n) => `×${n}`, shelf: 'Seed shelf', buy: 'Buy', price: (p) => `${p} stones`, have: (n) => `Have ${n}`, pill: (n) => `Growth pill ×${n}`, her: 'Yinyue', icon: 'Field', iconWork: 'The field has work', mark: 'F', here: 'Field',
@@ -154,6 +154,15 @@ export function todoOf(lt, lang) {
 const stackKey = (s) => `${s.id}:${s.age}`;
 const miniHtml = (ctx, s) => `<span class="lt-mini">${herbImg(ctx, s)}${esc(s.name)}<em>${esc(s.age_name ?? '')}</em> ${esc(wordsOf(ctx.lang).herbN(s.n))}</span>`;
 
+/* The beds, one line each (soil, herb, how it stands): in the Mac column only, where the cards leave the column's length empty — the same facts
+   the bubbles hold; a tap picks the bed as a tap on the scene does. */
+function bedsHtml(ctx, lt) {
+  const w = wordsOf(ctx.lang);
+  const state = (p) => (!p.herb ? w.bedEmpty : p.ripe ? w.ripe : p.bugs ? w.bedBugs : p.wet ? w.wet : w.dry);
+  const rows = lt.patches.map((p) => `<li><button type="button" class="lt-bedrow is-${esc(patchNeed(p) ?? 'grow')}" data-lt-bed="${p.i}">${wxDot(p.soil)}<span>${p.herb ? `${esc(p.herb.name)} <em>${esc(p.herb.age_name ?? '')}</em>` : ''}</span><b>${esc(state(p))}</b></button></li>`).join('');
+  return `<div class="lt-card lt-c-beds"><b>${esc(w.beds)}</b><ul>${rows}</ul></div>`;
+}
+
 /* The side column on a Mac, the strip on a phone: the 狰, the basket, the seeds — each opens its sheet. */
 function sideHtml(ctx, lt) {
   const w = wordsOf(ctx.lang), z = lt.zheng, held = lt.basket.reduce((n, b) => n + b.n, 0);
@@ -162,7 +171,8 @@ function sideHtml(ctx, lt) {
     + `<button type="button" class="lt-card lt-c-zheng" data-lt-sheet="zheng"><img src="${esc(zhengArt(ctx, 'sit1'))}" alt=""><span><b>${esc(w.zheng)}</b> ${esc(z.stage?.name ?? '')} · ${esc(z.layer)}</span>`
     + `<span class="lt-bar"><i style="width:${Math.min(100, Math.round(100 * z.exp / Math.max(1, z.next?.exp ?? 1)))}%"></i></span></button>`
     + `<button type="button" class="lt-card lt-c-basket" data-lt-sheet="basket"><b>${esc(w.basket)}</b> ${held}<span class="lt-minis">${lt.basket.map((b) => miniHtml(ctx, b)).join('')}</span></button>`
-    + `<div class="lt-card lt-c-seeds"><b>${esc(w.seeds)}</b> ${lt.seeds.reduce((n, s) => n + s.n, 0)}<span class="lt-minis">${lt.seeds.map((s) => miniHtml(ctx, s)).join('')}</span></div>`;
+    + `<div class="lt-card lt-c-seeds"><b>${esc(w.seeds)}</b> ${lt.seeds.reduce((n, s) => n + s.n, 0)}<span class="lt-minis">${lt.seeds.map((s) => miniHtml(ctx, s)).join('')}</span></div>`
+    + bedsHtml(ctx, lt);
 }
 
 const sheetHead = (title, w) => `<div class="lt-sh-head"><h3>${esc(title)}</h3>${closeX('zh', 'data-lt-sheet-close', w.close)}</div>`;
@@ -243,12 +253,13 @@ export function fieldHtml(ctx, ui) {
 
 /* ── The way in: the footer's icon, the map's mark, the header's chip ── */
 
-/* The icon: always there once the story has opened the field, a dot on it while something waits (`work.any`) — never a time. */
+/* The icon: always there once the story has opened the field, a dot on it while something waits (`work.any`) — never a time. A chip
+   like the footer's others (书, 物品): the radish and its word 灵田 — the radish alone was not read as a door (the play bot, 2026-12-15). */
 export function fieldChipHtml(look, lang, open = false) {
   const lt = look?.lingtian;
   if (!lt) return '';
   const w = wordsOf(lang), work = Boolean(lt.work?.any), label = work ? w.iconWork : w.icon;
-  return `<button type="button" class="lt-icon${work ? ' has-work' : ''}" data-lt-open aria-expanded="${open ? 'true' : 'false'}" title="${esc(label)}" aria-label="${esc(label)}"><img src="${esc(`../worlds/${look.world?.id ?? 'jiuding'}/art/lingtian/herbs/luobo.webp`)}" alt="">${work ? '<i class="lt-dot"></i>' : ''}</button>`;
+  return `<button type="button" class="bookchip lt-icon${work ? ' has-work' : ''}" data-lt-open aria-expanded="${open ? 'true' : 'false'}" title="${esc(label)}" aria-label="${esc(label)}"><img src="${esc(`../worlds/${look.world?.id ?? 'jiuding'}/art/lingtian/herbs/luobo.webp`)}" alt="">${esc(w.icon)}${work ? '<i class="lt-dot"></i>' : ''}</button>`;
 }
 /* The 药园's mark on the map and the 去往 list: the field's place (lingtian.json `at`), a small seal of its own. */
 export function fieldMarkHtml(look, placeId, lang) {

@@ -189,6 +189,7 @@ export function createField(d) {
     ['[data-lt-close]', () => d.close()],
     ['[data-lt-act]', (el) => act(el.dataset.ltAct, el.dataset.ltI)],
     ['[data-lt-patch]', (el) => pick(el.dataset.ltPatch === 'next' ? 'next' : Number(el.dataset.ltPatch))],
+    ['[data-lt-bed]', (el) => pick(Number(el.dataset.ltBed))],
     ['[data-lt-spring]', () => pick('spring')],
     ['[data-lt-sheet-close]', () => { ui.sheet = null; ui.sheetNote = null; paint(); }],
     ['[data-lt-sheet]', (el) => { ui.sheet = { kind: el.dataset.ltSheet }; ui.sheetNote = null; ui.sel = null; paint(); }],
@@ -226,15 +227,19 @@ export function createField(d) {
       if (ui.night) { ui.night = false; paint(); return true; }
       return false;
     },
-    /* 银月 spoke while the panel was open: her line stands on the scene and the card; the 狰 bristles, as at the proto. */
+    /* 银月 spoke while the panel was open: her line stands on the scene and the card; the 狰 bristles, as at the proto. True when the
+       panel took it — then the page does not say it again in the footer bubble (it lies over the sheets) or the chat. */
     herSaid(text) {
-      if (!d.isOpen() || !text) return;
+      if (!d.isOpen() || !text) return false;
       ui.her = text;
       clearTimeout(herT);
       herT = setTimeout(() => { if (!ui.night) { ui.her = null; paint(); } }, HER_MS);
       zheng?.bristle(HER_MS);
       paint();
+      return true;
     },
+    /* Whether her word stands in the panel now (so nowhere else on the page). */
+    holdsHer: () => d.isOpen(),
     nightDue,
   };
 }

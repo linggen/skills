@@ -4856,11 +4856,13 @@ let herBub = null; // {text, at, asleep, wait}: her bubble over the 木牌
 const herSay = createHerSay({
   ask: herMomentAsk, mode: herNow, lang, store: herStore, max: () => herFactsMax(),
   onLine: (line) => {
-    if (line.from === 'wait') { if (line.mode === 'awake') showHerBub('…', line, true); return; }
+    if (line.from === 'wait') { if (line.mode === 'awake' && !field.holdsHer()) showHerBub('…', line, true); return; }
+    // While the 灵田 panel is open her word stands there once (the 昨夜 card, else the scene): the footer bubble lies over its
+    // sheets and the chat copy would be the same line again (tests/lingtian-page.test.mjs, the play bot's field walk).
+    if (field.herSaid(line.text)) return;
     // The pool's words are the page's: copied into the chat as hers (her own line lands there by itself).
     if (line.from === 'fallback') quietCopy(`${look?.companion?.name ?? words().yinyue}${line.mode === 'asleep' ? (lang() === 'en' ? ' (from the tablet)' : '（木牌里）') : ''}：${line.text}`);
     showHerBub(line.text, line);
-    field.herSaid(line.text);
     // A loss's word stands on the fight's closing card too (boutCtx says.her).
     if (bout?.lossOut) boutRoom(bout)?.draw?.();
   },
@@ -4882,8 +4884,9 @@ function paintHerBub() {
   const foot = document.querySelector('.slotfoot');
   foot?.querySelector(':scope > .yysay')?.remove();
   const tok = foot?.querySelector('.yytoken');
-  tok?.classList.toggle('saying', Boolean(herBub));
-  if (!herBub || !tok) return;
+  const standing = Boolean(herBub) && !field.holdsHer(); // over an open 灵田 panel she is not drawn here: the panel holds her word
+  tok?.classList.toggle('saying', standing);
+  if (!standing || !tok) return;
   foot.insertAdjacentHTML('beforeend', herBubHtml());
   const a = tok.getBoundingClientRect(), f = foot.getBoundingClientRect();
   foot.lastElementChild.style.left = `${Math.round(a.left + a.width / 2 - f.left)}px`;
