@@ -56,14 +56,14 @@ export function callFor(host, st, lang) {
 export const duelId = (row) => row.jieyin ?? row.id;
 /** Offer the dock for a level (`row`): → Promise<handle | null> (null and nothing drawn without a camera — helper.js). Its one
     move is the level's `cast` (jieyin/cast.js; the host's `cast` on a 兽潮 night or a 秘境 room), behind its `from` gate. */
-export function offerJieyin(host, box, { lang, now, marks, toast, paused, aside, row = null, level = null, feed = false, load = () => import(SEALS.href), env, mastery = () => NO_MASTERY } = {}) {
+export function offerJieyin(host, box, { lang, now, marks, allowed = true, toast, paused, aside, row = null, level = null, feed = false, load = () => import(SEALS.href), env, mastery = () => NO_MASTERY } = {}) {
   const moves = castRows(host?.moves, row, host?.cast, (m) => gateOpen(m, marks));
   if (!moves.length) return Promise.resolve(null);
   // 师父传印: the 印谱's strength for a move rides the host's numbers (core.js landJieyin reads `mastery`); none → exactly as before.
   const cfg = () => { const n = now(); return n.g ? { ...jieyinCfg(host, n.level), mastery: mastery().bonus } : null; };
   return load().then(({ offerSeals }) => offerSeals({
     // the dock knows the 手势斗法 ids (a row's `jieyin`, else its own id) and casts back an event naming one
-    host: box, lang, feed, env: env ?? box.ownerDocument.defaultView ?? globalThis, moves: moves.map(duelId), idle: host.idle,
+    host: box, lang, allowed, feed, env: env ?? box.ownerDocument.defaultView ?? globalThis, moves: moves.map(duelId), idle: host.idle,
     state: () => { const c = cfg(); return c ? jieyinState(now().g, c) : OFF; },
     cast: (e) => { const c = cfg(), row = moves.find((m) => duelId(m) === (e?.move ?? e)); const ok = c && row ? jieyinCast(now().g, row.id, c) : false; if (ok) mastery().report(row.id); return ok; },
     fizzle: () => toast(lang === 'en' ? 'Pfft — it fizzled.' : '噗——走火了。'), say: toast,
@@ -279,7 +279,7 @@ export async function mount(container, { lang = 'zh', data = {}, signal, reduced
       sealsFor = row;
       seals.then((h) => h?.close());
       seals = sealKit.then((kit) => (kit ? offerJieyin(kit.hosts?.shoulu, stage, {
-        lang, now: () => ({ g: g && !held ? g : null, level: levels[li] }), marks: data.marks, toast: (x) => toast(x), mastery: () => sealed,
+        lang, now: () => ({ g: g && !held ? g : null, level: levels[li] }), marks: data.marks, allowed: data.sealsAllowed, toast: (x) => toast(x), mastery: () => sealed,
         paused: () => frozen() || !g || Boolean(g.over), aside: () => !menu.hidden || root.classList.contains('is-picking'),
         feed: q.get('dev') === '1' && q.get('feed') === '1', level: () => li, row,
       }) : null)).catch(() => null);

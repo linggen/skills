@@ -47,13 +47,13 @@ export const gateOpen = (row, marks) => !row.from || !Array.isArray(marks) || (r
     and the game is exactly the game without it — Hanli 10-21: 「用户结印失败, 或者不愿意使用摄像头, 塔防游戏也能正常完成」).
     A cast strikes a beast (core.js beastFor): the 大妖 when out, else the nearest wave down the column the dock names
     (its lane: left · middle · right) or the squad's, else the nearest anywhere — never a card or a wall. */
-export function offerJieyin(level, box, { lang, game, shell, marks, feed = false, reading = () => false, load = () => import(SEALS.href), mastery = NO_MASTERY }) {
+export function offerJieyin(level, box, { lang, game, shell, marks, allowed = true, feed = false, reading = () => false, load = () => import(SEALS.href), mastery = NO_MASTERY }) {
   const c = level.jieyin, moves = (c?.moves ?? []).filter((m) => gateOpen(m, marks));
   if (!moves.length) return Promise.resolve(null);
   const t = (o) => o?.[lang] ?? o?.zh ?? '';
   const say = (text) => (shell?.say ? shell.say(lang === 'en' ? 'Xiaoman' : '小满', text, 2200) : game.say('xiaoman', text));
   return load().then(({ offerSeals }) => offerSeals({
-    host: box, lang, feed, env: box.ownerDocument.defaultView ?? globalThis, moves, idle: c.idle, fastFps: c.armedFps,
+    host: box, lang, allowed, feed, env: box.ownerDocument.defaultView ?? globalThis, moves, idle: c.idle, fastFps: c.armedFps,
     // the dock casts back an event (its move, the hand's lane): the row ids here are the 手势斗法 ids
     state: () => game.jieyinState(), cast: (e, lane) => { const ok = game.jieyin(e?.move ?? e, e?.lane ?? lane?.lane ?? lane); if (ok) mastery.report(e?.move ?? e); return ok; }, fizzle: () => game.fizzle(), say,
     call: () => t(game.jieyinState().leader ? c.sayLeader ?? c.say : c.say), first: moves.some((m) => m.id === 'feijian' && !m.from) ? c.first : null,
@@ -138,7 +138,7 @@ export function mount(container, { lang = 'zh', data = {}, signal, reducedMotion
         },
       });
       let reading = Boolean(said);
-      seals = offerJieyin(level, box, { lang, game, shell, marks: data?.marks, feed: dev && /(?:^|[?&])feed=1/.test(search), reading: () => reading, mastery: sealed });
+      seals = offerJieyin(level, box, { lang, game, shell, marks: data?.marks, allowed: data?.sealsAllowed, feed: dev && /(?:^|[?&])feed=1/.test(search), reading: () => reading, mastery: sealed });
       // the lead card says 结印 is here where it is (jieyin/lead.js)
       if (said) leadWith(said, seals, level.jieyin?.when, lang).then((told) => !done && shell.lead(told, { auto: 'read', lang })).then(() => { reading = false; game?.go(); });
     }, () => {

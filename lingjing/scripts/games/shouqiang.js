@@ -80,12 +80,12 @@ export function callLine(c, root, moves, lang, leader = false) {
 
 /** 结印's button in the field, where it may be offered (games/jieyin/helper.js decides; none → null, nothing drawn). Its one move
     is the level's `cast` (jieyin/cast.js; the kit's `jieyin.cast` on a layout laid over a row, levelDealt), behind its `from` gate. */
-export function offerJieyin(kit, box, { lang, game, shell, marks, level = null, feed = false, reading = () => false, load = () => import(SEALS.href), mastery = NO_MASTERY }) {
+export function offerJieyin(kit, box, { lang, game, shell, marks, allowed = true, level = null, feed = false, reading = () => false, load = () => import(SEALS.href), mastery = NO_MASTERY }) {
   const c = kit.jieyin, moves = castRows(c?.moves, level, c?.cast, (m) => gateOpen(m, marks));
   if (!moves.length) return Promise.resolve(null);
   const say = (text) => (shell?.say ? shell.say(lang === 'en' ? 'Xiaoman' : '小满', text, 2200) : game.say('xiaoman', text));
   return load().then(({ offerSeals }) => offerSeals({
-    host: box, lang, feed, env: box.ownerDocument.defaultView ?? globalThis, moves: moves.map((m) => m.id), idle: c.idle, fastFps: c.armedFps,
+    host: box, lang, allowed, feed, env: box.ownerDocument.defaultView ?? globalThis, moves: moves.map((m) => m.id), idle: c.idle, fastFps: c.armedFps,
     state: () => game.jieyinState(), cast: (e) => { const ok = game.jieyin(e.move); if (ok) mastery.report(e.move); return ok; }, say,
     call: () => { const st = game.jieyinState(); return callLine(c, st.boss, moves, lang, st.leader); },
     first: moves.some((m) => m.id === 'feijian') ? c.first : null,
@@ -151,7 +151,7 @@ export function mount(container, { lang = 'zh', data = {}, signal, reducedMotion
         },
       });
       let reading = Boolean(said);
-      seals = level.jieyin === false ? null : offerJieyin(kit, box, { lang, game, shell, marks: data?.marks, level, feed: dev && q.get('feed') === '1', reading: () => reading, mastery: sealed }); // a level may take no spell (守白菜)
+      seals = level.jieyin === false ? null : offerJieyin(kit, box, { lang, game, shell, marks: data?.marks, allowed: data?.sealsAllowed, level, feed: dev && q.get('feed') === '1', reading: () => reading, mastery: sealed }); // a level may take no spell (守白菜)
       // the lead card says 结印 is here where it is (jieyin/lead.js)
       if (said) leadWith(said, seals, level.jieyinWhen ?? kit.jieyin?.when, lang).then((told) => !done && shell.lead(told, { auto: 'read', lang })).then(() => { reading = false; game?.go(); });
       if (level.grid) {

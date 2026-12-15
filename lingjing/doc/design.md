@@ -212,6 +212,7 @@ wipe) and **the 游戏厅**, opened to the player in its player mode (`tupu.html
   as one); what is shut is the union of the gates not yet reached, and a shut
   verb says its own gate's line. 卷一's prologue (Hanli, 2026-10-22 「ok」):
   **开府 opens on meeting 银月** (`00-yinyue`), the rest on 入门 (`00-waimen`);
+  **2026-12-15:** tower-board hand seals are not offered while cultivation is locked; Look deals this gate to Mac and phone.
   between them the 事 chip holds the one open 一次 step alone, and the 灵石 a
   step pays are owed (`state.owed`) and land on the move the second gate opens.
 

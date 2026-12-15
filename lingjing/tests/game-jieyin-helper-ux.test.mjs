@@ -7,6 +7,13 @@ import { readFileSync } from 'node:fs';
 import { leadLine, offerSeals } from '../scripts/games/jieyin/helper.js';
 import { leadWith } from '../scripts/games/jieyin/lead.js';
 import { iconSvg, posesOf } from '../scripts/games/jieyin/pose.js';
+import { loadContent } from '../scripts/content.mjs';
+import { lockedOf, newState } from '../scripts/state.mjs';
+import { dealOf } from '../scripts/rules/look.mjs';
+import { TO_WAIMEN, walk } from './prologue.mjs';
+import { offerJieyin as offerBeans } from '../scripts/games/sadoushou.js';
+import { offerJieyin as offerWall } from '../scripts/games/shouqiang.js';
+import { offerJieyin as offerHome } from '../scripts/games/shoulu.js';
 
 const kit = JSON.parse(readFileSync(new URL('../worlds/jiuding/levels/jieyin.json', import.meta.url), 'utf8'));
 
@@ -44,6 +51,38 @@ function camLog() {
   const log = [];
   return { log, make: () => ({ start: async () => { log.push('start'); }, pause: () => log.push('pause'), close: () => log.push('close'), setFps: (n) => log.push(`fps ${n}`) }) };
 }
+
+test('story deals carry the cultivation gate to all three hosts', async () => {
+  const content = loadContent(), now = new Date('2026-12-15T12:00:00Z');
+  const start = newState(content, 'zh', now), before = { ...start, scene: '00-zaotai' };
+  const after = walk(start, TO_WAIMEN, content, now);
+  assert.ok(lockedOf(content, before).includes('cultivation'));
+  assert.ok(!lockedOf(content, after).includes('cultivation'));
+  const task = content.tasks.tasks.find((t) => t.id === 'masan-zaotai');
+  const game = { jieyinState: () => ({ on: true, ready: true }), jieyin: () => true, paused: () => false, picking: () => false, say() {} };
+  const box = { ownerDocument: { defaultView: {} } };
+  for (const [id, offer] of [['sadoushou', offerBeans], ['shouqiang', offerWall], ['shoulu', offerHome]]) {
+    for (const [state, expected] of [[before, false], [after, true]]) {
+      const deal = dealOf(content, { ...task, game: id }, state, now).deal;
+      assert.equal(deal.sealsAllowed, expected, id);
+      let got;
+      const opts = { lang: 'zh', game, allowed: deal.sealsAllowed, now: () => ({}), load: async () => ({ offerSeals: async (o) => { got = o; return null; } }) };
+      const cfg = id === 'sadoushou' ? { jieyin: { moves: [{ id: 'feijian' }] } } : id === 'shouqiang' ? { jieyin: { moves: [{ id: 'feijian' }], cast: 'feijian' } } : { moves: [{ id: 'feijian' }], cast: 'feijian' };
+      await offer(cfg, box, opts);
+      assert.equal(got?.allowed, expected, id);
+    }
+  }
+});
+
+test('a shut story gate refuses the offer before inspecting the camera', async () => {
+  const { host } = page();
+  let checked = false;
+  const h = await offerSeals({ host, allowed: false, moves: ['feijian'], available: async () => { checked = true; return true; } });
+  assert.equal(h, null);
+  assert.equal(checked, false);
+  assert.deepEqual(host.appended, []);
+  assert.equal(await leadWith('故事。', Promise.resolve(h), 'boss'), '故事。');
+});
 
 test('the lead card\'s line: rest — a 大妖 out; intense — any time; both languages', () => {
   assert.match(leadLine(kit, 'rest', 'zh'), /大妖出场时.*结印/);
