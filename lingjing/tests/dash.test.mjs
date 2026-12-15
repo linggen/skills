@@ -687,3 +687,18 @@ test('御风 (the series\' second row): eight levels, each bringing one new way 
   const g = row.levels.map((l) => phases.indexOf(l.grade));
   assert.ok(g.every((x, i) => x >= 0 && (i === 0 || x >= g[i - 1])), `graded up the ladder: ${row.levels.map((l) => l.grade)}`);
 });
+
+// Hanli 2026-12-15, of 跑，不丢人 after 忍字 on his phone: 「第二关和第一关一样, 不要重复出现. 要有新关卡.」 — pao-dash was
+// renzi-dash moved half a beat. No two courses may be the same things in the same steps, wherever they start.
+test('no two courses are one course moved along the beat', () => {
+  const shapeOf = (L) => {
+    const t0 = L.things[0]?.[0] ?? 0;
+    return JSON.stringify(L.things.map(([at, ...rest]) => [Math.round((at - t0) * 100) / 100, ...rest]));
+  };
+  const seen = new Map();
+  for (const L of ladder) {
+    const shape = shapeOf(L);
+    assert.ok(!seen.has(shape), `${L.id} is ${seen.get(shape)} again`);
+    seen.set(shape, L.id);
+  }
+});
