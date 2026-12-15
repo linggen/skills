@@ -1,31 +1,26 @@
 // lingtian-page.js — 灵田's page side: the panel over the stage, the taps, the verbs (rules/lingtian.mjs is the one writer; every
-// number and every refusal is the rules'), the bug round (step 6: `bugs --patch=i` opens it, the board is the 接雨 kit's, `bugs
-// --patch=i --caught=n` settles it), the 饭桶's field pot (step 7) and the 昨夜 card (step 12's page half). lingjing.js makes one with
-// its own helpers (`createField`) and routes to it in four places: the draw, the icon's tap, the cover rule (`boards`, `roundRunning`)
-// and 银月's line (`herSaid`). The drawing is lingtian.js; the 狰's walking is lingtian-zheng.js.
+// number and every refusal is the rules'; bugs go by one tap, `bugs --patch=i`, like any move), the 饭桶's field pot (step 7) and the
+// 昨夜 card (step 12's page half). lingjing.js makes one with its own helpers (`createField`) and routes to it in three places: the
+// draw, the icon's tap and 银月's line (`herSaid`). The drawing is lingtian.js; the 狰's walking is lingtian-zheng.js.
 // The field's countdowns are not here: nothing in this file reads `left_min`, `ripe_at` or `work.next_at`.
 import { fieldHtml, fieldArt, herbSrc, spotsOf, wordsOf, zhengArt } from './lingtian.js';
 import { createZheng } from './lingtian-zheng.js';
-import { esc } from './esc.js';
-import { forget as forgetShell, frameHtml, shellFor, toolHtml } from './games/shell.js';
 
-export const ROUND_ID = 'lingtian-round';
 const TOAST_MS = 3200;
 const HER_MS = 6500;
 
 export function createField(d) {
   const ui = { sel: null, sheet: null, pot: [], toast: null, sheetNote: null, her: null, night: false, nightKey: null };
-  let page = null, box = null, drawn = null, zheng = null, round = null, wasOpen = false, busy = false, toastT = 0, herT = 0;
+  let page = null, drawn = null, zheng = null, wasOpen = false, busy = false, toastT = 0, herT = 0;
 
   const ctx = () => ({ look: d.look(), lang: d.lang(), artBase: d.artBase(), cardFace: d.cardFace });
   const lt = () => d.look()?.lingtian ?? null;
 
-  /* ── The panel: two persistent children — the page (repainted when its html changes) and the round's box ── */
+  /* ── The panel: the page, repainted when its html changes ── */
   function mountParts(host) {
     if (page) return;
     page = host.ownerDocument.createElement('div'); page.className = 'lt-page';
-    box = host.ownerDocument.createElement('div'); box.className = 'lt-roundbox'; box.hidden = true;
-    host.append(page, box);
+    host.append(page);
     zheng = createZheng({ src: (n) => zhengArt(ctx(), n), flySrc: fieldArt(ctx(), 'butterfly'), still: d.still(), ripe: ripeSpot, doc: host.ownerDocument });
   }
   /* Where a ripe herb waits, for the 狰's walk: beside its patch, facing it. */
@@ -54,8 +49,6 @@ export function createField(d) {
   }
   function closed() {
     wasOpen = false;
-    if (round && !round.done) settle(true);
-    closeRoundBox();
     zheng?.stop();
     Object.assign(ui, { sel: null, sheet: null, pot: [], toast: null, sheetNote: null, night: false, her: null });
     drawn = null;
@@ -93,7 +86,6 @@ export function createField(d) {
   async function act(kind, i) {
     ui.sel = null;
     if (kind === 'plant') { ui.sheet = { kind: 'plant', i: Number(i) }; return paint(); }
-    if (kind === 'bugs') return openRound(Number(i));
     if (kind === 'expand') return void await run('expand');
     const r = await run(kind, { patch: Number(i) });
     if (r.ok && kind === 'harvest') { ui.sheet = { kind: 'basket' }; ui.sheetNote = r.say ?? null; }
@@ -137,54 +129,9 @@ export function createField(d) {
     if (r.ok) await d.refresh();
   }
 
-  /* ── The bug round: the 接雨 kit in a shell frame over the field (the one hold, lingjing.js holdUnseen, sees it through `boards`) ── */
-  async function openRound(i) {
-    if (round) return;
-    const r = await d.verb('lingtian', { action: 'bugs', patch: i }).catch(d.failed);
-    if (!r.ok) { say(d.refusal(r)); return paint(); }
-    const rain = await import('./games/rain.js'), level = r.round.level, lang = d.lang();
-    forgetShell(ROUND_ID);
-    const mine = round = { i, mod: rain, stop: new AbortController(), peek: null, done: false };
-    box.hidden = false;
-    box.style.setProperty('--lt-ground', `url("${fieldArt(ctx(), 'ground-day-tall')}")`); // the painted field behind the round, not a bare band (Hanli 2026-11-22 on blank bands)
-    box.innerHTML = frameHtml({ id: ROUND_ID, title: typeof level.name === 'string' ? level.name : level.name?.[lang] ?? level.name?.zh ?? '', kind: '', how: rain.howOf(level, lang), timed: true, lang,
-      body: '<div class="g-mounthost lt-roundhost"></div>', out: toolHtml('close', wordsOf(lang).close, 'data-lt-round-quit') });
-    const node = box.ownerDocument.createElement('div');
-    node.className = 'g-mountnode';
-    box.querySelector('.lt-roundhost').append(node);
-    const reduced = Boolean(globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches);
-    Promise.resolve(rain.mount(node, { data: { levels: [level] }, seed: r.round.seed, lang, signal: mine.stop.signal, reducedMotion: reduced, shell: shellFor(ROUND_ID, 'rain'), peek: (f) => { mine.peek = f; } }))
-      .then(() => settle(false)).catch((e) => { console.warn('[lingjing] the bug round', e); return settle(false); });
-    d.holdNow();
-  }
-  /* The round ends — on its own (the 30 s are up) or by his ✕. The rules hear it only if he played: a ✕ before the first basket sends
-     nothing and costs nothing (games/rain.js `report`). */
-  async function settle(quit) {
-    const mine = round;
-    if (!mine || mine.done) return;
-    mine.done = true;
-    const rep = mine.peek ? mine.mod.report(mine.peek()) : { finished: false, played: false, caught: 0 };
-    mine.stop.abort();
-    d.holdNow();
-    if (!rep.finished && !rep.played) return closeRoundBox();
-    const r = await d.write('lingtian', { action: 'bugs', patch: mine.i, caught: rep.caught }).catch(d.failed);
-    say(r.ok ? r.say : d.refusal(r));
-    if (quit || !r.ok) closeRoundBox();
-    else box.insertAdjacentHTML('beforeend', `<div class="lt-rresult"><p>${esc(r.say ?? '')}</p><button type="button" class="lt-go" data-lt-round-quit>${esc(wordsOf(d.lang()).nightGo)}</button></div>`);
-    await d.refresh();
-  }
-  function closeRoundBox() {
-    if (!box) return;
-    box.hidden = true; box.innerHTML = '';
-    forgetShell(ROUND_ID);
-    round = null;
-    paint();
-  }
-
   /* ── Taps ── */
   const pick = (k) => { ui.sel = ui.sel === k ? null : k; ui.toast = null; paint(); };
   const TAPS = [
-    ['[data-lt-round-quit]', () => (round && !round.done ? settle(true) : closeRoundBox())],
     ['[data-lt-night-go]', () => { ui.night = false; paint(); }],
     ['[data-lt-close]', () => d.close()],
     ['[data-lt-act]', (el) => act(el.dataset.ltAct, el.dataset.ltI)],
@@ -217,12 +164,8 @@ export function createField(d) {
     /* The icon's tap, a chip's, the 图谱's link: the panel opens (the night card first, when the night is due). */
     open() { d.setOpen(true); },
     close() { d.close(); },
-    /* The cover rule: the board the field keeps while the round runs, in the shape `boards` holds (lingjing.js holdUnseen). */
-    boards: () => (round && !round.done ? new Map([[ROUND_ID, { mod: round.mod, get state() { return round.peek?.() ?? {}; } }]]) : new Map()),
-    roundRunning: () => Boolean(round && !round.done),
-    /* The panel's Esc: the round first, then a sheet, then the card, then the panel. */
+    /* The panel's Esc: a sheet first, then the card, then the panel. */
     esc() {
-      if (round) { settle(true); return true; }
       if (ui.sheet) { ui.sheet = null; paint(); return true; }
       if (ui.night) { ui.night = false; paint(); return true; }
       return false;

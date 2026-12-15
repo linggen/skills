@@ -304,8 +304,7 @@
         "from": 0.25,
         "to": 0.75,
         "slow": 0.25,
-        "round": {"seconds": 30, "need_share": 0.7, "bonus": 1, "bonus_max": 1},
-        "_why": "now and then: `per_day` bug rounds a day on a full field of 凡草 for the hourly player (chance a planting = per_day ÷ plantings a day), a round of about 30 s, caught `need_share` of the rung's bugs for one more herb."
+        "_why": "now and then: `per_day` bug visits a day on a full field of 凡草 for the hourly player (chance a planting = per_day ÷ plantings a day), each cleared by one tap."
       },
       "seed_back": 1,
       "mastery": {
@@ -970,13 +969,7 @@
       "first": {"seeds_n": 9},
       "speed": {"soil": 0.1, "neighbour": 0.1},
       "water": {"hours": 6, "boost": 0.25},
-      "bugs": {
-        "chance": 0.0972,
-        "from": 0.25,
-        "to": 0.75,
-        "slow": 0.25,
-        "round": {"limit": 30000, "need_share": 0.7, "bonus": 1, "bonus_max": 1}
-      },
+      "bugs": {"chance": 0.0972, "from": 0.25, "to": 0.75, "slow": 0.25},
       "harvest": {"seed_back": 1},
       "mastery": {"need": [4, 6, 9, 14, 20, 30, 46, 68]},
       "spring": {"start": 3, "cap": 6, "per_water": 1, "other": 1},

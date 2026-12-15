@@ -9,7 +9,7 @@
 //
 // The record, `state.lingtian` (design.md § Player state), written only by a move in the field — and by `zhengTired`,
 // when a card fight is lost (the 狰's `tired_until`; that loss writes the starting record beside it):
-//   { last_act, patches: [{ soil, herb, age, planted_at, speed, grown, since, wet_at, bug_at, cleared_at, bonus, bitten }],
+//   { last_act, patches: [{ soil, herb, age, planted_at, speed, grown, since, wet_at, bug_at, cleared_at, bitten }],
 //     seeds: { "<id>:<age>": n }, basket: { "<id>:<age>": n }, mastery: { <id>: n }, spring: { fill, at },
 //     sown: [<herb id>], zheng: { exp, wx: { <五行>: n }, yaodan, tired_until } }
 // `sown`: the kinds whose first seed the story has given (lingtian.json `story_seeds`; `withStorySeeds`, the one place) — a stamp, so it is given once.
@@ -43,10 +43,7 @@
 // read, writing nothing. The record's `last_act` (written by `moved`, the move's one door) is when he last worked the field. His
 // next move settles the night into the field (`settle`: a bitten patch, a watered or cleared one) — Look shows the field settled
 // too, so what he sees and what he works on are one. The card is told once a day: `lingtian_told` (the `told` action; cloud.ignore).
-// The bug round (build step 6, `bugs`): a patch with bugs is cleared by a 30-second round of the 捉虫 kit in the field's skin, never
-// by a sure move — `roundLevel` is the one place that lays the skin on the rung the series deals (`levelFor`, the field a place of
-// its own); the page plays it and reports how many it caught (the page is its only witness: `bugs` is refused to Ling and 银月),
-// and `bugs --caught` settles it through `moved`: 体力 only, the patch always cleared, one more herb for a round caught enough.
+// Bugs (`bugs`): a patch with bugs is cleared by one tap, a move like the others (Hanli 2026-12-15: no small game).
 // Seeds (build step 9b, task ECevZSWt9D): the starting 萝卜 and the one a harvest gives back are not all — `buy` sells a kind's seeds at 当年 only,
 // for 灵石, once his 层 reaches the herb's (`field.ceng`; price `seedPrice`, balance.json master.lingtian.seed), and `hasten` spends a 催生丹
 // from the bag to lift one planted herb a 年份 within the realm's cap (`ageCap`). No age is ever sold; no step is bought outright.
@@ -61,7 +58,6 @@ import { clone, refuse, spendStamina } from './core.mjs';
 import { hash, stream } from './fantong-roll.mjs';
 import { levelOf, stonesAt } from './playpay.mjs';
 import { STAGE_PINS } from './pin.mjs';
-import { levelFor, seriesPlayed } from './series.mjs';
 
 const HOUR = 3_600_000;
 const ELEMENT = { 金: 'metal', 木: 'wood', 水: 'water', 火: 'fire', 土: 'earth' }; // the 五行 as wuxing.js spells it
@@ -625,11 +621,11 @@ function told(state, content, ctx) {
 /* A move's result: the save with the field written (the one write of `state.lingtian`), what happened, the field as
    it now stands. The one place a move pays its 体力 (rewards.json stamina.cost `lingtian`, 1 — Hanli 2026-12-15): every
    move comes through here after its own refusals, so an empty pool refuses a move that was otherwise fine and writes
-   nothing. `free`: sell and buying land cost none; `kind`: the cost's name in rewards.json (the bug round's own). */
-function moved(state, content, ctx, field, result, { free = false, kind = 'lingtian' } = {}) {
+   nothing. `free`: sell and buying land cost none. */
+function moved(state, content, ctx, field, result, { free = false } = {}) {
   const s = clone(state);
   if (!free) {
-    const empty = spendStamina(content, s, ctx, kind);
+    const empty = spendStamina(content, s, ctx, 'lingtian');
     if (empty) return empty;
   }
   s.lingtian = { ...field, last_act: ctx.now.toISOString() };
@@ -664,7 +660,7 @@ function plant(state, content, ctx, args, t, w) {
   const at = ctx.now, planted = { soil: patch.soil, herb: id, age, planted_at: at.toISOString() };
   field.patches[i] = {
     ...planted, speed: speedAt(content, t, field, i, id), grown: 0, since: planted.planted_at, wet_at: null,
-    bug_at: bugAt(content, state, t, i, planted, at.getTime()), cleared_at: null, bonus: 0,
+    bug_at: bugAt(content, state, t, i, planted, at.getTime()), cleared_at: null,
   };
   take(field.seeds, key);
   return moved(state, content, ctx, field, { planted: { patch: i, id, name, age }, say: fill(w.planted, { name }) });
@@ -687,50 +683,18 @@ function water(state, content, ctx, args, t, w) {
   return moved(state, content, ctx, field, { watered: { patch: i }, say: w.watered });
 }
 
-/* ── The bug round ── */
+/* ── Clearing the bugs ── */
 
-/* The round as the page plays it: the rung the series dealt (rules/series.mjs levelFor — his realm's window of the 捉虫 ladder,
-   the rung he has not played first; the field is a place of its own) with the field's skin laid over it, in one place: the
-   skin's lines and row names (lingtian.json `bugs.round`), a `limit` of ~30 s, no flood — a round always ends, and a finished
-   round always clears — and the bar for the bonus, `need_share` of the rung's catches. The rung keeps its id (the series counts
-   it played by that id), its turns and its painted beds; the twelve rungs themselves are never edited. */
-export function roundLevel(t, rung) {
-  const r = t.bugs.round, tongue = k => `${r.how[k]}${k === 'zh' ? '' : ' '}${rung.new?.[k] ?? ''}${rung.new?.[k] ? (k === 'zh' ? '。' : '.') : ''}`;
-  return {
-    ...rung, name: r.name, how: { zh: tongue('zh'), en: tongue('en') }, spots: r.spots.slice(0, rung.spots.length), lines: r.lines,
-    limit: r.limit, flood: 0, need: Math.max(1, Math.round(rung.need * r.need_share)),
-  };
-}
-
-/* Clear the bugs by a round — the page's alone (the page is the only witness of a board: `bugs` is refused to Ling and 银月).
-   `bugs --patch=i` OPENS it: a read that writes nothing, handing back the level to play and a seed that is the patch's own
-   (so he cannot reroll a round by closing it and opening it again), after checking the 体力 would pay (refused `no-stamina` at
-   0). `bugs --patch=i --caught=n` SETTLES it: through `moved`, so 体力 is taken once, here (rewards.json `lingtian_bugs`) and the
-   night settled; no 修为, no 灵石 (the field is not a farm of play pay; tasks.mjs never sees a field round). Growth is banked
-   first, the patch is always cleared — a round only decides the bonus: caught at least `need`, the harvest gives one more, to
-   `bonus_max` — and the next bugs are rolled from now. The rung is counted played (series.mjs seriesPlayed). A page that
-   leaves before its first move sends nothing, and so pays nothing (rain.js `report`). */
+/* Clear a patch's bugs: one tap, a move like any other in the field (Hanli 2026-12-15: 「灵田里捉虫, 不要小游戏. 点一下捉走就
+   好了」) — through `moved`, so its 体力 is the field's own (rewards.json `lingtian`) and the night settled; growth is banked
+   first, the patch cleared and the next bugs rolled from now. */
 function bugs(state, content, ctx, args, t, w) {
-  if (ctx.reader) return refuse('page-only', null);
   const { field, patch, i, refusal } = patchOf(state, content, args, w);
   if (refusal) return refusal;
   if (!patch.herb || !walk(content, patch, ctx.now.getTime())?.bugs) return refuse('no-bugs', w.no_bugs ?? null, { patch: i });
-  const rung = levelFor(content, state, 'rain', { place: 'lingtian', now: ctx.now });
-  if (!rung) return refuse('no-round', w.no_round ?? null);
-  const level = roundLevel(t, rung);
-  if (args.caught == null || args.caught === '') {
-    const empty = spendStamina(content, clone(state), ctx, 'lingtian_bugs');
-    if (empty) return empty;
-    return { state: null, result: { ok: true, round: { patch: i, lv: rung.id, level, seed: `${state.world}|${state.name ?? ''}|lingtian-round|${i}|${patch.bug_at}` } } };
-  }
-  const n = Number(args.caught);
-  if (!Number.isInteger(n) || n < 0) return refuse('bad-caught', null, { caught: args.caught });
-  const caught = Math.min(n, level.need), won = caught >= level.need, r = t.bugs.round, now = ctx.now;
-  const bonus = won ? Math.min(r.bonus_max ?? 0, (patch.bonus ?? 0) + (r.bonus ?? 0)) : patch.bonus ?? 0;
-  field.patches[i] = { ...banked(content, patch, now), cleared_at: now.toISOString(), bug_at: bugAt(content, state, t, i, patch, now.getTime()), bonus };
-  const out = moved(state, content, ctx, field, { cleared: { patch: i }, round: { lv: rung.id, caught, need: level.need, won }, say: won ? w.cleared_more : w.cleared }, { kind: 'lingtian_bugs' });
-  if (out.state) seriesPlayed(out.state, 'rain', rung.id);
-  return out;
+  const now = ctx.now;
+  field.patches[i] = { ...banked(content, patch, now), cleared_at: now.toISOString(), bug_at: bugAt(content, state, t, i, patch, now.getTime()) };
+  return moved(state, content, ctx, field, { cleared: { patch: i }, say: w.cleared });
 }
 
 /* Harvest a ripe patch: the herb into the basket at its 年份, and a seed back — of the same 年份, or one older when the
@@ -745,7 +709,7 @@ function harvest(state, content, ctx, args, t, w) {
     const left = walked.ripe ? Math.ceil((walked.ripe - ctx.now) / 60_000) : null;
     return refuse('not-ripe', w.not_ripe ?? null, { patch: i, ...(left != null ? { left_min: left } : {}) });
   }
-  const age = patch.age ?? 0, key = seedKey(patch.herb, age), n = Math.max(0, 1 + (patch.bonus ?? 0) - (patch.bitten ? 1 : 0)), back = t.harvest?.seed_back ?? 0;
+  const age = patch.age ?? 0, key = seedKey(patch.herb, age), n = patch.bitten ? 0 : 1, back = t.harvest?.seed_back ?? 0;
   const skill = masteryAfter(content, state, t, field, patch.herb, age);
   if (n > 0) give(field.basket, key, n);
   if (back > 0) give(field.seeds, seedKey(patch.herb, skill.seed_age), back);

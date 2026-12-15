@@ -193,11 +193,7 @@
 .lt-go { flex: none; width: 100%; }
 
 /* The bug round: the 接雨 kit in the shell's frame, over the field. */
-.lt-roundbox { position: absolute; inset: 0; z-index: 20; background: linear-gradient(#efe9dcb3, #efe9dcb3), var(--lt-ground, none) center / cover, var(--ground); display: flex; flex-direction: column; padding: 8px 10px; overflow-y: auto; }
-.lt-roundbox[hidden], .lt-zthink[hidden], .lt-fly[hidden] { display: none; }
-.lt-roundbox > .gshell { flex: 1; min-height: 0; }
-.lt-rresult { flex: none; padding: 10px 14px 14px; background: var(--surface); border-top: 1px solid var(--line); display: grid; gap: 8px; text-align: center; }
-.lt-rresult p { margin: 0; font-family: var(--serif); }
+.lt-zthink[hidden], .lt-fly[hidden] { display: none; }
 
 /* The way in: the footer's icon (a dot while work waits), the map's seal and the header's chip. */
 .lt-icon { position: relative; flex: none; display: inline-flex; align-items: center; gap: 4px; padding: 1px 10px 1px 3px; white-space: nowrap; }

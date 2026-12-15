@@ -1622,13 +1622,11 @@ const UNSEEN = 'unseen';
 const unseenHeld = new Set();
 const framedNow = () => new Set([...document.querySelectorAll('.gshell[data-shell]')].map((f) => f.dataset.shell));
 function holdUnseen() {
-  const covered = stageCovered(), framed = framedNow(), mine = field.boards();
-  const inPlay = new Set([...beats.live(), ...[...boards, ...mine].filter(([, g]) => runsLive(g)).map(([id]) => id)]);
+  const covered = stageCovered(), framed = framedNow();
+  const inPlay = new Set([...beats.live(), ...[...boards].filter(([, g]) => runsLive(g)).map(([id]) => id)]);
   for (const id of inPlay) {
-    const g = boards.get(id) ?? mine.get(id);
-    // The field's own round stands in the field's panel, which covers the story's boards but never the round it holds: it waits
-    // for anything else over the stage (a moment, the 签, a reveal), and for its frame to be on the page.
-    const hold = Boolean(timedOf(g?.mod, g?.state) && ((mine.has(id) ? overStage() : covered) || !framed.has(id)));
+    const g = boards.get(id);
+    const hold = Boolean(timedOf(g?.mod, g?.state) && (covered || !framed.has(id)));
     setHeld(id, UNSEEN, hold);
     if (hold) unseenHeld.add(id); else unseenHeld.delete(id);
   }
@@ -2272,7 +2270,7 @@ function draw() {
   if (bout) paintFight(bout); else { $('focus').innerHTML = focusHtml(slots); moveHomeBar(); }
   // What this draw laid before him: a board in time (or still loading) in main, unless the focus stood empty (a seal owed or
   // up: focusHtml) — the page's moments wait for it (momentTurn). Read from the draw, never stageNow() from the poll.
-  timedShown = Boolean(slots && $('focus').innerHTML && timedIn(slots.main)) || field.roundRunning();
+  timedShown = Boolean(slots && $('focus').innerHTML && timedIn(slots.main));
   // The story on the full stage (lines.js): the beat's words over the picture, a sentence at a time.
   // 景: a beat marked with its set piece lays the piece's picture under its words (beatPiece).
   matchPace();
