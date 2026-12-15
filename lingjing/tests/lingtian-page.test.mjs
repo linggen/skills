@@ -135,3 +135,33 @@ test('the way in from the 图谱 and the 饭桶 from the field are offered once 
   assert.match(read('scripts/lingjing.js'), /takeFieldParam/);
   assert.equal(wordsOf('zh').mark, '田');
 });
+
+test('the seed shelf and the 催生丹 (build step 9b): the plant sheet lists Look\'s shelf with its prices and a buy for each; a planted bed offers the pill only when he holds one and it can lift; every say ≤ 20', () => {
+  const bag = { ...(past.bag ?? {}), [content.fantong.field.cuisheng.item]: 2 };
+  const lk = lookAt({ ...past, bag, wealth: 40 }), lt = lk.lingtian;
+  assert.ok(lt.shelf.length && lt.shelf.every((h) => h.ceng <= 1), 'at 练气一层 the first 层 only');
+  const sheet = fieldHtml(ctxOf(lk), { sheet: { kind: 'plant', i: 0 } });
+  assert.equal(sheet.match(/data-lt-buy="/g).length, lt.shelf.length, 'a buy for every kind on the shelf');
+  for (const h of lt.shelf) assert.ok(sheet.includes(`data-lt-buy="${h.id}"`) && sheet.includes(`${h.price} 灵石`), h.id);
+  assert.match(sheet, /种子铺 · 40 灵石/, 'his stones at the head of the shelf');
+  assert.match(sheet, /有 \d+/, 'what he holds of a kind');
+  assert.match(fieldHtml(ctxOf(lk, 'en'), { sheet: { kind: 'plant', i: 0 } }), /Seed shelf · 40 stones/);
+  // an empty bed offers the sheet even with no seed in hand: the shelf is how he gets one
+  const none = { ...lk, lingtian: { ...lt, seeds: [] } };
+  assert.match(fieldHtml(ctxOf(none), { sel: 0 }), /data-lt-act="plant"/);
+  // the pill on a planted bed
+  const planted = lookAt(move({ ...past, bag, wealth: 40 }, START, { action: 'plant', patch: 0, id: 'luobo' }), START);
+  const bed = fieldHtml(ctxOf(planted), { sel: 0 });
+  assert.match(bed, /data-lt-act="hasten"[^>]*>催生丹 ×2/);
+  assert.match(fieldHtml(ctxOf(planted, 'en'), { sel: 0 }), />Growth pill ×2/);
+  const bare = lookAt(move({ ...past, wealth: 40 }, START, { action: 'plant', patch: 0, id: 'luobo' }), START);
+  assert.doesNotMatch(fieldHtml(ctxOf(bare), { sel: 0 }), /hasten/, 'no pill in the bag: no button');
+  const capped = { ...planted, lingtian: { ...planted.lingtian, patches: planted.lingtian.patches.map((p) => ({ ...p, hasten: false })) } };
+  assert.doesNotMatch(fieldHtml(ctxOf(capped), { sel: 0 }), /hasten/, 'the realm cannot hold it older: no button');
+  // the controller sends them through the field's own verbs; the page words are short in both tongues
+  assert.match(read('scripts/lingtian-page.js'), /run\('buy', \{ id: el\.dataset\.ltBuy/);
+  for (const lang of ['zh', 'en']) {
+    const w = wordsOf(lang);
+    for (const t of [w.shelf, w.buy, w.price(12), w.have(3), w.pill(2)]) assert.ok((lang === 'en' ? t.split(/\s+/).length : [...t].length) <= 20, t);
+  }
+});

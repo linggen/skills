@@ -104,6 +104,11 @@ export function createField(d) {
     if (r.ok) ui.sheet = null;
     paint();
   }
+  async function buy(el) {
+    const r = await run('buy', { id: el.dataset.ltBuy, n: 1 });
+    ui.sheetNote = r.ok ? r.say ?? null : d.refusal(r);
+    paint();
+  }
   async function feed(el) {
     const { id, age } = keyOf(el.dataset.ltFeed), r = await run('feed', { id, age, n: 1 });
     ui.sheetNote = r.ok ? r.say ?? null : d.refusal(r);
@@ -187,6 +192,7 @@ export function createField(d) {
     ['[data-lt-sheet-close]', () => { ui.sheet = null; ui.sheetNote = null; paint(); }],
     ['[data-lt-sheet]', (el) => { ui.sheet = { kind: el.dataset.ltSheet }; ui.sheetNote = null; ui.sel = null; paint(); }],
     ['[data-lt-seed]', plantSeed],
+    ['[data-lt-buy]', buy],
     ['[data-lt-feed]', feed],
     ['[data-lt-sell]', sell],
     ['[data-lt-topot]', (el) => { if (ui.pot.length < 3) { ui.pot = [...ui.pot, el.dataset.ltTopot]; paint(); } }],

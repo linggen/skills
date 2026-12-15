@@ -26,7 +26,7 @@ const WORDS = {
     todoDry: (n) => `${n} 处没浇水`, todoPlant: (n) => `${n} 处空着`, sell: '卖', feedZheng: '喂狰', toPot: '入桶', outPot: '取出', pot: '饭桶', fire: '开炉',
     potHint: '点灵草放进饭桶，最多三样。', plantTitle: (s) => `种 · ${s}田`, exp: '经验', cap: (l) => `最多到${l}`, tired: '累了，歇着', gate: (n) => `要一颗${n}`, passGate: '给它妖丹',
     next: '下一层', seals: '五行印', nightTitle: '昨夜灵田', nightGo: '去灵田', nightHer: '银月', spring2: (n) => `灵泉 +${n}`, grew: '长', stone: '灵石',
-    herbN: (n) => `×${n}`, her: '银月', icon: '灵田', iconWork: '灵田有活', mark: '田', here: '灵田',
+    herbN: (n) => `×${n}`, shelf: '种子铺', buy: '买', price: (p) => `${p} 灵石`, have: (n) => `有 ${n}`, pill: (n) => `催生丹 ×${n}`, her: '银月', icon: '灵田', iconWork: '灵田有活', mark: '田', here: '灵田',
   },
   en: {
     title: 'Field', close: 'Close', soil: (s) => `${s} bed`, empty: 'Empty. Neighbours feed each other; it grows faster.', plant: 'Plant', noSeed: 'No seeds',
@@ -36,7 +36,7 @@ const WORDS = {
     todoDry: (n) => `${n} dry`, todoPlant: (n) => `${n} empty`, sell: 'Sell', feedZheng: 'Feed Zheng', toPot: 'To the pot', outPot: 'Take out', pot: 'The pot', fire: 'Fire it',
     potHint: 'Tap herbs to put them in the pot, three at most.', plantTitle: (s) => `Plant · ${s} bed`, exp: 'Exp', cap: (l) => `Up to ${l}`, tired: 'Tired, resting', gate: (n) => `Needs a ${n}`, passGate: 'Give the core',
     next: 'Next layer', seals: 'Seals', nightTitle: 'The field last night', nightGo: 'To the field', nightHer: 'Yinyue', spring2: (n) => `Spring +${n}`, grew: 'Grew', stone: 'stones',
-    herbN: (n) => `×${n}`, her: 'Yinyue', icon: 'Field', iconWork: 'The field has work', mark: 'F', here: 'Field',
+    herbN: (n) => `×${n}`, shelf: 'Seed shelf', buy: 'Buy', price: (p) => `${p} stones`, have: (n) => `Have ${n}`, pill: (n) => `Growth pill ×${n}`, her: 'Yinyue', icon: 'Field', iconWork: 'The field has work', mark: 'F', here: 'Field',
   },
 };
 export const wordsOf = (lang) => WORDS[lang] ?? WORDS.zh;
@@ -110,7 +110,7 @@ function popHtml(ctx, lt, ui) {
     const need = patchNeed(p);
     if (!p.herb) {
       name = w.soil(p.soil); line = w.empty;
-      act = lt.seeds.length ? `<button type="button" class="is-jade" data-lt-act="plant" data-lt-i="${p.i}">${esc(w.plant)}</button>` : `<button type="button" disabled>${esc(w.noSeed)}</button>`;
+      act = `<button type="button" class="is-jade" data-lt-act="plant" data-lt-i="${p.i}">${esc(w.plant)}</button>`; // the sheet holds the seeds and the shelf
     } else {
       name = `${p.herb.name} ${p.herb.age_name ?? ''}`;
       const state = p.ripe ? w.ripe : p.bugs ? w.bugs : `${w.stages[stageIndex(p)]} · ${p.wet ? w.wet : w.dry}`;
@@ -118,6 +118,7 @@ function popHtml(ctx, lt, ui) {
       if (need === 'harvest') act = `<button type="button" class="is-red" data-lt-act="harvest" data-lt-i="${p.i}">${esc(w.harvest)}</button>`;
       if (need === 'bugs') act = `<button type="button" class="is-red" data-lt-act="bugs" data-lt-i="${p.i}">${esc(w.clear)} · ${esc(w.clearCost)}</button>`;
       if (need === 'water') act = `<button type="button" class="is-water" data-lt-act="water" data-lt-i="${p.i}">${esc(w.water)} · ${esc(w.spring(lt.spring.fill, lt.spring.cap))}</button>`;
+      if (lt.pill && p.hasten) act += `<button type="button" class="is-gold" data-lt-act="hasten" data-lt-i="${p.i}">${esc(w.pill(lt.pill.n))}</button>`;
     }
   }
   return `<div class="lt-tip" style="left:${at[0]}%;top:${at[1]}%"></div><div class="lt-pop${at[1] < 30 ? ' is-below' : ''}" style="--x:${at[0]};--y:${at[1]}"><div class="lt-pn">${esc(name)}</div>${line ? `<div class="lt-pl">${esc(line)}</div>` : ''}${act ? `<div class="lt-pa">${act}</div>` : ''}</div>`;
@@ -165,10 +166,19 @@ function sideHtml(ctx, lt) {
 
 const sheetHead = (title, w) => `<div class="lt-sh-head"><h3>${esc(title)}</h3>${closeX('zh', 'data-lt-sheet-close', w.close)}</div>`;
 
+/* The seed shelf (Look's `shelf`): every kind his 层 reaches at its price in 灵石, what he holds of it, one tap to buy a seed. Facts only —
+   a refusal (too few stones) is the rules' own line, shown as the sheet's note. */
+function shelfHtml(ctx, lt) {
+  const w = wordsOf(ctx.lang), rows = (lt.shelf ?? []).map((h) => `<div class="lt-row lt-shop">${herbImg(ctx, h)}<span class="lt-rn"><b>${esc(h.name)}</b> ${wxDot(h.wx)} <em>${esc(h.layer ?? '')}</em>${h.held ? ` <small>${esc(w.have(h.held))}</small>` : ''}</span>`
+    + `<span class="lt-rb"><button type="button" data-lt-buy="${esc(h.id)}">${esc(w.buy)} · ${esc(w.price(h.price))}</button></span></div>`).join('');
+  return `<h4>${esc(w.shelf)} · ${esc(w.price(ctx.look.wealth ?? 0))}</h4><div class="lt-shelf lt-rows">${rows}</div>`;
+}
+
 function plantSheet(ctx, lt, ui) {
   const w = wordsOf(ctx.lang), p = lt.patches[ui.sheet.i];
+  const note = ui.sheetNote ? `<p class="lt-note" role="status">${esc(ui.sheetNote)}</p>` : '';
   const rows = lt.seeds.map((s) => `<button type="button" class="lt-seed" data-lt-seed="${esc(stackKey(s))}" data-lt-i="${ui.sheet.i}">${herbImg(ctx, s)}<span><b>${esc(s.name)}</b> ${wxDot(s.wx)} <em>${esc(s.age_name ?? '')}</em></span><span class="lt-n">${esc(w.herbN(s.n))}</span></button>`).join('');
-  return `${sheetHead(w.plantTitle(p?.soil ?? ''), w)}<div class="lt-seeds">${rows || `<p class="lt-empty">${esc(w.noSeed)}</p>`}</div>`;
+  return `${sheetHead(w.plantTitle(p?.soil ?? ''), w)}${note}<div class="lt-seeds">${rows || `<p class="lt-empty">${esc(w.noSeed)}</p>`}</div>${shelfHtml(ctx, lt)}`;
 }
 
 function basketSheet(ctx, lt, ui) {

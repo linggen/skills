@@ -325,6 +325,10 @@
         "other": 1,
         "_why": "the 灵泉 holds one day of the first patches' watering for the player who comes twice a day (3 patches × 2 cycles = 6): a body chore and a rest chore fill half of it each, any other chore one."
       },
+      "seed": {
+        "minutes": 3,
+        "_why": "a new kind's seed (当年 only, once his 层 reaches the herb's) costs minutes of play at the herb's own 层: 3 for the first herb's grow time, more as the grow time lengthens (×1.33 a 层) — so a kind a few 层 up is a few stones, the highest of 练气 about a third of a day's play, and a seed is bought once a patch (the harvest gives one back)."
+      },
       "sell": {
         "day_share": 0.25,
         "_why": "a full field's sales on a day (every patch at the oldest 年份 the realm holds, the hourly player's cycles) are a quarter of what a typical day of play earns: a little, never a farm."
@@ -976,6 +980,7 @@
       "harvest": {"seed_back": 1},
       "mastery": {"need": [4, 6, 9, 14, 20, 30, 46, 68]},
       "spring": {"start": 3, "cap": 6, "per_water": 1, "other": 1},
+      "seed": {"minutes_per_hour": 0.5},
       "sell": {"minutes_per_hour": 0.0099, "age_mult": 1.6},
       "zheng": {
         "exp": {"per_ceng": 1, "age_mult": 1.6, "favourite_mult": 2},

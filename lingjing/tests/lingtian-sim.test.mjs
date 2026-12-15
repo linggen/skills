@@ -3,6 +3,8 @@
 // it must show is here. The pace (his 层 and the 灵石 his play earns by day) is tools/balance.mjs `play` for the typical player, from the day the
 // field opens — never made up here.
 //
+// Seeds (build step 9b): the player buys one more kind for every three patches, so the field grows more than the 萝卜.
+//
 // Where a rule cannot hold it is said in the test that would have asserted it: a 萝卜 sells for the price floor (1 灵石), so the sales a full
 // field makes are its herbs, not their worth; the twice-a-day player's visit is a field's work done at once (about 12 体力), not about 5.
 import test from 'node:test';
@@ -59,6 +61,22 @@ test('patch prices against 灵石 income: every patch is bought within a few day
     assert.ok(sum(r.log.patchAt, p => p.price) <= 0.4 * income, `${sum(r.log.patchAt, p => p.price)} of ${Math.round(income)} 灵石`);
     assert.ok(r.log.patchAt.every((p, i) => !i || p.price > r.log.patchAt[i - 1].price), 'each costs more than the last');
   }
+});
+
+test('seeds against 灵石 income: the field grows more than the 萝卜 — new kinds bought at 当年 at the 层 their herb asks, each a fraction of a day\'s play, the lot a few percent of the month\'s income', () => {
+  for (const [name, r] of [['hourly', hourly], ['twice', twice], ['mac', mac]]) {
+    const kinds = Object.keys(r.log.kinds);
+    assert.ok(kinds.length >= 3 && kinds.includes('luobo'), `${name}: grew ${kinds.join(' ')}`);
+    assert.ok(r.log.bought >= 2 && r.log.bought === r.log.seedAt.length, `${name}: bought ${r.log.bought}`);
+    for (const x of r.log.seedAt) {
+      assert.ok(x.ceng <= x.level, `${name} day ${x.day}: ${x.id} at 层 ${x.ceng}, he stood at ${x.level}`);
+      const days = x.price / Math.max(1, pace.income[x.day]);
+      assert.ok(days > 0 && days <= 1, `${name} day ${x.day}: ${x.id} ${x.price} 灵石 is ${days.toFixed(2)} days of that day's play`);
+    }
+    assert.ok(r.log.spent > 0 && r.log.spent <= 0.1 * income, `${name}: seeds ${r.log.spent} of ${Math.round(income)} 灵石`);
+    assert.ok(r.log.spent + sum(r.log.patchAt, p => p.price) <= 0.45 * income, `${name}: land and seeds together stay under half of a month's play`);
+  }
+  assert.ok(Object.keys(hourly.log.kinds).filter(k => k !== 'luobo' && k !== 'zisu').length >= 1, 'a kind above the first 层 is harvested within the month');
 });
 
 test('sales against 灵石 income: a month of selling is a fraction of what play earns (a 萝卜 is the price floor, so a full field\'s sales are its herb count)', () => {

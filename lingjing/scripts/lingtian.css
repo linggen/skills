@@ -148,6 +148,8 @@
 .lt-rn { flex: 1; min-width: 0; }
 .lt-rb { display: flex; flex-wrap: wrap; gap: 4px; justify-content: flex-end; }
 .lt-rb button { border: 1px solid var(--line); background: var(--surface); border-radius: 99px; padding: 2px 9px; font-size: 12px; }
+.lt-shop em { font-style: normal; color: var(--ling); font-size: 12px; }
+.lt-shop small { color: var(--dim); }
 .lt-empty { color: var(--faint); font-size: 13px; margin: 6px 0; }
 .lt-note { margin: 0 0 8px; padding: 5px 10px; background: var(--ling-soft); border-radius: 8px; font-size: 13px; }
 .lt-pot { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; padding: 6px 8px; border: 1px dashed var(--line); border-radius: 10px; }

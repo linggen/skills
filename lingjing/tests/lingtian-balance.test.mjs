@@ -18,7 +18,7 @@ const typical = B.model.players.typical.minutes;
 test('no world file holds a number the master derives, and none is a placeholder', () => {
   const lt = file('lingtian.json');
   assert.equal(lt._placeholder, undefined);
-  for (const k of ['speed', 'water', 'harvest', 'spring', 'mastery', 'sell']) assert.equal(lt[k], undefined, `lingtian.json ${k}`);
+  for (const k of ['speed', 'water', 'harvest', 'spring', 'mastery', 'seed', 'sell']) assert.equal(lt[k], undefined, `lingtian.json ${k}`);
   for (const k of ['chance', 'from', 'to', 'slow']) assert.equal(lt.bugs[k], undefined, `bugs.${k}`);
   for (const k of ['limit', 'need_share', 'bonus', 'bonus_max']) assert.equal(lt.bugs.round[k], undefined, `bugs.round.${k}`);
   assert.ok(lt.land.more.every(r => Object.keys(r).join() === 'soil'), 'a patch row is its soil: level and price are derived');
@@ -61,6 +61,11 @@ test('patch prices: each opens at its 层, costs `first_days` of a typical day\'
     if (k) assert.ok(r.minutes > rows[k - 1].minutes && r.level === rows[k - 1].level + 1);
   });
   assert.equal(T.first.seeds[0].n, T.first.patches.length + rows.length, 'one seed for every patch the land can ever hold: seeds are not made, so a patch left empty is one unpaid for');
+});
+
+test('seed prices: minutes of income at the herb\'s own 层 by its grow time — `seed.minutes` for the first herb\'s hours, the same rate for every other — never a world file\'s', () => {
+  assert.equal(T.seed.minutes_per_hour, Math.round(K.seed.minutes / D.hours[0] * 10000) / 10000);
+  assert.equal(D.table.seed.minutes_per_hour, T.seed.minutes_per_hour);
 });
 
 test('the 灵泉 against chores: the body and rest chores together fill the day\'s waters; the phone-less day fills the pool less', () => {

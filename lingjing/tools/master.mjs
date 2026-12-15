@@ -250,6 +250,7 @@ export function lingtianOf(K, raw, { lingtian: T, fantong: F, cards }) {
     harvest: { seed_back: K.seed_back },
     mastery: { need: mastery },
     spring: { start: Math.round(dayWaters / 2), cap: dayWaters, per_water: K.spring.per_water, other: K.spring.other },
+    seed: { minutes_per_hour: r4(K.seed.minutes / hours[0]) },
     sell: { minutes_per_hour: r4(K.sell.day_share * typical / (day * hours[0] * A ** capAge)), age_mult: A },
     zheng: {
       exp: { per_ceng: K.zheng.exp_unit, age_mult: A, favourite_mult: K.zheng.favourite_mult },

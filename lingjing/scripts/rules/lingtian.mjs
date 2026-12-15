@@ -46,6 +46,9 @@
 // by a sure move — `roundLevel` is the one place that lays the skin on the rung the series deals (`levelFor`, the field a place of
 // its own); the page plays it and reports how many it caught (the page is its only witness: `bugs` is refused to Ling and 银月),
 // and `bugs --caught` settles it through `moved`: 体力 only, the patch always cleared, one more herb for a round caught enough.
+// Seeds (build step 9b, task ECevZSWt9D): the starting 萝卜 and the one a harvest gives back are not all — `buy` sells a kind's seeds at 当年 only,
+// for 灵石, once his 层 reaches the herb's (`field.ceng`; price `seedPrice`, balance.json master.lingtian.seed), and `hasten` spends a 催生丹
+// from the bag to lift one planted herb a 年份 within the realm's cap (`ageCap`). No age is ever sold; no step is bought outright.
 // Not yet (later steps): 灵泉 levels, the 狰's stage paintings (10b), the 守墙关 unit.
 import { dayKey, itemName, lockSay, lockedOf, periodStart, pick } from '../state.mjs';
 import { FEEDS } from '../wuxing.js';
@@ -167,6 +170,31 @@ function priceOf(content, state, t, id, age) {
   if (!f) return 0;
   const minutes = f.hours * (t.sell?.minutes_per_hour ?? 0) * (t.sell?.age_mult ?? 1) ** age;
   return Math.max(1, Math.round(stonesAt(content, state, minutes, { level: f.ceng })));
+}
+
+/* ── Seeds: the one way a kind comes into the field besides the 萝卜 he starts with ── */
+
+/* A new kind's seed (当年 only — an age is never sold), each: minutes of income at the herb's own 层 that grow with its grow
+   time (`seed.minutes_per_hour` × hours), through stonesAt like every price; never under 1. Bought once a patch: a harvest gives one back. */
+function seedPrice(content, state, t, id) {
+  const f = itemOf(content, id)?.field;
+  if (!f) return 0;
+  return Math.max(1, Math.round(stonesAt(content, state, f.hours * (t.seed?.minutes_per_hour ?? 0), { level: f.ceng })));
+}
+/* The seed shelf as Look shows it: every field herb his 层 reaches, lowest 层 first, with its price and how many 当年 seeds he holds. */
+function shelfOf(content, state, t, field) {
+  const level = levelNow(content, state);
+  return content.items.items.filter(i => i.field && i.field.ceng <= level)
+    .sort((a, b) => a.field.ceng - b.field.ceng || String(a.id).localeCompare(String(b.id)))
+    .map(i => ({ ...herbBrief(content, state, t, i.id, 0), layer: layerName(content, i.field.ceng, state.lang), price: seedPrice(content, state, t, i.id), held: field.seeds[seedKey(i.id, 0)] ?? 0 }));
+}
+
+/* ── 催生丹: the use of the pill the 饭桶 gives (fantong.json `field.cuisheng.item`, the one place its id is written) ── */
+const pillId = content => content.fantong?.field?.cuisheng?.item ?? null;
+/* The pills in the bag, as Look shows them: null when he holds none. */
+function pillOf(content, state) {
+  const id = pillId(content), n = id ? state.bag?.[id] ?? 0 : 0, item = itemOf(content, id);
+  return n > 0 && item ? { id, name: itemName(item, state, state.lang) ?? id, art: item.art ?? null, n } : null;
 }
 
 /* A 层 (1 = 练气一层, 10 = 筑基一层) as the ladder names it. */
@@ -447,6 +475,8 @@ function patchBrief(content, state, t, patch, i, now) {
     // `frac`: how far it has grown (0–1, of what it needs) — a fact for the herb's size on the page, never a time to wait.
     frac: Math.round(Math.min(1, (w?.grown ?? 0) / (w?.need || 1)) * 100) / 100,
     speed: patch.speed ?? 1, wet: Boolean(w?.wet), bugs: Boolean(w?.bugs), ...(patch.bitten ? { bitten: true } : {}),
+    // `hasten`: its 年份 is below what his realm holds (ageCap) — the one test 催生丹's use refuses on.
+    hasten: (patch.age ?? 0) < ageCap(content, state, t),
   };
 }
 
@@ -503,6 +533,7 @@ export function lingtianBrief(content, state, now, quests = []) {
     layout: { cols: t.layout?.cols ?? null, spots: t.layout?.spots ?? [] },
     patches: (field.patches ?? []).map((p, i) => patchBrief(content, state, t, p, i, now)),
     seeds: heldList(content, state, t, field.seeds),
+    shelf: shelfOf(content, state, t, field), pill: pillOf(content, state),
     basket: heldList(content, state, t, field.basket).map(h => ({ ...h, exp: herbExp(content, zhengTable(t), h.id, h.age), price: priceOf(content, state, t, h.id, h.age) })),
     mastery: masteryList(content, state, t, field),
     age_cap: { age: ageCap(content, state, t), name: (t.ages?.[state.lang] ?? t.ages?.zh ?? [])[ageCap(content, state, t)] ?? null },
@@ -516,11 +547,11 @@ export function lingtianBrief(content, state, now, quests = []) {
 
 /* ── The verb ── */
 
-const ACTIONS = { look, told, plant, water, bugs, harvest, sell, expand, feed };
+const ACTIONS = { look, told, plant, water, bugs, harvest, sell, buy, hasten, expand, feed };
 const READS = ['look', 'told']; // the actions that work no field: they act on the save as it is, the night not settled
 
 /* Lingtian — `look`, `plant --patch=<i> --id=<herb> [--age=<n>]`, `water --patch=<i>`, `bugs --patch=<i>` (the page's: opens the
-   bug round) and `bugs --patch=<i> --caught=<n>` (settles it), `harvest --patch=<i>`, `sell --id=<herb> [--age=<n>] [--n=<n>|all]`, `expand` (open the next patch), `feed --id=<herb> [--age=<n>] [--n=<n>|all]` (a herb of the basket to the 狰) or `feed --yaodan` (a 妖丹 from the bag at a realm line), `told` (the day's 昨夜 card was shown). Refused `not-yet`, with the table's line, before
+   bug round) and `bugs --patch=<i> --caught=<n>` (settles it), `harvest --patch=<i>`, `sell --id=<herb> [--age=<n>] [--n=<n>|all]`, `buy --id=<herb> [--n=<n>]` (seeds of a kind at 当年, for 灵石), `hasten --patch=<i>` (a 催生丹 from the bag lifts the herb there one 年份), `expand` (open the next patch), `feed --id=<herb> [--age=<n>] [--n=<n>|all]` (a herb of the basket to the 狰) or `feed --yaodan` (a 妖丹 from the bag at a realm line), `told` (the day's 昨夜 card was shown). Refused `not-yet`, with the table's line, before
    the field is his. */
 export function lingtian(state, content, ctx, args = {}) {
   const t = tableOf(content);
@@ -700,6 +731,43 @@ function sell(state, content, ctx, args, t, w) {
   const name = itemName(itemOf(content, id), state, state.lang) ?? id;
   out.result = { ...out.result, sold: { id, name, age, n, each }, paid: { wealth: total }, wealth: out.state.wealth, say: fill(w.sold, { name, n, total }) };
   return out;
+}
+
+/* Buy seeds: a kind's seeds at 当年 only — never an age, and only a kind his 层 reaches (the herb's `field.ceng`, the same gate `plant`
+   holds). 灵石 through `wealth` as the shop and `expand` are (refused while the gate keeps 灵石 shut); a purchase, not a move in the
+   field, so no 体力 — and, as selling, it counts as his coming (`last_act`). */
+function buy(state, content, ctx, args, t, w) {
+  const field = clone(fieldOf(content, state)), id = String(args.id ?? ''), item = itemOf(content, id);
+  if (!item?.field) return refuse('not-herb', w.not_herb ?? null, { id });
+  const name = itemName(item, state, state.lang) ?? id, level = levelNow(content, state);
+  if (item.field.ceng > level) {
+    return refuse('too-high', fill(w.seed_low, { name, layer: layerName(content, item.field.ceng, state.lang) }), { id, need: item.field.ceng, level });
+  }
+  if (lockedOf(content, state).includes('wealth')) return refuse('locked', lockSay(content, state, 'wealth'));
+  const asked = Math.floor(Number(args.n ?? 1)), n = Number.isFinite(asked) && asked >= 1 ? asked : 1;
+  const each = seedPrice(content, state, t, id), total = each * n, have = state.wealth ?? 0;
+  if (have < total) return refuse('no-stones', fill(w.seed_no_stones, { n, price: total }), { price: total, wealth: have });
+  give(field.seeds, seedKey(id, 0), n);
+  const out = moved(state, content, ctx, field, {}, { free: true });
+  out.state.wealth = have - total;
+  out.result = { ...out.result, bought: { id, name, age: 0, n, each }, paid: { wealth: -total }, wealth: out.state.wealth, say: fill(w.seed_bought, { name, n, total }) };
+  return out;
+}
+
+/* 催生丹 on a planted herb: one from the bag lifts it one 年份, never past what his realm holds (`ageCap`, the cap the 熟练 lift keeps).
+   A move in the field — 1 体力 as plant and water — and it counts as his coming. Nothing else changes: its growth, its bugs, its
+   熟练 stay; the harvest is of the new 年份. */
+function hasten(state, content, ctx, args, t, w) {
+  const { field, patch, i, refusal } = patchOf(state, content, args, w);
+  if (refusal) return refusal;
+  if (!patch.herb) return refuse('empty', w.empty ?? null, { patch: i });
+  const pill = pillOf(content, state), age = patch.age ?? 0, name = itemName(itemOf(content, patch.herb), state, state.lang) ?? patch.herb;
+  if (!pill) return refuse('no-pill', w.no_pill ?? null);
+  if (age >= ageCap(content, state, t)) return refuse('age-cap', fill(w.age_cap, { name }), { patch: i, age });
+  field.patches[i] = { ...patch, age: age + 1 };
+  const spent = { ...state, bag: { ...state.bag } }; // the pill leaves the bag before `moved` writes the Look, so the Look counts what is left
+  take(spent.bag, pill.id);
+  return moved(spent, content, ctx, field, { hastened: { patch: i, id: patch.herb, name, from: age, to: age + 1 }, say: fill(w.hastened, { name, age: herbBrief(content, state, t, patch.herb, age + 1).age_name }) });
 }
 
 /* Expand: open the next patch (lingtian.json `land.more`). Opened by his 层, bought with 灵石 through `wealth` as the shop

@@ -24,7 +24,7 @@ const START = new Date(2026, 9, 25, 9, 0);
 // The numbers lingtian.json no longer writes: balance.json `lingtian` derives them (tools/master.mjs lingtianOf) and content.mjs lays them on.
 const DERIVED = ['first.seeds[].n', 'speed.soil', 'speed.neighbour', 'water.hours', 'water.boost', 'bugs.chance', 'bugs.from', 'bugs.to', 'bugs.slow', 'bugs.round.limit', 'bugs.round.need_share',
   'bugs.round.bonus', 'bugs.round.bonus_max', 'harvest.seed_back', 'mastery.need[]', 'land.more[].level', 'land.more[].minutes', 'spring.start', 'spring.cap', 'spring.per_water', 'spring.other',
-  'sell.minutes_per_hour', 'sell.age_mult', 'zheng.exp.per_ceng', 'zheng.exp.age_mult', 'zheng.exp.favourite_mult', 'zheng.need.base', 'zheng.need.per_layer', 'zheng.seal.per_herb', 'zheng.seal.full',
+  'seed.minutes_per_hour', 'sell.minutes_per_hour', 'sell.age_mult', 'zheng.exp.per_ceng', 'zheng.exp.age_mult', 'zheng.exp.favourite_mult', 'zheng.need.base', 'zheng.need.per_layer', 'zheng.seal.per_herb', 'zheng.seal.full',
   'zheng.tired_hours', 'zheng.card.per_ceng.atk', 'zheng.card.per_ceng.hp', 'zheng.seal.gives.火.atk', 'zheng.seal.gives.木.hp', 'zheng.seal.gives.水.draw', 'zheng.seal.gives.金.damage',
   'zheng.seal.gives.土.taunt', 'night.dawn_hour', 'night.tend_after', 'night.eat_max_age'];
 const SEEDS = content.lingtian.first.seeds[0].n; // the 萝卜 he starts with: one for every patch the field can ever hold
