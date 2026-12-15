@@ -118,3 +118,18 @@
 }
 /* a seal's moves: two lines at most (the whole list on hover) */
 .tp-entry.is-seal .tp-ehui { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* Dark scheme (lingjing.css switches its colours the same way): the cards, chips and notes above are painted light, so
+   their text — the theme's light ink in the dark — would sit on a light ground. Every light ground here has its dark one. */
+@media (prefers-color-scheme: dark) {
+  .tp-card, .tp-entry, .tp-play, .tp-realm { background: var(--raised); }
+  .tp-card.is-off, .tp-card.is-pale, .tp-card.is-other { background: color-mix(in srgb, var(--raised) 55%, var(--surface)); }
+  .has-sel .tp-card.is-hit, .tp-entry.is-on { box-shadow: 0 0 0 2px color-mix(in srgb, var(--seal) 40%, transparent); }
+  .tp-realm.is-note { background: color-mix(in srgb, #c9962b 18%, transparent); color: #dcb46a; }
+  .tp-realm.is-low { color: #dcb46a; }
+  .tp-entry.is-won { background: color-mix(in srgb, #c9a227 16%, var(--raised)); box-shadow: 0 0 0 2px color-mix(in srgb, #c9a227 35%, transparent); }
+  .tp-entry.is-won .tp-ename { color: #e6c47e; }
+  .tp-hui.is-jin { background: color-mix(in srgb, #9FB6C6 8%, var(--surface)); }
+  .tp-booknote { background: color-mix(in srgb, #b4442f 22%, transparent); color: #e8907c; }
+  .tp-firsts i, .tp-none, .tp-gapc { color: #e8907c; }
+}
