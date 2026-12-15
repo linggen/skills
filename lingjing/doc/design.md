@@ -235,7 +235,7 @@ field. The fields:
 | exit `key` | A riddle or a pool: the day's is one unseen, `choices` offered; a miss brings the `hint` and greys that answer; it never shuts; its ✕ stands from the first moment (Resolve `pass`: the way on, no reward). |
 | exit `value` · `born` | A name the player gives on the page's card (none ships since the hero was fixed; a `gender` on it is refused); 生辰 → 灵根 (rules/roots.mjs, private, skippable). |
 | exit `game`, `stamina`, `mark`, `ledger`, `set` | A board or fight the page witnesses; toil that costs 体力; a remembered choice; 恩仇簿 entries; state set. |
-| exit `joins` · `sleeps` · `wakes` · `memory` | 银月 found, asleep in the token, woken; a colour memory granted (only from a 鼎). The book's sleep is hers to keep: she is out of the 木牌 otherwise only for a round of a board that declares `needs: "her"` (a task row, a 奇遇 entry; offered from the 木牌 — the page's `hergame` hold, rules/hergame.mjs; Hanli, 2026-10-19). |
+| exit `joins` · `sleeps` · `wakes` · `memory` | 银月 found, asleep in the token, woken; a colour memory granted (only from a 鼎). The book's sleep is hers to keep: she is out of the 木牌 otherwise only for a round of a board that declares `needs: "her"` (a task row, a 奇遇 entry; offered from the 木牌 — the page's `hergame` hold, rules/hergame.mjs; Hanli, 2026-10-19); and her one question a day, § 银月的心事 — Hanli, 2026-12-15). |
 | exit `next` · `stay` · `ends` | Exactly one. |
 
 The lint also refuses an unreachable scene, a chapter with no ending, a
@@ -2291,7 +2291,7 @@ and pay (capped).** Token cost counts: a few rounds, on a cheaper model.
 | **Built** | 今's 聊天 | the 今 line's phone chats, the reverse 二十问 among them: the model asks and guesses (doc/games.md § 今's 聊天) |
 | Later | 天干地支教学 | a teaching board must teach from zero first (no prior knowledge), then test — what the cut 密室 lacked |
 | Later | 猜灯谜 | festivals, both ways |
-| Later | 银月的心事 | her questions → 恩仇簿; no win or loss |
+| **Decided 2026-12-15, not built** | 银月的心事 | one question a day → 恩仇簿 (§ 银月的心事) |
 | Later | 斗嘴 | with 马小宝, judged by rubric |
 | Later | 论道 · 飞花令 | with the 稷下先生, 银月 joins |
 | Later | 说书接龙 | 吴婆婆讲古 |
@@ -2671,6 +2671,31 @@ said, chapter, day, at}` in the save; `said` is the player's own words
 refuse anything else. Ling writes through **Remember** (`keep`/`break` settle a
 诺); authored exits write `ledger`; scenes fill `{恩人}` `{仇人}` and their
 `said`. Guide `tell`: real moments only, one callback a chapter.
+
+## 银月的心事 — her one question a day 【Decided 2026-12-15 · not built】
+
+His ruling (2026-12-15, on the game review KN74EX8Ssr): 「每天可以问一句，答案记进恩仇簿.」
+Why: after 卷一 nothing in the daily loop is the theme (review § 3); 银月 and his own words are
+what only Linggen has (product-spec 准则 0).
+
+- **When.** Once a day (his local date), the first time he opens 灵境 after the book has her
+  (`joins`). Before she joins: none. A day he does not open: none, no backlog.
+- **What.** One question from her, from the token — her voice (本王, proud, never sweet). Two
+  kinds in one authored pool (`worlds/jiuding/xinshi.json`, zh + en, lint-checked): about **him**
+  (his day, his 人间, what he fears or wants) and about **the story** (a choice he made, a person he
+  met — only from scenes he has passed). Never one asked before in his save.
+- **His answer.** Typed on her card, ≤30 chars, his own words. Skippable (「不答」); a skip is
+  nothing, no win, no loss, no 体力, no pay.
+- **Into the 恩仇簿** as a fourth kind **心** (`{who: "yinyue", kind: 心, what: her question,
+  said: his words, day, at}`), shown in the ledger under her. `said` follows the ledger's rule:
+  only what he typed.
+- **She brings it back.** The guide's `tell` may quote one 心 entry in a later scene or fight line
+  (real moments only, one callback a chapter, as the ledger's rule); the words are hers, the
+  `said` is his, verbatim.
+- **Mac and phone, one rule.** The rules decide whether today's question is due
+  (`rules/xinshi.mjs`, Look `xinshi`); the Mac page and the phone's native screen both only show it.
+- **Not now:** folding 本王考考你 and 问签's 银月 line into this (the review's proposal) waits until
+  he has used it a week.
 
 ## 图鉴 — the one picture system 【已建】
 
