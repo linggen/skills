@@ -21,7 +21,7 @@ const WORDS = {
   zh: {
     title: '灵田', close: '关', soil: (s) => `${s}田`, empty: '空着。邻处相生，长得快。', plant: '种', noSeed: '没有种子',
     stages: ['出芽', '抽叶', '成苗', '熟了'], ripe: '熟了', bitten: '银月尝过一株', harvest: '收', bugs: '有虫，停着不长', clear: '除虫', clearCost: '体力 1',
-    dry: '没浇水', water: '浇水', spring: (f, c) => `灵泉 ${f}/${c}`, wet: '浇过了', growing: '长着', open: (l, p) => `${l}可开 · ${p} 灵石`, openAct: '开垄',
+    dry: '没浇水', water: '浇水', spring: (f, c) => `灵泉 ${f}/${c}`, wet: '浇过了', growing: '长着', ripeAt: (t) => `约${t}熟`, tomorrow: '明天', open: (l, p) => `${l}可开 · ${p} 灵石`, openAct: '开垄',
     seeds: '种子', basket: '篓', basketEmpty: '篓里没有灵草', zheng: '狰', todayDone: '都照看过了。', todoRipe: (n) => `${n} 处可收`, todoBugs: (n) => `${n} 处有虫`,
     todoDry: (n) => `${n} 处没浇水`, todoPlant: (n) => `${n} 处空着`, beds: '垄', bedEmpty: '空着', bedBugs: '有虫', sell: '卖', feedZheng: '喂狰', toPot: '入桶', outPot: '取出', pot: '饭桶', fire: '开炉', potMissing: (n) => `还差${n}味`,
     potHint: '点灵草放进饭桶，放满三味才能开炉。', plantTitle: (s) => `种 · ${s}田`, exp: '经验', cap: (l) => `最多到${l}`, tired: '累了，歇着', gate: (n) => `要一颗${n}`, passGate: '给它妖丹',
@@ -31,7 +31,7 @@ const WORDS = {
   en: {
     title: 'Field', close: 'Close', soil: (s) => `${s} bed`, empty: 'Empty. Neighbours feed each other; it grows faster.', plant: 'Plant', noSeed: 'No seeds',
     stages: ['Sprout', 'Leafing', 'Seedling', 'Ripe'], ripe: 'Ripe', bitten: 'Yinyue tasted one', harvest: 'Harvest', bugs: 'Bugs — it has stopped growing', clear: 'Catch bugs', clearCost: '1 stamina',
-    dry: 'Dry', water: 'Water', spring: (f, c) => `Spring ${f}/${c}`, wet: 'Watered', growing: 'Growing', open: (l, p) => `Opens at ${l} · ${p} stones`, openAct: 'Open it',
+    dry: 'Dry', water: 'Water', spring: (f, c) => `Spring ${f}/${c}`, wet: 'Watered', growing: 'Growing', ripeAt: (t) => `ripe about ${t}`, tomorrow: 'tomorrow', open: (l, p) => `Opens at ${l} · ${p} stones`, openAct: 'Open it',
     seeds: 'Seeds', basket: 'Basket', basketEmpty: 'No herbs in the basket', zheng: 'Zheng', todayDone: 'All looked after.', todoRipe: (n) => `${n} ripe`, todoBugs: (n) => `${n} with bugs`,
     todoDry: (n) => `${n} dry`, todoPlant: (n) => `${n} empty`, beds: 'Beds', bedEmpty: 'Empty', bedBugs: 'Bugs', sell: 'Sell', feedZheng: 'Feed Zheng', toPot: 'To the pot', outPot: 'Take out', pot: 'The pot', fire: 'Fire it', potMissing: (n) => `${n} more`,
     potHint: 'Tap herbs into the pot; it takes three to fire.', plantTitle: (s) => `Plant · ${s} bed`, exp: 'Exp', cap: (l) => `Up to ${l}`, tired: 'Tired, resting', gate: (n) => `Needs a ${n}`, passGate: 'Give the core',
@@ -113,7 +113,8 @@ function popHtml(ctx, lt, ui) {
       act = `<button type="button" class="is-jade" data-lt-act="plant" data-lt-i="${p.i}">${esc(w.plant)}</button>`; // the sheet holds the seeds and the shelf
     } else {
       name = `${p.herb.name} ${p.herb.age_name ?? ''}`;
-      const state = p.ripe ? w.ripe : p.bugs ? w.bugs : `${w.stages[stageIndex(p)]} · ${p.wet ? w.wet : w.dry}`;
+      const when = !p.ripe && !p.bugs && p.ripe_at ? ` · ${w.ripeAt(clockOf(p.ripe_at, w))}` : '';
+      const state = p.ripe ? w.ripe : p.bugs ? w.bugs : `${w.stages[stageIndex(p)]} · ${p.wet ? w.wet : w.dry}${when}`;
       line = `${w.soil(p.soil)} · ${state}${p.bitten ? ` · ${w.bitten}` : ''}`;
       if (need === 'harvest') act = `<button type="button" class="is-red" data-lt-act="harvest" data-lt-i="${p.i}">${esc(w.harvest)}</button>`;
       if (need === 'bugs') act = `<button type="button" class="is-red" data-lt-act="bugs" data-lt-i="${p.i}">${esc(w.clear)} · ${esc(w.clearCost)}</button>`;
@@ -122,6 +123,15 @@ function popHtml(ctx, lt, ui) {
     }
   }
   return `<div class="lt-tip" style="left:${at[0]}%;top:${at[1]}%"></div><div class="lt-pop${at[1] < 30 ? ' is-below' : ''}" style="--x:${at[0]};--y:${at[1]}"><div class="lt-pn">${esc(name)}</div>${line ? `<div class="lt-pl">${esc(line)}</div>` : ''}${act ? `<div class="lt-pa">${act}</div>` : ''}</div>`;
+}
+
+/* When a patch will be ripe, on his own clock: 「21:40」 today, 「明天 07:10」 tomorrow, 「12/18 09:00」 later (Look's `ripe_at`, the rules' walk at
+   the present rate — watering or bugs move it, and the next read says so). Hanli 2026-12-15: 「点灵草, 提示一下收获时间?」. */
+function clockOf(iso, w, now = new Date()) {
+  const t = new Date(iso), hm = `${String(t.getHours()).padStart(2, '0')}:${String(t.getMinutes()).padStart(2, '0')}`;
+  const next = new Date(now); next.setDate(now.getDate() + 1);
+  if (t.toDateString() === now.toDateString()) return hm;
+  return t.toDateString() === next.toDateString() ? `${w.tomorrow} ${hm}` : `${t.getMonth() + 1}/${t.getDate()} ${hm}`;
 }
 
 /* 银月 on her stone, and what she last said (hersay.js's line, handed in as `ui.her`) — not while a sheet is up: the sheet lies over the

@@ -57,14 +57,23 @@ test('the way in: nothing before the story opens the field; icon, header chip an
   assert.match(fieldHereHtml({ ...lk, place: { id: lk.lingtian.at } }, 'zh'), /data-lt-open/);
 });
 
-test('no countdown anywhere: neither the drawing nor the controller reads a time left, and the drawn field shows none', () => {
+test('no countdown anywhere: nothing reads a time LEFT; a growing herb\'s tap names the clock time it ripens (Hanli 2026-12-15 「点灵草, 提示一下收获时间?」)', () => {
+  // 「活干完自然结束, 不要倒计时」 (row lWrSyRA5MY) holds: no minutes or hours left, nothing ticking. The one time the page shows is
+  // when a herb will be ripe, as a clock time, in that herb's own popup — read from Look's `ripe_at` by lingtian.js alone.
   for (const f of ['scripts/lingtian.js', 'scripts/lingtian-page.js', 'scripts/lingtian-zheng.js']) {
-    assert.doesNotMatch(read(f).replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, ''), /left_min|ripe_at|next_at|\bleft_h\b/, `${f} reads no time`);
+    const code = read(f).replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, '');
+    assert.doesNotMatch(code, /left_min|next_at|\bleft_h\b/, `${f} reads no time left`);
+    if (f !== 'scripts/lingtian.js') assert.doesNotMatch(code, /ripe_at/, `${f} reads no ripening time`);
   }
   const lk = lookAt(sown(past), hours(2));
   const html = fieldHtml(ctxOf(lk), {});
   assert.doesNotMatch(html, /\d+\s*(分钟|小时|min|hour|h\b)/, 'no minutes or hours on the page');
   assert.doesNotMatch(html, /倒计时|countdown/);
+  const i = lk.lingtian.patches.findIndex(p => p.herb && !p.ripe && !p.bugs && p.ripe_at);
+  assert.ok(i >= 0, 'a growing herb with a ripening time');
+  const pop = fieldHtml(ctxOf(lk), { sel: i });
+  assert.match(pop, /约(明天 |\d+\/\d+ )?\d\d:\d\d熟/, 'its popup names the clock time it ripens');
+  assert.doesNotMatch(pop, /\d+\s*(分钟|小时)/, 'never a time left');
 });
 
 test('the field draws Look\'s facts: a bed\'s state, the work to do, the sign for the next bed, the empty bed asks for a seed', () => {
