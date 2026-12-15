@@ -102,6 +102,8 @@ export function lockedOf(content, state) {
   if (!shut.length) return NONE;
   return shut.length === 1 ? shut[0].systems ?? NONE : [...new Set(shut.flatMap(g => g.systems ?? []))];
 }
+/* One cultivation gate for every hand-seal host; missing save or content fails closed. */
+export const sealsAllowed = (content, state) => Boolean(state?.scene && content?.chapters?.[state.chapter]) && !lockedOf(content, state).includes('cultivation');
 /* The refusal line of the gate that keeps `system` shut here. */
 export const lockSay = (content, state, system) => shutGates(content, state).find(g => (g.systems ?? []).includes(system))?.say ?? null;
 /* A save before the gate holds none of what the gate keeps: an old save that

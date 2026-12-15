@@ -253,12 +253,12 @@ test('a won board lights its pattern: the tupu verb names the patterns won, in t
   const tupu = () => JSON.parse(execFileSync(process.execPath, [new URL('../scripts/rules.mjs', import.meta.url).pathname, 'tupu'], {
     env: { ...process.env, LINGJING_DATA: dir, LINGJING_SAVE: '', LINGJING_CLOUD: '0' }, encoding: 'utf8' }).trim().split('\n').pop());
   const files = () => fs.readdirSync(dir, { recursive: true }).sort().map((f) => [f, fs.statSync(path.join(dir, f)).mtimeMs]);
-  assert.deepEqual(tupu(), { ok: true, canju_mates: [], lingtian_open: false }, 'no save: none won');
+  assert.deepEqual(tupu(), { ok: true, canju_mates: [], lingtian_open: false, sealsAllowed: false }, 'no save: none won');
   assert.deepEqual(files(), [], 'and none made');
   fs.writeFileSync(path.join(dir, 'state.json'), JSON.stringify(won));
   const before = files();
   const order = (ks) => ks.sort((a, b) => SERIES.order.indexOf(a) - SERIES.order.indexOf(b));
-  assert.deepEqual(tupu(), { ok: true, canju_mates: order([...new Set([byId[dealt].mate, 'shouhe'])]), lingtian_open: true }); // this save is played far past wm-yaoyuan: the 图谱 offers 灵田
+  assert.deepEqual(tupu(), { ok: true, canju_mates: order([...new Set([byId[dealt].mate, 'shouhe'])]), lingtian_open: true, sealsAllowed: true }); // this save is played far past wm-yaoyuan: the 图谱 offers 灵田
   assert.deepEqual(files(), before, 'a read: nothing written');
   fs.rmSync(dir, { recursive: true, force: true });
 });

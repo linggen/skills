@@ -69,10 +69,10 @@ test('no camera → no dock: nothing drawn, and the game is the same game', asyn
     const h = await import('../scripts/games/jieyin/helper.js');
     return { offerSeals: (o) => h.offerSeals({ ...o, available: async () => false }) };
   };
-  const r = await offerJieyin(host, box, { lang: 'zh', now: () => ({ g: null }), marks: [], toast() {}, paused: () => false, aside: () => false, load });
+  const r = await offerJieyin(host, box, { allowed: true, lang: 'zh', now: () => ({ g: null }), marks: [], toast() {}, paused: () => false, aside: () => false, load });
   assert.equal(r, null);
   assert.equal(drawn.length, 0);
-  assert.equal(await offerJieyin({ ...host, moves: [] }, box, { now: () => ({}) }), null, 'no move here: nothing either');
+  assert.equal(await offerJieyin({ ...host, moves: [] }, box, { allowed: true, now: () => ({}) }), null, 'no move here: nothing either');
 });
 
 /* Every level, no camera (or the seals never made): the human bot plays it through as before. */
@@ -105,7 +105,7 @@ test('the dock is handed ids the 手势斗法 kit knows: every 守家 move is a 
   }
   let handed = null;
   const box = { ownerDocument: { defaultView: globalThis } };
-  await offerJieyin(kit.hosts.shoulu, box, { lang: 'zh', now: () => ({ g: null }), toast() {}, load: async () => ({ offerSeals: async (o) => { handed = o.moves; return null; } }) });
+  await offerJieyin(kit.hosts.shoulu, box, { allowed: true, lang: 'zh', now: () => ({ g: null }), toast() {}, load: async () => ({ offerSeals: async (o) => { handed = o.moves; return null; } }) });
   assert.ok(handed.every((m) => typeof m === 'string'), 'ids, not rows');
 });
 

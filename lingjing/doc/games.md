@@ -645,6 +645,8 @@ His ask: 「不只是剑诀往前戳, 一些手势都可以类似处理, 往前�
 
 ## 结印 — hand seals at the camera (10-21)
 
+**2026-12-15:** Before 入门, tower boards offer no hand seals, camera, dock or lead line; after it their existing rules apply.
+
 Hanli 10-21: 「做一个测试一下, 好玩的话, 可以在守墙里面, 让用户结印发火弹帮忙打怪」, then 「很好玩啊」「可以作为lingjing的一个亮点」
 「放进去」 — in 卷一's launch scope. Two homes: the 游戏厅 prototype (`jieyin`, group 主力, type 结印) and **守墙关's helper**
 (below). The player makes 掐诀 seals at the camera; **剑诀 · 申文 · 午文** in order cast a

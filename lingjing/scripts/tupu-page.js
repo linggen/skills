@@ -12,7 +12,7 @@ import { esc } from './esc.js';
 import { forInput } from './games/kit/device.js';
 import { mountPure } from './games/mount.js';
 import { askOf, playAlone, restartOf, timedOf, tallOf } from './games/shell.js';
-import { arcadeDeal, arcadeLevelDeal, arcadePlayUrl, keptAdd, keptRead } from './arcade-board.js';
+import { arcadeDeal, arcadeLevelDeal, arcadePlayUrl, arcadeSealsDeal, keptAdd, keptRead } from './arcade-board.js';
 import { devPrefetch } from './games/prefetch-ling.js';
 import { gameTiles, huiOfRow, huiTable, huiTag, kitIdsOf, playableRow } from './arcade-catalog.js';
 import { entryFiles, ladderEntryId, tablesOf, tupu, tupuContext } from './tupu-catalog.js';
@@ -227,9 +227,10 @@ async function cardHrefs(reg, model, opts) {
 /* What the save has won of a ladder the 图谱 names — 残局's patterns (the `tupu` verb, rules.mjs tupuRead: a read that writes
    nothing, not even a missing save; the scratch save of `save=` rides along, rules.js): the entries lit. Null where the page cannot
    ask (no engine): nothing lit, nothing dimmed. */
+const readTupu = () => verb('tupu');
 async function wonEntries() {
   try {
-    const out = await verb('tupu');
+    const out = await readTupu();
     fieldOpen = Boolean(out?.ok && out.lingtian_open);
     return out?.ok ? new Set((out.canju_mates ?? []).map((k) => ladderEntryId('xiangqi', k))) : null;
   } catch { return null; }
@@ -278,7 +279,8 @@ async function playPage(level, old) {
   const foe = mod?.meta?.pick ? at?.rest ?? null : null;
   const lv = at?.lv ?? (mod?.meta?.pick ? null : at?.rest ?? null);
   // a board history keeps (旧版) brings its own levels: a module that reads its row of games.json alone finds only what plays now
-  const data = lv != null ? arcadeLevelDeal(reg, row, lv) : { ...(old && Array.isArray(row.levels) ? { levels: row.levels } : {}), ...arcadeDeal(row) };
+  const gate = await readTupu().catch(() => null);
+  const data = arcadeSealsDeal(lv != null ? arcadeLevelDeal(reg, row, lv) : { ...(old && Array.isArray(row.levels) ? { levels: row.levels } : {}), ...arcadeDeal(row) }, gate);
   if (mod?.meta?.pick && !/^[\w@/-]+$/.test(foe ?? '')) { pickPage(id, row, mod); return; }
   // The game plays in the one shell (games/shell.js) the story's card wears too: its title, type and how-to in
   // the bar (beside a tall board on a Mac, so the board gets the height — Hanli 10-20: 「mac上游戏画面可以大一点」),

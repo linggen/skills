@@ -7,6 +7,15 @@ import { readFileSync } from 'node:fs';
 import { leadLine, offerSeals } from '../scripts/games/jieyin/helper.js';
 import { leadWith } from '../scripts/games/jieyin/lead.js';
 import { iconSvg, posesOf } from '../scripts/games/jieyin/pose.js';
+import { loadContent } from '../scripts/content.mjs';
+import { lockedOf, newState, sealsAllowed } from '../scripts/state.mjs';
+import { arcadeSealsDeal, withArcade } from '../scripts/arcade-board.js';
+import { drawerLook } from '../scripts/rules/drawer.mjs';
+import { dealOf } from '../scripts/rules/look.mjs';
+import { TO_WAIMEN, walk } from './prologue.mjs';
+import { offerJieyin as offerBeans } from '../scripts/games/sadoushou.js';
+import { offerJieyin as offerWall } from '../scripts/games/shouqiang.js';
+import { offerJieyin as offerHome } from '../scripts/games/shoulu.js';
 
 const kit = JSON.parse(readFileSync(new URL('../worlds/jiuding/levels/jieyin.json', import.meta.url), 'utf8'));
 
@@ -45,6 +54,65 @@ function camLog() {
   return { log, make: () => ({ start: async () => { log.push('start'); }, pause: () => log.push('pause'), close: () => log.push('close'), setFps: (n) => log.push(`fps ${n}`) }) };
 }
 
+test('story deals carry the cultivation gate to all three hosts', async () => {
+  const content = loadContent(), now = new Date('2026-12-15T12:00:00Z');
+  const start = newState(content, 'zh', now), before = { ...start, scene: '00-zaotai' };
+  const after = walk(start, TO_WAIMEN, content, now);
+  assert.ok(lockedOf(content, before).includes('cultivation'));
+  assert.ok(!lockedOf(content, after).includes('cultivation'));
+  const task = content.tasks.tasks.find((t) => t.id === 'masan-zaotai');
+  const game = { jieyinState: () => ({ on: true, ready: true }), jieyin: () => true, paused: () => false, picking: () => false, say() {} };
+  const box = { ownerDocument: { defaultView: {} } };
+  for (const [id, offer] of [['sadoushou', offerBeans], ['shouqiang', offerWall], ['shoulu', offerHome]]) {
+    for (const [state, expected] of [[before, false], [after, true]]) {
+      const deal = dealOf(content, { ...task, game: id }, state, now).deal;
+      assert.equal(deal.sealsAllowed, expected, id);
+      let got;
+      const opts = { lang: 'zh', game, allowed: deal.sealsAllowed, now: () => ({}), load: async () => ({ offerSeals: async (o) => { got = o; return null; } }) };
+      const cfg = id === 'sadoushou' ? { jieyin: { moves: [{ id: 'feijian' }] } } : id === 'shouqiang' ? { jieyin: { moves: [{ id: 'feijian' }], cast: 'feijian' } } : { moves: [{ id: 'feijian' }], cast: 'feijian' };
+      await offer(cfg, box, opts);
+      assert.equal(got?.allowed, expected ? true : undefined, id);
+    }
+  }
+});
+
+test('drawer and atlas take the same save gate, including an already open drawer round', () => {
+  const content = loadContent(), now = new Date('2026-12-15T12:00:00Z');
+  const start = newState(content, 'zh', now);
+  const after = walk(start, TO_WAIMEN, content, now);
+  for (const [state, expected] of [[{ ...start, scene: '00-zaotai' }, false], [after, true]]) {
+    const s = { ...state, drawer: { seq: 0, round: { id: 'story:masan-zaotai', rid: 'r0', kind: 'story', task: 'masan-zaotai', cost: 0 } } };
+    assert.equal(drawerLook(content, s, now).round.open.arg, 'masan-zaotai');
+    assert.equal(dealOf(content, content.tasks.tasks.find(t => t.id === 'masan-zaotai'), s, now).deal.sealsAllowed, expected);
+    const answer = { ok: true, sealsAllowed: sealsAllowed(content, s) };
+    assert.equal(arcadeSealsDeal({ sealsAllowed: !expected }, answer).sealsAllowed, expected);
+    assert.equal(withArcade({ tasks: [], ...answer }, 'sadoushou').tasks[0].deal.sealsAllowed, expected);
+  }
+  assert.equal(arcadeSealsDeal({}, null).sealsAllowed, false);
+});
+
+test('a missing gate answer never inspects the camera', async () => {
+  let checked = false;
+  const { host } = page();
+  assert.equal(await offerSeals({ host, moves: ['feijian'], available: async () => { checked = true; return false; } }), null);
+  assert.equal(checked, false);
+  for (const offer of [offerBeans, offerWall, offerHome]) {
+    let loaded = false;
+    assert.equal(await offer({}, {}, { load: async () => { loaded = true; } }), null);
+    assert.equal(loaded, false);
+  }
+});
+
+test('a shut story gate refuses the offer before inspecting the camera', async () => {
+  const { host } = page();
+  let checked = false;
+  const h = await offerSeals({ host, allowed: false, moves: ['feijian'], available: async () => { checked = true; return true; } });
+  assert.equal(h, null);
+  assert.equal(checked, false);
+  assert.deepEqual(host.appended, []);
+  assert.equal(await leadWith('故事。', Promise.resolve(h), 'boss'), '故事。');
+});
+
 test('the lead card\'s line: rest — a 大妖 out; intense — any time; both languages', () => {
   assert.match(leadLine(kit, 'rest', 'zh'), /大妖出场时.*结印/);
   assert.match(leadLine(kit, 'intense', 'zh'), /随时.*结印/);
@@ -67,7 +135,7 @@ test('every host joins it the same way (jieyin/lead.js): after the story\'s line
 test('the button wears the next move\'s gesture; where the tap is still wanted (prompt, no lead line) a bubble points at it, gone on the tap; the next level the dock opens by itself, its own bubble says so', async () => withFetch(async () => {
   const { host, frame } = page();
   let lv = 'a';
-  const h = await offerSeals({ host, moves: ['feijian'], available: async () => true, eyeOf, permission: async () => 'prompt', store: memStore(), level: () => lv, state: () => ({ on: true, ready: true, cool: 0, coolOf: 6 }) });
+  const h = await offerSeals({ allowed: true, host, moves: ['feijian'], available: async () => true, eyeOf, permission: async () => 'prompt', store: memStore(), level: () => lv, state: () => ({ on: true, ready: true, cool: 0, coolOf: 6 }) });
   const [btn, dock] = host.appended, [callout] = btn.kids, live = dock.kids.find((k) => k.className === 'jyh-callout');
   assert.equal(callout.className, 'jyh-callout', 'the bubble rides on the button (every host, any width)');
   assert.match(btn.innerHTML, /jyh-icon.*<svg class="jy-hand"/s, 'a hand drawn on the button');
@@ -103,7 +171,7 @@ test('a host may hand its rows (撒豆布阵 · 守家): the dock reads each as 
   const sad = JSON.parse(readFileSync(new URL('../worlds/jiuding/levels/sadoushou.json', import.meta.url), 'utf8'));
   const { host } = page();
   const { movesOf, jieyinOf } = await import('../scripts/games/sadoushou/core.js'); // the level's moves from the kit's named set (10-22)
-  const h = await offerSeals({ host, moves: movesOf(sad, sad.levels[0]), available: async () => true, eyeOf });
+  const h = await offerSeals({ allowed: true, host, moves: movesOf(sad, sad.levels[0]), available: async () => true, eyeOf });
   assert.ok(h, 'a handle');
   assert.equal(host.appended[0].className, 'jyh-btn');
   h.close();
@@ -111,7 +179,7 @@ test('a host may hand its rows (撒豆布阵 · 守家): the dock reads each as 
   const calls = [];
   let got = null;
   const game = { jieyinState: () => ({ on: true, ready: true }), jieyin: (id, lane) => { calls.push([id, lane]); return true; }, fizzle() {}, paused: () => false, picking: () => false, say() {} };
-  await offerJieyin({ ...sad.levels[0], jieyin: jieyinOf(sad, sad.levels[0]) }, { ownerDocument: { defaultView: globalThis } }, { lang: 'zh', game, load: async () => ({ offerSeals: async (o) => { got = o; return null; } }) });
+  await offerJieyin({ ...sad.levels[0], jieyin: jieyinOf(sad, sad.levels[0]) }, { ownerDocument: { defaultView: globalThis } }, { allowed: true, lang: 'zh', game, load: async () => ({ offerSeals: async (o) => { got = o; return null; } }) });
   got.cast({ type: 'cast', move: 'huodan', lane: 'left' });
   assert.deepEqual(calls, [['huodan', 'left']]);
 }));
@@ -120,7 +188,7 @@ test('while the host is paused (its lead card, the shell\'s bar) nothing shows a
   const { host, frame } = page();
   let still = true;
   const said = [];
-  await offerSeals({ host, moves: ['feijian'], available: async () => true, eyeOf, permission: async () => 'prompt', store: memStore(), paused: () => still, call: () => '大妖来了', say: (x) => said.push(x), state: () => ({ on: true, ready: true, cool: 0, coolOf: 6 }) });
+  await offerSeals({ allowed: true, host, moves: ['feijian'], available: async () => true, eyeOf, permission: async () => 'prompt', store: memStore(), paused: () => still, call: () => '大妖来了', say: (x) => said.push(x), state: () => ({ on: true, ready: true, cool: 0, coolOf: 6 }) });
   const [btn] = host.appended, [callout] = btn.kids;
   await frame(3);
   assert.equal(btn.hidden, true, 'paused: no button');
@@ -138,7 +206,7 @@ test('while the host is paused (its lead card, the shell\'s bar) nothing shows a
 const BOSS = { on: true, ready: true, cool: 0, coolOf: 6 }, NONE = { on: false, ready: false, cool: 0, coolOf: 6 };
 const auto = async ({ permission, store = memStore(), paused = () => false, st = () => BOSS, lead = false } = {}) => {
   const { host, frame } = page(), eye = camLog();
-  const h = await offerSeals({ host, moves: ['feijian'], available: async () => true, eyeOf: eye.make, permission, store, paused, state: st });
+  const h = await offerSeals({ allowed: true, host, moves: ['feijian'], available: async () => true, eyeOf: eye.make, permission, store, paused, state: st });
   if (h && lead) h.lead('boss'); // the host's lead card took the line
   return { h, host, frame, eye, store, btn: host.appended[0], dock: host.appended[1] };
 };
@@ -179,13 +247,13 @@ test('denied by the browser: no 结印 at all, nothing drawn; refused at the ask
   assert.equal(h, null);
   assert.equal(host.appended.length, 0, 'the game as without a camera');
   const { host: h2, frame } = page(), store = memStore();
-  await offerSeals({ host: h2, moves: ['feijian'], available: async () => true, permission: async () => 'granted', store, state: () => BOSS,
+  await offerSeals({ allowed: true, host: h2, moves: ['feijian'], available: async () => true, permission: async () => 'granted', store, state: () => BOSS,
     eyeOf: () => ({ start: async () => { throw Object.assign(new Error('denied'), { reason: 'denied' }); }, pause() {}, close() {}, setFps() {} }) });
   await frame(3);
   assert.ok(h2.appended[0].removed && h2.appended[1].removed, 'the corner goes');
   assert.equal(store.v, 'off', 'never asked by itself again');
   const { host: h3, frame: f3 } = page(), s3 = memStore();
-  await offerSeals({ host: h3, moves: ['feijian'], available: async () => true, permission: async () => 'granted', store: s3, state: () => BOSS,
+  await offerSeals({ allowed: true, host: h3, moves: ['feijian'], available: async () => true, permission: async () => 'granted', store: s3, state: () => BOSS,
     eyeOf: () => ({ start: async () => { throw Object.assign(new Error('model'), { reason: 'model' }); }, pause() {}, close() {}, setFps() {} }) });
   await f3(3);
   assert.equal(s3.v, null, 'a failed model is not his choice');
@@ -270,7 +338,7 @@ test('the box stands in the shell\'s side, off the field; a re-laid frame takes 
   const slot = (n) => { const s = el('div', host.ownerDocument); s.name = n; s.appended = []; s.append = (...xs) => s.appended.push(...xs); return s; };
   let side = slot('a');
   host.closest = (sel) => (sel === '.gshell' ? { querySelector: (q) => (q.includes('data-shell-side') ? side : null) } : null);
-  const h = await offerSeals({ host, moves: ['feijian'], feed: true, available: async () => true, state: () => ({ on: true, ready: true, cool: 0, coolOf: 6 }) });
+  const h = await offerSeals({ allowed: true, host, moves: ['feijian'], feed: true, available: async () => true, state: () => ({ on: true, ready: true, cool: 0, coolOf: 6 }) });
   await frame(2);
   assert.equal(host.appended.length, 0, 'nothing on the field');
   assert.equal(side.appended.length, 4, 'button, its bubble, the box, the ready card — in the side');
@@ -285,7 +353,7 @@ test('the box stands in the shell\'s side, off the field; a re-laid frame takes 
 test('a cast flown: the box holds in the move\'s light with 「成」, then steps away for the rest', async () => withFetch(async () => {
   const { host, frame } = page();
   let cool = 0;
-  const h = await offerSeals({ host, moves: ['feijian'], feed: true, available: async () => true, cast: () => { cool = 10; return true; },
+  const h = await offerSeals({ allowed: true, host, moves: ['feijian'], feed: true, available: async () => true, cast: () => { cool = 10; return true; },
     state: () => ({ on: true, ready: cool <= 0, cool, coolOf: 10 }) });
   await frame(2);
   const dock = host.appended[1];
@@ -307,7 +375,7 @@ test('the ready card (Hanli 10-28: 「结手印前给一个提示, 让用户准�
   const { host, frame } = page();
   const cam = camLog();
   let st = { on: false, soon: true, ready: false, cool: 0, coolOf: 6 };
-  const h = await offerSeals({ host, moves: ['feijian'], available: async () => true, eyeOf: cam.make, permission: async () => 'granted', store: memStore(), state: () => st });
+  const h = await offerSeals({ allowed: true, host, moves: ['feijian'], available: async () => true, eyeOf: cam.make, permission: async () => 'granted', store: memStore(), state: () => st });
   await frame(2);
   const card = host.appended[2];
   assert.equal(card.hidden, false, 'the card is up');
@@ -326,7 +394,7 @@ test('the ready card (Hanli 10-28: 「结手印前给一个提示, 让用户准�
 test('the ready card with the camera switched off: its button switches it on now', async () => withFetch(async () => {
   const { host, frame } = page();
   const cam = camLog();
-  const h = await offerSeals({ host, moves: ['feijian'], available: async () => true, eyeOf: cam.make, permission: async () => 'granted', store: memStore('off'),
+  const h = await offerSeals({ allowed: true, host, moves: ['feijian'], available: async () => true, eyeOf: cam.make, permission: async () => 'granted', store: memStore('off'),
     state: () => ({ on: false, soon: true, ready: false, cool: 0, coolOf: 6 }) });
   await frame(2);
   const card = host.appended[2], on = card.querySelector('.jyh-soon-on');
@@ -351,7 +419,7 @@ const PHONE = '?dev=1&hands=1', DESK = '?dev=1&hands=2';
 async function asking({ moves, search = PHONE, state = () => READY, onCast = () => true }) {
   const { host, frame } = page(), casts = [], said = [];
   host.ownerDocument.defaultView.location = { search };
-  const h = await offerSeals({ host, moves, feed: true, available: async () => true, state, say: (x) => said.push(x), cast: (e) => { casts.push(e.move); return onCast(e); } });
+  const h = await offerSeals({ allowed: true, host, moves, feed: true, available: async () => true, state, say: (x) => said.push(x), cast: (e) => { casts.push(e.move); return onCast(e); } });
   const win = host.ownerDocument.defaultView, [btn, dock, soon] = host.appended;
   const fire = async (id) => { const ok = win.jieyinFeed.cast(id); await frame(1); return ok; };
   const hold = async (seal, n = 50) => {

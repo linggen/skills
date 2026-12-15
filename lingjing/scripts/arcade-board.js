@@ -17,6 +17,9 @@ export function arcadeLevels(reg, row, kit = null, lang = 'zh') {
   return levels.filter(l => !l.story && !l.realm).map((l, i) => ({ lv: l.id ?? String(i + 1), name: name(l) }));
 }
 
+// The 图谱 and 游戏厅 take only the rules' explicit answer, never a row's override.
+export const arcadeSealsDeal = (data, answer) => ({ ...data, sealsAllowed: answer?.ok === true && answer.sealsAllowed === true });
+
 export function arcadeLevelDeal(reg, row, lv) {
   const own = row.data ?? {};
   const entry = !row.ladder && !(row.task && Array.isArray(row.levels)) && reg.series?.[row.id] ? seriesLevels({ games: reg }, row.id).find(x => x.level.id === lv) : null;
@@ -92,7 +95,7 @@ export function withArcade(look, game, { row = null, title = null } = {}) {
   if (!look || !game) return look;
   const id = `${ARCADE_PREFIX}${game}`;
   if ((look.tasks ?? []).some((t) => t.id === id)) return look;
-  const deal = { ...(row?.data ?? {}), who: 'yinyue', fixed: true };
+  const deal = { ...(row?.data ?? {}), who: 'yinyue', fixed: true, sealsAllowed: look.sealsAllowed === true };
   const task = { id, kind: 'board', game, status: 'offered', light: true, open: true, her: true, hosted: true, title: title ?? game, deal };
   // …and on the stage Look drew (its `stage`, the rules' reading — made without the 试玩, so the page stood only what the
   // save had: 泗水岸's 降妖, the 试玩 left in the tray, 11-02): first of the games here, so it takes the slot.
