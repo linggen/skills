@@ -31,12 +31,14 @@ import { MATES } from './games/xiangqi-puzzles.js';
 export function tablesOf(reg) {
   const t = reg?.tupu ?? {}, secs = (list) => (list ?? []).map((x) => [x.title, x.kinds]);
   return {
-    prime: (t.prime ?? []).map((x) => [x.mechanic, x.fam, x.name ?? { zh: x.mechanic }]), fams: t.fams ?? {}, icons: t.icons ?? [], items: secs(t.items), skills: secs(t.skills),
+    prime: (t.prime ?? []).map((x) => [x.mechanic, x.fam, x.name ?? { zh: x.mechanic }, [x.mechanic, ...(x.also ?? [])]]), fams: t.fams ?? {}, icons: t.icons ?? [], items: secs(t.items), skills: secs(t.skills),
     taskFiles: t.task_files ?? [], placeFiles: t.place_files ?? [], order: t.order ?? [], beside: t.beside ?? [],
   };
 }
 /** A type's family (a card's colour): a 精品 type's letters, a type's own (`fams`), else 'other'. */
-export const famOf = (tables, mechanic) => tables.prime.find(([m]) => m === mechanic)?.[1] ?? tables.fams[mechanic] ?? 'other';
+/** A 精品 type holds its own mechanic and any it names `also` (节奏: 砸寨's 投掷 too) — the one match of a game to its type. */
+const inType = (type, mechanic) => type[3].includes(mechanic);
+export const famOf = (tables, mechanic) => tables.prime.find((x) => inType(x, mechanic))?.[1] ?? tables.fams[mechanic] ?? 'other';
 
 /* ── the reading order ── */
 
@@ -517,8 +519,8 @@ const byWeight = (tiles) => tiles.map((t, i) => [t, i]).sort((a, b) => tileWeigh
 export function gamesView(ctx, tiles) {
   const game = (t) => ({ id: t.id, tile: t, mechanic: t.mechanic, fam: famOf(ctx.tables, t.mechanic), cards: byRealm(gameCards(ctx, t)) });
   return {
-    prime: ctx.tables.prime.map(([mechanic, fam]) => ({ mechanic, fam, games: byWeight(tiles.filter((t) => t.mechanic === mechanic)).map(game) })).filter((s) => s.games.length),
-    other: byWeight(tiles.filter((t) => !ctx.tables.prime.some(([m]) => m === t.mechanic))).map(game),
+    prime: ctx.tables.prime.map((x) => ({ mechanic: x[0], fam: x[1], games: byWeight(tiles.filter((t) => inType(x, t.mechanic))).map(game) })).filter((s) => s.games.length),
+    other: byWeight(tiles.filter((t) => !ctx.tables.prime.some((x) => inType(x, t.mechanic)))).map(game),
   };
 }
 

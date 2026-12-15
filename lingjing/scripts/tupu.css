@@ -1,7 +1,7 @@
 /* 图谱 (tupu.js) — the 游戏厅's four card views, in the house look: rice paper, ink, a cinnabar seal. A level is a small card of
    icons; on a phone (430 px) two cards a row, the side panel a sheet at the foot. */
 .arcade:has(.tupu) { max-width: 1280px; }
-.tupu { --tp-td: #2E7A57; --tp-df: #B03A2B; --tp-gd: #8A6224; --tp-dg: #3A6CA3; --tp-other: #9A9284; --tp-chat: #9A9284; --tp-beat: var(--line); --tp-beside: var(--seal); }
+.tupu { --tp-td: #2E7A57; --tp-df: #B03A2B; --tp-gd: #8A6224; --tp-dg: #3A6CA3; --tp-jz: #7A4E9A; --tp-other: #9A9284; --tp-chat: #9A9284; --tp-beat: var(--line); --tp-beside: var(--seal); }
 .tp-legend { display: flex; gap: 10px; flex-wrap: wrap; font-size: 12px; color: var(--dim); margin: 0 0 8px; }
 .tp-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; }
 .tp-gapkey i { background: none !important; border-left: 3px solid #d9534f; border-radius: 0; }

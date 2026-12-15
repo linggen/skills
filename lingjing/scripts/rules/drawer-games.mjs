@@ -26,7 +26,6 @@ import { gamesEver } from './rotation.mjs';
 import { boardVaries, wonEver } from './pool.mjs';
 import { tideCost, tideEntry } from './shouchao.mjs';
 import { boutEntry } from './qiecuo.mjs';
-import { kaoCost, kaoEntry, kaoHeld } from './kao.mjs';
 import { yaoshouEntry, yaoshouDrop } from './yaoshou.mjs';
 import { hostedOpen } from './tasks.mjs';
 import { encounterOf } from './world.mjs';
@@ -130,15 +129,7 @@ export const CATALOGUE = [
     takes: (verb, args, r, state) => !state?.mijing?.run && boardTakes(verb, args, r),
     ends: (verb, args, r, result, state) => (state?.mijing?.run ? null : boardEnds(verb, args, r, result)),
   }),
-  // 本王考考你 (rules/kao.mjs): she has him draw a thing they met; `kao open` deals the word, `kao miss` ends it unwon.
-  board('kao', {
-    entries: (content, state) => kaoEntry(content, state),
-    cost: content => kaoCost(content),
-    held: (content, state) => kaoHeld(content, state),
-    takes: (verb, args, r) => verb === 'kao' || boardTakes(verb, args, r),
-    ends: (verb, args, r, result) => (verb === 'kao' && args.action === 'miss' && result?.ok !== false ? 'lost' : boardEnds(verb, args, r, result)),
-    drop: (s, content, r) => { dropWin(s, content, r); if (s.kao?.open) s.kao = { ...s.kao, open: null }; },
-  }),
+  // 本王考考你 left the drawer 2026-12-15 (Hanli: 「抽屉里的本王考考你 从抽屉里拿掉」).
   // 妖兽出没 (rules/yaoshou.mjs): one beast of 后山 · 上山路's pool (`at`: play walks him there) — a card duel, or its
   // wave's board (rules/forms.mjs), as the pool deals it once the round is open.
   {
