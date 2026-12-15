@@ -10,7 +10,7 @@ import { boardCost, newState, staminaCost } from '../scripts/state.mjs';
 import { stonesAt } from '../scripts/rules/playpay.mjs';
 import { look, playTo, VERBS } from '../scripts/rules.mjs';
 import { drawerEntries } from '../scripts/rules/drawer.mjs';
-import { beastOpen, shouchaoHosted, tideRows, tonight, wallKit } from '../scripts/rules/shouchao.mjs';
+import { beastOpen, markOf, shouchaoHosted, tideRows, tonight, wallKit } from '../scripts/rules/shouchao.mjs';
 import { levelDealt } from '../scripts/games/shouqiang.js';
 import { TIDES } from '../scripts/games/tide.js';
 import { sceneGame, stageCards } from '../scripts/stage.mjs';
@@ -149,6 +149,17 @@ test('each night is the next tide row; past them a night a 主力 塔防 kit mak
   const turning = T.shouchao.rotation.filter((k) => TIDES[k.game]).length;
   if (turning > 1) for (let i = 1; i < made.length; i += 1) assert.notEqual(made[i].game, made[i - 1].game, 'never the same kit two nights running');
   assert.equal(new Set(s.shouchao.seen).size, s.shouchao.seen.length, 'never the same layout twice');
+  // What is kept of a layout is a short mark, not its sig (a save stays small after years of nights).
+  assert.ok(s.shouchao.seen.every((m) => m.startsWith('#') && m.length < 16), JSON.stringify(s.shouchao.seen));
+  // A save from before kept whole sigs: tonight's layout held that way is not dealt again either.
+  const next = tonight(content, s);
+  assert.ok(next?.sig, 'a made night has a sig');
+  {
+    const old = { ...s, shouchao: { ...s.shouchao, seen: [...s.shouchao.seen, next.sig] } };
+    assert.notEqual(tonight(content, old)?.sig, next.sig, 'an old whole sig still counts as held');
+    const marked = { ...s, shouchao: { ...s.shouchao, seen: [...s.shouchao.seen, markOf(next.sig)] } };
+    assert.notEqual(tonight(content, marked)?.sig, next.sig, 'its mark counts the same');
+  }
   // The game lays a 守墙关 night over the row (games/shouqiang.js levelDealt): the night's title.
   const wall = made.find((x) => x.game === 'shouqiang');
   if (wall) assert.match(levelDealt(kit, wall.deal, '').title.zh, /第\d+潮/);

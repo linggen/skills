@@ -187,9 +187,14 @@ function makeOnce(content, game, table, ask, openKey) {
   }
   return made.get(key);
 }
+/* What `seen` keeps of a layout: a short mark of its `sig`, not the sig (≈200 bytes a night, 2000 nights kept, was most of
+   a save's growth). A save from before keeps whole sigs; `madeNight` reads both. Two layouts sharing a mark only means
+   one is not dealt — the maker makes another. */
+export const markOf = sig => `#${hashOf(String(sig)).toString(36)}.${String(sig).length.toString(36)}`;
+
 function madeNight(content, state, c, k, n, boss) {
   const { leader } = finaleOf(c, n);
-  const held = state.shouchao ?? {}, seen = new Set(held.seen ?? []), maker = TIDES[k.game], table = tableOf(content, k.game);
+  const held = state.shouchao ?? {}, kept = new Set(held.seen ?? []), seen = { has: sig => kept.has(sig) || kept.has(markOf(sig)) }, maker = TIDES[k.game], table = tableOf(content, k.game);
   const band = tideRung(content, c, state);
   // First the kit's stored levels of his rung (levels/tide.json, tools/tide-levels.mjs: each proven, made at a tier of the
   // band with the rung's ask), in order — a 大妖's night its next boss level, any other night its next plain one — of
@@ -305,7 +310,7 @@ export function shouchaoDone(state, content, ctx, id) {
     ...held, n: night.n, told: true,
     ...(night.row ? { won: [...(held.won ?? []), night.row.id] } : {}),
     // the layouts held (never dealt again), the nights each kit has had (its turn), the kit last played (never twice running)
-    seen: [...(held.seen ?? []), night.sig].slice(-(c.remember ?? 2000)),
+    seen: [...(held.seen ?? []), markOf(night.sig)].slice(-(c.remember ?? 2000)),
     kits: { ...(held.kits ?? {}), [night.game]: (held.kits?.[night.game] ?? 0) + 1 }, last: night.game,
   };
   delete s.shouchao.risen; delete s.shouchao.at; delete s.shouchao.day;
