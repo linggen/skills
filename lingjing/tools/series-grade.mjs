@@ -57,7 +57,6 @@ const FILE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../worl
      picture), a quarter more where it fades as he works (`fade`, 石室四壁), and ten for each 锔钉 (锔: where each goes is
      reckoned across every crack) — games/pintu.js piecesOf. The incense (`par`) is not counted: every level past 练气零层
      burns one (games/pintu.js).
-   - `leaks_a_second` (捉虫/接雨): the leaks to catch a second of the night, `need` over `limit` (games/rain.js).
    - `room` (砸寨's 柴房): one pull in how many reaches the level's tightest target — 1 ÷ its room (tools/zhazhai/bot.mjs
      windowOf: the share of a pull grid whose flight reaches the pile a weasel hides in, or a soft spot, clear of all else),
      measured when the bundle is built (games/zhazhai/levels.json) and copied on the registry's level with its `ammo`
@@ -122,7 +121,6 @@ export const SCORES = {
   mate_board: level => 10 * Math.max(...level.puzzles.map(id => PUZZLE[id].n ?? PUZZLE[id].depth)) + Number(level.cap),
   moves: level => (level.layouts ? Math.max(...(level.layouts[1] ?? Object.values(level.layouts)[0]).map(g => movesOf(g, level))) : fewestOf(level)),
   pieces: piecesOf,
-  leaks_a_second: level => r3((1000 * level.need) / level.limit),
   room: level => r3(1 / level.room),
   marks_a_second: (level, els) => r3((els.length * Number(level.bpm) * Number(level.div)) / (60 * String(level.chart).replace(/[\s|]/g, '').length)),
   herb_board: level => level.pairs * (1 + ['turns', 'stacks', 'order', 'clock', 'spoiled'].filter(k => (Array.isArray(level[k]) ? level[k].length : level[k]) > 0).length / 2),

@@ -520,8 +520,7 @@
       "done_line": { "zh": "成了。", "en": "Done." }
     },
     {
-      "id": "yaoyuan-zhuochong", "kind": "board", "game": "rain", "period": "day", "hosted": true, "varies": true,
-      "_varies": "药园捉虫 (Hanli 10-27: 「可以, 加吧」): one of the 打地鼠 kit's 药园 rungs (games.json the daily rain row's levels), its level the game's series by his realm (games.json `series.rain`, rules/series.mjs levelFor); a new day's rain each time. Was a climb of its own until 2026-12-06.",
+      "id": "yaoyuan-zhuochong", "kind": "board", "game": "rain", "period": "day", "hosted": true,
       "title": { "zh": "捉虫 · 药园的架子底下", "en": "Grubs · Under the herb garden's trellises" },
       "how": {"zh": "哪架的叶子抖了，虫就要往下掉：点哪架，把竹篓递到底下接住；叶子不抖的地方，白递。篓满了自己回到手边。", "en": "Where a trellis's leaves shake, a grub is about to drop: tap it to hold the basket under. Where nothing shakes, the reach is wasted. A full basket comes back to hand by itself."},
       "grant": { "table": "game", "units": 2.5, "ls": 1.5 },
