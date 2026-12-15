@@ -90,8 +90,9 @@ export function simulate(level, hand = HANDS.casual, { seed = 'sim', step = 16, 
   const r = rng(`${seed}|${level.id}`);
   let s = newGame(seed, 1, { levels: [level] });
   const snaps = [];
-  let t = 0, nextLook = 0, frozenUntil = 0, aimNoise = 0, noiseUntil = 0;
+  let t = 0, nextLook = 0, frozenUntil = 0, aimNoise = 0, noiseUntil = 0, losses = 0;
   while (t < limit && !s.won) {
+    if (s.phase === 'lost' && !hand.idle) { losses += 1; s = act(s, { g: 'restart' }).state; snaps.length = 0; }
     snaps.push({ t, x: s.x, y: s.y, vy: s.vy, holding: s.holding, phase: s.phase });
     while (snaps.length > 2 && snaps[1].t <= t - (hand.delay ?? 0) - 200) snaps.shift();
     if (!hand.idle && t >= nextLook) {
@@ -113,5 +114,5 @@ export function simulate(level, hand = HANDS.casual, { seed = 'sim', step = 16, 
     s = tick(s, step);
     t += step;
   }
-  return { won: s.won, ms: t, stars: s.won ? s.stars : 0, touches: s.touches, chas: s.chas, x: Math.round(s.x) };
+  return { won: s.won, ms: t, stars: s.won ? s.stars : 0, touches: s.touches, chas: losses + s.chas, x: Math.round(s.x) };
 }

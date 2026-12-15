@@ -54,6 +54,7 @@ function playSerial(mod, bot, { seed = 'bot-1', level = 1, deal, reaction = REAC
   while (t < limit) {
     reply();
     if (state.won) return { won: true, ms: t, grade: state.grade ?? null, acts };
+    if (state.phase === 'lost' && mod.meta?.id === 'qimai') { pending = null; apply({ g: 'restart' }); nextLook = t; }
     if (pending && t >= pending.at) { apply(pending.a); pending = null; nextLook = t + REFRACTORY; continue; }
     if (!pending && t >= nextLook) {
       const a = bot(state, { lead: reaction, t });
@@ -88,7 +89,7 @@ function playPiped(mod, bot, { seed = 'bot-1', level = 1, deal, reaction = REACT
     reply();
     if (state.won) return { won: true, ms: t, grade: state.grade ?? null, acts };
     // The runner's loss card is a player action, not an automatic respawn.
-    if (state.phase === 'lost' && mod.meta?.id === 'dash') {
+    if (state.phase === 'lost' && ['dash', 'qimai'].includes(mod.meta?.id)) {
       queue.length = 0;
       apply({ g: 'restart' });
       nextLook = t;

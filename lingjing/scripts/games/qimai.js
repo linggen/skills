@@ -39,8 +39,8 @@
 // outside the channel; the pass gates (a round moon gate centred on each gate's gap), the 灵珠 pearl and
 // its glow, wind gusts for currents, wave crests, an emblem per level. The code still draws the
 // channel's walls from the level's data (the outline the bead collides with), the gold thread, the trail.
-// Failing: touching a wall costs one 气 (of three); the third is 岔气 — at once, back to the last 关
-// or 穴 passed, 气 full again. Stars: through (1) · no wall touched (2) · the gold thread kept (3).
+// Failing: touching a wall costs one 气 (of three); the third is 岔气 — the player chooses whether to retry
+// from the start. Stars: through (1) · no wall touched (2) · the gold thread kept (3).
 // Physics: a fixed 1/60 s step inside `tick`, so a 10 ms and a 50 ms clock play the same world.
 // Pure model: newGame / act / tick (the bots and tests drive these); the page is `mount` (its own
 // frame loop, pointer and Space; games/mount.js's contract).
@@ -100,12 +100,12 @@ const KIND = { rocks: 'rock', orbs: 'orb', shields: 'shield', slows: 'slow' };
 export const T = {
   zh: {
     qi: '气', gold: '金线', guard: '护', calm: '定', start: '起', touch: ['碰壁，气散了一分。', '蹭着脉壁了。稳住。', '又碰了一下。'],
-    cha: '岔气了。从{at}再来。', origin: '起点', end: '气走通了。', hint: { desk: '按住 吸 · 松开 吐（空格亦可）', touch: '按住 吸 · 松开 吐' }, restart: '从头',
+    cha: '岔气了。', origin: '起点', end: '气走通了。', hint: { desk: '按住 吸 · 松开 吐（空格亦可）', touch: '按住 吸 · 松开 吐' }, restart: '从头',
     won: ['气走通了，可是碰了壁。', '一口不乱，脉壁没碰。', '一口不乱，金线也贴住了。'],
   },
   en: {
     qi: 'Qi', gold: 'Gold', guard: 'Guard', calm: 'Calm', start: 'Go', touch: ['A wall — some qi is lost.', 'Grazed the wall. Steady.', 'Touched again.'],
-    cha: 'The breath breaks. From {at} again.', origin: 'the start', end: 'Through.', hint: { desk: 'Hold: in · Let go: out (or Space)', touch: 'Hold: in · Let go: out' }, restart: 'Restart',
+    cha: 'The breath breaks.', origin: 'the start', end: 'Through.', hint: { desk: 'Hold: in · Let go: out (or Space)', touch: 'Hold: in · Let go: out' }, restart: 'Restart',
     won: ['Through, though the walls were touched.', 'Not a wall touched.', 'Not a wall touched, and the gold thread kept.'],
   },
 };
@@ -372,7 +372,7 @@ function step(s) {
     if (s.t >= (s.first ? START_MS : READY_MS)) { s.phase = 'play'; s.t = 0; s.first = false; }
     return;
   }
-  if (s.phase === 'cha') { if (s.t >= CHA_MS) reset(s, s.cp); return; }
+  if (s.phase === 'cha') { if (s.t >= CHA_MS) s.phase = 'lost'; return; }
   if (s.phase !== 'play') return;
   const L = s.level;
   if (s.t <= STEP_MS) s.startAt = s.clock;
@@ -713,11 +713,11 @@ export async function mount(container, opts = {}) {
   };
 
   return new Promise((resolve) => {
-    let done = false, raf = 0, prev = win.performance.now(), keyDown = false, pointerDown = false;
+    let done = false, raf = 0, prev = win.performance.now(), keyDown = false, pointerDown = false, clearLoss = null;
     const off = [];
     const on = (el, type, fn, o) => { el.addEventListener(type, fn, o); off.push(() => el.removeEventListener(type, fn, o)); };
     off.push(() => ro?.disconnect());
-    const finish = (r) => { if (done) return; done = true; win.cancelAnimationFrame(raf); off.forEach((f) => f()); resolve(r); };
+    const finish = (r) => { if (done) return; done = true; win.cancelAnimationFrame(raf); off.forEach((f) => f()); clearLoss?.(); resolve(r); };
     const settle = () => {
       root.classList.add('is-won');
       paint();
@@ -745,6 +745,9 @@ export async function mount(container, opts = {}) {
         paint();
       }
       if (s.won) return settle();
+      if (s.phase === 'lost' && !clearLoss && shell?.loss) {
+        clearLoss = shell.loss(container, { lang, again: () => { clearLoss?.(); clearLoss = null; keyDown = false; pointerDown = false; apply('restart'); } });
+      }
       raf = win.requestAnimationFrame(frame);
     };
     on(board, 'pointerdown', (e) => {

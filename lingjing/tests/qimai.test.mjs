@@ -134,18 +134,19 @@ for (const L of ladder) {
 }
 
 test('a human-like hand (200 ms reaction, tools/board-bots.mjs) clears every level within five tries (the late ones take it a few)', () => {
-  const mod = { newGame: qm.newGame, act: qm.act, tick: qm.tick };
+  const mod = { meta: qm.meta, newGame: qm.newGame, act: qm.act, tick: qm.tick };
   for (const L of ladder) {
     const r = playModule(mod, bot, { tries: 5, deal: { levels: [L] }, limit: 150000 });
     assert.ok(r.won, `${L.id}: ${JSON.stringify(r.runs.map((x) => x.ms))}`);
   }
 });
 
-test('idle never wins: the bead sinks, three walls, 岔气, again — at 10 ms and 50 ms', () => {
+test('idle never wins: the bead sinks, three walls, and stays lost — at 10 ms and 50 ms', () => {
   for (const L of ladder) for (const step of [10, 50]) {
     const s = play(L, () => null, { step, limit: 60000 });
     assert.equal(s.won, false, L.id);
-    assert.ok(s.chas >= 5, `${L.id}: ${s.chas} 岔气`);
+    assert.equal(s.chas, 1, `${L.id}: ${s.chas} 岔气`);
+    assert.equal(s.phase, 'lost');
     assert.ok(s.x < L.len * 0.5, `${L.id}: got to ${Math.round(s.x)}`);
   }
 });
@@ -157,7 +158,7 @@ test('the world steps at a fixed 1/60 s: the same breaths at a 10 ms and a 50 ms
   assert.ok(Math.abs(a.x - b.x) < 1e-6 && Math.abs(a.y - b.y) < 1e-6, `${a.x},${a.y} vs ${b.x},${b.y}`);
 });
 
-test('a wall costs one 气; the third is 岔气 — back to the last 关 passed, 气 full, the touches remembered', () => {
+test('a wall costs one 气; the third is 岔气 — stays lost until a fresh retry', () => {
   const L = { id: 't-gate', len: 1800, speed: 90, path: [[0, 110], [1800, 110]], width: [[0, 46]], gates: [{ x: 700, gap: 34, name: { zh: '心口', en: 'The heart' } }, { x: 1300, gap: 34, name: { zh: '丹田', en: 'The field' } }] };
   const s = play(L, perfect, { limit: 1 });
   // carry the bead past the first 关 by hand, then let it fall
@@ -166,7 +167,6 @@ test('a wall costs one 气; the third is 岔气 — back to the last 关 passed,
   let t = 0;
   while (st.x < gate.x + qm.GATE_HALF + 20 && t < 120000) { const w = perfect(st); if (w != null && w !== st.holding && (st.phase === 'play' || w)) st = qm.act(st, { g: w ? 'hold' : 'release' }).state; st = qm.tick(st, 10); t += 10; }
   assert.ok(st.cps[st.cp].gate, 'the 关 is the checkpoint now');
-  const cpX = st.cps[st.cp].x;
   if (st.holding) st = qm.act(st, { g: 'release' }).state;
   const seen = [];
   for (let k = 0; k < 600 && st.phase !== 'cha'; k++) { st = qm.tick(st, 10); if (!seen.includes(st.qi)) seen.push(st.qi); }
@@ -174,11 +174,12 @@ test('a wall costs one 气; the third is 岔气 — back to the last 关 passed,
   assert.deepEqual(seen, [3, 2, 1, 0]);
   assert.equal(qm.act(st, { g: 'hold' }).refused, true, 'a press while the breath is broken is refused (the page rings it)');
   for (let k = 0; k < 100 && st.phase === 'cha'; k++) st = qm.tick(st, 10);
+  assert.equal(st.phase, 'lost');
+  st = qm.act(st, { g: 'restart' }).state;
   assert.equal(st.phase, 'ready');
-  assert.equal(st.x, cpX);
+  assert.equal(st.x, 0);
   assert.equal(st.qi, qm.QI);
-  assert.equal(st.touches, 3);
-  assert.equal(qm.cpName(st), gate.name.zh);
+  assert.equal(st.touches, 0);
   assert.ok(s);
 });
 
@@ -264,13 +265,15 @@ test('a pearl gives a 气 back (never past three); a guard takes the next knock 
   assert.equal(qm.speedNow(s), 90, 'and it wears off');
 });
 
-test('a 岔气 puts back the pickups past the checkpoint it goes back to, and takes the guard and the calm away', () => {
+test('retry after 岔气 restores pickups and removes the guard', () => {
   const L = straight({ orbs: [{ x: 300, off: 0 }], shields: [{ x: 350, off: 0 }] });
   let s = ride(qm.newGame('t', 1, { levels: [L] }), 110, 400);
   assert.equal(s.got.orbs[0], true);
   assert.equal(s.guard, true);
   while (s.chas === 0 && s.clock < 60000) s = qm.tick(hold(s, false), 10); // idle: walls till 岔气
   s = qm.tick(s, 1000);
+  assert.equal(s.phase, 'lost');
+  s = qm.act(s, { g: 'restart' }).state;
   assert.equal(s.got.orbs[0], false, 'the pearl is there again');
   assert.equal(s.guard, false);
 });
