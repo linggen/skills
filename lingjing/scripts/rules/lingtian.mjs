@@ -29,7 +29,7 @@
 // 熟练 and the kept seed one 年份 up (step 2c — `mastery` is not counted yet), the 狰 (step 4).
 import { itemName, lockSay, lockedOf, pick } from '../state.mjs';
 import { FEEDS } from '../wuxing.js';
-import { clone, refuse } from './core.mjs';
+import { clone, refuse, spendStamina } from './core.mjs';
 import { hash, stream } from './fantong-roll.mjs';
 import { levelOf, stonesAt } from './playpay.mjs';
 
@@ -39,6 +39,8 @@ const tableOf = content => content.lingtian ?? null;
 const wordsOf = (t, lang) => t.words?.[lang] ?? t.words?.zh ?? {};
 const fill = (text, vars) => String(text ?? '').replace(/\{(\w+)\}/g, (_, k) => String(vars[k] ?? ''));
 const itemOf = (content, id) => (id ? content.items.items.find(i => i.id === id) ?? null : null);
+/* His 层 (1 = 练气一层, 10 = 筑基一层) — what a herb's `field.ceng` is measured against. */
+const levelNow = (content, state) => levelOf(content, state.tier, state.step)?.level ?? 0;
 
 /* Open: the scene that gives him the field is done. The one place that decides it — the verb, the record and any
    view ask here. */
@@ -94,7 +96,8 @@ function walk(content, patch, now = Infinity) {
   }
   const done = ripe != null && now >= ripe;
   return { need, ripe: ripe == null ? null : new Date(ripe), grown: done ? need : Math.min(atNow, need),
-    bugs: !done && now >= bugAt, wet: !done && now >= wetA && now < wetB };
+    bugs: !done && now >= bugAt, wet: !done && now >= wetA && now < wetB,
+    bug_at: Number.isFinite(bugAt) ? new Date(bugAt) : null, wet_until: Number.isFinite(wetB) ? new Date(wetB) : null };
 }
 
 /* When a planted herb is ripe, or null for an empty patch (or one that never would be). */
@@ -175,9 +178,35 @@ const heldList = (content, state, t, held = {}) => Object.entries(held)
   .filter(([key, n]) => n > 0 && itemOf(content, fromKey(key).id))
   .map(([key, n]) => ({ ...herbBrief(content, state, t, fromKey(key).id, fromKey(key).age), n }));
 
+/* What there is to do now, for the icon's dot (Hanli 2026-12-15: a dot while there is work, none when not; no timer):
+   a patch ripe (harvest), bugged (clear), growing and dry (water), an empty one with a seed his 层 allows (plant). Each
+   count uses the very test its move refuses on, so the dot is never lit for a move that would be refused. With no work
+   now, `next_at` is when the clock brings some — the earliest ripening, bugs coming, or water drying — else null. */
+function workOf(content, state, t, field, now) {
+  const at = now.getTime(), level = levelNow(content, state);
+  const seedHeld = Object.entries(field.seeds).some(([key, n]) => n > 0 && itemOf(content, fromKey(key).id)?.field?.ceng <= level);
+  const out = { ripe: 0, bugs: 0, dry: 0, plant: 0 };
+  const coming = [];
+  for (const patch of field.patches) {
+    if (!patch.herb) { if (seedHeld) out.plant += 1; continue; }
+    const w = walk(content, patch, at);
+    if (w.ripe && w.ripe.getTime() <= at) { out.ripe += 1; continue; }
+    if (w.bugs) out.bugs += 1;
+    else if (!w.wet) out.dry += 1;
+    // what the clock brings to a growing patch before it ripens: its water drying, its bugs coming, then the ripening
+    const before = d => d && d.getTime() > at && (!w.ripe || d < w.ripe);
+    if (w.wet && before(w.wet_until)) coming.push(w.wet_until);
+    if (!w.bugs && before(w.bug_at)) coming.push(w.bug_at);
+    if (w.ripe) coming.push(w.ripe);
+  }
+  const any = out.ripe + out.bugs + out.dry + out.plant > 0;
+  const next = coming.sort((a, b) => a - b)[0];
+  return { any, ...out, next_at: any ? null : next?.toISOString() ?? null };
+}
+
 /* The field's facts, by the clock passed in: each patch (its soil, what grows, ripe or not, wet, bugs), the seeds in
-   hand, the basket. null before it opens. */
-export function lingtianBrief(content, state, now) {
+   hand, the basket, and the `work` waiting. null before it opens. */
+export function lingtianBrief(content, state, now, quests = []) {
   const field = fieldOf(content, state);
   if (!field) return null;
   const t = tableOf(content), w = wordsOf(t, state.lang);
@@ -186,6 +215,7 @@ export function lingtianBrief(content, state, now) {
     patches: (field.patches ?? []).map((p, i) => patchBrief(content, state, t, p, i, now)),
     seeds: heldList(content, state, t, field.seeds),
     basket: heldList(content, state, t, field.basket),
+    work: workOf(content, state, t, field, now),
   };
 }
 
@@ -207,15 +237,21 @@ export function lingtian(state, content, ctx, args = {}) {
 }
 
 function look(state, content, ctx) {
-  return { state: null, result: { ok: true, lingtian: lingtianBrief(content, state, ctx.now) } };
+  return { state: null, result: { ok: true, lingtian: lingtianBrief(content, state, ctx.now, ctx.quests) } };
 }
 
 /* A move's result: the save with the field written (the one write of `state.lingtian`), what happened, the field as
-   it now stands. */
-function moved(state, content, ctx, field, result) {
+   it now stands. The one place a move pays its 体力 (rewards.json stamina.cost `lingtian`, 1 — Hanli 2026-12-15): every
+   move comes through here after its own refusals, so an empty pool refuses a move that was otherwise fine and writes
+   nothing. `free`: sell and buying land cost none. */
+function moved(state, content, ctx, field, result, { free = false } = {}) {
   const s = clone(state);
+  if (!free) {
+    const empty = spendStamina(content, s, ctx, 'lingtian');
+    if (empty) return empty;
+  }
   s.lingtian = field;
-  return { state: s, result: { ok: true, ...result, lingtian: lingtianBrief(content, s, ctx.now) } };
+  return { state: s, result: { ok: true, ...result, lingtian: lingtianBrief(content, s, ctx.now, ctx.quests) } };
 }
 
 /* The patch an action names: [field copy, patch, index], or a refusal. */
@@ -239,7 +275,7 @@ function plant(state, content, ctx, args, t, w) {
   if (!item?.field || !Number.isInteger(age) || age < 0) return refuse('not-herb', w.not_herb ?? null, { id });
   const name = itemName(item, state, state.lang) ?? id;
   if (held(field.seeds, key) < 1) return refuse('no-seed', fill(w.no_seed, { name }), { id, age });
-  const level = levelOf(content, state.tier, state.step)?.level ?? 0;
+  const level = levelNow(content, state);
   if (item.field.ceng > level) {
     return refuse('too-high', fill(w.too_high, { name, layer: layerName(content, item.field.ceng, state.lang) }), { id, need: item.field.ceng, level });
   }
@@ -306,7 +342,7 @@ function sell(state, content, ctx, args, t, w) {
   const n = Math.min(have, Number.isFinite(asked) && asked >= 1 ? asked : 1);
   const each = priceOf(content, state, t, id, age), total = each * n;
   take(field.basket, key, n);
-  const out = moved(state, content, ctx, field, {});
+  const out = moved(state, content, ctx, field, {}, { free: true });
   out.state.wealth = (out.state.wealth ?? 0) + total;
   const name = itemName(itemOf(content, id), state, state.lang) ?? id;
   out.result = { ...out.result, sold: { id, name, age, n, each }, paid: { wealth: total }, wealth: out.state.wealth, say: fill(w.sold, { name, n, total }) };

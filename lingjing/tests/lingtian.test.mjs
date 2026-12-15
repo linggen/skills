@@ -388,6 +388,80 @@ test('sell: the basket\'s herbs go for 灵石 through `wealth`, by the herb\'s �
   assert.equal(refused(NOBUGS, out.state, START, { action: 'sell', id: 'luobo' }).refused, 'none');
 });
 
+/* ── Step 2c+3, the visit rule (Hanli 2026-12-15 「按你说的, 活干完自然结束, 不要倒计时」): every move — plant, water, clear,
+   harvest — costs 1 体力 through the pool's one door (core.mjs spendStamina); sell costs nothing; no timer anywhere. ── */
+const pool = (n, over = {}) => stood({ stamina: n, stamina_at: START.toISOString(), ...over });
+const cost1 = (c, s, now, args) => {
+  const out = move(c, s, now, args);
+  assert.equal(out.stamina, s.stamina - 1, `${args.action} costs 1 体力`);
+  return out;
+};
+
+test('the visit rule: plant, water, clear and harvest cost 1 体力 each; sell and a look cost none; the rule is rewards.json\'s `lingtian` cost', () => {
+  assert.equal(content.rewards.stamina.cost.lingtian, 1);
+  let s = cost1(ALLBUGS, pool(50), START, { action: 'plant', patch: 0, id: 'luobo' });
+  s = cost1(ALLBUGS, s, START, { action: 'water', patch: 0 });
+  const bugAt = new Date(Date.parse(s.lingtian.patches[0].bug_at) + 1000);
+  s = cost1(NOBUGS, s, bugAt, { action: 'clear', patch: 0 });
+  s = cost1(NOBUGS, s, hours(100), { action: 'harvest', patch: 0 });
+  assert.equal(s.stamina, 46);
+  const before = s.stamina;
+  const sold = VERBS.lingtian(s, NOBUGS, ctx(hours(100)), { action: 'sell', id: 'luobo' });
+  assert.equal(sold.result.ok, true);
+  assert.equal(sold.state.stamina, before, 'selling costs nothing');
+  assert.equal(field(s, hours(100)).state, null, 'a look hands back no save, so spends nothing');
+});
+
+test('an empty pool refuses a move with its own reason, writes nothing, and still lets him sell; the last point buys one move', () => {
+  const tired = pool(0, { resting: true, lingtian: { ...firstField(T), basket: { 'luobo:0': 1 } } });
+  const r = refused(NOBUGS, tired, START, { action: 'plant', patch: 0, id: 'luobo' });
+  assert.equal(r.refused, 'no-stamina');
+  assert.ok(r.say);
+  assert.equal(tired.lingtian.seeds['luobo:0'], 3, 'the seed was not taken');
+  assert.equal(VERBS.lingtian(tired, NOBUGS, ctx(START), { action: 'sell', id: 'luobo' }).result.ok, true);
+  // a refusal for the move itself still comes first: an empty patch is `empty`, not `no-stamina`
+  assert.equal(refused(NOBUGS, tired, START, { action: 'harvest', patch: 1 }).refused, 'empty');
+  // 1 point left: it buys the move and takes him to 0, then the next is refused
+  const last = cost1(NOBUGS, pool(1), START, { action: 'plant', patch: 0, id: 'luobo' });
+  assert.equal(last.stamina, 0);
+  assert.equal(refused(NOBUGS, last, START, { action: 'plant', patch: 1, id: 'luobo' }).refused, 'no-stamina');
+});
+
+/* ── `work`: the icon's dot. ── */
+const workAt = (c, s, now) => VERBS.lingtian(s, c, ctx(now), {}).result.lingtian.work;
+test('work: ripe, bugs, dry soil and an empty patch with a seed each light it; with none, `next_at` says when the clock brings some', () => {
+  // the starting field: three empty patches, seeds in hand → plant
+  assert.deepEqual(workAt(NOBUGS, pastYaoyuan, START), { any: true, ripe: 0, bugs: 0, dry: 0, plant: 3, next_at: null });
+  // no seed his 层 allows, nothing planted: no work
+  const noSeed = stood({ lingtian: { ...firstField(T), seeds: { 'huangjing:0': 1 } } }); // 层 3 > his 层 1
+  assert.deepEqual(workAt(NOBUGS, noSeed, START), { any: false, ripe: 0, bugs: 0, dry: 0, plant: 0, next_at: null });
+  // planted and dry: water
+  const all3 = [0, 1, 2].reduce((s, i) => plant(NOBUGS, s, START, i), pastYaoyuan);
+  assert.deepEqual(workAt(NOBUGS, all3, START), { any: true, ripe: 0, bugs: 0, dry: 3, plant: 0, next_at: null });
+  // watered: none now; next is the earlier of the water drying and the ripening — here the 萝卜 ripens (6 h) before 24 h of water ends
+  const wet = [0, 1, 2].reduce((s, i) => move(NOBUGS, s, START, { action: 'water', patch: i }), all3);
+  const w = workAt(NOBUGS, wet, START);
+  assert.equal(w.any, false);
+  const ripes = [0, 1, 2].map(i => ms(ripeAt(NOBUGS, wet.lingtian.patches[i])));
+  assert.equal(w.next_at, new Date(Math.min(...ripes)).toISOString());
+  // ripe: harvest, and the dot's count is the patches
+  assert.equal(workAt(NOBUGS, wet, new Date(Math.max(...ripes))).ripe, 3);
+  assert.equal(workAt(NOBUGS, wet, new Date(Math.max(...ripes))).any, true);
+  // the water dries before the herb ripens (a 灵芝, 48 h; water lasts T.water.hours): next work is the drying
+  const s7 = stood({ step: 7, lingtian: { ...firstField(T), seeds: { 'lingzhi:0': 1 } } });
+  const dried = move(NOBUGS, move(NOBUGS, s7, START, { action: 'plant', patch: 1, id: 'lingzhi' }), START, { action: 'water', patch: 1 });
+  assert.deepEqual(workAt(NOBUGS, dried, hours(1)), { any: false, ripe: 0, bugs: 0, dry: 0, plant: 0, next_at: hours(T.water.hours).toISOString() });
+  assert.equal(workAt(NOBUGS, dried, hours(T.water.hours)).dry, 1, 'dry again: water');
+  // bugs coming: the next work is the bugs' arrival, when it comes before ripening and the water drying
+  const one = stood({ lingtian: { ...firstField(T), seeds: { 'luobo:0': 1 } } }); // no seed left to plant
+  const bugged = move(ALLBUGS, plant(ALLBUGS, one, START, 1), START, { action: 'water', patch: 1 });
+  const arrives = Date.parse(bugged.lingtian.patches[1].bug_at);
+  assert.equal(workAt(ALLBUGS, bugged, START).next_at, new Date(arrives).toISOString());
+  assert.deepEqual([workAt(ALLBUGS, bugged, new Date(arrives + 1000)).any, workAt(ALLBUGS, bugged, new Date(arrives + 1000)).bugs], [true, 1]);
+  // never lit for a move that would be refused: a bugged patch is not `dry` (water refuses on bugs)
+  assert.equal(workAt(ALLBUGS, bugged, new Date(arrives + 1000)).dry, 0);
+});
+
 test('through the rules\' door: plant, harvest and sell on a scratch data folder; looks hours apart leave the field\'s bytes alone', () => {
   const IGNORE = JSON.parse(readIgnore(fs.readFileSync(path.join(ROOT, 'SKILL.md'), 'utf8')));
   const data = fs.mkdtempSync(path.join(os.tmpdir(), 'lingtian-moves-'));
