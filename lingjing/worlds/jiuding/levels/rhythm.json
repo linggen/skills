@@ -821,11 +821,12 @@
         "zh": "人堆 · 缩到后头",
         "en": "The crowd · Slip to the back"
        },
-       "mechanic": "解谜",
-       "variety": "解谜",
-       "game": "huarong",
-       "address": "huarong.crowd",
-       "level": "crowd"
+       "mechanic": "躲避障碍",
+       "variety": "躲避障碍",
+       "game": "dash",
+       "address": "dash.crowd-dash",
+       "level": "crowd-dash",
+       "zhuli": true
       },
       {
        "kind": "read",
@@ -920,14 +921,15 @@
        "id": "longzhi-shidan",
        "scene": "00-linzi",
        "title": {
-        "zh": "石蛋 · 你算得出来",
-        "en": "Shidan · You can work it out"
+        "zh": "听 · 林子边上",
+        "en": "Listening · At the wood's edge"
        },
-       "mechanic": "对话",
-       "variety": "对话",
-       "game": "jinchat",
-       "address": "jinchat.longzhi-shidan",
-       "level": "shidan"
+       "mechanic": "节奏",
+       "variety": "节奏",
+       "game": "taiko",
+       "address": "taiko.tingku-gu",
+       "level": "tingku-gu",
+       "zhuli": true
       },
       {
        "kind": "read",
@@ -1043,7 +1045,7 @@
       "breakthrough": 0,
       "piece": 1
      },
-     "zhuli": 7,
+     "zhuli": 9,
      "longest": 2407,
      "roaming": 0,
      "side": []

@@ -36,7 +36,6 @@ const KEPT = {
   'bread-share': '第一回: 喂饼 — the flatbread broken down to the fox; Hanli kept it 10-21',
   'deer-wind': '第二回: 射鹿 — the bow and the wind are the passage (Hanli: 「射鹿可以用砸寨代替」)',
   'sleep-xisui': '第二回: 洗髓 — one of the two 调息 Hanli kept (10-27)',
-  'gate-crowd': '第三回: 人堆 — the crowd to slip to the back of; the 回\'s one 华容道',
   'gate-luoshu': '第三回: 洛书 — 娘\'s nine chestnuts, the riddle the second trial turns on',
   'diyilu-niugu': '第四回: 一根牛骨头 — 饭桶剧情固定局: the book\'s first feed on the real 开炉, the 牛骨头 in, the 牛脂甘露 out (Hanli 10-28: 「喂饭桶的小游戏, 做一个固定的喂饭桶的, 别用塔防」)',
   'diyilu-tama': '第四回: 一根银毛 — the 饭桶\'s own pot, the book\'s fixed 开炉 (Hanli 10-28: 「应该安排一个饭桶的剧情固定游戏」)',
