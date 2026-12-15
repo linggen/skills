@@ -561,14 +561,15 @@
        "id": "notice-wupo",
        "scene": "00-notice",
        "title": {
-        "zh": "吴婆婆 · 那一句",
-        "en": "Granny Wu · The one thing"
+        "zh": "村东头 · 三步一吸",
+        "en": "The east end · In for three steps"
        },
-       "mechanic": "对话",
-       "variety": "对话",
-       "game": "jinchat",
-       "address": "jinchat.notice-wupo",
-       "level": "wupo"
+       "mechanic": "节奏",
+       "variety": "节奏",
+       "game": "taiko",
+       "address": "taiko.cundong-gu",
+       "level": "cundong-gu",
+       "zhuli": true
       },
       {
        "kind": "read",
@@ -585,7 +586,7 @@
       "breakthrough": 0,
       "piece": 0
      },
-     "zhuli": 7,
+     "zhuli": 8,
      "longest": 2166,
      "roaming": 0,
      "side": []
