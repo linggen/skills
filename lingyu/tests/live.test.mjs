@@ -535,7 +535,7 @@ test('the unit brief teaches one card in five parts and reviews only the last po
   assert.ok(text.split('\n').some(line => line.startsWith('- Homework from ') && line.includes(prior.check)));
   assert.equal(text.match(/^Earlier weak point/gm).length, 1);
   assert.ok(!text.includes('Weak points to bring back'));
-  assert.deepEqual([...text.matchAll(/^\d\. ([^.]+)\./gm)].map(m => m[1]), ['Opening', 'Review', 'Try, then teach', 'Guided practice', 'Close']);
+  assert.deepEqual([...text.matchAll(/^\d\. ([^.]+)\./gm)].map(m => m[1]), ['Opening', 'Review', 'Try, then teach', 'Guided practice', 'A game', 'Close']);
   assert.ok(text.includes(shipped.references.talk.split('{{opening}}')[1].trim()));
 });
 
