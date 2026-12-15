@@ -10,7 +10,6 @@ import { fitWorld, newState } from '../scripts/state.mjs';
 import { look, resolve, task, win } from '../scripts/rules.mjs';
 import { health } from '../scripts/rules/health.mjs';
 import { huiNow } from '../scripts/rules/hui.mjs';
-import * as simon from '../scripts/games/simon.js';
 import { earnedFor } from './earn.mjs';
 
 const content = loadContent();
@@ -192,30 +191,13 @@ test('saves from before the split: one past 09-year stays put; one in 09-year mo
 
 /* ── the boards themselves ── */
 
-test('no 古七 board draws its own skip (the page lays it), each says what it is in both languages, and a skip still draws a line', () => {
-  const deal = undefined; // 禹步's board is a Breakaway since 照着走 was retired (11-05); the kit itself is kept and still holds
-  for (const mod of [simon]) { // the rest of 古七's old boards deleted 2026-10-19 (「没用在游戏中的, 都删了吧」); 喂饭桶 · 扔了干净 2026-10-20; 禹步 · 九格 (home-made) 2026-10-27
-    const s = mod.newGame('t', 1, deal);
-    for (const lang of ['zh', 'en']) {
-      assert.doesNotMatch(mod.html(s, lang), /data-g="skip"/);
-      assert.ok(mod.meta.name[lang] && mod.meta.how[lang]);
-    }
-    assert.equal(typeof mod.stuck, 'function');
-    const left = { ...mod.act(s, { g: 'start' }).state, won: true, grade: null };
-    assert.match(mod.html(left, 'zh'), /g-line-say">[^<]+/);
-  }
-});
-
-test('照着走 is retired (Hanli 11-05: 「这个小游戏删了吧, 太难了」): 禹步 is a Breakaway now, the kit kept in the repo and dealt by no board', () => {
+test('照着走 is retired (Hanli 11-05: 「这个小游戏删了吧, 太难了」): 禹步 is a Breakaway now; the kit deleted 2026-12-15 (「没用到的都删了吧」)', () => {
   const t = content.tasks.tasks.find((x) => x.id === 'jiuge-yubu');
   assert.equal(t.game, 'dash');
   assert.equal(t.deal, undefined, 'no Simon deal left on it');
   assert.deepEqual(t.marks, { quiet: 'yubu', loud: 'yubu' }, 'its marks kept');
   assert.equal(t.done_line.zh, '「猎户的脚。」', 'its line kept');
   assert.ok(!content.tasks.tasks.some((x) => x.game === 'simon'), 'no board deals it');
-  // The module still loads and plays (to come back later).
-  assert.deepEqual(simon.GRID, [4, 9, 2, 3, 5, 7, 8, 1, 6]);
-  assert.equal(simon.newGame('c').level, 1);
 });
 
 test('闻焦 has left 09-year: the passage whole (story_after merged, word for word), 伏天 waits on 清明 alone; an old save holding it offered lets it go', () => {

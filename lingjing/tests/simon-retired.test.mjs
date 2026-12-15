@@ -27,7 +27,7 @@ test('no board deals 照着走; each of its boards is a live Breakaway row with 
   for (const g of content.games.history.filter((x) => x.id === 'simon')) assert.ok(g.cut && g.replaced, `${g.task}: cut`);
   const kit = JSON.parse(fs.readFileSync(new URL('../tools/phone/board-kit.json', import.meta.url), 'utf8'));
   assert.ok(!JSON.stringify(kit).includes('"simon"'), 'not packed for the phone');
-  assert.ok(fs.existsSync(new URL('../scripts/games/simon.js', import.meta.url)), 'the kit kept, to come back later');
+  assert.ok(!fs.existsSync(new URL('../scripts/games/simon.js', import.meta.url)), 'the kit deleted 2026-12-15 (「没用到的都删了吧」)');
 });
 
 test('a save holding 随风那一式 — offered, or kept on 收着 — takes it up as the Breakaway on its next Look', () => {
