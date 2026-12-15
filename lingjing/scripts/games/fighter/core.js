@@ -285,7 +285,9 @@ const merge = (a, b) => {
    the input (read, superReady), the mount's buttons and move list (armsAt), the bot. A level with no `me.book` has the whole
    hand (a test's, the preview's). tests/fighter-arts.test.mjs locks the table against the book and each level against it. */
 export const ART_FROM = {
-  feijian: null, // 剑诀 is `from: null` in the 结印 data (the book shows the 剑 before the 讲堂): the 飞剑 is his from the start
+  // 第七回: the 飞剑 — the 短飞剑 he buys at the 坊市, first sent at the 黑松坡 thing's eyes (Hanli 2026-12-15: 「飞剑要按照剧情,
+  // 如果是古7那就古7才有」); before it his hand is the fists and the kicks
+  feijian: 'g7',
   fire: 'g6', //  掌心火 (the 火弹): the 讲堂's 掐诀 (第六回) hands the 火弹 over
   super: 'g6', // the 绝, 「两样」: first said on the 台 in 第六回 (秦雁's 二十二招)
   fuwen: 'g6', // the 符文 (喷嚏符): the first 符 he can use is 第六回's; 第四回's 「没有符」, 第五回's paper burned in one use
@@ -656,6 +658,7 @@ function read(s, g) {
   if (g === 'max') return arts.skill && full && !(me.max > s.t) ? 'max' : null;
   if (g === 'special') return arts.fire ? 'special' : null;
   if (g === 'fuwen') return arts.fuwen ? 'fuwen' : null;
+  if (g === 'feijian') return arts.feijian ? 'feijian' : null;
   if (g === 'ying') return 'roll';
   if (g === 'spin') return s.R.me.spin ? 'spin' : null; // the 旋踢 by name (a level may lay it off: `me.rules.spin: null`)
   if (g === 'hook') return 'rise'; // the 升勾 by name (the phone's 勾 button in her palm's window): no motion, no way to get wrong
@@ -2055,5 +2058,5 @@ export const MOVES = [
   { k: 'qingshen', art: 'qingshen', keys: { zh: '空中再按 W', en: 'W again in the air' }, touch: { zh: '空中再按 ▲', en: '▲ again in the air' }, name: { zh: '轻身', en: 'Light body' } },
   { k: 'jintui', art: 'jintui', keys: { zh: '按住 O 再放', en: 'hold O, let go' }, touch: { zh: '按住 重拳 再放', en: 'hold HP, let go' }, name: { zh: '进退（全部的气）', en: 'All in (every stock)' } },
   { k: 'yan', art: 'yan', keys: { zh: '不用按：她出手前先亮', en: 'nothing to press: her wind-up shows early' }, touch: { zh: '不用按：她出手前先亮', en: 'nothing to press: her wind-up shows early' }, name: { zh: '筑基的眼睛', en: 'Foundation eyes' } },
-  { k: 'feijian', keys: 'I', touch: { zh: '剑', en: 'FS' }, name: { zh: '飞剑', en: 'Flying sword' } }, { k: 'fuwen', art: 'fuwen', keys: 'U', touch: { zh: '符', en: 'TL' }, name: { zh: '符文', en: 'Talisman' } }, { k: 'guard', keys: { zh: 'A/D 背向她 · S+背向 低挡', en: 'A/D away from her · S+away, low guard' }, touch: { zh: '◀/▶ 背向她', en: '◀/▶ away from her' } },
+  { k: 'feijian', art: 'feijian', keys: 'I', touch: { zh: '剑', en: 'FS' }, name: { zh: '飞剑', en: 'Flying sword' } }, { k: 'fuwen', art: 'fuwen', keys: 'U', touch: { zh: '符', en: 'TL' }, name: { zh: '符文', en: 'Talisman' } }, { k: 'guard', keys: { zh: 'A/D 背向她 · S+背向 低挡', en: 'A/D away from her · S+away, low guard' }, touch: { zh: '◀/▶ 背向她', en: '◀/▶ away from her' } },
 ];

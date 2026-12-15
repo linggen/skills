@@ -21,6 +21,8 @@ const SCENE = playedScene('wm-yingjian');
 const row = rowAt('wm-yingjian');
 const LEVEL = row.levels[0];
 const deal = { levels: [LEVEL] };
+// The same level read as far as 古七, where the book first gives him the 飞剑 (core.ART_FROM; fighter-arts.test.mjs).
+const SWORDED = { ...LEVEL, me: { ...LEVEL.me, book: 'g7' } };
 
 const run = (s, ms) => F.tick(s, ms);
 const press = (s, d) => F.act(s, d).state;
@@ -173,8 +175,8 @@ test('its sounds: every name a bout makes is declared', () => {
 /* ── v2/v3 (Hanli 10-27: 「组合技什么的都加一下」; KOF '97's four buttons: K 轻拳 · L 轻腿 · O 重拳 · ; 重腿) ── */
 
 /* Her standing still close by, thinking of nothing for a while: a dummy for his hands. */
-function dummy(seed = 'dummy', gap = 90) {
-  const s = F.newGame(seed, 1, deal);
+function dummy(seed = 'dummy', gap = 90, lv = LEVEL) {
+  const s = F.newGame(seed, 1, { levels: [lv] });
   s.me.x = 400; s.foe.x = 400 + gap; s.foe.think = 1e9; s.foe.cd.ice = 1e9;
   return s;
 }
@@ -401,7 +403,7 @@ test('秦雁 in the pools: 崖顶 and 后山崖顶 are 格斗 outlast bouts on t
 /* ── v4 (10-31): the 结印's spells in the fighter — I 飞剑 · U 符文, each its cooldown, its number ── */
 
 test('飞剑: I sends a flying sword that lands where she stands after its flight, shows the 稳 it took, and cools down', () => {
-  let s = dummy('feijian', 320);
+  let s = dummy('feijian', 320, SWORDED);
   const bal = s.foe.bal, M = s.R.me.feijian;
   s = press(s, { g: 'feijian' });
   s = run(s, M.startup + 20);
@@ -456,7 +458,7 @@ test('a foe may cast the 飞剑 too (心魔): it comes down on him, and a guard 
 });
 
 test('the spells are in the move list and the pad: I · U on the desk, 剑 · 符 on the phone', () => {
-  const desk = F.moveLines(LEVEL, 'zh', 'desk').join('\n'), touch = F.moveLines(LEVEL, 'zh', 'touch').join('\n');
+  const desk = F.moveLines(SWORDED, 'zh', 'desk').join('\n'), touch = F.moveLines(SWORDED, 'zh', 'touch').join('\n');
   assert.match(desk, /飞剑　I/); assert.match(desk, /符文　U/);
   assert.match(touch, /飞剑　剑/); assert.match(touch, /符文　符/);
   const src = fs.readFileSync(new URL('../scripts/games/fighter.js', import.meta.url), 'utf8');
