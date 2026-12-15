@@ -183,3 +183,9 @@ test('the seeds card says how many seeds he holds, as the basket card does (on a
   assert.ok(n > 0);
   assert.match(html, new RegExp(`lt-c-seeds"><b>种子</b> ${n}<`));
 });
+
+test('银月\'s bubble on the scene is not drawn under a sheet or the night card (the sheet cut it in half; the play bot, 2026-12-15)', () => {
+  const lk = lookAt(past), ctx = ctxOf(lk);
+  assert.match(fieldHtml(ctx, { sel: null, sheet: null, pot: [], night: false, her: '本王替你尝的' }), /lt-say/, 'on the open field her line stands on the scene');
+  assert.doesNotMatch(fieldHtml(ctx, { sel: null, sheet: { kind: 'basket' }, pot: [], night: false, her: '本王替你尝的' }), /lt-say/, 'a sheet up: no bubble under it');
+});
