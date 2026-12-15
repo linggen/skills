@@ -5740,7 +5740,7 @@
      "how": {"zh": "左右拖动选一列，豆兵自己会打：打两边的卡，卡上的数越打越大，接住它队伍就壮；打中间的野猪，别让它们撞上山门；石墙打碎了，后面有金卡。", "en": "Drag left and right to pick a column; the soldiers fire on their own. Shoot the side cards — their numbers grow with every hit — and take them to grow the squad; shoot the boars in the middle before they reach the gate; break the stone wall for the gold card behind it."},
      "kit": "sadoushou",
      "realm": "branch",
-     "story": null,
+     "story": "00-duanbei",
      "hui": "h01",
      "wall": 100,
      "stars": [
@@ -6021,7 +6021,7 @@
      "how": {"zh": "左右拖动选一列，豆兵自己会打：打两边的卡，卡上的数越打越大，接住它队伍就壮；红卡接了折兵，先打成正的再接；打中间的野猪，别让它们撞上山门；石墙打碎了，后面有金卡。", "en": "Drag left and right to pick a column; the soldiers fire on their own. Shoot the side cards — their numbers grow with every hit — and take them to grow the squad; a red card costs soldiers, so shoot it positive before you take it; shoot the boars in the middle before they reach the gate; break the stone wall for the gold card behind it."},
      "kit": "sadoushou",
      "realm": "branch",
-     "story": null,
+     "story": "00-xiuxian",
      "hui": "h02",
      "wall": 100,
      "stars": [
@@ -6319,7 +6319,7 @@
      "id": "bz-zhengdian-zha",
      "kit": "sadoushou",
      "realm": "branch",
-     "story": null,
+     "story": "00-queue",
      "hui": "h04",
      "wall": 100,
      "stars": [
@@ -6639,7 +6639,7 @@
      "id": "bz-houshan-zhijia",
      "kit": "sadoushou",
      "realm": "branch",
-     "story": null,
+     "story": "00-hall",
      "hui": "h04",
      "wall": 100,
      "stars": [
@@ -6969,7 +6969,7 @@
      "id": "bz-chaifang-huodan",
      "kit": "sadoushou",
      "realm": "branch",
-     "story": null,
+     "story": "wm-dianmao",
      "hui": "h05",
      "wall": 100,
      "stars": [
@@ -7344,7 +7344,7 @@
      "id": "bz-shiao-xiong",
      "kit": "sadoushou",
      "realm": "branch",
-     "story": null,
+     "story": "wm-baoming",
      "hui": "h05",
      "wall": 100,
      "stars": [
@@ -7716,8 +7716,8 @@
      "id": "bz-shishi-bing",
      "kit": "sadoushou",
      "realm": "branch",
-     "story": null,
-     "hui": "h05",
+     "story": "j04-trial",
+     "hui": "j04",
      "wall": 100,
      "stars": [
       0.75,
@@ -8108,13 +8108,13 @@
       "set": "full"
      },
      "cast": "quanjin",
-     "realmPhase": "qi-xiao"
+     "realmPhase": "xinsheng-xiao"
     },
     {
      "id": "bz-xiongya-qiuyu",
      "kit": "sadoushou",
      "realm": "branch",
-     "story": null,
+     "story": "wm-shishi",
      "hui": "h07",
      "wall": 100,
      "stars": [
@@ -8499,7 +8499,7 @@
      "id": "bz-jiangtang-shuangyao",
      "kit": "sadoushou",
      "realm": "branch",
-     "story": null,
+     "story": "wm-kaikai",
      "hui": "h07",
      "wall": 100,
      "stars": [
@@ -8913,8 +8913,8 @@
      "id": "bz-laolin-jiushou",
      "kit": "sadoushou",
      "realm": "branch",
-     "story": null,
-     "hui": "h04",
+     "story": "wm-lun1",
+     "hui": "h08",
      "wall": 100,
      "stars": [
       0.75,
@@ -9309,7 +9309,7 @@
       "set": "full"
      },
      "cast": "quanjin",
-     "realmPhase": "qi-xiao"
+     "realmPhase": "qi-zhong"
     },
     {
      "id": "bz-yaoyuan-chai",
@@ -9706,8 +9706,8 @@
      "id": "bz-dianmao-lianzhu",
      "kit": "sadoushou",
      "realm": "branch",
-     "story": null,
-     "hui": "h08",
+     "story": "09-suifeng",
+     "hui": "h11",
      "wall": 100,
      "stars": [
       0.75,
@@ -10512,7 +10512,7 @@
      "id": "bz-yanwu-leifu",
      "kit": "sadoushou",
      "realm": "branch",
-     "story": null,
+     "story": "09-nianyao",
      "hui": "h11",
      "wall": 100,
      "stars": [
@@ -11408,7 +11408,7 @@
      "id": "bz-heisong-kusheng",
      "kit": "sadoushou",
      "realm": "branch",
-     "story": null,
+     "story": "09-shenshi",
      "hui": "h09",
      "wall": 100,
      "stars": [
@@ -11890,7 +11890,7 @@
       "set": "full"
      },
      "cast": "bingzhui",
-     "realmPhase": "qi-zhong"
+     "realmPhase": "qi-da"
     },
     {
      "id": "bz-heisong-qique",
@@ -12306,7 +12306,7 @@
      "id": "bz-yanceng-chuanyun",
      "kit": "sadoushou",
      "realm": "branch",
-     "story": null,
+     "story": "09-dingfeng",
      "hui": "h09",
      "wall": 100,
      "stars": [
@@ -13186,7 +13186,7 @@
      "id": "bz-zhishi-huanming",
      "kit": "sadoushou",
      "realm": "branch",
-     "story": null,
+     "story": "09-yanceng",
      "hui": "h09",
      "wall": 100,
      "stars": [
@@ -14075,7 +14075,7 @@
      "id": "bz-yading-jiuren",
      "kit": "sadoushou",
      "realm": "branch",
-     "story": null,
+     "story": "09-heisong",
      "hui": "h09",
      "wall": 100,
      "stars": [
@@ -14933,7 +14933,7 @@
      "id": "bz-zhangshui-shuanglong",
      "kit": "sadoushou",
      "realm": "branch",
-     "story": null,
+     "story": "01-ye",
      "hui": "h10",
      "wall": 100,
      "stars": [
@@ -15833,7 +15833,7 @@
      "id": "bz-zhangshui-zhidang",
      "kit": "sadoushou",
      "realm": "branch",
-     "story": null,
+     "story": "01-end",
      "hui": "h10",
      "wall": 100,
      "stars": [
@@ -16265,7 +16265,7 @@
       "set": "full"
      },
      "cast": "huodan4",
-     "realmPhase": "foundation-da"
+     "realmPhase": "foundation-xiao"
     }
  ]
 }
