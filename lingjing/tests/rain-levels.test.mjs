@@ -90,7 +90,7 @@ test('a level of two spots or one: every leak at a spot, and the bot wins it', (
   }
 });
 
-test('idle on the data level floods at its own line, starts again, and is stuck after three floods', () => {
+test('idle on the data level stays lost until retry, and is stuck after three floods', () => {
   let s = started('idle'), t = 0;
   while (!s.floods) { s = rain.tick(s, 50); t += 50; }
   assert.ok(t < 80000, `idle floods in ${t} ms`);
@@ -100,7 +100,14 @@ test('idle on the data level floods at its own line, starts again, and is stuck 
   assert.match(rain.html(s, 'zh'), /井台全淹了/);
   assert.match(rain.html(s, 'en'), /The well yard is under water/);
   assert.equal(rain.stuck(s), false);
-  while (s.floods < 3) s = rain.tick(s, 50);
+  const lost = s;
+  for (let i = 0; i < 20; i++) s = rain.tick(s, 50);
+  assert.deepEqual(s, lost, 'ticking does not restart a lost round');
+  while (s.floods < 3) {
+    const floods = s.floods;
+    s = rain.act({ ...rain.newGame('idle', 1, { levels: [WELL] }), floods }, { g: 'start' }).state;
+    while (!s.lost) s = rain.tick(s, 50);
+  }
   assert.equal(rain.stuck(s), true);
   assert.equal(s.won, false);
 });
