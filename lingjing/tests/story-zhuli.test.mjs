@@ -73,6 +73,8 @@ const JIN_ZHULI = {
   'jin-hongshu': '今四: 红薯 · 篮下 — a stretch of the drum (太鼓) in 灵根',
   'jin-yiquan': '今一: 那一圈 — the 1000 m lap, a run (夺路)',
   'jin-jingluo': '今一: 十二正经 — 「一条，绕着人跑三圈」, the channels run (夺路)',
+  'jin-chat-ge': '今一: 六楼 · 两级一吐 — 「两级台阶吐，两级台阶吸」, the stairs run (夺路; was the 古籍部 chat, the trimmed games 2026-12-15)',
+  'jin-chat-617': '今一: 先吐 · 嘘—— — the stitch breathed out, 「吐到吐不动，停一停」, a stretch of the drum (太鼓; was the 六一七 chat, the trimmed games 2026-12-15)',
   'jin-wotui': '今二: 卧推 — the out-breath on the push, five reps (夺路)',
   'jin-xisi': '今二: 吸四吐六 — the breath that runs the channel (夺路)',
   'jin-danjiao': '今三: 闭眼单脚站 — the balance walked straight (夺路)',

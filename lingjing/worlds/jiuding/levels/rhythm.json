@@ -704,8 +704,8 @@
       },
       {
        "kind": "read",
-       "chars": 626,
-       "run": 626,
+       "chars": 1598,
+       "run": 1598,
        "over": false
       },
       {
@@ -713,19 +713,20 @@
        "id": "jin-chat-ge",
        "scene": "j01-anatomy",
        "title": {
-        "zh": "古籍部 · 讲喘气的书",
-        "en": "The rare-books room · A book about breathing"
+        "zh": "六楼 · 两级一吐",
+        "en": "Six floors · Out for two"
        },
-       "mechanic": "对话",
-       "variety": "对话",
-       "game": "jinchat",
-       "address": "jinchat.jin-chat-ge",
-       "level": "ge"
+       "mechanic": "躲避障碍",
+       "variety": "躲避障碍",
+       "game": "dash",
+       "address": "dash.liulou-dash",
+       "level": "liulou-dash",
+       "zhuli": true
       },
       {
        "kind": "read",
-       "chars": 2159,
-       "run": 2159,
+       "chars": 1187,
+       "run": 1187,
        "over": false
       },
       {
@@ -733,15 +734,15 @@
        "id": "jin-chat-617",
        "scene": "j01-anatomy",
        "title": {
-        "zh": "六一七 · 别拍",
-        "en": "Room 617 · No filming"
+        "zh": "先吐 · 嘘——",
+        "en": "Out first · Hhhh—"
        },
-       "mechanic": "对话",
-       "variety": "对话",
-       "game": "jinchat",
-       "address": "jinchat.jin-chat-617",
-       "level": "617",
-       "same": true
+       "mechanic": "节奏",
+       "variety": "节奏",
+       "game": "taiko",
+       "address": "taiko.xiantu-gu",
+       "level": "xiantu-gu",
+       "zhuli": true
       },
       {
        "kind": "read",
@@ -758,7 +759,7 @@
       "breakthrough": 0,
       "piece": 0
      },
-     "zhuli": 4,
+     "zhuli": 6,
      "longest": 2191,
      "roaming": 0,
      "side": []
