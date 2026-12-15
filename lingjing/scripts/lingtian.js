@@ -101,7 +101,7 @@ function popHtml(ctx, lt, ui) {
   if (sel === 'spring') {
     at = [18, 82]; name = w.spring(lt.spring.fill, lt.spring.cap);
   } else if (sel === 'next') {
-    at = spots[lt.patches.length] ?? [50, 50]; name = w.openAct; line = lt.next_patch ? w.open(lt.next_patch.layer, lt.next_patch.price) : '';
+    at = spots[lt.patches.length] ?? [50, 50]; name = w.openAct; line = lt.next_patch ? `${w.open(lt.next_patch.layer, lt.next_patch.price)} · ${w.have(w.price(ctx.look.wealth ?? 0))}` : '';
     act = `<button type="button" class="is-gold" data-lt-act="expand">${esc(w.openAct)}</button>`;
   } else {
     const p = lt.patches[sel];
