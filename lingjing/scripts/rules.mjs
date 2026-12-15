@@ -25,7 +25,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { allWorlds, DEFAULT_WORLD, knownWorld, loadWorld } from './content.mjs';
-import { awayFit, migrate } from './state.mjs';
+import { awayFit, migrate, sealsAllowed } from './state.mjs';
 import { newerHeld, newerRefusal } from './rules/newer.mjs';
 import { askOf, tapThen, THEN_RECAP, THEN_STAGED, withAsk } from './rules/ask.mjs';
 import { guard, onLook, unconfirmed } from './rules/confirm.mjs';
@@ -144,11 +144,11 @@ function run(verb, args, reader = null) {
    (rules/canju.mjs canjuMatesWon; Hanli 2026-12-13: a pattern lights once won) and whether 灵田 is open (`lingtian_open`). The 游戏厅 writes nothing: never under the lock,
    no stand fitted, no time away counted, and a missing save is none made — it has won nothing. */
 function tupuRead(stateFile) {
-  if (!fs.existsSync(stateFile)) return { ok: true, canju_mates: [], lingtian_open: false };
+  if (!fs.existsSync(stateFile)) return { ok: true, canju_mates: [], lingtian_open: false, sealsAllowed: false };
   const st = migrate(JSON.parse(fs.readFileSync(stateFile, 'utf8')));
   const content = loadWorld(knownWorld(st.world) ? st.world : DEFAULT_WORLD);
   // 灵田: the 图谱 offers the way into the field once the story has opened it (lingtianOpen, the one test).
-  return { ok: true, canju_mates: canjuMatesWon(content, st), lingtian_open: Boolean(lingtianOpen(content, st)) };
+  return { ok: true, canju_mates: canjuMatesWon(content, st), lingtian_open: Boolean(lingtianOpen(content, st)), sealsAllowed: sealsAllowed(content, st) };
 }
 
 /* Ling's answer carries the rules of what just became live (rules/guide.mjs):

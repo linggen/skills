@@ -605,6 +605,7 @@
   },
   {
    "id": "sadoushou",
+   "seals": true,
    "aspect": 0.7917,
    "group": "tide",
    "mechanic": "塔防",
@@ -613,6 +614,7 @@
   },
   {
    "id": "shouqiang",
+   "seals": true,
    "aspect": 0.5625,
    "group": "tide",
    "mechanic": "塔防",
@@ -664,6 +666,7 @@
   },
   {
    "id": "shoulu",
+   "seals": true,
    "group": "tide",
    "mechanic": "塔防",
    "stars": 3,

@@ -227,7 +227,7 @@ test('the camera refused mid-level: the corner just goes, nothing else changes',
   const { host, frame } = page();
   const eyeOf = () => ({ start: async () => { throw Object.assign(new Error('denied'), { reason: 'denied' }); }, pause() {}, close() {}, setFps() {} });
   let casts = 0;
-  const h = await offerSeals({ host, moves: ['feijian'], available: async () => true, eyeOf, state: () => ({ on: true, ready: true, cool: 0, coolOf: 10 }), cast: () => { casts += 1; return true; } });
+  const h = await offerSeals({ allowed: true, host, moves: ['feijian'], available: async () => true, eyeOf, state: () => ({ on: true, ready: true, cool: 0, coolOf: 10 }), cast: () => { casts += 1; return true; } });
   const [btn, dock] = host.appended;
   btn.fire('click');
   await frame(3);
@@ -238,10 +238,10 @@ test('the camera refused mid-level: the corner just goes, nothing else changes',
 
 test('no camera (none, refused API, no WebGL), or no move this device can make: no button, no frame', async () => withFetch(async () => {
   const { host } = page();
-  assert.equal(await offerSeals({ host, moves: ['feijian'], available: async () => false }), null);
+  assert.equal(await offerSeals({ allowed: true, host, moves: ['feijian'], available: async () => false }), null);
   assert.equal(host.appended.length, 0, 'nothing drawn: no button, no stand-in to tap');
-  assert.equal(await offerSeals({ host, moves: [], available: async () => true }), null, 'no move offered');
-  assert.equal(await offerSeals({ host, moves: ['nothing-here'], available: async () => true }), null, 'a move 手势斗法 does not know');
+  assert.equal(await offerSeals({ allowed: true, host, moves: [], available: async () => true }), null, 'no move offered');
+  assert.equal(await offerSeals({ allowed: true, host, moves: ['nothing-here'], available: async () => true }), null, 'a move 手势斗法 does not know');
   const { host: h2 } = page();
   assert.equal(await offerJieyin(kit, h2, { lang: 'zh', game: {}, load: async () => ({ offerSeals: (o) => offerSeals({ ...o, available: async () => false }) }) }), null);
   assert.equal(await offerJieyin({ ...kit, jieyin: undefined }, h2, { lang: 'zh', game: {} }), null, 'a kit without the block offers nothing');
@@ -260,7 +260,7 @@ test('the button (a camera the browser has not answered for, no lead line read):
   const { doc, host, frame } = page();
   const eye = fakeEye(), said = [];
   let st = { on: false, ready: false, cool: 0, coolOf: 10 }, paused = false;
-  const h = await offerSeals({ host, moves: J.moves.map((m) => m.id), available: async () => true, eyeOf: eye.make, state: () => st, paused: () => paused, say: (t) => said.push(t), call: () => '大妖来了', first: J.first, fastFps: J.armedFps });
+  const h = await offerSeals({ allowed: true, host, moves: J.moves.map((m) => m.id), available: async () => true, eyeOf: eye.make, state: () => st, paused: () => paused, say: (t) => said.push(t), call: () => '大妖来了', first: J.first, fastFps: J.armedFps });
   const [btn, dock] = host.appended;
   await frame(3);
   assert.ok(btn.hidden && dock.hidden, 'no 大妖: nothing shows');
@@ -308,7 +308,7 @@ test('the button (a camera the browser has not answered for, no lead line read):
 test('idle: ready with no seal tried for `idle` s → the camera closes itself; a card pick puts the corner aside', async () => withFetch(async () => {
   const { host, frame } = page();
   let picking = false;
-  const h = await offerSeals({ host, moves: ['feijian'], available: async () => true, eyeOf: fakeEye().make, idle: 1, state: () => ({ on: true, ready: true, cool: 0, coolOf: 10 }), aside: () => picking });
+  const h = await offerSeals({ allowed: true, host, moves: ['feijian'], available: async () => true, eyeOf: fakeEye().make, idle: 1, state: () => ({ on: true, ready: true, cool: 0, coolOf: 10 }), aside: () => picking });
   const [btn, dock] = host.appended;
   btn.fire('click');
   await frame(2);
@@ -329,7 +329,7 @@ test('the casts are 手势斗法\'s: 剑诀 + a jab → 飞剑 to the host; a mo
   const run = async (moves) => {
     const { host, frame, win } = page();
     const casts = [];
-    const h = await offerSeals({ host, moves, feed: true, available: async () => true, state: () => ({ on: true, ready: true, cool: 0, coolOf: 10 }), cast: (e) => { casts.push(`${e.tier}:${e.move}`); return true; } });
+    const h = await offerSeals({ allowed: true, host, moves, feed: true, available: async () => true, state: () => ({ on: true, ready: true, cool: 0, coolOf: 10 }), cast: (e) => { casts.push(`${e.tier}:${e.move}`); return true; } });
     host.appended[0].fire('click');
     await frame(2);
     const show = async (len) => { const w = poseOf(seals.seals.jian); win.jieyinFeed([w], [placed(w, 0.5, 0.8, len)], ['Right']); await frame(1); };
@@ -346,7 +346,7 @@ test('the casts are 手势斗法\'s: 剑诀 + a jab → 飞剑 to the host; a mo
 test('the hand\'s progress to the host (Hanli 10-22: 「结印的过程中, 可否让小满手指发光」): a hand up a little, 剑诀 held 1/2, the jab flies 2/2 (cast), then nothing; the gesture frame\'s ring fills with it', async () => withFetch(async () => {
   const { host, frame, win } = page();
   const seen = [];
-  const h = await offerSeals({ host, moves: ['feijian'], feed: true, available: async () => true, state: () => ({ on: true, ready: true, cool: 0, coolOf: 10 }), cast: () => true, onProgress: (p) => seen.push(p && { ...p }) });
+  const h = await offerSeals({ allowed: true, host, moves: ['feijian'], feed: true, available: async () => true, state: () => ({ on: true, ready: true, cool: 0, coolOf: 10 }), cast: () => true, onProgress: (p) => seen.push(p && { ...p }) });
   host.appended[0].fire('click');
   await frame(2);
   const show = async (len) => { const w = poseOf(seals.seals.jian); win.jieyinFeed([w], [placed(w, 0.5, 0.8, len)], ['Right']); await frame(1); };
@@ -370,8 +370,8 @@ test('where the dock stands is the host\'s data (offerSeals `dock`): 撒豆布�
   assert.equal(sad.jieyinDock.at, 'top');
   assert.ok(sad.jieyinDock.w > 0 && sad.jieyinDock.w <= 0.45, 'the frame stays off the middle column');
   const top = page(), low = page();
-  const a = await offerSeals({ host: top.host, moves: ['feijian'], feed: true, available: async () => true, dock: sad.jieyinDock });
-  const b = await offerSeals({ host: low.host, moves: ['feijian'], feed: true, available: async () => true });
+  const a = await offerSeals({ allowed: true, host: top.host, moves: ['feijian'], feed: true, available: async () => true, dock: sad.jieyinDock });
+  const b = await offerSeals({ allowed: true, host: low.host, moves: ['feijian'], feed: true, available: async () => true });
   assert.deepEqual(top.host.appended.slice(0, 2).map((x) => x.dataset.at), ['top', 'top']);
   assert.equal(top.host.appended[1].style['--jyh-w'], '42%');
   assert.deepEqual(low.host.appended.slice(0, 2).map((x) => x.dataset.at), ['bottom', 'bottom'], 'no placement: the bottom corner');

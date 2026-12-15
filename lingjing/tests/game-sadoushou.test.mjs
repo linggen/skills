@@ -325,7 +325,7 @@ test('结印\'s dock is offered only where it can be: no move → null; else the
   const game = { jieyinState: () => ({ on: true, ready: true }), jieyin: (id, lane) => { calls.push([id, lane]); return true; }, fizzle: () => calls.push('fizzle'), paused: () => false, picking: () => false, say: () => {} };
   const box = { ownerDocument: { defaultView: {} } };
   const ids = (list) => list.map((m) => m?.id ?? m); // rows or ids: the dock reads either (helper.js duelId)
-  const h = await offerJieyin(withMoves(level), box, { lang: 'zh', game, marks: [], load: async () => ({ offerSeals: async (o) => { got = o; return { close() {} }; } }) });
+  const h = await offerJieyin(withMoves(level), box, { allowed: true, lang: 'zh', game, marks: [], load: async () => ({ offerSeals: async (o) => { got = o; return { close() {} }; } }) });
   assert.ok(h && got);
   assert.deepEqual(ids(got.moves), ['feijian'], 'the level\'s ONE cast (Hanli 2026-12-10; jieyin/cast.js)');
   assert.equal(got.fastFps, level.jieyin.armedFps, 'the eye\'s armed rate from data');
@@ -334,10 +334,10 @@ test('结印\'s dock is offered only where it can be: no move → null; else the
   assert.deepEqual(calls, [['feijian', 'right'], 'fizzle']);
   assert.equal(got.state().ready, true);
   const heisong = kit.levels.find((l) => l.id === 'heisong');
-  await offerJieyin(withMoves(heisong), box, { lang: 'zh', game, load: async () => ({ offerSeals: async (o) => { got = o; return null; } }) });
+  await offerJieyin(withMoves(heisong), box, { allowed: true, lang: 'zh', game, load: async () => ({ offerSeals: async (o) => { got = o; return null; } }) });
   assert.deepEqual(ids(got.moves), ['fuzhan'], 'the 游戏厅 (no marks): its gated two-seal cast open');
   got = null;
-  assert.equal(await offerJieyin(withMoves(heisong), box, { lang: 'zh', game, marks: [], load: async () => ({ offerSeals: async (o) => { got = o; return null; } }) }), null, 'before 古六\'s lesson: no dock');
+  assert.equal(await offerJieyin(withMoves(heisong), box, { allowed: true, lang: 'zh', game, marks: [], load: async () => ({ offerSeals: async (o) => { got = o; return null; } }) }), null, 'before 古六\'s lesson: no dock');
   const tiers = { xiao: ['feijian', 'dianxue', 'zhangfeng', 'quanjin'], fa: ['huodan', 'bingzhui', 'jinren', 'muteng', 'tuqiang'], da: ['huodan2', 'fuzhan', 'jiji', 'huodan4'] };
   const doufa = JSON.parse(readFileSync(at('worlds/jiuding/levels/jieyin.json'), 'utf8')).doufa;
   const has = (tier, id) => (Array.isArray(doufa[tier]) ? doufa[tier].includes(id) : Boolean(doufa[tier]?.[id]));
@@ -438,7 +438,7 @@ test('守灶台 is the game\'s first 结印 (Hanli 10-22: 「1-6 都是好主意
   const game = { jieyinState: () => ({ on: true, ready: true }), jieyin: () => true, fizzle() {}, paused: () => false, picking: () => false, say() {} };
   for (const marks of [[], ['qiajue-tight']]) {
     let got = null;
-    await offerJieyin(withMoves(story), box, { lang: 'zh', game, marks, load: async () => ({ offerSeals: async (o) => { got = o; return { close() {} }; } }) });
+    await offerJieyin(withMoves(story), box, { allowed: true, lang: 'zh', game, marks, load: async () => ({ offerSeals: async (o) => { got = o; return { close() {} }; } }) });
     assert.deepEqual(got.moves.map((m) => m.id), ['feijian'], `marks ${marks}: 剑诀's 飞剑 alone`);
     assert.equal(got.first, c.first, 'the first-time bubble: 比个剑诀');
   }

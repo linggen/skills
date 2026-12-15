@@ -10,7 +10,7 @@ import { poolDeal } from './pool.mjs';
 import { canjuDeal } from './canju.mjs';
 import { happeningHosted } from './happenings.mjs';
 import { waveHosted, waveRow, waveTask } from './forms.mjs';
-import { dayKey, fill, genderOf, itemName, lockedOf, periodKey, personOf, pick, rollDay, settleStamina, speedOf, phaseName, realmName, threshold, seedOf, cultivating, layerNo, layerName, stageOf, stageBar } from '../state.mjs';
+import { dayKey, fill, genderOf, itemName, lockedOf, sealsAllowed, periodKey, personOf, pick, rollDay, settleStamina, speedOf, phaseName, realmName, threshold, seedOf, cultivating, layerNo, layerName, stageOf, stageBar } from '../state.mjs';
 import { duanCooling, duanOdds } from './breakthrough.mjs';
 import { artsBrief, canRefine, refineWith, treasureBrief } from './arms.mjs';
 import { askOf, THEN_BORN, THEN_ROAD_RIDDLE, THEN_SECLUSION, THEN_THROW, THEN_VALUE, thenFor } from './ask.mjs';
@@ -650,7 +650,7 @@ function dealOf(content, task, state, now) {
   // A content pool (`deal.pool`, 周衡's 灯谜): the seed and his wins so far, for the board to deal the next (rules/pool.mjs poolDeal);
   // a place's endgame board (象棋残局): the puzzle of the depth its series deals him, one he has not solved (rules/canju.mjs).
   const own = { ...dealtOf(state, task, now), ...poolDeal(state, task), ...canjuDeal(content, state, task, now) };
-  const seals = ['sadoushou', 'shouqiang', 'shoulu'].includes(task.game) ? { sealsAllowed: !lockedOf(content, state).includes('cultivation') } : {};
+  const seals = games.some(g => g.id === task.game && g.seals === true) ? { sealsAllowed: sealsAllowed(content, state) } : {};
   if (!task.deal && !task.climb && !levels && !dealerOf(content, task) && !Object.keys(seals).length) return {};
   const art = typeof row?.art === 'string' ? games.find(g => g.id === row.art)?.art : row?.art;
   // A thing a 割藤 deal hangs on the vines, named in both languages (拾遗's 灵芝): the reader's.
@@ -703,7 +703,7 @@ export function look(state, content, ctx) {
   const way = waypointOf(content, state, ctx), cap = capLook(content, state, lang), story = cap && capStory(content, state, way);
   const capped = cap && { ...cap, ...(story ? { story } : {}) };
   const brief = {
-    ok: true, lang, name: state.name, gender: genderOf(state), seed: seedOf(state), ...(state.run ? { run: state.run, ...(state.run_by ? { run_by: state.run_by } : {}) } : {}),
+    ok: true, lang, name: state.name, gender: genderOf(state), seed: seedOf(state), sealsAllowed: sealsAllowed(content, state), ...(state.run ? { run: state.run, ...(state.run_by ? { run_by: state.run_by } : {}) } : {}),
     // What the story has marked (a choice it will remember), and the beasts whose first sight has played.
     ...(state.marks?.length ? { marks: state.marks } : {}),
     ...(state.appeared?.length ? { appeared: state.appeared } : {}),

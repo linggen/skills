@@ -47,7 +47,8 @@ export const gateOpen = (row, marks) => !row.from || !Array.isArray(marks) || (r
     and the game is exactly the game without it — Hanli 10-21: 「用户结印失败, 或者不愿意使用摄像头, 塔防游戏也能正常完成」).
     A cast strikes a beast (core.js beastFor): the 大妖 when out, else the nearest wave down the column the dock names
     (its lane: left · middle · right) or the squad's, else the nearest anywhere — never a card or a wall. */
-export function offerJieyin(level, box, { lang, game, shell, marks, allowed = true, feed = false, reading = () => false, load = () => import(SEALS.href), mastery = NO_MASTERY }) {
+export function offerJieyin(level, box, { lang, game, shell, marks, allowed, feed = false, reading = () => false, load = () => import(SEALS.href), mastery = NO_MASTERY }) {
+  if (allowed !== true) return Promise.resolve(null);
   const c = level.jieyin, moves = (c?.moves ?? []).filter((m) => gateOpen(m, marks));
   if (!moves.length) return Promise.resolve(null);
   const t = (o) => o?.[lang] ?? o?.zh ?? '';
