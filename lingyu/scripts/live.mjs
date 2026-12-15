@@ -631,6 +631,7 @@ export function nextUnit(look) {
     ...unit.point.examples.map(example => '- Example: ' + example),
     'Phrases: ' + unit.phrases.slice(0, 4).join('; '),
     'Speaking check: ' + unit.check,
+    ...lifeLines(unit),
   ].join('\n') };
 }
 // HER TOOLS IN A TALK THE ENGINE HOLDS: the lesson's own above, answered by the page, and every one the engine gives her, answered by the
@@ -800,6 +801,26 @@ const labelOf = (look, language, key, aim) => {
 const daysAgo = n => (n === 0 ? 'today' : n === 1 ? 'yesterday' : n + ' days ago');
 const focusWords = (look, language, aim) => (isObject(aim) && Array.isArray(aim.focus) ? aim.focus : []).map(key => labelOf(look, language, key, aim)).join('; ');
 
+// THE UNIT'S LIFE: its scene, dialogue and practice items, all optional (a card without them is taught from its point alone). The
+// ladders hold them; tests/ladder.test.mjs holds their shape and keeps what is told of one under LIFE_CHARS, so the longest lesson's text
+// still fits PLACE_CHARS (tests/live.test.mjs). The settled card (courseLines) and the next unit's card (nextUnit) tell them the same way.
+export const LIFE_CHARS = 1100;
+export function lifeLines(unit) {
+  const { scene, dialogue, practice, game } = unit;
+  const list = (label, items) => (Array.isArray(items) && items.length ? ['- ' + label + ': ' + items.join(' | ')] : []);
+  const out = [];
+  if (isObject(scene)) out.push(`Scene: ${scene.place}; ${(scene.people || []).join(' and ')}; ${scene.task}.`);
+  if (Array.isArray(dialogue) && dialogue.length) out.push('Dialogue (role-play, you one person, they the other):', ...dialogue.map(line => line.who + ': ' + line.text));
+  if (isObject(practice)) {
+    out.push('Practice (one kind a round):',
+      ...list('Repeat', practice.repeat), ...list('Swap', practice.swap),
+      ...list('Spot my mistake (you say it wrong)', (practice.spot || []).map(s => s.said + ' → ' + s.better)),
+      ...list('Translate (you say the Chinese)', (practice.translate || []).map(t => t.zh + ' = ' + t.en)),
+      ...list('Questions', practice.questions));
+  }
+  return out.concat(list('Games (part 5)', game));
+}
+
 // The settled card and review cues. The next unit's card comes when she calls for it (nextUnit).
 function courseLines(card) {
   const { unit, review } = card;
@@ -812,6 +833,7 @@ function courseLines(card) {
     ...point.slips.map(slip => '- Common mistake: ' + slip.said + ' → ' + slip.better),
     'Phrases: ' + unit.phrases.join('; '),
     'Speaking check: ' + unit.check,
+    ...lifeLines(unit),
     card.then ? 'There is a next unit: next_unit gives you its card (part 3 says when).' : '',
     ...(card.briefing ? [
       `Course briefing: judged ${card.briefing.level.low}–${card.briefing.level.high}; working towards ${card.briefing.band}, ${card.briefing.total} units, one a lesson when it goes well.`,

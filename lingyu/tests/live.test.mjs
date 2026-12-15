@@ -8,7 +8,7 @@ import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { stageGuide } from '../scripts/lesson.mjs';
-import { grantOf, GRANT_REFUSALS, TRIAL_LIMITS, refusalCode, lessonClock, LESSON_WARN_MS, instructionFor, talkSoFarText, PLACE_CHARS, SOFAR_LINES, SOFAR_CHARS, SOFAR_HEADING, talkSectionsOf, TALK_SECTIONS, PROVIDERS, providerNames, hasDialect, ratesOf, setupFrame, sessionAsk, openingFrames, START_TAG, WRAP_UP_TAG, wrapUpFrames, wrapUpAfterMs, WRAP_UP_LEAD_MS, AIM_RESULT_WORDS, HOMEWORK_STATE_WORDS, OTHER_FOCUS_KEY, textFrames, micEndFrames, nudgeFrames, meaningOf, EVENTS, USAGE_FIELDS, USAGE_SPLIT, voiceTools, changeFrames, WRITE_BOARD, START_LESSON, LESSON_OVER, NEXT_UNIT, nextUnit, canChange, BOARD_KINDS, typedFrames, toolFrames } from '../scripts/live.mjs';
+import { grantOf, GRANT_REFUSALS, TRIAL_LIMITS, refusalCode, lessonClock, LESSON_WARN_MS, instructionFor, talkSoFarText, PLACE_CHARS, SOFAR_LINES, SOFAR_CHARS, SOFAR_HEADING, talkSectionsOf, TALK_SECTIONS, PROVIDERS, providerNames, hasDialect, ratesOf, setupFrame, sessionAsk, openingFrames, START_TAG, WRAP_UP_TAG, wrapUpFrames, wrapUpAfterMs, WRAP_UP_LEAD_MS, AIM_RESULT_WORDS, HOMEWORK_STATE_WORDS, OTHER_FOCUS_KEY, textFrames, micEndFrames, nudgeFrames, meaningOf, EVENTS, USAGE_FIELDS, USAGE_SPLIT, voiceTools, changeFrames, WRITE_BOARD, START_LESSON, LESSON_OVER, NEXT_UNIT, nextUnit, lifeLines, LIFE_CHARS, canChange, BOARD_KINDS, typedFrames, toolFrames } from '../scripts/live.mjs';
 import { asideFrames, noteFrames, lateNote, stateText, STATE_CHARS, STATE_HEADING, TYPED_IN_CHAT } from '../scripts/live.mjs';
 import { written, clean, BOARD_LINES, BOARD_CHARS } from '../scripts/board.mjs';
 import { STAGES } from '../scripts/apply.mjs';
@@ -542,6 +542,26 @@ test('the unit brief teaches one card in five parts and reviews only the last po
   assert.ok(text.includes(shipped.references.talk.split('{{opening}}')[1].trim()));
 });
 
+test('a unit with a life tells its scene, dialogue and practice items, in the brief and in the next unit\'s card; a unit without one tells none of them', () => {
+  const bands = shipped.ladders['en-general'].bands;
+  const [lived, plain] = [bands.find(b => b.band === 'B1').units[0], bands.find(b => b.band === 'B2').units[0]];
+  assert.ok(lived.scene && lived.dialogue && lived.practice && lived.game && lived.source, 'the first B1 unit has a life');
+  assert.ok(!plain.scene && !plain.dialogue, 'a B2 unit is taught from its point alone');
+  const review = { last_point: 'x', last_result: 'met' };
+  const lesson = unit => instructionFor({ look: { ...LOOK, stage: 'lesson', course_lesson: { band: 'B1', number: 1, total: 12, done: 0, unit, review } }, persona, guide: stageGuide('lesson', shipped, { unit }), language: 'en' });
+  const text = lesson(lived);
+  const told = lifeLines(lived);
+  assert.ok(told.length > 10 && told.join('\n').length <= LIFE_CHARS);
+  for (const line of [...told, ...lived.dialogue.map(l => l.who + ': ' + l.text)]) assert.ok(text.includes(line), line);
+  assert.ok(lived.practice.translate.every(t => text.includes(t.zh) && text.includes(t.en)), 'the Chinese prompt and its English');
+  assert.match(text, /Scene: .*; Maya and Dan; /);
+  assert.deepEqual(lifeLines(plain), []);
+  assert.doesNotMatch(lesson(plain), /Scene:|Dialogue \(|Practice \(|Games \(/);
+  const card = nextUnit({ open_talk: { aim: {} }, course_lesson: { then: { band: 'B1', number: 2, total: 12, unit: lived } } }).card;
+  for (const line of told) assert.ok(card.includes(line), 'the next unit\'s card: ' + line);
+  assert.doesNotMatch(nextUnit({ open_talk: { aim: {} }, course_lesson: { then: { band: 'B2', number: 2, total: 12, unit: plain } } }).card, /Scene:|Dialogue \(/);
+});
+
 test('course brief marks an answered weak point and omits a missing second card', () => {
   const card = shipped.ladders['en-general'].bands.find(b => b.band === 'B2').units[0];
   const look = { ...LOOK, course_lesson: { band: 'B2', number: 1, total: 1, unit: card, review: { last_point: null, weak_point: { label: 'Articles', said: 'A sentence.', better: 'The sentence.', asked: true } } } };
@@ -604,10 +624,12 @@ test('LOCK: however long the student\'s own texts are, every lesson\'s text is o
     },
   });
   const longest = {};
+  // The guide as the lesson hands it over: a course lesson's is talk.md (lesson.mjs withGuides passes the card), not the practice fallback.
   const take = (name, look, stage, language, whole) => {
-    const text = instructionFor({ look: stuffed(look, language), persona, guide: guideOf(stage), language });
+    const guide = stageGuide(stage, shipped, look.course_lesson);
+    const text = instructionFor({ look: stuffed(look, language), persona, guide, language });
     assert.ok(text.length <= PLACE_CHARS, name + ': ' + text.length);
-    for (const part of [persona.trim(), ...talkSectionsOf(guideOf(stage)), ...whole]) assert.ok(text.includes(part), name + ' lost ' + part.slice(0, 60));
+    for (const part of [persona.trim(), ...talkSectionsOf(guide), ...whole]) assert.ok(text.includes(part), name + ' lost ' + part.slice(0, 60));
     longest[name] = Math.max(longest[name] || 0, text.length);
   };
   for (const language of ['en', 'zh']) {

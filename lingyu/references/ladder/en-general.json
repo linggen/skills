@@ -37,7 +37,82 @@
             "We met a while ago",
             "I've already done it"
           ],
-          "check": "Tell me about a place you've visited and when you went there."
+          "check": "Tell me about a place you've visited and when you went there.",
+          "scene": {
+            "place": "apartment steps after a big snowstorm",
+            "people": [
+              "Maya",
+              "Dan"
+            ],
+            "task": "swap snow stories: what you have done, and when"
+          },
+          "dialogue": [
+            {
+              "who": "Maya",
+              "text": "Look at all this snow! Have you ever seen this much?"
+            },
+            {
+              "who": "Dan",
+              "text": "Never! It's the biggest storm I've ever seen."
+            },
+            {
+              "who": "Maya",
+              "text": "I've seen a big one. I saw it in Chicago in 2019."
+            },
+            {
+              "who": "Dan",
+              "text": "What did you do that day?"
+            },
+            {
+              "who": "Maya",
+              "text": "I stayed inside. I've never been so bored!"
+            },
+            {
+              "who": "Dan",
+              "text": "I've already shoveled our stairs. I started at six."
+            },
+            {
+              "who": "Maya",
+              "text": "Let's make a snowman!"
+            }
+          ],
+          "practice": {
+            "repeat": [
+              "I've never seen this much snow.",
+              "I saw a big storm in 2019."
+            ],
+            "swap": [
+              "I've never tried skiing. Swap in: made a snowman; been to Boston."
+            ],
+            "spot": [
+              {
+                "said": "We've gone to Chicago last year.",
+                "better": "We went to Chicago last year."
+              }
+            ],
+            "translate": [
+              {
+                "zh": "你见过这么大的雪吗?",
+                "en": "Have you ever seen this much snow?"
+              },
+              {
+                "zh": "我从来没堆过雪人。",
+                "en": "I've never made a snowman."
+              }
+            ],
+            "questions": [
+              "Have you ever seen snow?",
+              "What is the biggest storm you remember?"
+            ]
+          },
+          "game": [
+            "Two truths and a lie: three things you have done.",
+            "Never have I: say something you have never done."
+          ],
+          "source": {
+            "by": "Voice of America, Let's Learn English Level 2, Lesson 11: The Big Snow (scene and topic)",
+            "url": "https://learningenglish.voanews.com/a/lets-learn-english-level-2-lesson-11-the-big-snow/4102755.html"
+          }
         },
         {
           "id": "b1-02",
@@ -69,7 +144,82 @@
             "When the phone rang",
             "They were waiting outside"
           ],
-          "check": "Describe what you were doing when something unexpected happened recently."
+          "check": "Describe what you were doing when something unexpected happened recently.",
+          "scene": {
+            "place": "a neighbor's garden party",
+            "people": [
+              "Priya",
+              "Ben"
+            ],
+            "task": "tell the day a bee surprised you"
+          },
+          "dialogue": [
+            {
+              "who": "Ben",
+              "text": "Priya, you're holding your arm. What happened?"
+            },
+            {
+              "who": "Priya",
+              "text": "A bee stung me! I was watering the flowers when it flew at me."
+            },
+            {
+              "who": "Ben",
+              "text": "Were you wearing gloves?"
+            },
+            {
+              "who": "Priya",
+              "text": "No. I was texting, too."
+            },
+            {
+              "who": "Ben",
+              "text": "Last week I was mowing the lawn when one landed on my hat."
+            },
+            {
+              "who": "Priya",
+              "text": "What did you do?"
+            },
+            {
+              "who": "Ben",
+              "text": "I ran! My kids were playing and laughing at me."
+            }
+          ],
+          "practice": {
+            "repeat": [
+              "I was watering the flowers when it flew at me.",
+              "We were having lunch when it rained."
+            ],
+            "swap": [
+              "I was cooking when it rang. Swap in: walking home; texting."
+            ],
+            "spot": [
+              {
+                "said": "She working when I called.",
+                "better": "She was working when I called."
+              }
+            ],
+            "translate": [
+              {
+                "zh": "我在浇花时，一只蜜蜂飞过来了。",
+                "en": "I was watering the flowers when a bee flew at me."
+              },
+              {
+                "zh": "事情发生时你在做什么?",
+                "en": "What were you doing when it happened?"
+              }
+            ],
+            "questions": [
+              "What were you doing at nine last night?",
+              "Who were you with?"
+            ]
+          },
+          "game": [
+            "Alibi: what were you doing at eight last night?",
+            "Story chain: start I was walking home when..."
+          ],
+          "source": {
+            "by": "Voice of America, Let's Learn English Level 2, Lesson 12: Run! Bees! (scene and topic)",
+            "url": "https://learningenglish.voanews.com/a/lets-learn-english-level-2-lesson-12-run-bees/4139015.html"
+          }
         },
         {
           "id": "b1-03",
@@ -101,7 +251,78 @@
             "I'll get the door",
             "I'll check for you"
           ],
-          "check": "Tell me a plan you already have, then decide what you'll do if a friend calls tonight."
+          "check": "Tell me a plan you already have, then decide what you'll do if a friend calls tonight.",
+          "scene": {
+            "place": "a kitchen, the Friday before a cookout",
+            "people": [
+              "Carla",
+              "Sam"
+            ],
+            "task": "plan it: your plans, and small decisions"
+          },
+          "dialogue": [
+            {
+              "who": "Carla",
+              "text": "Sam, are you ready for the cookout on Saturday?"
+            },
+            {
+              "who": "Sam",
+              "text": "Almost. I'm going to make my famous sauce tonight."
+            },
+            {
+              "who": "Carla",
+              "text": "Great! I'm going to grill the chicken. Who's bringing drinks?"
+            },
+            {
+              "who": "Sam",
+              "text": "Nobody yet. Hold on. I'll text Jo right now."
+            },
+            {
+              "who": "Carla",
+              "text": "Good. And we need ice."
+            },
+            {
+              "who": "Sam",
+              "text": "I'll get it on my way home."
+            }
+          ],
+          "practice": {
+            "repeat": [
+              "I'm going to make my sauce tonight.",
+              "The phone's ringing. I'll answer it."
+            ],
+            "swap": [
+              "I'm going to call my mother. Swap in: clean the kitchen; invite Jo."
+            ],
+            "spot": [
+              {
+                "said": "I'm going bring the drinks.",
+                "better": "I'm going to bring the drinks."
+              }
+            ],
+            "translate": [
+              {
+                "zh": "周六我们打算办烧烤聚会。",
+                "en": "We're going to have a cookout on Saturday."
+              },
+              {
+                "zh": "没有冰了，我去买。",
+                "en": "There's no ice. I'll get some."
+              }
+            ],
+            "questions": [
+              "What are you going to do this weekend?",
+              "A friend says, 'I forgot my wallet.' What will you say?"
+            ]
+          },
+          "game": [
+            "Rescue: I name a problem; you answer with I will...",
+            "Guess my plan: ask Are you going to...?"
+          ],
+          "source": {
+            "by": "Voice of America, Let's Learn English Level 2, Lesson 8: The Best Barbecue (scene and topic)",
+            "url": "https://learningenglish.voanews.com/a/lets-learn-english-level-2-lesson-8-best-barbecue/4073994.html"
+          }
         },
         {
           "id": "b1-04",
