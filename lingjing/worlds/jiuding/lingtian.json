@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "_about": "灵田 · 狰 (rules/lingtian.mjs; task pZKVuG28Sx, its build plan § P1 · P8). His own corner of the 药园, his from the night he tamed the 狰 with a 萝卜 (第四回, scene `after`). The field is the save's `state.lingtian`, absent until his first move in the field writes it: until then the rules read the starting record made from `first` (rules/lingtian.mjs fieldOf), so a save from before the field gets it on its first open and no read or migration ever writes it. `first.patches`: the soil (五行) of each patch he is given, in order — the first is 金, the 萝卜's own, so his first planting can take its soil's bonus. `first.seeds`: the seeds in hand, each kind at an age (`age` is the index into `ages`: 0 = 当年). What a herb is — its 五行, the 层 it may be planted from and its grow time — is items.json's `field` block, never copied here. Every number of the field is a placeholder until the balance step (the build plan § P9) derives it: `_placeholder` lists their paths. `layout.cols`: the patches stand in rows of that many; a patch's neighbours are the ones beside, above and below. `speed`: what a planting grows faster by — a share for a soil of the herb's own 五行 (`soil`) and for each neighbour whose herb 生 it (`neighbour`, 相生; the ring itself is scripts/wuxing.js FEEDS) — fixed when it is planted. `water`: a watered patch grows `boost` faster for `hours`. `bugs`: `chance` that bugs come to a planting (or to a patch just cleared), `from`–`to` the share of the herb's grow time at which they come, `slow` the share of its speed it grows at until they are cleared (never stopped, never killed). `harvest.seed_back`: seeds of the same 年份 a harvest gives back, so the field never runs dry before seeds can be had another way. `sell`: a harvested herb sells for `minutes_per_hour` × its grow hours in minutes of income at its own 层 (× `age_mult` per 年份 step).",
+  "_about": "灵田 · 狰 (rules/lingtian.mjs; task pZKVuG28Sx, its build plan § P1 · P8). His own corner of the 药园, his from the night he tamed the 狰 with a 萝卜 (第四回, scene `after`). The field is the save's `state.lingtian`, absent until his first move in the field writes it: until then the rules read the starting record made from `first` (rules/lingtian.mjs fieldOf), so a save from before the field gets it on its first open and no read or migration ever writes it. `first.patches`: the soil (五行) of each patch he is given, in order — the first is 金, the 萝卜's own, so his first planting can take its soil's bonus. `first.seeds`: the seeds in hand, each kind at an age (`age` is the index into `ages`: 0 = 当年). What a herb is — its 五行, the 层 it may be planted from and its grow time — is items.json's `field` block, never copied here. Every number of the field is a placeholder until the balance step (the build plan § P9) derives it: `_placeholder` lists their paths. `layout.cols`: the patches stand in rows of that many; a patch's neighbours are the ones beside, above and below. `speed`: what a planting grows faster by — a share for a soil of the herb's own 五行 (`soil`) and for each neighbour whose herb 生 it (`neighbour`, 相生; the ring itself is scripts/wuxing.js FEEDS) — fixed when it is planted. `water`: a watered patch grows `boost` faster for `hours`. `bugs`: `chance` that bugs come to a planting (or to a patch just cleared), `from`–`to` the share of the herb's grow time at which they come, `slow` the share of its speed it grows at until they are cleared (never stopped, never killed). `harvest.seed_back`: seeds a harvest gives back, so the field never runs dry before seeds can be had another way — of the 年份 grown, or one older when 熟练 is full. `mastery.need`: the harvests of a kind (熟练, counted at harvest per kind) that fill its bar, by the 年份 being harvested (the last row for any older); the harvest that fills it keeps a seed one 年份 older, and the count starts again. `ages.cap_by_realm`: the oldest 年份 (index into `ages`) a realm holds — 练气 百年, 筑基 千年 — and a full bar waits for the realm when the next 年份 is past it. `sell`: a harvested herb sells for `minutes_per_hour` × its grow hours in minutes of income at its own 层 (× `age_mult` per 年份 step).",
   "after": "wm-yaoyuan",
-  "_placeholder": ["first.seeds[].n", "speed.soil", "speed.neighbour", "water.hours", "water.boost", "bugs.chance", "bugs.from", "bugs.to", "bugs.slow", "harvest.seed_back", "sell.minutes_per_hour", "sell.age_mult"],
+  "_placeholder": ["first.seeds[].n", "speed.soil", "speed.neighbour", "water.hours", "water.boost", "bugs.chance", "bugs.from", "bugs.to", "bugs.slow", "harvest.seed_back", "mastery.need[]", "sell.minutes_per_hour", "sell.age_mult"],
   "_placeholder_about": "P9 · numbers: each path in `_placeholder` is a guessed number until tools/master.mjs derives it (the build plan § P9). first.seeds[].n: how many seeds of that kind he starts with (萝卜: one a patch).",
   "first": {
     "patches": ["金", "木", "土"],
@@ -13,10 +13,12 @@
   "water": { "hours": 24, "boost": 0.1 },
   "bugs": { "chance": 0.5, "from": 0.25, "to": 0.75, "slow": 0.25 },
   "harvest": { "seed_back": 1 },
+  "mastery": { "need": [3, 4, 5, 6, 8, 10, 12, 15] },
   "sell": { "minutes_per_hour": 0.1, "age_mult": 3 },
   "ages": {
     "zh": ["当年", "十年", "五十年", "百年", "三百年", "五百年", "千年", "三千年", "万年"],
-    "en": ["this year's", "ten-year", "fifty-year", "hundred-year", "three-hundred-year", "five-hundred-year", "thousand-year", "three-thousand-year", "ten-thousand-year"]
+    "en": ["this year's", "ten-year", "fifty-year", "hundred-year", "three-hundred-year", "five-hundred-year", "thousand-year", "three-thousand-year", "ten-thousand-year"],
+    "cap_by_realm": [3, 6]
   },
   "words": {
     "zh": {
@@ -39,6 +41,7 @@
       "watered": "浇过了。",
       "cleared": "虫除净了。",
       "harvested": "收了{n}份{name}。",
+      "lifted": "熟练到了，留下{age}{name}种。",
       "sold": "卖了{n}份{name}，得{total}灵石。"
     },
     "en": {
@@ -61,6 +64,7 @@
       "watered": "Watered.",
       "cleared": "The bugs are gone.",
       "harvested": "Harvested {n} {name}.",
+      "lifted": " Mastery full: kept a {age} {name} seed.",
       "sold": "Sold {n} {name} for {total} stones."
     }
   }

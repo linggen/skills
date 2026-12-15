@@ -151,6 +151,26 @@ function layerName(content, level, lang) {
   return tier ? `${pick(tier.name, lang)}${tier.steps?.[lang]?.[(level - 1) % 9 + (tier.zero ? 1 : 0)] ?? ''}` : String(level);
 }
 
+/* ── 熟练: the seed kept one 年份 up ── */
+
+/* The oldest 年份 his realm lets the field hold (an index into `ages`): lingtian.json `ages.cap_by_realm`, a row a realm
+   (练气 → 百年 · 筑基 → 千年; a realm past the list holds the last row — 万年 waits for a later 卷). */
+function ageCap(content, state, t) {
+  const caps = t.ages?.cap_by_realm ?? [], realm = levelOf(content, state.tier, state.step)?.realm ?? 0;
+  return Math.min(caps[Math.min(realm, caps.length - 1)] ?? 0, (t.ages?.zh?.length ?? 1) - 1);
+}
+
+/* What harvesting a herb of `age` does to its kind's 熟练 (counted at harvest, per kind): one more; when the bar for this
+   年份 (`mastery.need[age]`) is full, the seed given back is one 年份 older and the count starts over — unless his realm
+   holds no older one, then the bar stays full and the lift waits for the realm. */
+const barOf = (t, age) => (t.mastery?.need ?? [])[Math.min(age, (t.mastery?.need?.length ?? 1) - 1)] ?? 0;
+function masteryAfter(content, state, t, field, id, age) {
+  const bar = barOf(t, age);
+  const have = (field.mastery?.[id] ?? 0) + 1, top = ageCap(content, state, t);
+  const full = bar > 0 && have >= bar, lifted = full && age + 1 <= top;
+  return { n: lifted ? 0 : full ? bar : have, need: bar, lifted, capped: full && !lifted, seed_age: lifted ? age + 1 : age };
+}
+
 /* ── What Look shows ── */
 
 function herbBrief(content, state, t, id, age) {
@@ -177,6 +197,13 @@ function patchBrief(content, state, t, patch, i, now) {
 const heldList = (content, state, t, held = {}) => Object.entries(held)
   .filter(([key, n]) => n > 0 && itemOf(content, fromKey(key).id))
   .map(([key, n]) => ({ ...herbBrief(content, state, t, fromKey(key).id, fromKey(key).age), n }));
+
+/* 熟练 as Look shows it: each kind practised, its count, and the bar for the youngest 年份 of it he holds seed of (当年
+   when none) — the next one he plants. */
+const masteryList = (content, state, t, field) => Object.entries(field.mastery ?? {}).filter(([, n]) => n > 0).map(([id, n]) => {
+  const ages = Object.keys(field.seeds ?? {}).map(fromKey).filter(k => k.id === id).map(k => k.age);
+  return { id, name: itemName(itemOf(content, id), state, state.lang) ?? id, n, need: barOf(t, ages.length ? Math.min(...ages) : 0) };
+});
 
 /* What there is to do now, for the icon's dot (Hanli 2026-12-15: a dot while there is work, none when not; no timer):
    a patch ripe (harvest), bugged (clear), growing and dry (water), an empty one with a seed his 层 allows (plant). Each
@@ -215,6 +242,8 @@ export function lingtianBrief(content, state, now, quests = []) {
     patches: (field.patches ?? []).map((p, i) => patchBrief(content, state, t, p, i, now)),
     seeds: heldList(content, state, t, field.seeds),
     basket: heldList(content, state, t, field.basket),
+    mastery: masteryList(content, state, t, field),
+    age_cap: { age: ageCap(content, state, t), name: (t.ages?.[state.lang] ?? t.ages?.zh ?? [])[ageCap(content, state, t)] ?? null },
     work: workOf(content, state, t, field, now),
   };
 }
@@ -312,8 +341,9 @@ function clear(state, content, ctx, args, t, w) {
   return moved(state, content, ctx, field, { cleared: { patch: i }, say: w.cleared });
 }
 
-/* Harvest a ripe patch: the herb into the basket at its 年份, and a seed of the same 年份 back — until seeds can be
-   had another way (a bought seed, 熟练's kept seed one 年份 up, step 2c) the field would run dry after three plantings. */
+/* Harvest a ripe patch: the herb into the basket at its 年份, and a seed back — of the same 年份, or one older when the
+   kind's 熟练 is full (masteryAfter, capped by his realm). Seeds come back so the field never runs dry before a bought
+   seed can be had another way. */
 function harvest(state, content, ctx, args, t, w) {
   const { field, patch, i, refusal } = patchOf(state, content, args, w);
   if (refusal) return refusal;
@@ -324,11 +354,17 @@ function harvest(state, content, ctx, args, t, w) {
     return refuse('not-ripe', w.not_ripe ?? null, { patch: i, ...(left != null ? { left_min: left } : {}) });
   }
   const age = patch.age ?? 0, key = seedKey(patch.herb, age), n = 1 + (patch.bonus ?? 0), back = t.harvest?.seed_back ?? 0;
+  const skill = masteryAfter(content, state, t, field, patch.herb, age);
   give(field.basket, key, n);
-  if (back > 0) give(field.seeds, key, back);
+  if (back > 0) give(field.seeds, seedKey(patch.herb, skill.seed_age), back);
+  field.mastery = { ...field.mastery, [patch.herb]: skill.n };
   field.patches[i] = { soil: patch.soil, herb: null };
   const got = { ...herbBrief(content, state, t, patch.herb, age), n };
-  return moved(state, content, ctx, field, { harvested: { patch: i, ...got, ...(back > 0 ? { seed_back: back } : {}) }, say: fill(w.harvested, { name: got.name, n }) });
+  const kept = skill.lifted ? herbBrief(content, state, t, patch.herb, skill.seed_age) : null;
+  const say = fill(w.harvested, { name: got.name, n }) + (kept ? fill(w.lifted, { name: kept.name, age: kept.age_name }) : '');
+  return moved(state, content, ctx, field, {
+    harvested: { patch: i, ...got, ...(back > 0 ? { seed_back: back, seed_age: skill.seed_age } : {}) },
+    mastery: { id: patch.herb, n: skill.n, need: skill.need, lifted: skill.lifted, ...(skill.capped ? { capped: true } : {}) }, say });
 }
 
 /* Sell from the basket for 灵石. A sale is an exchange, as the shop's (rules/travel.mjs trade): the stones go to

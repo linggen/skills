@@ -462,6 +462,75 @@ test('work: ripe, bugs, dry soil and an empty patch with a seed each light it; w
   assert.equal(workAt(ALLBUGS, bugged, new Date(arrives + 1000)).dry, 0);
 });
 
+/* ── Step 2c: 熟练 (mastery), counted at harvest per kind. When its bar for the 年份 is full, the harvest keeps a seed one
+   年份 older — never past what his realm holds (练气 百年, 筑基 千年). ── */
+const sowReap = (c, s, round, age = 0) => { // plant patch 0 with a seed of `age`, harvest it long after: returns [save, harvest result]
+  const at = hours(200 * round);
+  const planted = move(c, s, at, { action: 'plant', patch: 0, id: 'luobo', age });
+  const out = VERBS.lingtian(planted, c, ctx(hours(200 * round + 100)), { action: 'harvest', patch: 0 });
+  assert.equal(out.result.ok, true, JSON.stringify(out.result));
+  return [out.state, out.result];
+};
+
+test('熟练: each harvest of a kind counts; at the bar the harvest keeps a seed one 年份 up and the count starts again', () => {
+  const bar = T.mastery.need[0];
+  assert.ok(bar >= 2, 'a placeholder bar worth testing');
+  let s = pool(90), r;
+  for (let k = 1; k < bar; k += 1) {
+    [s, r] = sowReap(NOBUGS, s, k);
+    assert.deepEqual([r.mastery.n, r.mastery.need, r.mastery.lifted], [k, bar, false]);
+    assert.equal(r.harvested.seed_age, 0);
+  }
+  assert.deepEqual(s.lingtian.mastery, { luobo: bar - 1 });
+  [s, r] = sowReap(NOBUGS, s, bar);
+  assert.equal(r.mastery.lifted, true);
+  assert.equal(r.harvested.seed_age, 1, 'the seed kept is 十年');
+  assert.equal(r.harvested.age, 0, 'the herb in the basket is the age it was planted');
+  assert.match(r.say, /十年/);
+  assert.deepEqual(s.lingtian.mastery, { luobo: 0 });
+  assert.equal(s.lingtian.seeds['luobo:1'], 1);
+  assert.equal(s.lingtian.seeds['luobo:0'], 2, 'each harvest gave its seed back but the lifting one: that one went up a 年份');
+  assert.equal(s.lingtian.basket['luobo:0'], bar);
+  // the Look names the count: its bar is the one for the 年份 he holds seed of
+  assert.deepEqual(field(s, hours(9999)).result.lingtian.mastery, []);
+  // the older seed is its own 年份: planting it grows a herb of that 年份, and its bar is the next row's
+  const [t2, r2] = sowReap(NOBUGS, s, bar + 1, 1);
+  assert.deepEqual([r2.harvested.age, r2.mastery.n, r2.mastery.need], [1, 1, T.mastery.need[1]]);
+  assert.equal(t2.lingtian.basket['luobo:1'], 1);
+  // each refusal and say stays short, in both languages
+  for (const lang of ['zh', 'en']) {
+    const out = VERBS.lingtian({ ...pool(90), lang }, withT({ mastery: { need: [1] } }), ctx(hours(0)), { action: 'plant', patch: 0, id: 'luobo' });
+    const got = VERBS.lingtian(out.state, withT({ mastery: { need: [1] } }), ctx(hours(100)), { action: 'harvest', patch: 0 }).result;
+    const words = lang === 'en' ? got.say.split(/\s+/).length : [...got.say].length;
+    assert.ok(got.mastery.lifted && words <= 20, `${lang}: ${got.say}`);
+  }
+});
+
+test('熟练: the seed lifts one 年份 at a time and stops at the realm\'s cap — 练气 百年, 筑基 千年 — waiting there until the realm rises', () => {
+  const FAST = withT({ mastery: { need: [1] } }); // every harvest fills the bar
+  assert.deepEqual(T.ages.cap_by_realm, [3, 6]);
+  assert.equal(T.ages.zh[3], '百年');
+  assert.equal(T.ages.zh[6], '千年');
+  let s = pool(90), r;
+  const seen = [];
+  for (let k = 0; k < 3; k += 1) { [s, r] = sowReap(FAST, s, k, k); seen.push(r.harvested.seed_age); }
+  assert.deepEqual(seen, [1, 2, 3], '当年 → 十年 → 五十年 → 百年');
+  assert.equal(s.lingtian.seeds['luobo:3'], 1);
+  // at 练气 百年 is the top: the bar is full, the seed comes back the same 年份, the lift waits (and says so)
+  [s, r] = sowReap(FAST, s, 3, 3);
+  assert.deepEqual([r.harvested.seed_age, r.mastery.lifted, r.mastery.capped, r.mastery.n], [3, false, true, 1]);
+  assert.equal(field(s, hours(9999)).result.lingtian.age_cap.age, 3);
+  assert.equal(s.lingtian.mastery.luobo, 1, 'the bar stays full, it does not overflow');
+  // the realm rises: the next harvest lifts at once, to 三百年, and so on to 千年 and no further
+  s = { ...s, tier: 'foundation', step: 0 };
+  assert.equal(field(s, hours(9999)).result.lingtian.age_cap.age, 6);
+  const up = [];
+  for (let k = 4; k < 8; k += 1) { [s, r] = sowReap(FAST, s, k, up.length ? up.at(-1) : 3); up.push(r.harvested.seed_age); }
+  assert.deepEqual(up, [4, 5, 6, 6], '三百年 → 五百年 → 千年, then 千年 holds');
+  assert.equal(r.mastery.capped, true);
+  assert.equal(field(s, hours(9999)).result.lingtian.age_cap.name, '千年');
+});
+
 test('through the rules\' door: plant, harvest and sell on a scratch data folder; looks hours apart leave the field\'s bytes alone', () => {
   const IGNORE = JSON.parse(readIgnore(fs.readFileSync(path.join(ROOT, 'SKILL.md'), 'utf8')));
   const data = fs.mkdtempSync(path.join(os.tmpdir(), 'lingtian-moves-'));
