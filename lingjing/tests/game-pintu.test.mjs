@@ -571,25 +571,14 @@ test('锔: the shards — seven or eight a deal, each joined and three squares o
 /* ── 石室四壁 (五:159; Hanli 2026-12-13: a main-line 拼图, the carvings so faint the picture fades) ── */
 const SIBI = content.tasks.tasks.find((t) => t.id === 'shishi-sibi');
 
-test('石室四壁: a story board of 拼图 at wm-shishi, before the walls are read; graded at or under its scene; the 回\'s one 拼图', () => {
-  const cell = storyCellOf(content, 'shishi-sibi');
-  assert.equal(cell.game, 'pintu');
-  assert.equal(cell.story.scene, 'wm-shishi');
+test('石室四壁 is cut (2026-12-15, the trimmed games: a puzzle on the story\'s way is read): wm-shishi deals no 拼图, the walls read on whole', () => {
+  assert.equal(storyCellOf(content, 'shishi-sibi')?.story?.cut, true);
+  assert.equal(SIBI.cut, true);
   const sc = content.chapters['00-waimen'].scenes['wm-shishi'];
-  assert.deepEqual(sc.show.filter((c) => c.card === 'board').map((c) => c.id), ['shishi-sibi', 'xirang-yinshen'], 'before the 隐身符\'s board');
-  assert.match(sc.story.zh, /也许是一件事。$/, 'the reading stops at the pits');
-  assert.match([].concat(sc.story_after)[0].zh, /^石室的四壁，走近了才看得出有刻痕，极浅，极细。/, 'and goes on with the walls once they are pieced');
-  assert.equal(SIBI.game, 'pintu');
-  assert.ok(SIBI.deal.pics.every((p) => p.src === 'worlds/jiuding/art/places/mijing-shishi.webp'), 'the chamber\'s painting until its walls are painted');
-  // the story's 拼图: this one, at 练气小成, scored as a level (games/pintu.js piecesOf) no higher than its phase's band
-  const boards = teachingBoards(content, 'pintu');
-  assert.deepEqual(boards.map((b) => b.task), ['shishi-sibi']);
-  assert.equal(PHASES[scenePhase(content, 'wm-shishi')], 'qi-xiao');
-  const score = piecesOf(SIBI.deal);
-  assert.ok(score >= SERIES.bands['qi-xiao'] && score < SERIES.bands['qi-zhong'], `${score}: within 练气小成`);
-  // no step back from the ladder at its phase: as many pieces out as 小成's most, the incense, and the fade on top
-  assert.ok(LADDER.filter((l) => l.grade === 'qi-xiao' && !l.hue).every((l) => piecesOf(l) < score));
-  assert.equal(SIBI.deal.par, parOf(fewestOf(SIBI.deal)));
+  assert.deepEqual(sc.show.filter((c) => c.card === 'board').map((c) => c.id), ['xirang-yinshen']);
+  assert.match(sc.story.zh, /也许是一件事。/, 'the pits');
+  assert.match(sc.story.zh, /石室的四壁，走近了才看得出有刻痕，极浅，极细。/, 'and the walls, in one passage');
+  assert.deepEqual(teachingBoards(content, 'pintu').map((b) => b.task), []);
 });
 
 test('石室四壁: the picture beside the board pales at each move and is gone at the eighth; back once whole; 重来 shows it again', () => {
@@ -619,22 +608,4 @@ test('石室四壁: the picture beside the board pales at each move and is gone 
   assert.equal(w.stars, 3);
   assert.doesNotMatch(html(w, 'zh'), /is-gone|opacity/, 'whole: the picture is back');
   assert.equal(newGame('sibi-idle', 1, SIBI.deal).won, false);
-});
-
-test('石室四壁 in play: at wm-shishi, the passage told, Look deals it as the task has it; the 隐身符\'s board after it; a save past the scene is not dealt it', () => {
-  process.env.LINGJING_STAMINA_LIMIT = '0';
-  try {
-    const now = T0, s = toldUpTo(content, playTo(content, newState(content, 'zh', now), 'wm-shishi', { now }).state);
-    const L = look(s, content, { now, quests: [] });
-    const t = L.tasks.find((x) => x.id === 'shishi-sibi');
-    assert.equal(t?.status, 'offered');
-    assert.deepEqual(t.deal, SIBI.deal, 'its own deal: no series level and no place picture laid over it');
-    assert.equal(newGame('x', 1, t.deal).pic.src, 'worlds/jiuding/art/places/mijing-shishi.webp');
-    // a save made before the board, standing past the scene: nothing owed, nothing offered (fitWorld leaves it as it is)
-    const played = playTo(content, newState(content, 'zh', now), 'wm-xirang', { now }).state;
-    const { 'shishi-sibi': gone, ...rest } = played.tasks;
-    const old = fitWorld({ ...played, tasks: rest }, content);
-    assert.notEqual(look(old, content, { now, quests: [] }).tasks.find((x) => x.id === 'shishi-sibi')?.status, 'offered');
-    assert.equal(old.scene, played.scene);
-  } finally { delete process.env.LINGJING_STAMINA_LIMIT; }
 });

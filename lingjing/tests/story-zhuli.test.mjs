@@ -43,7 +43,6 @@ const KEPT = {
   'luobo-rope': '第五回: 一根萝卜 — 饭桶剧情固定局: the 秘境\'s spoils swallowed with a burp, the 萝卜 in, the 九转筑基丹 out (Hanli 10-28: 「喂饭桶的小游戏, 做一个固定的喂饭桶的, 别用塔防」)',
   'mijing-zhenyan': '第五回: 困阵 — 「前人留下的一盘棋」, a game of the passage itself',
   'kouzi-crowd': '第五回: 七八个口子 — the crowd on the riverbank; the 回\'s one 华容道',
-  'shishi-sibi': '第五回: 石室四壁 — the chamber\'s faint carvings read close, the picture fading as he pieces it (五:159); the 回\'s one 拼图 (Hanli 12-13: 「拼图那几个也按你建议」, row JwzAOWjBjn)',
   'qianye-qiajue': '第六回: 讲堂试法 — the 结印 teaching beat; its grades are the marks the dock\'s moves wait on',
   'jiaxin-letter': '第六回: 家信 — the picture drawn for 娘 is the passage',
   'yishui-reed': '第七回: 芦苇里那一等 — the throw on 浮木, its stars mark the reed (reed-still · reed-hasty)',

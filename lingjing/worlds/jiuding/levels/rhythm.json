@@ -175,6 +175,7 @@
        "variety": "塔防·sadoushou",
        "game": "sadoushou",
        "address": "sadoushou.zl-duanbei-zhuilu",
+       "level": "bz-shanmen-yezhu",
        "zhuli": true
       },
       {
@@ -286,28 +287,8 @@
       },
       {
        "kind": "read",
-       "chars": 192,
-       "run": 192,
-       "over": false
-      },
-      {
-       "kind": "board",
-       "id": "yinyue-what",
-       "scene": "00-yinyue",
-       "title": {
-        "zh": "讨饼债",
-        "en": "The flatbread debt"
-       },
-       "mechanic": "对话",
-       "variety": "对话",
-       "game": "jinchat",
-       "address": "jinchat.yinyue-what",
-       "level": "yinyue-bing"
-      },
-      {
-       "kind": "read",
-       "chars": 1069,
-       "run": 1069,
+       "chars": 1261,
+       "run": 1261,
        "over": false
       },
       {
@@ -327,7 +308,7 @@
       }
      ],
      "counts": {
-      "board": 10,
+      "board": 9,
       "fight": 1,
       "riddle": 0,
       "seen": 2,
@@ -467,6 +448,7 @@
        "variety": "塔防·sadoushou",
        "game": "sadoushou",
        "address": "sadoushou.zl-xiuxian-xue",
+       "level": "bz-qianshan-hongka",
        "zhuli": true
       },
       {
@@ -549,28 +531,8 @@
       },
       {
        "kind": "read",
-       "chars": 514,
-       "run": 514,
-       "over": false
-      },
-      {
-       "kind": "board",
-       "id": "uncle-jiujiu",
-       "scene": "00-uncle",
-       "title": {
-        "zh": "舅舅 · 那张告示",
-        "en": "Uncle · The notice"
-       },
-       "mechanic": "对话",
-       "variety": "对话",
-       "game": "jinchat",
-       "address": "jinchat.uncle-jiujiu",
-       "level": "jiujiu"
-      },
-      {
-       "kind": "read",
-       "chars": 1652,
-       "run": 1652,
+       "chars": 2166,
+       "run": 2166,
        "over": false
       },
       {
@@ -616,7 +578,7 @@
       }
      ],
      "counts": {
-      "board": 12,
+      "board": 11,
       "fight": 0,
       "riddle": 0,
       "seen": 1,
@@ -624,7 +586,7 @@
       "piece": 0
      },
      "zhuli": 7,
-     "longest": 2129,
+     "longest": 2166,
      "roaming": 0,
      "side": []
     },
@@ -1002,6 +964,7 @@
        "variety": "塔防·sadoushou",
        "game": "sadoushou",
        "address": "sadoushou.zl-queue-guiju",
+       "level": "bz-houshan-zhijia",
        "zhuli": true
       },
       {
@@ -1043,29 +1006,9 @@
       },
       {
        "kind": "read",
-       "chars": 938,
-       "run": 938,
-       "over": false
-      },
-      {
-       "kind": "board",
-       "id": "hall-celing",
-       "scene": "00-hall",
-       "title": {
-        "zh": "测灵石 · 岔路",
-        "en": "The testing stone · A side path"
-       },
-       "mechanic": "塔防",
-       "variety": "塔防·sadoushou",
-       "game": "sadoushou",
-       "address": "sadoushou.zl-hall-celing",
-       "zhuli": true
-      },
-      {
-       "kind": "read",
-       "chars": 1469,
-       "run": 1469,
-       "over": false
+       "chars": 2407,
+       "run": 2407,
+       "over": true
       },
       {
        "kind": "board",
@@ -1090,15 +1033,15 @@
       }
      ],
      "counts": {
-      "board": 11,
+      "board": 10,
       "fight": 1,
       "riddle": 0,
       "seen": 1,
       "breakthrough": 0,
       "piece": 1
      },
-     "zhuli": 8,
-     "longest": 2173,
+     "zhuli": 7,
+     "longest": 2407,
      "roaming": 0,
      "side": []
     }
@@ -1137,6 +1080,7 @@
        "variety": "塔防·shouqiang",
        "game": "shouqiang",
        "address": "shouqiang.zl-ahe-fenkai",
+       "level": "sq-shanlu-yezhu",
        "zhuli": true
       },
       {
@@ -1194,6 +1138,7 @@
        "variety": "塔防·shouqiang",
        "game": "shouqiang",
        "address": "shouqiang.zl-qingshi-buchao",
+       "level": "sq-mengshan-zhutou",
        "zhuli": true
       },
       {
@@ -1256,6 +1201,7 @@
        "variety": "塔防·sadoushou",
        "game": "sadoushou",
        "address": "sadoushou.zl-dianmao-canju",
+       "level": "bz-shiao-xiong",
        "zhuli": true
       },
       {
@@ -1276,6 +1222,7 @@
        "variety": "塔防·shouqiang",
        "game": "shouqiang",
        "address": "shouqiang.zl-dianmao-sunergou",
+       "level": "sq-houshan-langhao",
        "zhuli": true
       },
       {
@@ -1358,6 +1305,7 @@
        "variety": "塔防·shouqiang",
        "game": "shouqiang",
        "address": "shouqiang.zl-yaoyuan-luobo",
+       "level": "sq-yaoyuan-xiegou",
        "zhuli": true
       },
       {
@@ -1536,6 +1484,7 @@
        "variety": "塔防·sadoushou",
        "game": "sadoushou",
        "address": "sadoushou.zl-baoming-dianfeng",
+       "level": "bz-shishi-bing",
        "zhuli": true
       },
       {
@@ -1855,6 +1804,7 @@
        "variety": "塔防·shouqiang",
        "game": "shouqiang",
        "address": "shouqiang.zl-wangzuo-xiongya",
+       "level": "sq-xiongya-qiuyu",
        "zhuli": true
       },
       {
@@ -1898,27 +1848,8 @@
       },
       {
        "kind": "read",
-       "chars": 659,
-       "run": 659,
-       "over": false
-      },
-      {
-       "kind": "board",
-       "id": "shishi-sibi",
-       "scene": "wm-shishi",
-       "title": {
-        "zh": "石室四壁 · 刻痕极浅",
-        "en": "The four walls · Carvings very faint"
-       },
-       "mechanic": "解谜",
-       "variety": "解谜",
-       "game": "pintu",
-       "address": "pintu.shishi-sibi"
-      },
-      {
-       "kind": "read",
-       "chars": 1049,
-       "run": 1049,
+       "chars": 1708,
+       "run": 1708,
        "over": false
       },
       {
@@ -1933,6 +1864,7 @@
        "variety": "塔防·sadoushou",
        "game": "sadoushou",
        "address": "sadoushou.zl-xirang-yinshen",
+       "level": "bz-jiangtang-shuangyao",
        "zhuli": true
       },
       {
@@ -2021,29 +1953,9 @@
       },
       {
        "kind": "read",
-       "chars": 1615,
-       "run": 1615,
-       "over": false
-      },
-      {
-       "kind": "board",
-       "id": "anhe-guli",
-       "scene": "wm-tama",
-       "title": {
-        "zh": "一把谷粒 · 岔路",
-        "en": "A handful of grain · A side path"
-       },
-       "mechanic": "塔防",
-       "variety": "塔防·shouqiang",
-       "game": "shouqiang",
-       "address": "shouqiang.zl-anhe-guli",
-       "zhuli": true
-      },
-      {
-       "kind": "read",
-       "chars": 2190,
-       "run": 2190,
-       "over": false
+       "chars": 3805,
+       "run": 3805,
+       "over": true
       },
       {
        "kind": "board",
@@ -2093,33 +2005,14 @@
        "variety": "塔防·sadoushou",
        "game": "sadoushou",
        "address": "sadoushou.zl-xirang-wumen",
+       "level": "bz-laolin-jiushou",
        "zhuli": true
       },
       {
        "kind": "read",
-       "chars": 1021,
-       "run": 1021,
-       "over": false
-      },
-      {
-       "kind": "board",
-       "id": "xiqi-shijiu",
-       "scene": "wm-xiqi",
-       "title": {
-        "zh": "墙里头 · 岔路",
-        "en": "Inside the wall · A side path"
-       },
-       "mechanic": "塔防",
-       "variety": "塔防·shouqiang",
-       "game": "shouqiang",
-       "address": "shouqiang.zl-xiqi-shijiu",
-       "zhuli": true
-      },
-      {
-       "kind": "read",
-       "chars": 1451,
-       "run": 1451,
-       "over": false
+       "chars": 2472,
+       "run": 2472,
+       "over": true
       },
       {
        "kind": "piece",
@@ -2198,15 +2091,15 @@
       }
      ],
      "counts": {
-      "board": 19,
+      "board": 16,
       "fight": 1,
       "riddle": 0,
       "seen": 1,
       "breakthrough": 0,
       "piece": 1
      },
-     "zhuli": 12,
-     "longest": 2190,
+     "zhuli": 10,
+     "longest": 3805,
      "roaming": 4,
      "side": []
     },
@@ -2316,6 +2209,7 @@
        "variety": "塔防·shouqiang",
        "game": "shouqiang",
        "address": "shouqiang.zl-zhaojing-mirror",
+       "level": "sq-yaoyuan-liangduan",
        "zhuli": true
       },
       {
@@ -2356,29 +2250,9 @@
       },
       {
        "kind": "read",
-       "chars": 1081,
-       "run": 1081,
-       "over": false
-      },
-      {
-       "kind": "board",
-       "id": "lun1-buka",
-       "scene": "wm-lun1",
-       "title": {
-        "zh": "一步 · 岔路",
-        "en": "One step · A side path"
-       },
-       "mechanic": "塔防",
-       "variety": "塔防·sadoushou",
-       "game": "sadoushou",
-       "address": "sadoushou.zl-lun1-buka",
-       "zhuli": true
-      },
-      {
-       "kind": "read",
-       "chars": 1290,
-       "run": 1290,
-       "over": false
+       "chars": 2371,
+       "run": 2371,
+       "over": true
       },
       {
        "kind": "board",
@@ -2393,7 +2267,8 @@
        "game": "fighter",
        "address": "fighter.fushi-lufang",
        "level": "fushi-lufang",
-       "zhuli": true
+       "zhuli": true,
+       "same": true
       },
       {
        "kind": "read",
@@ -2631,15 +2506,15 @@
       }
      ],
      "counts": {
-      "board": 19,
+      "board": 18,
       "fight": 0,
       "riddle": 0,
       "seen": 0,
       "breakthrough": 0,
       "piece": 1
      },
-     "zhuli": 12,
-     "longest": 2116,
+     "zhuli": 11,
+     "longest": 2371,
      "roaming": 3,
      "side": []
     }
@@ -2945,6 +2820,7 @@
        "variety": "塔防·shouqiang",
        "game": "shouqiang",
        "address": "shouqiang.yaoyuan-spring",
+       "level": "sq-fushi-yuanhu",
        "zhuli": true
       },
       {
@@ -3048,32 +2924,13 @@
        "variety": "塔防·shouqiang",
        "game": "shouqiang",
        "address": "shouqiang.zl-lingcao-jizhu",
+       "level": "sq-shishi-gui",
        "zhuli": true
       },
       {
        "kind": "read",
-       "chars": 848,
-       "run": 848,
-       "over": false
-      },
-      {
-       "kind": "board",
-       "id": "fangshi-qian",
-       "scene": "09-fangshi",
-       "title": {
-        "zh": "钱掌柜 · 一罐回春丹",
-        "en": "Shopkeeper Qian · A jar of pills"
-       },
-       "mechanic": "对话",
-       "variety": "对话",
-       "game": "jinchat",
-       "address": "jinchat.fangshi-qian",
-       "level": "qian-dan"
-      },
-      {
-       "kind": "read",
-       "chars": 958,
-       "run": 958,
+       "chars": 1806,
+       "run": 1806,
        "over": false
       },
       {
@@ -3156,28 +3013,8 @@
       },
       {
        "kind": "read",
-       "chars": 80,
-       "run": 80,
-       "over": false
-      },
-      {
-       "kind": "board",
-       "id": "suifeng-shanmen",
-       "scene": "09-suifeng",
-       "title": {
-        "zh": "山门 · 岔路",
-        "en": "The mountain gate · A side path"
-       },
-       "mechanic": "塔防",
-       "variety": "塔防·sadoushou",
-       "game": "sadoushou",
-       "address": "sadoushou.zl-suifeng-shanmen",
-       "zhuli": true
-      },
-      {
-       "kind": "read",
-       "chars": 1101,
-       "run": 1101,
+       "chars": 1181,
+       "run": 1181,
        "over": false
       },
       {
@@ -3259,48 +3096,8 @@
       },
       {
        "kind": "read",
-       "chars": 58,
-       "run": 58,
-       "over": false
-      },
-      {
-       "kind": "board",
-       "id": "nianyao-mindanshi",
-       "scene": "09-nianyao",
-       "title": {
-        "zh": "闵丹师 · 岔路",
-        "en": "Pill-master Min · A side path"
-       },
-       "mechanic": "塔防",
-       "variety": "塔防·sadoushou",
-       "game": "sadoushou",
-       "address": "sadoushou.zl-nianyao-mindanshi",
-       "zhuli": true
-      },
-      {
-       "kind": "read",
-       "chars": 457,
-       "run": 457,
-       "over": false
-      },
-      {
-       "kind": "board",
-       "id": "nianyao-yaoyuan",
-       "scene": "09-nianyao",
-       "title": {
-        "zh": "夜里的药园 · 岔路",
-        "en": "The herb garden at night · A side path"
-       },
-       "mechanic": "塔防",
-       "variety": "塔防·shouqiang",
-       "game": "shouqiang",
-       "address": "shouqiang.zl-nianyao-yaoyuan",
-       "zhuli": true
-      },
-      {
-       "kind": "read",
-       "chars": 655,
-       "run": 655,
+       "chars": 1170,
+       "run": 1170,
        "over": false
       },
       {
@@ -3357,19 +3154,19 @@
       {
        "kind": "read",
        "chars": 769,
-       "run": 935,
+       "run": 1521,
        "over": false
       }
      ],
      "counts": {
-      "board": 23,
+      "board": 19,
       "fight": 1,
       "riddle": 0,
       "seen": 0,
       "breakthrough": 0,
       "piece": 1
      },
-     "zhuli": 18,
+     "zhuli": 15,
      "longest": 2134,
      "roaming": 3,
      "side": []
@@ -3383,28 +3180,8 @@
      "items": [
       {
        "kind": "read",
-       "chars": 166,
-       "run": 935,
-       "over": false
-      },
-      {
-       "kind": "board",
-       "id": "dabi-kaoshu",
-       "scene": "09-dabi",
-       "title": {
-        "zh": "闵丹师 · 考书",
-        "en": "Pill-master Min · The test"
-       },
-       "mechanic": "对话",
-       "variety": "对话",
-       "game": "jinchat",
-       "address": "jinchat.dabi-kaoshu",
-       "level": "kaoshu"
-      },
-      {
-       "kind": "read",
-       "chars": 586,
-       "run": 586,
+       "chars": 752,
+       "run": 1521,
        "over": false
       },
       {
@@ -3459,6 +3236,7 @@
        "variety": "塔防·shouqiang",
        "game": "shouqiang",
        "address": "shouqiang.zl-shenshi-jiangtang",
+       "level": "sq-yanwu-yan",
        "zhuli": true
       },
       {
@@ -3479,6 +3257,7 @@
        "variety": "塔防·sadoushou",
        "game": "sadoushou",
        "address": "sadoushou.zl-shenshi-canju",
+       "level": "bz-houshan-cangying",
        "zhuli": true
       },
       {
@@ -3562,6 +3341,7 @@
        "variety": "塔防·sadoushou",
        "game": "sadoushou",
        "address": "sadoushou.zl-dingfeng-zhenyan",
+       "level": "bz-heisong-kusheng",
        "zhuli": true
       },
       {
@@ -3661,6 +3441,7 @@
        "variety": "塔防·sadoushou",
        "game": "sadoushou",
        "address": "sadoushou.zl-yanceng-mingce",
+       "level": "bz-dingfeng-fenbing",
        "zhuli": true
       },
       {
@@ -3681,6 +3462,7 @@
        "variety": "塔防·shouqiang",
        "game": "shouqiang",
        "address": "shouqiang.zl-yanceng-sunergou",
+       "level": "sq-heisong-erye",
        "zhuli": true
       },
       {
@@ -3701,6 +3483,7 @@
        "variety": "塔防·sadoushou",
        "game": "sadoushou",
        "address": "sadoushou.zl-heisong-kusheng",
+       "level": "bz-jiangtang-qizheng",
        "zhuli": true
       },
       {
@@ -3850,7 +3633,7 @@
       }
      ],
      "counts": {
-      "board": 21,
+      "board": 20,
       "fight": 0,
       "riddle": 0,
       "seen": 0,
@@ -4067,32 +3850,13 @@
        "variety": "塔防·sadoushou",
        "game": "sadoushou",
        "address": "sadoushou.zl-ye-chuan",
+       "level": "bz-zhangshui-shuanglong",
        "zhuli": true
       },
       {
        "kind": "read",
-       "chars": 1417,
-       "run": 1417,
-       "over": false
-      },
-      {
-       "kind": "board",
-       "id": "jingtai-jiayi",
-       "scene": "01-jingtai",
-       "title": {
-        "zh": "阿禾 · 先对着我练一遍",
-        "en": "Ahe · Practise on me first"
-       },
-       "mechanic": "对话",
-       "variety": "对话",
-       "game": "jinchat",
-       "address": "jinchat.jingtai-jiayi",
-       "level": "jiayi"
-      },
-      {
-       "kind": "read",
-       "chars": 541,
-       "run": 541,
+       "chars": 1958,
+       "run": 1958,
        "over": false
       },
       {
@@ -4365,6 +4129,7 @@
        "variety": "塔防·sadoushou",
        "game": "sadoushou",
        "address": "sadoushou.zl-end-sangzi",
+       "level": "bz-zhangshui-zhidang",
        "zhuli": true
       },
       {
@@ -4396,7 +4161,7 @@
       }
      ],
      "counts": {
-      "board": 13,
+      "board": 12,
       "fight": 1,
       "riddle": 1,
       "seen": 0,

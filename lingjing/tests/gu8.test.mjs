@@ -71,11 +71,11 @@ test('the years\' passages are the book\'s, cut at its paragraph breaks; one reo
   paras(ex('09-heisong', 'bayue').story, 177);
 });
 
-test('the boards: 考书, 君臣佐使 and 看炉 in 09-dabi, the years\' ten in theirs — each way on waits on its last; the 大比 final is 09-laba\'s card fight', () => {
+test('the boards: 君臣佐使 and 看炉 in 09-dabi (考书 cut 2026-12-15: 闵丹师 quiz reads whole), the years\' ten in theirs — each way on waits on its last; the 大比 final is 09-laba\'s card fight', () => {
   const sc = CH.scenes['09-dabi'];
   // 君臣佐使 (2026-12-13, Hanli 「都按你建议」): the book's fourth feeding after ¶8, the 方子 written; the night read after it
-  assert.deepEqual(sc.show.filter((c) => c.card === 'board').map((c) => c.id), ['dabi-kaoshu', 'dabi-junchen', 'danfang-kanlu']);
-  assert.match(sc.story_after[1].zh, /^那天夜里，小满在柴房里，照着那张黄纸/, 'the night\'s feeding is read after the pot');
+  assert.deepEqual(sc.show.filter((c) => c.card === 'board').map((c) => c.id), ['dabi-junchen', 'danfang-kanlu']);
+  assert.match([].concat(sc.story_after)[0].zh, /^那天夜里，小满在柴房里，照着那张黄纸/, 'the night\'s feeding is read after the pot');
   assert.deepEqual(sc.exits.map((e) => [e.id, e.next, e.needs]), [['on', '09-shenshi', { task: 'danfang-kanlu' }]]);
   for (const [id, ids] of Object.entries(YEARS)) {
     const y = CH.scenes[id];
@@ -109,7 +109,7 @@ test('a stage quest a year: 七层圆满 at 年六\'s winter, 八层圆满 befor
 
 test('walking 古八: the boards, the 十年黄精 and the 饭桶\'s three; each year waits on its boards and its layer; the 腊八 final; 入秋, 黑松岭, on to the cliff', () => {
   let s = at('09-dabi');
-  s = play(play(play(s, 'dabi-kaoshu'), 'dabi-junchen'), 'danfang-kanlu');
+  s = play(play(s, 'dabi-junchen'), 'danfang-kanlu');
   assert.equal(s.bag['huangjing-10'], 1, 'the 君, the month\'s wage');
   // The 饭桶's pot is fed any time he holds it (no small game, Hanli 2026-12-12).
   const fed = fantong(s, content, ctx(), { action: 'feed', ids: 'huangjing-10' });
