@@ -267,6 +267,9 @@ export function lingtianOf(K, raw, { lingtian: T, fantong: F, cards }) {
     tier_by_ceng: Array.from({ length: CEILS }, (_, k) => 1 + K.pot.tier_breaks.filter(b => k + 1 > b).length),
     lean: K.pot.lean, fuel_stones: K.pot.fuel_stones, cuisheng: { w: K.pot.cuisheng_w },
     pill_worth: worth.map(r2), age_worth: zhuan.map(z => r2(worth[z - 1] / (K.pot.herbs * K.pot.ret[z - 1]))),
+    // a pot always makes a whole pill of the 转 its 年份 allows, so it is worth no less than that pill over `ret`: the worth of a trio of that 年份
+    // (fantong-field.mjs fieldPot) — one or two herbs are not priced below the pill they make, and the rule (0.75–0.95 of what went in) holds for them too
+    pot_least: zhuan.map(z => r2(worth[z - 1] / K.pot.ret[z - 1])),
   };
   const spring = { body: dayWaters / 2, rest: dayWaters / 2 };
   const cardRows = Object.fromEntries(T.zheng.stages.map((s, k) => [s.card, stages[k]]));

@@ -104,7 +104,8 @@ test('the 狰 cards: cards.json holds the derived rows (the page reads it raw), 
 
 test('the field pot: derived worths lean to the rule — `pill_worth` ×`pill_step` a 转, a 年份 is worth what its 转 returns over the herbs', () => {
   const F = content.fantong.field;
-  assert.deepEqual([F.pill_worth, F.age_worth, F.tier_by_ceng, F.fuel_stones, F.lean, F.cuisheng.w], [D.pot.pill_worth, D.pot.age_worth, D.pot.tier_by_ceng, D.pot.fuel_stones, D.pot.lean, D.pot.cuisheng.w]);
+  assert.deepEqual([F.pill_worth, F.age_worth, F.pot_least, F.tier_by_ceng, F.fuel_stones, F.lean, F.cuisheng.w], [D.pot.pill_worth, D.pot.age_worth, D.pot.pot_least, D.pot.tier_by_ceng, D.pot.fuel_stones, D.pot.lean, D.pot.cuisheng.w]);
+  F.zhuan.forEach((z, a) => assert.equal(F.pot_least[a], Math.round(F.pill_worth[z - 1] / K.pot.ret[z - 1] * 100) / 100, `年份 ${a}: a pot is worth no less than its 转's pill over ret`));
   F.pill_worth.forEach((w, z) => assert.equal(w, K.pot.pill_base * K.pot.pill_step ** z));
   F.zhuan.forEach((z, a) => assert.ok(F.age_worth[a] * K.pot.herbs * K.pot.ret[z - 1] - F.pill_worth[z - 1] < 0.1, `年份 ${a}`));
   assert.ok(F.tier_by_ceng.every((t, k) => !k || t >= F.tier_by_ceng[k - 1]));

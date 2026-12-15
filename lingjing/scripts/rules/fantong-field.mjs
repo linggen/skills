@@ -42,11 +42,19 @@ export function leanOf(t, items, herbs) {
   return lean;
 }
 
+/* A pot is worth no less than a trio of its mean 年份 (`field.pot_least`, derived: the pill of the 转 it allows, over `ret`). The pills are whole and a
+   pot makes at least one, so a pot of one or two herbs priced at their own worth alone gave back a third more than went in (the play bot 2026-12-15,
+   rules 1 and 2); short of that worth each herb counts for its share of it. */
+function leastWorth(F, herbs, worths) {
+  const sum = worths.reduce((n, w) => n + w, 0), least = lastOf(F.pot_least, Math.round(herbs.reduce((n, h) => n + h.age, 0) / Math.max(1, herbs.length)));
+  return sum > 0 && sum < least ? worths.map(w => w * least / sum) : worths;
+}
+
 /* The pot a set of basket herbs makes, for the roll: the table to roll on, what each herb is worth (`worths`), the 转 it may give.
    A field pill is worth what its 转 says (`field.pill_worth`), not its shop price, so the lines differ by 五行 alone and a 年份 by 转 alone. */
 export function fieldPot(t, items, herbs) {
   const F = fieldTable(t), zhuan = zhuanOf(t, herbs), lean = leanOf(t, items, herbs);
-  const worths = herbs.map(h => lastOf(F.age_worth, h.age));
+  const worths = leastWorth(F, herbs, herbs.map(h => lastOf(F.age_worth, h.age)));
   const lines = new Set(Object.values(F.tilt));
   const pills = [...items.values()].filter(i => i.kind === 'pill' && lines.has(i.of) && i.zhuan <= zhuan);
   const rows = pills.map(i => ({ item: i.id, kind: 'pill', family: 'pill', level: i.level ?? 1, w: 1 + F.lean * (lean[i.of] ?? 0), worth: lastOf(F.pill_worth, i.zhuan - 1) }));

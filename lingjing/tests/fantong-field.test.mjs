@@ -194,21 +194,23 @@ test('催生丹: now and then out of a field pot, at a small share, whatever the
   assert.ok(![...T.book.rows].some(r => r.item === F.cuisheng.item));
 });
 
-test('the five rules, as far as a pill-only table can hold them: never above what went in; not a poor trade; the mean 0.75–0.95; more 炉炭 never lowers the top grades and lifts them 1.5× (rule 5, a step up in 品阶, cannot: the pills stop at 三转)', () => {
+test('the five rules, as far as a pill-only table can hold them — for a pot of one, two and three herbs alike (the play bot 2026-12-15: one or two gave back 1.34×): never above what went in; not a poor trade; the mean 0.75–0.95; more 炉炭 never lowers the top grades and lifts them 1.5× (rule 5, a step up in 品阶, cannot: the pills stop at 三转)', () => {
   const sample = [[ONE, 0, 3], [ONE, 1, 5], [ONE, 2, 5], [ONE, 3, 5], [TWO, 2, 9], [TWO, 3, 9], [THREE, 3, 9], [['luobo', 'luobo', 'luobo'], 0, 1], [['aicao', 'jiucai', 'bohe'], 0, 2]];
+  for (const n of [1, 2, 3]) {
   const rets = [];
-  for (const [ids, age, step] of sample) {
-    const p = pot(ids, age), st = { tier: 'qi', step }, cap = fuelCap(content, st), top = o => o.grades.rare + o.grades.best;
+  for (const [all, age, step] of sample) {
+    const ids = all.slice(0, n), p = pot(ids, age), st = { tier: 'qi', step }, cap = fuelCap(content, st), top = o => o.grades.rare + o.grades.best;
     const rungs = [...new Set([0, 1, 2, 3, 5, cap].filter(n => n <= cap))].map(fuel => oddsOf(p, { ...st, fuel }));
-    for (const o of rungs) assert.ok(o.value / o.worth <= 1.0, `rule 1: ${ids[0]}×3 年份${age} gives back ${(o.value / o.worth).toFixed(2)}`);
+    for (const o of rungs) assert.ok(o.value / o.worth <= 1.0, `rule 1: ${ids[0]}×${n} 年份${age} gives back ${(o.value / o.worth).toFixed(2)}`);
     for (let k = 1; k < rungs.length; k++) assert.ok(top(rungs[k]) >= top(rungs[k - 1]) - 1e-9, 'rule 4: more fuel never lowers 珍品+逆天');
     if (cap >= 3) assert.ok(top(rungs.at(-1)) >= 1.5 * top(rungs[0]), 'rule 4: the most fuel lifts the top grades 1.5×, as the ordinary pot\'s (a piece counts `fuel_stones`, not ten)');
     const none = rungs[0];
-    assert.ok(none.value / none.worth >= 0.55, `rule 3: ${ids[0]}×3 年份${age} with no 炉炭 gives back ${(none.value / none.worth).toFixed(2)}`);
+    assert.ok(none.value / none.worth >= 0.55, `rule 3: ${ids[0]}×${n} 年份${age} with no 炉炭 gives back ${(none.value / none.worth).toFixed(2)}`);
     rets.push(none.value / none.worth);
   }
   const mean = rets.reduce((a, b) => a + b, 0) / rets.length;
-  assert.ok(mean >= 0.75 && mean <= 0.95, `rule 2, the book's own band: mean ${mean.toFixed(3)}`);
+  assert.ok(mean >= 0.75 && mean <= 0.95, `rule 2, the book's own band, ${n} herb(s): mean ${mean.toFixed(3)}`);
+  }
   assert.deepEqual(GRADES, ['junk', 'useful', 'rare', 'best']);
 });
 
