@@ -105,7 +105,7 @@ test('年份 → 转: the mean 年份, rounded, through the table — 当年/十
 
 test('pills only: whatever the herbs, the 年份, the 炉炭 and the grade, a field pot gives a pill (or the 催生丹) — no gear, no 符, no 方子残页, no herb back', () => {
   const allowed = new Set([...PILLS, F.cuisheng.item]);
-  const lists = [ONE, TWO, THREE, ['luobo', 'luobo', 'luobo'], ['xirangshen', 'xirangshen', 'xirangshen'], ['jiucai'], ['aicao', 'bohe']];
+  const lists = [ONE, TWO, THREE, ['luobo', 'luobo', 'luobo'], ['xirangshen', 'xirangshen', 'xirangshen'], ['jiucai', 'jiucai', 'jiucai'], ['aicao', 'bohe', 'jiucai']];
   for (const ids of lists) for (const age of [0, 1, 2, 3, 6]) for (const fuel of [0, 1, 3, 9, 18, 40]) {
     const p = pot(ids, age);
     for (const press of [false, true]) {
@@ -123,10 +123,10 @@ test('pills only, on a save and with her at the pot: 2,000 seeded pots through t
   s0.fantong = { recipes: ['huiqi', 'huangjing', 'huangqi', 'jiujie'], pages: 3, n: 0 };
   let n = 0, seen = new Set();
   for (let i = 0; i < 2000; i++) {
-    const ids = [ONE, TWO, ['fuling'], ['huangjing'], ['jiucai', 'luobo']][i % 5];
+    const ids = [ONE, TWO, ['fuling', 'fuling', 'fuling'], ['huangjing', 'huangjing', 'huangjing'], ['jiucai', 'luobo', 'luobo']][i % 5];
     const age = i % 4, fuel = i % 3;
     const herbs = ids.map(id => `${id}:${age}`).join(',');
-    const s = { ...s0, bag: { ...s0.bag, lutan: 9 }, lingtian: { ...s0.lingtian, basket: Object.fromEntries(ids.map(id => [`${id}:${age}`, 1])) }, fantong: { ...s0.fantong, n: i } };
+    const s = { ...s0, bag: { ...s0.bag, lutan: 9 }, lingtian: { ...s0.lingtian, basket: Object.fromEntries(ids.map(id => [`${id}:${age}`, ids.filter(x => x === id).length])) }, fantong: { ...s0.fantong, n: i } };
     const r = feed(s, { herbs, fuel }, new Date(START.getTime() + i * 61 * 60_000));
     assert.equal(r.result.ok, true, JSON.stringify(r.result));
     if (r.result.spat_back) continue;
@@ -138,10 +138,10 @@ test('pills only, on a save and with her at the pot: 2,000 seeded pots through t
 });
 
 test('no way out of pills: the 方子 a lone 茯苓 and a 炉炭 would open is read by the bag\'s pot and by no field pot; and her hair is a 符 only the bag\'s pot may give', () => {
-  const found = ['huiqi', 'huangjing', 'huangqi', 'jiujie'], p = pot(['fuling'], 0);
+  const found = ['huiqi', 'huangjing', 'huangqi', 'jiujie'], p = pot(['fuling', 'fuling', 'fuling'], 0);
   let recipe = 0, gag = 0;
   for (let i = 0; i < 300; i++) {
-    const r = rollFeed(p.table, { seed: `r${i}`, ids: ['fuling'], worths: p.worths, fuel: 1, found, herHere: true });
+    const r = rollFeed(p.table, { seed: `r${i}`, ids: p.ids, worths: p.worths, fuel: 1, found, herHere: true });
     assert.ok(!r.recipe && !r.event && !r.story, `seed ${i}: ${JSON.stringify(r.outs)}`);
     assert.ok(PILLS.includes(r.out) || r.out === F.cuisheng.item || r.refused, r.out);
     recipe += rollFeed(T, { seed: `r${i}`, ids: ['fuling'], fuel: 1, found }).recipe ? 1 : 0;
@@ -194,10 +194,9 @@ test('催生丹: now and then out of a field pot, at a small share, whatever the
   assert.ok(![...T.book.rows].some(r => r.item === F.cuisheng.item));
 });
 
-test('the five rules, as far as a pill-only table can hold them — for a pot of one, two and three herbs alike (the play bot 2026-12-15: one or two gave back 1.34×): never above what went in; not a poor trade; the mean 0.75–0.95; more 炉炭 never lowers the top grades and lifts them 1.5× (rule 5, a step up in 品阶, cannot: the pills stop at 三转)', () => {
+test('the five rules, as far as a pill-only table can hold them — over trios, the only pot the door takes (三味入炉, 2026-12-15): never above what went in; not a poor trade; the mean 0.75–0.95; more 炉炭 never lowers the top grades and lifts them 1.5× (rule 5, a step up in 品阶, cannot: the pills stop at 三转)', () => {
   const sample = [[ONE, 0, 3], [ONE, 1, 5], [ONE, 2, 5], [ONE, 3, 5], [TWO, 2, 9], [TWO, 3, 9], [THREE, 3, 9], [['luobo', 'luobo', 'luobo'], 0, 1], [['aicao', 'jiucai', 'bohe'], 0, 2]];
-  for (const n of [1, 2, 3]) {
-  const rets = [];
+  const n = 3, rets = [];
   for (const [all, age, step] of sample) {
     const ids = all.slice(0, n), p = pot(ids, age), st = { tier: 'qi', step }, cap = fuelCap(content, st), top = o => o.grades.rare + o.grades.best;
     const rungs = [...new Set([0, 1, 2, 3, 5, cap].filter(n => n <= cap))].map(fuel => oddsOf(p, { ...st, fuel }));
@@ -209,8 +208,7 @@ test('the five rules, as far as a pill-only table can hold them — for a pot of
     rets.push(none.value / none.worth);
   }
   const mean = rets.reduce((a, b) => a + b, 0) / rets.length;
-  assert.ok(mean >= 0.75 && mean <= 0.95, `rule 2, the book's own band, ${n} herb(s): mean ${mean.toFixed(3)}`);
-  }
+  assert.ok(mean >= 0.75 && mean <= 0.95, `rule 2, the book's own band, ${n} herbs: mean ${mean.toFixed(3)}`);
   assert.deepEqual(GRADES, ['junk', 'useful', 'rare', 'best']);
 });
 
@@ -226,13 +224,19 @@ test('the door: the 饭桶 held, the field his, the herbs in the basket — each
   refused({ ...s, done_scenes: s.done_scenes.filter(x => x !== 'wm-yaoyuan') }, { herbs: trio('luobo', 0) }, 'not-yet');
   refused(s, { herbs: 'luobo:0,luobo:0,luobo:0,luobo:0' }, 'too-many');
   refused(s, { herbs: '' }, 'not-feedable');
+  // 三味入炉: a pot of one or two herbs is refused, with the words and the count it lacks, nothing taken (pills are whole: one herb alone beat a trio)
+  for (const herbs of ['luobo:0', 'luobo:0,luobo:0', 'luobo:0,huangjing:3']) {
+    const r = refused(s, { herbs, fuel: 1 }, 'too-few');
+    assert.deepEqual([r.have, r.need], [herbs.split(',').length, 3]);
+    assert.equal(r.say, T.words.zh.too_few);
+  }
   refused(s, { herbs: 'danlu:0' }, 'not-feedable'); // the bucket is no herb
   refused(s, { herbs: 'qi-pill:0' }, 'not-feedable'); // nor is a pill
   refused(s, { herbs: 'luobo:x' }, 'not-feedable');
-  const none = refused(s, { herbs: 'luobo:1' }, 'none'); // a herb of a 年份 the basket does not hold
+  const none = refused(s, { herbs: trio('luobo', 1) }, 'none'); // a herb of a 年份 the basket does not hold
   assert.ok(none.say && /[一-龥]/.test(none.say));
   refused(s, { herbs: trio('luobo', 0), fuel: 99 }, 'bad-fuel');
-  refused({ ...s, bag: { ...s.bag, lutan: 0 } }, { herbs: 'luobo:0', fuel: 1 }, 'no-fuel');
+  refused({ ...s, bag: { ...s.bag, lutan: 0 } }, { herbs: trio('luobo', 0), fuel: 1 }, 'no-fuel');
   // …and the bag's own door is as it was: the same herb, from the bag, is the bag's
   const ordinary = VERBS.fantong({ ...s, bag: { ...s.bag, luobo: 1 } }, content, ctx(), { action: 'feed', ids: 'luobo' });
   assert.equal(ordinary.result.ok, true);
@@ -284,5 +288,5 @@ test('every word the door adds is in both tongues, at most 20 字 / words', () =
   for (const id of ['mend-pill-2', 'huiqi-pill-2', 'huiqi-pill-3', F.cuisheng.item]) for (const lang of ['zh', 'en']) {
     assert.ok(len(items.get(id).hint[lang], lang) <= 20, `${id} hint ${lang}`);
   }
-  for (const lang of ['zh', 'en']) for (const k of ['not_feedable', 'no_fuel', 'too_many']) assert.ok(T.words[lang][k] && len(T.words[lang][k], lang) <= 20, `${k} ${lang}`);
+  for (const lang of ['zh', 'en']) for (const k of ['not_feedable', 'no_fuel', 'too_many', 'too_few']) assert.ok(T.words[lang][k] && len(T.words[lang][k], lang) <= 20, `${k} ${lang}`);
 });

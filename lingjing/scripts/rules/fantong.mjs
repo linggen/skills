@@ -247,6 +247,8 @@ function feed(state, content, ctx, args, t0) {
   const ids = field ? field.ids : idsOf(args), fuel = Number(args.fuel ?? 0) || 0, press = Number(args.press ?? 0) > 0;
   if (!ids.length) return refuse('not-feedable', w.not_feedable ?? null);
   if (ids.length > (t.max_in ?? 3)) return refuse('too-many', w.too_many ?? null);
+  // A field pot takes exactly a full pot (三味入炉): pills are whole, so one herb fed alone gave a whole pill and beat a trio. The page waits for the same count.
+  if (field && ids.length < (t.max_in ?? 3)) return refuse('too-few', w.too_few ?? null, { have: ids.length, need: t.max_in ?? 3 });
   // Each thing in the pot must be fed — and a stack must hold as many as the pot asks of it.
   const need = {};
   for (const id of field ? [] : ids) need[id] = (need[id] ?? 0) + 1;

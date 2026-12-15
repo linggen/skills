@@ -1010,8 +1010,7 @@
       "fuel_stones": 2,
       "cuisheng": {"w": 0.15},
       "pill_worth": [2, 6, 18],
-      "age_worth": [0.7, 0.7, 2.22, 6.67],
-      "pot_least": [2.11, 2.11, 6.67, 20]
+      "age_worth": [0.7, 0.7, 2.22, 6.67]
     },
     "spring": {"body": 3, "rest": 3},
     "cards": {

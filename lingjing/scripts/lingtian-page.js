@@ -124,9 +124,9 @@ export function createField(d) {
     ui.sheetNote = r.ok ? r.say ?? null : d.refusal(r);
     paint();
   }
-  /* The 饭桶's field pot: herbs of the basket, three at most, fired through the 饭桶's own verb (`fantong feed --from=field`). */
+  /* The 饭桶's field pot: herbs of the basket, exactly three (fantong.json max_in, 三味入炉), fired through the 饭桶's own verb (`fantong feed --from=field`). */
   async function fire() {
-    if (!ui.pot.length || busy) return;
+    if (ui.pot.length !== 3 || busy) return; // the button waits for three; the rules refuse fewer (`too-few`) all the same
     busy = true;
     const r = await d.write('fantong', { action: 'feed', from: 'field', herbs: ui.pot.join(','), fuel: 0 }).catch(d.failed);
     busy = false;

@@ -23,8 +23,8 @@ const WORDS = {
     stages: ['出芽', '抽叶', '成苗', '熟了'], ripe: '熟了', bitten: '银月尝过一株', harvest: '收', bugs: '有虫，停着不长', clear: '除虫', clearCost: '体力 1',
     dry: '没浇水', water: '浇水', spring: (f, c) => `灵泉 ${f}/${c}`, wet: '浇过了', growing: '长着', open: (l, p) => `${l}可开 · ${p} 灵石`, openAct: '开垄',
     seeds: '种子', basket: '篓', basketEmpty: '篓里没有灵草', zheng: '狰', todayDone: '都照看过了。', todoRipe: (n) => `${n} 处可收`, todoBugs: (n) => `${n} 处有虫`,
-    todoDry: (n) => `${n} 处没浇水`, todoPlant: (n) => `${n} 处空着`, beds: '垄', bedEmpty: '空着', bedBugs: '有虫', sell: '卖', feedZheng: '喂狰', toPot: '入桶', outPot: '取出', pot: '饭桶', fire: '开炉',
-    potHint: '点灵草放进饭桶，最多三样。', plantTitle: (s) => `种 · ${s}田`, exp: '经验', cap: (l) => `最多到${l}`, tired: '累了，歇着', gate: (n) => `要一颗${n}`, passGate: '给它妖丹',
+    todoDry: (n) => `${n} 处没浇水`, todoPlant: (n) => `${n} 处空着`, beds: '垄', bedEmpty: '空着', bedBugs: '有虫', sell: '卖', feedZheng: '喂狰', toPot: '入桶', outPot: '取出', pot: '饭桶', fire: '开炉', potMissing: (n) => `还差${n}味`,
+    potHint: '点灵草放进饭桶，放满三味才能开炉。', plantTitle: (s) => `种 · ${s}田`, exp: '经验', cap: (l) => `最多到${l}`, tired: '累了，歇着', gate: (n) => `要一颗${n}`, passGate: '给它妖丹',
     next: '下一层', seals: '五行印', nightTitle: '昨夜灵田', nightGo: '去灵田', nightHer: '银月', spring2: (n) => `灵泉 +${n}`, grew: '长', stone: '灵石',
     herbN: (n) => `×${n}`, shelf: '种子铺', buy: '买', price: (p) => `${p} 灵石`, have: (n) => `有 ${n}`, pill: (n) => `催生丹 ×${n}`, her: '银月', icon: '灵田', iconWork: '灵田有活', mark: '田', here: '灵田',
   },
@@ -33,8 +33,8 @@ const WORDS = {
     stages: ['Sprout', 'Leafing', 'Seedling', 'Ripe'], ripe: 'Ripe', bitten: 'Yinyue tasted one', harvest: 'Harvest', bugs: 'Bugs — it has stopped growing', clear: 'Catch bugs', clearCost: '1 stamina',
     dry: 'Dry', water: 'Water', spring: (f, c) => `Spring ${f}/${c}`, wet: 'Watered', growing: 'Growing', open: (l, p) => `Opens at ${l} · ${p} stones`, openAct: 'Open it',
     seeds: 'Seeds', basket: 'Basket', basketEmpty: 'No herbs in the basket', zheng: 'Zheng', todayDone: 'All looked after.', todoRipe: (n) => `${n} ripe`, todoBugs: (n) => `${n} with bugs`,
-    todoDry: (n) => `${n} dry`, todoPlant: (n) => `${n} empty`, beds: 'Beds', bedEmpty: 'Empty', bedBugs: 'Bugs', sell: 'Sell', feedZheng: 'Feed Zheng', toPot: 'To the pot', outPot: 'Take out', pot: 'The pot', fire: 'Fire it',
-    potHint: 'Tap herbs to put them in the pot, three at most.', plantTitle: (s) => `Plant · ${s} bed`, exp: 'Exp', cap: (l) => `Up to ${l}`, tired: 'Tired, resting', gate: (n) => `Needs a ${n}`, passGate: 'Give the core',
+    todoDry: (n) => `${n} dry`, todoPlant: (n) => `${n} empty`, beds: 'Beds', bedEmpty: 'Empty', bedBugs: 'Bugs', sell: 'Sell', feedZheng: 'Feed Zheng', toPot: 'To the pot', outPot: 'Take out', pot: 'The pot', fire: 'Fire it', potMissing: (n) => `${n} more`,
+    potHint: 'Tap herbs into the pot; it takes three to fire.', plantTitle: (s) => `Plant · ${s} bed`, exp: 'Exp', cap: (l) => `Up to ${l}`, tired: 'Tired, resting', gate: (n) => `Needs a ${n}`, passGate: 'Give the core',
     next: 'Next layer', seals: 'Seals', nightTitle: 'The field last night', nightGo: 'To the field', nightHer: 'Yinyue', spring2: (n) => `Spring +${n}`, grew: 'Grew', stone: 'stones',
     herbN: (n) => `×${n}`, shelf: 'Seed shelf', buy: 'Buy', price: (p) => `${p} stones`, have: (n) => `Have ${n}`, pill: (n) => `Growth pill ×${n}`, her: 'Yinyue', icon: 'Field', iconWork: 'The field has work', mark: 'F', here: 'Field',
   },
@@ -203,7 +203,7 @@ function basketSheet(ctx, lt, ui) {
       + `<button type="button" data-lt-topot="${esc(stackKey(b))}" ${left > 0 && pot.length < potMax ? '' : 'disabled'}>${esc(w.toPot)}</button></span></div>`;
   }).join('');
   const potRow = `<div class="lt-pot"><img src="${esc(fieldArt(ctx, 'fantong-pot'))}" alt=""><span class="lt-potin">${pot.length ? pot.map((k, i) => { const s = lt.basket.find((b) => stackKey(b) === k); return s ? `<button type="button" class="lt-potherb" data-lt-outpot="${i}" title="${esc(w.outPot)}">${herbImg(ctx, s)}</button>` : ''; }).join('') : `<small>${esc(w.potHint)}</small>`}</span>`
-    + `<button type="button" class="is-gold" data-lt-fire ${pot.length ? '' : 'disabled'}>${esc(w.fire)}</button></div>`;
+    + `<button type="button" class="is-gold" data-lt-fire ${pot.length === potMax ? '' : 'disabled'}>${esc(pot.length === potMax ? w.fire : w.potMissing(potMax - pot.length))}</button></div>`;
   const note = ui.sheetNote ? `<p class="lt-note" role="status">${esc(ui.sheetNote)}</p>` : '';
   return `${sheetHead(w.basket, w)}${note}${potRow}<div class="lt-rows">${rows || `<p class="lt-empty">${esc(w.basketEmpty)}</p>`}</div>`;
 }

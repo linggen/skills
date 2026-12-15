@@ -218,3 +218,18 @@ test('the Mac column holds a beds card, one line per bed, shown only where the c
   assert.match(wide, /@container ltp \(min-width: 720px\)[\s\S]*\.lt-c-beds \{ display: flex; \}/, 'on in the wide container');
   assert.match(read('scripts/lingtian-page.js'), /\['\[data-lt-bed\]'/, 'a tap on a line picks the bed');
 });
+
+test('the pot sheet: the 开炉 button waits for three herbs and says how many are missing, in the words file (三味入炉, 2026-12-15; the rules refuse fewer)', () => {
+  const lk = lookAt(past), ctx = ctxOf(lk);
+  const lt = { ...lk.lingtian, basket: [{ id: 'luobo', age: 0, n: 3, name: '萝卜', wx: '土', age_name: '当年' }] };
+  const sheet = (pot) => fieldHtml({ ...ctx, look: { ...lk, lingtian: lt } }, { sel: null, sheet: { kind: 'basket' }, pot, night: false });
+  for (const [n, missing] of [[0, 3], [1, 2], [2, 1]]) {
+    const html = sheet(Array(n).fill('luobo:0'));
+    assert.match(html, /data-lt-fire disabled/, `${n} herbs: the button waits`);
+    assert.match(html, new RegExp(`data-lt-fire[^>]*>${wordsOf('zh').potMissing(missing)}<`), `${n} herbs: says ${missing} missing`);
+  }
+  const full = sheet(['luobo:0', 'luobo:0', 'luobo:0']);
+  assert.doesNotMatch(full, /data-lt-fire disabled/);
+  assert.match(full, new RegExp(`data-lt-fire[^>]*>${wordsOf('zh').fire}<`));
+  assert.match(read('scripts/lingtian-page.js'), /ui\.pot\.length !== 3/);
+});

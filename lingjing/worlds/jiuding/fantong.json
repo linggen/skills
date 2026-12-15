@@ -150,6 +150,7 @@
       "had": "饭桶闻了闻，扭过头去——这一口，它吃过了。",
       "page": "又一张方子残页（{n}/{need}）。",
       "too_many": "一锅最多三样。",
+      "too_few": "炉里要放满三味草药。",
       "_why": "The short chip on a tile of the bag that cannot go in now (rules/fantong.mjs whyNot; Hanli 11-02): the bucket itself, worn, the story's, the one kept for a breakthrough.",
       "why": { "needs": "开炉要用", "fuel": "烧炉用", "worn": "穿着", "story": "剧情要用", "keep": "留 {n} 个{for}用" },
       "grades": { "junk": "凡", "useful": "有用", "rare": "珍品", "best": "逆天" },
@@ -177,6 +178,7 @@
       "had": "The Rice Bucket sniffs and turns away: it has eaten this mouthful before.",
       "page": "Another torn recipe page ({n}/{need}).",
       "too_many": "Three things to a pot at most.",
+      "too_few": "The pot wants three herbs.",
       "why": { "needs": "fires the pot", "fuel": "burns in the pot", "worn": "worn", "story": "the story needs it", "keep": "keep {n} for {for}" },
       "grades": { "junk": "Common", "useful": "Useful", "rare": "Treasure", "best": "Heaven-defying" },
       "quips": {
