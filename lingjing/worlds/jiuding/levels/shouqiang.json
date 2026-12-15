@@ -3605,7 +3605,7 @@
   {
    "id": "sq-shanlu-yezhu",
    "kit": "shouqiang",
-   "story": "wm-ahe",
+   "story": null,
    "realm": "branch",
    "place": "shanlu",
    "title": {
@@ -3697,12 +3697,12 @@
      "en": "The swords strike on their own; tap a boar to strike it first."
     }
    ],
-   "realmPhase": "qi-xiao"
+   "realmPhase": "qi-zero"
   },
   {
    "id": "sq-mengshan-zhutou",
    "kit": "shouqiang",
-   "story": "wm-qingshi",
+   "story": null,
    "realm": "branch",
    "place": "mengshan",
    "title": {
@@ -3825,7 +3825,7 @@
      "en": "When the leader comes, tap it: everyone strikes it together."
     }
    ],
-   "realmPhase": "qi-xiao"
+   "realmPhase": "qi-zero"
   },
   {
    "id": "sq-shiao-liangtiao",
@@ -4037,7 +4037,7 @@
   {
    "id": "sq-yaoyuan-xiegou",
    "kit": "shouqiang",
-   "story": "wm-yaoyuan",
+   "story": null,
    "realm": "branch",
    "place": "yaoyuan",
    "title": {
@@ -4219,7 +4219,7 @@
   {
    "id": "sq-houshan-langhao",
    "kit": "shouqiang",
-   "story": "wm-dianmao",
+   "story": null,
    "realm": "branch",
    "place": "houshan",
    "title": {
@@ -4597,7 +4597,7 @@
   {
    "id": "sq-xiongya-qiuyu",
    "kit": "shouqiang",
-   "story": "wm-xiongya",
+   "story": null,
    "realm": "branch",
    "place": "mijing-xiongya",
    "art": {
@@ -4685,7 +4685,7 @@
   {
    "id": "sq-shishi-gui",
    "kit": "shouqiang",
-   "story": "09-fangshi",
+   "story": null,
    "realm": "branch",
    "place": "mijing-shishi",
    "art": {
@@ -5272,7 +5272,7 @@
   {
    "id": "sq-yaoyuan-liangduan",
    "kit": "shouqiang",
-   "story": "wm-zhaojing",
+   "story": null,
    "realm": "branch",
    "place": "yaoyuan",
    "title": {
@@ -6305,7 +6305,7 @@
   {
    "id": "sq-fushi-yuanhu",
    "kit": "shouqiang",
-   "story": "09-furnace",
+   "story": null,
    "realm": "branch",
    "place": "yaoyuan",
    "title": {
@@ -7122,7 +7122,7 @@
   {
    "id": "sq-yanwu-yan",
    "kit": "shouqiang",
-   "story": "09-shenshi",
+   "story": null,
    "realm": "branch",
    "place": "yanwu",
    "art": {
@@ -7579,7 +7579,7 @@
   {
    "id": "sq-heisong-erye",
    "kit": "shouqiang",
-   "story": "09-yanceng",
+   "story": null,
    "realm": "branch",
    "place": "heisong",
    "title": {

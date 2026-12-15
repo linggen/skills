@@ -44,12 +44,18 @@ function saveAt(P) {
   return { ...newState(content, 'zh', NOW), tier: tier.id, step, seed: `branch-${P}` };
 }
 
-test('who deals: every branch slot is the series\'; no board off the story deals the ladder; the book\'s four keep their own', () => {
+test('who deals: the story\'s slots play one fixed ladder level each (none is the series\'); no board off the story deals the ladder; the book\'s four keep their own', () => {
   const spec = seriesOf(content, 'shouqiang');
   assert.equal(spec.places, false);
   assert.equal(spec.kit, true);
-  assert.equal(slots.length, 13);
-  for (const c of slots) assert.equal(dealerOf(content, taskOf(c.story.task)), 'branch', c.id);
+  assert.equal(slots.length, 0); // since 2026-12-15 the story plays the ladder in the book's order (tests/story-ladder.test.mjs)
+  const fixed = storyCells(content).filter((c) => c.game === 'shouqiang' && c.lv && c.lv !== c.level && !c.story.cut);
+  assert.equal(fixed.length, 10);
+  for (const c of fixed) {
+    assert.equal(dealerOf(content, taskOf(c.story.task)), 'story', c.id);
+    assert.equal(taskOf(c.story.task).deal?.lv, c.lv, `${c.id}: its task plays ${c.lv}`);
+    assert.ok(ladder.some((l) => l.id === c.lv), `${c.id}: ${c.lv} is a ladder level`);
+  }
   for (const id of ['baicai', 'tailu', 'xunye', 'xiongya-huoshe']) {
     const cell = storyCells(content).find((c) => c.level === id);
     assert.ok(cell && !dealtBySeries(cell) && dealerOf(content, taskOf(cell.story.task)) === 'story', `${id}: the book's own board`);

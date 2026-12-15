@@ -85,8 +85,9 @@ export function storyBoards() {
   for (const c of rhythm.chapters) for (const h of c.huis) for (const it of h.items) {
     if (it.kind !== 'board' || !KITS.includes(it.game)) continue;
     const cell = storyCellOf(levels, it.id), hui = cell?.story.hui;
-    // a branch slot plays the series' level for his realm, no board's own (守家's ladder, tests/shoulu-branch.test.mjs)
-    if (!cell || cell.story.cut || cell.game !== it.game || !PHASE[hui] || dealtBySeries(cell)) continue;
+    // a branch slot plays the series' level for his realm, no board's own (守家's ladder, tests/shoulu-branch.test.mjs); a slot
+    // that plays one fixed ladder level (`lv` another level's, tools/story-ladder.mjs) is the ladder's, held by its own tests
+    if (!cell || cell.story.cut || cell.game !== it.game || !PHASE[hui] || dealtBySeries(cell) || cell.lv !== cell.level) continue;
     const level = tables[it.game].levels.find((l) => l.id === cell.lv);
     out.push({ game: it.game, task: it.id, lv: cell.lv, hui, phase: phaseOf(hui), mode: modeOf(it.game, level), kit: tables[it.game], level });
   }

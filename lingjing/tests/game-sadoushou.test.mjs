@@ -39,7 +39,8 @@ test('registered beside 撒豆冲关 (main, 塔防, tall); its 游戏厅 ladder 
   // 秘境探险's 守关 room (Hanli 10-28: the 主力 TD kits, 撒豆布阵 among them) — a run's room, never the story's; its series deals it.
   // the swapped boards' levels (`zl-<task>`, tests/story-zhuli.test.mjs) are the 2026-10-28 pass's; the 石室's practice names none
   // (撒豆布阵's series deals it, tests/sadoushou-branch.test.mjs)
-  const tasks = all.filter((t) => !t.mijing && t.deal?.lv && !t.deal.lv.startsWith('zl-'));
+  // (古's slots play one fixed ladder level each since 2026-12-15 — tests/story-ladder.test.mjs — so a `bz-` lv is the ladder's)
+  const tasks = all.filter((t) => !t.mijing && t.deal?.lv && !t.deal.lv.startsWith('zl-') && kit.levels.find((l) => l.id === t.deal.lv)?.realm !== 'branch');
   assert.deepEqual(tasks.map((t) => [t.id, t.deal.lv]), [['masan-zaotai', 'zaotai']], 'the one story task: 守灶台');
   assert.deepEqual(all.filter((t) => t.mijing).map((t) => t.id), ['mijing-guan-sadoushou'], 'and the 秘境探险 守关 room');
   const h01 = arcadeAt('masan-zaotai')?.at;

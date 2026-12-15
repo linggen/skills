@@ -304,6 +304,7 @@ export function kitWrites(rows = table().levels) {
   for (const r of rows) {
     const c = r.story;
     if (!c?.task || c.cut) continue;
+    if (r.lv && r.lv !== r.level) continue; // a slot playing a ladder level (tools/story-ladder.mjs) marks none: the level stays the ladder's
     const own = new URL(`levels/${r.game}.json`, W);
     const file = fs.existsSync(own) ? own.pathname : new URL('games.json', W).pathname;
     const f = edit(file), items = levelsIn(f, r.game);
@@ -315,7 +316,9 @@ export function kitWrites(rows = table().levels) {
     if (story.value !== true && story.value !== c.scene) f.edits.push(replace(story, JSON.stringify(c.scene)));
     if (hui && c.hui && hui.value !== c.hui) f.edits.push(replace(hui, JSON.stringify(c.hui)));
   }
-  const byLevel = new Map(rows.map((r) => [`${r.game}.${r.lv ?? r.level}`, r]));
+  // a level's realm is its own row's: a story slot that plays a ladder level (`lv`, tools/story-ladder.mjs) plays it below its
+  // scene, so never sets the level's realm
+  const byLevel = new Map(rows.filter((r) => !r.lv || r.lv === r.level).map((r) => [`${r.game}.${r.level}`, r]));
   for (const game of realmGames()) {
     const own = new URL(`levels/${game}.json`, W); // else the game's own row in games.json (守家), as for the story marks
     const f = edit(fs.existsSync(own) ? own.pathname : new URL('games.json', W).pathname);
