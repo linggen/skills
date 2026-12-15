@@ -20,6 +20,7 @@ import { duelBrief, tasksBrief } from './look.mjs';
 import { hashOf, move } from './travel.mjs';
 import { poolToday, standingToday } from './rotation.mjs';
 import { stow, fullLine } from './pouch.mjs';
+import { zhengTired } from './lingtian.mjs';
 import { leaveBoard, owePart, sceneBoards, skipBoard, storyBoard } from './skips.mjs';
 import { tallyBoard } from './cultivation.mjs';
 import { boardGrant, linePay } from './lines.mjs';
@@ -515,6 +516,7 @@ export function duel(state, content, ctx, args) {
   const streakWas = hunt && (today.streak ?? 0) < restAfter(content, placeOf(content, game.hunt)) ? today.streak ?? 0 : 0;
   s.duels[key] = { day, outcome: played.outcome, ...(hunt ? { n: (today.n ?? 0) + 1, at: ctx.now.toISOString(), streak: streakWas + (played.outcome === 'won' ? 1 : 0), last: rememberAt(content, today, creature.id, poolOf(content, placeOf(content, game.hunt))) } : {}) };
   recordDuelOutcome(s, creature.id, played.outcome, args.lesson);
+  if (played.outcome === 'lost') zhengTired(content, s, ctx.now); // the 狰 sits out a day (rules/lingtian.mjs; mijing.mjs the other place)
   const firsts = creature.person ? {} : meetBeast(s, creature.id, played.outcome === 'won', ctx.now);
   // 新 is gone once a card is played, win or lose (cards.mjs gainCard).
   unmark(s, played.log);

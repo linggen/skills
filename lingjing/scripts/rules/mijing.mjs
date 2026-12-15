@@ -30,6 +30,7 @@ import { beastOpen, kitOf } from './reveal.mjs';
 import { hostOf } from './chores.mjs';
 import { TIDES } from '../games/tide.js';
 import { dealerOf, knobDeal, levelFor, seriesShut, tierFloor } from './series.mjs';
+import { zhengTired } from './lingtian.mjs';
 
 const tableOf = content => content.mijing ?? null;
 const knobs = content => content.balance?.mijing ?? {};
@@ -638,6 +639,7 @@ export function mijingDuel(state, content, ctx, args) {
   delete s.fight;
   const won = played.outcome === 'won';
   recordDuelOutcome(s, creature.id, played.outcome, args.lesson);
+  if (played.outcome === 'lost') zhengTired(content, s, ctx.now); // the 狰 sits out a day (rules/lingtian.mjs; tasks.mjs the other place)
   const firsts = creature.person ? {} : meetBeast(s, creature.id, won, ctx.now);
   // What the fight spent of his own: the pills taken and the 符 spent (rules/cards.mjs spentCharms), win or lose.
   const used = [...played.log.filter(e => e.act === 'pill' && e.who === 'you').map(e => e.id), ...spentCharms(content, setup, played)];

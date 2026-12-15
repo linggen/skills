@@ -9,8 +9,10 @@
 //
 // The record, `state.lingtian` (design.md § Player state), written only by a move in the field:
 //   { patches: [{ soil, herb, age, planted_at, speed, grown, since, wet_at, bug_at, cleared_at, bonus }],
-//     seeds: { "<id>:<age>": n }, basket: { "<id>:<age>": n }, mastery: { <id>: n }, spring: { fill, at } }
-// `spring` is absent until the first watering banks it (springNow reads the table's `start` till then).
+//     seeds: { "<id>:<age>": n }, basket: { "<id>:<age>": n }, mastery: { <id>: n }, spring: { fill, at },
+//     zheng: { exp, wx: { <五行>: n }, yaodan, tired_until } }
+// `spring` and `zheng` are absent until the first watering banks it (springNow reads the table's `start` till then); an absent `zheng` is a new-hatched one
+// (blankZheng).
 // An empty patch is { soil, herb: null }. `age` indexes `ages` (0 = 当年). Absent means no move yet: every read takes
 // the starting record from `first` (fieldOf), so a save from before the field gets it on its first open with no
 // migration, and a read never writes. Every move starts from `fieldOf(...)`.
@@ -30,7 +32,10 @@
 // land cost none; no timer. Look's `work` is the icon's dot. 熟练 (masteryAfter) keeps a seed one 年份 older at a full bar,
 // capped by realm; more patches open by 层 and 灵石 (`expand`); watering draws on the 灵泉 (springNow), which fills from
 // 人间功课 done — never a step count.
-// Not yet (later steps): the bug round that replaces the sure `clear` (step 6), the 狰 (step 4), 灵泉 levels.
+// The 狰 (build step 4) is his pet on his own ladder: `zhengAt` is the one place that decides its 层 — exp from the herbs it is
+// fed, held at a limit and never lost: never above his 层 + `cap_over`, and stopped at a realm's ninth 层 until a 妖丹 is fed.
+// A lost fight tires it a day (`zhengTired`, called where a card fight's loss is settled); it is never hurt, never starves.
+// Not yet (later steps): the bug round that replaces the sure `clear` (step 6), the 狰 as a card (step 8), 灵泉 levels.
 import { itemName, lockSay, lockedOf, periodStart, pick } from '../state.mjs';
 import { FEEDS } from '../wuxing.js';
 import { isOnce } from './chores.mjs';
@@ -200,6 +205,77 @@ function masteryAfter(content, state, t, field, id, age) {
   return { n: lifted ? 0 : full ? bar : have, need: bar, lifted, capped: full && !lifted, seed_age: lifted ? age + 1 : age };
 }
 
+/* ── The 狰: his pet, on his own ladder ── */
+
+const LAYERS = 9; // a realm of nine 层, one level a 层 (playpay.mjs levelOf)
+const FIVE = ['金', '木', '水', '火', '土'];
+const zhengTable = t => t.zheng ?? {};
+const blankZheng = () => ({ exp: 0, wx: {}, yaodan: 0, tired_until: null });
+const zhengRec = field => ({ ...blankZheng(), ...field.zheng });
+const topLevel = content => (content.ladder?.tiers?.length ?? 1) * LAYERS;
+
+/* The exp from layer L to L+1, and the whole exp a layer asks (layer 1 asks none). */
+const needAt = (z, L) => (z.need?.base ?? 0) + (z.need?.per_layer ?? 0) * (L - 1);
+function expFor(z, L) {
+  let sum = 0;
+  for (let k = 1; k < L; k += 1) sum += needAt(z, k);
+  return sum;
+}
+
+/* What one herb of a 年份 gives it: its 层 × `per_ceng` × `age_mult` per 年份 step, more for the favourite. At least 1. */
+function herbExp(content, z, id, age) {
+  const f = itemOf(content, id)?.field, e = z.exp ?? {};
+  if (!f) return 0;
+  const fav = id === z.favourite ? e.favourite_mult ?? 1 : 1;
+  return Math.max(1, Math.round(f.ceng * (e.per_ceng ?? 0) * (e.age_mult ?? 1) ** age * fav));
+}
+
+/* The 狰 as it stands — THE ONE PLACE its 层 is decided (every view, the card and the fight read it; nothing else sets one).
+   Its exp (held, never lost) gives a 层; that 层 is held down by two limits: never above his own 层 + `cap_over` (Hanli
+   2026-12-14), and never past the realm line it has not been given a 妖丹 for (`yaodan` of them spent: the line out of realm
+   r waits at 层 9(r+1)). `ready`: its exp would take it a 层 up; `blocked` says which limit stops it (`cap` or `gate`).
+   `gate` is set only while it stands at a closed realm line — the 妖丹 it asks for. `tired`: until `tired_until`. A read:
+   `field` is what fieldOf gave. */
+export function zhengAt(content, state, field, now) {
+  const t = tableOf(content), z = zhengTable(t), rec = zhengRec(field), lang = state.lang;
+  const top = topLevel(content), cap = Math.min(top, Math.max(1, levelNow(content, state) + (z.cap_over ?? 0)));
+  const line = Math.min(top, (rec.yaodan + 1) * LAYERS);
+  let byExp = 1;
+  while (byExp < top && rec.exp >= expFor(z, byExp + 1)) byExp += 1;
+  const L = Math.max(1, Math.min(byExp, cap, line));
+  const ready = L < top && rec.exp >= expFor(z, L + 1);
+  const blocked = ready ? (L >= cap ? 'cap' : 'gate') : null;
+  const stage = [...(z.stages ?? [])].reverse().find(s => L >= s.from) ?? null;
+  const item = line < top && L === line ? (z.gate?.items ?? [])[Math.min(Math.floor(L / LAYERS) - 1, (z.gate?.items?.length ?? 1) - 1)] ?? null : null;
+  const until = Date.parse(rec.tired_until ?? '');
+  return {
+    L, layer: layerName(content, L, lang), exp: rec.exp,
+    stage: stage ? { id: stage.id, name: pick(stage.name, lang) } : null,
+    cap: { L: cap, layer: layerName(content, cap, lang) },
+    next: L < top ? { exp: Math.max(0, expFor(z, L + 1) - rec.exp), ready, blocked } : null,
+    gate: item ? { item, name: itemName(itemOf(content, item), state, lang) ?? item } : null,
+    seals: FIVE.map(wx => { const n = Math.min(z.seal?.full ?? 0, rec.wx[wx] ?? 0); return { wx, n, full: n >= (z.seal?.full ?? Infinity) }; }),
+    tired: now.getTime() < until, tired_until: Number.isFinite(until) ? rec.tired_until : null,
+  };
+}
+
+/* His 狰 on this save, now; null before the field opens. The card, the fight and the page read it here. */
+export const zhengNow = (content, state, now) => {
+  const field = fieldOf(content, state);
+  return field ? zhengAt(content, state, field, now) : null;
+};
+
+/* A card fight of his was lost (called where the loss is settled — rules/tasks.mjs, rules/mijing.mjs): the 狰 is tired for
+   `tired_hours` — it sits out fights; feeding still works, it is never hurt. Writes the save given (as recordDuelOutcome
+   does) — this module stays the only writer of the field. Nothing before the field opens. */
+export function zhengTired(content, state, now) {
+  if (!lingtianOpen(content, state)) return;
+  const field = clone(fieldOf(content, state)), rec = zhengRec(field);
+  const until = new Date(now.getTime() + (zhengTable(tableOf(content)).tired_hours ?? 0) * HOUR);
+  field.zheng = { ...rec, tired_until: Date.parse(rec.tired_until ?? '') > until.getTime() ? rec.tired_until : until.toISOString() };
+  state.lingtian = field;
+}
+
 /* ── What Look shows ── */
 
 function herbBrief(content, state, t, id, age) {
@@ -272,10 +348,11 @@ export function lingtianBrief(content, state, now, quests = []) {
     name: w.name ?? null, line: w.line ?? null,
     patches: (field.patches ?? []).map((p, i) => patchBrief(content, state, t, p, i, now)),
     seeds: heldList(content, state, t, field.seeds),
-    basket: heldList(content, state, t, field.basket),
+    basket: heldList(content, state, t, field.basket).map(h => ({ ...h, exp: herbExp(content, zhengTable(t), h.id, h.age) })),
     mastery: masteryList(content, state, t, field),
     age_cap: { age: ageCap(content, state, t), name: (t.ages?.[state.lang] ?? t.ages?.zh ?? [])[ageCap(content, state, t)] ?? null },
     spring: { fill: spring.fill, cap: spring.cap },
+    zheng: zhengAt(content, state, field, now),
     next_patch: row ? { soil: row.soil, ceng: row.level, layer: layerName(content, row.level, state.lang), price: landPrice(content, state, row) } : null,
     work: workOf(content, state, t, field, now, spring),
   };
@@ -283,10 +360,10 @@ export function lingtianBrief(content, state, now, quests = []) {
 
 /* ── The verb ── */
 
-const ACTIONS = { look, plant, water, clear, harvest, sell, expand };
+const ACTIONS = { look, plant, water, clear, harvest, sell, expand, feed };
 
 /* Lingtian — `look`, `plant --patch=<i> --id=<herb> [--age=<n>]`, `water --patch=<i>`, `clear --patch=<i>`,
-   `harvest --patch=<i>`, `sell --id=<herb> [--age=<n>] [--n=<n>|all]`, `expand` (open the next patch). Refused `not-yet`, with the table's line, before
+   `harvest --patch=<i>`, `sell --id=<herb> [--age=<n>] [--n=<n>|all]`, `expand` (open the next patch), `feed --id=<herb> [--age=<n>] [--n=<n>|all]` (a herb of the basket to the 狰) or `feed --yaodan` (a 妖丹 from the bag at a realm line). Refused `not-yet`, with the table's line, before
    the field is his. */
 export function lingtian(state, content, ctx, args = {}) {
   const t = tableOf(content);
@@ -436,5 +513,36 @@ function expand(state, content, ctx, args, t, w) {
   const out = moved(state, content, ctx, field, {}, { free: true });
   out.state.wealth = have - price;
   out.result = { ...out.result, opened: { patch: field.patches.length - 1, soil: row.soil, price }, paid: { wealth: -price }, wealth: out.state.wealth, say: fill(w.opened, { soil: row.soil, price }) };
+  return out;
+}
+
+/* Feed the 狰 from the basket: the herbs' exp (held when its limit stops it, never lost) and their 五行 on its seals. Spending
+   a harvest, not a chore of the field, so it costs no 体力 — as selling doesn't. Works while it is tired. */
+function feed(state, content, ctx, args, t, w) {
+  if (args.yaodan && args.yaodan !== 'false') return crossLine(state, content, ctx, t, w);
+  const field = clone(fieldOf(content, state)), id = String(args.id ?? ''), age = Number(args.age ?? 0), key = seedKey(id, age);
+  const have = held(field.basket, key), item = itemOf(content, id);
+  if (!item?.field || !(have > 0)) return refuse('none', w.none ?? null, { id, age });
+  const asked = args.n === 'all' ? have : Math.floor(Number(args.n ?? 1));
+  const n = Math.min(have, Number.isFinite(asked) && asked >= 1 ? asked : 1);
+  const z = zhengTable(t), rec = zhengRec(field), before = zhengAt(content, state, field, ctx.now);
+  const gain = herbExp(content, z, id, age) * n, wx = item.field.wx;
+  field.zheng = { ...rec, exp: rec.exp + gain, wx: { ...rec.wx, [wx]: Math.min(z.seal?.full ?? 0, (rec.wx[wx] ?? 0) + (z.seal?.per_herb ?? 0) * n) } };
+  take(field.basket, key, n);
+  const after = zhengAt(content, state, field, ctx.now), name = itemName(item, state, state.lang) ?? id;
+  const say = after.L > before.L ? fill(w.fed_up, { layer: after.layer })
+    : after.next?.blocked ? w[`fed_${after.next.blocked}`] : fill(w.fed, { name, n });
+  return moved(state, content, ctx, field, { fed: { id, name, age, n, exp: gain, from: before.L, to: after.L }, say }, { free: true });
+}
+
+/* `feed --yaodan`: the 妖丹 the realm line asks for, from the bag, once the 狰 stands at that line (zhengAt `gate`). It
+   opens the line out of the realm — the next 层 are then limited by exp and his own 层 only. */
+function crossLine(state, content, ctx, t, w) {
+  const field = clone(fieldOf(content, state)), gate = zhengAt(content, state, field, ctx.now).gate;
+  if (!gate) return refuse('no-line', w.no_line ?? null);
+  if (!((state.bag ?? {})[gate.item] > 0)) return refuse('no-yaodan', fill(w.no_yaodan, { name: gate.name }), { item: gate.item });
+  field.zheng = { ...zhengRec(field), yaodan: zhengRec(field).yaodan + 1 };
+  const out = moved(state, content, ctx, field, { passed: { item: gate.item, name: gate.name }, say: fill(w.passed, { name: gate.name }) }, { free: true });
+  take(out.state.bag, gate.item);
   return out;
 }
