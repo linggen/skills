@@ -5,13 +5,14 @@
 //
 //   node tools/playbot/playbot.mjs --skill=<lingjing dir> [--shared=<linggen/shared>] [--out=<report dir>]
 //        [--sizes=430x932,375x812,1280x820] [--fights=2] [--seed=1] [--update-baselines] [--headed]
-//        [--only=haunt,story,bout,walk,baseline] [--no-careful] [--until=mana-waste:yangzhen|zhennu] [--deck=yangzhen,zhennu]
+//        [--only=haunt,story,bout,walk,field,baseline] [--no-careful] [--until=mana-waste:yangzhen|zhennu] [--deck=yangzhen,zhennu]
 //        [--lend=1]
 //        [--art=core]
 //   Usually through tools/playbot/run.sh (a git ref or an install dir → a scratch checkout, then this).
 //
 // What it plays, at each size: N 降妖 fights (the 妖兽出没 haunt), a story fight (灵草谷), a 切磋 bout, and a walk
-// around a kept fight (the 储物袋, the 饭桶's feed, a road; a reload mid-fight and back). Moves are random among what
+// around a kept fight (the 储物袋, the 饭桶's feed, a road; a reload mid-fight and back), and — from 2026-12-15 — a walk of
+// 灵田 (field.mjs: icon, plant, 种子铺, water, bug round, harvest, 饭桶 pot, 狰, sell, open a patch, the 昨夜 card on a shifted clock). Moves are random among what
 // the page offers as legal (`[data-spot].can`, then a lit target), seeded.
 //
 // Hard checks, each a finding with its screenshot (findings.json):
@@ -54,6 +55,7 @@ import { makeServer, defaultShared, artBlock, BASELINE_NOW } from './serve.mjs';
 import { LINT } from './lint.mjs';
 import { writePack } from './report.mjs';
 import { openingHand, wastedPlays } from './replay.mjs';
+import { SAVE_AT as FIELD_AT, walkField } from './field.mjs';
 import { inPrologue, missingOn, owedLines, owedOf, stepAfter } from './spoils.mjs';
 import { FIRST_STORY, isPicture, missLedger, missOf, packListing, packOfPath, pictureKey } from './art.mjs';
 
@@ -924,6 +926,18 @@ export async function run(opts) {
           noteRefusals(atRoad, `${where} · 去往`);
           played.push({ where, kind: '留着的斗法 + 储物袋 · 饭桶 · 路 · 重载' });
         } else unplayable.push({ where, why: 'no 降妖 to start for the walk' });
+        noteRefusals(at, where);
+      } else unplayable.push({ where, why: `seed failed: ${s.error ?? JSON.stringify(s)}` });
+    }
+
+    // ── 灵田: the field's panel played on its own save (field.mjs); not the first chapter's (the field opens after 第四回)
+    if (want('field') && !coreOnly) {
+      const name = `pb-f-${w}`;
+      where = `${size} · 灵田`;
+      const s = seed(name, FIELD_AT);
+      if (s.ok) {
+        const at = verbs.length;
+        await walkField({ page, size, phone, name, where, sleep, shot, tap, tapAt, open, clear, rules, patchSave, verbs, played, unplayable, findings, REACH, VISIBLE, rel: (f) => path.relative(out, f) });
         noteRefusals(at, where);
       } else unplayable.push({ where, why: `seed failed: ${s.error ?? JSON.stringify(s)}` });
     }

@@ -165,3 +165,13 @@ test('the seed shelf and the 催生丹 (build step 9b): the plant sheet lists Lo
     for (const t of [w.shelf, w.buy, w.price(12), w.have(3), w.pill(2)]) assert.ok((lang === 'en' ? t.split(/\s+/).length : [...t].length) <= 20, t);
   }
 });
+
+test('a bed is no wider than the gap between neighbours on a row, and the header line wraps (the play bot, 2026-12-15: beds covered 20% by the next, the line cut by an ellipsis)', () => {
+  const css = read('scripts/lingtian.css');
+  const pw = Number(css.match(/\.lt-patch \{ --pw: min\(([\d.]+)cqw/)?.[1]);
+  assert.ok(pw > 0, 'the bed width is read from lingtian.css (.lt-patch --pw)');
+  const rows = new Map();
+  for (const [x, y] of content.lingtian.layout.spots) rows.set(y, [...(rows.get(y) ?? []), x].sort((a, b) => a - b));
+  for (const [y, xs] of rows) for (let k = 1; k < xs.length; k += 1) assert.ok(xs[k] - xs[k - 1] >= pw, `row ${y}: beds at ${xs[k - 1]} and ${xs[k]} (% of the scene) are closer than a bed's ${pw}% — one covers the other`);
+  assert.doesNotMatch(css.match(/\.lt-line \{[^}]*\}/)?.[0] ?? '', /ellipsis|nowrap/, 'the header line wraps, never cut by an ellipsis');
+});

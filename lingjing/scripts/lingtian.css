@@ -9,7 +9,7 @@
 
 .lt-head { flex: none; display: flex; align-items: center; gap: 10px; padding: 7px 12px; background: var(--surface); border-bottom: 1px solid var(--line); min-height: 42px; }
 .lt-head h2 { margin: 0; font-family: var(--serif); font-size: 17px; letter-spacing: .12em; color: var(--ling); }
-.lt-line { flex: 1; min-width: 0; font-size: 12px; color: var(--dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lt-line { flex: 1; min-width: 0; font-size: 12px; line-height: 1.35; color: var(--dim); } /* wraps, never cut (Hanli 2026-11-08) */
 .lt-page .cardx.gshell-btn.gshell-close { position: static; flex: none; }
 .lt-page .lt-ncard > .cardx.gshell-btn.gshell-close { position: absolute; top: 8px; right: 8px; }
 .lt-x { flex: none; width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); color: var(--dim); font-size: 14px; line-height: 1; display: grid; place-content: center; padding: 0; }
@@ -30,7 +30,7 @@
 
 /* A patch: a bed, the herb standing on it, its marks floating on it. */
 .lt-patches { position: absolute; inset: 0; }
-.lt-patch { --pw: min(25cqw, 19cqh); position: absolute; width: var(--pw); height: var(--pw); transform: translate(-50%, -62%); padding: 0; border: 0; background: none; -webkit-tap-highlight-color: transparent; }
+.lt-patch { --pw: min(21.5cqw, 19cqh); position: absolute; width: var(--pw); height: var(--pw); transform: translate(-50%, -62%); padding: 0; border: 0; background: none; -webkit-tap-highlight-color: transparent; }
 .lt-bed { position: absolute; left: 2%; width: 96%; bottom: 4%; height: 40%; object-fit: contain; }
 .lt-herb { position: absolute; left: 50%; bottom: 14%; width: 74%; height: 82%; object-fit: contain; object-position: 50% 100%; transform: translateX(-50%) scale(var(--s, 1));
   transform-origin: 50% 100%; filter: drop-shadow(0 2px 1px #4a3a2026); transition: transform .7s cubic-bezier(.3, 1.5, .5, 1); }
@@ -185,7 +185,7 @@
 .lt-go { flex: none; width: 100%; }
 
 /* The bug round: the 接雨 kit in the shell's frame, over the field. */
-.lt-roundbox { position: absolute; inset: 0; z-index: 20; background: var(--ground); display: flex; flex-direction: column; padding: 8px 10px; overflow-y: auto; }
+.lt-roundbox { position: absolute; inset: 0; z-index: 20; background: linear-gradient(#efe9dce6, #efe9dce6), var(--lt-ground, none) center / cover, var(--ground); display: flex; flex-direction: column; padding: 8px 10px; overflow-y: auto; }
 .lt-roundbox[hidden], .lt-zthink[hidden], .lt-fly[hidden] { display: none; }
 .lt-roundbox > .gshell { flex: 1; min-height: 0; }
 .lt-rresult { flex: none; padding: 10px 14px 14px; background: var(--surface); border-top: 1px solid var(--line); display: grid; gap: 8px; text-align: center; }

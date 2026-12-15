@@ -146,6 +146,7 @@ export function createField(d) {
     forgetShell(ROUND_ID);
     const mine = round = { i, mod: rain, stop: new AbortController(), peek: null, done: false };
     box.hidden = false;
+    box.style.setProperty('--lt-ground', `url("${fieldArt(ctx(), 'ground-day-tall')}")`); // the painted field behind the round, not a bare band (Hanli 2026-11-22 on blank bands)
     box.innerHTML = frameHtml({ id: ROUND_ID, title: typeof level.name === 'string' ? level.name : level.name?.[lang] ?? level.name?.zh ?? '', kind: '', how: rain.howOf(level, lang), timed: true, lang,
       body: '<div class="g-mounthost lt-roundhost"></div>', out: toolHtml('close', wordsOf(lang).close, 'data-lt-round-quit') });
     const node = box.ownerDocument.createElement('div');
