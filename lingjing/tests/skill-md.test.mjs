@@ -157,7 +157,7 @@ test('cloud.further is declared in the shape the engine reads, its order resolvi
    A key that is progress in here would hide a real move from both: lint it against the game's own writes. */
 const STAMPS = ['last_seen', 'updated', 'stamina', 'stamina_at', 'resting', 'away',
   'shown', 'shown_at', 'weather_told', 'story_told', 'festival_told', 'recap', 'page_seen', 'asked_at', 'node',
-  'guided', 'told_scenes', 'tell_owed', 'pool_hold', 'reading'];
+  'guided', 'told_scenes', 'tell_owed', 'pool_hold', 'reading', 'lingtian_told'];
 
 test('cloud.ignore lists the stamps and none of the progress', async () => {
   const { readFurtherText, readIgnore, ignoreProblems, resolved } = await import('../tools/further.mjs');

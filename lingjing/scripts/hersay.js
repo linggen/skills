@@ -54,6 +54,7 @@ export const MOMENTS = {
   gongke: { group: 'cheer', once: 'key' }, //              a real-life chore handed in (rules/gongke.mjs): once a chore a day
   mijing: { group: 'advise' }, //                         秘境探险 (rules/mijing.mjs): a 奇遇's way taken, a run over — the facts, her word
   why_strong: { group: 'advise' }, //                      his ? on the 主页's way to grow stronger: why that step (his tap — always)
+  lingtian_night: { group: 'advise', once: 'day' }, //     the 灵田's night (rules/lingtian.mjs `night`): what grew, what she ate or tended — facts only, her word; once a day
   gear: { group: 'advise', once: 'key' }, //               a story fight weighed with a thing he owns and does not wear (Look's gear_hint): once a fight a day, again after a loss
 };
 export const MOOD = { cheer: 'happy', comfort: 'sad', advise: 'neutral' };
@@ -112,6 +113,8 @@ const ASKS = {
   gongke: { zh: '玩家在人间做完了一件功课，书里有它的意思。', en: 'A real-life chore done; the book gives it a meaning.' },
   mijing: { zh: '秘境里：上面是刚发生的事。照事实说一句，不加没有的。', en: 'In the hidden realm: what just happened is above. One line, only the facts.' },
   // Hanli 2026-10-27: 「如果是推荐玩家变强, 应该让yinyue解释一下, 为什么要买东西? 能增强什么」 — he asked; she says why.
+  // The card's own says carry the facts; what she did herself is said as 「你自己…」, so she may own it (ate: 本王替你尝尝) or deny it (tended: 路过，顺手).
+  lingtian_night: { zh: '玩家的灵田昨夜的事，如上。只照事实说一句。你自己吃了就认；你自己浇水除虫，嘴硬否认，说路过顺手。', en: 'His field last night, above. Ate a herb: own it. Watered: deny, just passing.' },
   gear: { zh: '下一场斗法前：上面是这一仗按戴着什么调的、那件现在在哪、那妖兽怕什么。照事实提醒他一句先戴上，点出为什么。不说教，不念数据。', en: 'Before the fight: tell him to put it on, and why. No lecture.' },
   why_strong: { zh: '玩家点了问你：为什么要做上面这一步？用你的话说它能补他哪里、打那只妖兽时会怎样（胜算有变化就说出来）。不说教，不念数据表。', en: 'He asked why the step above: what it fixes, how that fight changes (odds if given). No lecture.' },
 };
@@ -203,6 +206,9 @@ export const POOLS = {
       gear: ['凡人，这一仗该带的家伙不在你手上。先戴上，再去。', '空着手去碰它？把那件戴上，本王才懒得替你挨打。'],
       lost_gear: ['可惜了，凡人。该戴的那件没戴——戴上再来。', '输得不冤。那件家伙戴上，再去。'],
       gongke: ['人间的功课也做了？……哼，修行本就不分山上山下。', '这点事做得踏实，本王看见了。'],
+      lingtian_night: ['夜里田里没出乱子。该收的收，该浇的浇，别让它荒着。', '本王看过你的田了。去，凡人。'],
+      lingtian_night_ate: ['那颗，本王替你尝过了。……味道尚可，莫瞪眼。', '本王替你尝尝，只一颗。剩下的，你自己收。'],
+      lingtian_night_tended: ['路过，顺手。别多想，凡人。', '田里？本王不过路过。……水是它自己湿的。'],
     },
     en: {
       won: ['Hmph. One of mine — winning is only proper.', 'At least you did not shame this king.', 'Passable. Next time, do not let it touch you.'],
@@ -234,6 +240,9 @@ export const POOLS = {
       gear: ['Mortal, the thing this fight wants is not on you. Put it on first.', 'Going at it without it? Wear it — this king will not take your blows.'],
       lost_gear: ['A pity, mortal. The thing you should wear was not on you. Put it on, then again.', 'No shame in that loss. Wear it, then go back.'],
       gongke: ['The mortal chores done too? …Hmph. Cultivation knows no mountain from valley.', 'Done steadily. This king saw.'],
+      lingtian_night: ['Nothing went wrong in the field last night. Harvest what is ripe, mortal; do not let it run to waste.', 'This king has looked over your field. Go.'],
+      lingtian_night_ate: ['That one — this king tasted it for you. …Passable. Do not glare.', 'This king tastes it for you. Only one. The rest, you harvest yourself.'],
+      lingtian_night_tended: ['Just passing by. Do not read into it, mortal.', 'The field? This king only passed. …It got wet on its own.'],
     },
   },
   // From the 木牌: the same pride, drowsy and clipped.
@@ -268,6 +277,8 @@ export const POOLS = {
       gear: ['……那件……戴上再去……', '……家伙不在你身上……凡人……'],
       lost_gear: ['……可惜……那件……戴上再来。', '……戴上……再去。'],
       gongke: ['……人间的事，也做完了？……嗯。', '……踏实。睡了。'],
+      lingtian_night: ['……田里……夜里没事……去收……', '……别吵本王……田里熟了……自己去。'],
+      lingtian_night_ate: ['……尝了一颗……本王替你尝的……', '……嗯……那颗……尚可……睡了。'],
     },
     en: {
       won: ['…Won? Mm. Passable.', '…What is the noise — won is won.', '…You did not shame this king. Sleeping.'],
@@ -299,9 +310,21 @@ export const POOLS = {
       gear: ['…That thing… wear it first…', '…It is not on you… mortal…'],
       lost_gear: ['…A pity… wear it… then again.', '…Put it on… go back.'],
       gongke: ['…The mortal work, done too? …Mm.', '…Steady. Sleeping.'],
+      lingtian_night: ['…The field… nothing last night… go harvest…', '…Do not wake this king… it is ripe… go yourself.'],
+      lingtian_night_ate: ['…Tasted one… this king did…', '…Mm… that one… passable… sleeping.'],
     },
   },
 };
+
+/* 昨夜灵田 (rules/lingtian.mjs Look `lingtian.night`) as facts for her: the card's own short says, in the player's language,
+   joined — the rules wrote them; the words she answers with are hers. Null when there is nothing to say or the card was
+   shown today. The page and the phone say it from here. */
+export function lingtianNightWhat(night, zh = true) {
+  if (!night?.any || night.told || !night.says?.length) return null;
+  return night.says.join(zh ? '' : ' ');
+}
+/* Which pool a night falls back to when she is slow: what she did herself, else the plain one. Asleep she only eats. */
+export const lingtianNightVariant = (night) => (night?.ate ? 'ate' : night?.tended ? 'tended' : null);
 
 const DUEL_LINES = {
   zh: { kill: '那一回合本可了结它。数清楚再出手。', trade: '只顾打它的脸，它的爪牙谁来收？', unspent: '灵力留着过年？用尽再收手。', wasted: '那张牌白扔了。牌不是这么用的。', guard: '护主立在那里，你当它是摆设？', element: '相克都不看，蛮打给谁看。', near: '只差{n}点。哼，再来。', far: '差得远。换牌，或者换件法器。', lend: '罢了，借你{card}。别丢本座的脸。', win: '这回像样了。……牌还来。' },
