@@ -40,8 +40,6 @@ const KEPT = {
   'diyilu-niugu': '第四回: 一根牛骨头 — 饭桶剧情固定局: the book\'s first feed on the real 开炉, the 牛骨头 in, the 牛脂甘露 out (Hanli 10-28: 「喂饭桶的小游戏, 做一个固定的喂饭桶的, 别用塔防」)',
   'diyilu-tama': '第四回: 一根银毛 — the 饭桶\'s own pot, the book\'s fixed 开炉 (Hanli 10-28: 「应该安排一个饭桶的剧情固定游戏」)',
   'luobo-rope': '第五回: 一根萝卜 — 饭桶剧情固定局: the 秘境\'s spoils swallowed with a burp, the 萝卜 in, the 九转筑基丹 out (Hanli 10-28: 「喂饭桶的小游戏, 做一个固定的喂饭桶的, 别用塔防」)',
-  'mijing-zhenyan': '第五回: 困阵 — 「前人留下的一盘棋」, a game of the passage itself',
-  'kouzi-crowd': '第五回: 七八个口子 — the crowd on the riverbank; the 回\'s one 华容道',
   'qianye-qiajue': '第六回: 讲堂试法 — the 结印 teaching beat; its grades are the marks the dock\'s moves wait on',
   'jiaxin-letter': '第六回: 家信 — the picture drawn for 娘 is the passage',
   'yishui-reed': '第七回: 芦苇里那一等 — the throw on 浮木, its stars mark the reed (reed-still · reed-hasty)',

@@ -10,7 +10,6 @@
 //   - play: the grades are the human-like hands' measure (tools/wuziqi-sweep.json, read by tools/series-grade.mjs; a 习题 by its
 //     depth); the table is the code's (a few games of each replayed here), every level and story board in it, the hands win
 //     every level sometimes and the rivals less phase by phase, and idle play (a stone anywhere) wins none;
-//   - 困阵 is the story's own deal, as the book has the stone (五:133–137): eight pits round an empty eye, no level of the ladder.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -126,27 +125,6 @@ test('play: the hands win every level sometimes, and less phase by phase; idle p
       assert.notEqual(st.outcome, 'won', `${l.id}: idle play won`);
     }
   }
-});
-
-test('困阵 is the story\'s own deal: eight pits round an empty eye, the first stone only there, then the 阵 plays white', () => {
-  const task = content.tasks.tasks.find((t) => t.id === 'mijing-zhenyan');
-  assert.equal(dealerOf(content, task), 'story');
-  const b = storyBoards(content, 'wuziqi').find((x) => x.task === 'mijing-zhenyan');
-  assert.equal(b.level.id, null, 'no level of the ladder: its own deal');
-  const deal = dealOf(content, task, saveAt(at('qi-xiao')), NOW).deal;
-  const st = newGame('kunzhen', 1, deal);
-  const eye = deal.eye[0] * 15 + deal.eye[1];
-  const ring = [-16, -15, -14, -1, 1, 14, 15, 16].map((d) => eye + d);
-  assert.deepEqual(st.board.flatMap((v, i) => (v === 3 ? [i] : [])), ring, 'eight stones round the centre');
-  assert.equal(st.board[eye], 0, 'the centre empty');
-  assert.equal(act(st, { g: 'play', i: 0 }).state, st, 'a stone elsewhere first: refused');
-  const pressed = act(st, { g: 'play', i: eye }).state;
-  assert.equal(pressed.board.filter((v) => v === 3).length, 0, 'pressed, the pits lift');
-  assert.equal(pressed.board[eye], 1);
-  assert.equal(pressed.last.by, 'white', 'the 阵 answers as white');
-  assert.deepEqual(pressed.rival, { zh: '阵', en: 'The binding' });
-  const row = content.games.games.find((g) => g.id === 'wuziqi' && g.task === 'mijing-zhenyan');
-  for (const k of ['ai', 'pits', 'eye']) assert.deepEqual(row.data[k], task.deal[k], `games.json's row plays the task's own ${k}`);
 });
 
 test('a board that names its own rival keeps it: the 秘境\'s 阵 room plays the level\'s rules under the 阵\'s name, no face', () => {

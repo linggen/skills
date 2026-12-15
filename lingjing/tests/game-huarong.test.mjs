@@ -343,11 +343,11 @@ test('keyboard-only: Q/E cycle the picked block in reading order, Esc puts it ba
   assert.match(m.html(s0, 'zh'), /Q\/E/);
 });
 
-// Each authored story layout is solvable; the last played story board, 口子, climbs to 29 moves.
+// Each authored story layout is solvable.
 test('the story levels in games.json: each layout has its expected solution length', async () => {
   const { readFileSync } = await import('node:fs');
   const reg = JSON.parse(readFileSync(new URL('../worlds/jiuding/games.json', import.meta.url)));
-  const STORY = { jingtai: [14, 17, 17], kouzi: [29], wali: [47], yading: [17, 18, 19], kunzhen: [18, 19, 20], xilang: [19, 20, 20], tiaoshui: [14, 16, 17], shiqiang: [14, 16, 17], shanmen: [17, 18, 19], 'yaoyuan-ye': [17, 18, 19], zhengdian: [17, 18, 19], laosong: [18, 19, 20], lazhu: [18, 19, 20], kehen: [17, 18, 19], shenshi: [18, 19, 20], mingce: [18, 19, 20] }; // kunzhen · xilang: 古八's years, 2026-10-28; the rest where a 拼图 or a 夺路 stood (2026-10-28, Hanli: 「拼图也少一点」 · 「气走经脉也少一点」), each its 回's band: 古四 14–17, 古七 17–19, 古八 18–20
+  const STORY = { jingtai: [14, 17, 17], wali: [47], yading: [17, 18, 19], kunzhen: [18, 19, 20], xilang: [19, 20, 20], tiaoshui: [14, 16, 17], shiqiang: [14, 16, 17], shanmen: [17, 18, 19], 'yaoyuan-ye': [17, 18, 19], zhengdian: [17, 18, 19], laosong: [18, 19, 20], lazhu: [18, 19, 20], kehen: [17, 18, 19], shenshi: [18, 19, 20], mingce: [18, 19, 20] }; // kunzhen · xilang: 古八's years, 2026-10-28; the rest where a 拼图 or a 夺路 stood (2026-10-28, Hanli: 「拼图也少一点」 · 「气走经脉也少一点」), each its 回's band: 古四 14–17, 古七 17–19, 古八 18–20
   const seen = ladderOf({ games: [...reg.games, ...reg.history] }); // the story's layouts, the ones history keeps (旧版) too
   assert.deepEqual(seen.map((l) => l.id).sort(), Object.keys(STORY).sort());
   // a story level under a rule (瓦砾's `lift`) by the board's own search under it; a classic one by this file's, independently
@@ -399,7 +399,7 @@ test('the 华容道 series: each level\'s grid has its asserted fewest moves (it
   }
 });
 
-test('the 华容道 series: no level plays as another, nor as a story board\'s layout — 口子 is never dealt again as a ladder board (the same shapes, or mirrored, are one)', async () => {
+test('the 华容道 series: no level plays as another, nor as a story board\'s layout (the same shapes, or mirrored, are one)', async () => {
   const { playsAs } = await import('../tools/huarong-search.mjs');
   const reg = await registry(), seen = new Map();
   for (const l of reg.series.huarong.levels) {
@@ -409,7 +409,7 @@ test('the 华容道 series: no level plays as another, nor as a story board\'s l
   }
   // the story's boards today (games rows, not history: the retired ones are the ladder's now)
   const story = ladderOf(reg);
-  assert.deepEqual(story.map((l) => l.id).sort(), ['kouzi', 'wali']); // 人堆 a 夺路 run since the trimmed games (2026-12-15)
+  assert.deepEqual(story.map((l) => l.id).sort(), ['wali']); // 人堆 and 七八个口子 夺路 runs since the trimmed games (2026-12-15)
   for (const l of story) for (const grid of l.layouts[1]) assert.ok(!seen.has(playsAs({ ...rulesOf(l), grid })), `${l.id}'s ${grid} plays as the ladder's ${seen.get(playsAs({ ...rulesOf(l), grid }))}`);
 });
 
@@ -951,31 +951,4 @@ test('小成 rises: day by day the place climbs 17 → 29, no move count more th
   for (let d = 1; d < days.length; d++) { run = days[d] === days[d - 1] ? run + 1 : 1; assert.ok(run <= 4, `${days[d]} ${run} days running: ${days.join(' ')}`); }
 });
 
-// The dealer's floor (Hanli 2026-12-13 「华容道那几个都按你建议」, row 9VUVBzQd9P; review § 2.3 往回走 · § 6.3; rules/series.mjs
-// storyFloor · windowLo): a 小成 player who has played 小成's 23 is dealt 零's 10–16 boards no more once he has won 口子 — the
-// window starts at the highest story board he has won, never past his own phase; before 口子 is won, the window is as before.
-test('the dealer\'s floor: past 小成\'s own 23, a player who won 口子 is never dealt 零 again; before it, he is', async () => {
-  const { loadContent } = await import('../scripts/content.mjs');
-  const { newState, phaseAt, phaseScale } = await import('../scripts/state.mjs');
-  const { levelFor, windowOf, storyFloor, seriesWon } = await import('../scripts/rules/series.mjs');
-  const content = loadContent(), scale = phaseScale(content), NOW = new Date(2026, 11, 6, 10), P = scale.findIndex((p) => p.id === 'qi-xiao');
-  const tier = content.ladder.tiers.find((t) => t.id === scale[P].tier), step = tier.thresholds.findIndex((_, k) => phaseAt(content, tier.id, k) === P);
-  const base = { ...newState(content, 'zh', NOW), tier: tier.id, step, seed: 'floor', tasks: {} };
-  const own = content.games.series.huarong.levels.filter((l) => l.grade === 'qi-xiao').map((l) => l.id);
-  const played = { ...base, series: { huarong: { seen: own } } };
-  const won = { ...played, tasks: { 'gate-crowd': { status: 'done', period: 'once' }, 'kouzi-crowd': { status: 'done', period: 'once' } } };
-  assert.equal(storyFloor(content, played, 'huarong'), -1);
-  assert.equal(storyFloor(content, won, 'huarong'), P, '口子 is 小成');
-  assert.ok(windowOf(content, played, 'huarong').levels.some((l) => l.grade === 'qi-zero'), 'before 口子: the window holds 零');
-  assert.ok(windowOf(content, won, 'huarong').levels.every((l) => l.grade === 'qi-xiao'), 'after 口子: 小成 alone');
-  const place = content.tasks.tasks.find((t) => t.id === 'huarong');
-  for (let d = 0; d < 10; d++) {
-    const now = new Date(2026, 11, 10 + d), L = levelFor(content, won, 'huarong', { place: place.id, now });
-    assert.equal(L.grade, 'qi-xiao', `day ${d}: ${L.id}`);
-    seriesWon(won, content, structuredClone(won), place, now);
-  }
-  // 瓦砾 (筑基小成) won by a 小成 player behind the cap: the floor stops at his own phase, never above it
-  const ahead = { ...won, tasks: { ...won.tasks, 'tower-wali': { status: 'done', period: 'once' } } };
-  assert.equal(windowOf(content, ahead, 'huarong').lo, P);
-  assert.ok(windowOf(content, ahead, 'huarong').levels.length > 0);
-});
+

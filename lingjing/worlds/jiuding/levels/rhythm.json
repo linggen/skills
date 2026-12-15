@@ -1143,7 +1143,7 @@
        "variety": "塔防·shouqiang",
        "game": "shouqiang",
        "address": "shouqiang.zl-qingshi-buchao",
-       "level": "sq-mengshan-zhutou",
+       "level": "sq-shiao-liangtiao",
        "zhuli": true
       },
       {
@@ -1227,7 +1227,7 @@
        "variety": "塔防·shouqiang",
        "game": "shouqiang",
        "address": "shouqiang.zl-dianmao-sunergou",
-       "level": "sq-houshan-langhao",
+       "level": "sq-mengshan-zhutou",
        "zhuli": true
       },
       {
@@ -1311,7 +1311,7 @@
        "variety": "塔防·shouqiang",
        "game": "shouqiang",
        "address": "shouqiang.zl-yaoyuan-luobo",
-       "level": "sq-yaoyuan-xiegou",
+       "level": "sq-chaifang-chihu",
        "zhuli": true
       },
       {
@@ -1703,14 +1703,15 @@
        "id": "mijing-laonian",
        "scene": "wm-mijing",
        "title": {
-        "zh": "老蔫 · 窗户底下",
-        "en": "Old Wilt · Under the window"
+        "zh": "咯吱 · 窗户底下",
+        "en": "Crunch · Under the window"
        },
-       "mechanic": "对话",
-       "variety": "对话",
-       "game": "jinchat",
-       "address": "jinchat.mijing-laonian",
-       "level": "laonian"
+       "mechanic": "节奏",
+       "variety": "节奏",
+       "game": "taiko",
+       "address": "taiko.laonian-gu",
+       "level": "laonian-gu",
+       "zhuli": true
       },
       {
        "kind": "read",
@@ -1726,11 +1727,12 @@
         "zh": "七八个口子 · 没人要的那一个",
         "en": "Seven or eight mouths · The one nobody wants"
        },
-       "mechanic": "解谜",
-       "variety": "解谜",
-       "game": "huarong",
-       "address": "huarong.kouzi",
-       "level": "kouzi"
+       "mechanic": "躲避障碍",
+       "variety": "躲避障碍",
+       "game": "dash",
+       "address": "dash.kouzi-dash",
+       "level": "kouzi-dash",
+       "zhuli": true
       },
       {
        "kind": "read",
@@ -1743,14 +1745,15 @@
        "id": "kouzi-ergou",
        "scene": "wm-kouzi",
        "title": {
-        "zh": "孙二狗 · 我跟着你，行么",
-        "en": "Sun Ergou · Can I follow you"
+        "zh": "木板道 · 走中间",
+        "en": "The plank road · Keep to the middle"
        },
-       "mechanic": "对话",
-       "variety": "对话",
-       "game": "jinchat",
-       "address": "jinchat.kouzi-ergou",
-       "level": "ergou"
+       "mechanic": "节奏",
+       "variety": "节奏",
+       "game": "taiko",
+       "address": "taiko.zouzhongjian-gu",
+       "level": "zouzhongjian-gu",
+       "zhuli": true
       },
       {
        "kind": "read",
@@ -1791,7 +1794,7 @@
        "variety": "塔防·shouqiang",
        "game": "shouqiang",
        "address": "shouqiang.zl-wangzuo-xiongya",
-       "level": "sq-xiongya-qiuyu",
+       "level": "sq-houshan-langhao",
        "zhuli": true
       },
       {
@@ -1816,8 +1819,8 @@
       },
       {
        "kind": "read",
-       "chars": 2034,
-       "run": 2034,
+       "chars": 1596,
+       "run": 1596,
        "over": false
       },
       {
@@ -1825,18 +1828,20 @@
        "id": "mijing-zhenyan",
        "scene": "wm-kunzhen",
        "title": {
-        "zh": "困阵 · 前人留下的一盘棋",
-        "en": "The binding · A game the ones before left"
+        "zh": "崖壁 · 岔路",
+        "en": "The cliff wall · A side path"
        },
-       "mechanic": "棋牌",
-       "variety": "棋牌",
-       "game": "wuziqi",
-       "address": "wuziqi.mijing-zhenyan"
+       "mechanic": "塔防",
+       "variety": "塔防·sadoushou",
+       "game": "sadoushou",
+       "address": "sadoushou.zl-kunzhen-yabi",
+       "level": "bz-jiangtang-shuangyao",
+       "zhuli": true
       },
       {
        "kind": "read",
-       "chars": 1708,
-       "run": 1708,
+       "chars": 2146,
+       "run": 2146,
        "over": false
       },
       {
@@ -1848,10 +1853,10 @@
         "en": "The concealing talisman · A side path"
        },
        "mechanic": "塔防",
-       "variety": "塔防·sadoushou",
-       "game": "sadoushou",
-       "address": "sadoushou.zl-xirang-yinshen",
-       "level": "bz-jiangtang-shuangyao",
+       "variety": "塔防·shouqiang",
+       "game": "shouqiang",
+       "address": "shouqiang.zl-xirang-yinshen",
+       "level": "sq-shiao-xiong",
        "zhuli": true
       },
       {
@@ -2012,28 +2017,8 @@
       },
       {
        "kind": "read",
-       "chars": 1164,
-       "run": 1164,
-       "over": false
-      },
-      {
-       "kind": "board",
-       "id": "chu-ahe",
-       "scene": "wm-hetan",
-       "title": {
-        "zh": "阿禾 · 风，用上了？",
-        "en": "Ahe · The wind, did you use it?"
-       },
-       "mechanic": "对话",
-       "variety": "对话",
-       "game": "jinchat",
-       "address": "jinchat.chu-ahe",
-       "level": "chumen"
-      },
-      {
-       "kind": "read",
-       "chars": 1092,
-       "run": 1092,
+       "chars": 2018,
+       "run": 2018,
        "over": false
       },
       {
@@ -2053,8 +2038,8 @@
       },
       {
        "kind": "read",
-       "chars": 1446,
-       "run": 1446,
+       "chars": 1684,
+       "run": 1684,
        "over": false
       },
       {
@@ -2078,14 +2063,14 @@
       }
      ],
      "counts": {
-      "board": 16,
+      "board": 15,
       "fight": 1,
       "riddle": 0,
       "seen": 1,
       "breakthrough": 0,
       "piece": 1
      },
-     "zhuli": 10,
+     "zhuli": 14,
      "longest": 3805,
      "roaming": 4,
      "side": []
