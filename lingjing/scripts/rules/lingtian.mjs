@@ -3,23 +3,41 @@
 // and this module is the only writer of `state.lingtian` (tests/lingtian.test.mjs holds that).
 //
 // Everything is the world's table (worlds/<id>/lingtian.json): from when (`after`, a scene done — `lingtianOpen`, the
-// one place that decides "open"), what he is given (`first`: the patches' soils and the seeds in hand), the 年份 names
-// (`ages`). What a herb is — its 五行, the 层 it may be planted from, its grow time — is items.json's `field` block.
+// one place that decides "open"), what he is given (`first`), the patches' layout (`layout`), the 年份 names (`ages`),
+// and the knobs of growth, water, bugs, harvest and sale (every number a placeholder until the balance step). What a
+// herb is — its 五行, the 层 it may be planted from, its grow time — is items.json's `field` block.
 //
 // The record, `state.lingtian` (design.md § Player state), written only by a move in the field:
-//   { patches: [{ soil, herb, age, planted_at, wet_at, cleared_at, bonus }], seeds: { "<id>:<age>": n },
-//     basket: { "<id>:<age>": n }, mastery: { <id>: n } }
+//   { patches: [{ soil, herb, age, planted_at, speed, grown, since, wet_at, bug_at, cleared_at, bonus }],
+//     seeds: { "<id>:<age>": n }, basket: { "<id>:<age>": n }, mastery: { <id>: n } }
 // An empty patch is { soil, herb: null }. `age` indexes `ages` (0 = 当年). Absent means no move yet: every read takes
 // the starting record from `first` (fieldOf), so a save from before the field gets it on its first open with no
-// migration, and a read never writes. What changes with the clock — ripe, and later water, 相生 and bugs — is worked out
-// from what the moves wrote and `ctx.now`, on every read, never stored.
-// Moves (plant · water · harvest, build step 2b) are not here yet: the only action is `look`.
-import { itemName } from '../state.mjs';
-import { refuse } from './core.mjs';
+// migration, and a read never writes. Every move starts from `fieldOf(...)`.
+//
+// Growth is real time and never ticked: `walk` is the one function that decides it, from what the moves wrote and
+// `ctx.now`, on every read. A patch's own record is:
+//   speed     what the planting grows at — 1, plus a share for its soil being the herb's own 五行 and for each
+//             neighbour whose herb 生 it (相生) — fixed when it is planted, so a neighbour harvested later never
+//             un-ripens it (the proto fixed it at planting too);
+//   grown     the hours of growth banked at `since` (a move that changes the rate — water, clear — banks first, so a
+//             move never rewrites growth already earned); after `since` the rate runs on from the record;
+//   wet_at    the last watering: a boost for `water.hours` after it;
+//   bug_at    when bugs come — rolled by the move that planted or cleared it, seeded by the save and the patch; from
+//             then growth is slow (`bugs.slow`) until `clear`. Bugs slow, never stop or kill: nothing ever wilts.
+// Ripe herbs wait in the patch as long as he likes.
+// Not yet (later steps): the 灵泉 that water draws on (step 3), the bug round that replaces the free `clear` (step 6),
+// 熟练 and the kept seed one 年份 up (step 2c — `mastery` is not counted yet), the 狰 (step 4).
+import { itemName, lockSay, lockedOf, pick } from '../state.mjs';
+import { FEEDS } from '../wuxing.js';
+import { clone, refuse } from './core.mjs';
+import { hash, stream } from './fantong-roll.mjs';
+import { levelOf, stonesAt } from './playpay.mjs';
 
 const HOUR = 3_600_000;
+const ELEMENT = { 金: 'metal', 木: 'wood', 水: 'water', 火: 'fire', 土: 'earth' }; // the 五行 as wuxing.js spells it
 const tableOf = content => content.lingtian ?? null;
 const wordsOf = (t, lang) => t.words?.[lang] ?? t.words?.zh ?? {};
+const fill = (text, vars) => String(text ?? '').replace(/\{(\w+)\}/g, (_, k) => String(vars[k] ?? ''));
 const itemOf = (content, id) => (id ? content.items.items.find(i => i.id === id) ?? null : null);
 
 /* Open: the scene that gives him the field is done. The one place that decides it — the verb, the record and any
@@ -50,13 +68,87 @@ export function firstField(t) {
    record. null before it opens. A read: it never writes the save. */
 export const fieldOf = (content, state) => (lingtianOpen(content, state) ? state.lingtian ?? firstField(tableOf(content)) : null);
 
-/* When a planted herb is ripe, or null for an empty patch — the one place growth is decided. Now: its grow time
-   (items.json `field.hours`) from `planted_at`; step 2b adds water, 相生 neighbours and bugs here. */
-export function ripeAt(content, patch) {
-  const hours = itemOf(content, patch?.herb)?.field?.hours;
-  const at = Date.parse(patch?.planted_at ?? '');
-  return patch?.herb && hours > 0 && Number.isFinite(at) ? new Date(at + hours * HOUR) : null;
+/* ── Growth: the one place it is decided ── */
+
+/* A planted patch walked to `now` (default: to its end): the hours grown, when it is ripe (a Date, or null while it
+   never would be — only when `bugs.slow` is 0), and whether bugs are on it. Pure: the record and the clock, nothing
+   stored. Rate = speed × (1 + water.boost while wet) × (bugs.slow once bug_at has come). null for an empty patch. */
+function walk(content, patch, now = Infinity) {
+  const t = tableOf(content), need = itemOf(content, patch?.herb)?.field?.hours;
+  const start = Date.parse(patch?.since ?? patch?.planted_at ?? '');
+  if (!patch?.herb || !(need > 0) || !Number.isFinite(start)) return null;
+  const speed = patch.speed ?? 1, boost = t.water?.boost ?? 0, slow = t.bugs?.slow ?? 1;
+  const bug = Date.parse(patch.bug_at ?? ''), bugAt = Number.isFinite(bug) ? Math.max(bug, start) : Infinity;
+  const wetA = Date.parse(patch.wet_at ?? ''), wetB = wetA + (t.water?.hours ?? 0) * HOUR;
+  const cuts = [wetA, wetB, bugAt].filter(c => Number.isFinite(c) && c > start);
+  const pts = [...new Set([start, ...cuts, Infinity])].sort((a, b) => a - b);
+  let g = patch.grown ?? 0, ripe = g >= need ? start : null, atNow = g;
+  for (let k = 0; k + 1 < pts.length; k += 1) {
+    const a = pts[k], b = pts[k + 1];
+    const rate = speed * (a >= wetA && b <= wetB ? 1 + boost : 1) * (a >= bugAt ? slow : 1);
+    if (ripe == null && rate > 0) {
+      const room = (need - g) / rate * HOUR; // ms of this stretch until it is ripe
+      if (b - a >= room) ripe = a + room; else g += rate * (b - a) / HOUR;
+    }
+    if (now > a) atNow += rate * (Math.min(b, now) - a) / HOUR;
+  }
+  const done = ripe != null && now >= ripe;
+  return { need, ripe: ripe == null ? null : new Date(ripe), grown: done ? need : Math.min(atNow, need),
+    bugs: !done && now >= bugAt, wet: !done && now >= wetA && now < wetB };
 }
+
+/* When a planted herb is ripe, or null for an empty patch (or one that never would be). */
+export const ripeAt = (content, patch) => walk(content, patch)?.ripe ?? null;
+
+/* The patch with its growth banked to `now`: what a move that changes the rate does first. */
+const banked = (content, patch, now) => ({ ...patch, grown: walk(content, patch, now.getTime())?.grown ?? 0, since: now.toISOString() });
+
+/* The patches beside patch `i` on the layout's grid (lingtian.json `layout.cols`). */
+function neighboursOf(t, i, count) {
+  const cols = t.layout?.cols ?? count, out = [];
+  if (i % cols > 0) out.push(i - 1);
+  if (i % cols < cols - 1 && i + 1 < count) out.push(i + 1);
+  if (i - cols >= 0) out.push(i - cols);
+  if (i + cols < count) out.push(i + cols);
+  return out;
+}
+
+/* How fast a herb planted on patch `i` grows (1 = its grow time): a share for a soil of its own 五行, a share for each
+   neighbour whose herb 生 it (相生, wuxing.js FEEDS — the ring is written there once). */
+function speedAt(content, t, field, i, id) {
+  const wx = ELEMENT[itemOf(content, id)?.field?.wx];
+  const own = field.patches[i].soil && ELEMENT[field.patches[i].soil] === wx ? t.speed?.soil ?? 0 : 0;
+  const fed = neighboursOf(t, i, field.patches.length)
+    .filter(n => FEEDS[ELEMENT[itemOf(content, field.patches[n].herb)?.field?.wx]] === wx).length;
+  return 1 + own + fed * (t.speed?.neighbour ?? 0);
+}
+
+/* When bugs come to a planting or a cleared patch started at `from` (ms): by the clock, rolled here once by the move
+   (seeded by the save and the patch, so a re-roll never happens), or null if none come this time. */
+function bugAt(content, state, t, i, patch, from) {
+  const b = t.bugs, need = itemOf(content, patch.herb)?.field?.hours;
+  if (!b || !(b.chance > 0) || !(need > 0)) return null;
+  const u = stream(hash(`${state.world}|${state.name ?? ''}|lingtian-bugs|${i}|${patch.herb}|${from}`));
+  if (u() >= b.chance) return null;
+  return new Date(from + (b.from + u() * (b.to - b.from)) * need * HOUR).toISOString();
+}
+
+/* What a harvested herb sells for, each: minutes of income at the herb's own 层 (playpay.mjs stonesAt, the one way 灵石
+   are sized), more for an older 年份; never under 1. */
+function priceOf(content, state, t, id, age) {
+  const f = itemOf(content, id)?.field;
+  if (!f) return 0;
+  const minutes = f.hours * (t.sell?.minutes_per_hour ?? 0) * (t.sell?.age_mult ?? 1) ** age;
+  return Math.max(1, Math.round(stonesAt(content, state, minutes, { level: f.ceng })));
+}
+
+/* A 层 (1 = 练气一层, 10 = 筑基一层) as the ladder names it. */
+function layerName(content, level, lang) {
+  const tier = content.ladder?.tiers?.[Math.floor((level - 1) / 9)];
+  return tier ? `${pick(tier.name, lang)}${tier.steps?.[lang]?.[(level - 1) % 9 + (tier.zero ? 1 : 0)] ?? ''}` : String(level);
+}
+
+/* ── What Look shows ── */
 
 function herbBrief(content, state, t, id, age) {
   const item = itemOf(content, id), lang = state.lang;
@@ -69,11 +161,12 @@ function herbBrief(content, state, t, id, age) {
 
 function patchBrief(content, state, t, patch, i, now) {
   if (!patch.herb) return { i, soil: patch.soil, herb: null };
-  const at = ripeAt(content, patch), left = at ? Math.max(0, at.getTime() - now.getTime()) : null;
+  const w = walk(content, patch, now.getTime()), at = w?.ripe, left = at ? Math.max(0, at.getTime() - now.getTime()) : null;
   return {
     i, soil: patch.soil, herb: herbBrief(content, state, t, patch.herb, patch.age ?? 0),
     planted_at: patch.planted_at ?? null, ripe_at: at?.toISOString() ?? null, ripe: left === 0,
     ...(left ? { left_min: Math.ceil(left / 60_000) } : {}),
+    speed: patch.speed ?? 1, wet: Boolean(w?.wet), bugs: Boolean(w?.bugs),
   };
 }
 
@@ -82,8 +175,8 @@ const heldList = (content, state, t, held = {}) => Object.entries(held)
   .filter(([key, n]) => n > 0 && itemOf(content, fromKey(key).id))
   .map(([key, n]) => ({ ...herbBrief(content, state, t, fromKey(key).id, fromKey(key).age), n }));
 
-/* The field's facts, by the clock passed in: each patch (its soil, what grows, ripe or not), the seeds in hand,
-   the basket. null before it opens. */
+/* The field's facts, by the clock passed in: each patch (its soil, what grows, ripe or not, wet, bugs), the seeds in
+   hand, the basket. null before it opens. */
 export function lingtianBrief(content, state, now) {
   const field = fieldOf(content, state);
   if (!field) return null;
@@ -96,9 +189,12 @@ export function lingtianBrief(content, state, now) {
   };
 }
 
-const ACTIONS = { look };
+/* ── The verb ── */
 
-/* Lingtian — `look` (plant · water · harvest come with step 2b). Refused `not-yet`, with the table's line, before
+const ACTIONS = { look, plant, water, clear, harvest, sell };
+
+/* Lingtian — `look`, `plant --patch=<i> --id=<herb> [--age=<n>]`, `water --patch=<i>`, `clear --patch=<i>`,
+   `harvest --patch=<i>`, `sell --id=<herb> [--age=<n>] [--n=<n>|all]`. Refused `not-yet`, with the table's line, before
    the field is his. */
 export function lingtian(state, content, ctx, args = {}) {
   const t = tableOf(content);
@@ -107,9 +203,112 @@ export function lingtian(state, content, ctx, args = {}) {
   const action = String(args.action ?? 'look');
   if (!ACTIONS[action]) return refuse('unknown-action', null, { actions: Object.keys(ACTIONS) });
   if (!lingtianOpen(content, state)) return refuse('not-yet', wordsOf(t, state.lang).not_yet ?? null);
-  return ACTIONS[action](state, content, ctx);
+  return ACTIONS[action](state, content, { ...ctx, now: ctx.now ?? new Date() }, args, t, wordsOf(t, state.lang));
 }
 
 function look(state, content, ctx) {
-  return { state: null, result: { ok: true, lingtian: lingtianBrief(content, state, ctx.now ?? new Date()) } };
+  return { state: null, result: { ok: true, lingtian: lingtianBrief(content, state, ctx.now) } };
+}
+
+/* A move's result: the save with the field written (the one write of `state.lingtian`), what happened, the field as
+   it now stands. */
+function moved(state, content, ctx, field, result) {
+  const s = clone(state);
+  s.lingtian = field;
+  return { state: s, result: { ok: true, ...result, lingtian: lingtianBrief(content, s, ctx.now) } };
+}
+
+/* The patch an action names: [field copy, patch, index], or a refusal. */
+function patchOf(state, content, args, w) {
+  const field = clone(fieldOf(content, state)), i = Number(args.patch);
+  const patch = args.patch != null && args.patch !== '' && Number.isInteger(i) ? field.patches[i] : null;
+  return patch ? { field, patch, i } : { refusal: refuse('no-patch', w.no_patch ?? null, { patch: args.patch ?? null }) };
+}
+const held = (record, key) => record[key] ?? 0;
+function take(record, key, n = 1) {
+  record[key] = held(record, key) - n;
+  if (record[key] <= 0) delete record[key];
+}
+const give = (record, key, n = 1) => { record[key] = held(record, key) + n; };
+
+function plant(state, content, ctx, args, t, w) {
+  const { field, patch, i, refusal } = patchOf(state, content, args, w);
+  if (refusal) return refusal;
+  if (patch.herb) return refuse('taken', w.taken ?? null, { patch: i });
+  const id = String(args.id ?? ''), item = itemOf(content, id), age = Number(args.age ?? 0), key = seedKey(id, age);
+  if (!item?.field || !Number.isInteger(age) || age < 0) return refuse('not-herb', w.not_herb ?? null, { id });
+  const name = itemName(item, state, state.lang) ?? id;
+  if (held(field.seeds, key) < 1) return refuse('no-seed', fill(w.no_seed, { name }), { id, age });
+  const level = levelOf(content, state.tier, state.step)?.level ?? 0;
+  if (item.field.ceng > level) {
+    return refuse('too-high', fill(w.too_high, { name, layer: layerName(content, item.field.ceng, state.lang) }), { id, need: item.field.ceng, level });
+  }
+  const at = ctx.now, planted = { soil: patch.soil, herb: id, age, planted_at: at.toISOString() };
+  field.patches[i] = {
+    ...planted, speed: speedAt(content, t, field, i, id), grown: 0, since: planted.planted_at, wet_at: null,
+    bug_at: bugAt(content, state, t, i, planted, at.getTime()), cleared_at: null, bonus: 0,
+  };
+  take(field.seeds, key);
+  return moved(state, content, ctx, field, { planted: { patch: i, id, name, age }, say: fill(w.planted, { name }) });
+}
+
+/* Water: a patch that is growing, dry, and not bugged takes it. Free for now — the 灵泉 it will draw on is step 3. */
+function water(state, content, ctx, args, t, w) {
+  const { field, patch, i, refusal } = patchOf(state, content, args, w);
+  if (refusal) return refusal;
+  if (!patch.herb) return refuse('empty', w.empty ?? null, { patch: i });
+  const walked = walk(content, patch, ctx.now.getTime());
+  if (walked.ripe && walked.ripe <= ctx.now) return refuse('ripe', w.ripe_no_water ?? null, { patch: i });
+  if (walked.bugs) return refuse('bugs', w.bugs_no_water ?? null, { patch: i });
+  if (walked.wet) return refuse('wet', w.wet ?? null, { patch: i });
+  field.patches[i] = { ...banked(content, patch, ctx.now), wet_at: ctx.now.toISOString() };
+  return moved(state, content, ctx, field, { watered: { patch: i }, say: w.watered });
+}
+
+/* Clear the bugs: for now a plain move, free and sure. TODO step 6: the field's bug round (30 s, 体力) settles it,
+   and its `bonus` is paid here. Growth is banked first, then the next bugs are rolled from now. */
+function clear(state, content, ctx, args, t, w) {
+  const { field, patch, i, refusal } = patchOf(state, content, args, w);
+  if (refusal) return refusal;
+  if (!patch.herb || !walk(content, patch, ctx.now.getTime())?.bugs) return refuse('no-bugs', w.no_bugs ?? null, { patch: i });
+  const now = ctx.now;
+  field.patches[i] = { ...banked(content, patch, now), cleared_at: now.toISOString(), bug_at: bugAt(content, state, t, i, patch, now.getTime()) };
+  return moved(state, content, ctx, field, { cleared: { patch: i }, say: w.cleared });
+}
+
+/* Harvest a ripe patch: the herb into the basket at its 年份, and a seed of the same 年份 back — until seeds can be
+   had another way (a bought seed, 熟练's kept seed one 年份 up, step 2c) the field would run dry after three plantings. */
+function harvest(state, content, ctx, args, t, w) {
+  const { field, patch, i, refusal } = patchOf(state, content, args, w);
+  if (refusal) return refusal;
+  if (!patch.herb) return refuse('empty', w.empty ?? null, { patch: i });
+  const walked = walk(content, patch, ctx.now.getTime());
+  if (!walked.ripe || walked.ripe > ctx.now) {
+    const left = walked.ripe ? Math.ceil((walked.ripe - ctx.now) / 60_000) : null;
+    return refuse('not-ripe', w.not_ripe ?? null, { patch: i, ...(left != null ? { left_min: left } : {}) });
+  }
+  const age = patch.age ?? 0, key = seedKey(patch.herb, age), n = 1 + (patch.bonus ?? 0), back = t.harvest?.seed_back ?? 0;
+  give(field.basket, key, n);
+  if (back > 0) give(field.seeds, key, back);
+  field.patches[i] = { soil: patch.soil, herb: null };
+  const got = { ...herbBrief(content, state, t, patch.herb, age), n };
+  return moved(state, content, ctx, field, { harvested: { patch: i, ...got, ...(back > 0 ? { seed_back: back } : {}) }, say: fill(w.harvested, { name: got.name, n }) });
+}
+
+/* Sell from the basket for 灵石. A sale is an exchange, as the shop's (rules/travel.mjs trade): the stones go to
+   `wealth`, no 修为, not counted as the day's earning. Refused while the gate keeps 灵石 shut. */
+function sell(state, content, ctx, args, t, w) {
+  const field = clone(fieldOf(content, state)), id = String(args.id ?? ''), age = Number(args.age ?? 0), key = seedKey(id, age);
+  const have = held(field.basket, key);
+  if (!itemOf(content, id)?.field || !(have > 0)) return refuse('none', w.none ?? null, { id, age });
+  if (lockedOf(content, state).includes('wealth')) return refuse('locked', lockSay(content, state, 'wealth'));
+  const asked = args.n === 'all' ? have : Math.floor(Number(args.n ?? 1));
+  const n = Math.min(have, Number.isFinite(asked) && asked >= 1 ? asked : 1);
+  const each = priceOf(content, state, t, id, age), total = each * n;
+  take(field.basket, key, n);
+  const out = moved(state, content, ctx, field, {});
+  out.state.wealth = (out.state.wealth ?? 0) + total;
+  const name = itemName(itemOf(content, id), state, state.lang) ?? id;
+  out.result = { ...out.result, sold: { id, name, age, n, each }, paid: { wealth: total }, wealth: out.state.wealth, say: fill(w.sold, { name, n, total }) };
+  return out;
 }

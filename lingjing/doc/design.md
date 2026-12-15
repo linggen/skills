@@ -2872,7 +2872,7 @@ Each 卷's 大场面 comes with its 卷 (§ 规矩).
 `memories`, `companion`, `marks`, `story` (≤600 characters, Ling's
 `Summarize`; the rules never read it), `lingtian` (the 灵田, written only by
 rules/lingtian.mjs and only by a move in the field: `{patches: [{soil, herb,
-age, planted_at, wet_at, cleared_at, bonus}], seeds: {"<id>:<age>": n},
+age, planted_at, speed, grown, since, wet_at, bug_at, cleared_at, bonus}], seeds: {"<id>:<age>": n},
 basket: {"<id>:<age>": n}, mastery: {<id>: n}}`; absent until that first
 move — open from wm-yaoyuan (lingtian.json `after`), every read before it
 takes the starting record from lingtian.json `first`, so an older save
