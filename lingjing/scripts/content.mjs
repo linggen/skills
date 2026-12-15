@@ -251,15 +251,31 @@ export function withBalance(content) {
     ...(b.breakthrough && content.ladder.breakthrough ? { breakthrough: deepLaid(content.ladder.breakthrough, b.breakthrough) } : {}) };
   const rewards = { ...content.rewards, ...(b.pay ? { tables: structuredClone(b.pay) } : {}), ...(b.convert ? { xiuwei_to_lingshi: structuredClone(b.convert) } : {}) };
   // Shop prices (`prices`): every `buy` and `sell` lives here, folded onto its item; a pill's 修为 (`pills`) too.
-  const fold = i => pillFolded(b, b.prices?.[i.id] ? { ...i, ...b.prices[i.id] } : i);
-  const items = content.items && (b.prices || b.pills || b.gear) ? { ...content.items, items: content.items.items.map(fold) } : content.items;
+  const L = b.lingtian ?? null;
+  const fold = i => hoursFolded(L, pillFolded(b, b.prices?.[i.id] ? { ...i, ...b.prices[i.id] } : i));
+  const items = content.items && (b.prices || b.pills || b.gear || L) ? { ...content.items, items: content.items.items.map(fold) } : content.items;
   // …and its worth (`kailu`: what a thing is worth to the pot, what each grade gives back) with what it knows of each
   // thing — its kind, its `sell` (rules/fantong-roll.mjs withWorth).
-  const fantong = withWorth(content.fantong, b, items?.items);
+  const fantong = withWorth(L && content.fantong?.field ? { ...content.fantong, field: deepLaid(content.fantong.field, L.pot) } : content.fantong, b, items?.items);
   // An errand's 灵石 the book tells (master.economy.told `quests.<id>.grant`, batch 2): paid as written.
   const stones = b.master?.economy?.told ?? {};
   const quests = content.quests ? content.quests.map(q => (q.grant?.wealth > 0 && stones[`quests.${q.id}.grant`] ? { ...q, grant: { ...q.grant, wealth_told: true } } : q)) : content.quests;
-  return { ...content, ladder, rewards, fantong, items, quests, chapters: toldFolded(content.chapters, b) };
+  return { ...content, ladder, rewards, fantong, items, quests, chapters: toldFolded(content.chapters, b), ...lingtianFolded(content, L) };
+}
+
+/* 灵田's numbers (balance.json `lingtian`, derived from master.lingtian by tools/master.mjs lingtianOf — build step 9): laid on at load, so the
+   world files hold no number of the field's own: lingtian.json's table (and its patches' prices and the seeds in hand by index), the
+   chore kinds' `spring` (gongke.json), a herb's grow time (items.json `field.hours`, by its 层) and the 饭桶's `field` (fantong.json, laid
+   before the worth is read). The 狰's stage rows (cards.json) are written there by tools/numbers.mjs --apply --write and held equal by
+   tests/lingtian-balance.test.mjs: the page reads cards.json as it is. */
+const hoursFolded = (L, i) => (L && i.field ? { ...i, field: { ...i.field, hours: L.hours[i.field.ceng - 1] } } : i);
+function lingtianFolded(content, L) {
+  if (!L || !content.lingtian) return {};
+  const { first: { seeds_n }, ...table } = L.table, t = deepLaid(content.lingtian, table);
+  t.first = { ...t.first, seeds: t.first.seeds.map(s => ({ ...s, n: seeds_n })) };
+  t.land = { ...t.land, more: t.land.more.map((row, k) => ({ ...row, ...L.land[k] })) };
+  const kinds = Object.fromEntries(Object.entries(content.gongke?.kinds ?? {}).map(([k, v]) => [k, L.spring[k] != null ? { ...v, spring: L.spring[k] } : v]));
+  return { lingtian: t, gongke: content.gongke ? { ...content.gongke, kinds } : content.gongke };
 }
 
 /* `over` laid onto `base`, object by object (arrays and numbers whole). */

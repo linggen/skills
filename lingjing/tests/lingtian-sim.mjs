@@ -1,0 +1,128 @@
+// lingtian-sim.mjs — 灵田's numbers, played: a player works the field through the real verb for N days and the day-by-day record comes back
+// (build step 9, task pYp56K29Ir; the build plan § P9: 「a sim, in tests, not a tool」 — the walk is here so `node tests/lingtian-sim.mjs hourly twice mac`
+// prints it while the numbers are tuned and tests/lingtian-sim.test.mjs holds what it must show). It plays by the rules, nothing is read off the table:
+// every move is a `lingtian` verb at a clock, a visit is the player's, 体力 is spent by the rules and counted off the pool.
+//
+// The player is a profile: when he visits (hours of the local day), what the day's chores are (the spring), how fast his 层 climbs. He is the
+// attentive kind — every visit does all the work there is (clear the bugs by a won round, harvest, water while the 灵泉 holds water, plant the
+// oldest seed he has, feed the 狰 what it can still take and sell the rest, open the next patch when he can pay) — so what the sim measures is
+// the field's own numbers, never a lazy hand's.
+import { loadContent } from '../scripts/content.mjs';
+import { newState } from '../scripts/state.mjs';
+import { playTo, VERBS } from '../scripts/rules.mjs';
+import { play, playersOf } from '../tools/balance.mjs';
+
+const HOUR = 3_600_000;
+export const START = new Date(2026, 9, 25, 8, 0); // local: a day starts at 8
+
+/* The profiles: the hours of the local day he visits at, whether the phone stamps his body and rest chores (`app`) and how many other chores
+   a day he does (`other`). */
+export const PROFILES = {
+  hourly: { visits: Array.from({ length: 16 }, (_, k) => 8 + k), app: true, other: 2 },
+  twice: { visits: [8, 20], app: true, other: 2 },
+  mac: { visits: [8, 20], app: false, other: 1 },
+};
+
+const levelState = (s, level) => (level <= 9 ? { ...s, tier: 'qi', step: level } : { ...s, tier: 'foundation', step: level - 10 });
+
+/* The typical player's own pace (tools/balance.mjs play, the model's `typical`): from the day the field opens (the end of the 回 that holds
+   wm-yaoyuan) his 层 by day and the 灵石 his play earned each day — never a pace made up here. */
+export function paceOf(content, who = 'typical') {
+  const r = play(content, playersOf(content)[who]), open = Math.floor(r.rows.find(x => x.hui === 'h05').end);
+  const level = d => { const at = r.ledger[Math.min(d, r.ledger.length - 1)].at, t = content.ladder.tiers.findIndex(x => x.id === at.tier); return t * 9 + (content.ladder.tiers[t].zero ? at.step : at.step + 1); };
+  const days = r.ledger.length - open;
+  return { who, open, days, level: Array.from({ length: days }, (_, k) => level(open + k)),
+    income: Array.from({ length: days }, (_, k) => Math.max(0, r.ledger[open + k].earned - (k || open ? r.ledger[open + k - 1].earned : 0))) };
+}
+
+/* The save a player has when the field opens: the story played to wm-chaifang. */
+export function pastYaoyuan(content) {
+  process.env.LINGJING_STAMINA_LIMIT = '0';
+  try { return playTo(content, newState(content, 'zh', START), 'wm-chaifang', { now: START }).state; } finally { delete process.env.LINGJING_STAMINA_LIMIT; }
+}
+
+/* The chores the day brought, as the quests list the rules read (rules/lingtian.mjs springNow: `done_at` after the last banking, `kind`): the
+   chores of visit number `i` of `n`, spread over the day the way a life's are — the body's first thing, the rest's last, the others between. */
+function choresOf(P, now, i, n) {
+  const at = new Date(now.getTime() - 60_000).toISOString(), slot = k => Math.round((n - 1) * k);
+  const day = [...(P.app ? [{ id: 'body', kind: 'body', slot: slot(0) }, { id: 'rest', kind: 'rest', slot: slot(1) }] : []),
+    ...Array.from({ length: P.other }, (_, k) => ({ id: `o${k}`, kind: 'greet', slot: slot((k + 1) / (P.other + 1)) }))];
+  return day.filter(c => c.slot === i).map(({ slot: _, ...c }) => ({ ...c, done_at: at }));
+}
+
+export function simulate(content, profile = 'hourly', { days = 30, pace = paceOf(content), start = null } = {}) {
+  const P = typeof profile === 'string' ? PROFILES[profile] : profile;
+  let s = start ?? pastYaoyuan(content);
+  const rows = [], log = { moves: 0, watered: 0, visits: 0, visitsWork: 0, stamina: 0, sold: 0, earned: 0, firstAge: {}, patchAt: [], zheng: [], bugsWon: 0, fed: 0, ripened: 0 };
+  let now = START, quests = [];
+  const call = args => {
+    const out = VERBS.lingtian(s, content, { now, quests }, args);
+    if (out.state) s = out.state;
+    return out.result;
+  };
+  const look = () => call({ action: 'look' }).lingtian;
+  for (let d = 0; d < days; d++) {
+    const level = pace.level[d];
+    s = levelState(s, level);
+    // the day's play pays 灵石 (a share of it goes to the field's land: `land_share`, the rest he spends elsewhere)
+    s.wealth = (s.wealth ?? 0) + pace.income[d] * (P.land_share ?? 0.5);
+    const row = { day: d, level, moves: 0, visits: 0, work: 0, stamina: 0, harvested: 0, sold: 0, earned: 0, fed: 0, exp: 0, patches: 0, watered: 0 };
+    for (const [vi, hour] of P.visits.entries()) {
+      now = new Date(START.getTime() + d * 24 * HOUR + (hour - 8) * HOUR);
+      quests = choresOf(P, now, vi, P.visits.length);
+      s.stamina = 100; s.stamina_at = now.toISOString(); delete s.resting;
+      let moves = 0;
+      const doit = args => { const r = call(args); if (r.ok) moves += 1; return r; };
+      // 1. bugs: a won round
+      for (let guard = 0; guard < 20; guard++) {
+        const b = look().patches.find(p => p.bugs);
+        if (!b) break;
+        const open = call({ action: 'bugs', patch: b.i });
+        if (!open.ok) break;
+        const r = call({ action: 'bugs', patch: b.i, caught: open.round.level.need });
+        if (r.ok) { moves += 1; log.bugsWon += 1; } else break;
+      }
+      // 2. harvest what is ripe
+      for (const p of look().patches.filter(p => p.ripe)) {
+        const r = doit({ action: 'harvest', patch: p.i });
+        if (r.ok) { row.harvested += 1; log.ripened += 1; const k = `${r.harvested.id}:${r.harvested.age}`; log.firstAge[k] ??= d + (hour - 8) / 24; if (r.mastery?.lifted) log.firstAge[`${r.harvested.id}:${r.harvested.age + 1}`] ??= d + (hour - 8) / 24; }
+      }
+      // 3. feed the 狰 what it can still take; sell the rest
+      for (const h of look().basket) {
+        const z = look().zheng;
+        if (z.next && !z.next.blocked) { const r = call({ action: 'feed', id: h.id, age: h.age, n: 'all' }); if (r.ok) { row.fed += h.n; row.exp += r.fed.exp; } }
+        const left = look().basket.find(b => b.id === h.id && b.age === h.age);
+        if (left) { const r = call({ action: 'sell', id: h.id, age: h.age, n: 'all' }); if (r.ok) { row.sold += left.n; row.earned += r.paid.wealth; } }
+      }
+      // 4. water what grows dry, 5. plant empty patches, oldest seed first
+      for (const p of look().patches.filter(p => p.herb && !p.ripe && !p.wet && !p.bugs)) if (look().spring.fill >= 1 && doit({ action: 'water', patch: p.i }).ok) { row.watered += 1; log.watered += 1; }
+      for (const p of look().patches.filter(p => !p.herb)) {
+        const seed = [...look().seeds].filter(x => x.ceng <= level).sort((a, b) => b.age - a.age || a.ceng - b.ceng)[0];
+        if (seed) doit({ action: 'plant', patch: p.i, id: seed.id, age: seed.age });
+      }
+      // 6. land
+      const next = look().next_patch;
+      if (next && level >= next.ceng && (s.wealth ?? 0) >= next.price) { const r = call({ action: 'expand' }); if (r.ok) log.patchAt.push({ day: d, soil: next.soil, price: next.price, level }); }
+      const spent = 100 - s.stamina;
+      row.visits += 1; row.moves += moves; row.stamina += spent;
+      log.visits += 1; log.moves += moves; log.stamina += spent;
+      if (moves > 0) { log.visitsWork += 1; row.work += 1; }
+    }
+    const l = look();
+    Object.assign(row, { patches: l.patches.length, zheng: l.zheng.L, cap: l.zheng.cap.L, exp: l.zheng.exp, wealth: Math.round(s.wealth ?? 0), spring: l.spring.fill,
+      ages: Object.fromEntries(l.seeds.map(x => [x.age_name, x.n])), bitten: l.patches.filter(p => p.bitten).length });
+    log.sold += row.sold; log.earned += row.earned; log.zheng.push(l.zheng.L);
+    rows.push(row);
+  }
+  return { rows, log, state: s };
+}
+
+if (process.argv[1] === new URL(import.meta.url).pathname) {
+  const content = loadContent();
+  for (const name of process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(PROFILES)) {
+    const r = simulate(content, name);
+    console.log(`── ${name}: ${r.log.visits} visits, ${r.log.visitsWork} with work, ${r.log.moves} moves, 体力 ${r.log.stamina} (${(r.log.stamina / Math.max(1, r.log.visitsWork)).toFixed(2)} a visit with work), earned ${Math.round(r.log.earned)}, bugs won ${r.log.bugsWon}`);
+    console.log(`waters ${r.log.watered}`, 'first of an 年份:', JSON.stringify(r.log.firstAge), '\npatches opened:', JSON.stringify(r.log.patchAt));
+    for (const row of r.rows.filter((_, i) => i % 3 === 0 || i === r.rows.length - 1)) console.log(JSON.stringify(row));
+  }
+}

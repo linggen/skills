@@ -52,7 +52,7 @@ const refused = (s, args, now = START) => {
 };
 const HUGE = 1e9;
 
-test('the table: favourite and 妖丹 are items, stages ascend from layer 1, cap rule is +3, placeholders named and numeric', () => {
+test('the table: favourite and 妖丹 are items, stages ascend from layer 1, cap rule is +3, numbers derived', () => {
   assert.deepEqual(lint(content), []);
   const items = new Map(content.items.items.map(i => [i.id, i]));
   assert.ok(items.get(Z.favourite)?.field, 'the favourite is a field herb');
@@ -62,9 +62,7 @@ test('the table: favourite and 妖丹 are items, stages ascend from layer 1, cap
   assert.equal(Z.stages[0].from, 1);
   assert.ok(Z.stages.every((s, i) => i === 0 || s.from > Z.stages[i - 1].from), 'stages ascend');
   assert.deepEqual(Z.stages.map(s => s.id), ['you', 'cheng', 'lingshou', 'guang']);
-  for (const p of ['zheng.exp.per_ceng', 'zheng.exp.age_mult', 'zheng.exp.favourite_mult', 'zheng.need.base', 'zheng.need.per_layer', 'zheng.seal.per_herb', 'zheng.seal.full', 'zheng.tired_hours']) {
-    assert.ok(T._placeholder.includes(p), `${p} is a named placeholder`);
-  }
+  for (const v of [Z.exp.per_ceng, Z.exp.age_mult, Z.exp.favourite_mult, Z.need.base, Z.need.per_layer, Z.seal.per_herb, Z.seal.full, Z.tired_hours]) assert.ok(Number.isFinite(v) && v > 0, 'a derived number (master.lingtian)');
 });
 
 test('a new-hatched 狰: layer 1, 练气一层, cub, no seals; a save with no field gives it too; a read writes nothing', () => {
@@ -98,7 +96,8 @@ test('feed: a harvested herb gives exp by its 层 and 年份, more for the favou
   const hj = must(s, { action: 'feed', id: 'huangjing' });
   assert.equal(hj.result.fed.exp, lvl('huangjing') * e.per_ceng, 'a plain herb: its 层');
   const old = must(s, { action: 'feed', id: 'huangjing', age: 2 });
-  assert.equal(old.result.fed.exp, lvl('huangjing') * e.per_ceng * e.age_mult ** 2, 'each 年份 step is worth more');
+  assert.equal(old.result.fed.exp, Math.round(lvl('huangjing') * e.per_ceng * e.age_mult ** 2), 'each 年份 step is worth more (whole exp)');
+  assert.ok(old.result.fed.exp > hj.result.fed.exp);
   const two = must(s, { action: 'feed', id: 'luobo', n: 'all' });
   assert.equal(two.result.fed.n, 3);
   assert.equal(two.state.lingtian.basket['luobo:0'], undefined);
@@ -270,7 +269,7 @@ test('tired: a lost fight tires it for `tired_hours` — fights only; feeding wo
   const fresh = { ...pastYaoyuan };
   zhengTired(content, fresh, START, DEALT);
   assert.equal(fresh.lingtian.zheng.tired_until, hours(24).toISOString());
-  assert.deepEqual(fresh.lingtian.seeds, { 'luobo:0': 3 });
+  assert.deepEqual(fresh.lingtian.seeds, { 'luobo:0': T.first.seeds[0].n });
 });
 
 test('a 秘境 fight lost through the rules\' door tires it, and opening its door tires nothing', () => {

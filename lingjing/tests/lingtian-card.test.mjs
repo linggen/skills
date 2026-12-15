@@ -44,10 +44,12 @@ function withMany(s) {
   return { ...s, cards: [...new Set([...ids, 'zheng'])] };
 }
 const HUGE = 1e9;
+/* The exp that stands the 狰 at 层 L (Z.need, derived: master.lingtian). */
+const expTo = L => Array.from({ length: L - 1 }, (_, k) => Z.need.base + Z.need.per_layer * k).reduce((a, b) => a + b, 0);
 const fam = deck => deck.filter(id => FAMILY.includes(id));
 /* One save per stage: 幼 (L1), 成 (L9: his 练气九, the realm line closed), 灵兽 (L12), 独角生光 (L13: 筑基一). */
 const BY_STAGE = {
-  you: at(qi, 3, { exp: 20 }),
+  you: at(qi, 3, { exp: expTo(3) }),
   cheng: at(qi, 9, { exp: HUGE }),
   lingshou: at(qi, 9, { exp: HUGE, yaodan: 1 }),
   guang: at(foundation, 0, { exp: HUGE, yaodan: 1 }),
@@ -73,15 +75,18 @@ test('the table: one card row per stage, each with a frame in STAGE_PINS and a p
   assert.ok(pastYaoyuan.cards.includes('zheng') && fam(pastYaoyuan.cards).length === 1);
   assert.deepEqual(kaceBrief(content, pastYaoyuan).cards.filter(c => c.id.startsWith('zheng')).map(c => [c.id, c.pin]), [['zheng', 'yin']]);
   assert.equal(pinsOf(content)['zheng-guang'], 'zuanshi', 'the page and the room read a frame by card id');
-  for (const p of ['zheng.card.per_ceng.atk', 'zheng.card.per_ceng.hp', 'zheng.seal.gives.火.atk', 'zheng.seal.gives.木.hp', 'zheng.seal.gives.水.draw', 'zheng.seal.gives.金.damage', 'zheng.seal.gives.土.taunt']) {
-    assert.ok(T._placeholder.includes(p), `${p} is a named placeholder`);
-  }
+  for (const v of [Z.card.per_ceng.atk, Z.card.per_ceng.hp, Z.seal.gives.火.atk, Z.seal.gives.木.hp, Z.seal.gives.水.draw, Z.seal.gives.金.damage, Z.seal.gives.土.taunt]) assert.ok(v > 0, 'a derived number (master.lingtian)');
+  // the rows' numbers are the master's (tools/master.mjs lingtianOf; node tools/numbers.mjs --apply --write writes them here)
+  for (const [id, row] of Object.entries(content.balance.lingtian.cards)) assert.deepEqual([content.cards.cards.find(c => c.id === id).cost, content.cards.cards.find(c => c.id === id).atk, content.cards.cards.find(c => c.id === id).hp], [row.cost, row.atk, row.hp], id);
 });
 
 test('zhengAt names the card, the frame and the numbers by stage (the stage row plus its 层 lift); a new-hatched one is the plain 幼 card', () => {
   const got = Object.fromEntries(Object.entries(BY_STAGE).map(([k, s]) => { const z = zhengNow(content, s, START); return [k, [z.stage.id, z.card, z.frame, z.L, z.atk, z.hp, z.lift]]; }));
-  assert.deepEqual(got.you, ['you', 'zheng', 'yin', 3, 2, 2 + 1, { hp: 1 }], '2 层 past the first: round(2 × 0.2) 攻 = 0, round(2 × 0.3) 血 = 1');
-  assert.deepEqual(got.cheng, ['cheng', 'zheng-cheng', 'jin', 9, 3 + 1, 3 + 2, { atk: 1, hp: 2 }]);
+  const lift = (stage, L) => Object.fromEntries(['atk', 'hp'].map(k => [k, Math.round((L - stage.from) * Z.card.per_ceng[k])]).filter(([, n]) => n));
+  const row = id => content.cards.cards.find(c => c.id === id);
+  assert.deepEqual(got.you, ['you', 'zheng', 'yin', 3, row('zheng').atk + (lift(Z.stages[0], 3).atk ?? 0), row('zheng').hp + (lift(Z.stages[0], 3).hp ?? 0), lift(Z.stages[0], 3)], '2 层 past the first: each stat rounds its share');
+  assert.deepEqual(got.cheng, ['cheng', 'zheng-cheng', 'jin', 9, row('zheng-cheng').atk + (lift(Z.stages[1], 9).atk ?? 0), row('zheng-cheng').hp + (lift(Z.stages[1], 9).hp ?? 0), lift(Z.stages[1], 9)]);
+  assert.ok(Object.keys(lift(Z.stages[1], 9)).length, 'five 层 into a stage the card has grown');
   assert.deepEqual(got.lingshou.slice(0, 4), ['lingshou', 'zheng-lingshou', 'baoshi', 12]);
   assert.deepEqual(got.guang.slice(0, 4), ['guang', 'zheng-guang', 'zuanshi', 13]);
   assert.deepEqual(got.guang[6], {}, 'the first 层 of a stage adds nothing');
@@ -106,11 +111,12 @@ test('攻 and 血 never fall as it grows: every 层 from 1 to 13 is at least the
 test('a full 五行 seal lifts the card by its element — only a full one, and zhengAt carries the sum', () => {
   const eaten = full => Object.fromEntries(['金', '木', '水', '火', '土'].map(w => [w, full.includes(w) ? Z.seal.full : Z.seal.full - 1]));
   const one = w => zhengNow(content, at(qi, 3, { exp: HUGE, wx: eaten([w]) }), START);
+  const none = zhengNow(content, at(qi, 3, { exp: HUGE, wx: eaten([]) }), START).lift, G = Z.seal.gives;
+  const plus = (...gs) => gs.reduce((o, g) => { for (const [k, n] of Object.entries(g)) o[k] = (o[k] ?? 0) + n; return o; }, { ...none });
   assert.deepEqual([one('火').lift, one('木').lift, one('水').lift, one('金').lift, one('土').lift],
-    [{ atk: 1, hp: 1 }, { hp: 2 }, { hp: 1, draw: 1 }, { hp: 1, damage: 1 }, { hp: 1, taunt: 1 }], 'each element its own lift on top of the stage\'s 层 lift');
-  assert.deepEqual(zhengNow(content, at(qi, 3, { exp: HUGE, wx: eaten([]) }), START).lift, { hp: 1 }, 'a seal one short of full gives nothing');
+    [plus(G.火), plus(G.木), plus(G.水), plus(G.金), plus(G.土)], 'each element its own lift on top of the stage\'s 层 lift');
   const all = zhengNow(content, at(qi, 3, { exp: HUGE, wx: eaten(['金', '木', '水', '火', '土']) }), START);
-  assert.deepEqual(all.lift, { atk: 1, hp: 2, draw: 1, damage: 1, taunt: 1 });
+  assert.deepEqual(all.lift, plus(G.金, G.木, G.水, G.火, G.土));
 });
 
 test('the ten always holds exactly one 狰 card — the stage\'s — in every fight\'s setup, and never a plain `zheng` beside a later stage', () => {
@@ -170,7 +176,8 @@ test('in the fight: the card stands at its stage\'s numbers plus the lift, and a
   const s = at(qi, 9, { exp: HUGE, wx: eaten });
   const setup = fightSetup(content, s, jingwei, START);
   const lift = setup.you.lifts['zheng-cheng'], row = catalog['zheng-cheng'];
-  assert.deepEqual(lift, { atk: 1 + 1, hp: 2 + 1, draw: 1, damage: 1, taunt: 1 });
+  const G = Z.seal.gives, st9 = Z.stages[1], per = k => Math.round((9 - st9.from) * Z.card.per_ceng[k]);
+  assert.deepEqual(lift, { atk: per('atk') + G.火.atk, hp: per('hp') + G.木.hp, draw: G.水.draw, damage: G.金.damage, taunt: G.土.taunt });
   const st = begin({ ...setup, seed: 'zheng-card' }, catalog);
   st.you.hand = ['zheng-cheng'];
   st.you.mana = 6;
@@ -185,7 +192,7 @@ test('in the fight: the card stands at its stage\'s numbers plus the lift, and a
   const plain = begin({ ...fightSetup(content, at(qi, 9, { exp: HUGE }), jingwei, START), seed: 'zheng-card' }, catalog);
   plain.you.hand = ['zheng-cheng']; plain.you.mana = 6;
   play(plain, { kind: 'play', index: 0 });
-  assert.deepEqual([plain.you.board[0].atk, plain.you.board[0].hp, plain.you.hand.length, plain.you.board[0].taunt], [row.atk + 1, row.hp + 2, 1, false]);
+  assert.deepEqual([plain.you.board[0].atk, plain.you.board[0].hp, plain.you.hand.length, plain.you.board[0].taunt], [row.atk + per('atk'), row.hp + per('hp'), 1, false]);
 });
 
 test('the 金 seal\'s 入阵 blow asks for no aim even with bodies (a 护主 one too) on the beast\'s rank, and lands on the beast', () => {
@@ -214,7 +221,7 @@ test('a fight dealt before a feed replays the same after: the setup is frozen wi
 
 test('the face: 层 and five seals on his card in the hand and on the rank, none on the wild 狰 on the beast\'s side, none on any other card', () => {
   const eaten = { 金: Z.seal.full, 木: 50 };
-  const s = at(qi, 3, { exp: 20, wx: eaten });
+  const s = at(qi, 3, { exp: expTo(3), wx: eaten });
   const setup = fightSetup(content, s, jingwei, START);
   const pins = pinsOf(content);
   const words = { ...BW.zh };

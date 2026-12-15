@@ -53,7 +53,7 @@
       "effect": {
         "key": true
       },
-      "field": {"wx": "火", "ceng": 7, "hours": 48}
+      "field": {"wx": "火", "ceng": 7}
     },
     {
       "id": "qi-pill",
@@ -103,7 +103,7 @@
       "sold": [
         "徐"
       ],
-      "field": {"wx": "土", "ceng": 7, "hours": 48}
+      "field": {"wx": "土", "ceng": 7}
     },
     {
       "id": "bamboo-sword", "pin": 2,
@@ -1510,7 +1510,7 @@
       },
       "_about": "古五 (the author, 2026-10-02; 《史记·封禅书》「龙髯拔，堕」, 鲁泥鳅's rope): only in the 秘境's dry underground river, bared the year the Si fell lowest. 冲开经脉 → 修为, the 筑基丹's own table (task).",
       "art_source": "The ginseng's picture (Painted for Lingjing by the local picture model (FLUX.2 klein 4B)) until its own is painted.",
-      "field": {"wx": "木", "ceng": 7, "hours": 48}
+      "field": {"wx": "木", "ceng": 7}
     },
     {
       "id": "xizhu",
@@ -1600,7 +1600,7 @@
         "徐"
       ],
       "tupu": {"id": "luobo", "kind": "物", "first": "古4", "scene": "wm-yaoyuan", "realm": "qi-xiao", "book": ["古1", "古4", "古5", "古8"]},
-      "field": {"wx": "金", "ceng": 1, "hours": 6}
+      "field": {"wx": "金", "ceng": 1}
     },
     {
       "id": "mijing-ling",
@@ -2823,7 +2823,7 @@
       },
       "sold": [],
       "art_source": "Painted for Lingjing by Codex CLI's image tool (gpt-6.1-sol), 2026-10-16, in 水墨淡彩 with art/items/lingzhi.webp and art/items/jade-ring.webp as the style reference, redrawing the 2026-10-15 FLUX picture to the house style. No outside source.",
-      "field": {"wx": "土", "ceng": 3, "hours": 24}
+      "field": {"wx": "土", "ceng": 3}
     },
     {
       "id": "huangjing-10",
@@ -2867,7 +2867,7 @@
       },
       "sold": [],
       "art_source": "Painted for Lingjing by Codex CLI's image tool (gpt-6.1-sol), 2026-10-16, in 水墨淡彩 with art/items/lingzhi.webp and art/items/jade-ring.webp as the style reference, redrawing the 2026-10-15 FLUX picture to the house style. No outside source.",
-      "field": {"wx": "水", "ceng": 4, "hours": 24}
+      "field": {"wx": "水", "ceng": 4}
     },
     {
       "id": "fuling",
@@ -2888,7 +2888,7 @@
       },
       "sold": [],
       "art_source": "Painted for Lingjing by Codex CLI's image tool (gpt-6.1-sol), 2026-10-16, in 水墨淡彩 with art/items/lingzhi.webp and art/items/jade-ring.webp as the style reference, redrawing the 2026-10-15 FLUX picture to the house style. No outside source.",
-      "field": {"wx": "水", "ceng": 3, "hours": 24}
+      "field": {"wx": "水", "ceng": 3}
     },
     {
       "id": "cangzhu",
@@ -2909,7 +2909,7 @@
       },
       "sold": [],
       "art_source": "Painted for Lingjing by Codex CLI's image tool (gpt-6.1-sol), 2026-10-16, in 水墨淡彩 with art/items/lingzhi.webp and art/items/jade-ring.webp as the style reference, redrawing the 2026-10-15 FLUX picture to the house style. No outside source.",
-      "field": {"wx": "土", "ceng": 4, "hours": 24}
+      "field": {"wx": "土", "ceng": 4}
     },
     {
       "id": "chaihu",
@@ -2930,7 +2930,7 @@
       },
       "sold": [],
       "art_source": "Painted for Lingjing by Codex CLI's image tool (gpt-6.1-sol), 2026-10-16, in 水墨淡彩 with art/items/lingzhi.webp and art/items/jade-ring.webp as the style reference, redrawing the 2026-10-15 FLUX picture to the house style. No outside source.",
-      "field": {"wx": "木", "ceng": 3, "hours": 24}
+      "field": {"wx": "木", "ceng": 3}
     },
     {
       "id": "yuanzhi",
@@ -2951,7 +2951,7 @@
       },
       "sold": [],
       "art_source": "Painted for Lingjing by Codex CLI's image tool (gpt-6.1-sol), 2026-10-16, in 水墨淡彩 with art/items/lingzhi.webp and art/items/jade-ring.webp as the style reference, redrawing the 2026-10-15 FLUX picture to the house style. No outside source.",
-      "field": {"wx": "火", "ceng": 3, "hours": 24}
+      "field": {"wx": "火", "ceng": 3}
     },
     {
       "id": "chonglou",
@@ -2972,7 +2972,7 @@
       },
       "sold": [],
       "art_source": "Painted for Lingjing by Codex CLI's image tool (gpt-6.1-sol), 2026-10-16, in 水墨淡彩 with art/items/lingzhi.webp and art/items/jade-ring.webp as the style reference, redrawing the 2026-10-15 FLUX picture to the house style. No outside source.",
-      "field": {"wx": "木", "ceng": 4, "hours": 24}
+      "field": {"wx": "木", "ceng": 4}
     },
     {
       "id": "shihu",
@@ -2993,7 +2993,7 @@
       },
       "sold": [],
       "art_source": "Painted for Lingjing by Codex CLI's image tool (gpt-6.1-sol), 2026-10-16, in 水墨淡彩 with art/items/lingzhi.webp and art/items/jade-ring.webp as the style reference, redrawing the 2026-10-15 FLUX picture to the house style. No outside source.",
-      "field": {"wx": "金", "ceng": 4, "hours": 24}
+      "field": {"wx": "金", "ceng": 4}
     },
     {
       "id": "banxia",
@@ -3014,7 +3014,7 @@
       },
       "sold": [],
       "art_source": "Painted for Lingjing by Codex CLI's image tool (gpt-6.1-sol), 2026-10-16, in 水墨淡彩 with art/items/lingzhi.webp and art/items/jade-ring.webp as the style reference, redrawing the 2026-10-15 FLUX picture to the house style. No outside source.",
-      "field": {"wx": "金", "ceng": 3, "hours": 24}
+      "field": {"wx": "金", "ceng": 3}
     },
     {
       "id": "songmo",
@@ -3036,7 +3036,7 @@
       },
       "sold": [],
       "art_source": "Painted for Lingjing by Codex CLI's image tool (gpt-6.1-sol), 2026-10-16, in 水墨淡彩 with art/items/lingzhi.webp and art/items/jade-ring.webp as the style reference, redrawing the 2026-10-15 FLUX picture to the house style. No outside source.",
-      "field": {"wx": "水", "ceng": 6, "hours": 24}
+      "field": {"wx": "水", "ceng": 6}
     },
     {
       "id": "tie-sha",
@@ -3476,7 +3476,7 @@
       "sold": [],
       "only": "field",
       "art_source": "The chaihu picture until its own ink is painted; the small games show its comic icon (art/items-comic/jiucai.webp), painted for Lingjing by the local picture model (FLUX.2 klein 4B), 2026-12-14. No outside source.",
-      "field": {"wx": "木", "ceng": 1, "hours": 6}
+      "field": {"wx": "木", "ceng": 1}
     },
     {
       "id": "cheqiancao",
@@ -3503,7 +3503,7 @@
       "sold": [],
       "only": "field",
       "art_source": "The chaihu picture until its own ink is painted; the small games show its comic icon (art/items-comic/cheqiancao.webp), painted for Lingjing by the local picture model (FLUX.2 klein 4B), 2026-12-14. No outside source.",
-      "field": {"wx": "水", "ceng": 1, "hours": 6}
+      "field": {"wx": "水", "ceng": 1}
     },
     {
       "id": "aicao",
@@ -3530,7 +3530,7 @@
       "sold": [],
       "only": "field",
       "art_source": "The chaihu picture until its own ink is painted; the small games show its comic icon (art/items-comic/aicao.webp), painted for Lingjing by the local picture model (FLUX.2 klein 4B), 2026-12-14. No outside source.",
-      "field": {"wx": "火", "ceng": 1, "hours": 6}
+      "field": {"wx": "火", "ceng": 1}
     },
     {
       "id": "shanyao",
@@ -3557,7 +3557,7 @@
       "sold": [],
       "only": "field",
       "art_source": "The huangjing picture until its own ink is painted; the small games show its comic icon (art/items-comic/shanyao.webp), painted for Lingjing by the local picture model (FLUX.2 klein 4B), 2026-12-14. No outside source.",
-      "field": {"wx": "土", "ceng": 1, "hours": 6}
+      "field": {"wx": "土", "ceng": 1}
     },
     {
       "id": "baimaogen",
@@ -3584,7 +3584,7 @@
       "sold": [],
       "only": "field",
       "art_source": "The huangjing picture until its own ink is painted; the small games show its comic icon (art/items-comic/baimaogen.webp), painted for Lingjing by the local picture model (FLUX.2 klein 4B), 2026-12-14. No outside source.",
-      "field": {"wx": "金", "ceng": 2, "hours": 6}
+      "field": {"wx": "金", "ceng": 2}
     },
     {
       "id": "bohe",
@@ -3611,7 +3611,7 @@
       "sold": [],
       "only": "field",
       "art_source": "The chaihu picture until its own ink is painted; the small games show its comic icon (art/items-comic/bohe.webp), painted for Lingjing by the local picture model (FLUX.2 klein 4B), 2026-12-14. No outside source.",
-      "field": {"wx": "木", "ceng": 2, "hours": 6}
+      "field": {"wx": "木", "ceng": 2}
     },
     {
       "id": "lugen",
@@ -3638,7 +3638,7 @@
       "sold": [],
       "only": "field",
       "art_source": "The huangjing picture until its own ink is painted; the small games show its comic icon (art/items-comic/lugen.webp), painted for Lingjing by the local picture model (FLUX.2 klein 4B), 2026-12-14. No outside source.",
-      "field": {"wx": "水", "ceng": 2, "hours": 6}
+      "field": {"wx": "水", "ceng": 2}
     },
     {
       "id": "zisu",
@@ -3665,7 +3665,7 @@
       "sold": [],
       "only": "field",
       "art_source": "The chaihu picture until its own ink is painted; the small games show its comic icon (art/items-comic/zisu.webp), painted for Lingjing by the local picture model (FLUX.2 klein 4B), 2026-12-14. No outside source.",
-      "field": {"wx": "火", "ceng": 2, "hours": 6}
+      "field": {"wx": "火", "ceng": 2}
     },
     {
       "id": "pugongying",
@@ -3692,7 +3692,7 @@
       "sold": [],
       "only": "field",
       "art_source": "The chaihu picture until its own ink is painted; the small games show its comic icon (art/items-comic/pugongying.webp), painted for Lingjing by the local picture model (FLUX.2 klein 4B), 2026-12-14. No outside source.",
-      "field": {"wx": "土", "ceng": 2, "hours": 6}
+      "field": {"wx": "土", "ceng": 2}
     },
     {
       "id": "gouqi",
@@ -3719,7 +3719,7 @@
       "sold": [],
       "only": "field",
       "art_source": "The chaihu picture until its own ink is painted; the small games show its comic icon (art/items-comic/gouqi.webp), painted for Lingjing by the local picture model (FLUX.2 klein 4B), 2026-12-14. No outside source.",
-      "field": {"wx": "火", "ceng": 4, "hours": 24}
+      "field": {"wx": "火", "ceng": 4}
     },
     {
       "id": "juhua",
@@ -3746,7 +3746,7 @@
       "sold": [],
       "only": "field",
       "art_source": "The chaihu picture until its own ink is painted; the small games show its comic icon (art/items-comic/juhua.webp), painted for Lingjing by the local picture model (FLUX.2 klein 4B), 2026-12-14. No outside source.",
-      "field": {"wx": "金", "ceng": 5, "hours": 24}
+      "field": {"wx": "金", "ceng": 5}
     },
     {
       "id": "zhuye",
@@ -3773,7 +3773,7 @@
       "sold": [],
       "only": "field",
       "art_source": "The chaihu picture until its own ink is painted; the small games show its comic icon (art/items-comic/zhuye.webp), painted for Lingjing by the local picture model (FLUX.2 klein 4B), 2026-12-14. No outside source.",
-      "field": {"wx": "木", "ceng": 5, "hours": 24}
+      "field": {"wx": "木", "ceng": 5}
     },
     {
       "id": "wumei",
@@ -3800,7 +3800,7 @@
       "sold": [],
       "only": "field",
       "art_source": "The huangjing picture until its own ink is painted; the small games show its comic icon (art/items-comic/wumei.webp), painted for Lingjing by the local picture model (FLUX.2 klein 4B), 2026-12-14. No outside source.",
-      "field": {"wx": "水", "ceng": 5, "hours": 24}
+      "field": {"wx": "水", "ceng": 5}
     },
     {
       "id": "rougui",
@@ -3827,7 +3827,7 @@
       "sold": [],
       "only": "field",
       "art_source": "The huangjing picture until its own ink is painted; the small games show its comic icon (art/items-comic/rougui.webp), painted for Lingjing by the local picture model (FLUX.2 klein 4B), 2026-12-14. No outside source.",
-      "field": {"wx": "火", "ceng": 5, "hours": 24}
+      "field": {"wx": "火", "ceng": 5}
     },
     {
       "id": "gancao",
@@ -3854,7 +3854,7 @@
       "sold": [],
       "only": "field",
       "art_source": "The huangjing picture until its own ink is painted; the small games show its comic icon (art/items-comic/gancao.webp), painted for Lingjing by the local picture model (FLUX.2 klein 4B), 2026-12-14. No outside source.",
-      "field": {"wx": "土", "ceng": 5, "hours": 24}
+      "field": {"wx": "土", "ceng": 5}
     },
     {
       "id": "baishao",
@@ -3881,7 +3881,7 @@
       "sold": [],
       "only": "field",
       "art_source": "The huangjing picture until its own ink is painted; the small games show its comic icon (art/items-comic/baishao.webp), painted for Lingjing by the local picture model (FLUX.2 klein 4B), 2026-12-14. No outside source.",
-      "field": {"wx": "金", "ceng": 6, "hours": 24}
+      "field": {"wx": "金", "ceng": 6}
     },
     {
       "id": "lancao",
@@ -3908,7 +3908,7 @@
       "sold": [],
       "only": "field",
       "art_source": "The chaihu picture until its own ink is painted; the small games show its comic icon (art/items-comic/lancao.webp), painted for Lingjing by the local picture model (FLUX.2 klein 4B), 2026-12-14. No outside source.",
-      "field": {"wx": "木", "ceng": 6, "hours": 24}
+      "field": {"wx": "木", "ceng": 6}
     },
     {
       "id": "danshen",
@@ -3935,7 +3935,7 @@
       "sold": [],
       "only": "field",
       "art_source": "The huangjing picture until its own ink is painted; the small games show its comic icon (art/items-comic/danshen.webp), painted for Lingjing by the local picture model (FLUX.2 klein 4B), 2026-12-14. No outside source.",
-      "field": {"wx": "火", "ceng": 6, "hours": 24}
+      "field": {"wx": "火", "ceng": 6}
     },
     {
       "id": "huangqi-gen",
@@ -3962,7 +3962,7 @@
       "sold": [],
       "only": "field",
       "art_source": "The huangjing picture until its own ink is painted; the small games show its comic icon (art/items-comic/huangqi-gen.webp), painted for Lingjing by the local picture model (FLUX.2 klein 4B), 2026-12-14. No outside source.",
-      "field": {"wx": "土", "ceng": 6, "hours": 24}
+      "field": {"wx": "土", "ceng": 6}
     },
     {
       "id": "xuelian",
@@ -3989,7 +3989,7 @@
       "sold": [],
       "only": "field",
       "art_source": "The chaihu picture until its own ink is painted; the small games show its comic icon (art/items-comic/xuelian.webp), painted for Lingjing by the local picture model (FLUX.2 klein 4B), 2026-12-14. No outside source.",
-      "field": {"wx": "金", "ceng": 7, "hours": 48}
+      "field": {"wx": "金", "ceng": 7}
     },
     {
       "id": "jiujiechangpu",
@@ -4016,7 +4016,7 @@
       "sold": [],
       "only": "field",
       "art_source": "The chaihu picture until its own ink is painted; the small games show its comic icon (art/items-comic/jiujiechangpu.webp), painted for Lingjing by the local picture model (FLUX.2 klein 4B), 2026-12-14. No outside source.",
-      "field": {"wx": "水", "ceng": 7, "hours": 48}
+      "field": {"wx": "水", "ceng": 7}
     },
     {
       "id": "yuzhu",
@@ -4043,7 +4043,7 @@
       "sold": [],
       "only": "field",
       "art_source": "The huangjing picture until its own ink is painted; the small games show its comic icon (art/items-comic/yuzhu.webp), painted for Lingjing by the local picture model (FLUX.2 klein 4B), 2026-12-14. No outside source.",
-      "field": {"wx": "金", "ceng": 8, "hours": 48}
+      "field": {"wx": "金", "ceng": 8}
     },
     {
       "id": "songzhen",
@@ -4070,7 +4070,7 @@
       "sold": [],
       "only": "field",
       "art_source": "The chaihu picture until its own ink is painted; the small games show its comic icon (art/items-comic/songzhen.webp), painted for Lingjing by the local picture model (FLUX.2 klein 4B), 2026-12-14. No outside source.",
-      "field": {"wx": "木", "ceng": 8, "hours": 48}
+      "field": {"wx": "木", "ceng": 8}
     },
     {
       "id": "mohanlian",
@@ -4097,7 +4097,7 @@
       "sold": [],
       "only": "field",
       "art_source": "The chaihu picture until its own ink is painted; the small games show its comic icon (art/items-comic/mohanlian.webp), painted for Lingjing by the local picture model (FLUX.2 klein 4B), 2026-12-14. No outside source.",
-      "field": {"wx": "水", "ceng": 8, "hours": 48}
+      "field": {"wx": "水", "ceng": 8}
     },
     {
       "id": "zhuguo",
@@ -4124,7 +4124,7 @@
       "sold": [],
       "only": "field",
       "art_source": "The chaihu picture until its own ink is painted; the small games show its comic icon (art/items-comic/zhuguo.webp), painted for Lingjing by the local picture model (FLUX.2 klein 4B), 2026-12-14. No outside source.",
-      "field": {"wx": "火", "ceng": 8, "hours": 48}
+      "field": {"wx": "火", "ceng": 8}
     },
     {
       "id": "roucongrong",
@@ -4151,7 +4151,7 @@
       "sold": [],
       "only": "field",
       "art_source": "The huangjing picture until its own ink is painted; the small games show its comic icon (art/items-comic/roucongrong.webp), painted for Lingjing by the local picture model (FLUX.2 klein 4B), 2026-12-14. No outside source.",
-      "field": {"wx": "土", "ceng": 8, "hours": 48}
+      "field": {"wx": "土", "ceng": 8}
     },
     {
       "id": "jinxianlian",
@@ -4178,7 +4178,7 @@
       "sold": [],
       "only": "field",
       "art_source": "The chaihu picture until its own ink is painted; the small games show its comic icon (art/items-comic/jinxianlian.webp), painted for Lingjing by the local picture model (FLUX.2 klein 4B), 2026-12-14. No outside source.",
-      "field": {"wx": "金", "ceng": 9, "hours": 72}
+      "field": {"wx": "金", "ceng": 9}
     },
     {
       "id": "jiaogulan",
@@ -4205,7 +4205,7 @@
       "sold": [],
       "only": "field",
       "art_source": "The chaihu picture until its own ink is painted; the small games show its comic icon (art/items-comic/jiaogulan.webp), painted for Lingjing by the local picture model (FLUX.2 klein 4B), 2026-12-14. No outside source.",
-      "field": {"wx": "木", "ceng": 9, "hours": 72}
+      "field": {"wx": "木", "ceng": 9}
     },
     {
       "id": "dongchongxiacao",
@@ -4232,7 +4232,7 @@
       "sold": [],
       "only": "field",
       "art_source": "The lingzhi picture until its own ink is painted; the small games show its comic icon (art/items-comic/dongchongxiacao.webp), painted for Lingjing by the local picture model (FLUX.2 klein 4B), 2026-12-14. No outside source.",
-      "field": {"wx": "水", "ceng": 9, "hours": 72}
+      "field": {"wx": "水", "ceng": 9}
     },
     {
       "id": "xuejie",
@@ -4259,7 +4259,7 @@
       "sold": [],
       "only": "field",
       "art_source": "The lingzhi picture until its own ink is painted; the small games show its comic icon (art/items-comic/xuejie.webp), painted for Lingjing by the local picture model (FLUX.2 klein 4B), 2026-12-14. No outside source.",
-      "field": {"wx": "火", "ceng": 9, "hours": 72}
+      "field": {"wx": "火", "ceng": 9}
     },
     {
       "id": "tianma-jing",
@@ -4286,7 +4286,7 @@
       "sold": [],
       "only": "field",
       "art_source": "The huangjing picture until its own ink is painted; the small games show its comic icon (art/items-comic/tianma-jing.webp), painted for Lingjing by the local picture model (FLUX.2 klein 4B), 2026-12-14. No outside source.",
-      "field": {"wx": "土", "ceng": 9, "hours": 72}
+      "field": {"wx": "土", "ceng": 9}
     },
     {
       "id": "hanyulan",
@@ -4313,7 +4313,7 @@
       "sold": [],
       "only": "field",
       "art_source": "The chaihu picture until its own ink is painted; the small games show its comic icon (art/items-comic/hanyulan.webp), painted for Lingjing by the local picture model (FLUX.2 klein 4B), 2026-12-14. No outside source.",
-      "field": {"wx": "金", "ceng": 10, "hours": 72}
+      "field": {"wx": "金", "ceng": 10}
     },
     {
       "id": "qinglingzhu",
@@ -4340,7 +4340,7 @@
       "sold": [],
       "only": "field",
       "art_source": "The chaihu picture until its own ink is painted; the small games show its comic icon (art/items-comic/qinglingzhu.webp), painted for Lingjing by the local picture model (FLUX.2 klein 4B), 2026-12-14. No outside source.",
-      "field": {"wx": "木", "ceng": 10, "hours": 72}
+      "field": {"wx": "木", "ceng": 10}
     },
     {
       "id": "xuanbingcao",
@@ -4367,7 +4367,7 @@
       "sold": [],
       "only": "field",
       "art_source": "The chaihu picture until its own ink is painted; the small games show its comic icon (art/items-comic/xuanbingcao.webp), painted for Lingjing by the local picture model (FLUX.2 klein 4B), 2026-12-14. No outside source.",
-      "field": {"wx": "水", "ceng": 10, "hours": 72}
+      "field": {"wx": "水", "ceng": 10}
     },
     {
       "id": "chiyanghua",
@@ -4394,7 +4394,7 @@
       "sold": [],
       "only": "field",
       "art_source": "The chaihu picture until its own ink is painted; the small games show its comic icon (art/items-comic/chiyanghua.webp), painted for Lingjing by the local picture model (FLUX.2 klein 4B), 2026-12-14. No outside source.",
-      "field": {"wx": "火", "ceng": 10, "hours": 72}
+      "field": {"wx": "火", "ceng": 10}
     },
     {
       "id": "xirangshen",
@@ -4421,7 +4421,7 @@
       "sold": [],
       "only": "field",
       "art_source": "The huangjing picture until its own ink is painted; the small games show its comic icon (art/items-comic/xirangshen.webp), painted for Lingjing by the local picture model (FLUX.2 klein 4B), 2026-12-14. No outside source.",
-      "field": {"wx": "土", "ceng": 10, "hours": 72}
+      "field": {"wx": "土", "ceng": 10}
     }
   ],
   "_tupu_only": "The 图谱's things the book has and the game does not (zhugan · bing …): a row each, its 图谱 entry (scripts/tupu-catalog.js entriesOf); never sold, dropped or carried — the rules never read this list. A thing the game comes to hold moves to `items` (its entry as that row's `tupu`). A row of `items` that is a thing of the book carries its 图谱 entry as `tupu`: the id the 图谱 knows it by (never renamed), its kind (物 · 丹), the book's name where it is not the row's, first · scene · realm · book, the icon where it is not the row's `art`, and the other rows it stands for.",

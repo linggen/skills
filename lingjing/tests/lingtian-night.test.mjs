@@ -44,16 +44,13 @@ const move = (c, s, now, args) => {
 const look = (c, s, now, quests) => call(c, s, now, {}, quests).result.lingtian;
 /* Three 萝卜 (6 h) sown at `at`, he leaves then: `last_act` is that move. */
 const sown = (c, s, at = START, patches = [0, 1, 2]) => patches.reduce((x, i) => move(c, x, at, { action: 'plant', patch: i, id: 'luobo' }), s);
-/* Two 灵芝 (48 h, 层 7) planted at START on patches 0 and 1 — growing through both nights. */
-const slowField = (c, who) => ['0', '1'].reduce((x, i) => move(c, x, START, { action: 'plant', patch: Number(i), id: 'lingzhi' }),
-  save(who, { step: 7, lingtian: { ...firstField(T), seeds: { 'lingzhi:0': 2, 'luobo:0': 3 } } }));
+/* Two 金线莲 (59 h, 层 9) planted at START on patches 0 and 1 — growing through both nights. */
+const slowField = (c, who) => ['0', '1'].reduce((x, i) => move(c, x, START, { action: 'plant', patch: Number(i), id: 'jinxianlian' }),
+  save(who, { step: 9, lingtian: { ...firstField(T), seeds: { 'jinxianlian:0': 2, 'luobo:0': 3 } } }));
 const DAWN1 = hours(21), DAWN2 = hours(45), DAWN3 = hours(69);
 
-test('the table: night knobs are numbers named placeholders; every night say is in both languages, ≤ 20 words, and none speaks as 银月', () => {
-  for (const k of ['dawn_hour', 'tend_after', 'eat_max_age']) {
-    assert.ok(Number.isFinite(N[k]), k);
-    assert.ok(T._placeholder.includes(`night.${k}`), `${k} is a placeholder`);
-  }
+test('the table: night knobs are derived numbers; every night say is in both languages, ≤ 20 words, and none speaks as 银月', () => {
+  for (const k of ['dawn_hour', 'tend_after', 'eat_max_age']) assert.ok(Number.isFinite(N[k]), `${k} is derived (master.lingtian)`);
   assert.ok(N.zheng_acts.length >= 2);
   const keys = ['harvested_bitten', 'night_grew', 'night_bugs', 'night_ate', 'night_tended', 'night_spring', ...N.zheng_acts.map(a => `night_zheng_${a}`), 'night_zheng_bristle'];
   for (const lang of ['zh', 'en']) for (const k of keys) {
@@ -113,9 +110,12 @@ test('bugs that came while he was away are named; none when she cleared them', (
   assert.deepEqual(night.bugs.slice().sort(), [0, 1]);
   assert.deepEqual(look(ALLBUGS, bugged, hours(10)).night, null, 'no dawn yet: no bugs told');
   // bugs he saw before he left are not the night's: only the new planting's, which came after
-  const later = move(ALLBUGS, { ...bugged, lingtian: { ...bugged.lingtian, seeds: { 'luobo:0': 1 } } }, hours(40), { action: 'plant', patch: 2, id: 'luobo' });
-  assert.ok(Date.parse(later.lingtian.patches[0].bug_at) < hours(40).getTime());
-  assert.deepEqual(look(ALLBUGS, later, hours(46)).night.bugs, [2]);
+  // The bug's hour is rolled from the clock instant (a 金线莲's 15–44 h in), so it falls on a different hour in every zone: he leaves after the later of the two, never at a fixed hour, and the new 金线莲 is still growing (59 h) at the dawn it is read, its bug before that dawn (44 h) — in any zone.
+  const seen = Math.max(...[0, 1].map(i => Date.parse(bugged.lingtian.patches[i].bug_at)));
+  const left = new Date(Math.max(hours(40).getTime(), seen + 60_000)), dawn4 = hours(94);
+  const later = move(ALLBUGS, { ...bugged, lingtian: { ...bugged.lingtian, seeds: { 'jinxianlian:0': 1 } } }, left, { action: 'plant', patch: 2, id: 'jinxianlian' });
+  assert.ok(Date.parse(later.lingtian.patches[0].bug_at) < left.getTime(), 'the old bugs came before he left');
+  assert.deepEqual(look(ALLBUGS, later, dawn4).night.bugs, [2], 'only the new planting\'s bugs are the night\'s');
   assert.match(night.says.join(''), /夜里2垄生了虫/);
   assert.equal(night.any, true);
 });

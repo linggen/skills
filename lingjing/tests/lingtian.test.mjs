@@ -21,6 +21,13 @@ const ROOT = path.resolve(import.meta.dirname, '..');
 const content = loadContent();
 const T = content.lingtian;
 const START = new Date(2026, 9, 25, 9, 0);
+// The numbers lingtian.json no longer writes: balance.json `lingtian` derives them (tools/master.mjs lingtianOf) and content.mjs lays them on.
+const DERIVED = ['first.seeds[].n', 'speed.soil', 'speed.neighbour', 'water.hours', 'water.boost', 'bugs.chance', 'bugs.from', 'bugs.to', 'bugs.slow', 'bugs.round.limit', 'bugs.round.need_share',
+  'bugs.round.bonus', 'bugs.round.bonus_max', 'harvest.seed_back', 'mastery.need[]', 'land.more[].level', 'land.more[].minutes', 'spring.start', 'spring.cap', 'spring.per_water', 'spring.other',
+  'sell.minutes_per_hour', 'sell.age_mult', 'zheng.exp.per_ceng', 'zheng.exp.age_mult', 'zheng.exp.favourite_mult', 'zheng.need.base', 'zheng.need.per_layer', 'zheng.seal.per_herb', 'zheng.seal.full',
+  'zheng.tired_hours', 'zheng.card.per_ceng.atk', 'zheng.card.per_ceng.hp', 'zheng.seal.gives.火.atk', 'zheng.seal.gives.木.hp', 'zheng.seal.gives.水.draw', 'zheng.seal.gives.金.damage',
+  'zheng.seal.gives.土.taunt', 'night.dawn_hour', 'night.tend_after', 'night.eat_max_age'];
+const SEEDS = content.lingtian.first.seeds[0].n; // the 萝卜 he starts with: one for every patch the field can ever hold
 const hours = n => new Date(START.getTime() + n * 3_600_000);
 const ctx = (now = START) => ({ now, quests: [] });
 const field = (s, now = START, args = {}) => VERBS.lingtian(s, content, ctx(now), args);
@@ -44,8 +51,10 @@ test('the table: opens after a scene of the book; its first seeds are field herb
   for (const s of T.first.seeds) assert.ok(items.get(s.id)?.field, `${s.id} is a field herb`);
   assert.deepEqual(T.first.seeds.map(s => [s.id, s.age]), [['luobo', 0]], 'the first seed is the 萝卜 that tamed the 狰, 当年');
   for (const lang of ['zh', 'en']) assert.equal(T.ages[lang].length, 9, `${lang}: 当年 … 万年`);
-  // Every guessed number is findable by the balance step: each `_placeholder` path names a number in the table.
-  for (const p of T._placeholder) {
+  // Every number the table carries is derived (build step 9: balance.json `lingtian`, laid on at load) — none is a placeholder any more.
+  assert.equal(T._placeholder, undefined);
+  assert.equal(JSON.parse(fs.readFileSync(path.join(ROOT, 'worlds/jiuding/lingtian.json'), 'utf8')).water, undefined, 'the file itself holds none of them');
+  for (const p of DERIVED) {
     const vals = p.split('.').reduce((at, key) => at.flatMap(v => (key.endsWith('[]') ? v?.[key.slice(0, -2)] ?? [] : [v?.[key]])), [T]);
     assert.ok(vals.length && vals.every(Number.isFinite), `${p} names numbers`);
   }
@@ -67,7 +76,7 @@ test('the open point is the end of wm-yaoyuan: in the scene the verb refuses wit
   assert.equal(out.result.ok, true);
   const l = out.result.lingtian;
   assert.deepEqual(l.patches, [{ i: 0, soil: '金', herb: null }, { i: 1, soil: '木', herb: null }, { i: 2, soil: '土', herb: null }]);
-  assert.deepEqual(l.seeds.map(s => [s.id, s.age, s.age_name, s.n, s.wx]), [['luobo', 0, '当年', 3, '金']]);
+  assert.deepEqual(l.seeds.map(s => [s.id, s.age, s.age_name, s.n, s.wx]), [['luobo', 0, '当年', SEEDS, '金']]);
   assert.deepEqual(l.basket, []);
   assert.equal(l.name, '灵田');
   assert.equal(pastYaoyuan.lingtian, undefined, 'no move yet: the save holds no field, the read gave the starting record');
@@ -80,7 +89,7 @@ test('the record\'s shape: the starting record is the documented shape; a stored
   const first = firstField(T);
   assert.deepEqual(Object.keys(first).sort(), ['basket', 'mastery', 'patches', 'seeds']);
   assert.deepEqual(first.patches, [{ soil: '金', herb: null }, { soil: '木', herb: null }, { soil: '土', herb: null }]);
-  assert.deepEqual(first.seeds, { [seedKey('luobo', 0)]: 3 });
+  assert.deepEqual(first.seeds, { [seedKey('luobo', 0)]: SEEDS });
   assert.equal(seedKey('huangjing', 1), 'huangjing:1');
   // A record a move wrote (step 2b's shape): it wins over `first`, kinds by their 年份.
   const own = {
@@ -187,7 +196,7 @@ test('he is at 练气一层 past wm-yaoyuan: the 萝卜 (层 1) can be planted',
 
 test('plant → ripe at the right hour → harvest: the herb goes to the basket by 年份, a seed comes back, the patch is empty', () => {
   const s = plant(NOBUGS, pastYaoyuan, START, 0);
-  assert.equal(s.lingtian.seeds['luobo:0'], 2, 'a seed is taken');
+  assert.equal(s.lingtian.seeds['luobo:0'], SEEDS - 1, 'a seed is taken');
   assert.equal(pastYaoyuan.lingtian, undefined, 'the move works on a copy');
   const p = s.lingtian.patches[0];
   assert.equal(p.herb, 'luobo');
@@ -202,7 +211,7 @@ test('plant → ripe at the right hour → harvest: the herb goes to the basket 
   assert.equal(patchAt(NOBUGS, s, ripe, 0).ripe, true);
   const done = move(NOBUGS, s, ripe, { action: 'harvest', patch: 0 });
   assert.deepEqual(done.lingtian.basket, { 'luobo:0': 1 });
-  assert.equal(done.lingtian.seeds['luobo:0'], 3, 'one seed of the same 年份 comes back');
+  assert.equal(done.lingtian.seeds['luobo:0'], SEEDS, 'one seed of the same 年份 comes back');
   assert.deepEqual(done.lingtian.patches[0], { soil: '金', herb: null });
   const out = VERBS.lingtian(s, NOBUGS, ctx(ripe), { action: 'harvest', patch: 0 }).result;
   assert.deepEqual([out.harvested.id, out.harvested.age_name, out.harvested.n], ['luobo', '当年', 1]);
@@ -274,17 +283,19 @@ test('water: faster for a day, never delays growth already earned, and is refuse
   const once = ms(ripeAt(NOBUGS, wet.lingtian.patches[1]));
   assert.ok(once < base, 'water shortens the time');
   assert.ok(Math.abs(once - ms(hours(lingzhiH - T.water.hours * T.water.boost))) < 1, 'by the boost for the wet hours');
-  assert.equal(patchAt(NOBUGS, wet, hours(10), 1).wet, true);
+  assert.equal(patchAt(NOBUGS, wet, hours(wetEnds / 2), 1).wet, true);
   assert.equal(patchAt(NOBUGS, wet, hours(wetEnds), 1).wet, false);
   // Watered again when the first water has dried: the earlier growth is banked, so it can only come sooner
   const later = hours(wetEnds + 1);
   const twice = move(NOBUGS, wet, later, { action: 'water', patch: 1 });
   const p2 = twice.lingtian.patches[1];
   assert.equal(p2.since, later.toISOString());
-  const grown = k * wetEnds + 1; // the wet day at 1.1, the dry hour at 1
+  const grown = k * wetEnds + 1; // the wet stretch at its boost, the dry hour at 1
   assert.ok(Math.abs(p2.grown - grown) < 1e-9, `${p2.grown}`);
   const second = ms(ripeAt(NOBUGS, p2));
-  assert.ok(Math.abs(second - (ms(later) + (lingzhiH - grown) / k * HOUR_MS)) < 1);
+  // watered again, it runs the new wet stretch at the boost, then dry: the herb has more than that left to grow
+  assert.ok(lingzhiH - grown > k * wetEnds);
+  assert.ok(Math.abs(second - (ms(later) + (wetEnds + lingzhiH - grown - k * wetEnds) * HOUR_MS)) < 1);
   assert.ok(second < once && second < base, 'a second watering never makes it later');
 });
 
@@ -374,7 +385,7 @@ test('sell: the basket\'s herbs go for 灵石 through `wealth`, by the herb\'s �
   assert.equal(out.state.wealth, 10 + each);
   assert.deepEqual([out.result.paid, out.result.sold.n, out.result.sold.each, out.result.wealth], [{ wealth: each }, 1, each, 10 + each]);
   assert.deepEqual(out.state.lingtian.basket, {}, 'sold herbs leave the basket');
-  assert.equal(out.state.lingtian.seeds['luobo:0'], 3, 'the seed stays');
+  assert.equal(out.state.lingtian.seeds['luobo:0'], SEEDS, 'the seed stays');
   assert.equal(out.state.progress, bank.progress);
   assert.deepEqual(out.state.day, bank.day);
   assert.ok(each >= 1 && each <= 5, 'tiny');
@@ -386,7 +397,9 @@ test('sell: the basket\'s herbs go for 灵石 through `wealth`, by the herb\'s �
   // an older 年份 is its own line, and is worth more
   const old = VERBS.lingtian(more, NOBUGS, ctx(), { action: 'sell', id: 'luobo', age: 2 }).result;
   assert.equal(old.sold.age, 2);
-  assert.ok(old.sold.each > each);
+  assert.ok(old.sold.each >= each, 'an older 年份 is worth no less (a 萝卜 is a stone whatever its 年份: the coin is whole)');
+  const rich = { ...bank, lingtian: { ...bank.lingtian, basket: { 'xirangshen:0': 1, 'xirangshen:3': 1 } } };
+  assert.ok(VERBS.lingtian(rich, NOBUGS, ctx(), { action: 'sell', id: 'xirangshen', age: 3 }).result.sold.each > VERBS.lingtian(rich, NOBUGS, ctx(), { action: 'sell', id: 'xirangshen' }).result.sold.each, 'where the price is above one stone an older 年份 is worth more');
   assert.equal(refused(NOBUGS, out.state, START, { action: 'sell', id: 'luobo' }).refused, 'none');
 });
 
@@ -420,7 +433,7 @@ test('an empty pool refuses a move with its own reason, writes nothing, and stil
   const r = refused(NOBUGS, tired, START, { action: 'plant', patch: 0, id: 'luobo' });
   assert.equal(r.refused, 'no-stamina');
   assert.ok(r.say);
-  assert.equal(tired.lingtian.seeds['luobo:0'], 3, 'the seed was not taken');
+  assert.equal(tired.lingtian.seeds['luobo:0'], SEEDS, 'the seed was not taken');
   assert.equal(VERBS.lingtian(tired, NOBUGS, ctx(START), { action: 'sell', id: 'luobo' }).result.ok, true);
   // a refusal for the move itself still comes first: an empty patch is `empty`, not `no-stamina`
   assert.equal(refused(NOBUGS, tired, START, { action: 'harvest', patch: 1 }).refused, 'empty');
@@ -477,7 +490,7 @@ const sowReap = (c, s, round, age = 0) => { // plant patch 0 with a seed of `age
 
 test('熟练: each harvest of a kind counts; at the bar the harvest keeps a seed one 年份 up and the count starts again', () => {
   const bar = T.mastery.need[0];
-  assert.ok(bar >= 2, 'a placeholder bar worth testing');
+  assert.ok(bar >= 2, 'a bar worth testing');
   let s = pool(90), r;
   for (let k = 1; k < bar; k += 1) {
     [s, r] = sowReap(NOBUGS, s, k);
@@ -492,7 +505,7 @@ test('熟练: each harvest of a kind counts; at the bar the harvest keeps a seed
   assert.match(r.say, /十年/);
   assert.deepEqual(s.lingtian.mastery, { luobo: 0 });
   assert.equal(s.lingtian.seeds['luobo:1'], 1);
-  assert.equal(s.lingtian.seeds['luobo:0'], 2, 'each harvest gave its seed back but the lifting one: that one went up a 年份');
+  assert.equal(s.lingtian.seeds['luobo:0'], SEEDS - 1, 'each harvest gave its seed back but the lifting one: that one went up a 年份');
   assert.equal(s.lingtian.basket['luobo:0'], bar);
   // the Look names the count: its bar is the one for the 年份 he holds seed of
   assert.deepEqual(field(s, hours(9999)).result.lingtian.mastery, []);
@@ -546,7 +559,6 @@ test('the land table: six more patches after the first three, soils of the 五�
   for (const row of more) assert.ok(['金', '木', '水', '火', '土'].includes(row.soil) && row.level >= 1 && row.minutes > 0, JSON.stringify(row));
   assert.deepEqual(more.map(r => r.level), [...more.map(r => r.level)].sort((a, b) => a - b), 'they open in order, at rising 层');
   assert.deepEqual(more.map(r => r.minutes), [...more.map(r => r.minutes)].sort((a, b) => a - b), 'and cost more');
-  for (const p of ['land.more[].level', 'land.more[].minutes', 'spring.start', 'spring.cap', 'spring.per_water', 'spring.other', 'mastery.need[]']) assert.ok(T._placeholder.includes(p), `${p} is named a placeholder`);
 });
 
 test('a new patch: refused below its 层 (naming it), refused without the 灵石, else bought at its price — no 体力, in order, until none is left', () => {

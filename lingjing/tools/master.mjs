@@ -207,6 +207,71 @@ export function breakthroughOf(B, tiers) {
   };
 }
 
+/* 灵田's numbers (master.lingtian → balance.json `lingtian`, build step 9, task pYp56K29Ir): every number the field and its 狰 run on, from the
+   knobs and the same curves everything else is read off (the income I(L), the typical player's minutes) — nothing in lingtian.json,
+   fantong.json `field`, gongke.json `spring`, items.json `field.hours` is a number of its own any more. Returns what content.mjs
+   `lingtianFolded` lays on: `table` (onto lingtian.json), `land` (rows by index), `hours` (a herb's grow time by its 层), `pot` (onto
+   fantong.json `field`), `spring` (the chore kinds' fill), and `cards` (the 狰's stage rows: tests/lingtian-balance.test.mjs holds that
+   cards.json says the same; --apply --write writes them there).
+   The player the numbers are made for visits about hourly (`visit.hours`); a visit's work is what the clock brought since the last. */
+const DAY = 24, CEILS = 10, LAYERS = 9;
+const r2 = x => Math.round(x * 100) / 100;
+const r4 = x => Math.round(x * 10000) / 10000;
+/* The median 攻+血 of a cost's minions in the book (the 斗法 curve a card is judged by, tools/numbers.mjs card_off), the 狰's own rows apart. */
+export function budgetOf(cards, cost) {
+  const xs = (cards ?? []).filter(c => c.kind === 'minion' && c.cost === cost && !String(c.id).startsWith('zheng')).map(c => c.atk + c.hp).sort((a, b) => a - b);
+  return xs.length ? (xs.length % 2 ? xs[(xs.length - 1) / 2] : (xs[xs.length / 2 - 1] + xs[xs.length / 2]) / 2) : null;
+}
+export function lingtianOf(K, raw, { lingtian: T, fantong: F, cards }) {
+  const patches = (T.first?.patches?.length ?? 0) + (T.land?.more?.length ?? 0), typical = raw.model.players.typical.minutes;
+  const hours = Array.from({ length: CEILS }, (_, k) => Math.round(K.grow.first * K.grow.growth ** k));
+  const cycles = DAY / (hours[0] + K.visit.hours), capAge = T.ages.cap_by_realm[0], A = K.age.mult;
+  const day = patches * cycles; // the cycles of a full field of 凡草 a day, for the player who comes every `visit.hours`
+  // — the table
+  const mastery = Array.from({ length: K.mastery.steps }, (_, a) => Math.round(K.mastery.first * K.mastery.growth ** a));
+  const land = Array.from({ length: T.land.more.length }, (_, k) => ({ level: K.land.from_level + k, minutes: Math.round(K.land.first_days * K.land.growth ** k * typical) }));
+  const dayWaters = (T.first?.patches?.length ?? 0) * Math.round(DAY / (2 * hours[0])); // what the first patches ask of the 灵泉 a day for the player who comes twice
+  const herb = K.zheng.exp_unit * A ** capAge * K.zheng.favourite_mult; // exp of a 萝卜 of the oldest 年份 the realm holds
+  const toLine = K.zheng.line_days * K.zheng.ref_patches * cycles * herb; // exp to climb 层 1 → 9 in `line_days` of feeding
+  const ramp = K.zheng.ramp, base = Math.round(toLine / (LAYERS - 1 + ramp * ((LAYERS - 1) * (LAYERS - 2)) / 2));
+  const row = k => {
+    const stats = Math.round(budgetOf(cards, K.card.cost[k]) * (1 + K.card.premium[k])), atk = Math.floor(stats / 2);
+    return { cost: K.card.cost[k], atk, hp: stats - atk };
+  };
+  const stages = K.card.cost.map((_, k) => row(k)), first = T.zheng.stages[0], last = T.zheng.stages.at(-1);
+  const per = key => r4(K.card.growth_share * (stages.at(-1)[key] - stages[0][key]) / (last.from - first.from)); // what a 层 adds inside a stage: `growth_share` of the average a 层 gains over the whole climb — the rest is the step at each evolving
+  const p = K.seal.points;
+  const table = {
+    first: { seeds_n: patches },
+    speed: { soil: K.speed.soil, neighbour: K.speed.neighbour },
+    water: { hours: hours[0], boost: K.water.boost },
+    bugs: { chance: r4(K.bugs.per_day / day), from: K.bugs.from, to: K.bugs.to, slow: K.bugs.slow,
+      round: { limit: K.bugs.round.seconds * 1000, need_share: K.bugs.round.need_share, bonus: K.bugs.round.bonus, bonus_max: K.bugs.round.bonus_max } },
+    harvest: { seed_back: K.seed_back },
+    mastery: { need: mastery },
+    spring: { start: Math.round(dayWaters / 2), cap: dayWaters, per_water: K.spring.per_water, other: K.spring.other },
+    sell: { minutes_per_hour: r4(K.sell.day_share * typical / (day * hours[0] * A ** capAge)), age_mult: A },
+    zheng: {
+      exp: { per_ceng: K.zheng.exp_unit, age_mult: A, favourite_mult: K.zheng.favourite_mult },
+      need: { base, per_layer: Math.round(base * ramp) },
+      seal: { per_herb: r2(K.seal.full / K.seal.herbs_full), full: K.seal.full, gives: { 金: { damage: p }, 木: { hp: p }, 水: { draw: p }, 火: { atk: p }, 土: { taunt: 1 } } },
+      tired_hours: K.zheng.tired_hours,
+      card: { per_ceng: { atk: per('atk'), hp: per('hp') } },
+    },
+    night: { dawn_hour: K.night.dawn_hour, tend_after: K.night.tend_after, eat_max_age: capAge },
+  };
+  // — beside the table
+  const zhuan = F.field.zhuan, worth = Array.from({ length: zhuan.at(-1) }, (_, z) => K.pot.pill_base * K.pot.pill_step ** z);
+  const pot = {
+    tier_by_ceng: Array.from({ length: CEILS }, (_, k) => 1 + K.pot.tier_breaks.filter(b => k + 1 > b).length),
+    lean: K.pot.lean, fuel_stones: K.pot.fuel_stones, cuisheng: { w: K.pot.cuisheng_w },
+    pill_worth: worth.map(r2), age_worth: zhuan.map(z => r2(worth[z - 1] / (K.pot.herbs * K.pot.ret[z - 1]))),
+  };
+  const spring = { body: dayWaters / 2, rest: dayWaters / 2 };
+  const cardRows = Object.fromEntries(T.zheng.stages.map((s, k) => [s.card, stages[k]]));
+  return { table, land, hours, pot, spring, cards: cardRows };
+}
+
 /* A dotted path into the raw balance (`prices.yaodan-1.sell`), set. */
 export function setPath(obj, path, value) {
   const keys = path.split('.');
@@ -219,8 +284,8 @@ export function getPath(obj, path) { return path.split('.').reduce((o, k) => (o 
 /* The world's balance.json as the master table makes it. `ladder`: ladder.json's tiers (ids, 零层, how many steps) and its
    breakthrough's pills; `items`: items.json's (kind, level, 转, family, effect); `fantong`: its kinds and 品阶 (a material's
    class); `cards`: cards.json's (a card's cost) — read, never written. `inputsOf(read)` reads them. */
-export const inputsOf = read => ({ ladder: read('ladder.json'), items: read('items.json').items, fantong: read('fantong.json'), cards: read('cards.json').cards });
-export function derive(raw0, { ladder, items, fantong = null, cards = null }) {
+export const inputsOf = read => ({ ladder: read('ladder.json'), items: read('items.json').items, fantong: read('fantong.json'), cards: read('cards.json').cards, lingtian: read('lingtian.json') });
+export function derive(raw0, { ladder, items, fantong = null, cards = null, lingtian = null }) {
   const raw = structuredClone(raw0), M = raw.master, gu = M.lines.gu, pp = raw.play_pay;
   // Every realm counts nine 层 (Hanli 2026-11-02: 「9层用于计算, 小, 中, 大成用于显示」) — one level each since 2026-11-10 (L =
   // realm × 9 + 层): a realm shown in 段 is display only, each of its 层 its own threshold on the curve.
@@ -291,6 +356,8 @@ export function derive(raw0, { ladder, items, fantong = null, cards = null }) {
   for (const [id, E] of Object.entries(M.events ?? {}).filter(([k]) => !k.startsWith('_'))) {
     if (E.batch_plays != null && raw.events?.[id]) raw.events[id].fight_scale = E.batch_plays;
   }
+  // 灵田 (master.lingtian, build step 9): the field's numbers, the 狰's, the pot's and the 灵泉's (content.mjs lingtianFolded lays them on).
+  if (M.lingtian && lingtian) raw.lingtian = lingtianOf(M.lingtian, raw, { lingtian, fantong, cards });
   for (const o of raw.overrides ?? []) setPath(raw, o.path, structuredClone(o.value));
   return raw;
 }

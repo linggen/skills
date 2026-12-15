@@ -52,10 +52,9 @@ function bugged(over = {}) {
 const open = (s, now, c = ALLBUGS, over = {}) => run(c, s, now, { action: 'bugs', patch: 0 }, over);
 const settle = (s, now, caught, c = ALLBUGS) => run(c, s, now, { action: 'bugs', patch: 0, caught });
 
-test('the table: the round\'s knobs are numbers named placeholders; its lines are in both languages, ≤ 20, and cover every line the kit says', () => {
+test('the table: the round\'s knobs are derived numbers; its lines are in both languages, ≤ 20, and cover every line the kit says', () => {
   for (const k of ['limit', 'need_share', 'bonus', 'bonus_max']) {
-    assert.ok(Number.isFinite(R[k]), k);
-    assert.ok(T._placeholder.includes(`bugs.round.${k}`), `${k} is a placeholder`);
+    assert.ok(Number.isFinite(R[k]), `${k} is derived (master.lingtian)`);
   }
   assert.equal(R.limit, 30000, 'about 30 s');
   assert.ok(R.spots.length >= Math.max(...RUNGS.map(l => l.spots.length)), 'a row name for every spot of the widest rung');

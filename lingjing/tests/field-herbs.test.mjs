@@ -15,15 +15,16 @@ const ROWS = content.items.items.filter(i => i.field);
 const NEW = ROWS.filter(i => i.only === 'field');
 // The 14 kinds that were things of the game before the list (they keep their row, level and ink picture).
 const OLD = ['luobo', 'banxia', 'chaihu', 'fuling', 'yuanzhi', 'huangjing', 'shihu', 'chonglou', 'heshouwu', 'cangzhu', 'songmo', 'longxu-cao', 'lingzhi', 'ginseng'];
-// grow hours by 层: 凡草 6 (练气一–二) · 药草 24 (三–六) · 灵草 48 (七–八) · 72 (九, 筑基一) — placeholders until a balance pass
-const hoursOf = ceng => (ceng <= 2 ? 6 : ceng <= 6 ? 24 : ceng <= 8 ? 48 : 72);
+// grow hours by 层: derived (master.lingtian grow: first × growth^(层−1), balance.json lingtian.hours) and laid on at load — items.json holds none
+const hoursOf = ceng => content.balance.lingtian.hours[ceng - 1];
 
 test('every field row has a valid 五行, 层 and grow time; each (层, 五行) pair is held once — 50 kinds, 14 old and 36 new', () => {
   assert.equal(ROWS.length, 50);
   for (const i of ROWS) {
     const f = i.field, where = i.id;
     assert.equal(i.kind, 'material', where);
-    assert.deepEqual(Object.keys(f).sort(), ['ceng', 'hours', 'wx'], where);
+    assert.deepEqual(Object.keys(f).sort(), ['ceng', 'hours', 'wx'], where); // `hours` is laid on at load
+    assert.equal(JSON.parse(fs.readFileSync(path.join(WORLD, 'items.json'), 'utf8')).items.find(x => x.id === i.id).field.hours, undefined, `${where}: the file holds no hours`);
     assert.ok(['金', '木', '水', '火', '土'].includes(f.wx), `${where}: wx ${f.wx}`);
     assert.ok(Number.isInteger(f.ceng) && f.ceng >= 1 && f.ceng <= 10, `${where}: ceng ${f.ceng}`);
     assert.equal(f.hours, hoursOf(f.ceng), `${where}: hours ${f.hours}`);

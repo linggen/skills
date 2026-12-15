@@ -896,6 +896,21 @@ export function applied() {
   return { raw, next, diff: diffOf(raw, next) };
 }
 
+/* The 狰's stage cards are read raw by the page (scripts/lingjing.js), so the derived rows (balance.json lingtian.cards) are written into
+   cards.json too: cost, 攻 and 血 of each row (tests/lingtian-balance.test.mjs holds the two equal). */
+function syncZhengCards(next) {
+  const file = new URL('cards.json', WORLD);
+  let text = fs.readFileSync(file, 'utf8');
+  for (const [id, row] of Object.entries(next.lingtian?.cards ?? {})) {
+    const at = text.indexOf(`"id": "${id}"`), end = text.indexOf('"id": "', at + 1);
+    if (at < 0) throw new Error(`cards.json has no row ${id}`);
+    let block = text.slice(at, end < 0 ? undefined : end);
+    for (const k of ['cost', 'atk', 'hp']) block = block.replace(new RegExp(`("${k}": )\\d+`), `$1${row[k]}`);
+    text = text.slice(0, at) + block + (end < 0 ? '' : text.slice(end));
+  }
+  fs.writeFileSync(file, text);
+}
+
 const arg = (name, d) => { const i = process.argv.indexOf(name); return i < 0 ? null : Number(process.argv[i + 1]) || d; };
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
@@ -914,6 +929,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     for (const o of next.overrides ?? []) console.log(`override ${o.path} = ${JSON.stringify(o.value)} — ${o.why}`);
     if (!write) process.exit(0);
     if (diff.length) fs.writeFileSync(BALANCE_FILE, balanceText(next));
+    syncZhengCards(next);
   }
   const world = content ?? loadContent();
   const keep = fs.existsSync(OUT) ? JSON.parse(fs.readFileSync(OUT, 'utf8')) : null;

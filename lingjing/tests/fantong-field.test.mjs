@@ -39,13 +39,17 @@ const pot = (ids, ages) => fieldPot(T, items, ids.map((id, i) => ({ id, age: [].
 const oddsOf = (p, { fuel = 0, tier = 'qi', step = 5 } = {}) => odds(p.table, { ids: p.ids, worths: p.worths, fuel, realm: realmOf(content, { tier, step }) });
 const ONE = ['luobo', 'huangjing', 'fuling'], TWO = ['heshouwu', 'chonglou', 'shihu'], THREE = ['lingzhi', 'ginseng', 'longxu-cao'];
 
-test('the table: placeholders named and numeric, Hanli\'s 转 table as he said it, every line of the tilt a real pill family', () => {
+test('the table: numbers derived, Hanli\'s 转 table as he said it, every line of the tilt a real pill family', () => {
   assert.deepEqual(lint(content), []);
   assert.deepEqual(F.zhuan, [1, 1, 2, 3], '当年 and 十年 一转, 五十年 二转, 百年 三转');
-  for (const name of F._placeholder) {
-    const v = name.replace(/\[\]$/, '').split('.').slice(1).reduce((o, k) => o?.[k], F);
-    assert.ok([].concat(v).every(n => Number.isFinite(n)), `${name} is a number`);
+  // the numbers fantong.json no longer writes: balance.json `lingtian.pot` derives them (tools/master.mjs lingtianOf) and content.mjs lays them on
+  assert.equal(F._placeholder, undefined);
+  const file = JSON.parse(fs.readFileSync(path.join(ROOT, 'worlds/jiuding/fantong.json'), 'utf8')).field;
+  for (const name of ['lean', 'age_worth', 'pill_worth', 'fuel_stones', 'tier_by_ceng']) {
+    assert.equal(file[name], undefined, `${name}: the file holds no number of its own`);
+    assert.ok([].concat(F[name]).every(n => Number.isFinite(n)), `${name} is a derived number`);
   }
+  assert.ok(Number.isFinite(F.cuisheng.w) && file.cuisheng.w === undefined);
   assert.deepEqual(new Set(Object.keys(F.tilt)), new Set(['金', '木', '水', '火', '土']), 'every 五行 leans somewhere');
   for (const line of Object.values(F.tilt)) assert.ok(content.balance.pills.families.includes(line), `${line} is a pill family`);
   assert.equal(F.pill_worth.length, 3);
@@ -190,7 +194,7 @@ test('催生丹: now and then out of a field pot, at a small share, whatever the
   assert.ok(![...T.book.rows].some(r => r.item === F.cuisheng.item));
 });
 
-test('the five rules, as far as a pill-only table can hold them: never above what went in; not a poor trade; more 炉炭 never lowers the top grades and lifts them 1.3× (rule 3 holds with no 炉炭 only: a pill is worth little)', () => {
+test('the five rules, as far as a pill-only table can hold them: never above what went in; not a poor trade; the mean 0.75–0.95; more 炉炭 never lowers the top grades and lifts them 1.5× (rule 5, a step up in 品阶, cannot: the pills stop at 三转)', () => {
   const sample = [[ONE, 0, 3], [ONE, 1, 5], [ONE, 2, 5], [ONE, 3, 5], [TWO, 2, 9], [TWO, 3, 9], [THREE, 3, 9], [['luobo', 'luobo', 'luobo'], 0, 1], [['aicao', 'jiucai', 'bohe'], 0, 2]];
   const rets = [];
   for (const [ids, age, step] of sample) {
@@ -198,13 +202,13 @@ test('the five rules, as far as a pill-only table can hold them: never above wha
     const rungs = [...new Set([0, 1, 2, 3, 5, cap].filter(n => n <= cap))].map(fuel => oddsOf(p, { ...st, fuel }));
     for (const o of rungs) assert.ok(o.value / o.worth <= 1.0, `rule 1: ${ids[0]}×3 年份${age} gives back ${(o.value / o.worth).toFixed(2)}`);
     for (let k = 1; k < rungs.length; k++) assert.ok(top(rungs[k]) >= top(rungs[k - 1]) - 1e-9, 'rule 4: more fuel never lowers 珍品+逆天');
-    if (cap >= 3) assert.ok(top(rungs.at(-1)) >= 1.3 * top(rungs[0]), 'rule 4: the most fuel lifts the top grades 1.3× (a piece counts `fuel_stones`, not ten)');
+    if (cap >= 3) assert.ok(top(rungs.at(-1)) >= 1.5 * top(rungs[0]), 'rule 4: the most fuel lifts the top grades 1.5×, as the ordinary pot\'s (a piece counts `fuel_stones`, not ten)');
     const none = rungs[0];
-    assert.ok(none.value / none.worth >= 0.5, `rule 3: ${ids[0]}×3 年份${age} with no 炉炭 gives back ${(none.value / none.worth).toFixed(2)}`);
+    assert.ok(none.value / none.worth >= 0.55, `rule 3: ${ids[0]}×3 年份${age} with no 炉炭 gives back ${(none.value / none.worth).toFixed(2)}`);
     rets.push(none.value / none.worth);
   }
   const mean = rets.reduce((a, b) => a + b, 0) / rets.length;
-  assert.ok(mean >= 0.55 && mean <= 0.95, `rule 2, the pill-only band: mean ${mean.toFixed(3)}`);
+  assert.ok(mean >= 0.75 && mean <= 0.95, `rule 2, the book's own band: mean ${mean.toFixed(3)}`);
   assert.deepEqual(GRADES, ['junk', 'useful', 'rare', 'best']);
 });
 

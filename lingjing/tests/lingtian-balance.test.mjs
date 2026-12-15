@@ -1,0 +1,106 @@
+// 灵田's numbers are the master's (build step 9, task pYp56K29Ir; Hanli 2026-11-10: 「所有和数值相关的都应该有公式推到」): balance.json
+// `master.lingtian` (the knobs) → `lingtian` (tools/master.mjs lingtianOf), laid onto lingtian.json, items.json, fantong.json and gongke.json at load
+// (scripts/content.mjs withBalance). No world file holds a number the master derives, and none is a placeholder any more.
+// Hanli's own numbers stay as he gave them: cap_over 3, 1 体力 a move, fantong `zhuan` [1,1,2,3], `ages.cap_by_realm` [3,6].
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { loadContent } from '../scripts/content.mjs';
+import { budgetOf, lingtianOf } from '../tools/master.mjs';
+
+const content = loadContent();
+const WORLD = fileURLToPath(new URL('../worlds/jiuding/', import.meta.url));
+const file = name => JSON.parse(fs.readFileSync(WORLD + name, 'utf8'));
+const B = content.balance, K = B.master.lingtian, D = B.lingtian, T = content.lingtian, Z = T.zheng;
+const typical = B.model.players.typical.minutes;
+
+test('no world file holds a number the master derives, and none is a placeholder', () => {
+  const lt = file('lingtian.json');
+  assert.equal(lt._placeholder, undefined);
+  for (const k of ['speed', 'water', 'harvest', 'spring', 'mastery', 'sell']) assert.equal(lt[k], undefined, `lingtian.json ${k}`);
+  for (const k of ['chance', 'from', 'to', 'slow']) assert.equal(lt.bugs[k], undefined, `bugs.${k}`);
+  for (const k of ['limit', 'need_share', 'bonus', 'bonus_max']) assert.equal(lt.bugs.round[k], undefined, `bugs.round.${k}`);
+  assert.ok(lt.land.more.every(r => Object.keys(r).join() === 'soil'), 'a patch row is its soil: level and price are derived');
+  assert.ok(lt.first.seeds.every(s => s.n === undefined), 'how many seeds he starts with is derived');
+  for (const k of ['exp', 'need', 'tired_hours']) assert.equal(lt.zheng[k], undefined, `zheng.${k}`);
+  assert.deepEqual(Object.keys(lt.zheng.seal).filter(k => !k.startsWith('_')), [], 'the seal is derived, whole');
+  assert.equal(lt.zheng.card.per_ceng, undefined);
+  assert.deepEqual(Object.keys(lt.night), ['zheng_acts']);
+  assert.ok(file('items.json').items.filter(i => i.field).every(i => i.field.hours === undefined), 'a herb\'s hours come from its 层');
+  assert.ok(Object.values(file('gongke.json').kinds).every(k => k.spring === undefined), 'a chore\'s 灵泉 is derived');
+  const ft = file('fantong.json').field;
+  assert.equal(ft._placeholder, undefined);
+  for (const k of ['tier_by_ceng', 'lean', 'age_worth', 'pill_worth', 'fuel_stones']) assert.equal(ft[k], undefined, `fantong field ${k}`);
+  for (const text of [JSON.stringify(lt), JSON.stringify(ft)]) assert.ok(!text.includes('placeholder') && !text.includes('示意'));
+  // Hanli's own, as given
+  assert.deepEqual([Z.cap_over, T.ages.cap_by_realm, content.fantong.field.zhuan], [3, [3, 6], [1, 1, 2, 3]]);
+});
+
+test('the derived block is what the knobs make (node tools/numbers.mjs --apply is a dry run with nothing to change)', () => {
+  const read = name => file(name);
+  const made = lingtianOf(K, B, { lingtian: read('lingtian.json'), fantong: read('fantong.json'), cards: read('cards.json').cards });
+  assert.deepEqual(made, D);
+});
+
+test('growth hours: the first herb takes `grow.first`, each 层 `grow.growth` times the one before; a herb\'s hours are its 层\'s', () => {
+  assert.equal(D.hours.length, 10);
+  assert.equal(D.hours[0], K.grow.first);
+  D.hours.forEach((h, k) => { assert.equal(h, Math.round(K.grow.first * K.grow.growth ** k)); if (k) assert.ok(h > D.hours[k - 1]); });
+  for (const i of content.items.items.filter(i => i.field)) assert.equal(i.field.hours, D.hours[i.field.ceng - 1], i.id);
+  assert.equal(T.water.hours, D.hours[0], 'a watered herb is wet for a first-herb\'s growth');
+  assert.ok(K.visit.hours >= 1 && K.visit.hours < D.hours[0], 'the hourly player is back before the first herb is ripe');
+});
+
+test('patch prices: each opens at its 层, costs `first_days` of a typical day\'s play × `growth`^k, in 分钟 the way every price is', () => {
+  const rows = T.land.more;
+  assert.equal(rows.length, 6);
+  rows.forEach((r, k) => {
+    assert.equal(r.level, K.land.from_level + k);
+    assert.equal(r.minutes, Math.round(K.land.first_days * K.land.growth ** k * typical));
+    if (k) assert.ok(r.minutes > rows[k - 1].minutes && r.level === rows[k - 1].level + 1);
+  });
+  assert.equal(T.first.seeds[0].n, T.first.patches.length + rows.length, 'one seed for every patch the land can ever hold: seeds are not made, so a patch left empty is one unpaid for');
+});
+
+test('the 灵泉 against chores: the body and rest chores together fill the day\'s waters; the phone-less day fills the pool less', () => {
+  const kinds = Object.fromEntries(Object.entries(content.gongke.kinds).map(([id, k]) => [id, k.spring]));
+  assert.ok(kinds.body > 0 && kinds.rest > 0);
+  assert.equal(kinds.body + kinds.rest, T.spring.cap, 'both chores a day: a full pool');
+  assert.equal(T.spring.start, T.spring.cap / 2);
+  assert.equal(T.spring.other, K.spring.other);
+  assert.equal(T.spring.cap, T.first.patches.length * Math.round(24 / (2 * D.hours[0])), 'the first patches, watered each time the twice-a-day player comes');
+  assert.ok(T.spring.other < kinds.body, 'a chore from the book is worth less than the two that are his own body');
+});
+
+test('the 狰: its exp is a herb\'s 层 × the 年份\'s growth, its 层 climbs to the realm line (9) in about `line_days` of feeding a full field', () => {
+  assert.equal(Z.exp.age_mult, K.age.mult);
+  const need = L => Array.from({ length: L - 1 }, (_, k) => Z.need.base + Z.need.per_layer * k).reduce((a, b) => a + b, 0);
+  const herb = Z.exp.per_ceng * Z.exp.age_mult ** T.ages.cap_by_realm[0] * Z.exp.favourite_mult, cycles = 24 / (D.hours[0] + K.visit.hours);
+  const days = need(9) / (K.zheng.ref_patches * cycles * herb);
+  assert.ok(Math.abs(days - K.zheng.line_days) < 0.5, `${days.toFixed(2)} days against ${K.zheng.line_days}`);
+  for (let L = 2; L <= 13; L++) assert.ok(need(L) > need(L - 1), `层 ${L}`);
+});
+
+test('the 狰 cards: cards.json holds the derived rows (the page reads it raw), each stage the median of its cost plus its premium, each evolving a step up', () => {
+  const cards = new Map(content.cards.cards.map(c => [c.id, c]));
+  const raw = new Map(file('cards.json').cards.map(c => [c.id, c]));
+  for (const [id, r] of Object.entries(D.cards)) {
+    const c = raw.get(id);
+    assert.deepEqual([c.cost, c.atk, c.hp], [r.cost, r.atk, r.hp], `${id}: cards.json is out of step — run node tools/numbers.mjs --apply --write`);
+    assert.deepEqual([cards.get(id).atk, cards.get(id).hp], [r.atk, r.hp]);
+  }
+  Z.stages.forEach((s, k) => {
+    const r = D.cards[s.card];
+    assert.equal(r.atk + r.hp, Math.round(budgetOf(content.cards.cards, K.card.cost[k]) * (1 + K.card.premium[k])), s.card);
+    if (k) assert.ok(r.atk + r.hp > D.cards[Z.stages[k - 1].card].atk + D.cards[Z.stages[k - 1].card].hp, `${s.card} is a visible step up`);
+  });
+});
+
+test('the field pot: derived worths lean to the rule — `pill_worth` ×`pill_step` a 转, a 年份 is worth what its 转 returns over the herbs', () => {
+  const F = content.fantong.field;
+  assert.deepEqual([F.pill_worth, F.age_worth, F.tier_by_ceng, F.fuel_stones, F.lean, F.cuisheng.w], [D.pot.pill_worth, D.pot.age_worth, D.pot.tier_by_ceng, D.pot.fuel_stones, D.pot.lean, D.pot.cuisheng.w]);
+  F.pill_worth.forEach((w, z) => assert.equal(w, K.pot.pill_base * K.pot.pill_step ** z));
+  F.zhuan.forEach((z, a) => assert.ok(F.age_worth[a] * K.pot.herbs * K.pot.ret[z - 1] - F.pill_worth[z - 1] < 0.1, `年份 ${a}`));
+  assert.ok(F.tier_by_ceng.every((t, k) => !k || t >= F.tier_by_ceng[k - 1]));
+});
