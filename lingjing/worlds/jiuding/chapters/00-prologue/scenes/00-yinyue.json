@@ -49,7 +49,7 @@
     "zh": "带她出谷",
     "en": "Take her out of the valley"
    },
-   "means": "goes with her, leaves the valley, heads back toward father, once 讨饼债 with her is played (board yinyue-what)",
+   "means": "goes with her, leaves the valley, heads back toward father",
    "joins": true,
    "beat": [],
    "next": "00-cliff",

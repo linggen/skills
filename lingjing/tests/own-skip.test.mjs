@@ -39,9 +39,10 @@ test('every module\'s own 跳过 reads as a skip; a real end never does', () => 
   assert.equal(winIsSkip({ grade: 'stumped' }), false);
 });
 
-test('a skip sent as a win (讨饼债\'s 二十问, an older phone) pays nothing — no stars, grade or card — and never comes back by itself', () => {
-  const { s, now } = at('00-prologue/00-yinyue');
-  const id = 'yinyue-what';
+// The board here was 讨饼债's 二十问 until it was cut (Hanli 2026-12-15, the trimmed games); 守白菜 is a kept one.
+test('a skip sent as a win (an older phone) pays nothing — no stars, grade or card — and never comes back by itself', () => {
+  const { s, now } = at('00-prologue/00-baicai');
+  const id = 'baicai-hens';
   assert.equal(s.tasks?.[id]?.status ?? 'offered', 'offered', 'the board stands unplayed');
   const sent = run(win, s, now, { id, grade: 'skipped', stars: 1 });
   assert.equal(sent.result.ok, true, JSON.stringify(sent.result));
@@ -52,7 +53,6 @@ test('a skip sent as a win (讨饼债\'s 二十问, an older phone) pays nothing
   assert.equal(left.stars?.[id], undefined, 'no stars');
   assert.equal(left.play_stars?.[id], undefined);
   assert.equal(left.grades?.[id], undefined, 'no grade');
-  assert.ok(!(left.marks ?? []).includes('bing-debt'), 'no mark');
   assert.equal(left.tasks[id].skipped, true);
   // The phone then sends `task done`, as after any win: refused, nothing paid.
   const done = run(task, left, now, { action: 'done', id });
@@ -63,9 +63,8 @@ test('a skip sent as a win (讨饼债\'s 二十问, an older phone) pays nothing
   assert.equal(look(idle, content, ctxAt(new Date(now.getTime() + DAY))).replay, undefined, 'never back by itself');
   assert.ok(!(look(idle, content, ctxAt(new Date(now.getTime() + DAY))).kept ?? []).some((k) => k.id === id), 'nor kept: ✕ is not 留');
   // The control: played for real, the same board pays its grade and mark.
-  const played = run(win, s, now, { id, grade: 'stumped', stars: 3 }).state;
-  assert.equal(played.grades?.[id], 'stumped');
-  assert.ok(played.marks.includes('bing-debt'));
+  const played = run(win, s, now, { id, stars: 3 }).state;
+  assert.ok(played.stars?.[id] > 0 || played.play_stars?.[id] > 0, 'a real win pays its stars');
   assert.equal(run(task, played, now, { action: 'done', id }).result.ok, true, 'a real win still pays');
 });
 

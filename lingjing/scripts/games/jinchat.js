@@ -15,7 +15,7 @@
 // nothing). Never stuck on a model: a 测试存档's stub (`&her=stub`) answers on the page; chat off, no engine, no chat
 // or a turn that fails → the book's own exchange is played and 「就到这儿」 ends it. The stuck gate (stuck.js) still
 // offers 「算了，往下走」 under the card after 75 s, as on every board.
-// A board that needs 银月 (its task's `needs: "her"`: 讨饼债 at 00-yinyue, unmet, held on the stage) is dealt `wake` and
+// A board that needs 银月 (its task's `needs: "her"`) is dealt `wake` and
 // `rest` (lingjing.js mountData · the phone's host): she is held out for the round before her first turn and put back as
 // it ends — else the engine refuses her turn and Ling writes it.
 // A host with no Ling chat (the phone app, doc/lingjing-phone.md step 2) hands `data.ask({ agent, text, system })` →
@@ -214,7 +214,7 @@ export function mount(container, { data = {}, lang: dealt = 'zh', signal, shell,
     return send(line);
   };
   // One hidden line to whoever writes their words: Ling, or the person's own agent (`chat.agent`: 银月 writes her own
-  // lines, the standing rule — her guest turn, as 讨饼债's; she refuses when not awake, and Ling, who wrote her
+  // lines, the standing rule — her guest turn; she refuses when not awake, and Ling, who wrote her
   // before, answers instead).
   const send = async (line, timeoutMs = TIMEOUT_MS, agent = g.chat.agent ?? 'ling') => {
     if (typeof data.ask === 'function') return data.ask({ agent: 'ling', text: line, system: HOST_SYSTEM[lang] ?? HOST_SYSTEM.zh });
