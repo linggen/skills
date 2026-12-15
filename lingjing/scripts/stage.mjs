@@ -158,6 +158,7 @@ export const CARD_KINDS = {
   // own (ask.mjs keeps it off the chat), and holding would only raise the 或往 roads row under it —
   // a way to walk off in the middle of taking a name.
   value: { holds: false },
+  xinshi: { holds: false },
   // The 生辰 at the 入门仪式 (rules/roots.mjs): given on its card, private, or left to the stone.
   // Like the name: the scene's own question, never the chat's.
   born: { holds: false },
@@ -235,6 +236,7 @@ export function stageCards(look, { focus = [], fight = false } = {}) {
   // until it is settled (his, 2026-09-24: the first thing on opening).
   if (look.seclusion) return [{ card: 'seclusion' }];
   const head = [];
+  if (look.xinshi?.shown) head.push({ card: 'xinshi' });
   if (look.building?.paint?.length) head.push({ card: 'building' });
   // …save inside a 秘境 run paid at the door (rules/mijing.mjs `door_paid`): its rooms cost nothing, the run goes on.
   if (look.stamina?.empty && !(look.mijing?.inside && look.mijing.door_paid)) head.push({ card: 'empty' });
@@ -459,6 +461,7 @@ export const MAIN = [
   { kinds: ['unfold'] }, //                                              then a chapter's map unfolding, the first time it can be walked
   { kinds: ['closed'] }, //                                              a chapter's ending card, until he puts it away
   { kinds: ['fight', 'seclusion', 'seclude'] }, //                      the fight, 闭关
+  { kinds: ['xinshi'] }, //                                             her daily question
   { kinds: ['meet', 'panel', 'value', 'born', 'breakthrough'], together: true }, // the scene waiting on a choice, its new faces first
   { kinds: ['board', 'duel', 'lundao', 'mijing'] }, //  a game to play here
   { kinds: ['handed', 'quest', 'road', 'offer'] }, //                   the line, one at a time

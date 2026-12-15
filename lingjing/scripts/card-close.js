@@ -61,6 +61,7 @@ export const STAGE = {
   seclusion: { close: 'none', why: '闭关 running: 出关 is the one way on, the world holds still till it is taken' },
   panel: { close: 'none', why: 'the scene card: its choices are the story\'s way on — put away, the stage would stand blank' },
   value: { close: 'none', why: 'a scene\'s value exit (the 名字): the rules wait on the name' },
+  xinshi: { close: 'none', why: 'the daily question has its own 不答 button' },
   born: { close: 'none', why: '生辰 at the 入门仪式: the rules wait on it (or 交给灵石, its way past)' },
   breakthrough: { close: 'none', why: '渡劫\'s throw: the scene\'s exit; the roads stand under it, so he can walk off to prepare' },
   people: { close: 'none', why: 'the header\'s faces, not a card over the scene' },

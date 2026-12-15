@@ -175,6 +175,7 @@ export function loadContent(dir = worldDir(DEFAULT_WORLD)) {
     hexagrams: at('hexagrams.json'),
     // 问签 (rules/fortune.mjs, 2026-11-02): the 签 set, its grades' day speed, the 宜 kinds, the 黄历's tables.
     qian: fs.existsSync(path.join(dir, 'qian.json')) ? readJson(path.join(dir, 'qian.json')) : null,
+    xinshi: fs.existsSync(path.join(dir, 'xinshi.json')) ? at('xinshi.json') : null,
     riddles: { zh: at('riddles/zh.json'), en: at('riddles/en.json') },
     tasks,
     quests: loadQuests(path.join(dir, 'quests')),
@@ -909,6 +910,15 @@ export function lint(content) {
     tasks: new Set(content.tasks.tasks.map(t => t.id)),
   };
   lintWorld(content.world, bad);
+  const questions = content.xinshi?.questions ?? [], seenQuestions = new Set();
+  for (const q of questions) {
+    if (!q.id || seenQuestions.has(q.id)) bad('xinshi', 'missing or duplicate id');
+    seenQuestions.add(q.id);
+    if (!q.question?.zh?.trim() || !q.question?.en?.trim()) bad(`xinshi ${q.id}`, 'question needs zh and en');
+    if (!['life', 'story'].includes(q.kind)) bad(`xinshi ${q.id}`, 'kind must be life or story');
+    if (q.kind === 'story' && (!q.after || !Object.values(content.chapters).some(ch => ch.scenes?.[q.after]))) bad(`xinshi ${q.id}`, 'story gate must name a scene');
+    if (q.kind === 'life' && q.after) bad(`xinshi ${q.id}`, 'life question has a story gate');
+  }
   for (const say of content.story_wrong ?? []) bad('placeStory', say);
   lintItems(content, bad);
   for (const e of authoredXiuwei(content)) bad(e.where, e.say);
