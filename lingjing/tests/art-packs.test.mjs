@@ -12,7 +12,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { buildArtPacks, UNPLACED_ORDER } from '../tools/art-packs.mjs';
+import { buildArtPacks, CORE_CHAPTERS, UNPLACED_ORDER } from '../tools/art-packs.mjs';
 
 const SKILL = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ART = path.join(SKILL, 'worlds/jiuding/art');
@@ -94,7 +94,7 @@ test('the 灵田\'s paintings ride with the scene the field opens at (lingtian.j
   const doc = JSON.parse(fs.readFileSync(path.join(SKILL, 'worlds/jiuding/lingtian.json'), 'utf8'));
   const chapter = res.world.chapters.find((c) => c.scenes.some((s) => s.id === doc.after));
   assert.ok(chapter, `scene ${doc.after} is in some chapter`);
-  const want = ['00-prologue', '00-waimen'].includes(chapter.id) ? 'core' : `ch-${chapter.id}`;
+  const want = CORE_CHAPTERS.includes(chapter.id) ? 'core' : `ch-${chapter.id}`;
   const mine = res.files.filter((f) => f.path.startsWith('worlds/jiuding/art/lingtian/'));
   assert.ok(mine.length > 40, `${mine.length} 灵田 files`);
   for (const f of mine) assert.equal(f.pack, want, f.path);

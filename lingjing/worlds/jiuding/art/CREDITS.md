@@ -292,12 +292,11 @@ seal or a scrawl of fake text in the corner lost to a clean one where the two we
 `lingtian/` is the field's whole look, one style: Q版 pale ink and light watercolour on warm paper, painted, never drawn in code.
 `field/` (the four grounds by day and night, the empty bed, weeds, stones, the stake sign, the 灵泉 at three levels, paw prints, the
 grub, ladybird, butterfly and leaves, three pills, the 饭桶 pot, 银月 and her face), `herbs/<item id>.webp` (21 of the 50 field herbs
-so far; the file name is items.json's id) and `zheng/` (walk ×4, eat, sleep, roll, sit ×2, bristle). Painted by Codex (gpt-6.1-terra
-image tool), 2026-12-14, every prompt written by hand, every picture looked at; the 狰's frames repainted a second time with the card
-portrait as the first reference, so the set matches it (five tails each, counted). `zheng/card-you.webp` is the 狰 cub's card
-portrait, the Q版 picture Hanli chose in the prototype's second round (it stays as it was painted; the woodcut `zheng.webp` is the
-wild 狰's). Prompts, references and sessions: the build's `art/painted.md`. Kept at the size they were painted (480–1254 px, alpha
-where the thing stands alone on the ground). No outside source.
+so far; the file name is items.json's id) and `zheng/` (walk ×4, eat, sleep, roll, sit ×2, bristle). Painted by Codex (gpt-6.1-terra image tool), 2026-12-14, every prompt written by hand, every picture looked at; the 狰's frames
+repainted a second time with the card portrait as the first reference, so the set follows it (frames read pinker than the portrait; an
+edge fringe and some tail counts are to be checked when the stages are painted). `zheng/card-you.webp` is the 狰 cub's card
+portrait, the Q版 picture Hanli chose in the prototype's second round, kept exactly as painted (the woodcut `zheng.webp` is the wild
+狰's). Everything else re-encoded with cwebp at the size the small games' sprites use (q 76, alpha 70; grounds q 80), 3.6 MB to 2.5 MB. No outside source.
 
 ## Sounds
 
