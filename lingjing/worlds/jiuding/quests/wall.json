@@ -25,12 +25,12 @@
       "en": "The woodshed · Making room"
      },
      "say": {
-      "zh": "东墙一块乌木牌：「新柴明日进门。旧柴挪进里头，压在底下那捆干松枝先得出来，伙房等着引火。」杂役，外门可揭。",
-      "en": "An ebony tag on the east wall: \"New wood comes in tomorrow. Shift the old wood to the back — the bundle of dry pine at the bottom has to come out first; the kitchen is waiting on it for kindling.\" A chore, outer disciples may take it."
+      "zh": "东墙一块乌木牌：「新柴明日进门。旧柴底下那捆干松枝里钻了黄鼠狼，先撵出来，松枝好拖去伙房引火。」杂役，外门可揭。",
+      "en": "An ebony tag on the east wall: \"New wood comes in tomorrow. A weasel has burrowed into the bundle of dry pine under the old wood; chase it out first, so the pine can go to the kitchen for kindling.\" A chore, outer disciples may take it."
      },
      "done": {
-      "zh": "那捆松枝拖出来了，旧柴码进了里头。门口空出一块地，等新柴。",
-      "en": "The pine bundle is out and the old wood stacked at the back. A space stands clear by the door for the new."
+      "zh": "黄鼠狼窜出去了，那捆松枝拖了出来，旧柴码进里头。门口空出一块地，等新柴。",
+      "en": "The weasel shoots out, the pine bundle comes free and the old wood is stacked at the back. A space stands clear by the door for the new."
      },
      "need": [
       {
@@ -48,12 +48,12 @@
       "en": "The woodshed · The door god"
      },
      "say": {
-      "zh": "东墙一块乌木牌：「柴房门上的旧门神叫雨泡烂了，一揭碎成几块。拼起来，好照着样子描一张新的。」杂役，外门可揭。",
-      "en": "An ebony tag on the east wall: \"The old door god on the woodshed door has rotted in the rain and broke in pieces when it came off. Fit it together, so a new one can be traced from it.\" A chore, outer disciples may take it."
+      "zh": "东墙一块乌木牌：「柴房夜里闹黄鼠狼，把新贴的门神都抓破了。去撵一回，门神好重新贴上。」杂役，外门可揭。",
+      "en": "An ebony tag on the east wall: \"Weasels raid the woodshed at night and have clawed the new door god to shreds. Chase them off once, so a fresh one can go up.\" A chore, outer disciples may take it."
      },
      "done": {
-      "zh": "门神拼回来了，一边胡子缺了半截。照样描的那张贴上门，倒也威风。",
-      "en": "The door god is whole again, half of one whisker gone. The new one traced from it goes up on the door, fierce enough."
+      "zh": "黄鼠狼撵走了。新描的门神贴上门，倒也威风。",
+      "en": "The weasels are chased off. The newly traced door god goes up on the door, fierce enough."
      },
      "need": [
       {

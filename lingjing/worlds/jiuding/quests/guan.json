@@ -20,12 +20,12 @@
         }
       },
       "say": {
-        "zh": "东墙一块乌木牌：「柴房的柴垛塌了半边，把门堵了。码齐，出得了人。」杂役，外门可揭，工钱照牌。",
-        "en": "An ebony tag on the east wall: \"Half the woodpile in the woodshed has come down and blocked the door. Stack it so a body can get out.\" A chore, outer disciples may take it; paid as the tag says."
+        "zh": "东墙一块乌木牌：「柴房的柴垛叫黄鼠狼掏空了半边，一窝就躲在里头。撵出去，柴好码。」杂役，外门可揭，工钱照牌。",
+        "en": "An ebony tag on the east wall: \"Weasels have hollowed out half the woodpile in the woodshed and a whole nest hides in it. Drive them out so the wood can be stacked.\" A chore, outer disciples may take it; paid as the tag says."
       },
       "done": {
-        "zh": "柴码齐了，门推得开了。周衡在牌子背面画了个圈：「账平了。」",
-        "en": "The wood is stacked and the door swings again. Zhou Heng draws a circle on the back of the tag: \"The books balance.\""
+        "zh": "黄鼠狼撵走了，柴码齐了。周衡在牌子背面画了个圈：「账平了。」",
+        "en": "The weasels are gone and the wood is stacked. Zhou Heng draws a circle on the back of the tag: \"The books balance.\""
       },
       "need": [
         {

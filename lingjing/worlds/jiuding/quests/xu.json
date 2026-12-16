@@ -309,12 +309,12 @@
         "person": "sunergou"
       },
       "say": {
-        "zh": "{兄姐}……我娘给我缝的护身符……缝了三个晚上……马小宝说它土，一扯，扯成了一堆碎布……你、你手巧吗？我娘说，戴着它，大比能赢一场。一场就够了。",
-        "en": "Um… my mother sewed me this charm… three nights she sewed it… Ma Xiaobao said it was ugly and tore it to scraps… are you… are you good with your hands? My mother says with it on I'll win one round at the contest. One round is enough."
+        "zh": "{兄姐}……我娘给我缝的护身符……缝了三个晚上……马小宝说它土，一把扔进柴房，叫黄鼠狼叼走了……你、你能帮我撵回来吗？我娘说，戴着它，大比能赢一场。一场就够了。",
+        "en": "Um… my mother sewed me this charm… three nights she sewed it… Ma Xiaobao said it was ugly and threw it into the woodshed, and a weasel ran off with it… could you… could you chase it down? My mother says with it on I'll win one round at the contest. One round is enough."
       },
       "done": {
-        "zh": "一堆碎布拼回了一只护身符。孙二狗把它系回腰上，系了三道，又摸了三遍。「{兄姐}……你是好人。」",
-        "en": "The scraps pieced back into a charm. Sun Ergou ties it at his waist, three knots, and touches it three times. \"You're… a good person.\""
+        "zh": "黄鼠狼撒腿跑了，护身符掉在柴堆边，沾了点土。孙二狗把它系回腰上，系了三道，又摸了三遍。「{兄姐}……你是好人。」",
+        "en": "The weasel bolts and drops the charm by the woodpile, a little dusty. Sun Ergou ties it at his waist, three knots, and touches it three times. \"You're… a good person.\""
       },
       "need": [
         {
