@@ -34,7 +34,9 @@ const liveUntil = (mod, s, step, done = (x) => x.won) => { let x = s; for (let i
 const H11 = ['09-snow', '09-jiuge', '09-furnace', '09-danfang', '09-year', '09-lingcao', '09-fangshi', '09-suifeng', '09-yishui', '09-xie', '09-nianyao', '09-futian'];
 // 古七's years (doc/gates-2026-10-27.md 古七 (c), 2026-10-27): 09-suifeng (年四, 随风) off 09-yishui's head, 09-nianyao (年五, 碾药 and
 // 阿禾's 筑基) off 09-futian's way on — each read through four boards since 2026-11-04 (Hanli: 「可以, 按你说的做」: a board at its line).
-const YEARS = { '09-suifeng': ['suifeng-yading', 'suifeng-yezi', 'suifeng-xunwei', 'suifeng-shanmen'], '09-nianyao': ['nianyao-niannian', 'nianyao-mindanshi', 'nianyao-yaoyuan', 'nianyao-ahe'] };
+// 09-suifeng's suifeng-shanmen and 09-nianyao's nianyao-mindanshi · nianyao-yaoyuan (岔路 slots) left the story with the fixed ladder
+// (levels.json story.cut, 2026-12-15): their scenes show the boards that stay
+const YEARS = { '09-suifeng': ['suifeng-yading', 'suifeng-yezi', 'suifeng-xunwei'], '09-nianyao': ['nianyao-niannian', 'nianyao-ahe'] };
 // The years' first, 碾船 · 丹房, stands at 09-xie since 2026-10-31 (the reading gaps: 09-yishui → 09-nianyao read 4,224 字 without play).
 // 全文后的小游戏 第二批 (2026-10-26): 09-danfang (闵丹师's pill) split off 09-year's head, 09-fangshi (钱掌柜 · 秦雁's 流云剑) off 09-yishui's.
 // 09-snow has no board since 2026-10-19: its feeding is the 大场面 扔了干净 (tests/setpiece-huochai.test.mjs).
