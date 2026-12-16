@@ -3627,8 +3627,8 @@
       },
       {
        "kind": "read",
-       "chars": 1892,
-       "run": 1892,
+       "chars": 2064,
+       "run": 2064,
        "over": false
       },
       {
@@ -3648,28 +3648,8 @@
       },
       {
        "kind": "read",
-       "chars": 1686,
-       "run": 1686,
-       "over": false
-      },
-      {
-       "kind": "board",
-       "id": "jin-chat-ahe",
-       "scene": "j09-diban",
-       "title": {
-        "zh": "决赛前夜 · 正在输入",
-        "en": "The night before · Typing…"
-       },
-       "mechanic": "对话",
-       "variety": "对话",
-       "game": "jinchat",
-       "address": "jinchat.jin-chat-ahe",
-       "level": "ahe"
-      },
-      {
-       "kind": "read",
-       "chars": 678,
-       "run": 678,
+       "chars": 2192,
+       "run": 2192,
        "over": false
       },
       {
@@ -3709,8 +3689,8 @@
       },
       {
        "kind": "read",
-       "chars": 1536,
-       "run": 1536,
+       "chars": 1378,
+       "run": 1378,
        "over": false
       },
       {
@@ -3718,19 +3698,20 @@
        "id": "jin-jijiu",
        "scene": "j09-dongzhi",
        "title": {
-        "zh": "随车的大夫 · 吃过什么",
-        "en": "The ambulance doctor · Taken anything"
+        "zh": "新地板上 · 领着吐",
+        "en": "On the new floor · Breathe out with me"
        },
-       "mechanic": "对话",
-       "variety": "对话",
-       "game": "jinchat",
-       "address": "jinchat.jin-jijiu",
-       "level": "jijiu"
+       "mechanic": "节奏",
+       "variety": "节奏",
+       "game": "taiko",
+       "address": "taiko.lingtu-gu",
+       "level": "lingtu-gu",
+       "zhuli": true
       },
       {
        "kind": "read",
-       "chars": 1931,
-       "run": 1931,
+       "chars": 2089,
+       "run": 2089,
        "over": false
       },
       {
@@ -3741,11 +3722,12 @@
         "zh": "冬至夜 · 先听",
         "en": "The solstice night · Listen first"
        },
-       "mechanic": "打地鼠",
-       "variety": "打地鼠",
-       "game": "rain",
-       "address": "rain.ting",
-       "level": "ting"
+       "mechanic": "躲避障碍",
+       "variety": "躲避障碍",
+       "game": "dash",
+       "address": "dash.ting-dash",
+       "level": "ting-dash",
+       "zhuli": true
       },
       {
        "kind": "read",
@@ -3755,15 +3737,15 @@
       }
      ],
      "counts": {
-      "board": 7,
+      "board": 6,
       "fight": 0,
       "riddle": 0,
       "seen": 0,
       "breakthrough": 0,
       "piece": 0
      },
-     "zhuli": 4,
-     "longest": 1931,
+     "zhuli": 6,
+     "longest": 2192,
      "roaming": 0,
      "side": []
     },

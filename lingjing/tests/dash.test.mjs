@@ -410,7 +410,7 @@ test('the new things are in the story where the curve puts them, each taught alo
   assert.deepEqual(news('futian-dash'), ['gate']);
   // 第八回 and the 今 beside it: the rising spike, alone first
   assert.deepEqual(news('qingshen-dash'), ['rise']);
-  for (const id of ['songzhi-dash', 'shouhuan-dash', 'lastshot-dash']) assert.deepEqual(news(id), ['rise'], id);
+  for (const id of ['songzhi-dash', 'shouhuan-dash', 'lastshot-dash', 'ting-dash']) assert.deepEqual(news(id), ['rise'], id); // 先听: 今四's last (the trimmed games, 2026-12-15)
   // 第九回: the flip, alone before it is combined with the gate in the same level's second half
   const q = lv('qianshui-dash');
   assert.deepEqual(news('qianshui-dash').sort(), ['flip', 'gate']);
@@ -418,11 +418,11 @@ test('the new things are in the story where the curve puts them, each taught alo
   // none of the earlier levels changed their kinds
   // (a story board's level; the series' own — 山门's, 送信's, 山径 — are graded by what they hold, tests/series.test.mjs)
   const placed = loadContent(), storyIds = new Set(storyCells(placed).filter((c) => c.game === 'dash').map((c) => cellLevelOf(placed, c)?.level.id)); // the levels the story's cells play
-  for (const L of ladder) if (storyIds.has(L.id) && !['yubu-dash', 'suifeng-dash', 'futian-dash', 'qingshen-dash', 'songzhi-dash', 'shouhuan-dash', 'lastshot-dash', 'qianshui-dash'].includes(L.id)) assert.deepEqual(news(L.id), [], `${L.id} stays as it was`);
+  for (const L of ladder) if (storyIds.has(L.id) && !['yubu-dash', 'suifeng-dash', 'futian-dash', 'qingshen-dash', 'songzhi-dash', 'shouhuan-dash', 'lastshot-dash', 'ting-dash', 'qianshui-dash'].includes(L.id)) assert.deepEqual(news(L.id), [], `${L.id} stays as it was`);
   // every level is laid cleanly: gates in the clear, no ceil on a roof, no riser across another thing
   for (const L of ladder) assert.deepEqual(d.problems(L), [], L.id);
   // a say line names the new thing, ≤ 20 words / 40 chars, in both tongues
-  for (const id of ['yubu-dash', 'suifeng-dash', 'futian-dash', 'qingshen-dash', 'songzhi-dash', 'shouhuan-dash', 'lastshot-dash', 'qianshui-dash']) {
+  for (const id of ['yubu-dash', 'suifeng-dash', 'futian-dash', 'qingshen-dash', 'songzhi-dash', 'shouhuan-dash', 'lastshot-dash', 'ting-dash', 'qianshui-dash']) {
     const say = lv(id).say;
     assert.ok(say?.zh && say?.en, `${id}: a say line`);
     assert.ok(say.en.split(/\s+/).length <= 20, `${id}: ${say.en}`);

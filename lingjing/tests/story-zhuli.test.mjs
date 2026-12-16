@@ -58,7 +58,6 @@ const CHAT = new Set(['对话']);
 const KEPT_JIN = {
   'jin-toulan': '今一: 投一个给我看看 — 阿禾\'s line at the stall, the ball over the rim onto 马小宝\'s shaker; the shot is the passage',
   'jin-whiteline': '今二: 投篮 · 白线上 — the empty gym, the white line: the free throws are the 今 line\'s spine',
-  'jin-ting': '今四: 冬至夜 · 先听 — the night after the ambulance, listening to his own pulse in the dark; a game here is wrong in tone',
 };
 const JIN_ZHULI = {
   'jin-biedou': '今一: 皮褶卡钳 · 候着 — 候着钳子, a round of 撒豆布阵 in 灵根',
@@ -68,6 +67,8 @@ const JIN_ZHULI = {
   'jin-zhizhen': '今三: 纸垫 · 课间 — a tune on the qin (抚琴) in 灵根',
   'jin-chat-dark': '今三: 黑地里 · 跟着我喘 — a stretch of the drum (太鼓): in short, out long (the trimmed games, 2026-12-15)',
   'jin-hongshu': '今四: 红薯 · 篮下 — a stretch of the drum (太鼓) in 灵根',
+  'jin-jijiu': '今四: 新地板上 · 领着吐 — a stretch of the drum (太鼓): leading his breath (the trimmed games, 2026-12-15)',
+  'jin-ting': '今四: 冬至夜 · 先听 — a 夺路 run, the spikes rising and sinking with the climate unit (the trimmed games, 2026-12-15)',
   'jin-yiquan': '今一: 那一圈 — the 1000 m lap, a run (夺路)',
   'jin-jingluo': '今一: 十二正经 — 「一条，绕着人跑三圈」, the channels run (夺路)',
   'jin-chat-ge': '今一: 六楼 · 两级一吐 — 「两级台阶吐，两级台阶吸」, the stairs run (夺路; was the 古籍部 chat, the trimmed games 2026-12-15)',
