@@ -1367,7 +1367,9 @@ test('too-hard with her beside him: her word is her beat — kept on the save un
   const data = fs.mkdtempSync(path.join(os.tmpdir(), 'lingjing-toohard-'));
   try {
     const file = path.join(data, 'state.json');
-    fs.writeFileSync(file, JSON.stringify({ ...toOpenWorld(), companion: { joined: '2026-09-01', asleep: true, awake: true, here: true }, updated: NOW.toISOString() }));
+    // She is awake by the book alone now (the 本王考考你 round that woke her is gone): the 火锅 night at wm-laoyin has wakened her.
+    const open = toOpenWorld();
+    fs.writeFileSync(file, JSON.stringify({ ...open, done_scenes: [...open.done_scenes, 'wm-laoyin'], companion: { joined: '2026-09-01', awake: true, here: true }, updated: NOW.toISOString() }));
     const env = { ...process.env, LINGJING_DATA: data, LINGJING_QUESTS: path.join(data, 'none'), LINGJING_NOW: NOW.toISOString() };
     const cli = (...args) => JSON.parse(spawnSync(process.execPath, ['scripts/rules.mjs', ...args], { cwd: path.resolve(import.meta.dirname, '..'), env, encoding: 'utf8' }).stdout);
     const ling = cli('move', '--place=lvliang', '--for=ling');

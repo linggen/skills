@@ -146,12 +146,10 @@ export const TO_HALL = [
   ['resolve', { exit: 'subdue' }],
   // the queue in the 正殿 (00-queue, the reading gaps 2026-10-31): its way on waits on the 空石座 (boardsFor looks)
   ['resolve', { exit: 'on' }],
-  // 测灵石 (气走经脉, 2026-10-26): his hand on the stone, before it lights (the 生辰 card's way on waits for it)
+  // 测灵石 · 岔路 (hall-celing) left the story with the fixed ladder (levels.json story.cut): the hall walks on, no board at the stone
   // 一片青 (守家, the stretches over 2,200 字 2026-12-10): the hall bursts open at 阿禾's 三百年, before her question
   ['win', { id: 'hall-hong' }],
   ['task', { action: 'done', id: 'hall-hong' }],
-  ['win', { id: 'hall-celing' }],
-  ['task', { action: 'done', id: 'hall-celing' }],
 ];
 /* The roots read, the evening at the gate (00-shanmen: 一炷香, 夺路 — the reading cap 2026-12-11), then the outer
    court's first night (公中). */
