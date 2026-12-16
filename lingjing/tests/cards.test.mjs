@@ -551,8 +551,8 @@ test('a board done for the day never enters the stage — not even one Ling show
     const html = cardHtml({ card: 'board', id: 'danfang-nianyao-gu' }, { look, lang, words: WORDS[lang], boardFor: () => { throw new Error('no deal'); } });
     assert.match(html, new RegExp(WORDS[lang].gameDoneToday));
     assert.doesNotMatch(html, /data-tile|data-game/);
-    const game = { tasks: [{ id: 'wuziqi', title: '五子棋', kind: 'board', status: 'done', game: 'wuziqi', hosted: true }] };
-    assert.match(cardHtml({ card: 'board', id: 'wuziqi' }, { look: game, lang, words: WORDS[lang], boardFor: () => null }), new RegExp(WORDS[lang].gameDoneToday));
+    const game = { tasks: [{ id: 'luoshu', title: '洛书', kind: 'board', status: 'done', game: 'luoshu', hosted: true }] };
+    assert.match(cardHtml({ card: 'board', id: 'luoshu' }, { look: game, lang, words: WORDS[lang], boardFor: () => null }), new RegExp(WORDS[lang].gameDoneToday));
     // 论道 won or lost today: it says so, no 开始.
     for (const outcome of ['won', 'lost']) {
       const l = cardHtml({ card: 'lundao' }, { look: { lundao: { outcome, name: '对对联', need: 3, good: 3, misses: 0, max_misses: 3 } }, lang, words: WORDS[lang] });

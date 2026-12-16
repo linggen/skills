@@ -81,6 +81,8 @@
 // 土克水 · 只许挡 — and 撒豆冲关's) and the two games' counts; the item view only gains those levels' chips on what they use; the skill
 // view's seal entries count the new levels and list their levels in the new order; the story view equal. Read line by line, nothing
 // else moved. The two halves' captures are joined at their merge by a fresh capture.
+// Captured again (game · skill) when 象棋 · 拼图 · 五子棋 · 华容道 were taken out whole (Hanli 2026-12-16: 「全删」): their four sections and
+// levels gone from the 游戏 view and the 法术技能 view's 杀法 · 守和 section with them; the story and item views byte for byte equal.
 // A deliberate change to what the
 // page shows captures it again, in that commit.
 // Captured again (game) when 夺路's eight chase levels joined the dash series (2026-12-14): the 躲避障碍 section's count 45 → 53 关

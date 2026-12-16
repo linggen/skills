@@ -375,7 +375,7 @@ export function buildArtPacks(skill = DEFAULT_SKILL, opts = {}) {
       }
     });
   });
-  // A series' own levels (games.json `series.<game>.levels`: 华容道's ladder in its rows' looks, crowd · wali · rock) are dealt by realm
+  // A series' own levels (games.json `series.<game>.levels`: a ladder in its rows' looks) are dealt by realm
   // wherever the game is met (rules/series.mjs levelFor), from the first places on: the art they name is the whole game's — core.
   for (const [gid, spec] of Object.entries(gamesDoc.series ?? {})) for (const level of Array.isArray(spec?.levels) ? spec.levels : []) {
     walkJson(level, (s) => { for (const rel of artOf(s, { games: true })) claim(rel, SHARED, `games.json series.${gid} level ${level.id}: dealt by realm wherever ${gid} is met`); });

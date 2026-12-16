@@ -9,7 +9,6 @@ import fs from 'node:fs';
 import { WORDS, cardHtml } from '../scripts/cards.js';
 import { NUDGE_QUIET_MS, nudgeLineOf } from '../scripts/games/nudge.js';
 import { forget, frameHtml, moved, nudgeOf, setNudge, setPaused, shellFor, tickNudges, watchHands, wireShell } from '../scripts/games/shell.js';
-import * as huarong from '../scripts/games/huarong.js';
 
 const read = (p) => fs.readFileSync(new URL(p, import.meta.url), 'utf8');
 const SKILL = new URL('../', import.meta.url);
@@ -20,28 +19,15 @@ test('the quiet stretch starts at 40 s, and it is one named constant', () => {
   assert.equal(NUDGE_QUIET_MS, 40_000);
 });
 
-test('the wording follows the game\'s declared flag; the default is 「看玩法」', () => {
-  const how = { meta: {} }, step = { meta: { askStep: true } };
-  assert.equal(nudgeLineOf(how, 'zh'), '点 ? 看玩法');
-  assert.equal(nudgeLineOf(step, 'zh'), '点 ? 看下一步');
-  assert.equal(nudgeLineOf(how, 'en'), 'Tap ? for how to play');
-  assert.equal(nudgeLineOf(step, 'en'), 'Tap ? for the next step');
+test('the wording is one line, 「看玩法」, in both languages (华容道\'s 「看下一步」 left with it, 2026-12-16)', () => {
+  assert.equal(nudgeLineOf({ meta: {} }, 'zh'), '点 ? 看玩法');
+  assert.equal(nudgeLineOf({ meta: {} }, 'en'), 'Tap ? for how to play');
   assert.equal(nudgeLineOf(undefined, 'zh'), '点 ? 看玩法', 'a board with no module (炼丹\'s herbs) explains');
-  // …and the boards whose ask lights a move say so: 华容道 (every board with a `meta.ask` today).
-  for (const g of [huarong]) {
-    assert.equal(g.meta.askStep, true);
-    assert.equal(typeof g.meta.ask, 'function');
-    assert.equal(nudgeLineOf(g, 'zh'), '点 ? 看下一步');
-  }
 });
 
-test('lock: a game declares askStep only with an ask of its own, and no game with a meta.ask is left unsaid', () => {
+test('lock: no game declares askStep — the line has no second wording to pick', () => {
   const dir = new URL('../scripts/games/', import.meta.url);
-  for (const f of fs.readdirSync(dir).filter((n) => n.endsWith('.js'))) {
-    const src = read(`../scripts/games/${f}`);
-    if (/^\s*askStep:/m.test(src)) assert.match(src, /^\s*ask: \(state\)/m, `${f}: askStep needs its own meta.ask`);
-    if (/^\s*ask: \(state\)/m.test(src)) assert.match(src, /^\s*askStep:/m, `${f}: its ask gives a step or only explains — say which (askStep: true | false)`);
-  }
+  for (const f of fs.readdirSync(dir).filter((n) => n.endsWith('.js'))) assert.doesNotMatch(read(`../scripts/games/${f}`), /^\s*askStep:/m, `${f}: askStep is gone`);
 });
 
 test('on a frame: the slot is there and empty, the line comes after the stretch, goes on a hand, and is back after another stretch', () => {
@@ -97,14 +83,14 @@ test('not while paused or while a lead card stands; the pause is not a quiet str
 });
 
 test('the Mac\'s story card: the nudge rides the board\'s own ?, worded by its game, in both languages; none on a won board or a scene\'s own game', () => {
-  const task = { id: 'nk', title: '华容道', kind: 'board', game: 'huarong', status: 'offered' };
+  const task = { id: 'nk', title: '洛书', kind: 'board', game: 'luoshu', status: 'offered' };
   const look = { tasks: [task], lang: 'zh' };
   const ctx = (g, lang = 'zh', l = look) => ({ look: l, lang, words: WORDS[lang], qi: { st: 'full' }, boardFor: () => g });
-  const step = { mod: { ...huarong, meta: huarong.meta }, state: huarong.newGame('s', 1, {}) };
+  const zh = { mod: { meta: { id: 'x', name: { zh: '某局', en: 'A game' } }, html: () => '<i>b</i>', act: () => ({}), newGame: () => ({}) }, state: {} };
   forget('nk');
-  const a = cardHtml({ card: 'board', id: 'nk' }, ctx(step));
+  const a = cardHtml({ card: 'board', id: 'nk' }, ctx(zh));
   assert.match(a, /<span class="gshell-nudge" role="status"><\/span>/);
-  assert.equal(nudgeOf('nk', T0 + 3600e3), '点 ? 看下一步', '华容道 declares its ask gives a step');
+  assert.equal(nudgeOf('nk', T0 + 3600e3), '点 ? 看玩法', 'the one line, in Chinese');
   forget('nk');
   const plain = { mod: { meta: { id: 'x', name: { zh: '某局', en: 'A game' } }, html: () => '<i>b</i>', act: () => ({}), newGame: () => ({}) }, state: {} };
   cardHtml({ card: 'board', id: 'nk' }, ctx(plain, 'en'));
@@ -205,5 +191,5 @@ test('the nudge takes no tap and moves nothing: an overlay, a steady ring under 
 
 test('the phone\'s board packs carry the new module: host.js and shell.js import it', async () => {
   const { boardFiles } = await import('../tools/phone-board.mjs');
-  assert.ok(boardFiles('huarong').includes('scripts/games/nudge.js'), 'a pack of 华容道 holds nudge.js');
+  assert.ok(boardFiles('luoshu').includes('scripts/games/nudge.js'), 'a pack of 洛书 holds nudge.js');
 });

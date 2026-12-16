@@ -211,10 +211,10 @@ test('an errand done away from its giver stays in 待办, pointing at where it i
   assert.match(html(l), /data-go="yaoyuan"[^>]*>后山的野猪 · 药园</);
 });
 
-test('a board played once today is not the button: the 主页 never sends him straight back in (Hanli 10-27: 「拼图刚玩完, 又出来了」)', () => {
-  const s = { ...gate146(), plays: { day: '2026-10-27', ids: { pintu: 1 } } };
+test('a board played once today is not the button: the 主页 never sends him straight back in (Hanli 10-27: 「一局刚玩完, 又出来了」)', () => {
+  const s = { ...gate146(), plays: { day: '2026-10-27', ids: { luoshu: 1 } } };
   const l = look(s, content, ctx());
-  assert.ok(!(l.home.next.kind === 'board' && l.home.next.id === 'pintu'), JSON.stringify(l.home.next));
+  assert.ok(!(l.home.next.kind === 'board' && l.home.next.id === 'luoshu'), JSON.stringify(l.home.next));
 });
 
 test('at a sealed instance\'s door, walked off to 渡口: the 主页 says where the door is and what opens it, and where he stands (Hanli 10-27)', () => {

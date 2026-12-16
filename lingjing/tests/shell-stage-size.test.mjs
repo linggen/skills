@@ -2,7 +2,7 @@
 // 「这个游戏画面能调大一些吗」 — an 830×935 card, its field 790×730, the scene showing on both sides). On a Mac the stage
 // (#focus) is a size container: every board's `100dvh − --game-reserve` is the stage's 96% less only the card's chrome; a
 // hidden helper (结印's button) reserves nothing; the bar is one line over a landscape field; the how line one line.
-// Headless at 1466×1150 · 1280×800 · 1920×1080 (TD, 象棋, 斗法, 格斗): the TD's card 853×903 → 995×1005 at 1466.
+// Headless at 1466×1150 · 1280×800 · 1920×1080 (TD, 斗法, 格斗): the TD's card 853×903 → 995×1005 at 1466.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

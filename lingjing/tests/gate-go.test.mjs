@@ -9,12 +9,12 @@ const w = { ...WORDS.zh, xw: '修为', ls: '灵石', qi: '体力' };
 const gate = { step: '练气四层圆满', now: { step: '练气四层', progress: 48, of: 654 }, met: false };
 // His Look at 18:40, its `home` as the rules wrote it.
 const home = { gate: { step: '练气四层圆满', progress: 48, of: 654, short: 606, chores: 189, plays: 3 },
-  next: { kind: 'board', id: 'wuziqi', title: '五子 · 与人对弈', progress: 180 },
+  next: { kind: 'board', id: 'luoshu', title: '洛书 · 一局', progress: 180 },
   todo: [{ kind: 'gongke', id: 'cfo-import', title: '清点府库', means: '算账', progress: 189 }, { kind: 'wait', id: 'shouchao', title: '兽潮 · 第6潮', wait_min: 46 }] };
 
 test('no work to walk to: the card\'s ways are the boards, 功课, waits and 闭关 that earn 修为', () => {
   const html = gateCardHtml(gate, { work: null, home }, w, { lang: 'zh', words: w });
-  assert.match(html, /data-play="wuziqi">开局 · 五子 · 与人对弈 · 修为 \+180/);
+  assert.match(html, /data-play="luoshu">开局 · 洛书 · 一局 · 修为 \+180/);
   assert.match(html, /data-book[^>]*>算账 · 修为 \+189/);
   assert.match(html, /data-home-wait="[^"]+">兽潮 · 第6潮/);
   assert.match(html, /data-seclude-open>闭关/);
@@ -31,5 +31,5 @@ test('work to walk to keeps its one go; nothing at all falls back to the book', 
 test('the 事 book\'s 阶段任务 row, short with no work: the one next act that earns it', () => {
   const look = { stage_quest: { step: '练气四层圆满', now: gate.now, met: false, work: null }, home, quests: [], book: [] };
   const html = bookPopHtml({ look, lang: 'zh', words: w });
-  assert.match(html, /阶段任务 · 练气四层圆满[\s\S]*?data-play="wuziqi"/);
+  assert.match(html, /阶段任务 · 练气四层圆满[\s\S]*?data-play="luoshu"/);
 });

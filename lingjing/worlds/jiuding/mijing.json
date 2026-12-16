@@ -1150,7 +1150,7 @@
       "drops": "mijing-outer"
     }
   ],
-  "_kinds": "The rooms, Slay the Spire's: `fight` ones are the card 斗法 (rules/tasks.mjs duel, the run's door), `board` ones a small game (the room's task, dealt by the run), `pick` ones a choice on the run's own card. A room's kind is drawn in two steps (rules/mijing.mjs mapOf): something to play (`deals.weight`) or a pick kind by its `weight` (the first row is all play, the last before the 大妖 always holds a 灵泉, one 奇遇 past the first row); a play room's kind is then the flavour of the game it is dealt (`deals`: a card duel is a 妖兽's room — a 凶兽's now and then past the first row, `deals.elite` — 格斗 a 心魔's, a 塔防 a 守关, a puzzle a 机关 or a 阵, a tune a 古乐, a run a 险道). `beast`: a board room of a beast's flavour names the 重's 妖兽 it meets (rules/mijing.mjs goRoom). `minutes` about how long it plays (the run's 修为 is the minutes cleared, balance.json master.mijing). `mark` the one glyph the ink map draws. A fight room whose foe is a person (creatures.json `person`, or a `gender`) is named by `person` instead (七重's 老井 is no 凶兽).",
+  "_kinds": "The rooms, Slay the Spire's: `fight` ones are the card 斗法 (rules/tasks.mjs duel, the run's door), `board` ones a small game (the room's task, dealt by the run), `pick` ones a choice on the run's own card. A room's kind is drawn in two steps (rules/mijing.mjs mapOf): something to play (`deals.weight`) or a pick kind by its `weight` (the first row is all play, the last before the 大妖 always holds a 灵泉, one 奇遇 past the first row); a play room's kind is then the flavour of the game it is dealt (`deals`: a card duel is a 妖兽's room — a 凶兽's now and then past the first row, `deals.elite` — 格斗 a 心魔's, a 塔防 a 守关, a tune a 古乐, a run a 险道). `beast`: a board room of a beast's flavour names the 重's 妖兽 it meets (rules/mijing.mjs goRoom). `minutes` about how long it plays (the run's 修为 is the minutes cleared, balance.json master.mijing). `mark` the one glyph the ink map draws. A fight room whose foe is a person (creatures.json `person`, or a `gender`) is named by `person` instead (七重's 老井 is no 凶兽).",
   "kinds": {
     "yao": {
       "name": {
@@ -1194,24 +1194,6 @@
         "en": "Heart demon"
       },
       "mark": "魔",
-      "play": "board",
-      "minutes": 3
-    },
-    "jiguan": {
-      "name": {
-        "zh": "机关",
-        "en": "Mechanism"
-      },
-      "mark": "机",
-      "play": "board",
-      "minutes": 3
-    },
-    "zhen": {
-      "name": {
-        "zh": "阵",
-        "en": "Ward"
-      },
-      "mark": "阵",
       "play": "board",
       "minutes": 3
     },
@@ -1278,7 +1260,7 @@
       }
     }
   },
-  "_deals": "What a room with something to play plays (Hanli 2026-11-10: 「秘境里面每一步随机游戏类型吧, 每次都玩不同的游戏」). `weight` (top) the play rooms' share against the pick kinds' weights; `elite` the chance a card duel past the first row is a 凶兽's (the 重's `xiong`). `pool`: one row a game — `room` its flavour (a kind above), `task` the 秘境 board it deals (a `mijing` task; the card duel has none: the room's beast is the 重's `beasts`/`xiong`), `weight`, and the level by the 重: `lv_pool` names a list of pools.json (nine cells, 一重 first; a list in a cell is drawn by the run's seed; each a level of the game, `game.level` — the kit's level id, a ladder rung, or the games.json level), `level` (the module's own level, nine cells in the row: none today). A 塔防 room's level is made by its kit's tide maker (rules/mijing.mjs madeBoard); the pool's level is its fallback. A game with a series (games.json `series`: 夺路, 华容道, 拼图, 五子棋, 象棋残局) has no cells: the series deals its level by his realm, the 重 only raising the floor to the phase where the 重 opens (rules/series.mjs levelFor). `guan_fair`: the share of plays a first-time human wins such a room's level, `first` at 一重 falling evenly to `last` at the last 重 (Hanli 2026-12-06: 「秘境五重 · 九格崖 · 守关 · 崖沿 有点太简单了」 → 「九重新手赢六成」; rules/mijing.mjs fairAt asks the maker for it, games/tide-fair.js turns the night to it; 兽潮's nights are not asked). `phone: false` keeps a game out of a run begun on the phone (tools/phone/board-kit.json lists what the phone hosts; tests/mijing-deals.test.mjs checks the two agree). A run deals each game once, seeded by the run (a reload never changes a room); a run longer than the pool draws it again, never the game of a room just before. The 大妖 is the 重's card duel, outside the pool. 洛书 is not a deal: every 九宫 is the one square turned (Hanli 10-19: 「9宫格出现一次就可以了」 — played once, at 洛书门). 药园捉虫 (rain) is not a deal: its board speaks the herb garden throughout (闵丹师, the hens, the seedlings — the level's `lines`); a 秘境 form needs lines of its own. 结印 is not a deal: alone it needs a camera (games/jieyin.js leaves without one); in the 塔防 boards it is their dock, offered only where a camera is.",
+  "_deals": "What a room with something to play plays (Hanli 2026-11-10: 「秘境里面每一步随机游戏类型吧, 每次都玩不同的游戏」). `weight` (top) the play rooms' share against the pick kinds' weights; `elite` the chance a card duel past the first row is a 凶兽's (the 重's `xiong`). `pool`: one row a game — `room` its flavour (a kind above), `task` the 秘境 board it deals (a `mijing` task; the card duel has none: the room's beast is the 重's `beasts`/`xiong`), `weight`, and the level by the 重: `lv_pool` names a list of pools.json (nine cells, 一重 first; a list in a cell is drawn by the run's seed; each a level of the game, `game.level` — the kit's level id, a ladder rung, or the games.json level), `level` (the module's own level, nine cells in the row: none today). A 塔防 room's level is made by its kit's tide maker (rules/mijing.mjs madeBoard); the pool's level is its fallback. A game with a series (games.json `series`: 夺路) has no cells: the series deals its level by his realm, the 重 only raising the floor to the phase where the 重 opens (rules/series.mjs levelFor). `guan_fair`: the share of plays a first-time human wins such a room's level, `first` at 一重 falling evenly to `last` at the last 重 (Hanli 2026-12-06: 「秘境五重 · 九格崖 · 守关 · 崖沿 有点太简单了」 → 「九重新手赢六成」; rules/mijing.mjs fairAt asks the maker for it, games/tide-fair.js turns the night to it; 兽潮's nights are not asked). `phone: false` keeps a game out of a run begun on the phone (tools/phone/board-kit.json lists what the phone hosts; tests/mijing-deals.test.mjs checks the two agree). A run deals each game once, seeded by the run (a reload never changes a room); a run longer than the pool draws it again, never the game of a room just before. The 大妖 is the 重's card duel, outside the pool. 洛书 is not a deal: every 九宫 is the one square turned (Hanli 10-19: 「9宫格出现一次就可以了」 — played once, at 洛书门). 药园捉虫 (rain) is not a deal: its board speaks the herb garden throughout (闵丹师, the hens, the seedlings — the level's `lines`); a 秘境 form needs lines of its own. 结印 is not a deal: alone it needs a camera (games/jieyin.js leaves without one); in the 塔防 boards it is their dock, offered only where a camera is.",
   "deals": {
     "weight": 80,
     "elite": 0.2,
@@ -1471,8 +1453,8 @@
         "en": "Still heart"
       },
       "does": {
-        "zh": "机关和守关只折一半气血。",
-        "en": "Mechanisms and passes cost half the Life."
+        "zh": "守关只折一半气血。",
+        "en": "Passes cost half the Life."
       },
       "hurt": 0.5
     }

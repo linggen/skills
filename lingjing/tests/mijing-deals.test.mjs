@@ -6,7 +6,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { loadContent } from '../scripts/content.mjs';
-import { newState, boardMinutes, fitWorld } from '../scripts/state.mjs';
+import { newState, boardMinutes } from '../scripts/state.mjs';
 import { look, playTo, task, win } from '../scripts/rules.mjs';
 import { VERBS } from '../scripts/rules/verbs.mjs';
 import { dealPool, fairAt, mapOf, nextRooms } from '../scripts/rules/mijing.mjs';
@@ -74,8 +74,8 @@ test('the pool: each deal a kind\'s flavour and a 秘境 task (the card duel non
     const cells = new Set(['lv', 'level', 'ai'].flatMap(f => [cellsOf(d, f)].flat(2)).filter(v => v != null));
     assert.ok(boardVaries(t) || TIDES[t.game] || cells.size > 1, `${d.id}: a board that plays the same each time`);
   }
-  // The kinds the deals brought in (阵 · 古乐 · 险道): their minutes the measured minutes of their games (state.mjs boardMinutes).
-  for (const k of ['zhen', 'yue', 'xian']) {
+  // The kinds the deals brought in (古乐 · 险道): their minutes the measured minutes of their games (state.mjs boardMinutes).
+  for (const k of ['yue', 'xian']) {
     const games = D.pool.filter(d => d.room === k).map(d => content.games.games.find(g => g.id === gameOf(d) && !g.cut && !g.replaced) ?? { id: gameOf(d) });
     assert.ok(games.length, k);
     assert.equal(M.kinds[k].minutes, Math.round(games.reduce((t, g) => t + boardMinutes(content, g), 0) / games.length), `${k}: minutes as its games play`);
@@ -114,72 +114,15 @@ test('every deal plays at a valid level in every 重: Look\'s row for the room, 
       const g = mods[t.game].newGame(`lint|${row.deal.seed}`, row.level ?? 1, row.deal);
       const said = JSON.stringify(row.deal.levels ?? null);
       assert.ok(!/药园|沈小满|秘境开门/.test(said), `${where}: no story row's words — ${said.slice(0, 120)}`);
-      // A knob series' room (games.json `series`, rules/series.mjs knobDeal): the level's knob reaches the board as it is.
-      // Where the series has nothing for him at this 重 (its floor past every level of his phase), the room deals none: a
-      // fresh map never draws it there (rules/mijing.mjs enterRun `keep`).
-      const k = b.knob ?? {}, series = content.games.series?.[t.game];
+      // A game with a series: where the series has nothing for him at this 重 (its floor past every level of his phase), the
+      // room deals none: a fresh map never draws it there (rules/mijing.mjs enterRun `keep`).
+      const series = content.games.series?.[t.game];
       if (series && b.lv == null) { assert.ok(seriesShut(content, s, t, { now: NOW, floor: tierFloor(content, tier) }), `${where}: no level, yet the series has one`); continue; }
-      if (series?.knob) assert.ok(b.lv && Object.keys(k).length, `${where}: a level of the series and its knob (${b.lv})`);
-      if (t.game === 'huarong') { assert.equal(g.grid, k.grid, where); assert.equal(g.lv?.id, b.lv, where); assert.equal(g.par, k.par, where); }
-      else if (t.game === 'pintu') {
-        assert.deepEqual([g.n, g.par, g.peek], [k.n, k.par, k.peek ? k.peek * 1000 : undefined], where);
-        assert.ok(row.deal.pics?.length === 1 && g.pic.src === row.deal.pics[0].src && g.pic.src.endsWith(tier.backdrop), `${where}: the 重's own painting`);
-      }
-      else if (t.game === 'wuziqi') assert.equal(g.ai, k.ai, where);
-      else if (t.game === 'rain') assert.equal(row.deal.levels?.[0]?.id, b.lv, where);
+      if (t.game === 'rain') assert.equal(row.deal.levels?.[0]?.id, b.lv, where);
       else if (t.game === 'dash') { assert.ok(g.live && g.level?.id === b.lv, `${where}: ${b.lv} plays`); assert.ok(!g.level.say && !g.level.end, `${where}: the story's lines off`); }
       else if (t.game === 'taiko' || t.game === 'fuqin') assert.ok(g.live && g.level?.id === b.lv, `${where}: ${b.lv} plays`);
       else assert.fail(`${where}: a game the lint does not know (${t.game}) — add its check`);
     }
-  }
-});
-
-// A room dealt before a knob series changed its knob (华容道's `rung` · `layout`, before 2026-12-11) holds the old knob on the save:
-// fitWorld lays the level's knob again as the series lays it now (state.mjs knobCarry), so the page plays it with no second reader;
-// a level the series no longer has lets its knob go, and the board still opens.
-test('an old-format 秘境 deal in a save is dealt again on load: 华容道\'s rung · layout becomes its level\'s grid, an unknown level\'s knob is let go', async () => {
-  const d = D.pool.find(x => taskOf(x.task)?.game === 'huarong');
-  const s = intoDeal(inRun(4, 'old-knob'), d);
-  const b = s.mijing.run.room.board;
-  assert.ok(b.lv && b.knob?.grid, 'dealt in the knob of today');
-  const L = content.games.series.huarong.levels.find(l => l.id === 'huarong-r2b');
-  const hr = await import('../scripts/games/huarong.js');
-  for (const [lv, old, want] of [['huarong-r2b', { rung: 2, layout: 1 }, L.grid], ['huarong-gone', { rung: 2, layout: 1 }, null]]) {
-    const saved = structuredClone(s);
-    saved.mijing.run.room.board = { ...b, lv, knob: old };
-    const fit = fitWorld(saved, content);
-    const got = fit.mijing.run.room.board;
-    assert.deepEqual(got.knob, want ? { grid: L.grid, par: L.par } : undefined, lv);
-    const row = look(fit, content, ctx()).tasks.find(x => x.id === d.task);
-    const g = hr.newGame(`old|${row.deal.seed}`, row.level ?? 1, row.deal);
-    if (want) assert.equal(g.grid, want, `${lv}: its level's grid`);
-    else assert.ok(hr.okGrid(g.grid), `${lv}: a board all the same`);
-    assert.equal(row.deal.rung, undefined);
-  }
-});
-
-test('an old-format 秘境 拼图 deal in a save (`rung`, before 2026-12-12) is dealt again on load: its level\'s grid, turns and incense', async () => {
-  const d = D.pool.find(x => taskOf(x.task)?.game === 'pintu');
-  const s = intoDeal(inRun(4, 'old-pintu'), d);
-  const b = s.mijing.run.room.board;
-  const L = content.games.series.pintu.levels.find(l => l.id === 'pintu-r3');
-  const pt = await import('../scripts/games/pintu.js');
-  const saved = structuredClone(s);
-  saved.mijing.run.room.board = { ...b, lv: 'pintu-r3', knob: { rung: 3 } };
-  const fit = fitWorld(saved, content);
-  assert.deepEqual(fit.mijing.run.room.board.knob, { n: L.n, swaps: L.swaps, turned: L.turned, par: L.par });
-  const row = look(fit, content, ctx()).tasks.find(x => x.id === d.task);
-  const g = pt.newGame(`old|${row.deal.seed}`, row.level ?? 1, row.deal);
-  assert.deepEqual([g.n, g.par, pt.least(g)], [4, L.par, pt.fewestOf(L)]);
-  assert.equal(row.deal.rung, undefined);
-});
-
-test('a 秘境 room dealt by a knob series today is left as it is on load (knobCarry touches only a knob its series no longer names)', () => {
-  const knobbed = D.pool.filter(d => content.games.series?.[taskOf(d.task)?.game]?.knob);
-  assert.ok(knobbed.length >= 4, knobbed.map(d => d.id).join());
-  for (const d of knobbed) for (const tier of [1, 4, 9]) {
-    const s = intoDeal(inRun(tier, `fit-${d.id}`), d);
-    assert.deepEqual(fitWorld(structuredClone(s), content).mijing.run.room.board, s.mijing.run.room.board, `${d.id} at ${tier}`);
   }
 });
 
@@ -254,7 +197,7 @@ test('over 200 seeds a 重: the card duel is one game of the pool (was about two
 });
 
 test('a run longer than the pool draws it again — each round once, never the game of a room that leads in', () => {
-  const small = { ...content, mijing: { ...M, deals: { ...D, pool: D.pool.filter(d => ['duel', 'huarong', 'wuziqi'].includes(d.id)) } } };
+  const small = { ...content, mijing: { ...M, deals: { ...D, pool: D.pool.filter(d => ['duel', 'taiko', 'fuqin'].includes(d.id)) } } };
   const big = { ...M.tiers[8], layers: 4, rooms: 8 };
   for (let k = 0; k < 100; k++) {
     const map = mapOf(small, big, `small-${k}`), rooms = map.layers.flat();

@@ -7,17 +7,17 @@ import fs from 'node:fs';
 import { spentBoard, putBoardAway } from '../scripts/board-deal.js';
 
 test('a refused win takes down the play, restores the stage and shows the refusal', () => {
-  const boards = new Map([['wuziqi', { sent: true, state: { won: true } }]]);
-  const view = { opened: { id: 'wuziqi' }, focus: [{ card: 'board', id: 'wuziqi' }], left: [] };
+  const boards = new Map([['luoshu', { sent: true, state: { won: true } }]]);
+  const view = { opened: { id: 'luoshu' }, focus: [{ card: 'board', id: 'luoshu' }], left: [] };
   const stopped = [], forgotten = [];
-  const patch = putBoardAway('wuziqi', view, { place: { id: 'fantang' }, scene: { id: 's' } }, boards,
+  const patch = putBoardAway('luoshu', view, { place: { id: 'chaifang' }, scene: { id: 's' } }, boards,
     id => stopped.push(id), id => forgotten.push(id), '不在这里');
-  assert.deepEqual(stopped, ['wuziqi']);
-  assert.deepEqual(forgotten, ['wuziqi']);
-  assert.equal(boards.has('wuziqi'), false);
+  assert.deepEqual(stopped, ['luoshu']);
+  assert.deepEqual(forgotten, ['luoshu']);
+  assert.equal(boards.has('luoshu'), false);
   assert.equal(patch.opened, null);
   assert.deepEqual(patch.focus, []);
-  assert.deepEqual(patch.left, [{ id: 'wuziqi', place: 'fantang', scene: 's' }]);
+  assert.deepEqual(patch.left, [{ id: 'luoshu', place: 'chaifang', scene: 's' }]);
   assert.equal(patch.doNote, '不在这里');
 });
 

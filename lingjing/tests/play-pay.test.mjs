@@ -80,7 +80,7 @@ test('古四 at 146/470: the place games at 沉鼎观 each pay their formula num
     assert.equal(d.state.stamina, 100 - cost, `${id}: ${cost} 体力`);
     s = d.state; plays += 1;
   }
-  // The drawer's practice pool lost its puzzle boards (Hanli 2026-12-15: 华容道 · 五子棋 · 拼图 · 象棋 · 炼丹 out), so at 古四 one board
+  // The drawer's practice pool lost its puzzle boards (Hanli 2026-12-15 and 12-16: the puzzle boards out), so at 古四 one board
   // stands where three did; the formula is what this holds.
   assert.ok(plays >= 1, `${plays} plays`);
   // The layer asks sittings now (Hanli's formula): what is left of 一层 is more than a sitting's 100 体力 of boards.
@@ -90,7 +90,7 @@ test('古四 at 146/470: the place games at 沉鼎观 each pay their formula num
 test('a board lost costs its 体力 in full (it was played; the coordinator for Hanli, 2026-11-04); the story\'s own board nothing', () => {
   let s = playTo(content, newState(content, 'zh', NOW), 'wm-chaifang', { now: NOW, policy: 'skip' }).state;
   s = { ...s, tier: 'qi', step: 1, progress: 146, stamina: 100 };
-  const m = move(s, content, ctx, { place: 'zhishi' });
+  const m = move(s, content, ctx, { place: 'chaifang' });
   if (m.result.ok) s = { ...m.state, stamina: 100 };
   const id = gamesToday(content, placeOf(content, s.place), NOW).find((x) => content.tasks.tasks.find((t) => t.id === x)?.hosted);
   assert.ok(id, 'a hosted board here');

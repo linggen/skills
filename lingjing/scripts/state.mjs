@@ -2,7 +2,6 @@
 // the caller passes `now`.
 import { afterParts, parseAfter, readThrough, sceneBoards } from './rules/parts.mjs';
 import { herSlotsCarry, slotsCarry } from './rules/wear.mjs';
-import { knobDeal, seriesLevels } from './series-levels.mjs';
 
 export const FIRST_WORLD = 'jiuding'; // the world every save before worlds was playing
 
@@ -904,23 +903,6 @@ function seriesCarry(content, state) {
   return { series, climb };
 }
 
-/* A 秘境 room's board dealt by a knob series (rules/mijing.mjs withSeries keeps the level's knob on the run) whose knob the series
-   no longer names — 华容道's `rung` · `layout` before 2026-12-11, its `grid` · `par` · look now: dealt again from the level it
-   names, as the series lays it today (series-levels.mjs knobDeal); a level the series no longer has, its knob let go (the page
-   plays its own board). The fields to change, or null. */
-function knobCarry(content, state) {
-  const b = state.mijing?.run?.room?.board;
-  if (!b?.knob) return null;
-  const game = content.tasks?.tasks?.find(t => t.id === b.task)?.game, spec = game ? content.games?.series?.[game] : null;
-  if (!spec?.knob || Object.keys(b.knob).every(k => spec.knob.includes(k))) return null;
-  const level = seriesLevels(content, game).find(x => x.level.id === b.lv)?.level ?? null;
-  const knob = level ? knobDeal(content, game, level) : {};
-  const { knob: _, ...rest } = b;
-  const board = { ...rest, ...(Object.keys(knob).length ? { knob } : {}) };
-  const run = state.mijing.run;
-  return { mijing: { ...state.mijing, run: { ...run, room: { ...run.room, board } } } };
-}
-
 /* A save from before the curve (marked by v18, 2026-11-10): on every ladder it climbs (古's own `tier` · `step`, each line's
    `lines.<line>`) its 层 is kept and its bar read by its percent of the 层 — progress × new need ÷ old need, rounded; a full
    bar (圆满, or past the mark at a cap) stays as full or as far past, so a save waiting at a gate or a cliff still stands
@@ -1057,9 +1039,6 @@ export function fitWorld(saved, content) {
   // A game's old practice climb (`climb.<game>`) where the game is a series now: its rungs won are levels played (rules/series.mjs).
   const series = seriesCarry(content, state);
   if (series) state = { ...state, ...series };
-  // A 秘境 room's board holding a knob its series no longer names: laid again from its level (knobCarry).
-  const knob = knobCarry(content, state);
-  if (knob) state = { ...state, ...knob };
   const tier = tierOf(content, state.tier);
   const chapter = content.chapters[state.chapter];
   // A scene renamed since — the prologue rewrite of 2026-09-28 — goes to the

@@ -259,16 +259,16 @@ test('问签 is no small game (「问签不进抽屉」): never dealt, the tray\
 });
 
 test('an errand\'s board is still reached its own way (it is no drawer round, and pays the errand)', () => {
-  const Q = 'guan-cangjing-shai';
+  const Q = 'guan-chaifang-wood';
   let s = playTo(content, newState(content, 'zh', NOW), 'wm-chaifang', { now: NOW, policy: 'skip' }).state;
   s = { ...s, tier: 'qi', step: 1, progress: 100, stamina: 100, stamina_at: NOW.toISOString(), quests: { ...s.quests, [Q]: { took: '2026-10-20', have: {} } } };
-  s = ok(verb('move', s, { place: 'cangjing' }));
+  s = ok(verb('move', s, { place: 'chaifang' }));
   s = { ...s, stamina: 100, stamina_at: NOW.toISOString() };
-  const row = look(s, content, ctx()).tasks.find(t => t.id === 'huarong');
+  const row = look(s, content, ctx()).tasks.find(t => t.id === 'chaifang-huangshulang');
   assert.ok(row && row.status === 'offered' && !row.drawer, 'the errand\'s board stands, no round');
   assert.equal(row.practice, undefined, 'for the errand, not practice');
-  const w = ok(verb('win', s, { id: 'huarong', stars: 3 }));
-  const d = verb('task', w, { action: 'done', id: 'huarong' });
+  const w = ok(verb('win', s, { id: 'chaifang-huangshulang', stars: 3 }));
+  const d = verb('task', w, { action: 'done', id: 'chaifang-huangshulang' });
   ok(d);
   assert.equal(d.result.for, 'errand', 'counted for the errand');
   assert.equal(d.result.drawer, undefined);

@@ -9,7 +9,7 @@ import { lookahead } from '../tools/trial-sim.mjs';
 import { spawnSync } from 'node:child_process';
 import { act, battle, begin, effectOf, foeTurn, offers, tokenOf } from '../scripts/battle.js';
 import { lint, loadContent } from '../scripts/content.mjs';
-import { awayFit, dayKey, fitWorld, migrate, newState, settleStamina, STATE_VERSION, weekKey, staminaCost } from '../scripts/state.mjs';
+import { awayFit, dayKey, fitWorld, migrate, newState, settleStamina, STATE_VERSION, weekKey, staminaCost, boardCost } from '../scripts/state.mjs';
 import { chooseLang, inPlay, langNow, langOfTag, stateText, writeGlobalLang } from '../scripts/rules/language.mjs';
 import { oddsOf, rollOf, VERBS, fightSetup, hpMaxOf, greet, deck, deckFor, advance, meet, tapThen, thenFor, askOf, riddleOf, divine, fate, fateOf, duel, enter, go, judge, lang, leave, look, make, move, parseArgs, quest, refine, resolve, summarize, tame, task, trade, wake, win } from '../scripts/rules.mjs';
 import { beforeChapterOne, TO_SHANMEN, TO_WAIMEN, TO_HALL, TO_VALLEY, V1_BIRTH, walk } from './prologue.mjs';
@@ -28,6 +28,14 @@ const storyAt = (s, ctx) => paysOf(content, s, ctx.now, { table: 'story' }).prog
 process.env.LINGJING_STAMINA_LIMIT ??= '1';
 
 const content = beforeChapterOne(loadContent());
+// The puzzle boards that stood at these places left (2026-12-16). The tests of a place's hosted game and the notices that ask for
+// it need one to ask for: a kept board (药园's 捉虫) stands at them here, in this file only.
+const BOARD = 'yaoyuan-zhuochong';
+const BOARD_COST = boardCost(content, 'game', content.games.games.find(g => g.task === BOARD && !g.cut && !g.replaced));
+for (const id of ['yunlong', 'jieshi', 'sangjian', 'huaidu']) {
+  const p = Object.values(content.places).flatMap((d) => d.places).find((x) => x.id === id);
+  p.has = { ...(p.has ?? {}), games: [BOARD] };
+}
 /* A tier's thresholds as the world's balance.json sets them (数值系统: derived from the master table). */
 const TH = id => content.ladder.tiers.find(t => t.id === id).thresholds;
 // 夫诸 at the Si's north bank — the v1 prologue's creature scene, retired by
@@ -2647,7 +2655,6 @@ test('arriving is an event: the errand met there is told with what is seen, 交�
 
 test('榜文: a market posts one templated 差事 a day — near, winnable, rebuilt from its id', () => {
   // The day's draw is seeded by the save's name; this one pins the old seed, so the first posting is a walk or a subdue.
-  // 结丹中成 (core step 3): 五子棋 sits out from here (its ladder, 2026-12-11, reaches 结丹小成), so the pinned seed's first notice is a walk or a subdue.
   const base = { ...toOpenWorld(), name: '青玄', seed: '青玄', place: 'pengcheng', tier: 'core', step: 3, bag: {}, cast: ['fuzhu'] };
   const days = Array.from({ length: 14 }, (_, i) => ctx({ now: new Date(2026, 8, 11 + i, 12) }));
   const posted = days.map(at => look(base, content, at).offers.filter(o => o.id.startsWith('daily-')));
@@ -2738,7 +2745,7 @@ test('差事: taken at the giver, counted by the rules, handed in where he stand
   // (观内, 2026-10-15: the east wall's chores, beside the 令 already in hand.)
   let full = { ...turned.state, place: 'zhishi' };
   full = must(quest, full, { action: 'take', id: 'guan-chaifang-wood' }, at).state;
-  full = must(quest, full, { action: 'take', id: 'guan-zhishi-ledger' }, at).state;
+  full = must(quest, full, { action: 'take', id: 'guan-shouchao' }, at).state;
   assert.equal(look(full, content, at).offers, undefined, 'a full book is offered nothing');
   // and one put down makes room
   const lighter = must(quest, full, { action: 'drop', id: 'guan-chaifang-wood' }, at).state;
@@ -3208,25 +3215,21 @@ test('体力: walking costs by the road, an elite no more than a fight; empty, t
 // notice may ask for a nearby place's game.
 test('a place\'s game is practice there, paid by its minutes; an errand that asks for it takes the win and pays too', () => {
   const at = ctx();
-  // 筑基小成: a realm 五子棋's series deals (games.json series.wuziqi; past its top it sits out — and no notice asks for it).
   const s = { ...toOpenWorld(), place: 'yunlong', tier: 'foundation', step: 0, stamina: 100, stamina_at: NOW.toISOString() };
   // No errand asks: never standing here — as practice the 小游戏抽屉 deals it (rules/drawer.mjs, 2026-12-09).
-  assert.equal(look(s, content, at).tasks.find(t => t.id === 'wuziqi'), undefined);
-  refused(win, { ...s, place: 'sishui' }, { id: 'wuziqi' }, 'not-here', at);
+  assert.equal(look(s, content, at).tasks.find(t => t.id === BOARD), undefined);
+  refused(win, { ...s, place: 'sishui' }, { id: BOARD }, 'not-here', at);
   // A market's notice asks for it here: now it stands, for the errand.
   const asked = { ...s, quests: { 'daily-20260911-trial-yunlong': { took: '2026-09-11', have: {} } } };
-  const seen = look(asked, content, at).tasks.find(t => t.id === 'wuziqi');
+  const seen = look(asked, content, at).tasks.find(t => t.id === BOARD);
   assert.equal(seen?.status, 'offered');
-  assert.deepEqual([seen.game, seen.deal?.lv, seen.deal?.ai, seen.for_errand, seen.pays], ['wuziqi', 'wuziqi-chuxiansheng-4', undefined, true, null], '筑基小成 plays the phase\'s first level (褚先生\'s 习题, five stones: the lowest score, then id); the errand pays');
-  // At 结丹中成 the series has no rival for him (its top, 筑基大成, is below his window): the board sits out, here and for the notice.
-  assert.equal(look({ ...asked, tier: 'core', step: 3 }, content, at).tasks.find(t => t.id === 'wuziqi'), undefined);
-  refused(win, { ...asked, place: 'sishui' }, { id: 'wuziqi' }, 'not-here', at);
-  const won = must(win, asked, { id: 'wuziqi' }, at);
-  const done = must(task, won.state, { action: 'done', id: 'wuziqi' }, at);
+  assert.deepEqual([seen.game, seen.for_errand, seen.pays], ['rain', true, null], 'the errand\'s board stands for it, unpaid as practice');
+  const won = must(win, asked, { id: BOARD }, at);
+  const done = must(task, won.state, { action: 'done', id: BOARD }, at);
   assert.ok(done.result.paid?.progress > 0, 'the game pays by its minutes (2026-10-27)');
   assert.deepEqual(done.result.handed.map(h => h.id), ['daily-20260911-trial-yunlong']);
   assert.ok(done.result.handed[0].paid.wealth > 0, 'the notice pays — stones: a game for the board is 杂役');
-  assert.equal(done.state.stamina, 100 - staminaCost(content, 'game'), 'a game\'s 体力');
+  assert.equal(done.state.stamina, 100 - BOARD_COST, 'the game\'s own 体力 (state.mjs boardCost)');
 });
 
 test('a market notice can ask for a nearby place\'s game, and a win there meets it', () => {
@@ -3355,26 +3358,26 @@ test('论道 in Progress: open, Yinyue sees the prompt and her help rule; closed
   assert.equal(prog({ ...open.state, lundao: { ...l, outcome: 'won' } }).lundao, undefined, 'won, closed');
 });
 
-// His screen 2026-09-23: a notice for 碣石's 洛书 put the board on the stage at 邺城 (碣石 hosts 五子棋 since 10-19).
+// His screen 2026-09-23: a notice for 碣石's 洛书 put the board on the stage at 邺城.
 test('a notice for a place\'s game opens it only at that place', () => {
   const at = ctx();
   const s = { ...toOpenWorld(), place: 'ye', tier: 'foundation', step: 0, quests: { 'daily-20260911-trial-jieshi': { took: '2026-09-11', have: {} } } };
-  assert.ok(!look(s, content, at).tasks.some(t => t.id === 'wuziqi'), 'not at 邺城');
-  refused(win, s, { id: 'wuziqi' }, 'not-here', at);
+  assert.ok(!look(s, content, at).tasks.some(t => t.id === BOARD), 'not at 邺城');
+  refused(win, s, { id: BOARD }, 'not-here', at);
   const there = { ...s, place: 'jieshi' };
-  assert.equal(look(there, content, at).tasks.find(t => t.id === 'wuziqi')?.status, 'offered');
-  const done = must(task, must(win, there, { id: 'wuziqi' }, at).state, { action: 'done', id: 'wuziqi' }, at);
+  assert.equal(look(there, content, at).tasks.find(t => t.id === BOARD)?.status, 'offered');
+  const done = must(task, must(win, there, { id: BOARD }, at).state, { action: 'done', id: BOARD }, at);
   assert.ok(done.state.quests['daily-20260911-trial-jieshi'].done_at, 'the win there meets the notice');
 });
 
-// His 五子棋, 2026-09-23: won at 桑间, handed in by Ling after a queued move to 彭城.
+// His game, 2026-09-23: won at 桑间, handed in by Ling after a queued move to 彭城.
 test('a hosted game won is counted even if he has walked on before it is handed in', () => {
   const at = ctx();
   const s = { ...toOpenWorld(), place: 'sangjian', tier: 'foundation', step: 0, quests: { 'daily-20260911-trial-sangjian': { took: '2026-09-11', have: {} } } };
-  const won = must(win, s, { id: 'wuziqi' }, at);
-  const paid = must(task, { ...won.state, place: 'pengcheng' }, { action: 'done', id: 'wuziqi' }, at);
+  const won = must(win, s, { id: BOARD }, at);
+  const paid = must(task, { ...won.state, place: 'pengcheng' }, { action: 'done', id: BOARD }, at);
   assert.ok(paid.result.handed[0].paid.wealth > 0);
-  refused(task, { ...paid.state }, { action: 'done', id: 'wuziqi' }, 'not-offered', at);
+  refused(task, { ...paid.state }, { action: 'done', id: BOARD }, 'not-offered', at);
 });
 
 // His screen 2026-09-23: at 0, one point back 3 minutes later started a 12-point
@@ -3781,23 +3784,23 @@ test('装备入局: a 符 in the bag is in hand at the door, and a 符 played is
 
 test('a hosted game costs a step\'s 体力 when it is counted; with the pool empty the win waits, and is counted once it refills', () => {
   const at = ctx();
-  const cost = staminaCost(content, 'game');
-  assert.equal(cost, Math.round(content.balance.model.practice.minutes), 'its minutes: 1 体力 ≈ 1 分钟');
+  const cost = BOARD_COST;
+  assert.ok(cost >= 1, 'its own minutes: 1 体力 ≈ 1 分钟 (play_pay.minutes)');
   const s = { ...toOpenWorld(), place: 'sangjian', tier: 'foundation', step: 0, stamina: 100, stamina_at: NOW.toISOString(), quests: { 'daily-20260911-trial-sangjian': { took: '2026-09-11', have: {} } } };
-  const won = must(win, s, { id: 'wuziqi' }, at);
+  const won = must(win, s, { id: BOARD }, at);
   assert.equal(won.state.stamina, 100, 'the win itself is only witnessed');
-  const paid = must(task, won.state, { action: 'done', id: 'wuziqi' }, at);
+  const paid = must(task, won.state, { action: 'done', id: BOARD }, at);
   assert.equal(paid.state.stamina, 100 - cost);
   assert.ok(paid.result.handed[0].paid.wealth > 0);
   // Empty: refused, the win kept — still refused while the pool refills
   // (rest = max: the player is away until it is whole, refill_hours); then counted.
   const empty = { ...won.state, stamina: 0, resting: true, stamina_at: NOW.toISOString() };
-  const r = refused(task, empty, { action: 'done', id: 'wuziqi' }, 'no-stamina', at);
+  const r = refused(task, empty, { action: 'done', id: BOARD }, 'no-stamina', at);
   assert.ok(r.say);
   const H = content.rewards.stamina.refill.seclusion_hours * 3600_000;
-  refused(task, empty, { action: 'done', id: 'wuziqi' }, 'no-stamina', ctx({ now: new Date(NOW.getTime() + H * 3) }));
+  refused(task, empty, { action: 'done', id: BOARD }, 'no-stamina', ctx({ now: new Date(NOW.getTime() + H * 3) }));
   const later = ctx({ now: new Date(NOW.getTime() + H) });
-  assert.ok(must(task, awayFit(content, { ...empty, last_seen: NOW.toISOString() }, later.now), { action: 'done', id: 'wuziqi' }, later).result.handed[0].paid.wealth > 0);
+  assert.ok(must(task, awayFit(content, { ...empty, last_seen: NOW.toISOString() }, later.now), { action: 'done', id: BOARD }, later).result.handed[0].paid.wealth > 0);
   // A task that is not a hosted game (the story's 二试) stays free.
   const story = { ...walk(start(), TO_HALL.slice(0, TO_HALL.findIndex(([v, a]) => v === 'win' && a.id === 'gate-luoshu')), content, NOW), stamina: 100, stamina_at: NOW.toISOString() };
   const first = must(task, must(win, story, { id: 'gate-luoshu' }).state, { action: 'done', id: 'gate-luoshu' });

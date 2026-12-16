@@ -69,7 +69,7 @@ test('gating: he roams every 观 place; below the mountain is refused with the r
 test('errands: the east wall offers the 观\'s chores and the tags below the mountain; nothing beyond his realm', () => {
   const s = must(move, roaming(), { place: 'zhishi' });
   const ids = look(s, content, ctx()).offers.map((o) => o.id);
-  for (const id of ['guan-chaifang-wood', 'guan-zhishi-ledger', 'guan-cangjing-shai', 'xu-dushu-boat', 'xu-elder-herb', 'xu-yunlong-herbs']) assert.ok(ids.includes(id), `${id} in ${ids}`);
+  for (const id of ['guan-chaifang-wood', 'guan-shouchao', 'xu-elder-herb', 'xu-yunlong-herbs']) assert.ok(ids.includes(id), `${id} in ${ids}`);
   assert.ok(!ids.includes('xu-lvliang-look'), '吕梁洪 is beyond 练气 — its tag waits');
   // chores pay 灵石, the night's work 修为 (the numbers are the economy's)
   const all = content.quests;
@@ -78,27 +78,27 @@ test('errands: the east wall offers the 观\'s chores and the tags below the mou
   let c = must(quest, s, { action: 'take', id: 'guan-chaifang-wood' });
   c = fresh(must(move, c, { place: 'chaifang' }));
   // the board is titled by the errand it is opened for, not the task's own 「走出秘境」 (2026-10-15 play-test)
-  const board = task(c, content, ctx(), { action: 'list' }).result.tasks.find((t) => t.id === 'huarong');
-  assert.equal(board.title, '华容道 · 码柴');
-  c = must(win, c, { id: 'huarong' }); c = must(task, c, { action: 'done', id: 'huarong' });
+  const board = task(c, content, ctx(), { action: 'list' }).result.tasks.find((t) => t.id === 'chaifang-huangshulang');
+  assert.match(board.title, /码柴/);
+  c = must(win, c, { id: 'chaifang-huangshulang' }); c = must(task, c, { action: 'done', id: 'chaifang-huangshulang' });
   assert.ok(c.quests['guan-chaifang-wood'].done_at, 'stacked, it hands itself in');
 });
 
 test('the 令: taken at the 执事堂, the road to that one place opens; one at a time; spent once done and back inside', () => {
   let s = must(move, roaming(), { place: 'zhishi' });
-  s = must(quest, s, { action: 'take', id: 'xu-dushu-boat' });
-  assert.equal(s.pass.to, 'dukou');
-  assert.ok(s.pass.places.includes('dukou'));
-  assert.equal(look(s, content, ctx()).place.pass.to.id, 'dukou');
+  s = must(quest, s, { action: 'take', id: 'xu-yunlong-herbs' });
+  assert.equal(s.pass.to, 'yunlong');
+  assert.ok(s.pass.places.includes('yunlong'));
+  assert.equal(look(s, content, ctx()).place.pass.to.id, 'yunlong');
   const two = refused(quest, s, { action: 'take', id: 'xu-elder-herb' }, 'pass-held');
   assert.match(two.say, /令/);
   assert.ok(!look(s, content, ctx()).offers.some((o) => o.id === 'xu-elder-herb'), 'a second tag is not offered while one hangs at his belt');
   // down the mountain — only that way
-  s = fresh(must(move, s, { place: 'dukou' }));
-  assert.equal(s.place, 'dukou');
+  s = fresh(must(move, s, { place: 'yunlong' }));
+  assert.equal(s.place, 'yunlong');
   refused(move, s, { place: 'sishui' }, 'road-closed');
-  s = must(win, s, { id: 'huarong' }); s = must(task, s, { action: 'done', id: 'huarong' });
-  assert.ok(s.quests['xu-dushu-boat'].done_at, 'the boat hauled, it hands itself in where he stands');
+  s = must(win, s, { id: 'yunlong-nianyao' }); s = must(task, s, { action: 'done', id: 'yunlong-nianyao' });
+  assert.ok(s.quests['xu-yunlong-herbs'].done_at, 'the herbs ground, it hands itself in where he stands');
   assert.ok(s.pass, 'done, but still below: the way home stays open');
   s = fresh(must(move, s, { place: 'waimen' }));
   assert.equal(s.place, 'waimen');
@@ -116,9 +116,9 @@ test('the 令: taken at the 执事堂, the road to that one place opens; one at 
 
 test('a 令 put down below the mountain still lets him walk home — never stranded', () => {
   let s = must(move, roaming(), { place: 'zhishi' });
-  s = must(quest, s, { action: 'take', id: 'xu-dushu-boat' });
-  s = fresh(must(move, s, { place: 'dukou' }));
-  s = must(quest, s, { action: 'drop', id: 'xu-dushu-boat' });
+  s = must(quest, s, { action: 'take', id: 'xu-yunlong-herbs' });
+  s = fresh(must(move, s, { place: 'yunlong' }));
+  s = must(quest, s, { action: 'drop', id: 'xu-yunlong-herbs' });
   s = fresh(must(move, s, { place: 'waimen' }));
   s = must(move, s, { place: 'shanmen' });
   assert.equal(s.pass, undefined);
@@ -135,9 +135,9 @@ test('an old save standing below the mountain without a 令 is put back at 外�
   assert.equal(on.place, 'fantang');
   assert.equal(look(on, content, ctx()).place.returned, undefined);
   // an older save that took a tag below the mountain before the wall is given its 令
-  const held = { ...roaming(), place: 'waimen', quests: { 'xu-dushu-boat': { took: '2026-09-28', have: {} } } };
-  assert.equal(look(held, content, ctx()).place.pass.to.id, 'dukou');
-  assert.equal(must(move, held, { place: 'dukou' }).place, 'dukou');
+  const held = { ...roaming(), place: 'waimen', quests: { 'xu-yunlong-herbs': { took: '2026-09-28', have: {} } } };
+  assert.equal(look(held, content, ctx()).place.pass.to.id, 'yunlong');
+  assert.equal(must(move, held, { place: 'yunlong' }).place, 'yunlong');
 });
 
 test('the story opens its own way: the 秘境\'s 石门 while its scene is ahead', () => {

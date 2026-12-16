@@ -1,12 +1,12 @@
 // A won board off the story's own stage ends on something to do next (Hanli 10-27, live: 周衡's errand 「陪下一盘」 won,
-// the 五子棋 sat 「成了。★★☆」 under the title 「炼丹」 with 问询 and no way on).
+// the board sat 「成了。★★☆」 under the title 「炼丹」 with 问询 and no way on).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { loadContent } from '../scripts/content.mjs';
-import { look, quest, task, win } from '../scripts/rules.mjs';
+import { look, move, quest, task, win } from '../scripts/rules.mjs';
 import { WORDS, cardHtml } from '../scripts/cards.js';
-import * as wuziqi from '../scripts/games/wuziqi.js';
+import * as luoshu from '../scripts/games/luoshu.js';
 
 const content = loadContent();
 const NOW = new Date('2026-10-27T07:00:00-03:00');
@@ -17,23 +17,24 @@ test('the errand board won: the errand is handed in, the stage holds 交差 and 
   // A save at 09-year standing in the 执事堂.
   let s = JSON.parse(fs.readFileSync(new URL('./fixtures/saves/zhishi-09year.json', import.meta.url), 'utf8')).state;
   assert.equal(s.place, 'zhishi');
-  s = must(quest, s, { id: 'guan-zhishi-ledger', action: 'take' });
-  s = must(win, s, { id: 'wuziqi' });
-  const done = task(s, content, ctx, { action: 'done', id: 'wuziqi' });
+  s = must(quest, s, { id: 'guan-chaifang-wood', action: 'take' });
+  s = must(move, s, { place: 'chaifang' });
+  s = must(win, s, { id: 'chaifang-huangshulang' });
+  const done = task(s, content, ctx, { action: 'done', id: 'chaifang-huangshulang' });
   assert.ok(done.result.ok);
-  assert.equal(done.result.handed?.[0]?.id, 'guan-zhishi-ledger', 'the errand handed in on the win, 周衡\'s line with it');
-  assert.match(done.result.handed[0].done, /眼睛是换过来了/);
+  assert.equal(done.result.handed?.[0]?.id, 'guan-chaifang-wood', 'the errand handed in on the win, 周衡\'s line with it');
+  assert.match(done.result.handed[0].done, /账平了/);
   const l = look(done.state, content, ctx);
   const cards = l.stage.map((c) => c.card);
-  assert.ok(cards.includes('handed'), '交差 · 陪下一盘 on the stage');
+  assert.ok(cards.includes('handed'), '交差 · 码柴 on the stage');
   assert.ok(cards.includes('goal'), 'and what waits next');
-  assert.ok(!l.stage.some((c) => c.card === 'board' && c.id === 'wuziqi'), 'the won board is not dealt again');
+  assert.ok(!l.stage.some((c) => c.card === 'board' && c.id === 'chaifang-huangshulang'), 'the won board is not dealt again');
 });
 
 test('a board whose task has left Look keeps its own title, never 「炼丹」', () => {
-  const g = { taskId: 'wuziqi', mod: wuziqi, state: wuziqi.newGame('t') };
-  const html = cardHtml({ card: 'board', id: 'wuziqi' }, { look: { tasks: [], scene: null }, lang: 'zh', words: WORDS.zh, boardFor: () => g, content: {} });
-  assert.match(html, new RegExp(wuziqi.meta.name.zh));
+  const g = { taskId: 'luoshu', mod: luoshu, state: luoshu.newGame('t') };
+  const html = cardHtml({ card: 'board', id: 'luoshu' }, { look: { tasks: [], scene: null }, lang: 'zh', words: WORDS.zh, boardFor: () => g, content: {} });
+  assert.match(html, new RegExp(luoshu.meta.name.zh));
   assert.doesNotMatch(html, /炼丹/);
 });
 

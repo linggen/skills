@@ -263,9 +263,9 @@ test('an old save mid-秘境 (Hanli\'s, 2026-10-15: wm-kunzhen, standing at the 
   assert.ok(again.result.tasks.some(t => t.id === 'mijing-zhenyan' && t.status === 'offered'), 'and stands for him');
 });
 
-test('the rooms hold play between the beats: the hall\'s 华容道, the 凶崖\'s 犰狳 (下崖 told since 10-19), the 困阵\'s 撒豆 side path, the dry river\'s 合窳 and its herbs past the beasts (撒豆冲关)', () => {
+test('the rooms hold play between the beats: the 岔口 holds none (its 华容道 left 2026-12-16), the 凶崖\'s 犰狳 (下崖 told since 10-19), the 困阵\'s 撒豆 side path, the dry river\'s 合窳 and its herbs past the beasts (撒豆冲关)', () => {
   const place = id => content.places['徐'].places.find(p => p.id === id);
-  assert.deepEqual(place('mijing-kou').has.games, ['mijing-huarong']);
+  assert.equal(place('mijing-kou').has.games, undefined, 'the 岔口\'s 华容道 left 2026-12-16: the room holds no board');
   assert.equal(place('mijing-xiongya').has.pool, 'mijing-ya');
   assert.equal(place('mijing-xiongya').has.games, undefined, '下崖 cut 2026-10-19: the 犰狳 alone holds the stair');
   assert.deepEqual(place('mijing-anhe').has, { pool: 'mijing-anhe', games: ['mijing-gather'] });

@@ -145,7 +145,7 @@ test('the scanner reads a words table, a zh without its en, and a word outside b
 
 test('every board\'s words: each zh key has its en, no en word is Chinese, no Chinese word outside its language\'s branch', () => {
   const all = files();
-  assert.ok(all.length >= 100, `files read: ${all.length}`);
+  assert.ok(all.length >= 90, `files read: ${all.length}`);
   const missing = [], chinese = [], loose = [];
   for (const f of all) {
     const at = path.relative(GAMES, f), lines = fs.readFileSync(f, 'utf8').split('\n'), kept = new Set(KEPT[at] ?? []);

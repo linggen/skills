@@ -30,17 +30,13 @@ function walkTo(s, place, c) {
 }
 const ok = (out, what) => { assert.equal(out.result.ok, true, `${what}: ${JSON.stringify(out.result).slice(0, 300)}`); return out.state; };
 
-test('each 观 place has a pool of two or three of the kit\'s practice boards, and today\'s stand there — another set another day', () => {
-  for (const id of GUAN) {
-    const p = placeOf(content, id), pool = p.has.games_pool;
-    assert.ok(pool.from.length >= 2 && pool.from.length <= 3, id);
-    // The kit's practice boards, and a place's own (柴房's 赶黄鼠狼, 10-27).
-    for (const g of pool.from) assert.ok(['pintu', 'huarong', 'wuziqi', 'chaifang-huangshulang'].includes(g), `${id}: ${g} is one of the kit's practice boards`);
-    const sets = new Set(Array.from({ length: 6 }, (_, n) => poolToday(p, day(n)).join('|')));
-    assert.ok(sets.size >= 2, `${id} turns: ${[...sets]}`);
-    for (let n = 0; n < 6; n += 1) assert.equal(poolToday(p, day(n)).length, pool.today, id);
-    assert.equal(poolToday(p, day(0, 1)).join(), poolToday(p, day(0, 23)).join(), 'the same all day');
-  }
+test('a place\'s pool turns with the day: two or three boards, today\'s stand there — another set another day', () => {
+  // No place of the 观 keeps a pool now (the puzzle boards left, 2026-12-16): the mechanism is read on a pool of its own.
+  const p = { id: 'x', has: { games_pool: { from: ['a', 'b', 'c'], today: 2 } } }, pool = p.has.games_pool;
+  const sets = new Set(Array.from({ length: 6 }, (_, n) => poolToday(p, day(n)).join('|')));
+  assert.ok(sets.size >= 2, `it turns: ${[...sets]}`);
+  for (let n = 0; n < 6; n += 1) assert.equal(poolToday(p, day(n)).length, pool.today);
+  assert.equal(poolToday(p, day(0, 1)).join(), poolToday(p, day(0, 23)).join(), 'the same all day');
   assert.ok(!GUAN.some((id) => gamesToday(content, placeOf(content, id), day(0)).includes('luoshu')), '洛书 stays at its one gate (Hanli 10-19)');
 });
 
@@ -52,13 +48,14 @@ test('no board stands on the plate by itself (2026-12-09): the pools say what a 
   }
 });
 
-test('the east wall posts three a day from its pool, all at once — never a tag two days running, another save another set', () => {
+test('the east wall posts its day from its pool, all at once — never a tag two days running, another save another set', () => {
   assert.ok(WALL.pool.length >= 3 * WALL.posts);
+  const POSTS = WALL.posts; // two since 2026-12-16: the puzzle boards' tags left, and the pool holds three days' posts
   for (const seed of ['a', 'b', SAVE.seed ?? SAVE.created]) {
     let prev = [];
     for (let n = 0; n < 120; n += 1) {
       const posts = wallToday(WALL, { seed }, day(n));
-      assert.equal(new Set(posts).size, 3);
+      assert.equal(new Set(posts).size, POSTS);
       assert.ok(!posts.some((p) => prev.includes(p)), `${seed} day ${n}: ${posts} after ${prev}`);
       prev = posts;
     }
@@ -77,19 +74,17 @@ test('the east wall posts three a day from its pool, all at once — never a tag
   // the app-linked chores pay double since (Hanli 「…app联动的任务, 奖励都翻倍」), so the wall is half a day's 功课 now.
   // Since 2026-11-12 (耗材's numbers: 功课 5 units a day, an errand's share 10%) the wall's day is about a day's 功课 again.
   const s0 = at('zhishi'), day3 = offers.reduce((n, o) => n + o.pays.progress, 0), chore = chorePlay(content, s0, 'day');
-  assert.equal(offers.length, 3);
+  assert.equal(offers.length, POSTS);
   assert.ok(Math.abs(day3 - chore) <= 3, `a day's tags ${day3} against a day's 功课 ${chore}`);
-  assert.ok(offers.every((o) => o.pays.progress === Math.round(xiuweiOf(content, s0, content.balance.play_pay.wall.day / WALL.posts))), 'each tag a third of the day');
+  assert.ok(offers.every((o) => o.pays.progress === Math.round(xiuweiOf(content, s0, content.balance.play_pay.wall.day / WALL.posts))), 'each tag its share of the day');
   assert.equal((look(at('cangjing'), content, ctx(day(0))).offers ?? []).filter((o) => o.id.startsWith('wall-')).length, 0, 'only at the wall');
 });
 
 test('a board tag is taken at the wall and met where it names, whatever that place\'s set today; a walk tag on the walk', () => {
-  // Find a day whose wall has a board tag naming a board that place does not stand today, and a walk tag.
+  // Find a day whose wall has a board tag, and a walk tag.
   let n = 0, board = null;
-  for (; n < 60 && !board; n += 1) {
-    board = wallPosts(content, at('zhishi', day(n)), day(n)).find((q) => q.need[0].kind === 'board' && !gamesToday(content, placeOf(content, q.need[0].at), day(n)).includes(q.need[0].task));
-  }
-  assert.ok(board, 'some day a tag sends him to a board off its place\'s set');
+  for (; n < 60 && !board; n += 1) board = wallPosts(content, at('zhishi', day(n)), day(n)).find((q) => q.need[0].kind === 'board');
+  assert.ok(board, 'some day the wall has a board tag');
   const now = day(n - 1), c = ctx(now), need = board.need[0];
   let s = ok(quest(at('zhishi', now), content, c, { action: 'take', id: board.id }), 'take');
   s = walkTo(s, need.at, c);
@@ -122,7 +117,7 @@ test('a tag lapses with its day: taken and undone, it is gone tomorrow, and the 
   assert.equal(next.quests[id], undefined);
   assert.ok(Object.keys(next.quests).every((q) => s.quests[q]), 'only the wall\'s tag leaves');
   const offers = look(next, content, ctx(day(1))).offers.filter((o) => o.id.startsWith('wall-'));
-  assert.equal(offers.length, 3);
+  assert.equal(offers.length, WALL.posts);
   assert.ok(!offers.some((o) => o.id.endsWith(id.replace(/^wall-\d+-/, ''))), 'never the same tag two days running');
 });
 

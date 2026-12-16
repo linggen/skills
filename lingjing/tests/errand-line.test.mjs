@@ -154,7 +154,7 @@ test('待办: every kind that asks something of him is a tap (a cooldown and the
     ready: { kind: 'ready', n: 1, title: 'x' },
     held: { kind: 'held', id: 'q', title: 'x', place, go: { does: 'move', place, label: '去彭城' } },
     heldBuy: { kind: 'held', id: 'q', title: 'x', place: { ...place, here: true }, go: { does: 'buy', item: 'lingzhi', place, label: '买' } },
-    heldPlay: { kind: 'held', id: 'q', title: 'x', place, go: { does: 'play', task: 'huarong', place, label: '开局' } },
+    heldPlay: { kind: 'held', id: 'q', title: 'x', place, go: { does: 'play', task: 'luoshu', place, label: '开局' } },
     heldHere: { kind: 'held', id: 'q', title: 'x', place: { ...place, here: true } },
     heldBare: { kind: 'held', id: 'q', title: 'x' },
     gongke: { kind: 'gongke', id: 'g', title: 'x', progress: 5 },

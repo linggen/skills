@@ -40,19 +40,19 @@ const KIT = new Set(Object.keys(JSON.parse(fs.readFileSync(new URL('../tools/pho
 /* A content with its happenings swapped for these rows (the rest the world's). */
 const withRows = (rows, extra = {}) => ({ ...content, happenings: { ...content.happenings, ...extra, happenings: rows } });
 
-test('饭堂 五子 lost closes its happening; a subsequent win is refused', () => {
-  const c = withRows([{ ...H('fantang-qitan'), deals: [{ task: 'wuziqi' }], when: [], days: [] }], { draw: 3 });
-  const now = DAY(12, 9), s = at('fantang'), ctx = { now, quests: [] };
-  assert.equal(VERBS.win(s, c, ctx, { id: 'wuziqi' }).result.ok, true, 'the first game is open');
-  const lost = VERBS.task(s, c, ctx, { action: 'lost', id: 'wuziqi' });
+test('药园 看炉 lost closes its happening; a subsequent win is refused', () => {
+  const c = withRows([{ ...H('yaoyuan-xunye'), deals: [{ task: 'yaoyuan-kanlu' }], when: [], days: [] }], { draw: 3 });
+  const now = DAY(12, 9), s = at('yaoyuan'), ctx = { now, quests: [] };
+  assert.equal(VERBS.win(s, c, ctx, { id: 'yaoyuan-kanlu' }).result.ok, true, 'the first game is open');
+  const lost = VERBS.task(s, c, ctx, { action: 'lost', id: 'yaoyuan-kanlu' });
   assert.equal(lost.result.ok, true);
-  assert.equal(VERBS.win(lost.state, c, ctx, { id: 'wuziqi' }).result.refused, 'not-here');
+  assert.equal(VERBS.win(lost.state, c, ctx, { id: 'yaoyuan-kanlu' }).result.refused, 'not-here');
 });
 
 test('the lint: every happening\'s place, person and games exist; its games are hosted boards played again with sense; words short, in zh and en', () => {
   const people = new Set((content.people?.people ?? []).map(p => p.id));
   const rows = happeningsOf(content);
-  assert.ok(rows.length >= 8, 'the first batch: eight');
+  assert.ok(rows.length >= 6, 'seven happenings stand (the first batch of eight lost 棋摊 and 晒书 with the puzzle boards)');
   assert.equal(new Set(rows.map(h => h.id)).size, rows.length, 'ids are unique');
   for (const h of rows) {
     const where = `happening ${h.id}`;
@@ -173,13 +173,13 @@ test('太鼓 in the 观: 井台挑水 and 丹房轮值 deal the drum, its level 
 
 test('the device: the phone is never dealt what its kit cannot host, and a happening with nothing it can host is not shown there', () => {
   const h = H('shanmen-yanwu');
-  const rows = [{ ...h, deals: [{ ...h.deals[0], phone: false }, h.deals[1]] }, { ...H('fantang-qitan'), deals: [{ task: 'wuziqi', phone: false }] }];
+  const rows = [{ ...h, deals: [{ ...h.deals[0], phone: false }, h.deals[1]] }, { ...H('yaoyuan-xunye'), deals: [{ task: 'yaoyuan-kanlu', phone: false }] }];
   const c = withRows(rows), sc = shichenOf(DAY(12, 19)), s = at('shanmen');
   for (let i = 0; i < 3; i++) assert.notEqual(dealOf(c, { ...s, happen: { last: h.deals[1].task } }, rows[0], sc, 'phone')?.task, h.deals[0].task, 'never the unhostable');
   assert.equal(dealOf(c, s, rows[1], sc, 'phone'), null);
-  assert.equal(dealOf(c, s, rows[1], sc, 'mac').task, 'wuziqi');
+  assert.equal(dealOf(c, s, rows[1], sc, 'mac').task, 'yaoyuan-kanlu');
   const now = DAY(12, 19, 10), mac = happeningTray(c, at('waimen'), now, 'mac').map(e => e.id), phone = happeningTray(c, at('waimen'), now, 'phone').map(e => e.id);
-  assert.ok(mac.includes('hap:fantang-qitan') && !phone.includes('hap:fantang-qitan'), `the phone hides it (${mac} / ${phone})`);
+  assert.ok(mac.includes('hap:yaoyuan-xunye') && !phone.includes('hap:yaoyuan-xunye'), `the phone hides it (${mac} / ${phone})`);
   assert.deepEqual(drawAt(c, at('waimen'), shichenOf(now)).map(x => x.h.id).sort(), mac.map(id => id.slice(4)).sort(), 'the draw itself is the same');
 });
 
@@ -212,7 +212,7 @@ test('the fold: 山门\'s three boards and 药园\'s 守家 stand only through t
 test('变着花样: the third kind of game in a day pays one small game\'s worth, the fifth another — once each a day', () => {
   const ctx = { now: NOW, quests: [] };
   let s = at('waimen');
-  const kinds = ['huarong', 'pintu', 'wuziqi', 'yaoyuan-zhuochong', 'danfang-nianyao-gu', 'huarong', 'wuziqi'];
+  const kinds = ['chaifang-huangshulang', 'shanmen-qinyan', 'yaoyuan-kanlu', 'yaoyuan-zhuochong', 'danfang-nianyao-gu', 'chaifang-huangshulang', 'shanmen-qinyan'];
   const paidAt = [];
   kinds.forEach((id, n) => {
     const next = structuredClone(s);
@@ -223,10 +223,10 @@ test('变着花样: the third kind of game in a day pays one small game\'s worth
   assert.deepEqual(paidAt, [3, 5], 'at three kinds, and at five');
   // A put-down is no play; a new day starts again.
   const left = structuredClone(s);
-  assert.equal(varietyAfter(content, s, left, 'task', { action: 'leave', id: 'wuziqi' }, { ok: true }, ctx, pay), null);
+  assert.equal(varietyAfter(content, s, left, 'task', { action: 'leave', id: 'shanmen-qinyan' }, { ok: true }, ctx, pay), null);
   const tomorrow = { now: DAY(13, 9), quests: [] }, t = structuredClone(s);
-  varietyAfter(content, s, t, 'task', { action: 'done', id: 'huarong' }, { ok: true }, tomorrow, pay);
-  assert.deepEqual(t.variety.kinds, ['huarong']);
+  varietyAfter(content, s, t, 'task', { action: 'done', id: 'chaifang-huangshulang' }, { ok: true }, tomorrow, pay);
+  assert.deepEqual(t.variety.kinds, ['zhazhai']);
 });
 
 test('old saves load: the pool\'s fields kept, `happen` added only when a happening is played', () => {
@@ -239,7 +239,7 @@ test('old saves load: the pool\'s fields kept, `happen` added only when a happen
     for (const e of (l.tray ?? []).filter(x => x.happening)) assert.ok(e.title && e.say, `${f}: ${e.id}`);
   }
   // A save with boards won: a happening played keeps their stamps.
-  const now = DAY(12, 19, 10), base = { ...at('shanmen'), pool_won: { huarong: DAY(11, 9).toISOString() } };
+  const now = DAY(12, 19, 10), base = { ...at('shanmen'), pool_won: { rain: DAY(11, 9).toISOString() } };
   const e = lit(base, now).find(x => x.happening === 'shanmen-yanwu');
   if (!e) return;
   const next = structuredClone(base);

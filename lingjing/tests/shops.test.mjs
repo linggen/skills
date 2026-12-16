@@ -65,8 +65,7 @@ test('冀\'s errands keep the story\'s time: the city before the 漳水, the cit
   const offered = s => (look(s, content, ctx).offers ?? []).map(o => o.id);
   assert.ok(offered(before('ye-kezhan')).includes('ji-kezhan-hebo'));
   assert.ok(!offered(at('ye-kezhan')).includes('ji-kezhan-hebo'), 'not after');
-  assert.ok(offered(at('zhangnan')).includes('ji-liu-boat'));
-  assert.ok(!offered(before('zhangnan')).includes('ji-liu-boat'), 'not before');
+  assert.ok(!offered(before('ye-doufu')).includes('ji-doufu-liuwan'), 'not before');
   assert.ok(offered(at('ye-doufu')).includes('ji-doufu-liuwan'));
 });
 

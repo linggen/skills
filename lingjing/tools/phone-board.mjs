@@ -99,7 +99,7 @@ export const kitGames = () => Object.keys(KIT.games);
 
 /** A board module's own name (its `meta.name: { zh, en }`, the 游戏厅's tile title on the Mac), read from its text — the
     module is a browser module and is never imported here. Followed one step where the meta is another's: `name: T.name`
-    (a table of the same file: 华容道's MIJING). Null when it declares none. */
+    (a table of the same file). Null when it declares none. */
 const NAME = /name: \{ zh: '([^']+)', en: '([^']+)' \}/;
 const nameIn = (text) => { const m = NAME.exec(text ?? ''); return m ? { zh: m[1], en: m[2] } : null; };
 export function metaNameOf(module) {

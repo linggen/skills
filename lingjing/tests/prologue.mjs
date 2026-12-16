@@ -125,7 +125,7 @@ export const TO_HALL = [
   // 泗水路 (塔防 · 守家, the 卷一 plan 2026-10-21): the night camp on the road, the fire and 舅舅 kept
   ['win', { id: 'gate-sishui' }],
   ['task', { action: 'done', id: 'gate-sishui' }],
-  // 人堆 (华容道, 2026-10-26): the 码头, behind the porters; then the steps (00-steps: 三百级, 气走经脉)
+  // 人堆 (2026-10-26): the 码头, behind the porters; then the steps (00-steps: 三百级, 气走经脉)
   ['win', { id: 'gate-crowd' }],
   ['task', { action: 'done', id: 'gate-crowd' }],
   ['resolve', { exit: 'on' }],

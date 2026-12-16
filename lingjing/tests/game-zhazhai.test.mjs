@@ -104,7 +104,7 @@ test('the 柴房\'s practice rungs: ten, made by a seeded generator at build tim
   assert.deepEqual(series.levels.filter((l) => l.lane === 'chaifang').map((l) => l.id), [...rungs.map((l) => l.key), 'chaifang-top'], 'the 柴房 lane holds the rungs in order, then the top, none twice');
   assert.deepEqual(series.lanes['chaifang-huangshulang'], ['chaifang'], 'the 柴房 deals its own lane');
   const xu = JSON.parse(readFileSync(join(root, 'worlds/jiuding/places/xu.json'), 'utf8')).places.find((p) => p.id === 'chaifang');
-  assert.ok(xu.has.games_pool.from.includes('chaifang-huangshulang'), 'in the 柴房\'s pool');
+  assert.ok(xu.has.games.includes('chaifang-huangshulang'), 'hosted at the 柴房');
   // Each rung ONE new thing (Hanli's ladder rule): a material or a throw no rung before it had — or, with neither, the same
   // stones on a new yard (a second weasel, a weasel up on the pile).
   // (the 讲堂's three spells come to his hand together, in one throw of the story: one thing)

@@ -42,10 +42,10 @@ test('each kind and each priced game costs within ±50% of what he takes to play
   assert.ok(near(staminaCost(content, 'qiecuo'), truth(M.acts.qiecuo)), '切磋');
 });
 
-test('a board is priced by the game played: the 塔防 kits apart, 华容道 by its kind; with no board named, the default', () => {
+test('a board is priced by the game played: the 塔防 kits apart, 洛书 by its kind; with no board named, the default', () => {
   const row = id => live.find(g => g.id === id);
   assert.deepEqual(['shouqiang', 'shoulu', 'sadoushou', 'sadou'].map(id => boardCost(content, 'game', row(id))), [5, 3, 1, 2]);
-  assert.equal(boardCost(content, 'game', row('huarong')), pp.minutes['解谜']);
+  assert.equal(boardCost(content, 'game', row('luoshu')), pp.minutes['解谜']);
   assert.equal(boardCost(content, 'game', row('jinchat')), 1);
   assert.equal(boardCost(content, 'game'), pp.minutes.default, '论道: the default');
   assert.equal(boardMinutes(content, { id: 'nope', mechanic: 'nope' }), pp.minutes.default);

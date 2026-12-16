@@ -45,7 +45,7 @@ test("the day's boards (兽潮 · the drawer's ladders …), the 秘境's and th
   const day = TASKS.filter((t) => t.kind === 'board' && t.period && live.has(t.game) && !['jieyin'].includes(t.game));
   assert.ok(day.some((t) => t.id === 'shouchao') && day.some((t) => t.id === 'mijing-yue-taiko'), 'the tide and a ladder of the drawer');
   for (const t of day) assert.ok(kitGames().includes(t.game), `${t.id}: ${t.game} is in the kit`);
-  for (const g of ['shoulu', 'sadou', 'huarong', 'wuziqi', 'luoshu', 'kailu']) assert.ok(kitGames().includes(g), `${g} is in the kit`);
+  for (const g of ['shoulu', 'sadou', 'luoshu', 'kailu']) assert.ok(kitGames().includes(g), `${g} is in the kit`);
 });
 
 for (const game of kitGames()) {
@@ -135,8 +135,8 @@ test("a board's own name (its meta.name) travels in the table, for the phone's �
   assert.deepEqual(t.fuqin.name, { zh: '抚琴', en: 'The qin' });
   assert.equal(t.sadou.name.zh, '撒豆冲关');
   assert.equal(t.zhazhai.name.zh, '砸寨');
-  // one step to another's meta: 华容道's table (MIJING)
-  assert.deepEqual(t.huarong.name, { zh: '华容道', en: 'Huarong Pass' });
+  // one step to another's meta: 夺路's table
+  assert.equal(t.dash.name.zh, '夺路');
   assert.deepEqual(Object.keys(t).filter((id) => !id.startsWith('piece-') && !t[id].name), [], 'every board tile has its name');
   assert.ok(Object.entries(t).every(([id, g]) => !id.startsWith('piece-') || !g.name), 'a 大场面 is no tile');
 });

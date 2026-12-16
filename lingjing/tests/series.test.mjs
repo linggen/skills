@@ -91,12 +91,12 @@ test('(d) every level of a series carries the grade and score tools/series-grade
 });
 
 test('the write patches a level by its id in `series` and `games` alone: the same id higher up (the 图谱\'s `beside` 心魔 is `xinmo`, as the fifth shadow is) is no level', () => {
-  const text = '{\n "tupu": {"beside": [{"id":"xinmo","drawer":"xinmo"}]},\n "series": {"wuziqi": {"levels": [{"id": "w1", "ai": 1}]}},\n "games": [{"id": "fighter", "levels": [{"id": "xinmo", "name": "x"}]}]\n}';
+  const text = '{\n "tupu": {"beside": [{"id":"xinmo","drawer":"xinmo"}]},\n "series": {"sadou": {"levels": [{"id": "w1", "ai": 1}]}},\n "games": [{"id": "fighter", "levels": [{"id": "xinmo", "name": "x"}]}]\n}';
   const out = patched(text, [{ id: 'xinmo', grade: 'foundation-xiao', score: 12 }, { id: 'w1', grade: 'qi-zero', score: 1 }]);
   const j = JSON.parse(out);
   assert.deepEqual(j.tupu.beside[0], { id: 'xinmo', drawer: 'xinmo' }, 'the 图谱 row untouched');
   assert.deepEqual([j.games[0].levels[0].grade, j.games[0].levels[0].score], ['foundation-xiao', 12]);
-  assert.deepEqual([j.series.wuziqi.levels[0].grade, j.series.wuziqi.levels[0].score], ['qi-zero', 1]);
+  assert.deepEqual([j.series.sadou.levels[0].grade, j.series.sadou.levels[0].score], ['qi-zero', 1]);
   assert.equal(patched(out, [{ id: 'xinmo', grade: 'foundation-zhong', score: 13 }]).match(/"grade"/g).length, 2, 'patched again in place, not added');
   assert.throws(() => patched(text.replace('"name": "x"', '"name": "x"}, {"id": "xinmo", "n": 2'), [{ id: 'xinmo', grade: 'qi-zero', score: 1 }]), /not exactly one/);
 });
@@ -316,7 +316,7 @@ test('a board dealt nothing refuses to open (games/mount.js dealtNothing — ask
   assert.equal(dealtNothing({ lv: null, levels: [] }), true);
   assert.equal(dealtNothing({ lv: null }), true, 'a knob series\' deal of nothing');
   assert.equal(dealtNothing({}), false, 'a deal naming no level is the page\'s own (the 游戏厅, a story board)');
-  assert.equal(dealtNothing({ lv: 'wuziqi-ahe-1', ai: 2 }), false);
+  assert.equal(dealtNothing({ lv: 'dash-1', ai: 2 }), false);
   assert.equal(dealtNothing(undefined), false);
   // what Look hands a place with an empty window is exactly that
   const high = { ...saveAt(phaseIdx('foundation-xiao')), ...stepOf(phaseIdx('foundation-da')) };
@@ -329,18 +329,16 @@ test('a board dealt nothing refuses to open (games/mount.js dealtNothing — ask
   assert.equal(nothingBoard(dash).meta.beat, 'mount', 'a refusal is hosted as a mount-only board (beat-host.js mountOnly)');
 });
 
-test('a market\'s notice never asks for a board that sits out for him (rules/errands.mjs noticeTargets): at 结丹, past every 五子棋 rival, no notice names it', async () => {
+test('a market\'s notice never asks for a board that sits out for him (rules/errands.mjs noticeTargets): where a notice asks for a board at all, none sits out for him', async () => {
   const { noticeAt } = await import('../scripts/rules/errands.mjs');
   const markets = Object.values(content.places).flatMap(doc => doc.places).filter(p => p.has?.shop);
-  let boards = 0;
   for (const tier of ['foundation', 'core']) for (const m of markets) for (let d = 0; d < 20; d += 1) {
     const now = new Date(NOW.getTime() + d * 86400000), s = { ...newState(content, 'zh', now), scene: null, seed: `notice-${d}`, tier, step: 0, place: m.id, quests: {} };
     const n = noticeAt(content, s, now), need = n?.need?.[0];
     if (need?.kind !== 'board') continue;
-    boards += 1;
     assert.ok(!seriesShut(content, s, content.tasks.tasks.find(t => t.id === need.task), { now }), `${tier} ${m.id} day ${d}: ${need.task} sits out for him, yet asked`);
   }
-  assert.ok(boards > 0, 'some board notices were posted');
+  // (No market's notice asks for a board since the puzzle boards left, 2026-12-16: the places that dealt them hold none — so the loop may run empty.)
 });
 
 test('every host that deals a board asks dealtNothing first: the story page\'s place boards, the phone', async () => {

@@ -26,7 +26,7 @@ const KINDS = {
 };
 
 test('every game, every kind of board: one ✕ at the bar\'s right, from the first frame, and no 留 — no stuck wait', async () => {
-  assert.ok(IDS.length === 24, `${IDS.length} games`);
+  assert.ok(IDS.length === 20, `${IDS.length} games`);
   let n = 0;
   const drawn = [], unshelled = [];
   for (const id of IDS) {

@@ -86,7 +86,7 @@ test('every beast a 斗法 foe or a 阵法 level sends has a 图谱 entry with a
 });
 
 test('every story level (a cell of the levels table, a history row with a scene) writes a realm on the ladder of its own line, never earlier than its scene\'s cap (古) or 回 (今); a row without one writes none', () => {
-  assert.ok(storyRows.length >= 240);
+  assert.ok(storyRows.length >= 220);
   let jin = 0;
   for (const g of storyRows) {
     const line = lineOfScene(g.scene), p = byId.get(g.realm);

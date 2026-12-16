@@ -7,7 +7,7 @@ import { seriesLevels } from '../scripts/rules/series.mjs';
 const reg = JSON.parse(fs.readFileSync(new URL('../worlds/jiuding/games.json', import.meta.url)));
 
 test('featured series chips follow the rules and deal the selected level', () => {
-  for (const id of ['dash', 'fighter', 'wuziqi', 'zhazhai']) {
+  for (const id of ['dash', 'fighter', 'zhazhai']) {
     const row = reg.games.find(g => g.id === id && !g.task && !g.replaced) ?? { id };
     const expected = seriesLevels({ games: reg }, id);
     const levels = arcadeLevels(reg, row);

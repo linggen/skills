@@ -92,10 +92,7 @@ test('a Mac window: the story\'s game card takes the stage up to 720, a tall fie
   assert.match(mac, /\.focus \.card\.gamecard:has\(> \.gshell\) \{ --game-reserve: calc\(100dvh - 96cqh \+ var\(--game-chrome, 68px\)\); \}/);
   assert.match(mac, /\.focus \.card\.gamecard:has\(> \.gshell\) \{ --board-ar: 1\.15; --board-rows: 0px;\s+max-width: min\(96%, max\(var\(--board-min, 600px\), calc\(\(100dvh - var\(--game-reserve\) - var\(--board-rows\)\) \* var\(--board-ar\) \+ 34px\)\)\); \}/);
   assert.doesNotMatch(mac, /max-width: 720px/, 'no 720 px cap left');
-  for (const sel of ['zhazhai-stage', 'g-taiko', 'kailu-stage', 'g-qimai', 'g-huarong-board', 'g-jc']) assert.ok(mac.includes(`:has(> .gshell .${sel}`), `${sel}: its own shape`);
-  // 华容道's arrows beside its board, so the board takes the height and nothing scrolls at 1000×650 (11-03)
-  assert.match(mac, /\.focus \.card\.gamecard \.g-huarong:not\(\.is-won\) \{ display: grid; grid-template-columns: auto minmax\(180px, 220px\);/);
-  assert.match(mac, /\.g-huarong:not\(\.is-won\) > \.g-huarong-board \{ grid-column: 1; grid-row: 1 \/ span 8; \}/);
+  for (const sel of ['zhazhai-stage', 'g-taiko', 'kailu-stage', 'g-qimai', 'g-jc']) assert.ok(mac.includes(`:has(> .gshell .${sel}`), `${sel}: its own shape`);
   assert.match(read('../scripts/games/kailu.js'), /^const GAP = 22;/m, '开炉\'s table stops short of the card\'s own edge');
   assert.match(mac, /\.focus \.card\.gamecard:has\(> \.gshell\.is-tall\) \{ --game-chrome: 82px;\s+max-width: calc\(200px \+ 18px \+ 34px \+ \(100dvh - var\(--game-reserve\)\) \* var\(--ar, \.5625\) \+ var\(--beside, 0px\)\); \}/);
   assert.match(mac, /\.focus \.card\.gamecard:has\(> \.gshell\.is-tall \[data-landscape="true"\]\) \{ --game-chrome: 96px; max-width: min\(96%, calc\(\(96cqh - var\(--game-chrome\)\) \* 1040 \/ 960 \+ 34px\)\); \}/, 'the landscape 药园 by its own field, never the portrait --ar');
@@ -353,14 +350,13 @@ test('timedOf: a game that says which of its boards run in time (meta.timed) —
   assert.equal(timedOf({ meta: { pause: false }, tick() {} }), false);
 });
 
-// 问询 where no story page hosts the board (the 游戏厅, try-game): a board that answers it itself (`meta.ask`: 华容道) gets
-// the shell's ? as its own tap by `data-gfor`, as ↺ is — so 华容道's line under the incense 「点 ? 看一步，少一颗星」 (2026-12-13)
-// names a ? that is there on every host. A board without `meta.ask` gets none (the 游戏厅 has no chat to ask).
+// 问询 where no story page hosts the board (the 游戏厅, try-game): a board that answers it itself (`meta.ask`; no board declares one since 华容道
+// left, 2026-12-16, so a fabricated one stands for it) gets the shell's ? as its own tap by `data-gfor`, as ↺ is. A board without `meta.ask` gets none (the 游戏厅 has no chat to ask).
 test('the 游戏厅 and try-game lay the board\'s own ? for a board that answers 问询 itself, none for one that does not', async () => {
   const { askOf, askHtml } = await import('../scripts/games/shell.js');
-  assert.equal(askOf(await import('../scripts/games/huarong.js')), true);
+  assert.equal(askOf({ meta: { ask: () => null } }), true);
   assert.equal(askOf({ meta: {} }), false);
-  assert.match(askHtml('arcade-huarong', 'zh'), /class="gshell-btn gshell-ask"[^>]*data-g="hint" data-gfor="arcade-huarong"/);
+  assert.match(askHtml('arcade-x', 'zh'), /class="gshell-btn gshell-ask"[^>]*data-g="hint" data-gfor="arcade-x"/);
   for (const page of ['../scripts/tupu-page.js', '../scripts/try-game.html']) assert.match(read(page), /ask: askOf\(mod\)/, page);
   assert.match(frameHtml({ id: 'x', ask: askHtml('x', 'zh') }), /gshell-ask/);
 });
