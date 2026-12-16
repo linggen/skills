@@ -34,7 +34,6 @@ test('registered beside 撒豆冲关 (main, 塔防, tall); its 游戏厅 ladder 
   assert.ok(row && row.group === 'tide' && row.mechanic === '塔防'); // 兽潮's four (Hanli 10-28: 「主力塔防作为兽潮的游戏」)
   assert.ok(!row.scene && !row.task && !row.hui, 'not in the story');
   assert.equal(reg.games.indexOf(row), reg.games.findIndex((g) => g.id === 'sadou') + 1, 'tiled right after 撒豆冲关, to compare');
-  assert.doesNotMatch(readFileSync(at('worlds/jiuding/qiyu.json'), 'utf8'), /sadoushou/, 'not in the 秘境 pool');
   const all = playedTasks(JSON.parse(readFileSync(at('worlds/jiuding/tasks/world.json'), 'utf8')).tasks).filter((t) => t.game === 'sadoushou');
   // 秘境探险's 守关 room (Hanli 10-28: the 主力 TD kits, 撒豆布阵 among them) — a run's room, never the story's; its series deals it.
   // the swapped boards' levels (`zl-<task>`, tests/story-zhuli.test.mjs) are the 2026-10-28 pass's; the 石室's practice names none

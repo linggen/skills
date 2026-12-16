@@ -1,7 +1,7 @@
 // 刷副本 retired 2026-10-28 (Hanli: 「按你说的来」 — three cooldown events instead: 兽潮 · 比武切磋 · 妖兽出没): the 秘境's
 // outer rooms no longer open again. No module, no verb, no data, no offer anywhere (Look, the 主页, the aside, the tray's
 // waits, the 游戏厅); a save that stood inside a run leaves it cleanly on load; the story's own 秘境 is untouched
-// (tests/sealed.test.mjs walks it). The 奇遇 boards and frames stay (worlds/jiuding/qiyu.json) for the roguelite to come.
+// (tests/sealed.test.mjs walks it). The rerun's 奇遇 boards and frames (worlds/jiuding/qiyu.json) went 2026-12-16.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -25,8 +25,8 @@ test('the rerun is gone: no module, no verb, no data, no cooldown, no 游戏厅 
   const reg = JSON.parse(fs.readFileSync(new URL('../worlds/jiuding/games.json', import.meta.url), 'utf8'));
   assert.ok(!reg.games.some(g => g.id === 'mijing' || g.stage?.rerun));
   assert.ok(!ASIDE_KINDS.some(k => k.kind === 'rerun'));
-  // The 奇遇 frames stay for the roguelite (design.md § Backlog).
-  assert.ok(fs.existsSync(new URL('../worlds/jiuding/qiyu.json', import.meta.url)));
+  // The 奇遇 frames went too (2026-12-16): no file, no board.
+  assert.ok(!fs.existsSync(new URL('../worlds/jiuding/qiyu.json', import.meta.url)));
 });
 
 test('a save inside a run, its fight open: let go on load — home, the fight gone, nothing sealed, free to walk', () => {
@@ -40,6 +40,7 @@ test('a save inside a run, its fight open: let go on load — home, the fight go
   assert.equal(lk.sealed, undefined, 'not sealed');
   assert.ok(!(lk.waits ?? []).some(w => String(w.id).startsWith('rerun')));
   assert.ok(!(lk.tasks ?? []).some(t => t.id.startsWith('qiyu-') || t.id === 'mijing-rerun-gather'), 'no run board offered');
+  assert.ok(!JSON.stringify(s).includes('qiyu'), 'a rolled 奇遇 (rooms, qiyu_last) is let go with the run (2026-12-16)');
   assert.ok(!(lk.home?.todo ?? []).some(r => r.kind === 'rerun'));
   assert.ok(!(lk.aside?.offers ?? []).some(o => o.kind === 'rerun'));
   // Standing on his map again (the 秘境 room is no place of it), and Move works.

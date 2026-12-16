@@ -191,9 +191,6 @@ test('洛书 appears only at its story boards: 二试 and the 水底 lock — on
   const want = LUOSHU_BOARDS.map((id) => `task ${id}`).sort();
   assert.deepEqual(luoshuPlaces(content), want);
   for (const id of LUOSHU_BOARDS) assert.ok(content.levels.levels.some((r) => r.game === 'luoshu' && r.story?.task === id && !r.story.cut), `${id} is a story cell`);
-  const { readFileSync } = await import('node:fs');
-  const qiyu = JSON.stringify(JSON.parse(readFileSync(new URL('../worlds/jiuding/qiyu.json', import.meta.url), 'utf8')));
-  assert.doesNotMatch(qiyu, /luoshu/, 'no 奇遇 deals it');
   // a third place, each way one could come back, is caught
   const seeded = [
     (c) => { c.happenings.happenings[0].deals.push({ task: 'gate-luoshu' }); },

@@ -17,7 +17,7 @@ const iso = NOW.toISOString();
 
 const GAMES = ['xiangqi', 'pintu', 'wuziqi', 'huarong'];
 const TASKS = ['xiangqi', 'pintu', 'wuziqi', 'huarong', 'qiyu-pintu', 'qiyu-qiqiao', 'qiyu-wuziqi', 'qiyu-huarong', 'mijing-huarong', 'mijing-zhen-wuziqi',
-  'mijing-zhen-xiangqi', 'mijing-jiguan-pintu', 'mijing-jiguan-huarong', 'shishi-sibi'];
+  'mijing-zhen-xiangqi', 'mijing-jiguan-pintu', 'mijing-jiguan-huarong', 'shishi-sibi', 'qiyu-sadou'];
 const ERRANDS = ['xu-waimen-roof', 'guan-fantang-zhengti', 'guan-zhishi-ledger', 'guan-cangjing-shai', 'xu-dushu-boat', 'ji-liu-boat'];
 const GONE = [...GAMES, ...TASKS, ...ERRANDS];
 

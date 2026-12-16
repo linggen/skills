@@ -2,7 +2,7 @@
 // 不至于抽到练气初的游戏」): as 守墙关's (tests/shouqiang-branch.test.mjs), the story's long-stretch 撒豆布阵 slots are branch slots
 // (levels.json `deal: "series"`) the ONE series dealer (rules/series.mjs) deals from one ladder by his realm (games.json
 // `series.sadoushou`, a `kit` series: its levels listed by id, their bodies the kit file's `realm: branch` levels); a place off the
-// story (拾遗, 奇遇, 秘境, the boards) deals from it too. The main line keeps the book's own boards: 守灶台 (a 白日梦) and
+// story (拾遗, 秘境, the boards) deals from it too. The main line keeps the book's own boards: 守灶台 (a 白日梦) and
 // 火把围柴垛 (家丁, the mirror's light). Locked here:
 //   - who deals: every branch slot is 'branch'; the book's two keep their own;
 //   - the index is the kit's: every listed id a `realm: branch` level of levels/sadoushou.json, and every such level listed, last in the file;

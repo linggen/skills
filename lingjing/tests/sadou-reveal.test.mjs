@@ -1,5 +1,5 @@
 // 撒豆冲关 off the story sends only the beasts the book has shown him (Hanli 2026-10-21, 「按你的建议来」: the beasts of the
-// 回 he has reached; 鬿雀 only from 古八, h09). Since the 撒豆 rebuild (2026-12-11) its series deals it everywhere — 拾遗, 奇遇,
+// 回 he has reached; 鬿雀 only from 古八, h09). Since the 撒豆 rebuild (2026-12-11) its series deals it everywhere — 拾遗,
 // the 秘境's room, the boards (games.json series.sadou, rules/series.mjs levelFor) — and declares `shown: "beasts"`: a level is
 // dealt only once every beast it sends is open to him (rules/reveal.mjs beastOpen), never with one stood aside. Locked here on
 // the path Look hands the page (rules/look.mjs dealOf), at every scene of the 秘境's 回 and each phase he can stand at there.
@@ -38,9 +38,9 @@ test('every beast 撒豆冲关 plays has a 回 (creatures.json `hui`), so none i
   assert.equal(seriesOf(content, 'sadou').shown, 'beasts');
 });
 
-test('古五\'s 秘境 (h07), at every phase he may stand there: 拾遗 and 奇遇 deal a level whose every beast he has met — no 鬿雀, no 豺 — as made', () => {
+test('古五\'s 秘境 (h07), at every phase he may stand there: 拾遗 deals a level whose every beast he has met — no 鬿雀, no 豺 — as made', () => {
   for (let P = at('qi-zero'); P <= at('qi-da'); P += 1) {
-    for (const id of ['mijing-gather', 'qiyu-sadou']) {
+    for (const id of ['mijing-gather']) {
       const s = gu5(P), deal = dealOf(content, task(id), s, NOW).deal;
       if (!deal.lv) { assert.equal(windowOf(content, s, 'sadou').levels.length, 0, `${id} at ${scale[P].id}: sits out only when nothing fits`); continue; }
       const level = levelDealt(kit, deal, '');

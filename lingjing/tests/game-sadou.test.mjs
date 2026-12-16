@@ -40,7 +40,7 @@ test('registered: meta, the 游戏厅 row (塔防, featured), the level asked fo
 });
 
 test('the series\' ladder (the 撒豆 rebuild, 2026-12-11): the kit is games.json series.sadou in order, own ids, places and titles, each level brings something new, and 下一关 names the next', () => {
-  // 撒豆冲关 is met off the story only (拾遗, 奇遇, 秘境, the boards), dealt by his realm (rules/series.mjs levelFor); the kit file
+  // 撒豆冲关 is met off the story only (拾遗, 秘境, the boards), dealt by his realm (rules/series.mjs levelFor); the kit file
   // holds the series' levels in its order, so 下一关 (the next in the file) climbs the ladder
   const ladder = reg.series.sadou.levels;
   assert.deepEqual(kit.levels.map((l) => l.id), ladder.map((l) => l.id));
