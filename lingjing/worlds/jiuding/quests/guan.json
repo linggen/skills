@@ -42,42 +42,6 @@
       }
     },
     {
-      "id": "guan-zhishi-ledger",
-      "title": {
-        "zh": "陪下一盘",
-        "en": "A game to rest the eyes"
-      },
-      "thread": "person",
-      "from": {
-        "place": "zhishi",
-        "who": {
-          "zh": "周衡",
-          "en": "Zhou Heng"
-        }
-      },
-      "say": {
-        "zh": "周衡把账簿一合，揉了揉眼睛：「对了一上午的账，眼都花了。」他从抽屉里摸出一副旧棋子：「陪我下一盘，换换眼睛。五个连成一线就算——让你执黑。」",
-        "en": "Zhou Heng shuts the ledger and rubs his eyes: \"A whole morning on the books; my eyes are swimming.\" He takes an old set of stones from the drawer: \"Play me a game to rest them. Five in a line wins — you take black.\""
-      },
-      "done": {
-        "zh": "周衡拈着一颗白子看了半天，放回罐里：「……眼睛是换过来了。账，下午再对。」",
-        "en": "Zhou Heng holds a white stone a long while, then drops it back in the pot: \"…My eyes are rested, anyway. The books can wait till afternoon.\""
-      },
-      "need": [
-        {
-          "kind": "board",
-          "task": "wuziqi",
-          "n": 1,
-          "at": "zhishi"
-        }
-      ],
-      "work": "labor",
-      "grant": {
-        "table": "labor",
-        "ls": 1.5
-      }
-    },
-    {
       "id": "guan-cangjing-shai",
       "title": {
         "zh": "晒经",

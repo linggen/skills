@@ -6,7 +6,6 @@
   ],
   "shared": [
     "scripts/lingjing.css",
-    "scripts/think-worker.js",
     "worlds/jiuding/art/fallback/yinyue-on-its-way.webp",
     "worlds/jiuding/art/fallback/yinyue-not-found.webp",
     "scripts/games/kit/audio/sounds.json",
@@ -331,28 +330,6 @@
         "scripts/games/luoshu.css"
       ],
       "files": []
-    },
-    "wuziqi": {
-      "_about": "五子棋 · 阵眼 (games/wuziqi.js, pure). `files`: the portraits of the ladder's people (games.json series.wuziqi `face`; tests/wuziqi-ladder.test.mjs holds the list to the levels).",
-      "module": "scripts/games/wuziqi.js",
-      "dirs": [
-        "worlds/jiuding/art/games/wuziqi"
-      ],
-      "css": [
-        "scripts/lingjing.css",
-        "scripts/games/live.css",
-        "scripts/games/wuziqi.css"
-      ],
-      "files": [
-        "worlds/jiuding/art/people/sunergou.webp",
-        "worlds/jiuding/art/people/maxiaobao.webp",
-        "worlds/jiuding/art/people/zhouheng.webp",
-        "worlds/jiuding/art/people/ahe-girl.webp",
-        "worlds/jiuding/art/people/neimen-shijie.webp",
-        "worlds/jiuding/art/people/qulao.webp",
-        "worlds/jiuding/art/people/min-danshi.webp",
-        "worlds/jiuding/art/people/chuxiansheng.webp"
-      ]
     },
     "dash": {
       "_about": "夺路 (games/dash.js, its own frame loop): flat comic shapes drawn in code over one calm sky per land — no art.",

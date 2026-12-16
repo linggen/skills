@@ -65,7 +65,7 @@ export const kitIdsOf = (reg) => [...new Set(reg.games.filter((g) => liveRow(g) 
 const nameOf = (v, lang) => (typeof v === 'string' ? v : v?.[lang] ?? v?.zh ?? '');
 
 /* The level a story row plays in its game's series, by id: its own (a row that holds a level), else the series' `knob`
-   read off the row's deal (五子棋's rival `ai`), else the key a `from` bundle names (砸寨's `lv`). null: no level of the list. */
+   read off the row's deal, else the key a `from` bundle names (砸寨's `lv`). null: no level of the list. */
 function seriesLevelOf(spec, levels, row) {
   if (Array.isArray(row.levels) && row.levels.length) return (row.levels.find((l) => l.id === row.data?.level) ?? row.levels[0]).id;
   if (spec.knob) return levels.find((l) => spec.knob.every((k) => row.data?.[k] != null && l[k] === row.data[k]))?.id ?? null;

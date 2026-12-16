@@ -125,7 +125,7 @@ function handsOnFrame(e) {
 /* ── The frame ── */
 
 /** A game the shell can pause: one that runs in time (`tick`), or that says its own loop reads the pause (`meta.pause`) — or,
-    where only some of its boards run in time (五子棋: a deal's `clock`), its `meta.timed(of)` asked of the board (its state, or
+    where only some of its boards run in time (洛书: a deal's `deep`), its `meta.timed(of)` asked of the board (its state, or
     the deal a host is about to mount). */
 export const timedOf = (mod, of) => Boolean(!of?.won && !['won', 'lost', 'draw'].includes(of?.outcome)
   && (typeof mod?.meta?.timed === 'function' ? mod.meta.timed(of) : mod?.meta?.pause ?? mod?.tick));

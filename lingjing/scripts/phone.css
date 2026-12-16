@@ -68,7 +68,6 @@
      title and controls are ~320–400px of a phone, the board gets the rest — no scrolling inside a game. */
   .g-luoshu-board { max-width: min(340px, calc(100dvh - 460px)); }
   .g-huarong-board { width: min(100%, 320px, calc((100dvh - 356px) * .8)); }
-  .g-wuziqi-board { width: min(100%, 560px, calc(100dvh - 330px)); }
 }
 
 /* Portrait phones only (a landscape phone's stage is wide: the 亮相 stands on the right, the bar is one row). */

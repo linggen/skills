@@ -21,10 +21,7 @@
     0.6802
    ],
    "has": {
-    "scene": "05-arrive",
-    "games": [
-     "wuziqi"
-    ]
+    "scene": "05-arrive"
    },
    "line": {
     "zh": "三江既入，震泽底定——如今湖水涨了三年。",
@@ -185,11 +182,7 @@
     0.9183,
     0.7438
    ],
-   "has": {
-    "games": [
-     "wuziqi"
-    ]
-   },
+   "has": {},
    "line": {
     "zh": "江口的潮一日两回，白得像一道墙。",
     "en": "The tide at the river mouth comes twice a day, white as a wall."

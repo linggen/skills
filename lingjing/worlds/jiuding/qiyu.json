@@ -20,14 +20,6 @@
           { "zh": "暗河的河床里卡着几截浮木和石块，挪出一条路来。把小满挪到下方缺口。", "en": "Driftwood and stones jam the dry riverbed; work a way through. Get Xiaoman to the gap at the bottom." },
           { "zh": "凶崖底下塌了半边，有只小兽困在石缝里。把小满挪到下方缺口，石头就让开了。", "en": "Half the foot of the cliff has fallen in and a small beast is trapped in a crack. Get Xiaoman to the gap at the bottom and the stones give way." }
         ]
-      },
-      {
-        "task": "qiyu-wuziqi", "weight": 1,
-        "frames": [
-          { "zh": "岔口那块平石上刻着纵横十五道，旁边两只石罐，一黑一白。罐底刻着一行字：「与石对弈，胜者自取。」", "en": "On a flat stone at the fork, fifteen lines are cut each way, with two stone pots beside it, one black, one white. Cut in a pot's floor: \"Play the stone. The winner takes.\"" },
-          { "zh": "凶崖石阶半腰的平台上刻着一盘棋，边上倚着一具前人的枯骨，指骨里还捏着一颗白子。", "en": "Halfway down the cliff stair, a board is cut into a ledge; beside it leans the bones of one who came before, a white stone still pinched in the finger bones." },
-          { "zh": "干了的暗河床上铺着一盘石子棋，黑白两色都是河卵石。棋盘边上刻着一行小字：赢一局，取一物。", "en": "In the dry bed of the dark river a board is laid out with river pebbles, black and white. Cut along its edge: win a game, take a thing." }
-        ]
       }
     ]
   }

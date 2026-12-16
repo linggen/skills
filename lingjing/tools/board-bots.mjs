@@ -48,11 +48,8 @@ function playSerial(mod, bot, { seed = 'bot-1', level = 1, deal, reaction = REAC
   const r = rng(seed);
   let state = mod.newGame(seed, level, deal), t = 0, pending = null, nextLook = 0, acts = 0;
   const tick = ms => { if (mod.tick && state.live && !state.won) state = mod.tick(state, ms); };
-  // A board whose rival thinks (象棋残局: think/answer, the page's Worker) answers at once.
-  const reply = () => { if (state.wait && mod.think && mod.answer) state = mod.answer(state, mod.think(state)); };
   const apply = a => { state = mod.act(state, dataOf(a)).state ?? state; acts++; };
   while (t < limit) {
-    reply();
     if (state.won) return { won: true, ms: t, grade: state.grade ?? null, acts };
     if (state.phase === 'lost' && mod.meta?.id === 'qimai') { pending = null; apply({ g: 'restart' }); nextLook = t; }
     if (pending && t >= pending.at) { apply(pending.a); pending = null; nextLook = t + REFRACTORY; continue; }
@@ -82,11 +79,9 @@ function playPiped(mod, bot, { seed = 'bot-1', level = 1, deal, reaction = REACT
   let state = mod.newGame(seed, level, deal), t = 0, nextLook = 0, acts = 0, last = -Infinity;
   const queue = [];
   const tick = ms => { if (mod.tick && state.live && !state.won) state = mod.tick(state, ms); };
-  const reply = () => { if (state.wait && mod.think && mod.answer) state = mod.answer(state, mod.think(state)); };
   const apply = a => { state = mod.act(state, dataOf(a)).state ?? state; acts++; };
   const send = (a, at) => { last = Math.max(at, last + TAP_GAP); queue.push({ a, at: last }); };
   while (t < limit) {
-    reply();
     if (state.won) return { won: true, ms: t, grade: state.grade ?? null, acts };
     // The runner's loss card is a player action, not an automatic respawn.
     if (state.phase === 'lost' && ['dash', 'qimai'].includes(mod.meta?.id)) {

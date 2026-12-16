@@ -12,7 +12,7 @@
 //   - its PRESSURE phase: its score (the registry's `score`, SCORES below) against the story's own boards — each phase's
 //     anchor is the lowest score the story deals in that phase; a level takes the phase of the highest anchor its score
 //     reaches (below every anchor: the lowest phase). The anchors must rise phase by phase (tests/series.test.mjs).
-//     A game the story meets too seldom to anchor it (五子棋 once) DECLARES its anchors instead: the registry's
+//     A game the story meets too seldom to anchor it DECLARES its anchors instead: the registry's
 //     `bands` (phase id → the least score of that phase), read the same way — the one number per phase set by hand, and
 //     shown as declared; every story board of the game must still grade at or below its own scene (`story` below).
 // Measured first (2026-12-06): the human-like hand's (tools/board-bots.mjs) share of deaths does not read difficulty —
@@ -23,8 +23,6 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadContent } from '../scripts/content.mjs';
 import { phaseScale } from '../scripts/state.mjs';
-import { dealKey, readTable, shareOf } from './wuziqi-sweep.mjs';
-import { PUZZLES as WUZIQI_PUZZLES } from '../scripts/games/wuziqi-puzzles.js';
 import { elementsOf, scenePhase, seriesLevels, seriesOf, storyBoards, taughtAt, windowLo } from '../scripts/rules/series.mjs';
 import { parseLayout, solve, fewestOf, rulesOf } from '../scripts/games/huarong.js';
 import { chartOf as qinChart, clockOf as qinClock, readTune } from '../scripts/games/fuqin.js';
@@ -38,12 +36,6 @@ const FILE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../worl
    the formula's numbers (it plays the page's own default: 接雨 · 十七个盆), shown, not held.
    - `per_second` (夺路): its elements a second at its own tempo — `len` beats at `bpm` (a gate or a flip is met on the
      beat as a spike is; the speed sets only how far apart they stand, the beat when).
-   - `rival` (五子棋): measured — the human-like hands' losses in a hundred (bots/wuziqi.js: casual, practised, seasoned;
-     tools/wuziqi-sweep.json, 50 games each, a level found by its play: dealKey), and a declared CLOCK_STEP more for a
-     clock (no hand is ever short of time, so its pressure is not measured). A level or story board the table lacks throws:
-     run tools/wuziqi-sweep.mjs --write. tests/wuziqi-ladder.test.mjs replays the table against the code.
-     A 习题 level is declared instead, by its kind and its stones to five (PUZZLE_SCORE: the review's 「按几手胜分级」, VCF
-     from 练气大成) — a hand wins one all or never by how deep it reads, so its share measures the bot, not the puzzle.
    - `moves` (华容道): the fewest moves out of its layout (games/huarong.js solve): a series level's `grid` under its rules
      (fewestOf: the pinned block, the door, the second person, ice, the beam, the tide), or — a story board's own level, with
      layouts — the most of those it deals at its first difficulty.
@@ -91,20 +83,9 @@ export const artsOf = level => { const foe = fighterRules(level).foe; return Obj
 const secondsOfTune = level => qinClock(level).ms(Math.max(...readTune(level.tune, level.key ?? 65).map(n => n.beat + n.len))) / 1000;
 const r3 = x => Math.round(x * 1000) / 1000;
 const kitLevel = (kit, level) => (level.waves ? level : kit.levels.find((l) => l.id === (level.lv ?? level.id)) ?? null);
-/* 五子棋 (`rival`, above): the measured losses, and the step a clock adds — declared, never measured (2026-12-12). */
-export const CLOCK_STEP = 6;
-export const PUZZLE_SCORE = { vcf: (n) => 50 + 5 * n, vct: (n) => 70 + 5 * n }; // vcf 3 → 65 大 · 5 → 75 基小; vct 3 → 85 基中 · 5 → 95 基大
-const sweep = readTable();
-function rivalScore(level) {
-  if (level.puzzles?.length) return Math.max(...level.puzzles.map((id) => { const p = WUZIQI_PUZZLES.find((x) => x.id === id); return PUZZLE_SCORE[p.kind](p.n); }));
-  const row = sweep.rows[dealKey(level)];
-  if (!row) throw new Error(`五子棋 ${level.id ?? 'story board'} ${dealKey(level)}: not measured — node tools/wuziqi-sweep.mjs --write`);
-  return Math.round(100 * (1 - shareOf(row))) + (Number(level.clock) > 0 ? CLOCK_STEP : 0);
-}
 export const SCORES = {
   td_load: (level, els, game) => { const kit = kitTable(game), l = kitLevel(kit, level); return l ? Math.round(loadOf(game, kit, l)) : NaN; },
   per_second: (level, els) => Math.round((1000 * els.length * level.bpm) / (60 * level.len)) / 1000,
-  rival: rivalScore,
   moves: level => (level.layouts ? Math.max(...(level.layouts[1] ?? Object.values(level.layouts)[0]).map(g => movesOf(g, level))) : fewestOf(level)),
   room: level => r3(1 / level.room),
   marks_a_second: (level, els) => r3((els.length * Number(level.bpm) * Number(level.div)) / (60 * String(level.chart).replace(/[\s|]/g, '').length)),

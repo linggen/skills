@@ -22,22 +22,14 @@
 import { answered, morph, sceneAt, tapGate, tapInk, tapNope } from '../live-games.js';
 import { crosses, stroke } from './swipe.js';
 import { sounded } from './kit/heard.js';
-import { thinker } from '../think.js';
 import { ownSkip } from '../stuck.js';
-
-/* The rival's turn (a module that `think`s and `answer`s, as 象棋 does): thought off the page in the story's one
-   Worker (think.js; inline where there is none), laid in by `answer` only if the board still waits on that ask — the
-   same turn the story's page plays (lingjing.js rivalTurn), so a board answers alike in the 游戏厅, the try page and
-   the phone. A board whose rival answers inside `act` (五子棋) needs nothing here. */
-let rivalThink = null;
-const thinkOf = () => (rivalThink ??= thinker(() => new Worker(new URL('../think-worker.js', import.meta.url), { type: 'module' })));
 
 const STEP = 50;
 const WIN_HOLD = 1600; // the won frame (its seal) stands this long before the game settles
 
 /** Where a finger went down, as tapNope takes an element (its ring goes there, not the pad's middle). */
 const atFinger = (e) => ({ getBoundingClientRect: () => ({ left: e.clientX, top: e.clientY, width: 0, height: 0 }) });
-const live = (mod, s) => Boolean(mod.tick && s?.live && !s.won && !s.wait);
+const live = (mod, s) => Boolean(mod.tick && s?.live && !s.won);
 // A board's own 跳过 ends `skipped` (stuck.js ownSkip): said so, and graded `skipped`, so a host sends it as a skip, never a win.
 const settled = (s, left = false) => (left ? { won: false, left: true } : ownSkip(s) ? { won: true, grade: 'skipped', skipped: true }
   : { won: true, ...(s.grade != null ? { grade: s.grade } : {}), ...(s.stars != null ? { stars: s.stars } : {}) });
@@ -122,18 +114,6 @@ function run(mod, container, { data = {}, lang: dealt = 'zh', seed = String(Date
       sounded(shell, mod, was, g.state, press);
       paint();
       check();
-      if (g.state?.wait && mod.think && mod.answer && g.state !== was) rival(g.state);
-    };
-    const rival = (asked) => {
-      thinkOf()(mod, asked)
-        .then((m) => {
-          if (done || g.state !== asked) return; // left, or dealt again, while it thought
-          g.state = mod.answer(asked, m);
-          sounded(shell, mod, asked, g.state);
-          paint();
-          check();
-        })
-        .catch((e) => console.warn('[mount] rival', mod.meta?.id, e));
     };
     const clock = setInterval(() => {
       const now = performance.now(), dt = Math.min(250, now - last);

@@ -23,7 +23,7 @@
   html.is-dom #stage { display: flex; flex-direction: column; overflow: auto; -webkit-overflow-scrolling: touch; padding: 10px 10px calc(16px + var(--safe-b)); }
   /* …standing at the bottom, where the thumb reaches (Hanli on the phone 2026-10-26: 接雨 「太靠上了, 不方便手指点击」); a board taller than the screen still scrolls from its top. */
   html.is-dom #stage > * { margin-top: auto; flex-shrink: 0; }
-  /* …as wide as the page, as the Mac's stage gives it: a board sized by `min(100%, …)` (五子棋's 15×15) shrank to a
+  /* …as wide as the page, as the Mac's stage gives it: a board sized by `min(100%, …)` shrank to a
      thumbnail when the column fitted it to its content (sim 10-26, step 2). */
   html.is-dom #stage { align-items: stretch; }
   /* 守家 (shoulu) sizes its field from where it stands (shoulu.js fit: the window's height less the field's top and what is
@@ -33,8 +33,7 @@
   /* The page-drawn boards at the phone's own size (Hanli 11-02: 「游戏画面大小不太对, 没有铺满屏幕」): their sheets size them
      for a card in the Mac's story (a 240 px grid, a 340 px board), and this page is the whole screen. Each grows to the
      width, as far as the height its other rows leave (100dvh here is the webview, the band under it included) — and
-     never below the Mac's size (华容道 shrinks to fit a short phone: its 5 rows ran under the foot on an SE). A board as wide as the screen already (五子棋, and
-     the wide scenes: 接雨, 气走经脉, 冲刺, 太鼓) is held by its own shape and stays at the thumb. */
+     never below the Mac's size (华容道 shrinks to fit a short phone: its 5 rows ran under the foot on an SE). A board as wide as the screen already (the wide scenes: 接雨, 气走经脉, 冲刺, 太鼓) is held by its own shape and stays at the thumb. */
   html[data-board=huarong] .g-huarong-board { width: min(100%, calc((100dvh - 250px) * .8)); }
   html[data-board=luoshu] .g-luoshu-board { max-width: min(100%, max(340px, calc((100dvh - 290px) * 1.07))); }
   /* 气走经脉 and 冲刺 play on their side (lingjing_board.dart _wide; Hanli 11-02: 「格斗, 气走经脉, 冲刺都是横屏」): a phone on

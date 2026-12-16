@@ -30,7 +30,7 @@ import { crosses, stroke } from './games/swipe.js';
 import { sounded } from './games/kit/heard.js';
 import { timedOf } from './games/shell.js';
 
-export const runsLive = (g) => Boolean(g?.mod?.tick && g.state?.live && !g.state.won && !g.state.wait);
+export const runsLive = (g) => Boolean(g?.mod?.tick && g.state?.live && !g.state.won);
 
 /** The swallow, pure: `down(id)` notes a tap acted on at pointerdown on the board `id`;
     `click(id, now)` answers true for one click that follows such a tap on that board (a finger's
@@ -109,7 +109,7 @@ export function tapNope(doc, el) {
   setTimeout(() => i.remove(), 520);
 }
 /** Did an act answer on the screen? `before` and `after` are the board's html around it. */
-export const answered = (before, after, r) => before !== after || Boolean(r?.send || r?.her || r?.state?.wait);
+export const answered = (before, after, r) => before !== after || Boolean(r?.send || r?.her);
 
 /** Where a pointer stands in the scene's own units (the first svg.g-scene's viewBox), so a game
     that aims by a drag (射鹿's bow, 2026-10-16) reads the same pull at 390 and at 1440. A hold and

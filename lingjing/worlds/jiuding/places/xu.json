@@ -105,11 +105,7 @@
     0.7894,
     0.4794
    ],
-   "has": {
-    "games": [
-     "wuziqi"
-    ]
-   },
+   "has": {},
    "line": {
     "zh": "山形如卧龙，山上有石床，传说仙人在此醉卧。",
     "en": "A hill shaped like a sleeping dragon, a stone bed on top where an immortal is said to have slept off his wine."
@@ -192,9 +188,6 @@
    ],
    "has": {
     "creature": "wuzhiqi",
-    "games": [
-     "wuziqi"
-    ],
     "scene": "04-mouth"
    },
    "line": {
@@ -556,7 +549,7 @@
     0.8375,
     0.409
    ],
-   "has": {"games_pool": {"from": ["huarong", "wuziqi"], "today": 1}},
+   "has": {"games": ["huarong"]},
    "line": {
     "zh": "外门的院子：晒着的柴，井边的水桶，周衡的账本。",
     "en": "The outer court: firewood drying, buckets by the well, Zhou Heng's ledger."
@@ -692,7 +685,7 @@
     0.8432,
     0.4046
    ],
-   "has": {"games_pool": {"from": ["wuziqi", "huarong"], "today": 1}},
+   "has": {"games": ["huarong"]},
    "line": {
     "zh": "外门的讲堂：一排排矮桌，褚先生的山羊胡子一翘一翘。每日辰时上课。",
     "en": "The outer court's lecture hall: rows of low desks, and Master Chu's goat beard bobbing. Lessons every morning at the hour of the dragon."
@@ -961,7 +954,6 @@
     0.418
    ],
    "has": {
-    "games": ["wuziqi"],
     "shop": {"_about": "外门库房 (2026-10-27, Hanli on 古四: 「现在看地图也不知到商店在哪里」 — 外门弟子无令不得下山, so the 坊市 is shut to him until the story sends him down, and the pedlar comes one day in three): 周衡 keeps the 公中 store in the stewards' hall and sells to disciples against 灵石, from 古四's 小周天 on. Stock for the 练气一层 hand: 回春丹 · 回气丹, 钱掌柜's three cards (consigned), a 竹剑.", "name": {"zh": "外门库房", "en": "The outer gate's store"}, "kind": "ku", "keeper": {"zh": "周衡 · 公中的账", "en": "Zhou Heng, on the common account"}, "goods": ["mend-pill", "huiqi-pill", "tieji-bao", "sanhuo-jian", "caoren-zha", "bamboo-sword", "lutan"], "opens": {"done": "wm-zhoutian"}}
    },
    "line": {

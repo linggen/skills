@@ -6,7 +6,7 @@
   {
    "id": "zhishi-east",
    "at": "zhishi",
-   "posts": 3,
+   "posts": 2,
    "who": {
     "zh": "执事堂 · 东墙杂役",
     "en": "the stewards' hall · east-wall chores"
@@ -119,52 +119,6 @@
         "zh": "把茶送到{place}",
         "en": "take the tea to {place}"
        }
-      }
-     ]
-    },
-    {
-     "id": "waimen-peibing",
-     "title": {
-      "zh": "外门 · 陪病号",
-      "en": "The outer court · Keeping a patient company"
-     },
-     "say": {
-      "zh": "东墙一块乌木牌：「通铺东头的师兄崴了脚，躺了三天，闷得慌。去陪他下一盘五子。」杂役，外门可揭。",
-      "en": "An ebony tag on the east wall: \"The brother at the east end of the sleeping hall turned his ankle and has been lying there three days, bored stiff. Go and play him a game of five in a row.\" A chore, outer disciples may take it."
-     },
-     "done": {
-      "zh": "他输了也不恼，把棋子一颗一颗拣回罐里：「明天再来。」",
-      "en": "He loses and doesn't mind, picking the stones back into the pot one by one: \"Come again tomorrow.\""
-     },
-     "need": [
-      {
-       "kind": "board",
-       "task": "wuziqi",
-       "n": 1,
-       "at": "waimen"
-      }
-     ]
-    },
-    {
-     "id": "jiangtang-zhiri",
-     "title": {
-      "zh": "讲堂 · 值日",
-      "en": "The lecture hall · On duty"
-     },
-     "say": {
-      "zh": "东墙一块乌木牌：「讲堂 · 值日。散了课，后排矮桌上还摆着一盘没下完的五子。下完了，才好收拾。」杂役，外门可揭。",
-      "en": "An ebony tag on the east wall: \"Lecture hall · duty. After class there's an unfinished game of five in a row on a back desk. Finish it, then it can be cleared.\" A chore, outer disciples may take it."
-     },
-     "done": {
-      "zh": "一局下完，棋子收回罐里，矮桌也擦干净了。",
-      "en": "The game is played out, the stones back in their pots, the desk wiped clean."
-     },
-     "need": [
-      {
-       "kind": "board",
-       "task": "wuziqi",
-       "n": 1,
-       "at": "jiangtang"
       }
      ]
     },

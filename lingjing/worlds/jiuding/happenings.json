@@ -304,45 +304,6 @@
       ]
     },
     {
-      "id": "fantang-qitan",
-      "_place": "棋摊 at the 饭堂 (伙房门口, where 马小宝 stands in 古七).",
-      "place": "fantang",
-      "who": "maxiaobao",
-      "title": {
-        "zh": "饭堂棋摊",
-        "en": "A board at the dining hall"
-      },
-      "when": [
-        "mao",
-        "chen",
-        "si",
-        "wu",
-        "wei",
-        "shen",
-        "you",
-        "xu"
-      ],
-      "say": [
-        {
-          "zh": "马小宝在伙房门口摆开棋盘，挑着眉毛等人。",
-          "en": "Ma Xiaobao has set out a board by the kitchen door, eyebrows raised."
-        },
-        {
-          "zh": "饭堂桌上摊着一盘没下完的棋，马小宝说：你来？",
-          "en": "An unfinished game lies on a dining table. Ma Xiaobao: your move?"
-        },
-        {
-          "zh": "马小宝新得了一本棋谱，非要摆一局给你看。",
-          "en": "Ma Xiaobao has a new book of games and insists on showing you one."
-        }
-      ],
-      "deals": [
-        {
-          "task": "wuziqi"
-        }
-      ]
-    },
-    {
       "id": "shanmen-songxin",
       "place": "shanmen",
       "who": "qulao",

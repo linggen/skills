@@ -21,7 +21,7 @@
     0.6915,
     0.4036
    ],
-   "has": { "scene": "02-arrive", "games": ["wuziqi"] },
+   "has": { "scene": "02-arrive" },
    "line": {
     "zh": "濮水清，岸边桑树成行。东边晴天打雷。",
     "en": "The Pu runs clear under a line of mulberries. Thunder from a clear eastern sky."
@@ -72,7 +72,7 @@
     0.7165,
     0.3846
    ],
-   "has": { "games": ["wuziqi"] },
+   "has": {},
    "line": {
     "zh": "桑林深处，濮水拐弯。旧时的歌还有人唱。",
     "en": "Deep in the mulberries where the Pu bends. The old songs are still sung."

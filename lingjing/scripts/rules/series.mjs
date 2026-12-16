@@ -13,7 +13,7 @@
 //     place deals from its own lane alone (levelFor `lane`, the dealing task's id); `elements` where a level's elements are (a list, or a strip of `marks`:
 //     太鼓's chart) and `order` their teaching order, when its levels have elements; `story: false` where the story's
 //     boards of the game are other things (格斗's bouts are other foes): none anchors the series or is held under it;
-//   - a KNOB series (五子棋's rival, 残局's puzzles, 华容道's rungs) or a kit whose levels live in
+//   - a KNOB series (华容道's rungs) or a kit whose levels live in
 //     its bundle (砸寨's 柴房): `levels` in the registry row itself, and `knob` the fields of such a level the page plays
 //     by, laid on the deal (knobDeal) — a story board's own deal is not one of them. A series the story never meets may teach
 //     its own `elements` (`teach: "levels"`: 残局's mate patterns, each first met at the lowest graded level holding it — ownTaught).
@@ -49,7 +49,7 @@ function storyLevel(content, task) {
   if (!cell || cell.story.cut || cell.game !== task.game || dealtBySeries(cell)) return null; // a branch slot is the series' own, no anchor
   return cellLevelOf(content, cell)?.level ?? { id: null, ...(task.deal ?? {}) };
 }
-/* The fields of a knob series' level the page plays by (the registry's `knob`: 五子棋's `ai`, 华容道's `rung` and `layout`),
+/* The fields of a knob series' level the page plays by (the registry's `knob`: 华容道's `rung` and `layout`),
    laid on a deal — the one translation from a level to what the page reads (Look's place deal, the 秘境 room's). */
 
 /* Who deals a task's level: 'story' (its cell in the levels table places it as this game — a tombstone included) · 'branch' (a

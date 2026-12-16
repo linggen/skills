@@ -290,7 +290,7 @@ test('sound: every registry game has a sound map, every map names only sounds in
   for (const id of ids) for (const ev of ['button', 'tick', 'go', 'pause', 'resume', 'toggle', 'result.win', 'result.lose', 'result.star']) {
     assert.ok(resolve(SOUNDS, id, ev)?.sounds.length, `${id}: the shell's ${ev} sounds`);
   }
-  assert.equal(musicOf(SOUNDS, 'wuziqi'), null, 'a plain board plays no bed');
+  assert.equal(musicOf(SOUNDS, 'luoshu'), null, 'a plain board plays no bed');
   // Every file is credited, and 砸寨 keeps no copy of its own.
   const credits = read('../scripts/games/kit/audio/CREDITS.md');
   for (const k of Object.keys(BANK.sprite.map)) assert.ok(credits.includes(k), `CREDITS: ${k}`);
@@ -327,37 +327,6 @@ test('sound: the shell sounds its own moments and owns the bed; games only name 
   for (const g of ['sadou', 'sadoushou']) assert.match(read(`../tools/${g}/src/play.js`), /new Sfx\(this\.cfg\.shell\)/, g);
 });
 
-/* ── The rival's turn off the story (10-26): mountPure runs a board's `think`/`answer` as the story's page does, so 五子棋's 国手
-   answers in the 游戏厅, on the try page and on the phone. A stand-in page: the host takes innerHTML (live-games.js
-   morph), the click listener is called by hand, no Worker (thought inline). ── */
-test('mountPure plays the rival\'s turn: 五子棋\'s 国手 answers a stone off the story, as on the story\'s page', async () => {
-  const { mountPure } = await import('../scripts/games/mount.js');
-  const wz = await import('../scripts/games/wuziqi.js');
-  const heard = new Map();
-  const listen = (el) => Object.assign(el, { addEventListener: (t, fn) => heard.set(`${el.name}:${t}`, fn), removeEventListener() {} });
-  const doc = listen({ name: 'doc', visibilityState: 'visible' });
-  doc.createElement = () => listen({ name: 'host', className: '', innerHTML: '', contains: () => true, ownerDocument: doc });
-  const container = { ownerDocument: doc, replaceChildren() {} };
-  let look = null;
-  const stop = new AbortController();
-  const played = mountPure(wz)(container, { seed: 'rival', level: 1, data: { ai: 5 }, signal: stop.signal, peek: (f) => { look = f; } }); // the 国手 reads ahead: a slow rival
-  const tap = (data) => heard.get('host:click')({ detail: 1, target: { closest: () => ({ dataset: data, disabled: false }) } });
-  try {
-  tap({ g: 'play', i: String(7 * wz.N + 7) });
-  assert.equal(look().wait, true, 'black moved: white to think');
-  for (let i = 0; i < 100 && look().wait; i++) await new Promise((r) => setTimeout(r, 20));
-  assert.equal(look().wait, undefined, 'white answered');
-  assert.equal(look().last.by, 'white', 'its stone laid on the board');
-  } finally { stop.abort(); }
-  await played;
-  // The modules that think today: 五子棋 where its rival reads ahead (ai5, a 习题 — 2026-12-12; ai1–4 still answer
-  // inside act, through the same think · answer).
-  const thinkers = fs.readdirSync(new URL('../scripts/games/', import.meta.url)).filter((n) => n.endsWith('.js'))
-    .filter((f) => /^export (const|function) think\b/m.test(fs.readFileSync(new URL(`../scripts/games/${f}`, import.meta.url), 'utf8')));
-  assert.deepEqual(thinkers, ['wuziqi.js']);
-  assert.equal(typeof wz.answer, 'function');
-});
-
 /* 2026-11-04 (Hanli: 「从收着的游戏打开, 界面大小不对」): a board opened another way (the 小游戏抽屉's round since 2026-12-09) stands
    in the same card, with the same shell, shape and fit as the story's own — the size is the stage's rule's, never the way in. */
 test('a drawer\'s board stands in the same card and shell as the story\'s own: one fit for every way in', async () => {
@@ -374,13 +343,12 @@ test('a drawer\'s board stands in the same card and shell as the story\'s own: o
   assert.doesNotMatch(css, /\[data-landscape="true"\]\) \{ max-width: [^}]*var\(--ar/);
 });
 
-test('timedOf: a game that says which of its boards run in time (meta.timed) — 五子棋 only with a clock; 困阵 and the rest get no pause, no count-in', async () => {
-  const wz = await import('../scripts/games/wuziqi.js');
-  assert.equal(timedOf(wz, { clock: 15 }), true);
-  assert.equal(timedOf(wz, wz.newGame('t', 1, { clock: 15 })), true, 'its state, as the story page asks');
-  assert.equal(timedOf(wz, { ai: 3, pits: [[7, 7]], eye: [7, 7] }), false, '困阵');
-  assert.equal(timedOf(wz, {}), false);
-  assert.equal(timedOf(wz), false);
+test('timedOf: a game that says which of its boards run in time (meta.timed) — 洛书 only with the held breath; its other deals get no pause, no count-in', async () => {
+  const ls = await import('../scripts/games/luoshu.js');
+  assert.equal(timedOf(ls, { deep: true }), true);
+  assert.equal(timedOf(ls, { deep: false }), false, 'a deal without the held breath');
+  assert.equal(timedOf(ls, {}), false);
+  assert.equal(timedOf(ls), false);
   assert.equal(timedOf({ meta: {}, tick() {} }), true, 'a game in time, as before');
   assert.equal(timedOf({ meta: { pause: false }, tick() {} }), false);
 });

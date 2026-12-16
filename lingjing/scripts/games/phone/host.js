@@ -222,7 +222,7 @@ async function mountBoard(spec) {
   document.documentElement.classList.toggle('is-dom', Boolean(row.css?.length));
   if (row.piece) return playPiece(row.piece, lang);
   const mod = await import(new URL(`scripts/games/${game}.js`, SKILL).href);
-  // A pure board (meta · newGame · act · html: 洛书, 五子棋 …) gets the contract from mount.js, as the 游戏厅 gives it.
+  // A pure board (meta · newGame · act · html: 洛书 …) gets the contract from mount.js, as the 游戏厅 gives it.
   const mount = mod.mount ?? (mod.html ? mountPure(mod) : null);
   if (!mount) { post({ t: 'error', error: `${game} has no mount` }); return; }
   const shell = {

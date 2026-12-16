@@ -51,7 +51,6 @@ import { revealCards, whenceLine } from './card-reveal.js';
 import { pinsOf } from './rules/pin.mjs';
 import { pickAfter, pickNow } from './danang.js';
 import { HANDED_STAY_MS, TURNED_MS, convertedSay, handedStale } from './turned.js';
-import { thinker, stillAsked } from './think.js';
 import { createVoice, nodeMoment } from './voice.js';
 import { bigPlay, createFightSay, cuesOf, fightFacts, strongFoe } from './fightsay.js';
 import { lingtianNightVariant, lingtianNightWhat, lingtianSeedWhat, CLOSE_AT, POOR_AT, createHerSay, duelFacts, gearFacts, gearKey, gearWhat, herMode, mijingEndWhat, mijingWayWhat, wayFacts, whyFacts } from './hersay.js';
@@ -2462,7 +2461,7 @@ async function settleWin(taskId, won, grade) {
   else await report(`[scene] won ${taskId}`);
   // A won board that is not the scene's own (opened from the tray or 事, an errand's, 兽潮's …) leaves the stage once
   // paid: what it paid (所得), the errand handed in (交差) and the next step stand there instead — never a won board
-  // with nothing after it (live 10-27: 周衡's 五子棋 sat 「成了」 with no way on).
+  // with nothing after it (live 10-27: a won board sat 「成了」 with no way on).
   if (!story) leaveWonBoard(taskId);
   await refresh();
   bringWonIntoFocus();
@@ -4243,7 +4242,7 @@ function gameKey(e) {
 function gameAct(ghost, action, at) {
   const g = boardFor(ghost.dataset.game);
   if (!g) return true;
-  if (g.state.wait || g.lossPending) return true; // wait for the rival or the loss to settle
+  if (g.lossPending) return true; // wait for the loss to settle
   const before = g.mod.html ? g.mod.html(g.state, lang()) : null, was = g.state;
   drawerMoved(g.taskId);
   const r = g.mod.act(g.state, action);
@@ -4252,16 +4251,15 @@ function gameAct(ghost, action, at) {
   if (before != null && !answered(before, g.mod.html(g.state, lang()), r)) { tapNope(document, at); press = 'nope'; } // never a silent tap
   sounded(shellFor(g.taskId, g.mod.meta?.id), g.mod, was, g.state, press); // its sound, as off the story (games/kit/heard.js)
   render();
-  afterStep(g, was); // a loss, or the rival's turn — never with a win, which goes below
+  afterStep(g, was); // a loss — never with a win, which goes below
   if (r.won && !g.sent && ownSkip(g.state)) return boardSkipped(g);
   if (r.won && !g.sent) { g.sent = true; settleShell(g.taskId, { won: true, stars: g.state?.stars ?? null }); forgetShell(g.taskId); run(`win:${g.taskId}`, () => onWin(g.taskId)); }
   return true;
 }
 /* What a pure board's step means to the page, however it came (a tap here, or live-games.js's tap or tick for a board in
-   time): a loss is written, and a rival that thinks is asked. A win goes its own way (gameAct, live-games onWon). */
+   time): a loss is written. A win goes its own way (gameAct, live-games onWon). */
 function afterStep(g, was) {
   if (turnedLost(was, g.state)) boardLostNow(g);
-  if (g.state?.wait && !was?.wait && g.mod.think) rivalTurn(g);
 }
 /* Her first line in this chat's session after `before` (herLinesIn as the ask went out), read every 1.2 s for a
    while; never resolves when none comes (the moment's own fallback stands). */
@@ -4280,16 +4278,6 @@ async function herLinesIn(sid) {
   if (!sid || typeof sharedApi.fetchSessionMessages !== 'function') return [];
   const rows = await sharedApi.fetchSessionMessages(SKILL, sid).catch(() => []);
   return rows.filter(([m]) => m?.from === 'yinyue' && m.to === 'user').map(([, text]) => String(text ?? ''));
-}
-/* The rival's turn (a module that `think`s, as 象棋 does): thought in a Worker so
-   the page stays live, laid in by the module's `answer` — only if the board is
-   still the one it was thought for. */
-const think = thinker(() => new Worker(new URL('./think-worker.js', import.meta.url), { type: 'module' }));
-function rivalTurn(g) {
-  const asked = g.state;
-  think(g.mod, asked)
-    .then((m) => { if (stillAsked(boards, g, asked)) { g.state = g.mod.answer(asked, m); sounded(shellFor(g.taskId, g.mod.meta?.id), g.mod, asked, g.state); if (turnedLost(asked, g.state)) boardLostNow(g); render(); } })
-    .catch((e) => console.warn('[lingjing] rival', g.taskId, e));
 }
 /* A word from the stage, said as his own line in the chat. */
 function sayTap(spoken, e) {
@@ -4523,7 +4511,7 @@ fenceBoards();
 // Its sounds and its kit's bed are the shell's (shellOf, by the module's id), and its win chimes (settle) as every board's does.
 wireLiveGames({ boardFor, lang, paused: () => stageCovered() || anyPaused(),
   shellOf: (id, g) => shellFor(id, g.mod?.meta?.id), onGone: (id) => forgetShell(id),
-  onStepped: (g, was) => afterStep(g, was), // a board in time (五子棋's 一炷香): its taps and its clock run out settle as gameAct's do
+  onStepped: (g, was) => afterStep(g, was), // a board in time: its taps and its clock run out settle as gameAct's do
   onWon: (g) => { if (ownSkip(g.state)) return boardSkipped(g); g.sent = true; settleShell(g.taskId, { won: true, stars: g.state?.stars ?? null }); forgetShell(g.taskId); run(`win:${g.taskId}`, () => onWin(g.taskId)); } });
 /* A game on the mount() contract settles with its result: the board takes it, and a win goes the way every board's does. */
 function beatSettled(g, result) {
@@ -4546,7 +4534,7 @@ function beatSettled(g, result) {
  
   run(`win:${g.taskId}`, () => onWin(g.taskId));
 }
-/* A board lost and dealt again (a pure board's own `outcome: 'lost'` — 象棋残局, 五子棋 — or a mount board's loss dealt again
+/* A board lost and dealt again (a pure board's own `outcome: 'lost'` or a mount board's loss dealt again
    in place): the rules take it (rules/tasks.mjs boardLost: a lost board costs its 体力 in full, practice included). */
 function boardLostNow(g) {
   if (!g || g.sent || g.skipped || g.left || isArcadeBoard(g.taskId)) return;

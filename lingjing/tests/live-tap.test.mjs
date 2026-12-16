@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { runsLive, tapGate, wireLiveGames } from '../scripts/live-games.js';
 import * as sneeze from '../scripts/games/sneeze.js';
-import * as wuziqi from '../scripts/games/wuziqi.js';
+import * as luoshu from '../scripts/games/luoshu.js';
 
 test('a pointerdown tap acts once: the click after it is swallowed, once', () => {
   const gate = tapGate(1500);
@@ -34,7 +34,7 @@ test('only a game running in time takes taps on pointerdown', () => {
   assert.equal(runsLive(live), true);
   assert.equal(runsLive({ mod: sneeze, state: { ...live.state, won: true } }), false);
   assert.equal(runsLive({ mod: sneeze, state: sneeze.newGame('t') }), false, 'a board before its start is not live: click path');
-  assert.equal(runsLive({ mod: wuziqi, state: wuziqi.newGame('t') }), false, 'no tick: click path');
+  assert.equal(runsLive({ mod: luoshu, state: luoshu.newGame('t') }), false, 'no tick: click path');
   assert.equal(runsLive(null), false);
 });
 

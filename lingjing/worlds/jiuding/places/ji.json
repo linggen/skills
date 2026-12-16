@@ -22,7 +22,7 @@
     0.677,
     0.3733
    ],
-   "has": { "scene": "01-arrive", "games": ["wuziqi", "huarong"] },
+   "has": { "scene": "01-arrive", "games": ["huarong"] },
    "line": {
     "zh": "漳水浑黄，北去是邺城。水底有什么在呼吸。",
     "en": "The Zhang runs yellow; north of it lies Ye. Something under the water is breathing."
@@ -204,7 +204,7 @@
     0.8853,
     0.1355
    ],
-   "has": { "games": ["wuziqi"] },
+   "has": {},
    "line": {
     "zh": "东临碣石，以观沧海。海在山下翻白。",
     "en": "Stand on Jieshi and look upon the sea. It turns white below the rock."
