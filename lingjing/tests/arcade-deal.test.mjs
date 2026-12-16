@@ -37,8 +37,8 @@ test('a 试玩 is titled by its row\'s own name, then the module\'s, then its id
   const { arcadeRow: rowOf, arcadeTitle } = await import('../scripts/arcade-board.js');
   const reg = JSON.parse(fs.readFileSync(new URL('../worlds/jiuding/games.json', import.meta.url), 'utf8'));
   const meta = { name: { zh: '聊天', en: 'Chat' } };
-  assert.equal(arcadeTitle(rowOf(reg, 'jinchat', 'zhishi-shen'), meta, 'jinchat'), '周衡 · 一个灯谜');
-  assert.equal(arcadeTitle(rowOf(reg, 'jinchat', 'zhishi-shen'), meta, 'jinchat', 'en'), 'Zhou Heng · A riddle');
+  assert.equal(arcadeTitle(rowOf(reg, 'jinchat', 'jin-chat-ma'), meta, 'jinchat'), '视频 · 碗里是什么');
+  assert.equal(arcadeTitle(rowOf(reg, 'jinchat', 'jin-chat-ma'), meta, 'jinchat', 'en'), 'The video call · What\'s in the bowl');
   assert.equal(arcadeTitle(null, meta, 'jinchat'), '聊天', 'one language, never both (接雨 read 「接雨 · 十七个盆 · Catching the rain …」)');
   assert.equal(arcadeTitle(null, meta, 'jinchat', 'en'), 'Chat');
   assert.equal(arcadeTitle(null, null, 'jinchat'), 'jinchat');

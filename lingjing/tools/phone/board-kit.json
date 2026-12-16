@@ -277,7 +277,7 @@
       ]
     },
     "jinchat": {
-      "_about": "聊天 (games/jinchat.js): 今线 and the 古's face-to-face chats; the other half comes from the app (the host's `ask`: the phone's own model). It reads games.json, people.json, aigames.json (二十问's table), tones.json (对对子's tones) and chengyu.json (成语接龙's dictionary) by a folder URL (not caught by the URL test), so all five are listed.",
+      "_about": "Video call: the host supplies the model.",
       "module": "scripts/games/jinchat.js",
       "dirs": [],
       "css": [
@@ -286,10 +286,7 @@
       ],
       "files": [
         "worlds/jiuding/games.json",
-        "worlds/jiuding/people.json",
-        "worlds/jiuding/aigames.json",
-        "worlds/jiuding/tones.json",
-        "worlds/jiuding/chengyu.json"
+        "worlds/jiuding/people.json"
       ],
       "ai": true
     },

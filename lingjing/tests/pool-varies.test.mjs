@@ -19,9 +19,12 @@ const at = (place, extra = {}) => ({ ...structuredClone(BASE), quests: { ...(BAS
   place, stamina: 100, stamina_at: START.toISOString(), ...extra });
 /* Whether the drawer may deal `id` (rules/drawer-games.mjs practiceEntries). */
 const everIn = (c, s, id) => drawerEntries(c, s, START).some(e => e.task === id);
-const RIDDLE = 'zhishi-shen';
+const RIDDLE = 'sample-pool';
+content.pools['drawer.practice'].push(RIDDLE);
+content.tasks.tasks.push({ id: RIDDLE, kind: 'board', game: 'sample', hosted: true, period: 'once', deal: { pool: 'sample' } });
+content.places.徐.places.find(p => p.id === 'zhishi').has.games = [RIDDLE];
 const task = (c, id) => c.tasks.tasks.find(t => t.id === id);
-/* 周衡's 灯谜 as it stood before its riddle pool (deal.pool 'dengmi', 2026-11-02): the fixed board these tests stand on. */
+/* 周衡's 灯谜 as it stood before its riddle pool (deal.pool 'sample', 2026-11-02): the fixed board these tests stand on. */
 const fixedContent = () => { const c = structuredClone(content); const { pool: _, ...deal } = task(c, RIDDLE).deal; task(c, RIDDLE).deal = deal; return c; };
 
 test('every hosted board says whether it varies: a content pool, a ladder, or `varies` plainly', () => {
@@ -75,7 +78,7 @@ test('a board counted done is stamped won; a loss is not', () => {
 
 /* ── The win counter a content pool deals by (the mini-games dev's ask, 11-02): Look's deal carries the save's seed and
    `n`, his wins of the board before this play; an older save won by its ★ alone counts one. ── */
-const pooledContent = () => { const c = structuredClone(content); task(c, RIDDLE).deal = { ...task(c, RIDDLE).deal, pool: 'dengmi' }; return c; };
+const pooledContent = () => { const c = structuredClone(content); task(c, RIDDLE).deal = { ...task(c, RIDDLE).deal, pool: 'sample' }; return c; };
 /* The 灯谜 as the drawer's round on it stands it (rules/drawer.mjs). */
 const dealIn = (c, s, now = new Date(2026, 9, 21, 19, 10)) => {
   const round = { rid: 'r0', id: `board:${RIDDLE}`, kind: 'board', task: RIDDLE, cost: 3, started: false, opened: now.toISOString() };
@@ -90,7 +93,7 @@ test('a deal with a content pool carries the seed and his wins before this play'
   assert.equal(fresh.n, 0, 'a fresh save: none');
   assert.equal(fresh.seed, s.seed ?? fresh.seed);
   assert.equal(typeof fresh.seed, 'string');
-  assert.equal(fresh.pool, 'dengmi');
+  assert.equal(fresh.pool, 'sample');
   // One win (the board counted done, as the gated verb stamps it): n 1, and a loss never counts.
   const won = structuredClone(s);
   stampWin(c, s, won, 'task', { action: 'done', id: RIDDLE }, new Date(2026, 9, 21, 9));
@@ -115,18 +118,4 @@ test('an older save won by its ★ alone counts one — and its next win two, ne
 test('a deal without a pool is as it was: no seed, no n', () => {
   const fixed = fixedContent(), d = dealIn(fixed, at('zhishi'));
   assert.deepEqual(d, task(fixed, RIDDLE).deal);
-});
-
-test('the board on the rules\' deal: a fresh save\'s first play asks 人参; a save that has won draws its pool (jinchat-games.js poolPick)', async () => {
-  const { poolPick, poolPlay } = await import('../scripts/games/jinchat-games.js');
-  const fs = await import('node:fs');
-  const reg = JSON.parse(fs.readFileSync(new URL('../worlds/jiuding/games.json', import.meta.url), 'utf8'));
-  const shen = reg.games.find(g => g.id === 'jinchat' && !g.task).data.chats.shen.game;
-  const POOL = JSON.parse(fs.readFileSync(new URL(`../worlds/jiuding/${shen.pool}.json`, import.meta.url), 'utf8'));
-  const fresh = dealIn(content, at('zhishi'));
-  assert.equal(fresh.n, 0);
-  assert.equal(poolPick(shen, POOL, poolPlay(fresh, 'zh')).riddle, 'own', 'a fresh save: 人参');
-  const won = dealIn(content, at('zhishi', { stars: { [RIDDLE]: 3 } }));
-  assert.ok(won.n >= 1);
-  assert.ok(POOL.zh.some(r => r.id === poolPick(shen, POOL, poolPlay(won, 'zh')).riddle), 'won before: a pool riddle');
 });

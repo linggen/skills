@@ -11,7 +11,6 @@ import { sceneBoards } from '../scripts/rules/skips.mjs';
 import { sceneOf } from '../scripts/rules/world.mjs';
 import { winIsSkip } from '../scripts/rules/tasks.mjs';
 import { ownSkip } from '../scripts/stuck.js';
-import { chainOutcome, guessOutcome, riddleOutcome } from '../scripts/games/jinchat-games.js';
 import { skipped as inkSkipped } from '../scripts/games/ink.js';
 import { catchTold, holdTold, toldHeld, toldInLook } from '../scripts/board-deal.js';
 import { crawlRules } from './crawl.mjs';
@@ -30,10 +29,9 @@ const run = (fn, s, now, args) => fn(s, content, ctxAt(now), args);
 const purse = (s) => [s.progress, s.step, s.wealth, s.tier, JSON.stringify(s.bag ?? {}), JSON.stringify(s.cards ?? [])];
 
 test('every module\'s own 跳过 reads as a skip; a real end never does', () => {
-  for (const o of [riddleOutcome({ solved: false }), chainOutcome({ done: false }), guessOutcome({}, { skipped: true }), inkSkipped({ live: true }),
+  for (const o of [inkSkipped({ live: true }),
     { won: true, stars: 0, skipped: true, note: 'skipped' }, { won: true, grade: 'skipped', skipped: true }]) assert.equal(ownSkip(o), true, JSON.stringify(o));
-  for (const o of [riddleOutcome({ solved: true }), riddleOutcome({ solved: true, hints: 1 }), guessOutcome({ won: '狐狸' }), guessOutcome({}),
-    { won: true, grade: 'clean', stars: 3 }, { won: false, left: true }, null]) assert.equal(ownSkip(o), false, JSON.stringify(o));
+  for (const o of [{ won: true, grade: 'clean', stars: 3 }, { won: false, left: true }, null]) assert.equal(ownSkip(o), false, JSON.stringify(o));
   assert.equal(winIsSkip({ grade: 'skipped' }), true);
   assert.equal(winIsSkip({ skipped: 'true' }), true);
   assert.equal(winIsSkip({ grade: 'stumped' }), false);

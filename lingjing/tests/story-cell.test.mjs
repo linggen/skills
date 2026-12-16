@@ -28,7 +28,6 @@ const READ = /\b(?:games|reg|registry|REG|gamesDoc|all)\b[^\n]*?\(\s*\(?\s*(\w+)
 const ALLOWED = {
   // off the story: a kit's own row (no task), a place's board, a series held to its rows' tasks (心魔's room, 山门's 捉虫)
   'scripts/games/fuqin.js': { task: 1 },
-  'scripts/games/jinchat.js': { task: 1 },
   'scripts/games/taiko.js': { task: 1 },
   'scripts/series-levels.mjs': { task: 1 },
   'scripts/rules/look.mjs': { task: 2 }, // dealOf, after storyRowOf: a board the story does not place (or history's), else the game's own row (no task)

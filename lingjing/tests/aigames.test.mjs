@@ -45,11 +45,6 @@ test('the player-asks 二十问 is cut (Hanli 10-28: 「最好让AI提问」 · 
   const kept = fitWorld({ ...base, animals: ['fox'], twenty: { day: dayKey(NOW), played: 1, game: { round: 1, animal: 'cat', asked: [], guesses: [], outcome: null } } }, content);
   assert.equal(kept.twenty, undefined, 'an old save lets its open game go');
   assert.deepEqual(kept.animals, ['fox'], '录 keeps what it guessed');
-  // The 游戏厅's 二十问 · 银月 is the reverse form, hers to ask: a jinchat chat, no stage of its own.
-  const row = content.games.games.find((g) => g.group === 'ai' && g.name?.zh === '二十问 · 银月');
-  assert.equal(row?.id, 'jinchat');
-  assert.equal(row.data.chat, 'yinyue-twenty');
-  assert.equal(row.stage, undefined);
   assert.ok(!content.games.games.some((g) => g.id === 'twenty'));
   // The table stays only as the offline fallback.
   assert.ok(content.aigames.twenty.reverse && content.aigames.twenty.animals.length);
@@ -66,12 +61,6 @@ test('断案 is cut (Hanli 10-27: 「紫玉参断案也不好玩, 删了吧, 改
   assert.ok(!fs.readFileSync(path.join(ROOT, 'SKILL.md'), 'utf8').includes('  - name: Case\n'), 'no Case tool');
   const kept = fitWorld({ ...at('zhishi'), cases: { 'yaoyuan-shen': { day: '2026-10-20', asked: 3, clues: ['count'], tries: 0, outcome: null } } }, content);
   assert.equal(kept.cases, undefined, 'an old save lets its cases go');
-  // In its place at the 执事堂: 周衡's 灯谜 on the 紫玉参, an errand of his after the same scene, its 10 灵石.
-  const q = content.quests.find((x) => x.id === 'guan-zhishi-shen');
-  assert.ok(q, 'the errand');
-  assert.deepEqual(q.opens, { done: 'wm-diyilu' });
-  assert.deepEqual(q.need, [{ kind: 'board', task: 'zhishi-shen', n: 1, at: 'zhishi' }]);
-  assert.deepEqual(q.grant, { table: 'labor', ls: 3 }); // 10 灵石 then; its size in minutes of income since batch 2
 });
 
 /* ════════ The door ════════ */
