@@ -34,7 +34,8 @@ test('every hosted board says whether it varies: a content pool, a ladder, or `v
   }
   assert.equal(boardVaries(task(fixedContent(), RIDDLE)), false, '周衡\'s 灯谜 without its pool: one riddle');
   assert.equal(boardVaries(task(content, RIDDLE)), true, '周衡\'s 灯谜: its riddle pool (deal.pool)');
-  for (const id of ['wuziqi', 'xiangqi', 'huarong', 'pintu', 'yaoyuan-zhuochong', 'chaifang-huangshulang']) assert.equal(boardVaries(task(content, id)), true, id);
+  for (const id of ['wuziqi', 'xiangqi', 'huarong', 'pintu', 'chaifang-huangshulang']) assert.equal(boardVaries(task(content, id)), true, id);
+  assert.equal(boardVaries(task(content, 'yaoyuan-zhuochong')), false, '药园捉虫 keeps one level (2026-12-15): it does not vary');
   // The hook: a content pool in the deal wins over a plain `varies: false`.
   assert.equal(boardVaries({ varies: false, deal: { chat: 'shen', pool: true } }), true);
   assert.equal(boardVaries({ varies: false, deal: { riddles: ['a', 'b'] } }), true);
@@ -51,7 +52,8 @@ test('a fixed board once won is never drawn again; unwon, it is', () => {
 
 test('a board that varies, won, is still drawn', () => {
   const s = at('zhishi');
-  const ids = ['wuziqi', 'xiangqi', 'huarong'];
+  // the boards the drawer still deals that differ each play (pools.json drawer.practice; 五子 · 象棋 · 华容道 left it 2026-12-15)
+  const ids = ['shanmen-qinyan', 'shanmen-qingshen', 'chaifang-huangshulang', 'shishi-lingqi', 'shishi-yinshen'];
   const won = { ...s, pool_won: Object.fromEntries(ids.map(id => [id, START.toISOString()])), stars: Object.fromEntries(ids.map(id => [id, 3])) };
   assert.ok(ids.some(id => everIn({ ...content, happenings: null }, won, id)), 'a varying board stays in the pool once won');
   // …and through a happening: 棋摊 deals 五子 won, again and again.
