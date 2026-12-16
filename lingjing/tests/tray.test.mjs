@@ -148,7 +148,7 @@ test('a tray 开局 opens what it names, whatever the stage holds: each opener h
   const busy = look(s, content, ctx());
   assert.ok((busy.stage ?? []).some((c) => c.card === 'duel'), 'a 降妖 card stands');
   for (let h = 1; h < 24; h += 2) for (const e of trayOf(s, new Date(2026, 9, 20, h, 10)).filter((x) => x.act === 'open')) assert.ok(table.includes(`${e.opens}:`), `${e.id}: ${e.opens}`);
-  // An open round of 本王考考你 (a reload mid-round) reads 继续, not a new 开局.
-  const html = draw({ tasks: [], tray: [{ kind: 'her', id: 'kao', task: 'benwang-kao', title: '本王考考你', seg: 'open', act: 'open', opens: 'play', arg: 'benwang-kao', resume: true }] });
+  // An open round of 看炉 (a reload mid-round) reads 继续, not a new 开局.
+  const html = draw({ tasks: [], tray: [{ kind: 'her', id: 'first', task: 'yaoyuan-kanlu', title: '看炉', seg: 'open', act: 'open', opens: 'play', arg: 'yaoyuan-kanlu', resume: true }] });
   assert.match(html, />继续</);
 });

@@ -44,7 +44,7 @@ test('no game module of the drawer carries a clock, a day\'s cap or a 时辰 dra
   }
 });
 
-test('the world\'s data holds none either: no event `every_h` or `batch`, no 饭桶 limit, no kao cap', () => {
+test('the world\'s data holds none either: no event `every_h` or `batch`, no 饭桶 limit', () => {
   for (const [id, e] of Object.entries(content.balance.events ?? {})) {
     assert.ok(!('every_h' in e) && !('batch' in e), `events.${id}`);
   }

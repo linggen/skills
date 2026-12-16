@@ -248,8 +248,7 @@ function gameMod(id) {
 }
 /* What a mount-only board is dealt (beat-host.js hands it to mount): the task's deal from Look, the
    game's own chat (`session`: a model turn — 画猜's look — runs there, as hers), and on a 测试存档 the
-   opt-in seam (`&her=stub` answers on the page, no model). A deal that names a rules verb (`begin`:
-   本王考考你) gets its call. */
+   opt-in seam (`&her=stub` answers on the page, no model). */
 function mountData(task) {
   const deal = { ...(task?.deal ?? {}) };
   if (HER_SEAM === 'stub' || CHATLESS) deal.seam = HER_SEAM === 'stub' ? 'stub' : 'off';
@@ -270,19 +269,6 @@ function mountData(task) {
   if (task?.her && task.id) { deal.wake = () => herOut(task.id, true); deal.rest = () => herOut(task.id, false); }
   // 收手 from inside the board (画猜's result card: 下一题 · 收手) puts it down as the card's own 收手 does.
   if (task?.leave && task.id) deal.leave = () => leaveGame(task.id);
-  if (deal.begin) {
-    const { verb: name, ...args } = deal.begin;
-    deal.begin = async ({ next = false } = {}) => {
-      skipStaleAsk();
-      const r = await verb(name, { ...args, ...(next ? { next: 1 } : {}) });
-      // A round under way stands because he is playing it (the page's `opened`), never by the stage rule: after a
-      // reload it waits in the tray, 「继续」 (stage.mjs, Hanli 10-27).
-      if (r?.ok && task?.id && view.opened?.id !== task.id) keep({ opened: { id: task.id, place: look?.place?.id ?? null, scene: look?.scene?.id ?? null } });
-      return r?.ok ? { ok: true, word: r.word ?? null, n: r.opened ?? null, left: Number.isInteger(r.left) ? r.left : null } : { ok: false, say: r?.say ?? null, done: r?.refused === 'cap' };
-    };
-    // A miss with no round left today: the round is over on the rules (`kao miss`), never resumed for fresh looks.
-    deal.missed = () => verb(name, { action: 'miss' });
-  }
   return deal;
 }
 /* 银月 out of the 木牌 for a round of a game that needs her, or back in it (Hanli, 2026-10-19:

@@ -68,7 +68,7 @@ test('the drawer\'s practice pool: boards that are practice boards by what they 
     const t = taskOf(content, id);
     assert.ok(t, `${id}: no such task`);
     assert.ok(t.kind === 'board' && t.hosted, `${id}: a practice board is a hosted board`);
-    for (const f of ['stall', 'shouchao', 'qiecuo', 'kao', 'mijing']) assert.ok(!t[f], `${id}: ${f} — another kind's board, dealt its own way`);
+    for (const f of ['stall', 'shouchao', 'qiecuo', 'mijing']) assert.ok(!t[f], `${id}: ${f} — another kind's board, dealt its own way`);
     assert.ok(t.cut || hosted.has(id), `${id}: no place hosts it, so the drawer never deals it`);
   }
 });

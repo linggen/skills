@@ -42,7 +42,7 @@ const leave = (s, id, now = NOW) => VERBS.task(s, content, ctx(now), { action: '
 /* The drawer's round on 兽潮 (rules/drawer.mjs): the card set to it, played. */
 const onTide = (s) => VERBS.drawer({ ...s, drawer: { seq: 0, plays: {}, closes: {}, round: null, offer: { id: 'shouchao', seq: 0 } } }, content, ctx(), { action: 'play' }).state;
 
-test('the rule is the board\'s origin: the scene\'s own board is the story\'s, 兽潮 and 本王考考你 are his to put down', () => {
+test('the rule is the board\'s origin: the scene\'s own board is the story\'s, 兽潮 and 看炉 are his to put down', () => {
   const s = yaoyuan({ ownDone: false });
   assert.equal(storyBoard(content, s, 'yaoyuan-xunye'), true);
   assert.equal(leaveOf(content, s, 'yaoyuan-xunye'), false, 'the story\'s own: its ✕ goes on as a skip, never 收手');
@@ -51,7 +51,6 @@ test('the rule is the board\'s origin: the scene\'s own board is the story\'s, �
   const row = (id) => l.tasks.find((t) => t.id === id);
   assert.equal(row('shouchao').leave, true, 'Look carries it');
   assert.equal(row('yaoyuan-xunye').leave, undefined);
-  if (row('benwang-kao')) assert.equal(row('benwang-kao').leave, true);
   const r = leave(s, 'yaoyuan-xunye');
   assert.equal(r.result.ok, false);
   assert.equal(r.result.refused, 'story-board');

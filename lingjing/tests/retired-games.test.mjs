@@ -77,7 +77,7 @@ test('对对子 left in an old save (its state, a drawer offer or an open round 
   };
   const ids = (s) => new Set(drawerEntries(content, s, NOW).map(e => e.id));
   for (const drawer of [
-    { seq: 4, plays: { duizi: 3, kao: 1 }, closes: { duizi: 1 }, offer: { id: 'duizi', seq: 4 } },
+    { seq: 4, plays: { duizi: 3, old: 1 }, closes: { duizi: 1 }, offer: { id: 'duizi', seq: 4 } },
     { seq: 4, plays: { duizi: 3 }, closes: {}, round: { rid: 'r-old', id: 'duizi', kind: 'duizi', cost: 5, started: true, opened: true, open: { opens: 'duizi', stage: 'duizi' } } },
   ]) {
     const s = migrate({ ...base, drawer }, content);

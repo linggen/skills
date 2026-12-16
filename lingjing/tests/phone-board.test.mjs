@@ -302,7 +302,7 @@ test('packs leave out a later chapter\'s art and the world JSON the rules hold; 
 });
 
 // Hanli 2026-12-09: a 游戏厅 board never touches the player's save, on either device. The Mac's tupu-page.js mounts a board with its deal
-// alone; the phone host deals the rules seams (roll · begin · sealBook · sealed · wake) to a STORY board (`task`) only. The app's
+// alone; the phone host deals the rules seams (roll · sealBook · sealed · wake) to a STORY board (`task`) only. The app's
 // LingjingBoard.rulesOpenFor holds the same line a second time (linggen-mobile test/lingjing_arcade_test.dart).
 test('the phone host deals no rules seam to a 游戏厅 board: every one comes after `if (!task) return d;`', () => {
   const src = fs.readFileSync(path.join(SKILL, 'scripts/games/phone/host.js'), 'utf8');
@@ -310,6 +310,6 @@ test('the phone host deals no rules seam to a 游戏厅 board: every one comes a
   const gate = body.indexOf('if (!task) return d;');
   assert.ok(gate > 0, 'a board with no task returns its deal as it is');
   const before = body.slice(0, gate);
-  assert.ok(!/rules\(/.test(before) && !/\bd\.(roll|begin|sealBook|sealed|wake|rest|marks)\b/.test(before), 'nothing before the gate reaches the rules');
-  for (const seam of ['d.roll =', 'd.begin =', 'd.sealBook =', 'd.sealed =', 'd.wake =']) assert.ok(body.indexOf(seam) > gate, `${seam} only for a story board`);
+  assert.ok(!/rules\(/.test(before) && !/\bd\.(roll|sealBook|sealed|wake|rest|marks)\b/.test(before), 'nothing before the gate reaches the rules');
+  for (const seam of ['d.roll =', 'd.sealBook =', 'd.sealed =', 'd.wake =']) assert.ok(body.indexOf(seam) > gate, `${seam} only for a story board`);
 });

@@ -39,15 +39,15 @@ const page = (l) => ({ look: l, lang: 'zh', words: WORDS.zh, content: {}, readin
 const replays = (html) => (html.match(/data-replay-play=|再试一回/g) ?? []).length;
 
 test('gameAlone: a board up is the whole of main; the one he opened first; none up, nothing changes', () => {
-  const board = { card: 'board', id: 'shouchao' }, kao = { card: 'board', id: 'benwang-kao' };
-  const cards = [{ card: 'meet', id: 'zheng' }, { card: 'panel' }, kao, board];
+  const board = { card: 'board', id: 'shouchao' }, first = { card: 'board', id: 'yaoyuan-kanlu' };
+  const cards = [{ card: 'meet', id: 'zheng' }, { card: 'panel' }, first, board];
   const up = (c) => c.card === 'board';
-  assert.deepEqual(gameAlone(cards, { up }), [kao]);
+  assert.deepEqual(gameAlone(cards, { up }), [first]);
   assert.deepEqual(gameAlone(cards, { up, chosen: 'shouchao' }), [board], 'the board he opened from the tray');
   assert.equal(gameAlone(cards, { up: () => false }), null);
   // queue.js onStage reads the same: never a game and the box, nor a game and anything else.
   const at = onStage({ cards, ahead: false, playing: true });
-  assert.deepEqual([at.cards, at.box], [[kao], false]);
+  assert.deepEqual([at.cards, at.box], [[first], false]);
   // …and the 2026-10-01 rule stands: with the book ahead the board waits for its passage, the scene card stands.
   assert.ok(!onStage({ cards, ahead: true }).cards.some(up));
 });

@@ -18,7 +18,7 @@
 //                    event { f }               the game's facts (start · wave · wave_cleared · boss · low · end …)
 //                    ask   { id, game, agent, text, png?, system? }   a model turn for a chat or a 画猜 look (jinchat · drawguess:
 //                                              what the Mac sends to its chat, drawguess-ling.js askInChat): answered by heard()
-//                    rules { id, verb, args }  a rules call the board makes itself (开炉's feed, 本王考考你's `kao open`, 银月
+//                    rules { id, verb, args }  a rules call the board makes itself (开炉's feed, 银月
 //                                              out of the 木牌 for a round): the app calls its rules, answers heard('{"result":…}')
 //                    stuck {}                  the board says it may be left (its `stuck()`): the app offers 「算了，往下走」
 //                    tools { restart, ask, nudge }   which of ↺ · ? the board declares, null when not, else whether it is on now;
@@ -128,7 +128,7 @@ async function bookRead() {
 
 /* What a board is dealt beyond its data: the seams to this host (the Mac's lingjing.js mountData does the same with its
    own chat and verbs). A chat or a 画猜 asks the app's model. Every other seam goes through the app's rules and writes the
-   player's save — 开炉's feed, 印谱's book and its writes, a `begin` verb (本王考考你), 银月 woken for a round — so only a STORY
+   player's save — 开炉's feed, 印谱's book and its writes, 银月 woken for a round — so only a STORY
    board (`task`) gets them. A 游戏厅 board (no `task`) is dealt none, as the Mac's tupu-page.js mounts it (its deal alone: 开炉 plays
    its sample pot, kailu.js `sample`, with no `roll`): 不存档、不结算. The app holds the same line a second time, where it
    answers a rules call (linggen-mobile LingjingBoard.rulesOpenFor); change one, change the other. */
@@ -137,13 +137,6 @@ async function dealOf(game, data, task) {
   if (game === 'jinchat' || game === 'drawguess') d.ask = ask(game);
   if (!task) return d;
   if (game === 'kailu') d.roll = (ids, fuel, press) => rules('fantong', { action: 'feed', ids: ids.join(','), fuel: fuel || 0, press: press ? 1 : 0 });
-  if (d.begin && typeof d.begin === 'object') {
-    const { verb, ...args } = d.begin;
-    d.begin = async () => {
-      const r = await rules(verb, args).catch(() => null);
-      return r?.ok ? { ok: true, word: r.word ?? null } : { ok: false, say: r?.say ?? null, done: r?.refused === 'cap' };
-    };
-  }
   // 师父传印 (rules/seals.mjs; games/jieyin/mastery.js · lesson.js): the book read and the page's writes through the app's own rules;
   // the lesson's card goes out through the app (its share sheet, then the day's 传音 by ShareReward), and its 「印谱」 opens the app's sheet.
   // What the save has learned, for a board whose moves are gated by it (the Mac's lingjing.js mountData: `deal.marks ??= look.marks`;
