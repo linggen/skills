@@ -285,3 +285,10 @@ test('her word shows once: the night card takes it down with the card, and a rep
   assert.doesNotMatch(seen(), /lt-say/, 'and it goes');
   f.close();
 });
+
+test('the 狰 sheet says what the seals are and what each gives when full (Hanli 2026-12-16 「这个悟性印是怎么用的?」)', () => {
+  const lk = lookAt(sown(past), hours(2));
+  const html = fieldHtml(ctxOf(lk), { sheet: { kind: 'zheng' } });
+  assert.match(html, /class="lt-shint">每喂一株灵草，它那一行的印加 5；满 100，狰的牌在斗法里得一项加成。/);
+  for (const give of ['+1 伤害', '+1 血', '+1 抽牌', '+1 攻', '嘲讽']) assert.ok(html.includes(`<small class="lt-sgive">${give}</small>`), give);
+});

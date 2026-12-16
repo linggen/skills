@@ -204,3 +204,8 @@
 .lt-mark.has-work::after { content: ''; display: inline-block; width: 5px; height: 5px; margin-left: 2px; border-radius: 50%; background: var(--seal); vertical-align: 5px; }
 
 @media (prefers-reduced-motion: reduce) { .lt-halo, .lt-grub, .lt-zz i, .lt-plus, .lt-patch.is-ripe .lt-herb, .lt-say.is-new, .lt-toast { animation: none; } .lt-z { transition: none; } }
+
+/* The seals' one line of what they are, and what each gives when full (lingtian.js zhengSheet). */
+.lt-shint { margin: 2px 0 6px; font-size: 12px; color: var(--dim, #8a7a66); line-height: 1.5; }
+.lt-sgive { display: block; margin-top: 3px; font-size: 11px; color: var(--dim, #8a7a66); text-align: center; white-space: nowrap; }
+.lt-seal.is-full .lt-sgive { color: inherit; font-weight: 600; }

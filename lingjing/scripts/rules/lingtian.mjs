@@ -333,7 +333,7 @@ export function zhengAt(content, state, field, now) {
   const stage = [...(z.stages ?? [])].reverse().find(s => L >= s.from) ?? null;
   const item = line < top && L === line ? (z.gate?.items ?? [])[Math.min(Math.floor(L / LAYERS) - 1, (z.gate?.items?.length ?? 1) - 1)] ?? null : null;
   const until = Date.parse(rec.tired_until ?? '');
-  const seals = FIVE.map(wx => { const n = Math.min(z.seal?.full ?? 0, rec.wx[wx] ?? 0); return { wx, el: ELEMENT[wx], n, full: n >= (z.seal?.full ?? Infinity) }; });
+  const seals = FIVE.map(wx => { const n = Math.min(z.seal?.full ?? 0, rec.wx[wx] ?? 0); return { wx, el: ELEMENT[wx], n, full: n >= (z.seal?.full ?? Infinity), gives: z.seal?.gives?.[wx] ?? {} }; });
   return {
     L, layer: layerName(content, L, lang), exp: rec.exp,
     stage: stage ? { id: stage.id, name: pick(stage.name, lang) } : null,
@@ -578,7 +578,7 @@ export function lingtianBrief(content, state, now, quests = []) {
     mastery: masteryList(content, state, t, field),
     age_cap: { age: ageCap(content, state, t), name: (t.ages?.[state.lang] ?? t.ages?.zh ?? [])[ageCap(content, state, t)] ?? null },
     spring: { fill: spring.fill, cap: spring.cap },
-    zheng: zhengAt(content, state, field, now), seal_full: zhengTable(t).seal?.full ?? 0,
+    zheng: zhengAt(content, state, field, now), seal_full: zhengTable(t).seal?.full ?? 0, seal_per: zhengTable(t).seal?.per_herb ?? 0,
     next_patch: row ? { soil: row.soil, ceng: row.level, layer: layerName(content, row.level, state.lang), price: landPrice(content, state, row) } : null,
     work: workOf(content, state, t, field, now, spring),
     night: raw ? nightBrief(content, state, t, rec, raw, w, now, quests) : null,
