@@ -292,3 +292,31 @@ test('the 狰 sheet says what the seals are and what each gives when full (Hanli
   assert.match(html, /class="lt-shint">每喂一株灵草，它那一行的印加 5；满 100，狰的牌在斗法里得一项加成。/);
   for (const give of ['+1 伤害', '+1 血', '+1 抽牌', '+1 攻', '嘲讽']) assert.ok(html.includes(`<small class="lt-sgive">${give}</small>`), give);
 });
+
+test('one tap on an empty patch opens the seeds (Hanli 2026-12-16 「现在播种要点3次 … 改成1次」); a sown one still shows its popup', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout', 'setInterval'] });
+  const { createField } = await import('../scripts/lingtian-page.js');
+  const lk = lookAt(sown(past, START, [0, 1]), hours(2));
+  const empty = lk.lingtian.patches.findIndex((p) => !p.herb), full = lk.lingtian.patches.findIndex((p) => p.herb);
+  assert.ok(empty >= 0 && full >= 0, 'the look has an empty patch and a sown one');
+  const { host } = fakeField();
+  const doc = host.ownerDocument, made = [];
+  const orig = doc.createElement;
+  doc.createElement = (tag) => { const el = orig(tag); made.push(el); return el; };
+  let open = true;
+  const f = createField({
+    look: () => lk, lang: () => 'zh', artBase: () => '../worlds/jiuding/', cardFace: () => '', still: () => true, host: () => host,
+    isOpen: () => open, setOpen: (v) => { open = v; }, close: () => { open = false; }, write: async () => ({ ok: true }), refresh: async () => {}, failed: () => ({ ok: false }), refusal: () => '', herNight: () => {},
+  });
+  f.draw();
+  f.tap({ target: { closest: (sel) => (sel === '[data-lt-night-go]' ? { dataset: {} } : null) } });
+  const seen = () => made.find((e) => e.className === 'lt-page').innerHTML;
+  const tapPatch = (i) => f.tap({ target: { closest: (sel) => (sel === '[data-lt-patch]' ? { dataset: { ltPatch: String(i) } } : null) } });
+  tapPatch(empty);
+  assert.match(seen(), /data-lt-seed=/, 'the seeds are open after one tap');
+  assert.doesNotMatch(seen(), /class="lt-pop/, 'no popup in between');
+  f.esc();
+  tapPatch(full);
+  assert.match(seen(), /class="lt-pop/, 'a sown patch shows its popup');
+  f.close();
+});

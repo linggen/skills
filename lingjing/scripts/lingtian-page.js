@@ -134,7 +134,13 @@ export function createField(d) {
   }
 
   /* ── Taps ── */
-  const pick = (k) => { ui.sel = ui.sel === k ? null : k; ui.toast = null; paint(); };
+  /* A tap on a patch. An empty one opens the seeds at once (Hanli 2026-12-16: 「现在播种要点3次 … 改成1次. 直接打开种子点」);
+     any other shows its popup. */
+  const pick = (k) => {
+    const p = typeof k === 'number' ? lt()?.patches?.[k] : null;
+    if (p && !p.herb) { ui.sel = null; ui.toast = null; ui.sheet = { kind: 'plant', i: k }; return paint(); }
+    ui.sel = ui.sel === k ? null : k; ui.toast = null; paint();
+  };
   const TAPS = [
     ['[data-lt-night-go]', () => { endNight(); paint(); }],
     ['[data-lt-close]', () => d.close()],
