@@ -122,8 +122,6 @@ const KEPT = {
   'shoulu.js': ['一', '二', '三', '四', '五', '六', '七', '八', '九', '十'], // the numerals the zh table counts its waves in
   'shoulu/core.js': ['剑', '火', '寒', '雷', '擒', '藤', '墙'], // · 藤 · 墙 木藤's and 土墙's glyphs (phase 2) · each 符's glyph on its tower (the names beside them are in the words table) · 擒 over a caught 狰, a seal-like glyph (the toast says it in both languages)
   'shoulu/draw.js': ['守', '家', '丹', '符', '羽', '挖', '墙', '低'], // · a spot's marks on the ground (phase 2): 挖 on rubble, 墙 on the road, 低 where the water rises · the 守家 seal · the furnace's 丹 · a spot's 符 mark · 羽 over a talisman 苍鹰's 俯击 stills
-  'xiangqi.js': ['帅', '仕', '相', '马', '车', '炮', '兵', '将', '士', '象', '卒', '<text x="2.5" y="5.18">楚 河'], // the pieces and the river, as a 象棋 board is drawn
-  'xiangqi-puzzles.js': ['炮二平四 卒5平6', '兵六平七 车3平1', '车六进一 车1退2', '车六平四 车9退2', '车六平二 卒3平4', '车五平二 车6平4', '车一退二'], // 七星聚会's old-book line in 象棋 notation, never shown: tools/canju-pool.mjs reads it into moves
 };
 /* A language's own branch: an `en` test within the lines just before the string. */
 const BRANCH = /lang\s*[!=]==?\s*'en'|\ben\s*\?|\(en\)|\ben\s*&&|!en\b|=== 'zh'/;

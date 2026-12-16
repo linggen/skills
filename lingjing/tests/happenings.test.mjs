@@ -9,7 +9,7 @@ import { migrate, newState, threshold } from '../scripts/state.mjs';
 import { look, VERBS } from '../scripts/rules.mjs';
 import { BRANCH, shichenOf } from '../scripts/rules/pool.mjs';
 import { pay } from '../scripts/rules/core.mjs';
-import { claimedAt, dealOf, drawAt, happeningsOf, happeningTray, kindOf, metKinds, repeatable, stampHappening, varietyAfter } from '../scripts/rules/happenings.mjs';
+import { claimedAt, dealOf, drawAt, happeningsOf, happeningTray, kindOf, repeatable, stampHappening, varietyAfter } from '../scripts/rules/happenings.mjs';
 import { trayHourChipHtml, WORDS } from '../scripts/cards.js';
 import { levelFor } from '../scripts/rules/series.mjs';
 import { dealOf as lookDealOf } from '../scripts/rules/look.mjs';
@@ -147,11 +147,7 @@ test('least recently played kind first, never the game just played: 演武 walks
 
 test('the reach: a game met in the story, or hosted on the painted map he walks; one neither is not dealt', () => {
   const h = { ...H('danfang-lunzhi'), deals: H('danfang-lunzhi').deals.filter(d => d.task !== 'danfang-nianyao-gu') }, sc = shichenOf(NOW), s = at('yaoyuan');
-  const met = metKinds(content, s);
   for (let i = 0; i < 4; i++) assert.equal(dealOf(content, { ...s, happen: { last: 'yaoyuan-kanlu' } }, h, sc, 'mac').task, 'yaoyuan-kanlu');
-  // 残局 (象棋): met in no 卷一 scene, but the 执事堂's pool hosts it on the 观's map — 棋摊 deals it.
-  assert.ok(!met.has('xiangqi'));
-  assert.equal(dealOf(content, { ...s, place: 'fantang', happen: { last: 'wuziqi' } }, H('fantang-qitan'), sc, 'mac').task, 'xiangqi');
   // A save before any story met nothing and walks no map of the 观: no happening lights up.
   const fresh = { ...newState(content, 'zh', NOW), place: 'waimen' };
   assert.equal(drawAt(content, fresh, sc).length, 0);
@@ -216,7 +212,7 @@ test('the fold: 山门\'s three boards and 药园\'s 守家 stand only through t
 test('变着花样: the third kind of game in a day pays one small game\'s worth, the fifth another — once each a day', () => {
   const ctx = { now: NOW, quests: [] };
   let s = at('waimen');
-  const kinds = ['huarong', 'pintu', 'wuziqi', 'yaoyuan-zhuochong', 'danfang-nianyao-gu', 'huarong', 'xiangqi'];
+  const kinds = ['huarong', 'pintu', 'wuziqi', 'yaoyuan-zhuochong', 'danfang-nianyao-gu', 'huarong', 'wuziqi'];
   const paidAt = [];
   kinds.forEach((id, n) => {
     const next = structuredClone(s);
@@ -227,7 +223,7 @@ test('变着花样: the third kind of game in a day pays one small game\'s worth
   assert.deepEqual(paidAt, [3, 5], 'at three kinds, and at five');
   // A put-down is no play; a new day starts again.
   const left = structuredClone(s);
-  assert.equal(varietyAfter(content, s, left, 'task', { action: 'leave', id: 'xiangqi' }, { ok: true }, ctx, pay), null);
+  assert.equal(varietyAfter(content, s, left, 'task', { action: 'leave', id: 'wuziqi' }, { ok: true }, ctx, pay), null);
   const tomorrow = { now: DAY(13, 9), quests: [] }, t = structuredClone(s);
   varietyAfter(content, s, t, 'task', { action: 'done', id: 'huarong' }, { ok: true }, tomorrow, pay);
   assert.deepEqual(t.variety.kinds, ['huarong']);

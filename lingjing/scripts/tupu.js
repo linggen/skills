@@ -3,8 +3,6 @@
 // its number, its 回, ▶, its short name, then icons only — the clues it uses and the 手印 it offers — the full name on hover.
 // A tap on an icon lights every card that uses it and opens a side panel listing them all.
 // Nothing is decided here: what a card carries, and in what order, is tupu-catalog.js's. tupu-page.js fetches, links and re-draws.
-// A ladder's own entry (残局's mate patterns, tupu-catalog.js ladderEntries) is a collection: where the page knows what the save has
-// won (`o.won`, tupu-page.js), the won ones are lit and the rest dim, on its card and on every icon of it.
 import { esc } from './esc.js';
 import { clueRealm, entryClues, isGap, realmFit } from './tupu-catalog.js';
 
@@ -52,7 +50,7 @@ const W = {
 
 /* ── small pieces ── */
 
-const SEAL_C = { 物: '#8a5a1c', 符: '#b4442f', 印: '#6b4aa0', 诀: '#2f6f8f', 丹: '#c0702a', 兽: '#3f6b3a', 杀: '#9a2f2f', 人: '#7a6a5a', 地: '#5a7a6a' };
+const SEAL_C = { 物: '#8a5a1c', 符: '#b4442f', 印: '#6b4aa0', 诀: '#2f6f8f', 丹: '#c0702a', 兽: '#3f6b3a', 人: '#7a6a5a', 地: '#5a7a6a' };
 const SEAL_INK = '#6b4aa0';
 const clueName = (c, lang = 'zh') => c?.name?.[lang] ?? c?.name?.zh ?? c?.id ?? '';
 const shortOf = (c, lang) => clueName(c, lang).replace(/\s*[（(].*$/, '');
@@ -71,8 +69,6 @@ function realmTag(p, realm, level = true) {
   return `<span class="tp-realm${realm.note && !p.o.player ? ' is-note' : ''}" title="${esc(`${p.w.realm} · ${name}${note}`)}">${esc(realm.short)}</span>`;
 }
 const huiTags = (hs) => hs.map((h) => `<span class="tp-tag ${tagCls(h)}">${esc(h)}</span>`).join('');
-/** A ladder entry lit (won) or dim, where the page knows the save's wins (`o.won`); '' for any other entry or no save. */
-const litCls = (p, c) => (c.ladder && p.o.won ? (p.o.won.has(c.id) ? ' is-won' : ' is-unwon') : '');
 
 /** The page's state for one draw: the model, the context, and what the viewer chose. */
 function pageOf(model, ctx, o) {
@@ -90,7 +86,7 @@ function clueIcons(p, ids, hui) {
     .sort((a, b) => icons.indexOf(a.kind) - icons.indexOf(b.kind))
     .map((c) => {
       const fresh = hui && c.first === hui;
-      return `<button type="button" class="tp-ib${p.sel === c.id ? ' is-on' : ''}${fresh ? ' is-fresh' : ''}${litCls(p, c)}" data-el="${esc(c.id)}" title="${esc(`${c.kind} · ${clueName(c, p.o.lang)}${fresh ? p.w.firstHere : ''}`)}">${ico(c, 'md')}</button>`;
+      return `<button type="button" class="tp-ib${p.sel === c.id ? ' is-on' : ''}${fresh ? ' is-fresh' : ''}" data-el="${esc(c.id)}" title="${esc(`${c.kind} · ${clueName(c, p.o.lang)}${fresh ? p.w.firstHere : ''}`)}">${ico(c, 'md')}</button>`;
     }).join('');
 }
 const sealName = (p, s) => p.ctx.jieyin?.seals?.[s]?.name?.[p.o.lang] ?? p.ctx.jieyin?.seals?.[s]?.name?.zh ?? s;
@@ -188,10 +184,9 @@ function huiSpan(p, hs) {
 const markTitle = (p, c) => [c.huis[0], c.game ? p.gameName(c.game) : '', c.name].filter(Boolean).join(' · ');
 function entryCard(p, c) {
   const use = p.model.uses[c.id], gap = isGap(c, use);
-  // a ladder's own is met in its one game, off the 精品 types: its levels are the squares
-  const marks = (c.ladder ? [...use.prime, ...use.other] : use.prime).map((u) => `<span class="tp-gm" style="--c:var(--tp-${u.fam ?? 'other'})" title="${esc(markTitle(p, u))}"></span>`).join('')
+  const marks = use.prime.map((u) => `<span class="tp-gm" style="--c:var(--tp-${u.fam ?? 'other'})" title="${esc(markTitle(p, u))}"></span>`).join('')
     + (c.cards ?? []).map((id) => `<span class="tp-gm is-card" title="${esc(`${p.w.inCards} · ${p.o.cardName(id)}`)}"></span>`).join('');
-  return `<button type="button" class="tp-entry${p.sel === c.id ? ' is-on' : ''}${gap ? ' is-gap' : ''}${litCls(p, c)}" data-el="${esc(c.id)}" title="${esc(`${c.kind} · ${clueName(c, p.o.lang)}`)}">`
+  return `<button type="button" class="tp-entry${p.sel === c.id ? ' is-on' : ''}${gap ? ' is-gap' : ''}" data-el="${esc(c.id)}" title="${esc(`${c.kind} · ${clueName(c, p.o.lang)}`)}">`
     + `<span class="tp-etop">${ico(c, 'lg')}<span class="tp-ename">${esc(shortOf(c, p.o.lang))}</span></span>`
     + `<span class="tp-ehui">${realmTag(p, clueRealm(p.ctx, c))}${huiSpan(p, c.book?.length ? c.book : c.first ? [c.first] : [])}</span>`
     + `<span class="tp-egames">${marks || (p.o.player ? '' : `<span class="tp-none">${esc(p.w.noPrime)}</span>`)}</span></button>`;
@@ -225,8 +220,7 @@ function detail(p) {
   return `<div class="tp-detail"><div class="tp-dname">${ico(c, 'xl')}<span>${esc(clueName(c, p.o.lang))}</span><span class="tp-tag">${esc(c.kind)}</span></div>`
     + `<div class="tp-dfirst">${c.first ? `${esc(p.w.firstAt)}：<b>${esc(c.first)}</b> ` : ''}${realmTag(p, clueRealm(p.ctx, c))}${c.scene && !p.o.player ? ` · <span class="tp-dim">${esc(c.scene)}</span>` : ''}</div>`
     + (c.book?.length ? `<h4>${esc(p.w.inBook)}</h4><div class="tp-row">${huiTags(c.book)}</div>` : '')
-    // a ladder's own is its game's: no 精品 game to miss (isGap)
-    + (c.ladder && !use.prime.length ? '' : `<h4>${esc(p.w.inPrime)}</h4>${use.prime.length ? list(use.prime) : (c.cards ?? []).length ? '' : `<div class="tp-empty">${esc(p.w.none)}</div>`}`)
+    + `<h4>${esc(p.w.inPrime)}</h4>${use.prime.length ? list(use.prime) : (c.cards ?? []).length ? '' : `<div class="tp-empty">${esc(p.w.none)}</div>`}`
     + (use.other.length ? `<h4>${esc(p.w.inOther)}</h4>${list(use.other)}` : '')
     + ((c.cards ?? []).length ? `<h4>${esc(p.w.inCards)}</h4><div class="tp-row">${c.cards.map((id) => `<span class="tp-tag">${esc(p.o.cardName(id))}</span>`).join('')}</div>` : '')
     + `<p><button type="button" class="tp-close" data-el="${esc(c.id)}">${esc(p.w.close)}</button></p></div>`;
@@ -243,7 +237,7 @@ export function tabsHtml(view, lang, hrefFor) {
 /**
  * The 图谱's body for one view: the legend, the view's line, the view, and — a clue chosen (`sel`) — its side panel.
  * `o`: { view, sel, player, lang, names (game id → name), kindOf (type → its word), hrefOf (card → its play address, or null),
- * cardName (斗法 card id → name), won (the ladder entries the save has won, a Set; null where the page could not ask) }.
+ * cardName (斗法 card id → name) }.
  */
 export function tupuHtml(model, ctx, o) {
   const p = pageOf(model, ctx, o);

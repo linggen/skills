@@ -134,7 +134,7 @@ test('the controller: bugs go by one tap through the field\'s own verb, no round
 });
 
 test('the way in from the 图谱 and the 饭桶 from the field are offered once the field is open', () => {
-  const tupu = VERBS.tupu ?? null; // the page-only read lives in rules.mjs (tests/canju-deal.test.mjs runs it for real)
+  const tupu = VERBS.tupu ?? null; // the page-only read lives in rules.mjs (rules.mjs tupuRead)
   assert.equal(tupu, null, 'tupu is not a game verb');
   assert.match(read('scripts/tupu-page.js'), /lingtian_open/);
   assert.match(read('scripts/tupu-page.js'), /field: '1'/);

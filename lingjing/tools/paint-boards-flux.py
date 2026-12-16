@@ -1,14 +1,13 @@
 #!/usr/bin/env python3
 """paint-boards-flux.py — the small boards' faces on the local FLUX (Hanli 10-20: 「代码画的都查一下, 用flux画吧」;
-doc/art-audit-2026-10-20.md items 8–9): the rope boards' cave, 禹步's bluestone on the clifftop (照着走's since 2026-10-27, the home-made 九格 board cut), 象棋's board and
-blank pieces (七巧板's lacquer went with the board, cut 2026-10-27; 押宝's four doors with theirs, 2026-12-14).
+doc/art-audit-2026-10-20.md items 8–9): the rope boards' cave, 禹步's bluestone on the clifftop (照着走's since 2026-10-27, the home-made 九格 board cut)
+(七巧板's lacquer went with the board, cut 2026-10-27; 押宝's four doors with theirs, 2026-12-14; 象棋's board and pieces with 象棋, 2026-12-16).
 
     PY=~/.linggen/runtime/envs/pictures/bin/python
     FLUX_REVIEW=<scratch> $PY tools/paint-boards-flux.py paint [--only id,…] [--seeds 1,2]
     FLUX_REVIEW=<scratch> $PY tools/paint-boards-flux.py cut [--only id,…]  # the KEPT seeds → scripts/games/boards/
 
-What is the puzzle stays code or text over the paint: the rope game's vines and items,
-象棋's grid and piece glyphs.
+What is the puzzle stays code or text over the paint: the rope game's vines and items.
 """
 import sys
 from pathlib import Path
@@ -18,8 +17,6 @@ import flux_comic as fc  # noqa: E402
 
 OUT = Path(__file__).resolve().parent.parent / 'scripts' / 'games' / 'boards'
 STYLE = fc.STYLE
-TEX = ('A seamless flat game texture seen straight on, filling the WHOLE picture edge to edge, evenly lit, no '
-       'objects: ')
 JOBS = {
   'cave': dict(w=768, h=944, prompt=(
     'The inside of a cosy dim mountain CAVE for a cartoon physics puzzle game, seen straight on from the front: a '
@@ -34,21 +31,10 @@ JOBS = {
     'bottom edge, and between them a calm plain back wall of weathered vertical wooden planks in soft shadow, a low '
     'stack of split firewood logs only in the far bottom corners, plain and uncluttered in the middle so things in '
     'front of it read clearly, a warm dim lamplight. ' + STYLE + ' ' + fc.SCENE)),
-  'xq-board': dict(w=768, h=768, prompt=TEX + (
-    'warm honey-coloured polished WOOD of an old game board, fine straight grain running across, a soft varnish '
-    'shine. ' + STYLE + ' No text, no lines, no grid, no marks.')),
-  'xq-red': dict(key='magenta', w=512, h=512, prompt=(
-    'ONE round flat wooden CHESS PIECE disc seen straight down from above: pale cream wood face, a thick bright RED '
-    'lacquered rim ring round its edge, the face in the middle completely plain and empty, no character, no writing. '
-    + STYLE + ' ' + fc.ON_MAGENTA)),
-  'xq-black': dict(key='magenta', w=512, h=512, prompt=(
-    'ONE round flat wooden CHESS PIECE disc seen straight down from above: pale cream wood face, a thick glossy '
-    'BLACK lacquered rim ring round its edge, the face in the middle completely plain and empty, no character, no '
-    'writing. ' + STYLE + ' ' + fc.ON_MAGENTA)),
 }
 
-KEPT = {'cave': 1, 'chaifang': 2, 'xq-board': 2, 'xq-red': 1, 'xq-black': 1}
-SIZE = {'cave': 720, 'chaifang': 720, 'xq-board': 512, 'xq-red': 96, 'xq-black': 96}
+KEPT = {'cave': 1, 'chaifang': 2}
+SIZE = {'cave': 720, 'chaifang': 720}
 
 
 def cut(only=()):

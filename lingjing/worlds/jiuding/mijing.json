@@ -1344,12 +1344,6 @@
         "weight": 1
       },
       {
-        "id": "xiangqi",
-        "room": "zhen",
-        "task": "mijing-zhen-xiangqi",
-        "weight": 1
-      },
-      {
         "id": "taiko",
         "room": "yue",
         "task": "mijing-yue-taiko",

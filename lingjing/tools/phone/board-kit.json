@@ -531,21 +531,6 @@
         "scripts/vendor/phaser.min.mjs"
       ]
     },
-    "xiangqi": {
-      "_about": "象棋残局 (games/xiangqi.js, pure): the day's.",
-      "module": "scripts/games/xiangqi.js",
-      "dirs": [],
-      "css": [
-        "scripts/lingjing.css",
-        "scripts/games/live.css",
-        "scripts/games/xiangqi.css"
-      ],
-      "files": [
-        "scripts/games/boards/xq-black.webp",
-        "scripts/games/boards/xq-board.webp",
-        "scripts/games/boards/xq-red.webp"
-      ]
-    },
     "jieyin": {
       "_about": "结印 (games/jieyin/helper.js, the dock a 塔防 board offers where a camera is; games/jieyin.js the board itself): the hand model on the device (MediaPipe Hand Landmarker, scripts/vendor/mediapipe, ~19 MB). Its own pack: the boards load helper.js on demand (their `dynamic`), and BoardServer answers it from here. No camera, or the camera refused: the dock is never offered and every board is the board without it.",
       "module": "scripts/games/jieyin.js",

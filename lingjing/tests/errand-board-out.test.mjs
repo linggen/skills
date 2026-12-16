@@ -1,6 +1,6 @@
 // An errand's board, its ways out (Hanli's rule of 2026-11-03: every board has only ✕ and 留 at its top right, the
 // per-board 跳过 and the stuck-only 「算了，往下走」 removed, and 「跳过没有奖励」 — a skip never pays stars or a grant).
-// 2026-11-04, Hanli at 执事堂's 象棋残局 (wall-20261104-zhishi-canju): 「点留没有用」 · 「点关闭, 结果给奖励了」.
+// 2026-11-04, Hanli at 执事堂's 象棋残局 (a wall tag, since cut): 「点留没有用」 · 「点关闭, 结果给奖励了」.
 // - ✕ (`skip` or `leave`, and a board's own 跳过 sent as a win) puts an errand's board down: nothing paid, no 体力, the
 //   errand still open. The 10-27 跳过 · 酬减半 (errandSkip, `play_pay.skip`) is gone, and its button with it.
 // - 留 and 收着 are gone (2026-12-09, the 小游戏抽屉: 「"留"按钮可以删掉」).
@@ -95,6 +95,6 @@ test('the page: ✕ on a board he may put down is 收手; nothing on the page pa
   const close = page.slice(page.indexOf('function closeBoard('), page.indexOf('async function onSkip('));
   assert.match(close, /return leaveGame\(id\)/);
   assert.doesNotMatch(page, /skipHalf|errandSkipped|data-board-skiphalf/);
-  // A pure board's own loss (象棋残局 「未能将死」) reaches the rules: it costs its 体力.
+  // A pure board's own loss (五子棋 「输了」) reaches the rules: it costs its 体力.
   assert.match(page.slice(page.indexOf('function gameAct('), page.indexOf('async function herNewLine(')), /turnedLost\(was, g\.state\)\) boardLostNow\(g\)/);
 });

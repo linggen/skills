@@ -15,7 +15,7 @@ import { askOf, playAlone, restartOf, timedOf, tallOf } from './games/shell.js';
 import { arcadeDeal, arcadeLevelDeal, arcadePlayUrl, arcadeSealsDeal } from './arcade-board.js';
 import { devPrefetch } from './games/prefetch-ling.js';
 import { gameTiles, huiOfRow, huiTable, huiTag, kitIdsOf, playableRow } from './arcade-catalog.js';
-import { entryFiles, ladderEntryId, tablesOf, tupu, tupuContext } from './tupu-catalog.js';
+import { entryFiles, tablesOf, tupu, tupuContext } from './tupu-catalog.js';
 import { verb } from './rules.js';
 import { addressOf, oldAddressOf, oldRow, playAddress } from './play-address.js';
 import { historyRows } from './story-cell.mjs';
@@ -80,7 +80,7 @@ const kept = (en = lang() === 'en') => ({ dev: '1', ...(PLAYER ? { player: '1' }
 const langHref = () => `?${new URLSearchParams({ ...kept(lang() !== 'en'), view })}`;
 const href = (extra = {}) => `?${new URLSearchParams({ ...kept(), ...extra })}`;
 /* 灵田's way in (Hanli 2026-12-15: opened from the map's 药园 and the 图谱): a link to the game page with the field open, once the
-   story has opened it (`wonEntries` reads the save's say). */
+   story has opened it (`readField` reads the save's say). */
 let fieldOpen = false;
 const fieldLink = () => (fieldOpen ? `<a class="arcade-view" href="index.html?${new URLSearchParams({ field: '1', ...(save ? { save } : {}), ...(lang() === 'en' ? { lang: 'en' } : {}) })}">${esc(w().field)}</a>` : '');
 const home = () => (fromGame ? `<a class="arcade-home" href="index.html${save ? `?save=${save}` : ''}">${esc(w().home)}</a>` : '');
@@ -212,25 +212,23 @@ async function cardHrefs(reg, model, opts) {
 }
 /* The 图谱: the header, the view (tupu.js), and — on 游戏, the builder's — the quiet foot. A tap on a clue chooses it (`el`, kept in
    the address): every card that uses it lights and the side panel lists them; the page is drawn again from what it holds. */
-/* What the save has won of a ladder the 图谱 names — 残局's patterns (the `tupu` verb, rules.mjs tupuRead: a read that writes
-   nothing, not even a missing save; the scratch save of `save=` rides along, rules.js): the entries lit. Null where the page cannot
-   ask (no engine): nothing lit, nothing dimmed. */
+/* The 图谱's one read of the save (the `tupu` verb, rules.mjs tupuRead: a read that writes nothing, not even a missing save; the
+   scratch save of `save=` rides along, rules.js): whether 灵田 is open. Nothing is read where the page cannot ask (no engine). */
 const readTupu = () => verb('tupu');
-async function wonEntries() {
+async function readField() {
   try {
     const out = await readTupu();
     fieldOpen = Boolean(out?.ok && out.lingtian_open);
-    return out?.ok ? new Set((out.canju_mates ?? []).map((k) => ladderEntryId('xiangqi', k))) : null;
-  } catch { return null; }
+  } catch { /* no engine: no way in */ }
 }
 async function tupuPage() {
   const reg = await registry(), opts = await listOptions(reg);
-  const [{ ctx, model, cardNames }, won] = await Promise.all([tupuData(reg, opts), wonEntries()]);
+  const [{ ctx, model, cardNames }] = await Promise.all([tupuData(reg, opts), readField()]);
   const [names, hrefOf] = await Promise.all([gameNames(model.tiles), cardHrefs(reg, model, opts)]);
   const foot = view === 'game' && !PLAYER ? await quietHtml(reg, opts) : '';
   let sel = q.get('el');
   const draw = () => {
-    root.innerHTML = headHtml() + tupuHtml(model, ctx, { view, sel, player: PLAYER, lang: lang(), names, hrefOf, kindOf: (m) => kindOf({ mechanic: m }), cardName: (id) => cardNames.get(id) ?? id, won }) + foot;
+    root.innerHTML = headHtml() + tupuHtml(model, ctx, { view, sel, player: PLAYER, lang: lang(), names, hrefOf, kindOf: (m) => kindOf({ mechanic: m }), cardName: (id) => cardNames.get(id) ?? id }) + foot;
   };
   draw();
   root.addEventListener?.('click', (e) => {

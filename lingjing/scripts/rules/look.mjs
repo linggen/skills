@@ -6,7 +6,6 @@ import { boardGrant, linesLook, linesOf } from './lines.mjs';
 import { CAST, gameOf } from '../content.mjs';
 import { askMinusStage, cultivationBar, stageCards, stageOwns } from '../stage.mjs';
 import { poolDeal } from './pool.mjs';
-import { canjuDeal } from './canju.mjs';
 import { happeningHosted } from './happenings.mjs';
 import { waveHosted, waveRow, waveTask } from './forms.mjs';
 import { dayKey, fill, genderOf, itemName, lockedOf, sealsAllowed, periodKey, personOf, pick, rollDay, settleStamina, speedOf, phaseName, realmName, threshold, seedOf, cultivating, layerNo, layerName, stageOf, stageBar } from '../state.mjs';
@@ -645,8 +644,7 @@ function dealOf(content, task, state, now) {
   const off = l => l.story || l.realm;
   const levels = row?.levels?.some(off) ? row.levels.filter(off) : row?.levels;
   // A content pool (`deal.pool`, 周衡's 灯谜): the seed and his wins so far, for the board to deal the next (rules/pool.mjs poolDeal);
-  // a place's endgame board (象棋残局): the puzzle of the depth its series deals him, one he has not solved (rules/canju.mjs).
-  const own = { ...dealtOf(state, task, now), ...poolDeal(state, task), ...canjuDeal(content, state, task, now) };
+  const own = { ...dealtOf(state, task, now), ...poolDeal(state, task) };
   const seals = games.some(g => g.id === task.game && g.seals === true) ? { sealsAllowed: sealsAllowed(content, state) } : {};
   if (!task.deal && !task.climb && !levels && !dealerOf(content, task) && !Object.keys(seals).length) return {};
   const art = typeof row?.art === 'string' ? games.find(g => g.id === row.art)?.art : row?.art;

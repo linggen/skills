@@ -166,11 +166,7 @@
     0.8186,
     0.4917
    ],
-   "has": {
-    "games": [
-     "xiangqi"
-    ]
-   },
+   "has": {},
    "line": {
     "zh": "下邳的老桥。当年一位老人在桥上掉了鞋，一个少年替他拾了三次。",
     "en": "The old bridge at Xiapi. An old man once dropped his shoe here; a young man picked it up three times."
@@ -816,7 +812,7 @@
     0.8352,
     0.3925
    ],
-   "has": {"pool": "yaoyuan-wai", "games": ["xiangqi"], "_games": "象棋 (2026-12-13, Hanli 「上面的都按你建议做」 — the review's 「谁会下棋」, ~/.cache/linggen-tasks/smallgames-review/xiangqi.md § 4.1–4.2): the 残局 ladder's last rung, 守和 · 七星聚会, is the clifftop's; the board here deals the ladder as every 象棋 place does (rules/series.mjs levelFor)."},
+   "has": {"pool": "yaoyuan-wai"},
    "line": {
     "zh": "后山崖顶，一块比人还高的大青石。往下看是泗水，泗水再往北，是蒙山。",
     "en": "The cliff top behind the temple, a blue boulder taller than a person. Below runs the Si; north of the Si, Mount Meng."
@@ -969,7 +965,7 @@
     0.418
    ],
    "has": {
-    "games_pool": {"from": ["wuziqi", "xiangqi"], "today": 1},
+    "games": ["wuziqi"],
     "shop": {"_about": "外门库房 (2026-10-27, Hanli on 古四: 「现在看地图也不知到商店在哪里」 — 外门弟子无令不得下山, so the 坊市 is shut to him until the story sends him down, and the pedlar comes one day in three): 周衡 keeps the 公中 store in the stewards' hall and sells to disciples against 灵石, from 古四's 小周天 on. Stock for the 练气一层 hand: 回春丹 · 回气丹, 钱掌柜's three cards (consigned), a 竹剑.", "name": {"zh": "外门库房", "en": "The outer gate's store"}, "kind": "ku", "keeper": {"zh": "周衡 · 公中的账", "en": "Zhou Heng, on the common account"}, "goods": ["mend-pill", "huiqi-pill", "tieji-bao", "sanhuo-jian", "caoren-zha", "bamboo-sword", "lutan"], "opens": {"done": "wm-zhoutian"}}
    },
    "line": {

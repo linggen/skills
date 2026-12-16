@@ -77,11 +77,6 @@
 .tp-entry.is-seal { cursor: default; }
 .tp-entry.is-on { border-color: var(--seal); box-shadow: 0 0 0 2px #f3d9cf; }
 .tupu:not(.is-player) .tp-entry.is-gap { border-left: 3px solid #d9534f; }
-/* a ladder's own (残局's patterns, tupu.js litCls): won — lit in gold; not yet — dim */
-.tp-entry.is-won { background: #fff7e0; border-color: #c9a227; box-shadow: 0 0 0 2px #f6e7b0; }
-.tp-entry.is-won .tp-ename { font-weight: 700; color: #7a4a00; }
-.tp-entry.is-unwon, .tp-ib.is-unwon { opacity: .45; filter: grayscale(.8); }
-.tp-ib.is-won .tp-ico { box-shadow: 0 0 0 2px #c9a227; }
 .tp-etop { display: flex; align-items: center; gap: 6px; min-width: 0; }
 .tp-ename { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tp-ehui { display: flex; flex-wrap: wrap; gap: 2px; align-items: center; font-size: 11px; color: var(--faint); }
@@ -123,8 +118,6 @@
   .has-sel .tp-card.is-hit, .tp-entry.is-on { box-shadow: 0 0 0 2px color-mix(in srgb, var(--seal) 40%, transparent); }
   .tp-realm.is-note { background: color-mix(in srgb, #c9962b 18%, transparent); color: #dcb46a; }
   .tp-realm.is-low { color: #dcb46a; }
-  .tp-entry.is-won { background: color-mix(in srgb, #c9a227 16%, var(--raised)); box-shadow: 0 0 0 2px color-mix(in srgb, #c9a227 35%, transparent); }
-  .tp-entry.is-won .tp-ename { color: #e6c47e; }
   .tp-hui.is-jin { background: color-mix(in srgb, #9FB6C6 8%, var(--surface)); }
   .tp-booknote { background: color-mix(in srgb, #b4442f 22%, transparent); color: #e8907c; }
   .tp-firsts i, .tp-none, .tp-gapc { color: #e8907c; }

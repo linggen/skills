@@ -46,7 +46,7 @@ const varietyOf = (mechanic, game) => (BY_GAME.has(mechanic) && game ? `${mechan
    kit's own row — no task). Read off the registry, never a list kept here. */
 const ZHULI_GROUPS = new Set(['tide', 'main']);
 const zhuliGames = (reg) => new Set(reg.games.filter((g) => !g.task && !g.replaced && ZHULI_GROUPS.has(g.group)).map((g) => g.id));
-/* The level a board deals, by its id where it has one (a kit's level, a 残局, a chat, the level its game's row holds for it):
+/* The level a board deals, by its id where it has one (a kit's level, a chat, the level its game's row holds for it):
    what the 按故事 row names beside its kind. */
 const levelOf = (task, held) => {
   const d = task?.deal ?? {};

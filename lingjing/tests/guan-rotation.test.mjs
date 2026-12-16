@@ -35,15 +35,13 @@ test('each 观 place has a pool of two or three of the kit\'s practice boards, a
     const p = placeOf(content, id), pool = p.has.games_pool;
     assert.ok(pool.from.length >= 2 && pool.from.length <= 3, id);
     // The kit's practice boards, and a place's own (柴房's 赶黄鼠狼, 10-27).
-    for (const g of pool.from) assert.ok(['pintu', 'huarong', 'wuziqi', 'xiangqi', 'chaifang-huangshulang'].includes(g), `${id}: ${g} is one of the kit's practice boards`);
+    for (const g of pool.from) assert.ok(['pintu', 'huarong', 'wuziqi', 'chaifang-huangshulang'].includes(g), `${id}: ${g} is one of the kit's practice boards`);
     const sets = new Set(Array.from({ length: 6 }, (_, n) => poolToday(p, day(n)).join('|')));
     assert.ok(sets.size >= 2, `${id} turns: ${[...sets]}`);
     for (let n = 0; n < 6; n += 1) assert.equal(poolToday(p, day(n)).length, pool.today, id);
     assert.equal(poolToday(p, day(0, 1)).join(), poolToday(p, day(0, 23)).join(), 'the same all day');
   }
   assert.ok(!GUAN.some((id) => gamesToday(content, placeOf(content, id), day(0)).includes('luoshu')), '洛书 stays at its one gate (Hanli 10-19)');
-  // 象棋's endgames are dealt by the rules by his depth (rules/canju.mjs, games/xiangqi-puzzles.js): one place of the 观, not spread over the pools.
-  assert.deepEqual(GUAN.filter((id) => placeOf(content, id).has.games_pool.from.includes('xiangqi')), ['zhishi']);
 });
 
 test('no board stands on the plate by itself (2026-12-09): the pools say what a place may host, the 小游戏抽屉 deals them', () => {

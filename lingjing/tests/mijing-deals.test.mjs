@@ -125,7 +125,6 @@ test('every deal plays at a valid level in every 重: Look\'s row for the room, 
         assert.deepEqual([g.n, g.par, g.peek], [k.n, k.par, k.peek ? k.peek * 1000 : undefined], where);
         assert.ok(row.deal.pics?.length === 1 && g.pic.src === row.deal.pics[0].src && g.pic.src.endsWith(tier.backdrop), `${where}: the 重's own painting`);
       }
-      else if (t.game === 'xiangqi') { assert.ok(k.puzzles.includes(g.puzzle), `${where}: ${g.puzzle} of ${b.lv}`); assert.deepEqual(g.name, k.name, where); }
       else if (t.game === 'wuziqi') assert.equal(g.ai, k.ai, where);
       else if (t.game === 'rain') assert.equal(row.deal.levels?.[0]?.id, b.lv, where);
       else if (t.game === 'dash') { assert.ok(g.live && g.level?.id === b.lv, `${where}: ${b.lv} plays`); assert.ok(!g.level.say && !g.level.end, `${where}: the story's lines off`); }
@@ -173,28 +172,6 @@ test('an old-format 秘境 拼图 deal in a save (`rung`, before 2026-12-12) is 
   const g = pt.newGame(`old|${row.deal.seed}`, row.level ?? 1, row.deal);
   assert.deepEqual([g.n, g.par, pt.least(g)], [4, L.par, pt.fewestOf(L)]);
   assert.equal(row.deal.rung, undefined);
-});
-
-// …and 残局's (`depth`, before 2026-12-12: its five levels a mate in N each): an old level id is no level now, so its knob goes and
-// the board deals a mate of the plain board; a room whose level is one of today's is laid its puzzles and name.
-test('an old-format 秘境 残局 room in a save is dealt again on load: its `depth` knob let go, or laid as its level\'s puzzles', async () => {
-  const d = D.pool.find(x => taskOf(x.task)?.game === 'xiangqi');
-  const s = intoDeal(inRun(4, 'old-canju'), d);
-  const b = s.mijing.run.room.board;
-  assert.ok(b.lv && b.knob?.puzzles?.length, 'dealt in the knob of today');
-  const L = content.games.series.xiangqi.levels.find(l => l.id === 'canju-gupu4');
-  const xq = await import('../scripts/games/xiangqi.js');
-  for (const [lv, want] of [['canju-gupu4', { puzzles: L.puzzles, name: L.name }], ['canju-mate3', undefined]]) {
-    const saved = structuredClone(s);
-    saved.mijing.run.room.board = { ...b, lv, knob: { depth: 3 } };
-    const got = fitWorld(saved, content).mijing.run.room.board;
-    assert.deepEqual(got.knob, want, lv);
-    const row = look(fitWorld(saved, content), content, ctx()).tasks.find(x => x.id === d.task);
-    const g = xq.newGame(`old|${row.deal.seed}`, row.level ?? 1, row.deal);
-    assert.equal(row.deal.depth, undefined, lv);
-    if (want) assert.ok(L.puzzles.includes(g.puzzle), `${lv}: one of its level's`);
-    else assert.ok(g.puzzle && g.outcome === 'open', `${lv}: a board all the same`);
-  }
 });
 
 test('a 秘境 room dealt by a knob series today is left as it is on load (knobCarry touches only a knob its series no longer names)', () => {
@@ -277,7 +254,7 @@ test('over 200 seeds a 重: the card duel is one game of the pool (was about two
 });
 
 test('a run longer than the pool draws it again — each round once, never the game of a room that leads in', () => {
-  const small = { ...content, mijing: { ...M, deals: { ...D, pool: D.pool.filter(d => ['duel', 'huarong', 'xiangqi'].includes(d.id)) } } };
+  const small = { ...content, mijing: { ...M, deals: { ...D, pool: D.pool.filter(d => ['duel', 'huarong', 'wuziqi'].includes(d.id)) } } };
   const big = { ...M.tiers[8], layers: 4, rooms: 8 };
   for (let k = 0; k < 100; k++) {
     const map = mapOf(small, big, `small-${k}`), rooms = map.layers.flat();

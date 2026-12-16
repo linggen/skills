@@ -5,7 +5,7 @@ import { openStage } from '../scripts/open-stage.js';
 
 const ctx = { lang: 'zh', words: WORDS.zh, look: {
   place: { id: 'cliff' }, waypoint: { place: { id: 'cliff', name: '崖顶' }, text: '剧情就在此处' },
-  tasks: [{ id: 'story', kind: 'board', status: 'offered', game: 'xiangqi', title: '崖顶' }],
+  tasks: [{ id: 'story', kind: 'board', status: 'offered', game: 'shouqiang', title: '崖顶' }],
   agenda: [{ key: 'way:way', group: 'main', kind: 'way', tray: true }, { key: 'task:story', group: 'main', kind: 'task', id: 'story' }],
 } };
 test('the goal here carries the same action as the story row', () => {

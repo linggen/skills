@@ -3,8 +3,7 @@
 //
 // The ONE place for what a level card carries:
 //   · which clues it uses — `cluesOf` (the 图谱's entries — the book's things, each in its own table and mapped to the ids the data
-//     uses — are read by `entriesOf`, the one reader: skills.json, and the `tupu` of a row of items, creatures, people, places; and
-//     the elements of a ladder the book never meets, 残局's mate patterns, made by `ladderEntries` from its series);
+//     uses — are read by `entriesOf`, the one reader: skills.json, and the `tupu` of a row of items, creatures, people, places);
 //   · which 手印 it offers — `sealsOf` (worlds/jiuding/levels/jieyin.json and each 塔防 kit's own rows);
 //   · the realm tag a card carries — `realmOf` (a clue's phase its table's row WRITES; a level's, the levels table's row — `levelKey` names
 //     the row, worlds/jiuding/levels.json holds it, tools/levels-table.mjs makes it; Hanli 2026-12-09: 「这个表其实和现在的图谱页面是对应的」);
@@ -17,7 +16,6 @@ import { bookEntries } from './book-order.js';
 import { movesOf as sadoushouMoves } from './games/sadoushou/core.js';
 import { castRows } from './games/jieyin/cast.js';
 import { phaseScale } from './state.mjs';
-import { MATES } from './games/xiangqi-puzzles.js';
 
 /* ── what the page shows ── */
 
@@ -170,33 +168,8 @@ export function entriesOf(files, order = []) {
   return out.map((e, i) => [e, i]).sort((a, b) => (at(a[0]) === at(b[0]) ? a[1] - b[1] : at(a[0]) < at(b[0]) ? -1 : 1)).map(([e]) => e);
 }
 
-/* The names of a series' elements, by game: a series the book never meets that names its elements in the 图谱 (games.json
-   `series.<game>.tupu`, the entries' kind) reads them here — 残局's mate patterns (Hanli 2026-12-13: a pattern's name lights once won). */
-const ELEMENT_NAMES = { xiangqi: MATES };
-/** A ladder entry's id: the game and the element (`xiangqi-baimian`). tupu-page.js lights the ones the save has won by it. */
-export const ladderEntryId = (game, element) => `${game}-${element}`;
-/**
- * The 图谱's entries that are a ladder's own (the review of 象棋, § 4.3 (2) — 「赢了点亮杀法名（图谱）」): each element of a series that
- * declares `tupu` (its kind; 残局: 杀), in the series' `order` — its name the game's (ELEMENT_NAMES), its realm the grade of the lowest
- * level holding it (the level that teaches it, rules/series.mjs ownTaught), and under `levels` the levels-table ids of the levels
- * that hold it (cluesOf reads them: a level card carries its patterns). No 回 (`first` null, `book` []): the story never meets
- * them; `ladder` names the game.
- */
-export function ladderEntries(reg) {
-  const out = [];
-  for (const [game, spec] of Object.entries(reg?.series ?? {})) {
-    if (!spec?.tupu || !ELEMENT_NAMES[game] || !Array.isArray(spec.levels)) continue;
-    const holding = (k) => spec.levels.filter((l) => (l[spec.elements.list] ?? []).includes(k));
-    for (const k of spec.order ?? []) {
-      const lv = holding(k);
-      out.push({ id: ladderEntryId(game, k), kind: spec.tupu, name: ELEMENT_NAMES[game][k], first: null, book: [], icon: null, realm: lv[0]?.grade ?? null, ladder: game, levels: lv.map((l) => levelKey(game, { lv: l.id })) });
-    }
-  }
-  return out;
-}
-
-/** Every entry of the 图谱: the book's things (entriesOf) and the ladders' own (ladderEntries). What a level may cite as a clue. */
-export const tupuEntries = (things, reg) => [...entriesOf(things, tablesOf(reg).order), ...ladderEntries(reg)];
+/** Every entry of the 图谱: the book's things (entriesOf). What a level may cite as a clue. */
+export const tupuEntries = (things, reg) => entriesOf(things, tablesOf(reg).order);
 
 /** The beat a level row's hand-written `story_uses` is keyed by: the task its story cell plays, or the 斗法 fight. A tombstone none. */
 export const beatOfRow = (r) => (r?.story?.cut ? null : r?.story?.task ?? r?.story?.fight ?? null);
@@ -211,7 +184,7 @@ export function clueIndex(clues, levels) {
   };
   const uses = new Map(Object.entries(levels?.beat_uses ?? {}));
   for (const r of levels?.levels ?? []) if (r.story_uses?.length && beatOfRow(r)) uses.set(beatOfRow(r), [...(uses.get(beatOfRow(r)) ?? []), ...r.story_uses]);
-  return { clues, byId: new Map(clues.map((c) => [c.id, c])), beasts: by('beasts'), towers: by('towers'), items: by('items'), uses, creatures: by('creatures'), levels: by('levels') };
+  return { clues, byId: new Map(clues.map((c) => [c.id, c])), beasts: by('beasts'), towers: by('towers'), items: by('items'), uses, creatures: by('creatures') };
 }
 
 /**
@@ -221,14 +194,12 @@ export function clueIndex(clues, levels) {
  *   · and what the levels table writes a beat uses (`story_uses`: the rest — a 格斗 bout's opponent, a 躲避障碍 run's 身法 — which no
  *     field says; clueIndex);
  *   · a 斗法 fight's foe, by its creature id (`creatures`) — a beast of the pools is met by no task, so it is never looked up as one;
- *   · a ladder's elements its level holds (ladderEntries `levels`: 残局's mate patterns), by the level's levels-table id.
  * `def`: the level's definition (levelDef) or null; `tasks`: the story's task ids (a beat that is no task: 'piece:<id>' …);
- * `foes`: the creature ids a 斗法 card fights; `id`: the level's levels-table id (levelKey).
+ * `foes`: the creature ids a 斗法 card fights.
  */
-export function cluesOf(ix, taskById, { def = null, tasks = [], foes = [], id = null } = {}) {
+export function cluesOf(ix, taskById, { def = null, tasks = [], foes = [] } = {}) {
   const hit = new Set();
   const add = (list) => (list ?? []).forEach((id) => hit.add(id));
-  if (id) add(ix.levels?.get(id));
   for (const id of foes) add(ix.creatures.get(id));
   for (const b of beastsOf(def)) add(ix.beasts.get(b));
   for (const t of plainTowersOf(def)) add(ix.towers.get(t));
@@ -461,7 +432,7 @@ function card(ctx, { id = null, game, k, name, n, lv = null, foe = null, foes = 
   return {
     id, game, k, name, n, lv, foe, huis, tasks, task, def, realm: levelRealm(ctx, id),
     how: howLine(def?.how), // the level's own line (心魔's layers say what each adds)
-    clues: cluesOf(ctx.ix, ctx.taskById, { def, tasks, foes, id }),
+    clues: cluesOf(ctx.ix, ctx.taskById, { def, tasks, foes }),
     seals: sealsOf(ctx, { game, def, learned: learnedFor(ctx, huis) }),
   };
 }
@@ -588,7 +559,7 @@ export function clueUses(ctx, games, story) {
   for (const s of story) for (const c of s.cards.filter((x) => x.fam === 'beat')) for (const id of c.clues) out[id].other.push({ ...c, mechanic: '' });
   return out;
 }
-export const isGap = (clue, use) => !clue.ladder && !use.prime.length && !(clue.cards ?? []).length; // a ladder's own is its game's, never a gap
+export const isGap = (clue, use) => !use.prime.length && !(clue.cards ?? []).length;
 
 /** The 手印 section (法术技能's last): a card a seal of jieyin.json `seals` — its glyph, name, the moves that cast it (either hand
     set) and how many of the 游戏 view's level cards offer it. */

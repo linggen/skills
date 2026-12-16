@@ -46,7 +46,6 @@ import { mijingHold } from './rules/mijing.mjs';
 import { pinOffer } from './rules/drawer.mjs';
 import { lapseWall } from './rules/rotation.mjs';
 import { VERBS } from './rules/verbs.mjs';
-import { canjuMatesWon } from './rules/canju.mjs';
 import { owesRecap, withHerBeat } from './rules/story.mjs';
 import { recapFacts } from './rules/recap.mjs';
 import { guideVerb, withGuides } from './rules/guide.mjs';
@@ -139,15 +138,14 @@ function run(verb, args, reader = null) {
   return withLock(stateFile, () => newer() ?? aroundWorld(verb, stateFile, () => guided(verb, args, reader, stateFile, runLocked(verb, args, stateFile, reader))), () => ({ ok: false, refused: 'busy', say: null }));
 }
 
-/* The 图谱's one read of the save (tupu-page.js wonEntries): what it has won of a ladder the 图谱 names — 残局's patterns
-   (rules/canju.mjs canjuMatesWon; Hanli 2026-12-13: a pattern lights once won) and whether 灵田 is open (`lingtian_open`). The 游戏厅 writes nothing: never under the lock,
-   no stand fitted, no time away counted, and a missing save is none made — it has won nothing. */
+/* The 图谱's one read of the save (tupu-page.js readField): whether 灵田 is open (`lingtian_open`). The 游戏厅 writes nothing: never under the lock,
+   no stand fitted, no time away counted, and a missing save is none made. */
 function tupuRead(stateFile) {
-  if (!fs.existsSync(stateFile)) return { ok: true, canju_mates: [], lingtian_open: false, sealsAllowed: false };
+  if (!fs.existsSync(stateFile)) return { ok: true, lingtian_open: false, sealsAllowed: false };
   const st = migrate(JSON.parse(fs.readFileSync(stateFile, 'utf8')));
   const content = loadWorld(knownWorld(st.world) ? st.world : DEFAULT_WORLD);
   // 灵田: the 图谱 offers the way into the field once the story has opened it (lingtianOpen, the one test).
-  return { ok: true, canju_mates: canjuMatesWon(content, st), lingtian_open: Boolean(lingtianOpen(content, st)), sealsAllowed: sealsAllowed(content, st) };
+  return { ok: true, lingtian_open: Boolean(lingtianOpen(content, st)), sealsAllowed: sealsAllowed(content, st) };
 }
 
 /* Ling's answer carries the rules of what just became live (rules/guide.mjs):

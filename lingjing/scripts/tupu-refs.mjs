@@ -44,7 +44,7 @@ export const TABLES = {
   place: (s) => s.places,
   /** A pool of pools.json (a key not starting `_`): what a row that deals from one names. */
   pool: (s) => own(s.pools),
-  /** An entry of the 图谱 (tupu-catalog.js tupuEntries — a ladder's own included): what a level's `uses.clues` and `story_uses` name. */
+  /** An entry of the 图谱 (tupu-catalog.js tupuEntries): what a level's `uses.clues` and `story_uses` name. */
   clue: (s) => s.entries.map((c) => c.id),
   seal: (s) => own(s.jieyin?.seals),
   /** A beat of the story: a task, or a rhythm.json beat (beatKey) — what levels.json `beat_uses` is keyed by. */

@@ -169,29 +169,6 @@
      ]
     },
     {
-     "id": "zhishi-canju",
-     "title": {
-      "zh": "执事堂 · 解残局",
-      "en": "The stewards' hall · An endgame"
-     },
-     "say": {
-      "zh": "东墙一块乌木牌，抄着一局残棋，底下一行白粉小字：「红先胜。解者记功。」",
-      "en": "An ebony tag on the east wall with an endgame chalked on it, and under it in small white letters: \"Red to move and win. Credit to whoever solves it.\""
-     },
-     "done": {
-      "zh": "你把着法写在牌子背面。周衡翻过来看了看，在账上记了一笔：「记功。」",
-      "en": "You write the moves on the back of the tag. Zhou Heng turns it over, looks, and makes an entry: \"Credited.\""
-     },
-     "need": [
-      {
-       "kind": "board",
-       "task": "xiangqi",
-       "n": 1,
-       "at": "zhishi"
-      }
-     ]
-    },
-    {
      "id": "waimen-peibing",
      "title": {
       "zh": "外门 · 陪病号",

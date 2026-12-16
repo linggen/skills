@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { thinker, stillAsked } from '../scripts/think.js';
-import * as xiangqi from '../scripts/games/xiangqi.js';
+import * as wuziqi from '../scripts/games/wuziqi.js';
 
 const mod = { meta: { id: 'fake' }, think: (s) => [s.n, s.n + 1] };
 const quiet = (fn) => async () => {
@@ -85,17 +85,13 @@ test('think-worker: loads the game module by id and answers by ticket', async ()
   globalThis.self = { postMessage: (m) => posts.push(m) };
   try {
     await import('../scripts/think-worker.js');
-    const pz = xiangqi.PUZZLES[2].find((p) => p.id === 'chuanxin');
-    let s = { ...xiangqi.newGame('w', 2), board: xiangqi.parsePos(pz.pos) };
-    const [f, t] = xiangqi.legalMoves(s.board, 'r')[0];
-    s = xiangqi.act(xiangqi.act(s, { g: 'pick', at: `${f % 9},${Math.floor(f / 9)}` }).state,
-      { g: 'go', at: `${t % 9},${Math.floor(t / 9)}` }).state;
+    const s = wuziqi.act(wuziqi.newGame('w', 1, { ai: 5 }), { g: 'play', i: 7 * wuziqi.N + 7 }).state; // the 国手 reads ahead: its turn is asked
     assert.equal(s.wait, true);
-    await self.onmessage({ data: { ticket: 4, game: 'xiangqi', state: s } });
+    await self.onmessage({ data: { ticket: 4, game: 'wuziqi', state: s } });
     await self.onmessage({ data: { ticket: 5, game: '../x', state: s } });
     await self.onmessage({ data: { ticket: 6, game: 'nosuchgame', state: s } });
     assert.equal(posts[0].ticket, 4);
-    assert.deepEqual(posts[0].move, xiangqi.think(s));
+    assert.deepEqual(posts[0].move, wuziqi.think(s));
     assert.equal(posts[1].ticket, 5);
     assert.match(posts[1].error, /bad game id/);
     assert.equal(posts[2].ticket, 6);

@@ -7,12 +7,12 @@
 // A level's grade is the higher of two phases:
 //   - its ELEMENT phase: the phase of the scene where the story first shows its newest element (rules/series.mjs
 //     scenePhase · taughtAt) — nothing is graded below where the book teaches it (none for a series without elements); a
-//     series the story never meets that teaches its own (`teach: "levels"`: 残局's mate patterns) shows an element at the
+//     series the story never meets that teaches its own (`teach: "levels"`) shows an element at the
 //     lowest pressure of its levels that hold it (rules/series.mjs ownTaught);
 //   - its PRESSURE phase: its score (the registry's `score`, SCORES below) against the story's own boards — each phase's
 //     anchor is the lowest score the story deals in that phase; a level takes the phase of the highest anchor its score
 //     reaches (below every anchor: the lowest phase). The anchors must rise phase by phase (tests/series.test.mjs).
-//     A game the story meets too seldom to anchor it (五子棋 once, 象棋 never) DECLARES its anchors instead: the registry's
+//     A game the story meets too seldom to anchor it (五子棋 once) DECLARES its anchors instead: the registry's
 //     `bands` (phase id → the least score of that phase), read the same way — the one number per phase set by hand, and
 //     shown as declared; every story board of the game must still grade at or below its own scene (`story` below).
 // Measured first (2026-12-06): the human-like hand's (tools/board-bots.mjs) share of deaths does not read difficulty —
@@ -30,7 +30,6 @@ import { parseLayout, solve, fewestOf, rulesOf } from '../scripts/games/huarong.
 import { chartOf as qinChart, clockOf as qinClock, readTune } from '../scripts/games/fuqin.js';
 import { rulesOf as fighterRules } from '../scripts/games/fighter/core.js';
 import { kitTable, loadOf } from './td-story.mjs';
-import { HOLDS, PUZZLES } from '../scripts/games/xiangqi-puzzles.js';
 import { piecesOf } from '../scripts/games/pintu.js';
 
 const FILE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../worlds/jiuding/games.json');
@@ -46,9 +45,6 @@ const FILE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../worl
      run tools/wuziqi-sweep.mjs --write. tests/wuziqi-ladder.test.mjs replays the table against the code.
      A 习题 level is declared instead, by its kind and its stones to five (PUZZLE_SCORE: the review's 「按几手胜分级」, VCF
      from 练气大成) — a hand wins one all or never by how deep it reads, so its share measures the bot, not the puzzle.
-   - `mate_board` (象棋残局): 10 × the deepest mate its puzzles hold (mate in N, games/xiangqi-puzzles.js) + its `cap`, the most
-     pieces a board of it may hold — a move deeper weighs as ten pieces more. A hold (守和, HOLDS: no mate, a long game kept to its
-     draw) weighs as the mate its `depth` declares, one deeper than any the pool holds.
    - `moves` (华容道): the fewest moves out of its layout (games/huarong.js solve): a series level's `grid` under its rules
      (fewestOf: the pinned block, the door, the second person, ice, the beam, the tide), or — a story board's own level, with
      layouts — the most of those it deals at its first difficulty.
@@ -84,7 +80,6 @@ export function bundleLevel(spec, level) {
   if (!all.length || all.some(l => !l)) return null;
   return { room: Math.min(...all.map(l => l.room)), ammo: [...new Set(all.flatMap(l => l.ammo))] };
 }
-const PUZZLE = Object.fromEntries([...Object.values(PUZZLES).flat(), ...HOLDS].map(p => [p.id, p]));
 const movesOf = (grid, level = {}) => solve(parseLayout(grid), rulesOf(level))?.length ?? Infinity; // a story level's own rules (瓦砾's `lift`)
 /* The 心魔's arts: each move his mind may play, by the odds (or the switch) that lets it (games/fighter/core.js decide). */
 const ARTS = {
@@ -116,7 +111,6 @@ export const SCORES = {
   td_load: (level, els, game) => { const kit = kitTable(game), l = kitLevel(kit, level); return l ? Math.round(loadOf(game, kit, l)) : NaN; },
   per_second: (level, els) => Math.round((1000 * els.length * level.bpm) / (60 * level.len)) / 1000,
   rival: rivalScore,
-  mate_board: level => 10 * Math.max(...level.puzzles.map(id => PUZZLE[id].n ?? PUZZLE[id].depth)) + Number(level.cap),
   moves: level => (level.layouts ? Math.max(...(level.layouts[1] ?? Object.values(level.layouts)[0]).map(g => movesOf(g, level))) : fewestOf(level)),
   pieces: piecesOf,
   room: level => r3(1 / level.room),

@@ -92,7 +92,7 @@ test('a Mac window: the story\'s game card takes the stage up to 720, a tall fie
   assert.match(mac, /\.focus \.card\.gamecard:has\(> \.gshell\) \{ --game-reserve: calc\(100dvh - 96cqh \+ var\(--game-chrome, 68px\)\); \}/);
   assert.match(mac, /\.focus \.card\.gamecard:has\(> \.gshell\) \{ --board-ar: 1\.15; --board-rows: 0px;\s+max-width: min\(96%, max\(var\(--board-min, 600px\), calc\(\(100dvh - var\(--game-reserve\) - var\(--board-rows\)\) \* var\(--board-ar\) \+ 34px\)\)\); \}/);
   assert.doesNotMatch(mac, /max-width: 720px/, 'no 720 px cap left');
-  for (const sel of ['zhazhai-stage', 'g-taiko', 'kailu-stage', 'g-qimai', 'g-xiangqi', 'g-huarong-board', 'g-jc']) assert.ok(mac.includes(`:has(> .gshell .${sel}`), `${sel}: its own shape`);
+  for (const sel of ['zhazhai-stage', 'g-taiko', 'kailu-stage', 'g-qimai', 'g-huarong-board', 'g-jc']) assert.ok(mac.includes(`:has(> .gshell .${sel}`), `${sel}: its own shape`);
   // 华容道's arrows beside its board, so the board takes the height and nothing scrolls at 1000×650 (11-03)
   assert.match(mac, /\.focus \.card\.gamecard \.g-huarong:not\(\.is-won\) \{ display: grid; grid-template-columns: auto minmax\(180px, 220px\);/);
   assert.match(mac, /\.g-huarong:not\(\.is-won\) > \.g-huarong-board \{ grid-column: 1; grid-row: 1 \/ span 8; \}/);
@@ -327,12 +327,12 @@ test('sound: the shell sounds its own moments and owns the bed; games only name 
   for (const g of ['sadou', 'sadoushou']) assert.match(read(`../tools/${g}/src/play.js`), /new Sfx\(this\.cfg\.shell\)/, g);
 });
 
-/* ── The rival's turn off the story (10-26): mountPure runs a board's `think`/`answer` as the story's page does, so 象棋
+/* ── The rival's turn off the story (10-26): mountPure runs a board's `think`/`answer` as the story's page does, so 五子棋's 国手
    answers in the 游戏厅, on the try page and on the phone. A stand-in page: the host takes innerHTML (live-games.js
    morph), the click listener is called by hand, no Worker (thought inline). ── */
-test('mountPure plays the rival\'s turn: 象棋 answers a move off the story, as on the story\'s page', async () => {
+test('mountPure plays the rival\'s turn: 五子棋\'s 国手 answers a stone off the story, as on the story\'s page', async () => {
   const { mountPure } = await import('../scripts/games/mount.js');
-  const xq = await import('../scripts/games/xiangqi.js');
+  const wz = await import('../scripts/games/wuziqi.js');
   const heard = new Map();
   const listen = (el) => Object.assign(el, { addEventListener: (t, fn) => heard.set(`${el.name}:${t}`, fn), removeEventListener() {} });
   const doc = listen({ name: 'doc', visibilityState: 'visible' });
@@ -340,27 +340,22 @@ test('mountPure plays the rival\'s turn: 象棋 answers a move off the story, as
   const container = { ownerDocument: doc, replaceChildren() {} };
   let look = null;
   const stop = new AbortController();
-  const played = mountPure(xq)(container, { seed: 'rival', level: 3, signal: stop.signal, peek: (f) => { look = f; } }); // more than one move to mate
+  const played = mountPure(wz)(container, { seed: 'rival', level: 1, data: { ai: 5 }, signal: stop.signal, peek: (f) => { look = f; } }); // the 国手 reads ahead: a slow rival
   const tap = (data) => heard.get('host:click')({ detail: 1, target: { closest: () => ({ dataset: data, disabled: false }) } });
   try {
-  const s0 = look();
-  assert.ok(s0.left > 1, 'a puzzle with a reply to come');
-  const [from, to] = xq.legalMoves(s0.board, 'r').find(([f, t]) => xq.legalMoves(xq.move(s0.board, f, t), 'b').length); // not a mate at once
-  const at = (i) => `${i % 9},${Math.floor(i / 9)}`;
-  tap({ g: 'pick', at: at(from) });
-  tap({ g: 'go', at: at(to) });
-  assert.equal(look().wait, true, 'red moved: black to think');
+  tap({ g: 'play', i: String(7 * wz.N + 7) });
+  assert.equal(look().wait, true, 'black moved: white to think');
   for (let i = 0; i < 100 && look().wait; i++) await new Promise((r) => setTimeout(r, 20));
-  assert.equal(look().wait, false, 'black answered');
-  assert.equal(look().last.side, 'b', 'its move laid on the board');
+  assert.equal(look().wait, undefined, 'white answered');
+  assert.equal(look().last.by, 'white', 'its stone laid on the board');
   } finally { stop.abort(); }
   await played;
-  // The modules that think today: 象棋, and 五子棋 where its rival reads ahead (ai5, a 习题 — 2026-12-12; ai1–4 still answer
+  // The modules that think today: 五子棋 where its rival reads ahead (ai5, a 习题 — 2026-12-12; ai1–4 still answer
   // inside act, through the same think · answer).
   const thinkers = fs.readdirSync(new URL('../scripts/games/', import.meta.url)).filter((n) => n.endsWith('.js'))
     .filter((f) => /^export (const|function) think\b/m.test(fs.readFileSync(new URL(`../scripts/games/${f}`, import.meta.url), 'utf8')));
-  assert.deepEqual(thinkers, ['wuziqi.js', 'xiangqi.js']);
-  assert.equal(typeof xq.answer, 'function');
+  assert.deepEqual(thinkers, ['wuziqi.js']);
+  assert.equal(typeof wz.answer, 'function');
 });
 
 /* 2026-11-04 (Hanli: 「从收着的游戏打开, 界面大小不对」): a board opened another way (the 小游戏抽屉's round since 2026-12-09) stands
