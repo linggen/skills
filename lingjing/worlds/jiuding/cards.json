@@ -2662,7 +2662,7 @@
       },
       "art": "art/lingtian/zheng/card-you.webp",
       "art_source": "Q版淡墨的小狰 (灵田 · 狰, Hanli 2026-12-14 「狰卡牌上的图也用上面这个Q版的吧」)；每个阶段的画等 10b 画好再换 —— 这一行的 art 是 幼崽 的。",
-      "_about": "灵田 · 狰 (rules/lingtian.mjs): 幼崽 is this row; 成年 · 灵兽 · 独角生光 are the rows below (lingtian.json zheng.stages[].card). His fight deals the stage's row, always (rules/cards.mjs fightDeck); 攻/血 are these numbers plus the 层 lift (zhengAt), the frame is the stage's (rules/pin.mjs STAGE_PINS). The wild 狰 an enemy plays has its own row, `zheng-wild`. 2026-12-16 (Hanli: 「抽一张牌不太好」): these four no longer have 入阵 抽 1 — they carry 护主 (`effect.guardMaster`: at the start of each of his turns the lead heals N, never past his 血; battle.js guardMasters); the 水/金 seals still bring their own 入阵 draw / blow (battle.js keywordsOf).",
+      "_about": "灵田 · 狰 (rules/lingtian.mjs): 幼崽 is this row; 成年 · 灵兽 · 独角生光 are the rows below (lingtian.json zheng.stages[].card). His fight deals the stage's row, always (rules/cards.mjs fightDeck); 攻/血 are these numbers plus the 层 lift (zhengAt), the frame is the stage's (rules/pin.mjs STAGE_PINS). The wild 狰 an enemy plays has its own row, `zheng-wild`. 2026-12-16 (Hanli: 「抽一张牌不太好」): these four no longer have 入阵 抽 1 — they carry 护主 (`effect.guardMaster`: at the start of each of his turns the lead heals N, never past his 血; battle.js guardMasters). The 五行 seals are gone (design-lingchong § 1: one 灵根, 火 — lingtian.json `zheng.root`); it has no 入阵 at all.",
       "from": [
         {
           "kind": "tame",

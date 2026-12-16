@@ -501,16 +501,14 @@ const artOf = (c, ctx) => (c?.art ? `${ctx.artBase ?? ''}${c.art}` : null);
 /* 框 — the card's 品 drawn as its frame (design.md § 斗法 v4 · 品 · 框): one mark laid over the leaf, never in its flow, so
    the rule text keeps every pixel it had. 凡 has none: a plain card's markup is what it always was. */
 const pinMark = (pin) => (pinClass(pin) ? `<i class="bpin" aria-hidden="true"></i>` : '');
-/* 灵田 · 狰 (build step 8): his 狰's card carries its 层 and its five 五行 seals — read off `ctx.pet` (the setup's `you.pet`, rules/lingtian.mjs
-   zhengDeal), drawn only on HIS card of that id (the wild 狰 plays the same row on the beast's side: no 层 there). A seal lights in
-   proportion to what it has eaten and burns when full. */
+/* 灵田 · 狰 (build step 8): his 狰's card carries its 层 — read off `ctx.pet` (the setup's `you.pet`, rules/lingtian.mjs zhengDeal), drawn
+   only on HIS card of that id (the wild 狰 plays the same row on the beast's side: no 层 there). */
 function petHtml(id, ctx) {
   const pet = ctx.pet;
   if (!pet || pet.id !== id) return '';
-  const seals = pet.seals.map(x => `<i class="bwx el-${esc(x.el)}${x.full ? ' full' : ''}" style="--eaten:${x.part}">${GLYPH[x.el] ?? ''}</i>`).join('');
   // The full name on a card (练气九层); a body on the rank is 98px wide and says the 层 alone (9层 / L9).
   const alone = ctx.lang === 'en' ? `L${pet.ceng}` : `${pet.ceng}层`;
-  return `<b class="bceng" title="${esc(pet.layer)}"><span class="bfull">${esc(pet.layer)}</span><span class="balone">${esc(alone)}</span></b><span class="bwxs" aria-hidden="true">${seals}</span>`;
+  return `<b class="bceng" title="${esc(pet.layer)}"><span class="bfull">${esc(pet.layer)}</span><span class="balone">${esc(alone)}</span></b>`;
 }
 function leafHtml(c, ctx, o = {}) {
   const pic = artOf(c, ctx), pin = ctx.pins?.[c.id];

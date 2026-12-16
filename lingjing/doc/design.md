@@ -2906,7 +2906,8 @@ Each 卷's 大场面 comes with its 卷 (§ 规矩).
 `Summarize`; the rules never read it), `lingtian` (the 灵田, written only by
 rules/lingtian.mjs and only by a move in the field — or by `zhengTired` when a card fight is lost (the 狰's mark): `{patches: [{soil, herb,
 age, planted_at, speed, grown, since, wet_at, bug_at, cleared_at, bonus}], seeds: {"<id>:<age>": n},
-basket: {"<id>:<age>": n}, mastery: {<id>: n}, spring: {fill, at}, zheng: {exp, wx, yaodan, tired_until}}`; absent until that first
+basket: {"<id>:<age>": n}, mastery: {<id>: n}, spring: {fill, at}, zheng: {exp, yaodan, tired_until, energy, energy_at, slept_at, body,
+mood, mood_at, bond, pet_n, pet_at}}` (§ 灵宠); absent until that first
 move — open from wm-yaoyuan (lingtian.json `after`), every read before it
 takes the starting record from lingtian.json `first`, so an older save
 needs no migration and a read never writes) … `log.jsonl` records every change
@@ -2915,7 +2916,27 @@ needs no migration and a read never writes) … `log.jsonl` records every change
 fight's `mark` lines kept as its first and newest). One writer
 at a time (`state.json.lock`, then `busy`).
 
-【已建 2026-12-16】 The 灵田 狰's card (cards.json `zheng` · `zheng-cheng` · `zheng-lingshou` · `zheng-guang`): 舔伤 (`guardMaster`; not 护主, the taunt word) replaced 入阵 抽 1, at Hanli's word (「抽一张牌不太好 … 每轮给小满回1点血」) — while it stands, at the start of each of his turns his lead heals 1 (幼崽 · 成年) or 2 (灵兽 · 独角狰), never past his 血; the verb `guardMaster`, decided in battle.js `guardMasters`; the 水/金 seals still bring their own 入阵. The wild 狰 (`zheng-wild`) keeps 入阵 抽 1. tests/zheng-guard.test.mjs.
+【已建 2026-12-16】 The 灵田 狰's card (cards.json `zheng` · `zheng-cheng` · `zheng-lingshou` · `zheng-guang`): 舔伤 (`guardMaster`; not 护主, the taunt word) replaced 入阵 抽 1, at Hanli's word (「抽一张牌不太好 … 每轮给小满回1点血」) — while it stands, at the start of each of his turns his lead heals 1 (幼崽 · 成年) or 2 (灵兽 · 独角狰), never past his 血; the verb `guardMaster`, decided in battle.js `guardMasters`. The wild 狰 (`zheng-wild`) keeps 入阵 抽 1. tests/zheng-guard.test.mjs.
+
+## 灵宠 — the 狰 raised 【P1a 已建 2026-12-16: the rules】
+
+Hanli 2026-12-16: 「灵兽和人一样, 有灵根, 一般是单一灵根. 不能喂其他属性灵草」 · 「灵宠需要玩家有一些交互, 比如喂食, walk, 抚触, 训练, 睡觉,
+修行等 … 不同动作可以增长灵宠的不同属性」. Built on § Never: nothing starves or dies, no streak, no punishing timer, no countdown.
+
+- **灵根.** One root, data: lingtian.json `zheng.root` (火, its card's element; tests/lingtian-pet.test.mjs holds the two equal). It
+  eats herbs of its root only — any other is refused with a word (「它只认火属性的灵草。」) and Look marks the basket (`eats`). Its
+  favourite, the 萝卜 that tamed it, is a treat any root eats: 心情 and 亲近, a little 修为. The five 五行 seals are gone.
+- **Its numbers.** 修为 (its 层, as before) · 精力 (what it can do before it sleeps) · 体魄 · 心情 (rests at calm) · 亲近 (slow, lasting).
+- **The verbs** (rules/lingtian.mjs, the field's one `ACTIONS` map): `feed` (one 精力 a herb: 修为 + 体魄; the treat: 心情 + 亲近),
+  `pet` (抚触: 心情, 亲近 once a sitting; no 精力; a few a sitting), `walk` (散步: one 精力; 体魄 + 心情), `cultivate` (修行: all its 精力
+  into 修为 × 心情, then it sleeps), `sleep`. Asleep, it refuses each of them with a word — never a time. They spend its 精力, never his
+  体力 (that is his work in the field).
+- **Read, never ticked.** `zhengAt` decides from stamps: asleep for `jingli.sleep_hours` after it lay down; 精力 full on waking and after a
+  night's dawn; 心情 drifts back to calm from either side, so being away never sets it under calm. 体魄 and 亲近 never fall.
+- **Numbers** (balance.json master.lingtian `zheng` · `pet`, each with its why): it climbs 层 1 → 9 in about `line_days` for the hourly
+  player — `herb_share` (0.3) of it from its root's herbs, the rest from 修行 at the 心情 his strokes keep.
+- **Later** (design-lingchong § 4–6): 训练 and skills of its root, 亲近's unlocks, 体魄 → its card's 血, the stages' looks and 化形,
+  more 灵宠 of other roots (the basket's other herbs find their eater), 装备 · 法宝. The page's buttons and the phone come next.
 
 ## A turn — what the context holds 【已建】
 

@@ -22,8 +22,8 @@ test('no world file holds a number the master derives, and none is a placeholder
   assert.equal(lt.bugs, undefined, 'bugs are derived whole (the round went 2026-12-15)');
   assert.ok(lt.land.more.every(r => Object.keys(r).join() === 'soil'), 'a patch row is its soil: level and price are derived');
   assert.ok(lt.first.seeds.every(s => s.n === undefined), 'how many seeds he starts with is derived');
-  for (const k of ['exp', 'need', 'tired_hours']) assert.equal(lt.zheng[k], undefined, `zheng.${k}`);
-  assert.deepEqual(Object.keys(lt.zheng.seal).filter(k => !k.startsWith('_')), [], 'the seal is derived, whole');
+  for (const k of ['exp', 'need', 'tired_hours', 'cultivate', 'jingli', 'mood', 'pet', 'bond', 'body', 'treat']) assert.equal(lt.zheng[k], undefined, `zheng.${k}`);
+  assert.equal(lt.zheng.seal, undefined, 'the 五行 seals are gone (design-lingchong § 1)');
   assert.equal(lt.zheng.card.per_ceng, undefined);
   assert.deepEqual(Object.keys(lt.night), ['zheng_acts']);
   assert.ok(file('items.json').items.filter(i => i.field).every(i => i.field.hours === undefined), 'a herb\'s hours come from its 层');
@@ -38,7 +38,7 @@ test('no world file holds a number the master derives, and none is a placeholder
 
 test('the derived block is what the knobs make (node tools/numbers.mjs --apply is a dry run with nothing to change)', () => {
   const read = name => file(name);
-  const made = lingtianOf(K, B, { lingtian: read('lingtian.json'), fantong: read('fantong.json'), cards: read('cards.json').cards });
+  const made = lingtianOf(K, B, { lingtian: read('lingtian.json'), fantong: read('fantong.json'), cards: read('cards.json').cards, items: read('items.json').items });
   assert.deepEqual(made, D);
 });
 
@@ -77,13 +77,35 @@ test('the 灵泉 against chores: the body and rest chores together fill the day\
   assert.ok(T.spring.other < kinds.body, 'a chore from the book is worth less than the two that are his own body');
 });
 
-test('the 狰: its exp is a herb\'s 层 × the 年份\'s growth, its 层 climbs to the realm line (9) in about `line_days` of feeding a full field', () => {
+test('the 狰: it eats its root\'s herbs only — a fifth of the field\'s kinds — and 修行 gives the rest; its 层 climbs to the realm line (9) in about `line_days` for the hourly player', () => {
   assert.equal(Z.exp.age_mult, K.age.mult);
+  assert.equal(Z.exp.favourite_mult, undefined, 'the favourite is a treat now: `treat.exp_share`, not a multiplier on the climb');
   const need = L => Array.from({ length: L - 1 }, (_, k) => Z.need.base + Z.need.per_layer * k).reduce((a, b) => a + b, 0);
-  const herb = Z.exp.per_ceng * Z.exp.age_mult ** T.ages.cap_by_realm[0] * Z.exp.favourite_mult, cycles = 24 / (D.hours[0] + K.visit.hours);
-  const days = need(9) / (K.zheng.ref_patches * cycles * herb);
+  const field = content.items.items.filter(i => i.field), share = field.filter(i => i.field.wx === Z.root).length / field.length;
+  assert.ok(Math.abs(share - 0.2) < 0.01, `the root's share of the field's kinds: ${share}`);
+  const cycles = 24 / (D.hours[0] + K.visit.hours), herbsDay = K.zheng.ref_patches * cycles * share;
+  const herbDay = herbsDay * Z.exp.per_ceng * Z.exp.age_mult ** T.ages.cap_by_realm[0];
+  // 修行: a full bar each time it wakes, the hourly player's sittings, less the 精力 a herb he feeds, at the top 心情 his strokes keep
+  const jingliDay = Math.ceil(K.pet.jingli.day_hours / Z.jingli.sleep_hours) * Z.jingli.max;
+  const cultDay = (jingliDay - herbsDay) * Z.cultivate.per_jingli * (1 + Z.mood.bonus);
+  const days = need(9) / (herbDay + cultDay);
   assert.ok(Math.abs(days - K.zheng.line_days) < 0.5, `${days.toFixed(2)} days against ${K.zheng.line_days}`);
+  const fromHerbs = herbDay / (herbDay + cultDay);
+  assert.ok(Math.abs(fromHerbs - K.zheng.herb_share) < 0.02 && fromHerbs < 0.5, `herbs give ${fromHerbs.toFixed(2)} of the climb; 修行 the most`);
   for (let L = 2; L <= 13; L++) assert.ok(need(L) > need(L - 1), `层 ${L}`);
+});
+
+test('the 狰 as a 灵宠: every number is the master\'s, and a sitting is the hourly player\'s visit', () => {
+  const P = K.pet;
+  assert.deepEqual(Z.jingli, { max: P.jingli.max, sleep_hours: P.jingli.sleep_hours });
+  assert.deepEqual(Z.pet, { per_sitting: P.pet.per_sitting, sitting_hours: K.visit.hours });
+  for (const [k, v] of Object.entries({ mood: P.mood, bond: P.bond, body: P.body, treat: P.treat })) {
+    for (const [kk, n] of Object.entries(v).filter(([kk]) => !kk.startsWith('_'))) assert.equal(Z[k][kk], n, `${k}.${kk}`);
+    assert.ok(v._why, `${k} says why`);
+  }
+  assert.ok(P.jingli._why && P.pet._why && K.zheng._why);
+  assert.ok(Z.mood.calm > 0 && Z.mood.calm < Z.mood.max && Z.mood.drift > 0, 'it rests at calm, below the top, and drifts back');
+  assert.ok(Z.treat.exp_share < 1, 'the treat gives a little 修为');
 });
 
 test('the 狰 cards: cards.json holds the derived rows (the page reads it raw), each stage the median of its cost plus its premium, each evolving a step up', () => {

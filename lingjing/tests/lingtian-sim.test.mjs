@@ -38,7 +38,12 @@ test('growth hours: a first herb is ripe the same day for the hourly player, the
   assert.ok(t['luobo:3'] >= 2, 'the 三转 pot is not a first-week thing');
 });
 
-test('the 狰: it follows his 层 (never three above it, never past the realm\'s line without a 妖丹), and the 层 line takes about `line_days` of an attentive hand', () => {
+test('the 狰: it follows his 层 (never three above it, never past the realm\'s line without a 妖丹), and the 层 line takes about `line_days` of an attentive hand — its root\'s herbs and 修行', () => {
+  for (const r of [hourly, twice]) {
+    assert.ok(r.log.fed > 0 && r.log.cultivations > 0, 'it ate its root\'s herbs and it practised');
+    assert.ok(r.log.cult > r.log.herbExp, `修行 gives the most: ${r.log.cult} against ${r.log.herbExp} from herbs`);
+  }
+  assert.ok(hourly.log.cult > twice.log.cult, 'the hourly hand\'s 狰 practises more');
   for (const r of [hourly, twice, mac]) {
     r.rows.forEach((x, d) => assert.ok(x.zheng <= Math.min(x.level + T.zheng.cap_over, 9), `day ${d}: 层 ${x.zheng} at his 层 ${x.level}`));
     r.rows.forEach((x, d) => assert.ok(!d || x.exp >= r.rows[d - 1].exp, 'exp never falls'));
@@ -80,9 +85,14 @@ test('seeds against 灵石 income: the field grows more than the 萝卜 — new 
   assert.ok(Object.keys(hourly.log.kinds).filter(k => k !== 'luobo' && k !== 'zisu').length >= 1, 'a kind above the first 层 is harvested within the month');
 });
 
+// Since the 灵根 (design-lingchong § 1, 2026-12-16) the 狰 eats only its root's herbs — a fifth of the kinds — so most of a harvest is sold:
+// the field now pays about what its sale was derived at (balance.json master.lingtian.sell: a full field's day ≈ a quarter of a day's play),
+// lifted a little by the price floor. The bounds were 0.35 (hourly) and 0.1 (twice a day, when it ate nearly all); measured on the switch:
+// 0.36 and 0.20 of the month's play.
 test('sales against 灵石 income: a month of selling is a fraction of what play earns (a 萝卜 is the price floor, so a full field\'s sales are its herb count)', () => {
-  assert.ok(hourly.log.earned <= 0.35 * income, `hourly sold ${Math.round(hourly.log.earned)} of ${Math.round(income)}`);
-  assert.ok(twice.log.earned <= 0.1 * income && mac.log.earned <= 0.1 * income, 'twice a day feeds its 狰 and sells little');
+  assert.ok(hourly.log.earned <= 0.4 * income, `hourly sold ${Math.round(hourly.log.earned)} of ${Math.round(income)}`);
+  assert.ok(twice.log.earned <= 0.25 * income && mac.log.earned <= 0.25 * income, `twice a day sells less: ${Math.round(twice.log.earned)} of ${Math.round(income)}`);
+  assert.ok(twice.log.earned < hourly.log.earned, 'coming less often sells less');
   assert.ok(hourly.log.earned > 0, 'once the 狰 cannot grow, the herbs are worth something');
   assert.ok(hourly.log.earned <= hourly.log.ripened, 'at most a stone a herb: the price floor is the ceiling for a 凡草 field');
 });
