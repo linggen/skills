@@ -40,9 +40,10 @@ test('an old save with the room open, offered, a rerun 暗室 and 银月 held ou
   assert.ok(!(lk.tasks ?? []).some((t) => t.id.startsWith('mishi')));
 });
 
-test('a done 密室 stays on the record; a hold for a live board is kept', () => {
+test('a done 密室 stays on the record; a hold for a board that is gone lets 银月 go', () => {
+  // No board needs her since 画猜 and 聊天 went (2026-12-15): a hold a save kept is dropped.
   const base = newState(content, 'zh', NOW);
   const s = fitWorld({ ...base, tasks: { ...(base.tasks ?? {}), mishi: { status: 'done' } }, her_game: { task: 'qiyu-guest', since: NOW.toISOString() } }, content);
   assert.equal(s.tasks.mishi.status, 'done');
-  assert.equal(s.her_game.task, 'qiyu-guest');
+  assert.equal(s.her_game, undefined);
 });

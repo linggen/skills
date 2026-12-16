@@ -43,10 +43,10 @@ const BOARDS = { '09-jiuge': ['jiuge-yubu'], '09-furnace': ['furnace-recipe', 'f
 const FIGHTS = { '09-lingcao': ['fight', 'lingcao-qiuyu', 'qiuyu'] }; // 09-futian's 秦雁 bout is 格斗 since 2026-10-28 (the board futian-spar)
 // 认方 cut 2026-10-19 (the standing rule Hanli approved 10-19: a memory puzzle): 定风 is 09-furnace's one board.
 BOARDS['09-furnace'] = ['furnace-ding'];
-// 第二批 (2026-10-26): 瞿老 on 巽 before the 禹步, 邓执事 before 开春, 闵丹师 in 09-danfang, 看炉 in 09-year, 钱掌柜 and 流云剑 in 09-fangshi.
+// 第二批 (2026-10-26): 瞿老 on 巽 before the 禹步, 邓执事 before 开春, 闵丹师 in 09-danfang, 看炉 in 09-year, 流云剑 in 09-fangshi (钱掌柜's chat went with 聊天, 2026-12-15).
 Object.assign(BOARDS, { '09-xie': ['nianyao-canju'], '09-jiuge': ['jiuge-xunsi', 'jiuge-yubu'], '09-furnace': ['furnace-deng', 'furnace-ding'], '09-danfang': ['danfang-min'], '09-year': ['year-kanlu'], '09-fangshi': ['fangshi-qian', 'fangshi-liuyun'], '09-futian': ['futian-suifeng', 'futian-spar'] }, YEARS);
 // the reading cap (2026-12-10): 灵草谷's night told at the market's head, 守墙关 · 集珠 over it; 一水's 跑 after the reed
-Object.assign(BOARDS, { '09-fangshi': ['lingcao-jizhu', 'fangshi-qian', 'fangshi-liuyun'], '09-yishui': ['yishui-reed', 'yishui-pao'] });
+Object.assign(BOARDS, { '09-fangshi': ['lingcao-jizhu', 'fangshi-liuyun'], '09-yishui': ['yishui-reed', 'yishui-pao'] });
 // 守家 phase 2 (2026-12-13): 灵草谷's ridges before the 犰狳, its fight waiting on it (rules/core.mjs fightHeld)
 BOARDS['09-lingcao'] = ['lingcao-shouye'];
 const THREE = { '09-fangshi': '2026-12-10, for Hanli: 灵草谷\'s night moved to the market\'s head, its board before 钱掌柜 and 流云剑' };
@@ -140,7 +140,7 @@ test('walking 古七 by its boards and fights: 修为 rises at each cultivation 
   s = play(s, 'lingcao-shouye'); // 守家 · 田埂上一夜 (2026-12-13): the ridges first, then the 犰狳
   s = go({ ...s, wins: { ...s.wins, 'lingcao-qiuyu': NOW.toISOString() } }, 'fight');
   assert.equal(s.scene, '09-fangshi');
-  s = go(play(play(play(s, 'lingcao-jizhu'), 'fangshi-qian'), 'fangshi-liuyun'), 'autumn');
+  s = go(play(play(s, 'lingcao-jizhu'), 'fangshi-liuyun'), 'autumn');
   assert.deepEqual([s.scene, s.step], ['09-suifeng', 5], '五层 until 沂水');
   s = go(YEARS['09-suifeng'].reduce((x, id) => play(x, id), s), 'on'); // 年四's four boards (2026-11-04; seven 2026-10-27)
   assert.equal(s.scene, '09-yishui');

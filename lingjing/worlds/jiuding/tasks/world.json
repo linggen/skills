@@ -6,7 +6,7 @@
       "id": "yunlong-nianyao",
       "title": { "zh": "碾药 · 八味灵草", "en": "Grind the eight spirit herbs" },
       "kind": "board",
-      "game": "taiko", "deal": { "level": "niannian-gu" },
+      "game": "taiko", "varies": true,
       "period": "once",
       "grant": { "table": "task", "units": 10 },
       "gives": { "bag": "lingzhi" },

@@ -29,8 +29,9 @@ test('讨饼债 is cut: 00-yinyue reads its passage whole — no board, no offer
   assert.equal(sc.story_after, undefined, 'one passage, not split');
   assert.equal(sc.exits.find((e) => e.id === 'follow').needs?.task, undefined);
   for (const lang of ['zh', 'en']) assert.match(sc.story[lang], lang === 'zh' ? /烂成这样。」[\s\S]*小满道：「……你是那只狐狸？」[\s\S]*一言为定/ : /Rotten through\."[\s\S]*Xiaoman said, "…Are you that fox\?"/);
-  assert.equal(content.tasks.tasks.find((t) => t.id === 'yinyue-what').cut, true);
-  assert.equal(content.levels.levels.find((r) => r.story?.task === 'yinyue-what').story.cut, true);
+  // its chat went with 聊天 (2026-12-15): no task, no level left
+  assert.equal(content.tasks.tasks.some((t) => t.id === 'yinyue-what' && !t.cut), false);
+  assert.equal(content.levels.levels.some((r) => r.story?.task === 'yinyue-what' && !r.story.cut), false);
   assert.deepEqual(lint(content), []);
   // Walked there and on: she joins by 带她出谷, nothing to play first.
   const s = at('00-yinyue');

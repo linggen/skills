@@ -118,7 +118,6 @@ export const REFS = [
   { from: 'levels.json', column: 'game', to: 'game', rows: (s) => (s.levels?.levels ?? []).map((r) => [r.id, r.game]) },
   { from: 'levels.json', column: 'story.task', to: 'task', rows: (s) => (s.levels?.levels ?? []).map((r) => [r.id, r.story?.task]) },
   { from: 'levels.json', column: 'story.scene', to: 'scene', rows: (s) => (s.levels?.levels ?? []).map((r) => [r.id, r.story?.scene]) },
-  { from: 'levels.json', column: 'near', to: 'scene', rows: (s) => (s.levels?.levels ?? []).map((r) => [r.id, r.near]) },
   { from: 'levels.json', column: 'uses.clues', to: 'clue', rows: (s) => (s.levels?.levels ?? []).map((r) => [r.id, r.uses?.clues]) },
   { from: 'levels.json', column: 'story_uses', to: 'clue', rows: (s) => (s.levels?.levels ?? []).map((r) => [r.id, r.story_uses]) },
   { from: 'levels.json', column: 'beat_uses', to: 'beat', rows: (s) => [['beat_uses', Object.keys(s.levels?.beat_uses ?? {})]] },

@@ -52,10 +52,10 @@ test('the 年 pools read through their kept boards: a part after each board but 
   }
 });
 
-test('the boards let go are `cut` (the 游戏厅 keeps them under 旧版), and no scene shows one', () => {
+test('the boards let go are `cut` (the 游戏厅 keeps them under 旧版) or gone with their game, and no scene shows one', () => {
   const shown = new Set(Object.values(scenes).flatMap(sceneBoards));
   for (const id of DROPPED) {
-    assert.ok(taskOf(id)?.cut, `${id}: cut`);
+    assert.ok(!taskOf(id) || taskOf(id).cut, `${id}: cut or gone`);
     assert.ok(!shown.has(id), `${id}: shown nowhere`);
   }
 });
