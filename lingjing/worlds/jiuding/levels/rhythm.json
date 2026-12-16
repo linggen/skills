@@ -1143,7 +1143,7 @@
        "variety": "塔防·shouqiang",
        "game": "shouqiang",
        "address": "shouqiang.zl-qingshi-buchao",
-       "level": "sq-shiao-liangtiao",
+       "level": "sq-mengshan-zhutou",
        "zhuli": true
       },
       {
@@ -1227,7 +1227,7 @@
        "variety": "塔防·shouqiang",
        "game": "shouqiang",
        "address": "shouqiang.zl-dianmao-sunergou",
-       "level": "sq-mengshan-zhutou",
+       "level": "sq-yaoyuan-xiegou",
        "zhuli": true
       },
       {
@@ -1856,7 +1856,7 @@
        "variety": "塔防·shouqiang",
        "game": "shouqiang",
        "address": "shouqiang.zl-xirang-yinshen",
-       "level": "sq-shiao-xiong",
+       "level": "sq-xiongya-qiuyu",
        "zhuli": true
       },
       {
@@ -2204,7 +2204,7 @@
        "variety": "塔防·shouqiang",
        "game": "shouqiang",
        "address": "shouqiang.zl-zhaojing-mirror",
-       "level": "sq-yaoyuan-liangduan",
+       "level": "sq-houshan-jinren",
        "zhuli": true
       },
       {
@@ -2283,7 +2283,7 @@
        "variety": "塔防·shouqiang",
        "game": "shouqiang",
        "address": "shouqiang.zl-shuigang-qinyan",
-       "level": "sq-jiangtang-mihou",
+       "level": "sq-yaoyuan-liangduan",
        "zhuli": true
       },
       {
@@ -3241,7 +3241,7 @@
        "variety": "塔防·sadoushou",
        "game": "sadoushou",
        "address": "sadoushou.zl-shenshi-canju",
-       "level": "bz-houshan-cangying",
+       "level": "bz-dianmao-lianzhu",
        "zhuli": true
       },
       {
@@ -3325,7 +3325,7 @@
        "variety": "塔防·sadoushou",
        "game": "sadoushou",
        "address": "sadoushou.zl-dingfeng-zhenyan",
-       "level": "bz-heisong-kusheng",
+       "level": "bz-yanwu-leifu",
        "zhuli": true
       },
       {
@@ -3425,7 +3425,7 @@
        "variety": "塔防·sadoushou",
        "game": "sadoushou",
        "address": "sadoushou.zl-yanceng-mingce",
-       "level": "bz-dingfeng-fenbing",
+       "level": "bz-heisong-kusheng",
        "zhuli": true
       },
       {
@@ -3467,7 +3467,7 @@
        "variety": "塔防·sadoushou",
        "game": "sadoushou",
        "address": "sadoushou.zl-heisong-kusheng",
-       "level": "bz-jiangtang-qizheng",
+       "level": "bz-dingfeng-fenbing",
        "zhuli": true
       },
       {
@@ -3530,7 +3530,7 @@
        "variety": "塔防·sadoushou",
        "game": "sadoushou",
        "address": "sadoushou.zl-qulao-dan",
-       "level": "bz-yading-jiuren",
+       "level": "bz-jiangtang-qizheng",
        "zhuli": true
       },
       {

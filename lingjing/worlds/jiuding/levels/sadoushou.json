@@ -7344,7 +7344,7 @@
       0.4
      ],
      "squad": 10,
-     "dps": 0.25,
+     "dps": 0.448,
      "shot": {
       "rate": 3,
       "perSoldier": 0.08,
@@ -7600,7 +7600,7 @@
       },
       "leader": true
      },
-     "difficulty": 1,
+     "difficulty": 1.5575,
      "sky": "clear-night",
      "words": {
       "zh": {
@@ -10955,7 +10955,7 @@
       0.4
      ],
      "squad": 10,
-     "dps": 0.56,
+     "dps": 0.728,
      "shot": {
       "rate": 3,
       "perSoldier": 0.08,
@@ -11288,7 +11288,7 @@
        "kill": 0.33
       }
      },
-     "difficulty": 1,
+     "difficulty": 1.3275,
      "sky": "fog-night",
      "words": {
       "zh": {
@@ -13618,7 +13618,7 @@
       0.4
      ],
      "squad": 10,
-     "dps": 0.33,
+     "dps": 0.385,
      "shot": {
       "rate": 3,
       "perSoldier": 0.08,
@@ -13946,7 +13946,7 @@
        "kill": 0.35
       }
      },
-     "difficulty": 1,
+     "difficulty": 1.2475,
      "sky": "fog-night",
      "words": {
       "zh": {
@@ -14477,7 +14477,7 @@
       0.4
      ],
      "squad": 10,
-     "dps": 0.28,
+     "dps": 0.277,
      "shot": {
       "rate": 3,
       "perSoldier": 0.08,
@@ -14813,7 +14813,7 @@
       "leader": true,
       "size": 190
      },
-     "difficulty": 1,
+     "difficulty": 0.95,
      "sky": "rain-night",
      "words": {
       "zh": {
