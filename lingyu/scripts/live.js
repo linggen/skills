@@ -911,8 +911,13 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
     asking.clear();
   }
 
+  // His voice on this Mac counts even before the service takes the turn. A note asks for a reply
+  // (`response.create`); sent into audio the service has not committed, that reply stays open and the
+  // service commits no turn (the 2026-12-16 class: ~50 s of silence, then one line). Held until the
+  // service takes the turn, or his voice has been gone for TURN_UNHEARD_MS.
+  const studentOnMic = () => voice.voiced || (voiceEndAt !== null && deps.now() - voiceEndAt < TURN_UNHEARD_MS);
   const nobodySpeaks = () => state === 'live' && Boolean(socket) && socket.readyState === 1 && !player.playing() && (!ling.started || ling.done)
-    && !speaks && !owed && !broken && !dropping && !turning && !calls.length && closing !== 'now';
+    && !speaks && !studentOnMic() && !owed && !broken && !dropping && !turning && !calls.length && closing !== 'now';
   function tellLater(thing) {
     if (thing.id !== undefined && late.some(t => t.id === thing.id)) return; // an item of her text side's waits once
     if (thing.id !== undefined && closedCards.has(thing.id)) return; // a question tapped or answered meanwhile is never asked

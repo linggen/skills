@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadLive, createRoom, tick } from './live-node.mjs';
 import { createFakeTalks, CASES, ENGINE_TOOLS } from './live-talks-fake.mjs';
-import { CUT_TAG, PAGE_TOOLS, AFTER_CLASS_TOOLS, toolsInTalk, voiceTools, BEFORE_HEADING, SOFAR_HEADING, START_TAG, FRESH_ROWS, STATE_HEADING, TYPED_IN_CHAT } from '../scripts/live.mjs';
+import { CUT_TAG, PAGE_TOOLS, AFTER_CLASS_TOOLS, toolsInTalk, voiceTools, BEFORE_HEADING, SOFAR_HEADING, START_TAG, FRESH_ROWS, STATE_HEADING, TYPED_IN_CHAT, TURN_UNHEARD_MS } from '../scripts/live.mjs';
 import { VERBS } from '../scripts/apply.mjs';
 import { stripComments } from '../core/test/support.mjs';
 import { readText } from './support.mjs';
@@ -841,6 +841,23 @@ test('a question is never put in quietly, and a reply to it cut before its first
   await t.room.at(2000);
   assert.equal(t.told().length, 2);
   assert.ok(t.told()[1].startsWith(question.text), t.told()[1]);
+});
+
+test('a tell waits while he speaks and the service has not taken the turn, then goes out once his voice has been gone', async () => {
+  const t = await talking();
+  t.begins('r1', 'How did that trip go?');
+  t.sound(1);
+  t.done();
+  await t.room.at(2500);
+  const before = t.told().length;
+  await t.room.mic(0.4, 300);
+  t.talks.tells([item('f1', 'found', 'tell', 'their exam is in May, not March.')]);
+  await settle();
+  await t.room.mic(0.4, 2000);
+  assert.equal(t.told().length, before, 'no reply is asked into audio the service has not committed');
+  await t.room.mic(0.01, TURN_UNHEARD_MS + 2000);
+  assert.equal(t.told().length, before + 1);
+  assert.match(t.told().at(-1), /not March/);
 });
 
 test('nothing goes in quietly while a reply the page asked for has not begun: after a typed line, at the start', async () => {
