@@ -990,8 +990,8 @@
       },
       {
        "kind": "read",
-       "chars": 1392,
-       "run": 1392,
+       "chars": 1602,
+       "run": 1602,
        "over": false
       },
       {
@@ -1011,9 +1011,9 @@
       },
       {
        "kind": "read",
-       "chars": 2407,
-       "run": 2407,
-       "over": true
+       "chars": 2197,
+       "run": 2197,
+       "over": false
       },
       {
        "kind": "board",
@@ -1046,7 +1046,7 @@
       "piece": 1
      },
      "zhuli": 9,
-     "longest": 2407,
+     "longest": 2197,
      "roaming": 0,
      "side": []
     }
@@ -1945,9 +1945,30 @@
       },
       {
        "kind": "read",
-       "chars": 3805,
-       "run": 3805,
-       "over": true
+       "chars": 1615,
+       "run": 1615,
+       "over": false
+      },
+      {
+       "kind": "board",
+       "id": "tama-shuixiang",
+       "scene": "wm-tama",
+       "title": {
+        "zh": "潭边 · 一声水响",
+        "en": "By the pool · A splash"
+       },
+       "mechanic": "节奏",
+       "variety": "节奏",
+       "game": "taiko",
+       "address": "taiko.shuixiang-gu",
+       "level": "shuixiang-gu",
+       "zhuli": true
+      },
+      {
+       "kind": "read",
+       "chars": 2190,
+       "run": 2190,
+       "over": false
       },
       {
        "kind": "board",
@@ -2002,9 +2023,30 @@
       },
       {
        "kind": "read",
-       "chars": 2472,
-       "run": 2472,
-       "over": true
+       "chars": 883,
+       "run": 883,
+       "over": false
+      },
+      {
+       "kind": "board",
+       "id": "xiqi-shubi",
+       "scene": "wm-xiqi",
+       "title": {
+        "zh": "石室 · 第十九下",
+        "en": "Stone chamber · The nineteenth scrape"
+       },
+       "mechanic": "节奏",
+       "variety": "节奏",
+       "game": "taiko",
+       "address": "taiko.shubi-gu",
+       "level": "shubi-gu",
+       "zhuli": true
+      },
+      {
+       "kind": "read",
+       "chars": 1589,
+       "run": 1589,
+       "over": false
       },
       {
        "kind": "piece",
@@ -2063,15 +2105,15 @@
       }
      ],
      "counts": {
-      "board": 15,
+      "board": 17,
       "fight": 1,
       "riddle": 0,
       "seen": 1,
       "breakthrough": 0,
       "piece": 1
      },
-     "zhuli": 14,
-     "longest": 3805,
+     "zhuli": 16,
+     "longest": 2190,
      "roaming": 4,
      "side": []
     },

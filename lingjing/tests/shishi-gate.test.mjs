@@ -31,7 +31,7 @@ const atShishi = (step, progress, extra = {}) => base({ scene: 'wm-kaikai', plac
 /* …and on in wm-xiqi, the noon behind him. */
 /* (数到十九, wm-xiqi's board since 2026-12-10, played: the way on waits on it — tests/setpiece-ershisan.test.mjs walks it.) */
 const atXiqi = (step, progress, extra = {}) => atShishi(step, progress, { scene: 'wm-xiqi', done_scenes: [...BEFORE, ...INSIDE, 'wm-mingpai', 'wm-kaikai'],
-  tasks: { 'xirang-wumen': { status: 'done', done_at: NOW.toISOString() }, 'xiqi-shijiu': { status: 'done', done_at: NOW.toISOString() } }, ...extra });
+  tasks: { 'xirang-wumen': { status: 'done', done_at: NOW.toISOString() }, 'xiqi-shubi': { status: 'done', done_at: NOW.toISOString() } }, ...extra });
 const rank = step => rankOf(content, 'qi', step);
 
 test('the data: 古五 reaches 四层, held at 二层 until the 石室 (a share of it until wm-mingpai); wm-kaikai · sit on 三层圆满 with the room\'s own words; 四层 entered, held to 0.3 until 古六; 古六\'s eve on 三层圆满 (2026-11-03)', () => {
@@ -59,7 +59,8 @@ test('the split: wm-kaikai\'s way on opens on 「第二天晌午，他冲开了�
   assert.ok(sit.story.en.startsWith('At noon on the second day'));
   assert.equal(sit.next, 'wm-xiqi');
   assert.equal(sit.doors, undefined);
-  assert.ok(XIQI.story.zh.startsWith('小满埋在土里，土齐着胸口') && XIQI.story.zh.endsWith('他却觉得冷，冷得牙齿磕着牙齿。'));
+  assert.ok(XIQI.story.zh.startsWith('小满埋在土里，土齐着胸口') && XIQI.story.zh.endsWith('数到第十九下，那声音停了。'));
+  assert.ok(XIQI.story_after.zh.startsWith('然后是一声惨叫') && XIQI.story_after.zh.endsWith('他却觉得冷，冷得牙齿磕着牙齿。'));
   const draw = XIQI.exits.find(e => e.id === 'draw');
   assert.ok(draw.story.zh.startsWith('第三天天快亮，石室里的灵气还厚着。再吸半天，第五层的门槛也许便摸得着了。'));
   assert.ok(draw.story.en.startsWith('Near dawn on the third day'));
