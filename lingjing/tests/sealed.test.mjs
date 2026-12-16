@@ -222,12 +222,12 @@ test('exit: the last scene done, he walks back with the others — errands, the 
   const later = new Date(DAY1.getTime() + 30 * 3600000); // a day and more inside
   s = { ...s, scene: 'wm-chu', place: 'mijing-yabi', done_scenes: [...s.done_scenes, 'wm-xiongya', 'wm-wangzuo', 'wm-kunzhen', 'wm-shishi', 'wm-xirang', 'wm-kaikai'] };
   assert.equal(look(s, content, ctx(later)).sealed.header, '沉鼎秘境 · 第三日');
-  // Out through the door onto the riverbed (wm-hetan, 阿禾's chat since 2026-10-26), then home: the seal lets go.
+  // Out through the door onto the riverbed (wm-hetan), then home: the seal lets go. (阿禾's chat there, chu-ahe, left with jinchat 2026-12-15:
+  // the passage reads whole, the one board is 泥甸.)
   const met = must(resolve, fresh(s, later), { exit: 'out' }, later);
   assert.equal(met.scene, 'wm-hetan');
-  assert.ok(met.sealed, 'still inside while 阿禾 talks at the door');
-  const chat = must(task, must(win, met, { id: 'chu-ahe' }, later), { action: 'done', id: 'chu-ahe' }, later);
-  // 守家 · 泥甸 after 阿禾's chat (the reading cap, 2026-12-10)
+  assert.ok(met.sealed, 'still inside at the door, until the last board of the riverbed is done');
+  const chat = met;
   const out = must(resolve, must(task, must(win, chat, { id: 'hetan-nidian' }, later), { action: 'done', id: 'hetan-nidian' }, later), { exit: 'rest' }, later);
   assert.equal(out.sealed, undefined, 'the seal let go');
   assert.equal(out.place, CH.map.home, 'back inside the 观');
@@ -263,7 +263,7 @@ test('an old save mid-秘境 (Hanli\'s, 2026-10-15: wm-kunzhen, standing at the 
   assert.ok(again.result.tasks.some(t => t.id === 'mijing-zhenyan' && t.status === 'offered'), 'and stands for him');
 });
 
-test('the rooms hold play between the beats: the hall\'s 华容道, the 凶崖\'s 犰狳 (下崖 told since 10-19), the 困阵\'s 五子棋, the dry river\'s 合窳 and its herbs past the beasts (撒豆冲关)', () => {
+test('the rooms hold play between the beats: the hall\'s 华容道, the 凶崖\'s 犰狳 (下崖 told since 10-19), the 困阵\'s 撒豆 side path, the dry river\'s 合窳 and its herbs past the beasts (撒豆冲关)', () => {
   const place = id => content.places['徐'].places.find(p => p.id === id);
   assert.deepEqual(place('mijing-kou').has.games, ['mijing-huarong']);
   assert.equal(place('mijing-xiongya').has.pool, 'mijing-ya');
@@ -271,15 +271,15 @@ test('the rooms hold play between the beats: the hall\'s 华容道, the 凶崖\'
   assert.deepEqual(place('mijing-anhe').has, { pool: 'mijing-anhe', games: ['mijing-gather'] });
   const pools = content.places['徐'].pools;
   assert.deepEqual(pools['mijing-anhe'].beasts.map(b => b.creature), ['heyu', 'qiuyu']);
-  // 「左手边那块石头。按下去。」: 「三天。」 waits on the binding — a 五子棋 since 10-19 (was 洛书).
+  // 「左手边那块石头。按下去。」: 「三天。」 waits on the binding — a 撒豆布阵 side path since 2026-12-15 (a 五子棋 since 10-19, 洛书 before).
   let s = { ...inside(), scene: 'wm-kunzhen', place: 'mijing-yabi', done_scenes: [...inside().done_scenes, 'wm-xiongya', 'wm-wangzuo'] };
   // Reached as an old save reaches it: the first Look writes what it is offered there.
   s = VERBS.look(s, content, ctx(), {}).state ?? s;
   const l = look(s, content, ctx());
   const board = l.tasks.find(t => t.id === 'mijing-zhenyan');
-  assert.equal(board?.game, 'wuziqi', 'the 五子棋 stands with the scene (offered on reaching it, an old save too)');
-  assert.equal(board.deal.ai, 2, 'the first rival he meets: 公道');
-  assert.match(board.how, /一盘棋/);
+  assert.equal(board?.game, 'sadoushou', 'the 撒豆布阵 side path stands with the scene (offered on reaching it, an old save too)');
+  assert.equal(board.deal.lv, 'bz-shishi-bing', 'its fixed ladder level (tools/story-ladder.mjs)');
+  assert.match(board.how, /岔路上撒一把豆/);
   assert.equal(resolve(s, content, ctx(), { exit: 'go' }).result.refused, 'needs');
   s = must(win, s, { id: 'mijing-zhenyan' });
   s = must(task, s, { action: 'done', id: 'mijing-zhenyan' });
