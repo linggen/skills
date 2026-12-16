@@ -35,7 +35,7 @@ const qi = content.ladder.tiers[0].id, foundation = content.ladder.tiers[1].id;
 /* A save at a 层 of 练气 (level = step) with the 狰 holding `exp`, a basket and a bag. */
 const at = (step, exp, over = {}) => ({
   ...pastYaoyuan, tier: qi, step, stamina: 50, stamina_at: START.toISOString(),
-  lingtian: { patches: [{ soil: '金', herb: null }], seeds: {}, basket: {}, mastery: {}, sown: storySources(content).map(r => r.herb), zheng: { exp, wx: {}, yaodan: 0, tired_until: null } },
+  lingtian: { patches: [{ soil: '金', herb: null }], seeds: {}, basket: {}, mastery: {}, sown: storySources(content).map(r => r.herb), zheng: { exp, yaodan: 0, tired_until: null } },
   ...over,
 });
 const zOf = (s, now = START) => zhengNow(content, s, now);
@@ -62,15 +62,16 @@ test('the table: favourite and 妖丹 are items, stages ascend from layer 1, cap
   assert.equal(Z.stages[0].from, 1);
   assert.ok(Z.stages.every((s, i) => i === 0 || s.from > Z.stages[i - 1].from), 'stages ascend');
   assert.deepEqual(Z.stages.map(s => s.id), ['you', 'cheng', 'lingshou', 'guang']);
-  for (const v of [Z.exp.per_ceng, Z.exp.age_mult, Z.exp.favourite_mult, Z.need.base, Z.need.per_layer, Z.seal.per_herb, Z.seal.full, Z.tired_hours]) assert.ok(Number.isFinite(v) && v > 0, 'a derived number (master.lingtian)');
+  for (const v of [Z.exp.per_ceng, Z.exp.age_mult, Z.need.base, Z.need.per_layer, Z.cultivate.per_jingli, Z.jingli.max, Z.treat.exp_share, Z.tired_hours]) assert.ok(Number.isFinite(v) && v > 0, 'a derived number (master.lingtian)');
 });
 
-test('a new-hatched 狰: layer 1, 练气一层, cub, no seals; a save with no field gives it too; a read writes nothing', () => {
+test('a new-hatched 狰: layer 1, 练气一层, cub, its 火 root, full 精力, calm; a save with no field gives it too; a read writes nothing', () => {
   const s = { ...pastYaoyuan };
   assert.equal(s.lingtian, undefined);
   const z = zOf(s);
   assert.deepEqual([z.L, z.layer, z.stage.id, z.stage.name, z.exp, z.tired, z.gate], [1, '练气一层', 'you', '幼崽', 0, false, null]);
-  assert.ok(z.seals.every(x => x.n === 0 && !x.full));
+  assert.equal(z.seals, undefined, 'no 五行 seals (design-lingchong § 1)');
+  assert.deepEqual([z.root, z.asleep, z.energy, z.mood.n, z.body.n, z.bond, z.pet_left], [{ wx: '火', el: 'fire' }, false, { n: Z.jingli.max, max: Z.jingli.max }, Z.mood.calm, 0, 0, Z.pet.per_sitting]);
   const look = call(s, {});
   assert.equal(look.state, null);
   assert.equal(look.result.lingtian.zheng.L, 1, 'Look carries it');
@@ -83,34 +84,46 @@ test('it never starves and nothing wilts: the clock changes nothing of it', () =
   assert.deepEqual(b, a);
 });
 
-test('feed: a harvested herb gives exp by its 层 and 年份, more for the favourite; it costs no 体力 and takes it from the basket', () => {
+test('feed: a herb of its root gives exp by its 层 and 年份 and 体魄; the treat a little exp, 心情 and 亲近; one 精力 a herb, no 体力, out of the basket', () => {
   const lvl = id => content.items.items.find(i => i.id === id).field.ceng;
-  const s = at(9, 0, { lingtian: { ...at(9, 0).lingtian, basket: { 'luobo:0': 3, 'huangjing:0': 2, 'huangjing:2': 1 } } });
+  const s = at(9, 0, { lingtian: { ...at(9, 0).lingtian, basket: { 'luobo:0': 3, 'yuanzhi:0': 2, 'yuanzhi:2': 1, 'aicao:0': 9 } } });
   const e = Z.exp;
   assert.equal(lvl('luobo'), 1);
   const lb = must(s, { action: 'feed', id: 'luobo' });
-  assert.equal(lb.result.fed.exp, 1 * e.per_ceng * e.favourite_mult, 'the favourite');
+  assert.equal(lb.result.fed.exp, Math.max(1, Math.round(1 * e.per_ceng * Z.treat.exp_share)), 'the treat: a little');
+  assert.equal(lb.result.fed.treat, true);
   assert.equal(lb.state.stamina, s.stamina, 'no 体力');
   assert.equal(lb.state.lingtian.basket['luobo:0'], 2);
   assert.equal(lb.state.lingtian.zheng.exp, lb.result.fed.exp);
-  const hj = must(s, { action: 'feed', id: 'huangjing' });
-  assert.equal(hj.result.fed.exp, lvl('huangjing') * e.per_ceng, 'a plain herb: its 层');
-  const old = must(s, { action: 'feed', id: 'huangjing', age: 2 });
-  assert.equal(old.result.fed.exp, Math.round(lvl('huangjing') * e.per_ceng * e.age_mult ** 2), 'each 年份 step is worth more (whole exp)');
-  assert.ok(old.result.fed.exp > hj.result.fed.exp);
+  assert.deepEqual([lb.result.lingtian.zheng.mood.n, lb.result.lingtian.zheng.bond, lb.result.lingtian.zheng.body.n], [Z.mood.calm + Z.treat.mood, Z.treat.bond, 0], 'the treat: 心情 and 亲近');
+  assert.equal(lb.result.lingtian.zheng.energy.n, Z.jingli.max - 1, 'one 精力');
+  const yz = must(s, { action: 'feed', id: 'yuanzhi' });
+  assert.equal(yz.result.fed.exp, lvl('yuanzhi') * e.per_ceng, 'a herb of its root: its 层');
+  assert.deepEqual([yz.result.lingtian.zheng.body.n, yz.result.lingtian.zheng.mood.n], [Z.body.feed, Z.mood.calm], 'a root herb: 体魄, not 心情');
+  const old = must(s, { action: 'feed', id: 'yuanzhi', age: 2 });
+  assert.equal(old.result.fed.exp, Math.round(lvl('yuanzhi') * e.per_ceng * e.age_mult ** 2), 'each 年份 step is worth more (whole exp)');
+  assert.ok(old.result.fed.exp > yz.result.fed.exp);
   const two = must(s, { action: 'feed', id: 'luobo', n: 'all' });
   assert.equal(two.result.fed.n, 3);
   assert.equal(two.state.lingtian.basket['luobo:0'], undefined);
   assert.equal(two.result.fed.exp, 3 * lb.result.fed.exp);
   assert.equal(s.lingtian.basket['luobo:0'], 3, 'the move works on a copy');
-  // the basket shows what a herb is worth
-  assert.equal(call(s, {}).result.lingtian.basket.find(b => b.id === 'luobo').exp, lb.result.fed.exp);
+  // `all` is cut to its 精力: a herb a point; the last point lays it down
+  const many = must(s, { action: 'feed', id: 'aicao', n: 'all' });
+  assert.equal(many.result.fed.n, Z.jingli.max);
+  assert.equal(many.state.lingtian.basket['aicao:0'], 9 - Z.jingli.max);
+  assert.equal(many.result.slept, true);
+  assert.equal(many.result.lingtian.zheng.asleep, true);
+  // the basket shows what a herb is worth, and whether it eats it
+  const basket = call(s, {}).result.lingtian.basket;
+  assert.equal(basket.find(b => b.id === 'luobo').exp, lb.result.fed.exp);
+  assert.deepEqual(basket.map(b => [b.id, b.eats]).sort(), [['aicao', true], ['luobo', true], ['yuanzhi', true], ['yuanzhi', true]]);
   // not in the basket → refused, nothing written; a seed is not food
   assert.equal(refused(s, { action: 'feed', id: 'jiucai' }).refused, 'none');
   assert.equal(refused({ ...s, lingtian: { ...s.lingtian, seeds: { 'luobo:0': 3 }, basket: {} } }, { action: 'feed', id: 'luobo' }).refused, 'none');
 });
 
-test('layers by exp: each layer asks need.base + need.per_layer × (L − 1); the level-up says so; five 五行 seals fill to the cap', () => {
+test('layers by exp: each layer asks need.base + need.per_layer × (L − 1); the level-up says so; a feed writes no 五行 tally', () => {
   const need = L => Z.need.base + Z.need.per_layer * (L - 1);
   const one = need(1), two = one + need(2);
   assert.equal(zOf(at(9, one - 1)).L, 1);
@@ -119,19 +132,14 @@ test('layers by exp: each layer asks need.base + need.per_layer × (L − 1); th
   assert.equal(zOf(at(9, two)).L, 3);
   assert.deepEqual(zOf(at(9, one - 1)).next, { exp: 1, ready: false, blocked: null });
   // a feed that crosses a layer says the new 层, one that doesn't says what it ate
-  const s = at(9, one - 1, { lingtian: { ...at(9, 0).lingtian, zheng: { exp: one - 1, wx: {}, yaodan: 0, tired_until: null }, basket: { 'luobo:0': 2 } } });
+  const s = at(9, one - 1, { lingtian: { ...at(9, 0).lingtian, zheng: { exp: one - 1, yaodan: 0, tired_until: null }, basket: { 'luobo:0': 2 } } });
   const up = must(s, { action: 'feed', id: 'luobo' });
   assert.equal(up.result.say, '狰长到练气二层了。');
   assert.deepEqual([up.result.fed.from, up.result.fed.to, up.result.lingtian.zheng.L], [1, 2, 2]);
-  // seals: each herb adds to its 五行, never past `full`; a full one shows
-  let t = { ...s, lingtian: { ...s.lingtian, basket: { 'luobo:0': 1000 } } };
-  for (let i = 0; i < 4; i += 1) t = must(t, { action: 'feed', id: 'luobo', n: 5 }).state;
-  const seals = zOf(t).seals;
-  assert.deepEqual(seals.map(x => x.wx), ['金', '木', '水', '火', '土']);
-  assert.equal(seals.find(x => x.wx === '金').n, Z.seal.full, 'capped');
-  assert.equal(seals.find(x => x.wx === '金').full, true);
-  assert.ok(seals.filter(x => x.wx !== '金').every(x => x.n === 0));
-  assert.equal(t.lingtian.zheng.wx['金'], Z.seal.full);
+  assert.equal(up.state.lingtian.zheng.wx, undefined, 'the 五行 seals are gone: no tally written');
+  // a save that still carries the old tallies keeps none of them once the 狰 is written
+  const old = { ...s, lingtian: { ...s.lingtian, zheng: { ...s.lingtian.zheng, wx: { 金: 100 } } } };
+  assert.equal(must(old, { action: 'feed', id: 'luobo' }).state.lingtian.zheng.wx, undefined);
 });
 
 test('the cap: never above his 层 + 3, however much it has eaten; the exp is held and the 层 rises as he does', () => {
@@ -223,9 +231,9 @@ test('stages follow the 层: cub, grown at 4, spirit beast at 10 (past the first
   const open = (n, level) => zOf({ ...past, tier: level >= 10 ? foundation : qi, step: level >= 10 ? level - 10 : level, lingtian: { ...past.lingtian, zheng: { ...past.lingtian.zheng, yaodan: n } } });
   assert.equal(open(1, 10).L, 13);
   assert.equal(open(1, 10).stage.id, 'guang');
-  const z10 = zhengAt(content, { ...past }, { ...past.lingtian, zheng: { exp: HUGE, wx: {}, yaodan: 1, tired_until: null } }, START);
+  const z10 = zhengAt(content, { ...past }, { ...past.lingtian, zheng: { exp: HUGE, yaodan: 1, tired_until: null } }, START);
   assert.equal(z10.L, 13);
-  const lvl10 = zhengAt(content, { ...past, tier: qi, step: 7 }, { ...past.lingtian, zheng: { exp: HUGE, wx: {}, yaodan: 1, tired_until: null } }, START);
+  const lvl10 = zhengAt(content, { ...past, tier: qi, step: 7 }, { ...past.lingtian, zheng: { exp: HUGE, yaodan: 1, tired_until: null } }, START);
   assert.equal(lvl10.L, 10, 'level 7 + 3');
   assert.equal(lvl10.stage.id, 'lingshou');
 });
@@ -326,9 +334,9 @@ test('the 狰\'s refusals and says are in both languages, ≤ 20 words, and writ
     const says = [];
     const base = { ...s, lang };
     says.push(must(base, { action: 'feed', id: 'luobo' }).result.say); // at the gate
-    says.push(must({ ...at(5, HUGE, { lang }), lingtian: { ...at(5, 0).lingtian, zheng: { exp: HUGE, wx: {}, yaodan: 0, tired_until: null }, basket: { 'luobo:0': 1 } } }, { action: 'feed', id: 'luobo' }).result.say); // at the cap
+    says.push(must({ ...at(5, HUGE, { lang }), lingtian: { ...at(5, 0).lingtian, zheng: { exp: HUGE, yaodan: 0, tired_until: null }, basket: { 'luobo:0': 1 } } }, { action: 'feed', id: 'luobo' }).result.say); // at the cap
     says.push(must({ ...at(9, 0, { lang }), lingtian: { ...at(9, 0).lingtian, basket: { 'luobo:0': 1 } } }, { action: 'feed', id: 'luobo' }).result.say); // plain
-    says.push(must({ ...at(9, Z.need.base - 1, { lang }), lingtian: { ...at(9, 0).lingtian, zheng: { exp: Z.need.base - 1, wx: {}, yaodan: 0, tired_until: null }, basket: { 'luobo:0': 1 } } }, { action: 'feed', id: 'luobo' }).result.say); // level-up
+    says.push(must({ ...at(9, Z.need.base - 1, { lang }), lingtian: { ...at(9, 0).lingtian, zheng: { exp: Z.need.base - 1, yaodan: 0, tired_until: null }, basket: { 'luobo:0': 1 } } }, { action: 'feed', id: 'luobo' }).result.say); // level-up
     says.push(must({ ...s, lang, tier: foundation, step: 0, bag: { 'yaodan-1': 1 } }, { action: 'feed', yaodan: true }).result.say);
     assert.equal(new Set(says).size, says.length, 'each case says its own');
     for (const say of says) {

@@ -334,18 +334,50 @@
       },
       "zheng": {
         "exp_unit": 1,
-        "favourite_mult": 2,
         "line_days": 10,
         "ref_patches": 6,
+        "herb_share": 0.3,
         "ramp": 0.5,
         "tired_hours": 24,
-        "_why": "the 狰 climbs 层 1 → 9 in `line_days` days of the hourly player's whole harvest on a field of `ref_patches` at the oldest 年份 (a 萝卜, the favourite); each 层 asks `ramp` more of the first than the one before. A lost fight tires it a day (Hanli 2026-12-14)."
+        "_why": "the 狰 climbs 层 1 → 9 in `line_days` days for the hourly player. It eats only herbs of its 灵根 (design-lingchong § 1), so of his whole harvest on a field of `ref_patches` it eats the root's share of the field's kinds (items.json: one 五行 of five, a fifth) — about 4 a day, each a 层-1 herb at the oldest 年份 the realm holds (百年, ×1.6³). `herb_share` of the climb comes from those herbs (喂食 is some of it); 修行 gives the rest (the most) — tools/master.mjs lingtianOf turns that into `cultivate.per_jingli`. Each 层 asks `ramp` more of the first than the one before. A lost fight tires it a day (Hanli 2026-12-14)."
       },
-      "seal": {
-        "full": 100,
-        "herbs_full": 20,
-        "points": 1,
-        "_why": "a 五行 seal is full after 20 herbs of it; a full one is worth about one point of the card (a 攻, a 血, one 抽, one damage on entering, 护主)."
+      "pet": {
+        "jingli": {
+          "max": 6,
+          "sleep_hours": 4,
+          "day_hours": 16,
+          "_why": "精力 is what it can do between two sleeps (Hanli 2026-12-16 「不能一直喂」): 6 is a handful of meals and walks in a sitting, or one long 修行. A sleep lasts 4 hours — the hourly player finds it awake again every fourth visit (4 sittings in his 16 waking hours: 24 精力 a day); the twice-a-day player finds it awake and full each time (12 a day), so coming less often costs him a share, never a loss. A night's dawn also refills it."
+        },
+        "mood": {
+          "calm": 50,
+          "max": 100,
+          "drift": 5,
+          "bonus": 0.25,
+          "pet": 10,
+          "walk": 10,
+          "_why": "心情 rests at calm (50 of 100) and drifts back to it at 5 an hour — from the top in ten hours, a night — from above and from below, so being away never sets it under calm. At its top 修行 gives a quarter more (`bonus`): a happy beast learns faster, a bonus for care, never a penalty. Three strokes (+10 each) or a walk lift it a sitting's worth; the hourly hand who strokes it each visit keeps it at the top, and the climb is derived at that."
+        },
+        "pet": {
+          "per_sitting": 3,
+          "_why": "抚触 is free of 精力, so it is capped: 3 strokes a sitting, then it runs off to play. A sitting is the hourly player's visit (`visit.hours` from the first stroke) — counted from the stamp, never a timer shown."
+        },
+        "bond": {
+          "sitting": 1,
+          "max": 1000,
+          "_why": "亲近 is slow and lasting (Pokémon friendship): one for the first stroke of a sitting, `treat.bond` for its favourite. The hourly player's 16 sittings a day fill 1000 in about two months, the twice-a-day player's in more than a year. What each step opens (it follows him, 游历, 化形) is P2's, derived there."
+        },
+        "body": {
+          "feed": 2,
+          "walk": 5,
+          "max": 100,
+          "_why": "体魄: a root herb fed adds 2, a walk 5 — the hourly player who feeds its ~4 herbs and walks it once a day fills 100 in about a week. Its uses (the card's 血, how long it can 修行 before it sleeps) wait for P2 and will be derived there; nothing reads it in a fight yet."
+        },
+        "treat": {
+          "exp_share": 0.5,
+          "mood": 15,
+          "bond": 2,
+          "_why": "its favourite, the 萝卜 that tamed it (第四回), is a treat any root eats: half the 修为 a herb of its 层 and 年份 would give (a 当年 萝卜 gives 1), more 心情 than a stroke, twice a sitting's 亲近. Real 修为 is its root's herbs and 修行."
+        }
       },
       "card": {
         "cost": [2, 3, 4, 4],
@@ -976,13 +1008,15 @@
       "seed": {"minutes_per_hour": 0.5},
       "sell": {"minutes_per_hour": 0.0099, "age_mult": 1.6},
       "zheng": {
-        "exp": {"per_ceng": 1, "age_mult": 1.6, "favourite_mult": 2},
-        "need": {"base": 77, "per_layer": 39},
-        "seal": {
-          "per_herb": 5,
-          "full": 100,
-          "gives": {"金": {"damage": 1}, "木": {"hp": 1}, "水": {"draw": 1}, "火": {"atk": 1}, "土": {"taunt": 1}}
-        },
+        "exp": {"per_ceng": 1, "age_mult": 1.6},
+        "need": {"base": 26, "per_layer": 13},
+        "cultivate": {"per_jingli": 1.58},
+        "jingli": {"max": 6, "sleep_hours": 4},
+        "mood": {"calm": 50, "max": 100, "drift": 5, "bonus": 0.25, "pet": 10, "walk": 10},
+        "pet": {"per_sitting": 3, "sitting_hours": 1},
+        "bond": {"sitting": 1, "max": 1000},
+        "body": {"feed": 2, "walk": 5, "max": 100},
+        "treat": {"exp_share": 0.5, "mood": 15, "bond": 2},
         "tired_hours": 24,
         "card": {"per_ceng": {"atk": 0.1667, "hp": 0.1667}}
       },

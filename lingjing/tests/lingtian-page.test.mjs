@@ -286,11 +286,20 @@ test('her word shows once: the night card takes it down with the card, and a rep
   f.close();
 });
 
-test('the 狰 sheet says what the seals are and what each gives when full (Hanli 2026-12-16 「这个悟性印是怎么用的?」)', () => {
-  const lk = lookAt(sown(past), hours(2));
-  const html = fieldHtml(ctxOf(lk), { sheet: { kind: 'zheng' } });
-  assert.match(html, /class="lt-shint">每喂一株灵草，它那一行的印加 5；满 100，狰的牌在斗法里得一项加成。/);
-  for (const give of ['+1 伤害', '+1 血', '+1 抽牌', '+1 攻', '嘲讽']) assert.ok(html.includes(`<small class="lt-sgive">${give}</small>`), give);
+test('the 狰 sheet shows its 灵根 and offers only the herbs it eats (its root and its treat — design-lingchong § 1); the basket\'s feed button too; no seals', () => {
+  const base = lookAt(past);
+  const s = { ...past, lingtian: { patches: [{ soil: '金', herb: null }], seeds: {}, mastery: {}, basket: { 'aicao:0': 2, 'luobo:0': 1, 'jiucai:0': 3 }, sown: base.lingtian.sown.map((x) => x.id) } };
+  const lk = lookAt(s, hours(2));
+  assert.deepEqual(lk.lingtian.basket.map((b) => [b.id, b.eats]).sort(), [['aicao', true], ['jiucai', false], ['luobo', true]]);
+  const zheng = fieldHtml(ctxOf(lk), { sheet: { kind: 'zheng' } });
+  assert.match(zheng, /class="lt-zlayer">[\s\S]*class="lt-wx wx-火">火</, 'its root beside its 层');
+  const fed = [...zheng.matchAll(/class="lt-feedbtn" data-lt-feed="([^"]+)"/g)].map((m) => m[1]).sort();
+  assert.deepEqual(fed, ['aicao:0', 'luobo:0'], 'a 木 herb is not offered');
+  assert.doesNotMatch(zheng, /lt-seal|lt-shint|lt-sgive|五行印/, 'the 五行 seals are gone');
+  const basket = fieldHtml(ctxOf(lk), { sheet: { kind: 'basket' }, pot: [] });
+  assert.doesNotMatch(basket, /data-lt-feed="jiucai:0"/, 'no feed button for a herb it does not eat');
+  assert.match(basket, /data-lt-feed="aicao:0"/);
+  assert.match(basket, /data-lt-sell="jiucai:0"/, 'it still sells');
 });
 
 test('one tap on an empty patch opens the seeds (Hanli 2026-12-16 「现在播种要点3次 … 改成1次」); a sown one still shows its popup', async (t) => {

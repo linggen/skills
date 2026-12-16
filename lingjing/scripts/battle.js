@@ -1208,7 +1208,7 @@ export function effectOf(side, c) {
 }
 /* A lift on what the card does: each number it names added on, a 齐心 it
    lacked given (her ③ heals more and mends the rank, her ⑨ strikes the beast
-   — rewards.json `her_card`; the 狰's full 水 seal draws one more — lingtian.json `zheng.seal.gives`). */
+   — rewards.json `her_card`). */
 const LIFTED = ['heal', 'damage', 'rally', 'draw'];
 const addOn = (v, n) => (typeof n === 'number' ? (v ?? 0) + n : Object.fromEntries([...new Set([...Object.keys(v ?? {}), ...Object.keys(n)])].map(k => [k, (v?.[k] ?? 0) + (n[k] ?? 0)])));
 function lifted(e, l) {
@@ -1216,12 +1216,11 @@ function lifted(e, l) {
   if (!e || !on.length) return e;
   return { ...e, ...Object.fromEntries(on.map(k => [k, addOn(e[k], l[k])])) };
 }
-/* A card's keywords in this side's hands: its own, 护主 (taunt) when a lift gives it (her ⑥), and 入阵 when a lift gives a
-   minion something to do on arrival (the 狰's seals: 水 draws, 金 strikes — its row has no 入阵 of its own since 护主). */
+/* A card's keywords in this side's hands: its own, and 护主 (taunt) when a lift gives it (her ⑥). (A lift never gives 入阵: her card
+   carries its own, and the 狰's 五行 seals that once did are gone — design-lingchong § 1.) */
 export const keywordsOf = (side, c) => {
   const own = c?.keywords ?? [], l = side?.lifts?.[c?.id];
-  const add = [...(l?.taunt && !own.includes('taunt') ? ['taunt'] : []), ...(c?.kind === 'minion' && (l?.draw || l?.damage) && !own.includes('battlecry') ? ['battlecry'] : [])];
-  return add.length ? [...own, ...add] : own;
+  return l?.taunt && !own.includes('taunt') ? [...own, 'taunt'] : own;
 };
 
 /* ── ★ — a 功法 tempered in 闭关 (his, 2026-09-24: 闭关修炼, one pick) ──

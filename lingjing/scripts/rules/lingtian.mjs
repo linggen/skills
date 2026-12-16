@@ -11,7 +11,7 @@
 // when a card fight is lost (the 狰's `tired_until`; that loss writes the starting record beside it):
 //   { last_act, patches: [{ soil, herb, age, planted_at, speed, grown, since, wet_at, bug_at, cleared_at, bitten }],
 //     seeds: { "<id>:<age>": n }, basket: { "<id>:<age>": n }, mastery: { <id>: n }, spring: { fill, at },
-//     sown: [<herb id>], zheng: { exp, wx: { <五行>: n }, yaodan, tired_until } }
+//     sown: [<herb id>], zheng: { exp, yaodan, tired_until, energy, energy_at, slept_at, body, mood, mood_at, bond, pet_n, pet_at } }
 // `sown`: the kinds whose first seed the story has given (lingtian.json `story_seeds`; `withStorySeeds`, the one place) — a stamp, so it is given once.
 // `spring` and `zheng` are absent until the first watering banks it (springNow reads the table's `start` till then); an absent `zheng` is a new-hatched one
 // (blankZheng).
@@ -35,7 +35,11 @@
 // capped by realm; more patches open by 层 and 灵石 (`expand`); watering draws on the 灵泉 (springNow), which fills from
 // 人间功课 done — never a step count.
 // The 狰 (build step 4) is his pet on his own ladder: `zhengAt` is the one place that decides its 层 — exp from the herbs it is
-// fed, held at a limit and never lost: never above his 层 + `cap_over`, and stopped at a realm's ninth 层 until a 妖丹 is fed.
+// fed and from 修行, held at a limit and never lost: never above his 层 + `cap_over`, and stopped at a realm's ninth 层 until a 妖丹 is fed.
+// 灵宠 (design-lingchong § 1–3, task oFVliXHTqI): it has one 灵根 (lingtian.json `zheng.root`) and eats only herbs of it — its favourite
+// (the 萝卜 that tamed it) is a treat any root eats. It has 精力 (what it can do before it sleeps), 体魄, 心情 and 亲近; the verbs
+// `feed` · `pet` · `walk` · `cultivate` · `sleep` move them. Every derived read — asleep or awake, 精力 back after a sleep or a night,
+// 心情 drifting back to calm — is `zhengAt`'s, from stored stamps: no timer, no countdown, nothing lost by being away.
 // A lost fight it was dealt into tires it a day (`zhengTired`, called where a card fight's loss is settled); it is never hurt, never starves.
 // In 斗法 (build step 8) it is always one card of his ten (`zhengDeal`: the stage's own row, its lift, its face's `pet`), unless tired.
 // 昨夜灵田 (build step 5): `nightRaw` is the one place that decides what the night away did — what ripened, what bugs came, whether
@@ -279,10 +283,15 @@ function masteryAfter(content, state, t, field, id, age) {
 /* ── The 狰: his pet, on his own ladder ── */
 
 const LAYERS = 9; // a realm of nine 层, one level a 层 (playpay.mjs levelOf)
-const FIVE = ['金', '木', '水', '火', '土'];
 const zhengTable = t => t.zheng ?? {};
-const blankZheng = () => ({ exp: 0, wx: {}, yaodan: 0, tired_until: null });
-const zhengRec = field => ({ ...blankZheng(), ...field.zheng });
+/* The 狰's record, the one shape (design.md § Player state). `energy` null = full; `mood` null = calm; `slept_at` the last time it lay
+   down (asleep for `jingli.sleep_hours` after); `pet_n` strokes in the sitting that began at `pet_at`. */
+const blankZheng = () => ({ exp: 0, yaodan: 0, tired_until: null, energy: null, energy_at: null, slept_at: null, body: 0, mood: null, mood_at: null, bond: 0, pet_n: 0, pet_at: null });
+/* The record as the rules know it: only the shape's keys (a key the rules no longer know — the old 五行 tallies, `wx` — is not carried). */
+const zhengRec = field => {
+  const blank = blankZheng(), have = field.zheng ?? {};
+  return Object.fromEntries(Object.keys(blank).map(k => [k, have[k] ?? blank[k]]));
+};
 const topLevel = content => (content.ladder?.tiers?.length ?? 1) * LAYERS;
 
 /* The exp from layer L to L+1, and the whole exp a layer asks (layer 1 asks none). */
@@ -293,25 +302,59 @@ function expFor(z, L) {
   return sum;
 }
 
-/* What one herb of a 年份 gives it: its 层 × `per_ceng` × `age_mult` per 年份 step, more for the favourite. At least 1. */
+/* ── 灵根: what it eats ── */
+
+/* Its root (lingtian.json `zheng.root`, a 五行) and what it eats: a herb of that root, or its favourite — the treat any root eats
+   (the 萝卜 that tamed it). The ONE test feeding refuses on, and the one Look marks the basket by. */
+const rootOf = z => z.root ?? null;
+const isTreat = (z, id) => Boolean(z.favourite) && id === z.favourite;
+const eats = (content, z, id) => isTreat(z, id) || (Boolean(rootOf(z)) && itemOf(content, id)?.field?.wx === rootOf(z));
+
+/* What one herb of a 年份 gives it: its 层 × `per_ceng` × `age_mult` per 年份 step; the treat gives `treat.exp_share` of that (a little).
+   At least 1. */
 function herbExp(content, z, id, age) {
   const f = itemOf(content, id)?.field, e = z.exp ?? {};
   if (!f) return 0;
-  const fav = id === z.favourite ? e.favourite_mult ?? 1 : 1;
-  return Math.max(1, Math.round(f.ceng * (e.per_ceng ?? 0) * (e.age_mult ?? 1) ** age * fav));
+  const share = isTreat(z, id) ? z.treat?.exp_share ?? 1 : 1;
+  return Math.max(1, Math.round(f.ceng * (e.per_ceng ?? 0) * (e.age_mult ?? 1) ** age * share));
 }
+
+/* ── The 狰 as a 灵宠: 精力, 心情, 体魄, 亲近 — read from stamps, never ticked ── */
+
+const clampTo = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
+const hoursSince = (iso, now) => { const at = Date.parse(iso ?? ''); return Number.isFinite(at) ? Math.max(0, (now.getTime() - at) / HOUR) : Infinity; };
+/* Asleep: it lay down (`slept_at`) less than `jingli.sleep_hours` ago. */
+const asleepAt = (z, rec, now) => hoursSince(rec.slept_at, now) < (z.jingli?.sleep_hours ?? 0);
+/* 精力 now: full when never spent; full again once a night's dawn (`night.dawn_hour`) has passed since it last spent some — it slept the
+   night; else what the last move left (a sleep writes it full: it wakes refilled). */
+function energyAt(t, z, rec, now) {
+  const max = z.jingli?.max ?? 0, at = Date.parse(rec.energy_at ?? '');
+  if (rec.energy == null || !Number.isFinite(at)) return max;
+  return t.night && dawnOf(now, t.night.dawn_hour).getTime() > at ? max : clampTo(rec.energy, 0, max);
+}
+/* 心情 now: what a move left, drifting back toward calm by `mood.drift` an hour — from above and from below, so being away never sets
+   it under calm. */
+function moodAt(z, rec, now) {
+  const m = z.mood ?? {}, calm = m.calm ?? 0;
+  if (rec.mood == null) return calm;
+  const step = (m.drift ?? 0) * hoursSince(rec.mood_at, now);
+  return rec.mood > calm ? Math.max(calm, rec.mood - step) : Math.min(calm, rec.mood + step);
+}
+/* What 心情 does to 修行: × 1 at calm, × (1 + `mood.bonus`) at its top, less below calm (training, later) — a happy beast learns faster. */
+const moodMult = (z, mood) => { const m = z.mood ?? {}; return 1 + (m.bonus ?? 0) * (mood - (m.calm ?? 0)) / Math.max(1, (m.max ?? 1) - (m.calm ?? 0)); };
+/* Strokes left in this sitting: a sitting is `pet.sitting_hours` from its first stroke; `pet.per_sitting` a sitting. */
+const petLeft = (z, rec, now) => Math.max(0, (z.pet?.per_sitting ?? 0) - (hoursSince(rec.pet_at, now) < (z.pet?.sitting_hours ?? 0) ? rec.pet_n : 0));
 
 /* The 狰's card at a stage (build step 8): which row of cards.json it is (`card`, the stage's), its frame (rules/pin.mjs STAGE_PINS),
    the 攻/血 it stands at (the row's own plus the lift), and the lift itself — what `fightSetup` hands the fight as `you.lifts`
-   (battle.js bodyOf / effectOf / keywordsOf read it): each 层 past the stage's first adds `card.per_ceng` (rounded), and a FULL seal adds
-   what `seal.gives` says. Nothing here is a number of its own: the table and the card row decide. */
-function cardAt(content, z, stage, L, seals) {
+   (battle.js bodyOf / effectOf read it): each 层 past the stage's first adds `card.per_ceng` (rounded). 体魄 → 血 waits for P2
+   (design-lingchong § 8). Nothing here is a number of its own: the table and the card row decide. */
+function cardAt(content, z, stage, L) {
   const row = stage ? (content.cards?.cards ?? []).find(c => c.id === stage.card) : null;
   if (!row) return {};
   const per = z.card?.per_ceng ?? {}, steps = L - stage.from, lift = {};
   const add = (key, n) => { if (n) lift[key] = (lift[key] ?? 0) + n; };
   for (const key of ['atk', 'hp']) add(key, Math.round(steps * (per[key] ?? 0)));
-  for (const s of seals.filter(x => x.full)) for (const [key, n] of Object.entries(z.seal?.gives?.[s.wx] ?? {})) add(key, n);
   return { card: row.id, frame: STAGE_PINS[row.id] ?? null, atk: row.atk + (lift.atk ?? 0), hp: row.hp + (lift.hp ?? 0), lift };
 }
 
@@ -319,7 +362,8 @@ function cardAt(content, z, stage, L, seals) {
    Its exp (held, never lost) gives a 层; that 层 is held down by two limits: never above his own 层 + `cap_over` (Hanli
    2026-12-14), and never past the realm line it has not been given a 妖丹 for (`yaodan` of them spent: the line out of realm
    r waits at 层 9(r+1)). `ready`: its exp would take it a 层 up; `blocked` says which limit stops it (`cap` or `gate`).
-   `gate` is set only while it stands at a closed realm line — the 妖丹 it asks for. `tired`: until `tired_until`. A read:
+   `gate` is set only while it stands at a closed realm line — the 妖丹 it asks for. `tired`: until `tired_until` (a lost fight: it sits
+   out fights). The 灵宠's reads: `root`, `asleep`, `energy`, `mood`, `body`, `bond`, `pet_left` — facts, never a time to wait. A read:
    `field` is what fieldOf gave. */
 export function zhengAt(content, state, field, now) {
   const t = tableOf(content), z = zhengTable(t), rec = zhengRec(field), lang = state.lang;
@@ -332,17 +376,21 @@ export function zhengAt(content, state, field, now) {
   const blocked = ready ? (L >= cap ? 'cap' : 'gate') : null;
   const stage = [...(z.stages ?? [])].reverse().find(s => L >= s.from) ?? null;
   const item = line < top && L === line ? (z.gate?.items ?? [])[Math.min(Math.floor(L / LAYERS) - 1, (z.gate?.items?.length ?? 1) - 1)] ?? null : null;
-  const until = Date.parse(rec.tired_until ?? '');
-  const seals = FIVE.map(wx => { const n = Math.min(z.seal?.full ?? 0, rec.wx[wx] ?? 0); return { wx, el: ELEMENT[wx], n, full: n >= (z.seal?.full ?? Infinity), gives: z.seal?.gives?.[wx] ?? {} }; });
+  const until = Date.parse(rec.tired_until ?? ''), mood = moodAt(z, rec, now);
   return {
     L, layer: layerName(content, L, lang), exp: rec.exp,
     stage: stage ? { id: stage.id, name: pick(stage.name, lang) } : null,
-    ...cardAt(content, z, stage, L, seals),
+    ...cardAt(content, z, stage, L),
     cap: { L: cap, layer: layerName(content, cap, lang) },
     next: L < top ? { exp: Math.max(0, expFor(z, L + 1) - rec.exp), ready, blocked } : null,
     gate: item ? { item, name: itemName(itemOf(content, item), state, lang) ?? item } : null,
-    seals,
     tired: now.getTime() < until, tired_until: Number.isFinite(until) ? rec.tired_until : null,
+    root: rootOf(z) ? { wx: rootOf(z), el: ELEMENT[rootOf(z)] ?? null } : null,
+    asleep: asleepAt(z, rec, now),
+    energy: { n: energyAt(t, z, rec, now), max: z.jingli?.max ?? 0 },
+    mood: { n: Math.round(mood), calm: z.mood?.calm ?? 0, max: z.mood?.max ?? 0 },
+    body: { n: rec.body, max: z.body?.max ?? 0 },
+    bond: rec.bond, pet_left: petLeft(z, rec, now),
   };
 }
 
@@ -357,8 +405,9 @@ export const zhengNow = (content, state, now) => {
 /* The rows of cards.json that are the 狰 at some stage (lingtian.json `zheng.stages[].card`). */
 export const zhengCards = content => (zhengTable(tableOf(content)).stages ?? []).map(s => s.card);
 
-/* What a fight deals of the 狰: its stage's card, the `pet` the card's face draws (层 and seals — battle-card.js ctx.pet), and its
-   lift (zhengAt) — or null: the field is not open, or it is tired and sits this one out (feeding still works). `now` is the
+/* What a fight deals of the 狰: its stage's card, the `pet` the card's face draws (its 层 — battle-card.js ctx.pet), and its
+   lift (zhengAt) — or null: the field is not open, or it is tired and sits this one out (feeding still works; asleep is not tired —
+   a sleeping 狰 still fights). `now` is the
    fight's door; without one nothing is tired (a view of the ten that has no clock). The ONE place the deal reads the 狰;
    rules/cards.mjs fightDeck and fightSetup call it. */
 export function zhengDeal(content, state, now) {
@@ -366,8 +415,7 @@ export function zhengDeal(content, state, now) {
   if (!field) return null;
   const z = zhengAt(content, state, field, now ?? new Date(0));
   if (!z.card || (now && z.tired)) return null;
-  const whole = zhengTable(tableOf(content)).seal?.full || 1;
-  const pet = { id: z.card, L: z.L, ceng: ((z.L - 1) % LAYERS) + 1, layer: z.layer, stage: z.stage, seals: z.seals.map(({ wx, el, n, full }) => ({ wx, el, n, full, part: Math.round((n / whole) * 100) / 100 })) };
+  const pet = { id: z.card, L: z.L, ceng: ((z.L - 1) % LAYERS) + 1, layer: z.layer, stage: z.stage };
   return { id: z.card, pet, lift: Object.keys(z.lift).length ? z.lift : null };
 }
 
@@ -574,11 +622,15 @@ export function lingtianBrief(content, state, now, quests = []) {
     seeds: heldList(content, state, t, field.seeds),
     sown: sownList(content, state, t, field),
     shelf: shelfOf(content, state, t, field), pill: pillOf(content, state),
-    basket: heldList(content, state, t, field.basket).map(h => ({ ...h, exp: herbExp(content, zhengTable(t), h.id, h.age), price: priceOf(content, state, t, h.id, h.age) })),
+    // `eats`: the 狰 eats it (its root, or the treat) — the page's feed lists show only these; `exp` only for those.
+    basket: heldList(content, state, t, field.basket).map(h => {
+      const z = zhengTable(t), ok = eats(content, z, h.id);
+      return { ...h, eats: ok, ...(isTreat(z, h.id) ? { treat: true } : {}), exp: ok ? herbExp(content, z, h.id, h.age) : null, price: priceOf(content, state, t, h.id, h.age) };
+    }),
     mastery: masteryList(content, state, t, field),
     age_cap: { age: ageCap(content, state, t), name: (t.ages?.[state.lang] ?? t.ages?.zh ?? [])[ageCap(content, state, t)] ?? null },
     spring: { fill: spring.fill, cap: spring.cap },
-    zheng: zhengAt(content, state, field, now), seal_full: zhengTable(t).seal?.full ?? 0, seal_per: zhengTable(t).seal?.per_herb ?? 0,
+    zheng: zhengAt(content, state, field, now),
     next_patch: row ? { soil: row.soil, ceng: row.level, layer: layerName(content, row.level, state.lang), price: landPrice(content, state, row) } : null,
     work: workOf(content, state, t, field, now, spring),
     night: raw ? nightBrief(content, state, t, rec, raw, w, now, quests) : null,
@@ -587,11 +639,11 @@ export function lingtianBrief(content, state, now, quests = []) {
 
 /* ── The verb ── */
 
-const ACTIONS = { look, told, plant, water, bugs, harvest, sell, buy, hasten, expand, feed };
+const ACTIONS = { look, told, plant, water, bugs, harvest, sell, buy, hasten, expand, feed, pet: stroke, walk: stroll, cultivate, sleep: lieDown };
 const READS = ['look', 'told']; // the actions that work no field: they act on the save as it is, the night not settled
 
 /* Lingtian — `look`, `plant --patch=<i> --id=<herb> [--age=<n>]`, `water --patch=<i>`, `bugs --patch=<i>` (clears its
-   bugs, one tap), `harvest --patch=<i>`, `sell --id=<herb> [--age=<n>] [--n=<n>|all]`, `buy --id=<herb> [--n=<n>]` (seeds of a kind at 当年, for 灵石), `hasten --patch=<i>` (a 催生丹 from the bag lifts the herb there one 年份), `expand` (open the next patch), `feed --id=<herb> [--age=<n>] [--n=<n>|all]` (a herb of the basket to the 狰) or `feed --yaodan` (a 妖丹 from the bag at a realm line), `told` (the day's 昨夜 card was shown). Refused `not-yet`, with the table's line, before
+   bugs, one tap), `harvest --patch=<i>`, `sell --id=<herb> [--age=<n>] [--n=<n>|all]`, `buy --id=<herb> [--n=<n>]` (seeds of a kind at 当年, for 灵石), `hasten --patch=<i>` (a 催生丹 from the bag lifts the herb there one 年份), `expand` (open the next patch), `feed --id=<herb> [--age=<n>] [--n=<n>|all]` (herbs of its root, or its treat, from the basket to the 狰 — one 精力 each) or `feed --yaodan` (a 妖丹 from the bag at a realm line), `pet` (抚触), `walk` (散步), `cultivate` (修行: all its 精力, then it sleeps), `sleep`, `told` (the day's 昨夜 card was shown). Refused `not-yet`, with the table's line, before
    the field is his. */
 export function lingtian(state, content, ctx, args = {}) {
   const t = tableOf(content);
@@ -795,29 +847,107 @@ function expand(state, content, ctx, args, t, w) {
   return out;
 }
 
-/* Feed the 狰 from the basket: the herbs' exp (held when its limit stops it, never lost) and their 五行 on its seals. Spending
-   a harvest, not a chore of the field, so it costs no 体力 — as selling doesn't. Works while it is tired. */
+/* ── The 狰's verbs (灵宠): feed · pet · walk · cultivate · sleep ── */
+
+/* A verb done with the 狰: refused while it sleeps (with a word, never a time); else `act(rec, z)` returns the record after, the result
+   and its say — or a refusal. `field` is the copy written (a feed takes its herbs out of it). What spends 精力 lays it down when it runs out (`spent`). Through `moved` free of 体力: his 体力 is
+   his work in the field; the 狰's verbs spend its 精力 (one pool for each of them), and they count as his coming (`last_act`). */
+function withZheng(state, content, ctx, t, w, act) {
+  const field = clone(fieldOf(content, state)), z = zhengTable(t), rec = zhengRec(field);
+  if (asleepAt(z, rec, ctx.now)) return refuse('asleep', w.zheng_asleep ?? null);
+  const out = act(rec, z, zhengAt(content, state, field, ctx.now), field);
+  if (out.refused) return out.refused;
+  field.zheng = out.rec;
+  const slept = out.rec.slept_at === ctx.now.toISOString() && rec.slept_at !== out.rec.slept_at;
+  return moved(state, content, ctx, field, { ...out.result, ...(slept ? { slept: true } : {}), say: slept && out.sleepy ? `${out.say}${w.fell_asleep ?? ''}` : out.say }, { free: true });
+}
+/* `n` 精力 spent now; at none left it lies down (`slept_at` now) and is written full — it wakes refilled. */
+function spent(z, rec, before, n, now) {
+  const left = before - n, iso = now.toISOString();
+  return left > 0 ? { ...rec, energy: left, energy_at: iso } : { ...rec, energy: z.jingli?.max ?? 0, energy_at: iso, slept_at: iso };
+}
+/* 心情 moved by `d` from where it stands now, kept within 0 – max. */
+const moodBy = (z, rec, now, d) => ({ ...rec, mood: clampTo(moodAt(z, rec, now) + d, 0, z.mood?.max ?? 0), mood_at: now.toISOString() });
+const bodyBy = (z, rec, d) => ({ ...rec, body: clampTo(rec.body + d, 0, z.body?.max ?? 0) });
+const bondBy = (z, rec, d) => ({ ...rec, bond: clampTo(rec.bond + d, 0, z.bond?.max ?? 0) });
+/* The 层 said after exp came in (feed, cultivate): grown, held by a limit, or `plain`. */
+const grewSay = (w, before, after, plain) => (after.L > before.L ? fill(w.fed_up, { layer: after.layer }) : after.next?.blocked ? w[`fed_${after.next.blocked}`] : plain);
+
+/* Feed the 狰 from the basket: herbs of its root only (its 灵根; refused with the table's word, nothing written), or its treat. One 精力 a
+   herb — `n` is cut to what it has. A root herb gives exp (held when its limit stops it, never lost) and 体魄; the treat gives 心情 and
+   亲近 and a little exp. Works while it is tired (a lost fight), not while it sleeps. */
 function feed(state, content, ctx, args, t, w) {
   if (args.yaodan && args.yaodan !== 'false') return crossLine(state, content, ctx, t, w);
-  const field = clone(fieldOf(content, state)), id = String(args.id ?? ''), age = Number(args.age ?? 0), key = seedKey(id, age);
-  const have = held(field.basket, key), item = itemOf(content, id);
+  const id = String(args.id ?? ''), age = Number(args.age ?? 0), key = seedKey(id, age);
+  const have = held(fieldOf(content, state).basket, key), item = itemOf(content, id), z = zhengTable(t);
   if (!item?.field || !(have > 0)) return refuse('none', w.none ?? null, { id, age });
-  const asked = args.n === 'all' ? have : Math.floor(Number(args.n ?? 1));
-  const n = Math.min(have, Number.isFinite(asked) && asked >= 1 ? asked : 1);
-  const z = zhengTable(t), rec = zhengRec(field), before = zhengAt(content, state, field, ctx.now);
-  const gain = herbExp(content, z, id, age) * n, wx = item.field.wx;
-  field.zheng = { ...rec, exp: rec.exp + gain, wx: { ...rec.wx, [wx]: Math.min(z.seal?.full ?? 0, (rec.wx[wx] ?? 0) + (z.seal?.per_herb ?? 0) * n) } };
-  take(field.basket, key, n);
-  const after = zhengAt(content, state, field, ctx.now), name = itemName(item, state, state.lang) ?? id;
-  const say = after.L > before.L ? fill(w.fed_up, { layer: after.layer })
-    : after.next?.blocked ? w[`fed_${after.next.blocked}`] : fill(w.fed, { name, n });
-  return moved(state, content, ctx, field, { fed: { id, name, age, n, exp: gain, from: before.L, to: after.L }, say }, { free: true });
+  if (!eats(content, z, id)) return refuse('not-root', fill(w.zheng_root, { root: rootName(z, state.lang) }), { id, root: rootOf(z) });
+  return withZheng(state, content, ctx, t, w, (rec, _z, before, field) => {
+    const asked = args.n === 'all' ? have : Math.floor(Number(args.n ?? 1));
+    const n = Math.min(have, before.energy.n, Number.isFinite(asked) && asked >= 1 ? asked : 1), treat = isTreat(z, id);
+    const gain = herbExp(content, z, id, age) * n;
+    let next = spent(z, { ...rec, exp: rec.exp + gain }, before.energy.n, n, ctx.now);
+    next = treat ? bondBy(z, moodBy(z, next, ctx.now, (z.treat?.mood ?? 0) * n), (z.treat?.bond ?? 0) * n) : bodyBy(z, next, (z.body?.feed ?? 0) * n);
+    take(field.basket, key, n);
+    const after = zhengAt(content, state, { ...field, zheng: next }, ctx.now), name = itemName(item, state, state.lang) ?? id;
+    return {
+      rec: next, sleepy: true,
+      result: { fed: { id, name, age, n, exp: gain, from: before.L, to: after.L, ...(treat ? { treat: true } : {}) } },
+      say: grewSay(w, before, after, fill(treat ? w.fed_treat : w.fed, { name, n })),
+    };
+  });
+}
+/* Its root as the table names it in his language (zh 火; en from wuxing.js's spelling). */
+const rootName = (z, lang) => (lang === 'zh' ? rootOf(z) : ELEMENT[rootOf(z)] ?? rootOf(z));
+
+/* 抚触: a stroke — 心情 up, and 亲近 for the first stroke of a sitting; no 精力. `pet.per_sitting` strokes a sitting, then it runs off
+   to play (refused with a word; a new sitting begins `pet.sitting_hours` after the first stroke). */
+function stroke(state, content, ctx, args, t, w) {
+  return withZheng(state, content, ctx, t, w, (rec, z, before) => {
+    if (before.pet_left < 1) return { refused: refuse('petted', w.pet_enough ?? null) };
+    const fresh = before.pet_left >= (z.pet?.per_sitting ?? 0), iso = ctx.now.toISOString();
+    let next = moodBy(z, { ...rec, pet_n: fresh ? 1 : rec.pet_n + 1, pet_at: fresh ? iso : rec.pet_at }, ctx.now, z.mood?.pet ?? 0);
+    if (fresh) next = bondBy(z, next, z.bond?.sitting ?? 0);
+    return { rec: next, result: { petted: { bond: fresh ? z.bond?.sitting ?? 0 : 0 } }, say: w.petted };
+  });
+}
+
+/* 散步: one 精力 — 体魄 and 心情 up. */
+function stroll(state, content, ctx, args, t, w) {
+  return withZheng(state, content, ctx, t, w, (rec, z, before) => {
+    const next = moodBy(z, bodyBy(z, spent(z, rec, before.energy.n, 1, ctx.now), z.body?.walk ?? 0), ctx.now, z.mood?.walk ?? 0);
+    return { rec: next, sleepy: true, result: { walked: { body: z.body?.walk ?? 0 } }, say: w.walked };
+  });
+}
+
+/* 修行: all its 精力, into 修为 — `cultivate.per_jingli` a point, × what 心情 does (moodMult); then it sleeps (and wakes refilled). The exp
+   is held at a limit as a herb's is. */
+function cultivate(state, content, ctx, args, t, w) {
+  return withZheng(state, content, ctx, t, w, (rec, z, before) => {
+    const e = before.energy.n;
+    if (e < 1) return { refused: refuse('no-energy', w.zheng_asleep ?? null) };
+    const gain = Math.max(1, Math.round(e * (z.cultivate?.per_jingli ?? 0) * moodMult(z, before.mood.n)));
+    const next = spent(z, { ...rec, exp: rec.exp + gain }, e, e, ctx.now);
+    const after = zhengAt(content, state, { ...fieldOf(content, state), zheng: next }, ctx.now);
+    return { rec: next, result: { cultivated: { exp: gain, jingli: e, from: before.L, to: after.L } }, say: grewSay(w, before, after, fill(w.cultivated, { exp: gain })) };
+  });
+}
+
+/* 睡觉: it lies down now and wakes refilled. Refused when its 精力 is full (it is not sleepy). */
+function lieDown(state, content, ctx, args, t, w) {
+  return withZheng(state, content, ctx, t, w, (rec, z, before) => {
+    if (before.energy.n >= before.energy.max) return { refused: refuse('not-sleepy', w.not_sleepy ?? null) };
+    const iso = ctx.now.toISOString();
+    return { rec: { ...rec, energy: z.jingli?.max ?? 0, energy_at: iso, slept_at: iso }, result: { slept: true }, say: w.slept };
+  });
 }
 
 /* `feed --yaodan`: the 妖丹 the realm line asks for, from the bag, once the 狰 stands at that line (zhengAt `gate`). It
-   opens the line out of the realm — the next 层 are then limited by exp and his own 层 only. */
+   opens the line out of the realm — the next 层 are then limited by exp and his own 层 only. Like every verb with it, it waits while it
+   sleeps; it spends no 精力 (a 妖丹 is no meal). */
 function crossLine(state, content, ctx, t, w) {
-  const field = clone(fieldOf(content, state)), gate = zhengAt(content, state, field, ctx.now).gate;
+  const field = clone(fieldOf(content, state)), z = zhengAt(content, state, field, ctx.now), gate = z.gate;
+  if (z.asleep) return refuse('asleep', w.zheng_asleep ?? null);
   if (!gate) return refuse('no-line', w.no_line ?? null);
   if (!((state.bag ?? {})[gate.item] > 0)) return refuse('no-yaodan', fill(w.no_yaodan, { name: gate.name }), { item: gate.item });
   field.zheng = { ...zhengRec(field), yaodan: zhengRec(field).yaodan + 1 };
