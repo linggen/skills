@@ -24,7 +24,7 @@ test('no moment comes up over a board in time on the stage: each waits, and come
   }
   // the page feeds it: what the last draw laid (a seal owed blanks the focus, so it never waits on a board it hides)
   assert.match(PAGE, /momentMay\(kind, \{ ahead: ahead\(\), up: momentUp\(\), pending: \[\.\.\.momentPending\], game: timedShown \}\)/);
-  assert.match(PAGE, /timedShown = Boolean\(slots && \$\('focus'\)\.innerHTML && timedIn\(slots\.main\)\) \|\| field\.roundRunning\(\);/); // 灵田's round, a board in time too
+  assert.match(PAGE, /timedShown = Boolean\(slots && \$\('focus'\)\.innerHTML && timedIn\(slots\.main\)\);/); // 灵田's bug round (a board in time too) went with its one-tap bugs, 2026-12-15
   // every moment goes up through momentTurn: the one gate
   for (const set of [/show\(\{ unfold: mine/, /show\(\{ memory: \{ n, i: 0/, /show\(\{ homing: \{ province/, /show\(\{ doors: \{ node/]) assert.equal(PAGE.match(new RegExp(set.source, 'g'))?.length, 1, String(set));
   assert.equal(PAGE.match(/featOn = true/g).length, 1);
@@ -135,8 +135,8 @@ test('one hold, on the story page: after every draw, for every board in play, an
   const hold = fnOf('holdUnseen');
   assert.match(hold, /beats\.live\(\)/, 'mounted games in play, on or off the page');
   assert.match(hold, /runsLive\(g\)/, 'pure boards running');
-  assert.match(hold, /mine = field\.boards\(\)/, '灵田\'s bug round (lingtian-page.js boards) joins the same pass, registered not copied');
-  assert.match(hold, /timedOf\(g\?\.mod, g\?\.state\) && \(\(mine\.has\(id\) \? overStage\(\) : covered\) \|\| !framed\.has\(id\)\)/);
+  assert.doesNotMatch(hold, /field\.boards/, '灵田\'s bug round is gone (bugs are one tap, 2026-12-15): no second board source joins the pass');
+  assert.match(hold, /timedOf\(g\?\.mod, g\?\.state\) && \(covered \|\| !framed\.has\(id\)\)/);
   assert.match(PAGE, /const stageCovered = \(\) => popOpen\(\) \|\| overStage\(\);/);
   assert.match(PAGE, /const overStage = \(\) => Boolean\(qianDrawn\) \|\| momentUp\(\) \|\| /);
   // the pure boards' clock (live-games.js) asks the same cover
@@ -148,9 +148,9 @@ test('behaviour: holdUnseen holds a board in time that is off the page or covere
   const calls = [];
   const boards = new Map([['tune', { mod: { mount() {}, meta: { pause: true } }, state: { won: false } }], ['still', { mod: { mount() {}, meta: {} }, state: {} }],
     ['rain', { mod: { tick() {} }, state: { live: true } }]]);
-  const env = { covered: false, over: false, mine: new Map(), framed: new Set(['tune', 'still', 'rain']), live: ['tune', 'still'] };
+  const env = { covered: false, framed: new Set(['tune', 'still', 'rain']), live: ['tune', 'still'] };
   const ctx = { boards, beats: { live: () => env.live }, runsLive: (g) => Boolean(g.mod.tick && g.state.live), timedOf, setHeld: (id, why, on) => calls.push(`${id}:${on}`),
-    stageCovered: () => env.covered, overStage: () => env.over, field: { boards: () => env.mine }, framedNow: () => env.framed, UNSEEN: 'unseen', unseenHeld: new Set() };
+    stageCovered: () => env.covered, framedNow: () => env.framed, UNSEEN: 'unseen', unseenHeld: new Set() };
   const holdUnseen = runInNewContext(`(${fnOf('holdUnseen')})`, ctx);
   holdUnseen();
   assert.deepEqual(calls.splice(0), ['tune:false', 'still:false', 'rain:false'], 'all seen: nothing held');
@@ -160,21 +160,9 @@ test('behaviour: holdUnseen holds a board in time that is off the page or covere
   env.framed = new Set(['tune', 'still', 'rain']); env.covered = true; // back, under 书
   holdUnseen();
   assert.deepEqual(calls.splice(0), ['tune:true', 'still:false', 'rain:true'], 'a still board never held');
-  env.covered = false; env.live = []; boards.get('rain').state.live = false; // put away (留 · ✕) while held
+  env.covered = false; env.live = []; boards.get('rain').state.live = false; // put away (✕) while held
   holdUnseen();
   assert.deepEqual(calls.splice(0), ['tune:false', 'rain:false'], 'out of play: its hold let go, never left on');
-  // 灵田's bug round: a board in time the field page registers (field.boards()). The open field panel covers the story's boards,
-  // never its own round; a moment or the 签 over the stage, or its frame off the page, holds it.
-  env.live = []; env.mine = new Map([['lingtian-round', { mod: { tick() {}, meta: { pause: true } }, state: { live: true } }]]);
-  env.framed = new Set(['lingtian-round']); env.covered = true; env.over = false;
-  holdUnseen();
-  assert.deepEqual(calls.splice(0), ['lingtian-round:false'], 'the field panel is open: the round it holds is seen');
-  env.over = true;
-  holdUnseen();
-  assert.deepEqual(calls.splice(0), ['lingtian-round:true'], 'a moment over the stage holds it');
-  env.over = false; env.framed = new Set();
-  holdUnseen();
-  assert.deepEqual(calls.splice(0), ['lingtian-round:true'], 'its frame off the page holds it');
 });
 
 /* No game keeps its own copy of the hold: its frame loop's gate reads the shell's pause (and the tab's visibility), never
