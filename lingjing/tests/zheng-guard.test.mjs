@@ -3,7 +3,7 @@
 // (EFFECTS.guardMaster, guardMasters at startTurn); this file holds what it does.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { act, begin, EFFECTS, endTurn, kindsOf } from '../scripts/battle.js';
+import { act, begin, EFFECTS, effectOf, endTurn, kindsOf, shownEffect, shownEntry } from '../scripts/battle.js';
 import { sayEffect } from '../scripts/battle-card.js';
 import { loadContent } from '../scripts/content.mjs';
 
@@ -71,4 +71,16 @@ test('the card says it, zh and en', () => {
   assert.equal(sayEffect(ROW['zheng-guang'], { lang: 'zh' }), '护主：每轮回 2 血');
   assert.equal(sayEffect(ROW.zheng, { lang: 'en' }), 'Guards: +1 HP each turn');
   assert.equal(sayEffect(ROW['zheng-wild'], { lang: 'zh' }), '入阵：抽 1 张');
+});
+
+test('at his level the number on the card is the number that lands (the page scales both by the unit)', () => {
+  for (const unit of [1.5, 2.3]) for (const id of ['zheng', 'zheng-guang']) {
+    const st = opened(id);
+    st.unit = unit;
+    st.you.hp = st.you.hpMax - 6;
+    const said = shownEffect(st, st.you, effectOf(st.you, ROW[id])).guardMaster;
+    act(st, { kind: 'play', index: 0 });
+    round(st);
+    assert.equal(shownEntry(healed(st)[0], unit).amount, said, `${id} at ×${unit}`);
+  }
 });

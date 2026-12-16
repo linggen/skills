@@ -59,7 +59,7 @@ export const shownEntry = (t, unit = 1) => (unit === 1 || !t ? t : { ...t, ...Ob
 /* What a card does, as its face states it in this fight (the page's card text): every amount × the unit, a beast's ×
    its own level factor too — so 「打 3 点」 reads what it is worth at his level. A blow's number on a card is the card's, not
    what it lands on a root (the badges and 「→ 对它 n」 say that). */
-const SHOWN_KEYS = ['damage', 'sweep', 'heal', 'drought'];
+const SHOWN_KEYS = ['damage', 'sweep', 'heal', 'drought', 'guardMaster'];
 export function shownEffect(st, side, e) {
   if (!e || (unitOf(st) === 1 && levelOf(side) === 1)) return e;
   const n = v => shown(st, scaled(side, v));
