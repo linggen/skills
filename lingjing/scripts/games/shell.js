@@ -148,11 +148,11 @@ export const outHtml = (lang, close) => toolHtml('close', words(lang).close, clo
 export const toolHtml = (kind, label, attrs = '') =>
   `<button type="button" class="gshell-btn gshell-${kind}" title="${plain(label)}" aria-label="${plain(label)}" ${attrs}>${TOOL_GLYPH[kind]}</button>`;
 
-/** 重来 (Hanli 10-27, 华容道: 「能否加一个重来的按钮」): a board that can start over says so (`meta.restart(state)`, true
+/** 重来 (Hanli 10-27: 「能否加一个重来的按钮」): a board that can start over says so (`meta.restart(state)`, true
     once there is something to undo); its ↺ sits after ? and is the board's own tap (`data-g="restart"` for the board
-    `id`, as 华容道's ? is) — the story's page routes it by `data-gfor`, mountPure by the frame it shares. */
+    `id`, as a board's ? is) — the story's page routes it by `data-gfor`, mountPure by the frame it shares. */
 export const restartOf = (mod) => typeof mod?.meta?.restart === 'function';
-/** 问询 a board answers itself (`meta.ask(state)`: the tap's `data-g`, null when there is nothing to ask — 华容道): where
+/** 问询 a board answers itself (`meta.ask(state)`: the tap's `data-g`, null when there is nothing to ask): where
     no page of the story hosts it (the 游戏厅, try-game), its ? is the board's own tap by `data-gfor`, as ↺ is; mountPure keeps its
     `data-g` and `disabled` in step with the state. The story's page lays its own (cards.js `boardAsk`), the phone its native one. */
 export const askOf = (mod) => typeof mod?.meta?.ask === 'function';

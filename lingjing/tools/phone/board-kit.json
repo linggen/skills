@@ -302,24 +302,6 @@
       ],
       "files": []
     },
-    "huarong": {
-      "_about": "华容道 (games/huarong.js): 人堆, the 秘境's and the 奇遇's.",
-      "module": "scripts/games/huarong.js",
-      "dirs": [
-        "scripts/games/huarong",
-        "worlds/jiuding/art/games/huarong-crowd",
-        "worlds/jiuding/art/games/huarong-kouzi",
-        "worlds/jiuding/art/games/huarong-wali"
-      ],
-      "css": [
-        "scripts/lingjing.css",
-        "scripts/games/live.css",
-        "scripts/games/huarong.css"
-      ],
-      "files": [
-        "worlds/jiuding/games.json"
-      ]
-    },
     "luoshu": {
       "_about": "洛书 (games/luoshu.js): a pure board, mounted by mount.js mountPure.",
       "module": "scripts/games/luoshu.js",

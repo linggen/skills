@@ -4,7 +4,7 @@
 //   mount(container, { data, lang, reducedMotion, seed, level, signal, winHold, shell }) → Promise<{ won, grade?, stars?, left? }>
 //
 // A module may declare `meta.keys` — { key: action } — and a key press acts like the tap it names
-// (华容道's WASD, Hanli 2026-10-20: 「点箭头有点远, 可以用wsad触发移动吗」). Keys are e.key,
+// (WASD, Hanli 2026-10-20: 「点箭头有点远, 可以用wsad触发移动吗」). Keys are e.key,
 // lower-cased for letters; a press inside a text field is never a game key.
 //
 // A game knows nothing of the story, the save or the pay: it draws itself into `container`, takes
@@ -183,7 +183,7 @@ function run(mod, container, { data = {}, lang: dealt = 'zh', seed = String(Date
       if (e.metaKey || e.ctrlKey || e.altKey || e.target.closest?.('input,textarea,select,[contenteditable]')) return;
       const action = keys[e.key.length === 1 ? e.key.toLowerCase() : e.key];
       if (!action || !host.isConnected || paused()) return;
-      // `pass`: a key that would change nothing goes on to the page (华容道's Esc with nothing picked).
+      // `pass`: a key that would change nothing goes on to the page (an Esc with nothing picked).
       if (action.pass && mod.act(g.state, action).state === g.state) return;
       e.preventDefault();
       apply({ ...action });

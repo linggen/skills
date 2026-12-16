@@ -12,14 +12,6 @@
           { "zh": "干了的河床那头，有个人脸的东西在哭，像个娃娃；它身前的兽，一群一群。", "en": "Far down the dry riverbed something with a man's face is crying like a baby; before it, the beasts stand in herds." },
           { "zh": "岔口的石壁上刻着一道道符门，前人撒过豆子——地上还滚着几粒，是活的。", "en": "Gates of talismans are cut into the wall at the fork; someone scattered beans here once. A few still roll on the ground, alive." }
         ]
-      },
-      {
-        "task": "qiyu-huarong", "weight": 2,
-        "frames": [
-          { "zh": "碎石堵了岔口的一道口子，得一块一块挪开。把小满挪到下方缺口。", "en": "Fallen stone blocks one of the mouths at the fork; it has to be shifted block by block. Get Xiaoman to the gap at the bottom." },
-          { "zh": "暗河的河床里卡着几截浮木和石块，挪出一条路来。把小满挪到下方缺口。", "en": "Driftwood and stones jam the dry riverbed; work a way through. Get Xiaoman to the gap at the bottom." },
-          { "zh": "凶崖底下塌了半边，有只小兽困在石缝里。把小满挪到下方缺口，石头就让开了。", "en": "Half the foot of the cliff has fallen in and a small beast is trapped in a crack. Get Xiaoman to the gap at the bottom and the stones give way." }
-        ]
       }
     ]
   }

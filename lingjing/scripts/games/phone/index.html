@@ -34,7 +34,6 @@
      for a card in the Mac's story (a 240 px grid, a 340 px board), and this page is the whole screen. Each grows to the
      width, as far as the height its other rows leave (100dvh here is the webview, the band under it included) — and
      never below the Mac's size (华容道 shrinks to fit a short phone: its 5 rows ran under the foot on an SE). A board as wide as the screen already (the wide scenes: 接雨, 气走经脉, 冲刺, 太鼓) is held by its own shape and stays at the thumb. */
-  html[data-board=huarong] .g-huarong-board { width: min(100%, calc((100dvh - 250px) * .8)); }
   html[data-board=luoshu] .g-luoshu-board { max-width: min(100%, max(340px, calc((100dvh - 290px) * 1.07))); }
   /* 气走经脉 and 冲刺 play on their side (lingjing_board.dart _wide; Hanli 11-02: 「格斗, 气走经脉, 冲刺都是横屏」): a phone on
      its side is ~350 pt tall, so the field takes the height on the left and the board's other rows (the head, the line,

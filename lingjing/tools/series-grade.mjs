@@ -24,7 +24,6 @@ import { fileURLToPath } from 'node:url';
 import { loadContent } from '../scripts/content.mjs';
 import { phaseScale } from '../scripts/state.mjs';
 import { elementsOf, scenePhase, seriesLevels, seriesOf, storyBoards, taughtAt, windowLo } from '../scripts/rules/series.mjs';
-import { parseLayout, solve, fewestOf, rulesOf } from '../scripts/games/huarong.js';
 import { chartOf as qinChart, clockOf as qinClock, readTune } from '../scripts/games/fuqin.js';
 import { rulesOf as fighterRules } from '../scripts/games/fighter/core.js';
 import { kitTable, loadOf } from './td-story.mjs';
@@ -36,9 +35,6 @@ const FILE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../worl
    the formula's numbers (it plays the page's own default: 接雨 · 十七个盆), shown, not held.
    - `per_second` (夺路): its elements a second at its own tempo — `len` beats at `bpm` (a gate or a flip is met on the
      beat as a spike is; the speed sets only how far apart they stand, the beat when).
-   - `moves` (华容道): the fewest moves out of its layout (games/huarong.js solve): a series level's `grid` under its rules
-     (fewestOf: the pinned block, the door, the second person, ice, the beam, the tide), or — a story board's own level, with
-     layouts — the most of those it deals at its first difficulty.
    - `room` (砸寨's 柴房): one pull in how many reaches the level's tightest target — 1 ÷ its room (tools/zhazhai/bot.mjs
      windowOf: the share of a pull grid whose flight reaches the pile a weasel hides in, or a soft spot, clear of all else),
      measured when the bundle is built (games/zhazhai/levels.json) and copied on the registry's level with its `ammo`
@@ -66,7 +62,6 @@ export function bundleLevel(spec, level) {
   if (!all.length || all.some(l => !l)) return null;
   return { room: Math.min(...all.map(l => l.room)), ammo: [...new Set(all.flatMap(l => l.ammo))] };
 }
-const movesOf = (grid, level = {}) => solve(parseLayout(grid), rulesOf(level))?.length ?? Infinity; // a story level's own rules (瓦砾's `lift`)
 /* The 心魔's arts: each move his mind may play, by the odds (or the switch) that lets it (games/fighter/core.js decide). */
 const ARTS = {
   poke: ai => ai.poke > 0, thrust: ai => ai.thrust > 0, ice: ai => ai.ice > 0, jianqi: ai => ai.qi > 0 && ai.qiGain > 0,
@@ -86,7 +81,6 @@ const kitLevel = (kit, level) => (level.waves ? level : kit.levels.find((l) => l
 export const SCORES = {
   td_load: (level, els, game) => { const kit = kitTable(game), l = kitLevel(kit, level); return l ? Math.round(loadOf(game, kit, l)) : NaN; },
   per_second: (level, els) => Math.round((1000 * els.length * level.bpm) / (60 * level.len)) / 1000,
-  moves: level => (level.layouts ? Math.max(...(level.layouts[1] ?? Object.values(level.layouts)[0]).map(g => movesOf(g, level))) : fewestOf(level)),
   room: level => r3(1 / level.room),
   marks_a_second: (level, els) => r3((els.length * Number(level.bpm) * Number(level.div)) / (60 * String(level.chart).replace(/[\s|]/g, '').length)),
   // to 9 places first: a tie on the half (竹影's 45 in 34 2/7 s, 1.3125) rounds up however the clock's float path lands

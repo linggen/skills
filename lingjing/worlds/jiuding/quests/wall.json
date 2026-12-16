@@ -19,29 +19,6 @@
    },
    "pool": [
     {
-     "id": "cangjing-lijia",
-     "title": {
-      "zh": "藏经阁 · 理架",
-      "en": "The scripture hall · The shelves"
-     },
-     "say": {
-      "zh": "东墙一块乌木牌：「三层靠窗那一架底下，压着一函旧档，周执事要用。架子挤，得一架一架挪开了抽出来。」杂役，外门可揭。",
-      "en": "An ebony tag on the east wall: \"Under the shelf by the window on the third floor lies a case of old records Steward Zhou needs. The shelves are packed: move them one at a time to get it out.\" A chore, outer disciples may take it."
-     },
-     "done": {
-      "zh": "那一函旧档抽出来了，一层灰。周衡掸了掸：「就是它。」",
-      "en": "The case of records comes out under a coat of dust. Zhou Heng brushes it off: \"That's the one.\""
-     },
-     "need": [
-      {
-       "kind": "board",
-       "task": "huarong",
-       "n": 1,
-       "at": "cangjing"
-      }
-     ]
-    },
-    {
      "id": "chaifang-tengdi",
      "title": {
       "zh": "柴房 · 腾地方",
@@ -58,7 +35,7 @@
      "need": [
       {
        "kind": "board",
-       "task": "huarong",
+       "task": "chaifang-huangshulang",
        "n": 1,
        "at": "chaifang"
       }

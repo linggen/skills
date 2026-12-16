@@ -1326,12 +1326,6 @@
         "weight": 1
       },
       {
-        "id": "huarong",
-        "room": "jiguan",
-        "task": "mijing-jiguan-huarong",
-        "weight": 1
-      },
-      {
         "id": "taiko",
         "room": "yue",
         "task": "mijing-yue-taiko",

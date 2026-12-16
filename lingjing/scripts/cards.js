@@ -545,7 +545,7 @@ function board(card, ctx) {
   // chose, an errand's too, is put down — never a pay: 2026-11-04, 「点关闭, 结果给奖励了」; the 小游戏抽屉's round is
   // cancelled, rules/drawer.mjs). Never a stuck wait.
   const out = !today && !made && !shut && !g?.state?.won && !g?.sent ? closeOut(ctx.lang, `data-board-close="${esc(id)}"`) : '';
-  // A board that answers 问询 itself (华容道 `meta.ask`: how to play, then a lit next move) takes it on the board.
+  // A board that answers 问询 itself (`meta.ask`: how to play, then a lit next move) takes it on the board.
   const boardAsk = g?.mod?.meta?.ask?.(g.state);
   const about = own ? null : boardAsk ? { label: ctx.words.about, g: boardAsk, gfor: id } : { label: ctx.words.about, ask: true, say: ask };
   // A game in play wears the one shell every small game wears (games/shell.js; Hanli 10-20: 「确保所有小游戏一套外壳」):

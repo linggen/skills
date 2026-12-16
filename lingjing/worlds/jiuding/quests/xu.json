@@ -5,46 +5,6 @@
   "_thread": "`thread` (design.md § 剧情 × 开放世界): the colour the 事 book and the map draw it in — `person` (silver, 人物线: an errand of someone's own life — 阿禾, 孙二狗, 周衡's game, 古九's people of 邺城), `chore` (grey, 杂务: a wall tag, a steward's job, a notice), `main` (gold, 主线: an errand the story itself waits on; none yet — the goal line and the 阶段任务 are gold without it).",
   "quests": [
     {
-      "id": "xu-dushu-boat",
-      "title": {
-        "zh": "收船",
-        "en": "Hauling the boat"
-      },
-      "thread": "chore",
-      "from": {
-        "place": "zhishi",
-        "who": {
-          "zh": "执事堂 · 东墙的牌子",
-          "en": "a tag on the stewards' hall's east wall"
-        }
-      },
-      "pass": {
-        "to": "dukou"
-      },
-      "say": {
-        "zh": "东墙一块乌木牌，字歪歪扭扭，是渡叔托上山送菜的人挂的：「大水要涨，渡口缺人拖船。」底下周衡添了一行小字：杂役，外门可揭。揭了，凭牌下山到渡口。",
-        "en": "An ebony tag on the east wall, the writing crooked — Du Shu had the vegetable carrier hang it: \"The flood is rising, the ferry needs hands to haul the boat.\" Beneath, in Zhou Heng's small hand: a chore, outer disciples may take it. Take it, and the tag is your leave down to the ferry."
-      },
-      "done": {
-        "zh": "船上了岸。渡叔把干粮和几块灵石塞进你手里，没再多说。",
-        "en": "The boat is up the bank. Du Shu presses the rations and a few stones into your hands and says nothing more."
-      },
-      "need": [
-        {
-          "kind": "board",
-          "task": "huarong",
-          "n": 1,
-          "at": "dukou"
-        }
-      ],
-      "work": "labor",
-      "grant": {
-        "table": "labor",
-        "ls": 0.9,
-        "item": "ganliang"
-      }
-    },
-    {
       "id": "xu-elder-herb",
       "title": {
         "zh": "彭城的药钱",

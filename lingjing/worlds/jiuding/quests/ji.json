@@ -41,24 +41,6 @@
       "grant": { "table": "labor", "ls": 3 }
     },
     {
-      "id": "ji-liu-boat",
-      "title": { "zh": "一只不漏的船", "en": "A boat that does not leak" },
-      "thread": "person",
-      "from": { "place": "zhangnan", "who": { "zh": "城西的刘船匠", "en": "Liu the boatwright of the west side" } },
-      "opens": { "done": "01-rise" },
-      "say": {
-        "zh": "二十五年，二十五只船，底下都凿了七个洞。今年我想打一只不漏的，渡人过河用。——板子排不齐，你脑子活，替我排一排。",
-        "en": "Twenty-five years, twenty-five boats, every one with seven holes in its bottom. This year I want to build one that doesn't leak, to ferry people across. — The planks won't line up; you've a quick head. Lay them out for me."
-      },
-      "done": {
-        "zh": "刘船匠拿手一块一块敲过船板，没有一块是空的。他把那本工账翻到最后一页，写了一行：渡船一只，不凿。",
-        "en": "Liu taps every plank with his knuckles; not one rings hollow. He turns his work book to the last page and writes a line: one ferry, no holes."
-      },
-      "need": [{ "kind": "board", "task": "huarong", "n": 1, "at": "zhangnan" }],
-      "work": "labor",
-      "grant": { "table": "labor", "ls": 6 }
-    },
-    {
       "id": "ji-doufu-liuwan",
       "title": { "zh": "下游的柳树", "en": "The willow downstream" },
       "thread": "person",

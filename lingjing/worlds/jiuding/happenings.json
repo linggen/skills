@@ -172,43 +172,6 @@
       ]
     },
     {
-      "id": "cangjing-lishu",
-      "_who": "The 藏经阁 has no keeper of its own in 卷一; 孙二狗, an outer disciple set to the shelves, is the nearest who asks.",
-      "place": "cangjing",
-      "who": "sunergou",
-      "title": {
-        "zh": "藏经阁理书",
-        "en": "Shelving at the scripture hall"
-      },
-      "when": [
-        "chen",
-        "si",
-        "wu",
-        "wei",
-        "shen"
-      ],
-      "say": [
-        {
-          "zh": "孙二狗被罚来搬书架，一个人搬不动，喊你搭把手。",
-          "en": "Sun Ergou was set to move the shelves as a punishment; he cannot shift them alone and calls you over."
-        },
-        {
-          "zh": "藏经阁晒书，孙二狗捧着一摞书，不知往哪放。",
-          "en": "Books are out to air; Sun Ergou holds an armful and does not know where they go."
-        },
-        {
-          "zh": "书架堵了过道，孙二狗挠头：得想法子腾条路。",
-          "en": "The shelves block the aisle. Sun Ergou scratches his head: we need a way through."
-        }
-      ],
-      "_deals": "拼图 (a torn diagram), 华容道 (shelves to move). 洛书 (a seal to mend, once ever) left 2026-12-12: it plays only its two story boards (design.md § Levels never repeat).",
-      "deals": [
-        {
-          "task": "huarong"
-        }
-      ]
-    },
-    {
       "id": "shanmen-yanwu",
       "_place": "At the 山门, where the 主力 boards stood since 11-10 (they stand there through this now); the 演武场 keeps the visiting pedlar's stall alone.",
       "place": "shanmen",
