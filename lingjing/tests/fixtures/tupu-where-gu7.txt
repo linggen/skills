@@ -19,7 +19,7 @@
    ¶10  他把扫帚拿回手里，道：「这一格是震，震是…  (174)
    ¶11  他从扫帚头上掰下一片干叶子：「这一格是巽…  (175)
    ¶12  瞿老道：「风，你是砍不着的。你使多大的劲…  (123)
-   ▸ board after ¶12: jiuge-xunsi · 瞿老 · 头一个教巽 · jinchat.jiuge-xunsi
+   ▸ board after ¶12: jiuge-xunsi · 巽 · 随它 · taiko.suiye-gu
    ¶13  小满道：「师父，九宫八个字，为什么头一个…  (24)
    ¶14  瞿老在青石边上坐下来，道：「两样。你是徐…  (121)
    ¶15  他念了一句书，念得很慢，像在念一张旧单子…  (91)
@@ -60,7 +60,7 @@
    ¶17  东墙上的牌子是乌木的，一色的黑，巴掌长，…  (271)
    ¶18  西墙是内门的，牌子分颜色。白木的是采办：…  (253)
    ¶19  墙的最高一排，单钉着一块黑牌，没有字，只…  (46)
-   ▸ board after ¶19: furnace-deng · 邓执事 · 黑线 · jinchat.furnace-deng
+   ▸ board after ¶19: furnace-deng · 执事堂 · 岔路 · sadoushou.zl-furnace-deng
    ¶20  守执事堂的是个独臂的执事，姓邓，坐在门槛…  (164)
    ¶21  小满四层，红木牌揭不得；白牌黄牌倒揭得，…  (248)
    ¶22  正月里，家里的回信到了。坊市逢十九有集，…  (149)
@@ -79,7 +79,7 @@
    ¶ 6  第三天晌午，一个道童到药园来找小满：「闵…  (29)
    ¶ 7  小满去了。他进门的时候，闵丹师正蹲在炉前…  (120)
    ¶ 8  闵丹师拨完了灰，才站起来，在一张矮桌后头…  (42)
-   ▸ board after ¶8: danfang-min · 闵丹师 · 拿一颗我看看 · jinchat.danfang-min
+   ▸ board after ¶8: danfang-min · 丹房 · 一寸一寸 · taiko.bohui-gu
    ¶ 9  小满站着没动。他心里把这个人过了一遍：观…  (134)
    ¶10  闵丹师没有伸手，先看。看了一会儿，才拿两…  (132)
    ¶11  「这丹，」他睁开眼睛，「不是炉里出来的。…  (21)
@@ -141,7 +141,6 @@
    ¶ 3  天亮，谷里人送了两吊钱、一篮子鸡蛋。老药…  (310)
    ¶ 4  说书的在这里插一句：这一趟，阿禾救的是三…  (85)
    ¶ 5  那年腊月，小满下了一趟山，去坊市找钱掌柜…  (287)
-   ▸ board after ¶5: fangshi-qian · 钱掌柜 · 一罐回春丹 · jinchat.fangshi-qian
    ¶ 6  灵石推过来，他没急着揣。大比那一夜银月的…  (62)
    ¶ 7  先是草药。黄精、黄芪、紫玉参，一样一捆；…  (76)
    ¶ 8  再是符。钱掌柜搬了梯子，从最高一层抽屉里…  (108)
@@ -152,7 +151,7 @@
    ¶13  大比那一场，秦雁不服。年三开春，她头一回…  (107)
    ¶14  她使的是观里正经传下来的「流云剑」，一招…  (155)
    ▸ board after ¶14: fangshi-liuyun · 流云剑 · 整座崖 · fighter.liuyun
-   read between nodes: start → lingcao-jizhu: 173 | lingcao-jizhu → fangshi-qian: 848 | fangshi-qian → fangshi-liuyun: 958 | fangshi-liuyun → end (+ exit): 0
+   read between nodes: start → lingcao-jizhu: 173 | lingcao-jizhu → fangshi-liuyun: 1,806 | fangshi-liuyun → end (+ exit): 0
 
 == 09-suifeng  沉鼎观 · 后山崖顶 · 年四开春   (00-zhuji · h11 · main line 8/12)
    378 字 · 5 ¶ · exit on → 09-yishui, 0 字
@@ -163,9 +162,9 @@
    ¶ 3  「你定住了，看得见风起来。」瞿老道，「看…  (130)
    ▸ board after ¶3: suifeng-xunwei · 巽那一格 · 跟着风走 · dash.suifeng-dash
    ¶ 4  他把扫帚靠回墙角，「这门剑诀，借的是风。…  (80)
-   ▸ board after ¶4: suifeng-shanmen · 山门 · 岔路 · sadoushou.zl-suifeng-shanmen
    ¶ 5  临走，他又添了一句，像是顺口：「打不透的…  (30)
-   read between nodes: start → suifeng-yading: 36 | suifeng-yading → suifeng-yezi: 102 | suifeng-yezi → suifeng-xunwei: 130 | suifeng-xunwei → suifeng-shanmen: 80 | suifeng-shanmen → end (+ exit): 30
+   ✕ cut true: suifeng-shanmen · sadoushou.zl-suifeng-shanmen
+   read between nodes: start → suifeng-yading: 36 | suifeng-yading → suifeng-yezi: 102 | suifeng-yezi → suifeng-xunwei: 130 | suifeng-xunwei → end (+ exit): 110
 
 == 09-yishui  沉鼎观 · 山门 → 沂水东岸 · 年四入秋   (00-zhuji · h11 · main line 9/12)
    3,205 字 · 34 ¶ · exit night → 09-xie, 134 字
@@ -228,10 +227,8 @@
    ¶ 1  看炉的牌子，他一直没交回去。丹房里，闵丹…  (138)
    ▸ board after ¶1: nianyao-niannian · 闭着眼睛 · 药园 · taiko.niannian-gu
    ¶ 2  闵丹师从来不夸人，有一回拿起他碾的黄精闻…  (58)
-   ▸ board after ¶2: nianyao-mindanshi · 闵丹师 · 岔路 · sadoushou.zl-nianyao-mindanshi
    ¶ 3  五年里的第三个秋天，阿禾十五，《阴符经》…  (312)
    ¶ 4  那一夜，锅盖云底下起了一阵没来由的暖风，…  (145)
-   ▸ board after ¶4: nianyao-yaoyuan · 夜里的药园 · 岔路 · shouqiang.zl-nianyao-yaoyuan
    ¶ 5  观主在静室门外坐了一夜，这些他都看见了。…  (87)
    ¶ 6  阿禾点了点头。她心里想的却是另一件事：这…  (30)
    ¶ 7  第二天傍晚，小满巡园巡到东角，照例在矮墙…  (55)
@@ -242,7 +239,9 @@
    ¶12  小满道：「多少？」阿禾道：「还没算。你上…  (31)
    ▸ board after ¶12: nianyao-ahe · 药园 · 熬药那几夜 · shoulu.sj-yaoyuan-sanchong
    ¶13  小满又笑了。这一回，一半是真笑，一半是认…  (60)
-   read between nodes: start → nianyao-niannian: 138 | nianyao-niannian → nianyao-mindanshi: 58 | nianyao-mindanshi → nianyao-yaoyuan: 457 | nianyao-yaoyuan → nianyao-ahe: 655 | nianyao-ahe → end (+ exit): 60
+   ✕ cut true: nianyao-yaoyuan · shouqiang.zl-nianyao-yaoyuan
+   ✕ cut true: nianyao-mindanshi · sadoushou.zl-nianyao-mindanshi
+   read between nodes: start → nianyao-niannian: 138 | nianyao-niannian → nianyao-ahe: 1,170 | nianyao-ahe → end (+ exit): 60
 
 == 09-futian  沉鼎观 · 后山崖顶 · 年五   (00-zhuji · h11 · main line 12/12)
    124 字 · 1 ¶ · exit spar → 09-dabi, 769 字
@@ -252,7 +251,7 @@
    read between nodes: start → futian-suifeng: 124 | futian-suifeng → futian-spar: 0 | futian-spar → end (+ exit): 769
 
 == the main line between play beats, ending in these scenes (a beat is `scene:task` · `scene/exit`)
-   j07-chenmai → 09-snow/feed{景=huochai}: 763
+   j07-chenmai → 09-snow/feed{景=huochai}: 1,533
    09-snow/feed{景=huochai} → 09-jiuge: 1,557
    09-jiuge → 09-jiuge:jiuge-yubu: 1,112
    09-jiuge:jiuge-yubu → 09-furnace: 2,134
@@ -262,17 +261,13 @@
    09-year → 09-lingcao: 1,597
    09-lingcao → 09-lingcao/fight: 236
    09-lingcao/fight → 09-fangshi: 1,961
-   09-fangshi → 09-fangshi:fangshi-qian: 848
-   09-fangshi:fangshi-qian → 09-fangshi:fangshi-liuyun: 958
+   09-fangshi → 09-fangshi:fangshi-liuyun: 1,806
    09-fangshi:fangshi-liuyun → 09-suifeng: 36
    09-suifeng → 09-suifeng:suifeng-yezi: 102
    09-suifeng:suifeng-yezi → 09-suifeng:suifeng-xunwei: 130
-   09-suifeng:suifeng-xunwei → 09-suifeng:suifeng-shanmen: 80
-   09-suifeng:suifeng-shanmen → 09-yishui: 1,101
+   09-suifeng:suifeng-xunwei → 09-yishui: 1,181
    09-yishui → 09-yishui:yishui-pao: 1,642
    09-yishui:yishui-pao → 09-xie: 1,812
    09-xie → 09-nianyao: 138
-   09-nianyao → 09-nianyao:nianyao-mindanshi: 58
-   09-nianyao:nianyao-mindanshi → 09-nianyao:nianyao-yaoyuan: 457
-   09-nianyao:nianyao-yaoyuan → 09-nianyao:nianyao-ahe: 655
+   09-nianyao → 09-nianyao:nianyao-ahe: 1,170
    09-nianyao:nianyao-ahe → 09-futian: 184
