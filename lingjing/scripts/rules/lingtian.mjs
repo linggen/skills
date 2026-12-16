@@ -363,7 +363,7 @@ function cardAt(content, z, stage, L) {
    2026-12-14), and never past the realm line it has not been given a 妖丹 for (`yaodan` of them spent: the line out of realm
    r waits at 层 9(r+1)). `ready`: its exp would take it a 层 up; `blocked` says which limit stops it (`cap` or `gate`).
    `gate` is set only while it stands at a closed realm line — the 妖丹 it asks for. `tired`: until `tired_until` (a lost fight: it sits
-   out fights). The 灵宠's reads: `root`, `asleep`, `energy`, `mood`, `body`, `bond`, `pet_left` — facts, never a time to wait. A read:
+   out fights). `realm`: its realm's index. The 灵宠's reads: `root`, `asleep`, `energy`, `mood`, `body`, `bond`, `pet_left` — facts, never a time to wait. A read:
    `field` is what fieldOf gave. */
 export function zhengAt(content, state, field, now) {
   const t = tableOf(content), z = zhengTable(t), rec = zhengRec(field), lang = state.lang;
@@ -379,6 +379,7 @@ export function zhengAt(content, state, field, now) {
   const until = Date.parse(rec.tired_until ?? ''), mood = moodAt(z, rec, now);
   return {
     L, layer: layerName(content, L, lang), exp: rec.exp,
+    realm: Math.floor((L - 1) / LAYERS), // which realm its 层 stands in (0 练气, 1 筑基 …): the page's breakthrough seal compares it
     stage: stage ? { id: stage.id, name: pick(stage.name, lang) } : null,
     ...cardAt(content, z, stage, L),
     cap: { L: cap, layer: layerName(content, cap, lang) },

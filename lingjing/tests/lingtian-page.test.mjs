@@ -9,7 +9,7 @@ import path from 'node:path';
 import { loadContent } from '../scripts/content.mjs';
 import { newState } from '../scripts/state.mjs';
 import { look, playTo, VERBS } from '../scripts/rules.mjs';
-import { HERB_SPRITES, fieldChipHtml, fieldHereHtml, fieldHtml, fieldMarkHtml, herbSrc, nightHtml, spotsOf, todoOf, wordsOf } from '../scripts/lingtian.js';
+import { HERB_SPRITES, ZHENG_ACTS, fieldChipHtml, fieldHereHtml, fieldHtml, fieldMarkHtml, herbSrc, nightHtml, riseSealHtml, spotsOf, todoOf, wordsOf } from '../scripts/lingtian.js';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const content = loadContent();
@@ -291,7 +291,8 @@ test('the 狰 sheet shows its 灵根 and offers only the herbs it eats (its root
   const s = { ...past, lingtian: { patches: [{ soil: '金', herb: null }], seeds: {}, mastery: {}, basket: { 'aicao:0': 2, 'luobo:0': 1, 'jiucai:0': 3 }, sown: base.lingtian.sown.map((x) => x.id) } };
   const lk = lookAt(s, hours(2));
   assert.deepEqual(lk.lingtian.basket.map((b) => [b.id, b.eats]).sort(), [['aicao', true], ['jiucai', false], ['luobo', true]]);
-  const zheng = fieldHtml(ctxOf(lk), { sheet: { kind: 'zheng' } });
+  assert.doesNotMatch(fieldHtml(ctxOf(lk), { sheet: { kind: 'zheng' } }), /lt-feedbtn/, 'the feed list waits behind 喂食');
+  const zheng = fieldHtml(ctxOf(lk), { sheet: { kind: 'zheng', feed: true } });
   assert.match(zheng, /class="lt-zlayer">[\s\S]*class="lt-wx wx-火">火</, 'its root beside its 层');
   const fed = [...zheng.matchAll(/class="lt-feedbtn" data-lt-feed="([^"]+)"/g)].map((m) => m[1]).sort();
   assert.deepEqual(fed, ['aicao:0', 'luobo:0'], 'a 木 herb is not offered');
@@ -351,4 +352,112 @@ test('one tap on a dry, ripe or bugged patch does that act at once (Hanli 2026-1
   tapPatch(1); await new Promise((r) => setImmediate(r));
   assert.deepEqual(writes.map((a) => [a.action, a.patch]), [['water', 0], ['harvest', 1]]);
   f.close();
+});
+
+// 灵宠 P1b (task YWug5z392a; Hanli 2026-12-16 「灵宠需要玩家有一些交互, 比如喂食, walk, 抚触 … 睡觉, 修行」 · 「不要倒计时」): the 狰's sheet
+// shows what it has now as facts and offers its five verbs; each goes to the rules, a refusal is the rules' word.
+const withBasket = (basket) => {
+  const base = lookAt(past);
+  return lookAt({ ...past, lingtian: { patches: [{ soil: '金', herb: null }], seeds: {}, mastery: {}, basket, sown: base.lingtian.sown.map((x) => x.id) } }, hours(2));
+};
+const words = (t, lang) => (lang === 'en' ? t.split(/\s+/).length : [...t].length);
+
+test('the 狰 sheet: 精力 as pips, 心情 / 体魄 as bars, 亲近 as its count, its five verbs in the rules\' order — never a time', () => {
+  const lk = withBasket({ 'aicao:0': 2 }), z = lk.lingtian.zheng;
+  assert.ok(z.energy.max > 0 && Number.isInteger(z.realm), 'Look reads its 精力 and its realm');
+  for (const lang of ['zh', 'en']) {
+    const html = fieldHtml(ctxOf(lk, lang), { sheet: { kind: 'zheng' } });
+    const pips = html.match(/class="lt-pips"[^>]*>([\s\S]*?)<\/span>/)[1];
+    assert.equal((pips.match(/<i/g) ?? []).length, z.energy.max, 'one pip per 精力');
+    assert.equal((pips.match(/is-on/g) ?? []).length, z.energy.n, 'the full ones are what it has');
+    const w = wordsOf(lang);
+    for (const k of ['energy', 'mood', 'body', 'bond']) assert.ok(html.includes(`<span>${w[k]}</span>`), `${k} is shown`);
+    assert.deepEqual([...html.matchAll(/data-lt-zact="([a-z]+)"/g)].map((m) => m[1]), ZHENG_ACTS);
+    assert.doesNotMatch(html, /\d+\s*(分钟|小时|min|hour|h\b)|倒计时|countdown/, 'no time on the sheet');
+    for (const t of [...Object.values(w.zacts), w.energy, w.mood, w.body, w.bond, w.asleep, ...w.moods, w.rise, w.riseName('灵兽', '筑基一层'), w.feedNone('火', '艾草')]) assert.ok(words(t, lang) <= 20, t);
+  }
+  const asleep = { ...lk, lingtian: { ...lk.lingtian, zheng: { ...z, asleep: true } } };
+  assert.match(fieldHtml(ctxOf(asleep), { sheet: { kind: 'zheng' } }), /class="lt-zcap">[^<]*睡着了/, 'asleep is said as a fact');
+});
+
+test('the feed list holds only what it eats; with none, one line points at the shelf\'s first herb of its root (艾草, 层 1)', () => {
+  const lk = withBasket({ 'jiucai:0': 3 });
+  const html = fieldHtml(ctxOf(lk), { sheet: { kind: 'zheng', feed: true } });
+  assert.doesNotMatch(html, /lt-feedbtn/);
+  const shelf = lk.lingtian.shelf.find((h) => h.wx === lk.lingtian.zheng.root.wx);
+  assert.equal(shelf?.id, 'aicao', 'the shelf at 层 1 has 艾草 of its root');
+  assert.match(html, /<p class="lt-empty">篓里没有火属灵草。种子铺有艾草。<\/p>/);
+  assert.match(fieldHtml(ctxOf(lk, 'en'), { sheet: { kind: 'zheng', feed: true } }), /No fire herbs in the basket\. The seed shelf has /);
+});
+
+/* A controller over a fake page whose look the test sets; `writes` records each verb, `reply` answers it. */
+async function zhengField(lk0, reply = () => ({ ok: true })) {
+  const { createField } = await import('../scripts/lingtian-page.js');
+  const { host } = fakeField();
+  const doc = host.ownerDocument, made = [], laid = [], writes = [];
+  const orig = doc.createElement;
+  doc.createElement = (tag) => { const el = orig(tag); made.push(el); return el; };
+  host.append = (el) => laid.push(el);
+  let open = true, cur = lk0;
+  const f = createField({
+    look: () => cur, lang: () => 'zh', artBase: () => '../worlds/jiuding/', cardFace: () => '', still: () => true, host: () => host,
+    isOpen: () => open, setOpen: (v) => { open = v; }, close: () => { open = false; }, refresh: async () => {}, failed: () => ({ ok: false }), refusal: (r) => r.say ?? '', herNight: () => {},
+    write: async (_v, args) => { writes.push(args); const r = reply(args); if (r.look) cur = r.look; return r; },
+  });
+  f.draw();
+  const seen = () => made.find((e) => e.className === 'lt-page').innerHTML;
+  const tapOn = (sel, dataset = {}) => f.tap({ target: { closest: (q) => (q === sel ? { dataset } : null) } });
+  const settle = () => new Promise((r) => setImmediate(r));
+  return { f, seen, tapOn, settle, writes, laid, made, set: (lk) => { cur = lk; } };
+}
+
+test('the sheet\'s verbs go to the rules one by one; a tap on the 狰 opens its sheet and strokes it — the same 抚触; a refusal is the rules\' word', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout', 'setInterval'] });
+  const lk = withBasket({ 'aicao:0': 2 });
+  const asleepSay = '它睡着了，等它醒。';
+  const { f, seen, tapOn, settle, writes } = await zhengField(lk, (a) => (a.action === 'sleep' ? { ok: false, reason: 'asleep', say: asleepSay } : { ok: true, say: 'ok' }));
+  tapOn('.lt-z'); await settle();
+  assert.deepEqual(writes.map((a) => a.action), ['pet'], 'a tap on it is the pet verb');
+  assert.match(seen(), /class="lt-sheet"[\s\S]*data-lt-zact="pet"/, 'and its sheet is open');
+  tapOn('[data-lt-zact]', { ltZact: 'pet' }); await settle();
+  tapOn('[data-lt-zact]', { ltZact: 'sleep' }); await settle();
+  assert.match(seen(), new RegExp(`class="lt-note" role="status">${asleepSay}<`), 'the refusal stands as the rules said it, no time');
+  tapOn('[data-lt-zact]', { ltZact: 'feed' }); await settle();
+  assert.match(seen(), /data-lt-feed="aicao:0"/, '喂食 opens the feed list');
+  assert.equal(writes.length, 3, '喂食 itself writes nothing');
+  tapOn('[data-lt-zact]', { ltZact: 'cultivate' }); await settle();
+  assert.deepEqual(writes.map((a) => a.action), ['pet', 'pet', 'sleep', 'cultivate']);
+  assert.doesNotMatch(seen(), /class="lt-sheet"/, '修行 taken: the sheet goes so it is seen by the spring');
+  f.close();
+});
+
+test('the breakthrough: across a realm line or into a stage, the 大成就 seal (lingjing.css .feat) once, over the panel; a new 层 inside a realm, no seal', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout', 'setInterval', 'Date'] });
+  const lk = withBasket({ 'aicao:0': 2 }), z = lk.lingtian.zheng;
+  const zAt = (over) => ({ ...lk, lingtian: { ...lk.lingtian, zheng: { ...z, ...over } } });
+  const before = zAt({ L: 9, realm: 0, layer: '练气九层', stage: { id: 'cheng', name: '成年' } });
+  const after = zAt({ L: 10, realm: 1, layer: '筑基一层', stage: { id: 'lingshou', name: '灵兽' } });
+  const { f, seen, tapOn, settle, laid, made } = await zhengField(before, () => ({ ok: true, say: '狰长到筑基一层了。', look: after }));
+  tapOn('[data-lt-sheet]', { ltSheet: 'zheng' });
+  tapOn('[data-lt-zact]', { ltZact: 'feed' });
+  tapOn('[data-lt-feed]', { ltFeed: 'aicao:0' }); await settle(); await settle();
+  const seals = () => laid.filter((e) => /\bfeat\b/.test(e.className));
+  assert.equal(seals().length, 1, 'one seal');
+  assert.equal(seals()[0].className, 'feat lt-feat');
+  assert.equal(seals()[0].innerHTML, riseSealHtml('zh', after.lingtian.zheng, true));
+  assert.match(seals()[0].innerHTML, /<b>突破<\/b><span>狰 · 灵兽 · 筑基一层<\/span>/);
+  assert.ok(made.some((e) => e.className === 'lt-zfx is-rise'), 'a pillar of light on the 狰');
+  assert.doesNotMatch(seen(), /class="lt-sheet"/, 'the sheet is put away so it is seen');
+  for (let i = 0; i < 3; i += 1) f.paint();
+  assert.equal(seals().length, 1, 'a repaint plays nothing again');
+  // a 层 inside the realm: a short glow, no seal
+  const { tapOn: tap2, settle: s2, laid: laid2, made: made2, f: f2 } = await zhengField(after, () => ({ ok: true, say: 'x', look: zAt({ L: 11, realm: 1, layer: '筑基二层', stage: { id: 'lingshou', name: '灵兽' } }) }));
+  tap2('[data-lt-zact]', { ltZact: 'cultivate' }); await s2(); await s2();
+  assert.equal(laid2.filter((e) => /\bfeat\b/.test(e.className)).length, 0, 'no seal for a 层');
+  assert.ok(made2.some((e) => e.className === 'lt-zfx is-layer'), 'a short glow');
+  // the same 层 read again in the other language (its name changed, its number not) is no rise
+  const { tapOn: tap3, settle: s3, laid: laid3, made: made3, f: f3 } = await zhengField(after, () => ({ ok: true, say: 'x', look: zAt({ L: 10, realm: 1, layer: 'Foundation 1', stage: { id: 'lingshou', name: 'spirit beast' } }) }));
+  tap3('[data-lt-zact]', { ltZact: 'walk' }); await s3(); await s3();
+  assert.equal(laid3.filter((e) => /\bfeat\b/.test(e.className)).length + made3.filter((e) => /lt-zfx/.test(e.className)).length, 0, 'no light, no seal');
+  f.close(); f2.close(); f3.close();
 });

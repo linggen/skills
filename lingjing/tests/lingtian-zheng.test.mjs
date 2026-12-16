@@ -395,3 +395,32 @@ test('the 狰 rests far more than it moves: a long sit and a long sleep, the cha
   assert.ok(m && Number(m[1]) >= 20000 && Number(m[2]) >= 30000, 'rests of at least 20 s and 30 s');
   assert.match(src, /if \(round % 2 === 1\) \{ await chase\(gen\)/);
 });
+
+// 灵宠 P1b (task YWug5z392a): asleep is the rules' fact, handed in on every read (`rest`); while it holds it lies in the sleep pose and
+// nothing walks it off — its day, a tap, 银月's word. A verb's motion plays once and settles into it; awake gets it up. No timer.
+test('the sprite: asleep holds the sleep pose through its day, a stroke and her word; awake lets it up; 修行 sits by the spring and lies down', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout', 'setInterval', 'Date'] });
+  globalThis.Image ??= class {};
+  const { createZheng } = await import('../scripts/lingtian-zheng.js');
+  const pass = async (ms) => { t.mock.timers.tick(ms); for (let k = 0; k < 6; k += 1) await Promise.resolve(); };
+  const node = () => ({ className: '', innerHTML: '', style: { setProperty() {} }, querySelector: () => node(), appendChild() {}, remove() {}, parentNode: null });
+  for (const still of [true, false]) {
+    const z = createZheng({ src: (n) => n, flySrc: '', ripe: () => null, still, doc: { createElement: node } });
+    z.start(0);
+    z.rest(true);
+    assert.equal(z.pose(), 'sleep', 'the read says asleep: it lies down');
+    z.bristle(1000); z.rub(); z.start(0); await pass(60_000);
+    assert.equal(z.pose(), 'sleep', 'her word, a stroke, its day: it sleeps on');
+    z.rest(false); await pass(10);
+    assert.notEqual(z.pose(), 'sleep', 'the read says awake: it is up');
+    z.cultivate(); await pass(2100);
+    assert.equal(z.pose(), 'cultivate', '修行: it sits by the spring');
+    z.rest(false); // a read before the move was written does not cut the sitting short
+    assert.equal(z.pose(), 'cultivate');
+    await pass(6100);
+    assert.equal(z.pose(), 'sleep', 'then it lies down');
+    z.rest(true); await pass(60_000);
+    assert.equal(z.pose(), 'sleep');
+    z.stop();
+  }
+});
