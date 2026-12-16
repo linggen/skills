@@ -2569,11 +2569,12 @@
         "zh": "黑地里 · 跟着我喘",
         "en": "In the dark · Breathe with me"
        },
-       "mechanic": "对话",
-       "variety": "对话",
-       "game": "jinchat",
-       "address": "jinchat.jin-chat-dark",
-       "level": "dark"
+       "mechanic": "节奏",
+       "variety": "节奏",
+       "game": "taiko",
+       "address": "taiko.heidi-gu",
+       "level": "heidi-gu",
+       "zhuli": true
       },
       {
        "kind": "read",
@@ -2598,8 +2599,8 @@
       },
       {
        "kind": "read",
-       "chars": 466,
-       "run": 466,
+       "chars": 758,
+       "run": 758,
        "over": false
       },
       {
@@ -2618,28 +2619,8 @@
       },
       {
        "kind": "read",
-       "chars": 1688,
-       "run": 1688,
-       "over": false
-      },
-      {
-       "kind": "board",
-       "id": "jin-quxian",
-       "scene": "j07-guan",
-       "title": {
-        "zh": "阿禾 · 那条线",
-        "en": "Ahe · That line"
-       },
-       "mechanic": "对话",
-       "variety": "对话",
-       "game": "jinchat",
-       "address": "jinchat.jin-quxian",
-       "level": "quxian"
-      },
-      {
-       "kind": "read",
-       "chars": 1487,
-       "run": 1487,
+       "chars": 2113,
+       "run": 2113,
        "over": false
       },
       {
@@ -2659,20 +2640,20 @@
       },
       {
        "kind": "read",
-       "chars": 538,
-       "run": 763,
+       "chars": 1308,
+       "run": 1533,
        "over": false
       }
      ],
      "counts": {
-      "board": 8,
+      "board": 7,
       "fight": 0,
       "riddle": 0,
       "seen": 0,
       "breakthrough": 0,
       "piece": 0
      },
-     "zhuli": 6,
+     "zhuli": 7,
      "longest": 2143,
      "roaming": 0,
      "side": []
@@ -2687,7 +2668,7 @@
       {
        "kind": "read",
        "chars": 225,
-       "run": 763,
+       "run": 1533,
        "over": false
       },
       {

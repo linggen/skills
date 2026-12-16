@@ -66,6 +66,7 @@ const JIN_ZHULI = {
   'jin-qiu': '今二: 板凳末端 — a round of 格斗 in 灵根 (秦雁)',
   'jin-daoxing': '今三: 倒着下楼 — legs too sore for the stairs, a round of 撒豆布阵 in 灵根 (the reading gaps, 2026-10-31)',
   'jin-zhizhen': '今三: 纸垫 · 课间 — a tune on the qin (抚琴) in 灵根',
+  'jin-chat-dark': '今三: 黑地里 · 跟着我喘 — a stretch of the drum (太鼓): in short, out long (the trimmed games, 2026-12-15)',
   'jin-hongshu': '今四: 红薯 · 篮下 — a stretch of the drum (太鼓) in 灵根',
   'jin-yiquan': '今一: 那一圈 — the 1000 m lap, a run (夺路)',
   'jin-jingluo': '今一: 十二正经 — 「一条，绕着人跑三圈」, the channels run (夺路)',

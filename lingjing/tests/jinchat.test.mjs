@@ -27,7 +27,7 @@ test('every chat board: a task on the jinchat game with its own chat, its cell p
   const boards = tasks.filter((t) => t.game === 'jinchat' && !t.cut && (storyCellOf(levelsDoc, t.id) || reg.games.some((g) => g.id === 'jinchat' && g.task === t.id)));
   // the line a chat is played on: its cell's 回, a 今 one's id `j…`
   const onJin = (t) => /^j/.test(storyCellOf(levelsDoc, t.id)?.story.hui ?? '');
-  assert.ok(boards.filter(onJin).length >= 4, 'one a 今 interlude at least');
+  assert.ok(boards.filter(onJin).length >= 1, 'one a 今 interlude at least'); // the trimmed games (2026-12-15) keep 视频 · 碗里是什么
   assert.equal(reg.games.find((g) => g.id === 'jinchat' && !g.task)?.mechanic, '对话');
   for (const t of boards) {
     // a 古 chat is said face to face, in its 回 (a 今 one may be too: 葛奶奶 at her door)

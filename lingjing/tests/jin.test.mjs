@@ -179,11 +179,11 @@ test('an interlude the book holds back (`draft`) is not played', async () => {
 // a 砸寨 throw. 先吐, 黑地十一步 and 罚球 are cut (their ways on tell them); 晨脉 was cut 10-19.
 test('every 今线 board is a chat, 最后一罚 or 白线上: its task pays nothing, and its scene waits on it; the cut ones are offered nowhere', () => {
   // 10-22 (Hanli: 「改成玩」): 最后一罚 back as 今四's board, 今二's free throws a 砸寨 throw (白线上)
-  const games = { 'jin-chat-617': 'taiko', 'jin-chat-ma': 'jinchat', 'jin-chat-dark': 'jinchat', 'jin-chat-ahe': 'jinchat', 'jin-lastshot': 'dash', 'jin-whiteline': 'zhazhai',
+  const games = { 'jin-chat-617': 'taiko', 'jin-chat-ma': 'jinchat', 'jin-chat-dark': 'taiko', 'jin-chat-ahe': 'jinchat', 'jin-lastshot': 'dash', 'jin-whiteline': 'zhazhai',
     // 今二's four (全文后的小游戏 2026-10-26)
     'jin-wotui': 'dash', 'jin-qiu': 'fighter', 'jin-xisi': 'dash', // 调息 → 夺路 10-27 (「调息的不太好玩…」); 嘀声 cut 10-27
     // 今三's five (全文后的小游戏 第二批 2026-10-26)
-    'jin-zhizhen': 'fuqin', 'jin-danjiao': 'dash', 'jin-quxian': 'jinchat', 'jin-chenmai': 'shoulu' };
+    'jin-zhizhen': 'fuqin', 'jin-danjiao': 'dash', 'jin-chenmai': 'shoulu' };
   for (const [id, game] of Object.entries(games)) {
     const t = content.tasks.tasks.find(x => x.id === id);
     assert.equal(t.game, game, id);
@@ -200,6 +200,7 @@ test('every 今线 board is a chat, 最后一罚 or 白线上: its task pays not
     assert.ok(!scenes().some(({ sc }) => sc.offers?.tasks?.includes(id) || sc.exits.some((e) => e.needs?.task === id)), `${id}: offered nowhere`);
   }
   assert.ok(!scenes().some(({ sc }) => sc.offers?.tasks?.includes('jin-pulse')), '晨脉: cut, offered nowhere');
+  assert.ok(!scenes().some(({ sc }) => sc.offers?.tasks?.includes('jin-quxian')), '阿禾 · 那条线: cut (the trimmed games, 2026-12-15), offered nowhere');
 });
 
 test('晨脉 (jin-pulse) was cut 2026-10-19; the way on tells the 六十九 — after j07-chenmai\'s own count (打地鼠 `chenmai`, 2026-10-26); an old save holding the cut board lets it go', () => {
