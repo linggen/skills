@@ -296,7 +296,9 @@ test('the 狰 sheet says what the seals are and what each gives when full (Hanli
 test('one tap on an empty patch opens the seeds (Hanli 2026-12-16 「现在播种要点3次 … 改成1次」); a sown one still shows its popup', async (t) => {
   t.mock.timers.enable({ apis: ['setTimeout', 'setInterval'] });
   const { createField } = await import('../scripts/lingtian-page.js');
-  const lk = lookAt(sown(past, START, [0, 1]), hours(2));
+  const base = lookAt(sown(past, START, [0, 1]), hours(2));
+  // the sown ones watered and clean: they only grow
+  const lk = { ...base, lingtian: { ...base.lingtian, patches: base.lingtian.patches.map((p) => (p.herb ? { ...p, wet: true, ripe: false, bugs: false } : p)) } };
   const empty = lk.lingtian.patches.findIndex((p) => !p.herb), full = lk.lingtian.patches.findIndex((p) => p.herb);
   assert.ok(empty >= 0 && full >= 0, 'the look has an empty patch and a sown one');
   const { host } = fakeField();
@@ -317,6 +319,27 @@ test('one tap on an empty patch opens the seeds (Hanli 2026-12-16 「现在播�
   assert.doesNotMatch(seen(), /class="lt-pop/, 'no popup in between');
   f.esc();
   tapPatch(full);
-  assert.match(seen(), /class="lt-pop/, 'a sown patch shows its popup');
+  assert.match(seen(), /class="lt-pop/, 'a sown patch that only grows shows its popup');
+  f.close();
+});
+
+test('one tap on a dry, ripe or bugged patch does that act at once (Hanli 2026-12-16 「浇水也是, 点一次」)', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout', 'setInterval'] });
+  const { createField } = await import('../scripts/lingtian-page.js');
+  const base = lookAt(sown(past, START, [0, 1]), hours(2));
+  const lk = { ...base, lingtian: { ...base.lingtian, patches: base.lingtian.patches.map((p, i) => (i === 0 ? { ...p, wet: false, ripe: false, bugs: false } : i === 1 ? { ...p, ripe: true } : p)) } };
+  const writes = [];
+  const { host } = fakeField();
+  let open = true;
+  const f = createField({
+    look: () => lk, lang: () => 'zh', artBase: () => '../worlds/jiuding/', cardFace: () => '', still: () => true, host: () => host,
+    isOpen: () => open, setOpen: (v) => { open = v; }, close: () => { open = false; }, write: async (_v, args) => { writes.push(args); return { ok: true }; }, refresh: async () => {}, failed: () => ({ ok: false }), refusal: () => '', herNight: () => {},
+  });
+  f.draw();
+  f.tap({ target: { closest: (sel) => (sel === '[data-lt-night-go]' ? { dataset: {} } : null) } });
+  const tapPatch = (i) => f.tap({ target: { closest: (sel) => (sel === '[data-lt-patch]' ? { dataset: { ltPatch: String(i) } } : null) } });
+  tapPatch(0); await t.mock.timers.runAll?.(); await new Promise((r) => setImmediate(r));
+  tapPatch(1); await new Promise((r) => setImmediate(r));
+  assert.deepEqual(writes.map((a) => [a.action, a.patch]), [['water', 0], ['harvest', 1]]);
   f.close();
 });

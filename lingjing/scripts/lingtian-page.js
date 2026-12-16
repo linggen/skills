@@ -3,7 +3,7 @@
 // 昨夜 card (step 12's page half). lingjing.js makes one with its own helpers (`createField`) and routes to it in three places: the
 // draw, the icon's tap and 银月's line (`herSaid`). The drawing is lingtian.js; the 狰's walking is lingtian-zheng.js.
 // The field's countdowns are not here: nothing in this file reads `left_min`, `ripe_at` or `work.next_at`.
-import { fieldHtml, fieldArt, herbSrc, spotsOf, wordsOf, zhengArt } from './lingtian.js';
+import { fieldHtml, fieldArt, herbSrc, patchNeed, spotsOf, wordsOf, zhengArt } from './lingtian.js';
 import { createZheng } from './lingtian-zheng.js';
 
 const TOAST_MS = 3200;
@@ -134,11 +134,13 @@ export function createField(d) {
   }
 
   /* ── Taps ── */
-  /* A tap on a patch. An empty one opens the seeds at once (Hanli 2026-12-16: 「现在播种要点3次 … 改成1次. 直接打开种子点」);
-     any other shows its popup. */
+  /* A tap on a patch does the one thing it needs (lingtian.js patchNeed): empty → the seeds open, ripe → harvest, bugs → caught,
+     dry → watered (Hanli 2026-12-16: 「现在播种要点3次 … 改成1次」, 「浇水也是, 点一次」). A patch that only grows shows its popup
+     (what it is, when it is ripe). */
   const pick = (k) => {
     const p = typeof k === 'number' ? lt()?.patches?.[k] : null;
-    if (p && !p.herb) { ui.sel = null; ui.toast = null; ui.sheet = { kind: 'plant', i: k }; return paint(); }
+    const need = p ? patchNeed(p) : null;
+    if (need) { ui.sel = null; ui.toast = null; return void act(need, k); }
     ui.sel = ui.sel === k ? null : k; ui.toast = null; paint();
   };
   const TAPS = [
