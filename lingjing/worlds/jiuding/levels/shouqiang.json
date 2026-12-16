@@ -479,7 +479,7 @@
    "story": null,
    "place": "shanmen",
    "tide": 3,
-   "upto": "qi-zhong", "_upto": "lighter than the qi-da rung's aimed nights (tests/shouchao-phases.test.mjs): never dealt past qi-zhong",
+   "upto": "qi-xiao", "_upto": "lighter than the qi-zhong rung's aimed nights since the 野猪 swap (tests/shouchao-phases.test.mjs; hpMul 2.2→2.3, 2026-12-16): never dealt past qi-xiao",
    "title": {"zh": "兽潮 · 满山", "en": "The beast tide · the whole mountain"},
    "lead": [
     {"zh": "满山的兽都下来了。", "en": "Every beast on the mountain is coming down."},
@@ -492,7 +492,7 @@
    "wallY": 760,
    "rangeY": 160,
    "difficulty": 1,
-   "hpMul": 2.2,
+   "hpMul": 2.3,
    "growth": 0.42,
    "stars": [0.7, 0.35],
    "moments": {

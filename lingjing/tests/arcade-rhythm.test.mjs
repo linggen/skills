@@ -68,6 +68,7 @@ test('`same` flags a board or fight of the variety the last one was (every fight
    in reading order, fails here — but for the pairs below, each kept for its reason. A new pair is a swap to make, not a
    row to add without one. */
 const KEPT_PAIRS = {
+  'dabi-sneeze>dabi-lu': '第六回, the 大比: bout after bout, each 格斗 (Hanli 10-28: 「故事里的战斗可以用格斗」 — every 大比 bout, 2026-10-31); 何七 in wm-dabi, then 卢方 in wm-fushi — each pair differs by its win (何七\'s fist let go by with the 喷嚏符; 卢方 hooked at the grease). The 撒豆 board between them (lun1-buka) went with the ladder cut of 2026-12-15.',
   'diyilu-niugu>diyilu-tama': '第四回, one scene (wm-diyilu): the book\'s two feeds of the 饭桶 in one night (the 牛骨头, then the 银毛 after 1,300 字 of its junk) — 饭桶剧情固定局, each its own pot (Hanli 10-28: 「做一个固定的喂饭桶的, 别用塔防」)',
   'dabi-shijie>yingjian-hook': '第六回, the 大比: bout after bout on the 五行台, each 格斗 (Hanli 10-28: 「故事里的战斗可以用格斗」 — every 大比 bout, 2026-10-31); each pair differs by its win — 秦雁\'s thirty moves stood through, then the book\'s 迎 and 勾 at the edge',
   'dabi-beifeng>dabi-final': '第八回, the 腊八: the first bout and the final, both 格斗 as every 大比 bout is (Hanli 10-28: 「故事里的战斗可以用格斗」); the book tells both on one page (¶79) — they differ by their win: the 北风 bout is won by the push at the edge (the smoke the wind carries), the final by emptying his footing',
