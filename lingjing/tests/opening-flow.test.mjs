@@ -31,6 +31,7 @@ const firstPara = (pair) => norm(pair.zh.split('\n\n')[0]);
    rest stops by right — each kept with its reason. */
 const CHOICE_ON = {
   '00-chushan/lookout': '太鼓 · 寿宴锣鼓 (2026-10-28) plays at 吴婆婆\'s 锣鼓 line mid-passage; 「爬上最高的松树眺望」 is his act, and the book\'s next lines tell it',
+  '00-hall/born': '一片青 (守家, 2026-12-10) plays mid-passage and 测灵石 · 岔路 left the story (2026-12-15), so no second board stands before the choice; 「报上生辰 · 测灵根」 is his act (the birthday) and the book\'s next lines, the stone lit, tell it',
   '00-duanbei/back': '撒豆布阵 at 断碑 (2026-12-10, the reading cap) plays after its first paragraph; 「看碑背面」 is his act (吴婆婆\'s word), a stay, and the book\'s next lines tell it',
 };
 test('a game inside its scene\'s passage: the rest is the scene\'s own (`story_after`), never its way on\'s', () => {
