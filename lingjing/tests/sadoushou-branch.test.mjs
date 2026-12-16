@@ -47,7 +47,7 @@ test('who deals: 今\'s branch slots are the series\'; 古\'s play one fixed lad
   assert.equal(slots.length, 6); // 沈芒's phone (今); 古's slots play the ladder in the book's order since 2026-12-15 (tests/story-ladder.test.mjs)
   for (const c of slots) assert.equal(dealerOf(content, taskOf(c.story.task)), 'branch', c.id);
   const fixed = storyCells(content).filter((c) => c.game === 'sadoushou' && c.lv && c.lv !== c.level && !c.story.cut);
-  assert.equal(fixed.length, 13);
+  assert.equal(fixed.length, 17); // the book's 古 slots that stay in the story (4 more left it, `story.cut`: tools/story-ladder.mjs)
   for (const c of fixed) {
     assert.equal(dealerOf(content, taskOf(c.story.task)), 'story', c.id);
     assert.equal(taskOf(c.story.task).deal?.lv, c.lv, `${c.id}: its task plays ${c.lv}`);

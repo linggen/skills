@@ -50,7 +50,7 @@ test('who deals: the story\'s slots play one fixed ladder level each (none is th
   assert.equal(spec.kit, true);
   assert.equal(slots.length, 0); // since 2026-12-15 the story plays the ladder in the book's order (tests/story-ladder.test.mjs)
   const fixed = storyCells(content).filter((c) => c.game === 'shouqiang' && c.lv && c.lv !== c.level && !c.story.cut);
-  assert.equal(fixed.length, 10);
+  assert.equal(fixed.length, 13); // the book's 古 slots that stay in the story (3 more left it, `story.cut`: tools/story-ladder.mjs)
   for (const c of fixed) {
     assert.equal(dealerOf(content, taskOf(c.story.task)), 'story', c.id);
     assert.equal(taskOf(c.story.task).deal?.lv, c.lv, `${c.id}: its task plays ${c.lv}`);
