@@ -5,7 +5,7 @@
 //   (a) every dealer × every phase × a fresh and a seasoned save: the level dealt is graded inside his window
 //       (his phase or the one below; a 秘境 重 only raises the floor) and holds nothing the story has not shown him — or,
 //       where that window is empty, nothing is dealt (`lv: null`, never an easier level);
-//   (b) no task, happening or 秘境 deal of a series game carries its own level table (`lv` · `climb` · `daily_levels`,
+//   (b) no task or 秘境 deal of a series game carries its own level table (`lv` · `climb` · `daily_levels`,
 //       a knob of its own), a story board's own level excepted;
 //   (c) the story's anchors rise phase by phase (each phase's lowest score above the one below's) — or, for a series the
 //       story meets too seldom, its declared `bands` rise, and every story board of the game grades at or below its scene;
@@ -17,7 +17,6 @@ import { fitWorld, newState, phaseAt, phaseScale } from '../scripts/state.mjs';
 import { look, playTo } from '../scripts/rules.mjs';
 import { VERBS } from '../scripts/rules/verbs.mjs';
 import { dealOf } from '../scripts/rules/look.mjs';
-import { dealable, happeningsOf } from '../scripts/rules/happenings.mjs';
 import { dealerOf, elementsOf, levelFor, ownTaught, scenePhase, seriesLevels, seriesOf, seriesShut, seriesWon, storyBoards, taughtAt, teachingBoards, tierFloor, windowOf } from '../scripts/rules/series.mjs';
 import { bundleLevel, gradesOf, patched } from '../tools/series-grade.mjs';
 import { kitOf } from '../scripts/rules/reveal.mjs';
@@ -64,7 +63,6 @@ test('气走经脉 declares no series; its two story boards each deal their own 
   const { bot } = await import('../scripts/games/bots/qimai.js');
   assert.equal(seriesOf(content, 'qimai'), null, 'no series: no realm-graded ladder, no 时辰 deal');
   assert.deepEqual(content.tasks.tasks.filter(t => t.game === 'qimai').map(t => t.id).sort(), ['shijie-tiandan', 'sleep-xisui']);
-  for (const h of happeningsOf(content)) for (const d of h.deals ?? []) assert.notEqual(taskOf(d.task)?.game, 'qimai', `${h.id}: the 时辰 deals no 气走经脉`);
   for (const [id, level] of [['sleep-xisui', 'xisui'], ['shijie-tiandan', 'tiandan']]) {
     const t = taskOf(id), row = content.games.games.find(g => g.task === id);
     assert.equal(dealerOf(content, t), null, `${id}: no series deals it`);
@@ -129,7 +127,7 @@ test('every phase the book reaches deals at every series\' places — 夺路 (gr
   }
 });
 
-test('(b) no task, happening or 秘境 deal of a series game carries its own levels — a story board\'s own excepted', () => {
+test('(b) no task or 秘境 deal of a series game carries its own levels — a story board\'s own excepted', () => {
   for (const g of PLACED) {
     // the boards the series deals (a place, a 秘境 room); a board of the game outside its `rows` plays its own (格斗's 切磋)
     const tasks = content.tasks.tasks.filter(t => t.game === g && ['place', 'mijing'].includes(dealerOf(content, t)));
@@ -140,7 +138,6 @@ test('(b) no task, happening or 秘境 deal of a series game carries its own lev
       assert.equal(t.varies, true, `${t.id}: it varies by the series (pool.mjs boardVaries)`);
     }
     const ids = new Set(tasks.map(t => t.id));
-    for (const h of happeningsOf(content)) for (const d of h.deals ?? []) if (ids.has(d.task)) for (const k of ['lv', 'level', 'levels']) assert.equal(d[k], undefined, `${h.id}: ${k}`);
     for (const d of content.mijing.deals.pool) if (ids.has(d.task)) for (const k of ['lv', 'level', 'ai', ...(seriesOf(content, g).knob ?? [])]) assert.equal(d[k], undefined, `秘境 ${d.id}: ${k}`);
     // A place's row names no level. Any other row may keep `data.level` only as the 游戏厅's anchor for one of ITS OWN
     // levels — the page reads the row's `data` there (arcade-board.js arcadeDeal: 心魔's chips, games/fighter.js pickLevel;
@@ -265,14 +262,12 @@ test('never a thing before the story shows it: no wind gate before 09-jiuge thou
   assert.ok(w.levels.length && w.levels.every(l => l.grade === 'qi-xiao'));
 });
 
-test('an empty window: the place sits out of the draw (happenings, the 山门\'s hosting, the 秘境\'s map) and Look deals it no level', () => {
+test('an empty window: the place sits out of the draw (the 山门\'s hosting, the 秘境\'s map) and Look deals it no level', () => {
   const s = saveAt(phaseIdx('foundation-xiao'));
   const high = { ...s, ...stepOf(phaseIdx('foundation-da')) };
   assert.equal(levelFor(content, high, 'dash', { place: 'shanmen-qingshen', now: NOW }), null);
   for (const id of ['shanmen-qingshen', 'xunshan-songxin', 'mijing-xian-dash']) assert.equal(seriesShut(content, high, taskOf(id), { now: NOW }), true, id);
-  const h = happeningsOf(content).find(x => (x.deals ?? []).some(d => d.task === 'xunshan-songxin'));
-  assert.ok(!dealable(content, high, h, 'mac', undefined, NOW).some(d => d.task === 'xunshan-songxin'));
-  assert.ok(dealable(content, s, h, 'mac', undefined, NOW).some(d => d.task === 'xunshan-songxin'), 'at 筑基小成 it deals');
+  assert.equal(seriesShut(content, s, taskOf('xunshan-songxin'), { now: NOW }), false, 'at 筑基小成 it deals');
   assert.deepEqual(dealOf(content, taskOf('xunshan-songxin'), high, NOW).deal.levels, []);
 });
 

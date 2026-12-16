@@ -3,7 +3,7 @@
 //
 // The 小游戏池 and its 时辰 draw are gone (2026-12-09: the 小游戏抽屉, rules/drawer.mjs, deals one game at a time — Hanli:
 // 「冷却等其他的都从一个抽屉里出」). What stays: whether a board varies each play, his wins on it (a content pool deals its
-// next by them), and the 时辰 of a moment (观里的事's lean reads it).
+// next by them), and the 时辰 of a moment.
 import { dayKey, seedOf } from '../state.mjs';
 
 /* The 时辰 of a moment: 0 子 (23–1) … 6 午 (11–13), 7 未 (13–15) … 11 亥 (21–23); its start, its end, and the day it

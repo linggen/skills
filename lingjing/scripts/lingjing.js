@@ -40,7 +40,7 @@ import { travelHtml, wayOf, wayPoints } from './travel.js';
 import { drainAt, drainOf, trialNudge } from './beats.js';
 import { emergeFacts as seclusionFacts, focusName } from './seclude-facts.js';
 import { openStage } from './open-stage.js';
-import { gameOpen, popX, WORDS, say as fill, waitingLine, valueChoice, appearHtml, askBarHtml, bookPopHtml, gearChipHtml, readChipHtml, cardHtml, emergedHtml, handinHtml, panelActsHtml, trayHtml, trialToldHtml, clockOf, isShut, duelTitle, threadsAt, asideOpens, doorLine, trayHourChipHtml } from './cards.js';
+import { gameOpen, popX, WORDS, say as fill, waitingLine, valueChoice, appearHtml, askBarHtml, bookPopHtml, gearChipHtml, readChipHtml, cardHtml, emergedHtml, handinHtml, panelActsHtml, trayHtml, trialToldHtml, clockOf, isShut, duelTitle, threadsAt, asideOpens, doorLine } from './cards.js';
 import { ownSkip } from './stuck.js';
 import { fullOfferHtml, pouchHtml, spoilGearHtml } from './pouch.js';
 import { fantongKailu, kailuDockHtml, potLeft, potOff, potRuns } from './fantong-kailu.js';
@@ -1723,8 +1723,6 @@ const FOOT_CHIPS = {
   her: () => herTokenHtml(),
   festival: () => festChipHtml(),
   weather: () => wxChipHtml(wxHere(), { lang: lang(), open: view.wxOpen, sense: view.wxSense, note: view.wxNote, wind: PREVIEW.wind ?? look?.wind }),
-  // The 时辰 and when its three change (rules/pool.mjs), beside the sky.
-  hour: () => trayHourChipHtml(ctx()),
   books: () => shelfChipHtml(),
   // No 「事 N」 chip (Hanli 2026-11-04): 事 opens from the tray's 「全部 ›」 and every way that named it; the list itself stands
   // over the stage from here, and the queue's 「还有 N 件 ›」 keeps its place.
@@ -2526,7 +2524,7 @@ async function payWin(id) {
   keep({ doNote: r.ok ? null : refusal(r) });
   // Every win shows what it paid (古五, 2026-10-15: a board won moved only the strip): 修为 · 灵石 and the
   // thing granted stand as 所得, with the task's own line.
-  // 变着花样 (rules/happenings.mjs varietyAfter): the day's 3rd or 5th kind of game pays one small game more — in the same 所得.
+  // 变着花样 (rules/variety.mjs varietyAfter): the day's 3rd or 5th kind of game pays one small game more — in the same 所得.
   const v = varietyOwed(r), paid = v ? withVariety(r.paid, v) : r.paid;
   const line = [r.line, v?.line].filter(Boolean).join('\n') || null;
   if (r.ok && boardPaid({ ...r, paid })) keep({ spoils: { place: look?.place?.id ?? null, cards: [], items: boardItems(paid), paid, spent: [], line } });

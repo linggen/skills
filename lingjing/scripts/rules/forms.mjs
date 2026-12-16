@@ -1,14 +1,14 @@
-// rules/forms.mjs — the FORM a beast or a sparring partner is fought in, rotated (Hanli 2026-11-10's 观里的事 design: 「妖兽出没
+// rules/forms.mjs — the FORM a beast or a sparring partner is fought in, rotated (Hanli 2026-11-10's design: 「妖兽出没
 // and 切磋 rotate their FORM … declared in data, least-recent first. Keep their pay rules」). Part of the rules engine.
 //
-// worlds/<id>/happenings.json `forms.<event>`: `order` (the forms, the first the event's own), and per other form the
+// worlds/<id>/forms.json `<event>`: `order` (the forms, the first the event's own), and per other form the
 // creatures that may take it (`of`) and how it is played. A creature that may take only the event's own form is fought
 // in it as before. Otherwise the form is the one fought least recently at that event, never the one just fought —
 // from the save alone (`forms.<event> = { last, at: {form: iso}, n }`), so a reload or the other device meets the same.
 //
 // 妖兽出没 (rules/yaoshou.mjs): its own form is the card duel (world.mjs encounterOf); `wave` is a 守墙关 night of that one
 // beast's kind (the 兽潮's tide maker, games/tide.js, `open` only that kind), played as the event's board
-// (`forms.yaoshou.wave.task`, tasks/happenings.json). While the batch's fight is a wave the pool shows no duel (world.mjs
+// (`yaoshou.wave.task` of forms.json, tasks/world.json). While the batch's fight is a wave the pool shows no duel (world.mjs
 // encounterOf) and the tray opens the board; its win settles as the duel's would — the haunt table × the beast's day
 // share × the batch's share, its drops, its card, the 秘境令's chance, the batch slot (rules/tasks.mjs yaoshouWaveDone).
 import { seedOf } from '../state.mjs';
@@ -19,7 +19,7 @@ import { yaoshouPlace } from './yaoshou.mjs';
 import { levelOf } from './playpay.mjs';
 import { clampTo } from './power.mjs';
 
-const formsOf = (content, event) => content.happenings?.forms?.[event] ?? null;
+const formsOf = (content, event) => content.forms?.[event] ?? null;
 /* The forms a creature may be fought in at an event: the event's own first, then each that names it. */
 export function formsFor(content, event, cid) {
   const f = formsOf(content, event);

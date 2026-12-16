@@ -44,7 +44,7 @@ const pillNow = (st, os) => os.find(o => o.ok && o.action.kind === 'pill' && !o.
   || (o.pill.mana && st.you.hand.some(id => { const c = st.catalog?.[id]; return c && c.cost > st.you.mana && c.cost <= st.you.mana + o.pill.mana; }))));
 /* The plain line: a pill when it pays, the first card, the first body to strike, then the strike. It reaches for the 灵根术
    only where the strike is shut: casting it by the beast's rule made its playouts lose fights the 术 should not (the audit,
-   2026-12-11: tests/happenings' 妖兽出没 deals). `careful` and the lookahead weigh the 术 as any move. */
+   2026-12-11: the 妖兽出没 deals, tests/forms.test.mjs). `careful` and the lookahead weigh the 术 as any move. */
 export const plain = st => { const os = offers(st); return pillNow(st, os) ?? os.find(o => o.ok && o.action.kind === 'play') ?? os.find(o => o.ok && o.action.kind === 'attack') ?? os.find(o => o.ok && o.action.kind === 'power') ?? os.find(o => o.ok && o.action.kind === 'skill'); };
 const copyOf = simCopy; // battle.js: the fight copied to think on (its log left behind)
 export function playOut(st, line) {

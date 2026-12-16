@@ -17,7 +17,7 @@ const reg = JSON.parse(fs.readFileSync(new URL('../worlds/jiuding/games.json', i
 const rows = reg.games.filter((g) => g.id === 'qimai');
 const ladder = qm.ladderOf(reg);
 /* The story boards the kit keeps: task → level. Hanli 2026-12-09: 「先只保留2个把」 — the other 25 levels (and the three
-   today boards the 今 line replaced) are deleted from the registry, the story's tasks and the 时辰's happenings. */
+   today boards the 今 line replaced) are deleted from the registry, the story's tasks and what dealt them. */
 const STORY = {
   // 2026-10-27 (Hanli: 「调息的不太好玩, 能换成geometry dash那种蹦着躲避障碍的吗」 · 「现在的调息留2个就好」): two story boards keep the
   // breath — 洗髓 (00-sleep, the first night of the 吐纳经 and the pill) and 恬惔虚无 (09-shijie, the night before the

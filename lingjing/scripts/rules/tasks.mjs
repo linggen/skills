@@ -31,7 +31,7 @@ import { ladderHere } from './ladder.mjs';
 import { isMijingFight, keyDrop, mijingBoardDone, mijingBoardFree, mijingBoardHere, mijingDuel } from './mijing.mjs';
 import { isBout, qiecuoDone, qiecuoHere, qiecuoOver } from './qiecuo.mjs';
 import { yaoshouHere, yaoshouShare } from './yaoshou.mjs';
-import { claimedAt, happeningHosts } from './happenings.mjs';
+import { needsHold } from './seals.mjs';
 import { stampForm, waveHere, waveTask, yaoshouFormOf } from './forms.mjs';
 import { roundBoard, roundOf, roundOn } from './drawer-round.mjs';
 import { joinConverted } from './cap.mjs';
@@ -129,10 +129,8 @@ function hostedHere(content, state, id, now = new Date()) {
   // there, the drawer's card with it (rules/drawer.mjs drawerHeld 'sealed'), and the room's boards are how its stage gate is
   // earned — a declared exception (tests/drawer-lock.test.mjs).
   if (sealedOf(content, state) && standingToday(content, state, placeOf(content, state.place)).includes(id)) return true;
-  // …and where a place hosts it, when an errand in the book asks for it — or a happening of the 时辰 deals it there
-  // (观里的事, rules/happenings.mjs: its own draw, not the drawer's — the one declared exception, tests/drawer-lock.test.mjs).
-  if (!hostsNow(content, state, id, now)) return false;
-  return errandWants(content, state, id, state.place) || happeningHosts(content, state, id, now);
+  // …and where a place hosts it, when an errand in the book asks for it.
+  return hostsNow(content, state, id, now) && errandWants(content, state, id, state.place);
 }
 /* A hosted board that stands only once the story is there (`after`: a scene, Hanli 2026-11-10: 「也可以加一个地点刷其他主力游戏」 —
    演武场's 主力 practice from 古八 on): that scene behind him, or its chapter ended. Open always where it names none. */
@@ -140,23 +138,20 @@ export const hostedOpen = (content, state, t) => !t?.after || (state.done_scenes
   || Object.values(content.chapters).some(c => c.scenes?.[t.after] && (state.ended ?? []).includes(c.id));
 /* The place he stands hosts it now: what stands there (rules/rotation.mjs standingToday: its fixed boards) — or a board an
    errand in the book asks for: the day's of its pool, or any of its pool the errand names at this very place (a wall tag sends him
-   to 柴房's 华容道 on a day of another board: the tag is what stands it there). */
+   to 柴房's 赶黄鼠狼 on a day of another board: the tag is what stands it there). */
 function hostsNow(content, state, id, now) {
   const place = placeOf(content, state.place);
   if (standingToday(content, state, place).includes(id)) return true;
   if (poolToday(place, now).includes(id) && errandAsking(content, state, id, state.place)) return true;
-  // A board a happening deals here (rules/happenings.mjs): the one it deals now, lit this 时辰 — or any of its deals an errand
-  // asks for here (九节菖蒲's 看炉 at the 药园: the board folded into the happening is still where the errand sends him).
-  if (claimedAt(content, state.place, id) && errandAsking(content, state, id, state.place)) return true;
-  if (happeningHosts(content, state, id, now)) return true;
   return (place?.has?.games_pool?.from ?? []).includes(id) && Boolean(errandAsking(content, state, id, state.place, true));
 }
-/* A stall's board (tasks/world.json `stall: true`: the 秘境's 石室 boards): played where a
+/* A stall's board (tasks/world.json `stall: true`: the 秘境's 石室 boards, 师父传印's lesson and drill at the 讲堂): played where a
    place hosts it whenever he stands there, once a period, for its own pay — no
-   errand needed. An errand that wants it still takes it first (it pays the errand). */
+   errand needed. An errand that wants it still takes it first (it pays the errand). It stands only once the story has opened
+   it (`after`, hostedOpen) and while its gate holds (`needs`, a name rules/seals.mjs answers; none: always). */
 function stallHere(content, state, id, now) {
   const t = taskOf(content, id);
-  return Boolean(t?.stall && t.hosted) && hostsNow(content, state, id, now)
+  return Boolean(t?.stall && t.hosted) && hostedOpen(content, state, t) && needsHold(content, state, t.needs, now) && hostsNow(content, state, id, now)
     && !doneThisPeriod(content, state, id, now) && !errandWants(content, state, id, state.place);
 }
 const doneThisPeriod = (content, state, id, now) => {

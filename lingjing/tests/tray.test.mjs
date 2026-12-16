@@ -23,12 +23,19 @@ const BASE = (() => {
 })();
 const at = (place, extra = {}) => ({ ...structuredClone(BASE), quests: { ...(BASE.quests ?? {}), 'guan-shouchao': { done_at: START.toISOString() } },
   place, stamina: 100, stamina_at: NOW.toISOString(), ...extra });
+/* …and 古五's 秘境 opened, its 秘境令 in hand: away from the door the tray holds the walk there (「去石门 ›」) — the one 去X › row
+   there is (the walks 观里的事 once held went with it, 2026-12-16). */
+const PAST = (() => {
+  process.env.LINGJING_STAMINA_LIMIT = '0';
+  try { return playTo(content, newState(content, 'zh', START), 'wm-yaban', { now: START }).state; } finally { delete process.env.LINGJING_STAMINA_LIMIT; }
+})();
+const atKeyed = (place, extra = {}) => { const s = { ...structuredClone(PAST), place, stamina: 100, stamina_at: NOW.toISOString(), ...extra }; s.bag[content.mijing.key] = 2; return s; };
 /* A save that has played nothing is taken as begun in the 时辰 looked at: its own draw (an unplayed draw waits, rules/pool.mjs). */
 const trayOf = (s, now = NOW) => look(s.pool_played ? s : { ...s, created: now.toISOString() }, content, ctx(now)).tray ?? [];
 const draw = (l, extra = {}) => trayHtml({ look: l, lang: 'zh', words: WORDS.zh, qi: { st: 'full' }, ...extra });
 
 test('seclusion marks held tray actions, boards and the drawer\'s card, but leaves 问签 live', () => {
-  const s = at('waimen', { seclusion: { focus: 'progress', since: NOW.toISOString() } });
+  const s = atKeyed('waimen', { seclusion: { focus: 'progress', since: NOW.toISOString() } });
   const l = look(s, content, ctx());
   const divineRow = l.tray.find(e => e.id === 'divine');
   assert.equal(divineRow.held, undefined);
@@ -49,7 +56,7 @@ test('seclusion marks held tray actions, boards and the drawer\'s card, but leav
 
 test('one registry: 先放一放 is a facet of it; every tray kind declares itself there — the small games are the drawer\'s, not the tray\'s', () => {
   assert.deepEqual(ASIDE_KINDS.map((k) => k.kind), ['gongke', 'drawer', 'pool', 'seclusion', 'her']);
-  assert.deepEqual(PLAY_KINDS.filter((k) => k.tray && k.in !== 'shi').map((k) => k.kind), ['pool', 'seclusion', 'her', 'happening', 'mijing']);
+  assert.deepEqual(PLAY_KINDS.filter((k) => k.tray && k.in !== 'shi').map((k) => k.kind), ['pool', 'seclusion', 'her', 'mijing']);
   // What the 事 book lists stays there only (Hanli 11-02: 「在事里有的, 是否不用放下面显示?」): the tray holds games.
   assert.deepEqual(PLAY_KINDS.filter((k) => k.in === 'shi').map((k) => k.kind), ['errands', 'chance', 'visitor']);
   for (let h = 1; h < 24; h += 2) {
@@ -62,7 +69,7 @@ test('one registry: 先放一放 is a facet of it; every tray kind declares itse
 });
 
 test('each entry: what it is, where, and its button — 开局 here, 去X › a walk away', () => {
-  const s = at('waimen');
+  const s = atKeyed('waimen');
   const rows = trayOf(s);
   // 问卦 opens anywhere, no place.
   const qian = rows.find((x) => x.id === 'divine');
@@ -94,7 +101,7 @@ test('exclusions: a card on the stage, a game done for today, a road Move refuse
   assert.equal(cast.result.ok, true, JSON.stringify(cast.result).slice(0, 200));
   assert.equal(trayOf(cast.state).find((e) => e.id === 'divine'), undefined);
   // A road refused: the book set aside, nothing walks (Move waits for it) — the entries stay, without the walk.
-  const held = trayOf({ ...at('shanlu'), aside: { scene: BASE.scene, items: [], i: 0, j: 0 } });
+  const held = trayOf({ ...atKeyed('shanlu'), aside: { scene: BASE.scene, items: [], i: 0, j: 0 } });
   assert.ok(held.length);
   assert.ok(held.every((e) => e.act !== 'go'), JSON.stringify(held.map((e) => [e.id, e.act])));
 });

@@ -105,7 +105,7 @@
   "icons": ["物","丹","符","印","诀","兽"],
   "items": [{"title":"物品","kinds":["物"]},{"title":"丹药","kinds":["丹"]},{"title":"妖兽","kinds":["兽"]}],
   "skills": [{"title":"符","kinds":["符"]},{"title":"印 · 结印","kinds":["印"]},{"title":"诀 · 身法","kinds":["诀"]}],
-  "task_files": ["world","h08","h09","h11","happenings"],
+  "task_files": ["world","h08","h09","h11"],
   "_beside": "The small games met beside the story that no level card stands for (Hanli 2026-12-14: 问签 moves to the 剧情 view): the daily one out of the drawer (`daily`: an id the `her` kind of rules/aside.mjs PLAY_KINDS opens — 问签 `divine`), a card in the 剧情 view at the end of the 回 that first opens it (tupu-catalog.js besideCards; tests/tupu-beside.test.mjs). Never 闭关 (「闭关不算小游戏」). The 游戏 view's 抽屉 section is gone (Hanli 2026-12-15: 「抽屉应该从大部分小游戏里抽取. 可以在图谱页拿掉这一个section. 只有少数不进抽屉. 比如抽签, 灵田」): the drawer deals the games the view already lists.",
   "beside": [
    {"id":"divine","name":{"zh":"问签","en":"Drawing a lot"},"what":{"zh":"每天摇一支签，读一卦","en":"A lot a day, and its reading"},"where":{"zh":"每日一签","en":"A lot a day"},"daily":"divine","scene":"00-waimen","first":"古3","realm":"qi-zero"}

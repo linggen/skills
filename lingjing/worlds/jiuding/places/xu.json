@@ -677,7 +677,9 @@
     0.8432,
     0.4046
    ],
-   "has": {},
+   "has": {
+    "games": ["chuanyin-lesson", "chuanyin-drill", "chuanyin-step"]
+   },
    "line": {
     "zh": "外门的讲堂：一排排矮桌，褚先生的山羊胡子一翘一翘。每日辰时上课。",
     "en": "The outer court's lecture hall: rows of low desks, and Master Chu's goat beard bobbing. Lessons every morning at the hour of the dragon."

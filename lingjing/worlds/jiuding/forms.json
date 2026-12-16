@@ -1,0 +1,24 @@
+{
+ "version": 1,
+ "_about": "The FORM a fight takes, rotated (rules/forms.mjs, first kept in happenings.json, which went 2026-12-16 with 观里的事; Hanli 11-10: 妖兽出没 and 切磋 keep their clocks and pay, their FORM rotates by the creature's kind, least-recent first). `order`: the forms, the first the event's own; each other form names the creatures that may take it (`of`) and how it is played. 妖兽出没: the card duel, or a 守墙关 wave of the beast's own kind (the four kinds the wall's tide maker knows: 野猪 · 狰 · 犰狳 · 鬿雀). 切磋: 格斗 only this batch — a card duel with 秦雁 (creatures.json foe-shijie) needs a duel door for the bout on both clients, the second batch's.",
+ "yaoshou": {
+  "order": [
+   "duel",
+   "wave"
+  ],
+  "wave": {
+   "task": "yaoshou-wave",
+   "of": [
+    "yezhu",
+    "zheng",
+    "qiuyu",
+    "qique"
+   ]
+  }
+ },
+ "qiecuo": {
+  "order": [
+   "fighter"
+  ]
+ }
+}

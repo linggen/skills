@@ -17,7 +17,6 @@ import { strengthen } from './strengthen.mjs';
 import { allPlaces, sceneOf } from './world.mjs';
 import { sideLine } from './hui.mjs';
 import { entryGate, stageGate } from './gates.mjs';
-import { happeningTray } from './happenings.mjs';
 
 const MAX_PLAYS = 200;
 
@@ -93,18 +92,6 @@ function boardHere(content, state, kept, now) {
   return paying.sort((a, b) => (b.pays?.progress ?? 0) - (a.pays?.progress ?? 0))[0] ?? null;
 }
 
-/* A happening lit this 时辰 (rules/happenings.mjs) and not yet gone to, on his map: the one where he stands first (it opens its
-   game), else the first of the draw. `{ kind: 'happening', id, title: 「place · who」, place, here, task?, game_title? }`. */
-function happeningNext(content, state, kept, now) {
-  if (boardHere(content, state, kept, now)) return null; // a board standing here that still pays keeps its place (the old order)
-  const rows = happeningTray(content, state, now);
-  const e = rows.find(x => x.at === here(kept) && x.task) ?? rows.find(x => x.at !== here(kept)) ?? null;
-  if (!e) return null;
-  const at = allPlaces(content).find(p => p.id === e.at);
-  return { kind: 'happening', id: e.happening, title: e.title, place: at ? placeRef({ id: at.id, name: at.name }) : { id: e.at, name: e.title }, here: Boolean(e.task),
-    ...(e.task ? { task: e.task, game_title: e.game_title } : {}), ...(e.say ? { say: e.say } : {}) };
-}
-
 /* The ranking — Hanli's order, the first that has anything wins. Each returns a fact or null. */
 const NEXT = [
   // 1 · the story: set aside → 接着读; the way on open → walk it. (A passage owed the page tells by itself: the 主页
@@ -124,10 +111,8 @@ const NEXT = [
     const t = boardHere(c, s, k, now);
     return t && (t.pays?.progress ?? 0) >= short ? { kind: 'board', id: t.id, title: t.title, progress: t.pays.progress, enough: true } : null;
   },
-  // 3 · the place's beast waiting here; then — no story step, no hand-in, no beast — a happening lit this 时辰 (观里的事,
-  //     Hanli 11-11: 「下一步」 names it, place · who · 去) ahead of an ordinary errand.
+  // 3 · the place's beast waiting here, ahead of an ordinary errand.
   (c, s, k) => { const e = k.place?.encounter; return e?.game && !(e.won || e.withdrawn || e.tamed) ? { kind: 'fight', id: e.game.id, title: e.creature?.name ?? null } : null; },
-  (c, s, k, now) => happeningNext(c, s, k, now),
   // …something to do here: an errand's count met here, a board that still pays well, an errand to take.
   (c, s, k) => {
     const q = (k.book ?? []).find(b => !b.ready && !b.chore && b.where?.id === here(k));

@@ -139,8 +139,8 @@ test('the 讲堂\'s 草人 (Hanli 2026-12-13): eight rungs and a top of three ha
   assert.deepEqual(rungs.map((l) => l.key), Array.from({ length: 8 }, (_, i) => `caoren-${i + 1}`));
   const series = JSON.parse(readFileSync(join(root, 'worlds/jiuding/games.json'), 'utf8')).series.zhazhai;
   assert.deepEqual(series.levels.filter((l) => l.lane === 'jiangtang').map((l) => l.id), [...rungs.map((l) => l.key), 'caoren-top']);
-  assert.deepEqual(series.lanes['jiangtang-shifa'], ['jiangtang'], 'the 讲堂早课 deals the 草人 lane');
-  const task = JSON.parse(readFileSync(join(root, 'worlds/jiuding/tasks/happenings.json'), 'utf8')).tasks.find((t) => t.id === 'jiangtang-shifa');
+  assert.deepEqual(series.lanes['jiangtang-shifa'], ['jiangtang'], 'the 草人 task keeps its lane');
+  const task = JSON.parse(readFileSync(join(root, 'worlds/jiuding/tasks/world.json'), 'utf8')).tasks.find((t) => t.id === 'jiangtang-shifa');
   assert.equal(task.game, 'zhazhai');
   // The first rung is stones (before 古六 he has no spell); each next one adds one throw, the five in the book's order
   // (06-第六回: 火弹 · 冰锥 · 金刃 · 木藤 · 土墙), then all five, then the sword (古七).

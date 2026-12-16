@@ -9,7 +9,7 @@ const page = fs.readFileSync(new URL('../scripts/lingjing.js', import.meta.url),
 const body = (name) => page.slice(page.indexOf(`function ${name}(`), page.indexOf('\n}\n', page.indexOf(`function ${name}(`)));
 
 test('a board won stands its 所得: the pay, the item, the line', () => {
-  // The pay — and 变着花样's on it when that play reached the day's 3rd or 5th kind (rules/happenings.mjs) — and the line.
+  // The pay — and 变着花样's on it when that play reached the day's 3rd or 5th kind (rules/variety.mjs) — and the line.
   assert.match(body('payWin'), /const v = varietyOwed\(r\), paid = v \? withVariety\(r\.paid, v\) : r\.paid;/);
   assert.match(body('payWin'), /const line = \[r\.line, [^\n]*\]\.filter\(Boolean\)\.join\('\\n'\) \|\| null;/);
   assert.match(body('payWin'), /if \(r\.ok && boardPaid\(\{ \.\.\.r, paid \}\)\) keep\(\{ spoils: \{[^}]*paid, spent: \[\], line \} \}\)/);

@@ -1,6 +1,6 @@
 // lesson.js — 师父传印 on the page: the master's weekly lesson (看 · 跟 · 考), the daily drill (a chain of the seals he has
 // learned) and the errand's lesson step (Hanli 2026-11-10: 「结印是亮点」 · 「可以，按这个做」). Mounted by games/jieyin.js when a
-// deal asks `lv: 'lesson' | 'drill' | 'step'` (tasks/happenings.json chuanyin-*). What to teach is the rules' (the `seals`
+// deal asks `lv: 'lesson' | 'drill' | 'step'` (tasks/world.json chuanyin-*). What to teach is the rules' (the `seals`
 // verb, through the host's seams in `data`: sealBook · sealed · shared); how the steps go is flow.js; this draws them.
 //
 // THE CAMERA OR NONE (Hanli's hard rule: 「不开摄像头也要能完成」). Camera: the hand hint and the judge as the 讲堂 level

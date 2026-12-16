@@ -181,7 +181,6 @@ function luoshuPlaces(content) {
   const places = tasks.map((id) => `task ${id}`);
   if (content.games.series?.luoshu) places.push('series.luoshu');
   for (const r of content.games.games) if (r.id === 'luoshu' && !tasks.includes(r.task)) places.push(`games.json row → ${r.task}`);
-  for (const h of content.happenings?.happenings ?? []) for (const d of h.deals ?? []) if (tasks.includes(d.task)) places.push(`happening ${h.id}`);
   for (const r of content.levels?.levels ?? []) if (r.game === 'luoshu' && !tasks.includes(r.story?.task)) places.push(`levels ${r.id}`);
   return places.sort();
 }
@@ -193,7 +192,6 @@ test('洛书 appears only at its story boards: 二试 and the 水底 lock — on
   for (const id of LUOSHU_BOARDS) assert.ok(content.levels.levels.some((r) => r.game === 'luoshu' && r.story?.task === id && !r.story.cut), `${id} is a story cell`);
   // a third place, each way one could come back, is caught
   const seeded = [
-    (c) => { c.happenings.happenings[0].deals.push({ task: 'gate-luoshu' }); },
     (c) => { c.tasks.tasks.push({ id: 'luoshu', kind: 'board', game: 'luoshu', period: 'day', hosted: true }); },
     (c) => { c.games.series.luoshu = { score: 'blanks', levels: [] }; },
   ];

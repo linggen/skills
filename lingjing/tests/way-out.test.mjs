@@ -76,7 +76,7 @@ test('the page: ✕ is the skip path for each kind (a chosen board leaves, the r
 test('no rule takes 留 any more: `task keep` is no action, and nothing counts it as a play', () => {
   const tasks = read('../scripts/rules/tasks.mjs');
   assert.doesNotMatch(tasks, /function keepOrPut\(|args\.action === 'keep'/);
-  assert.match(read('../scripts/rules/happenings.mjs'), /const PLAYS = new Set\(\['done', 'lost', 'leave', 'skip'\]\);/);
+  assert.doesNotMatch(read('../scripts/rules/drawer-games.mjs'), /'keep'/, 'the drawer\'s ends: done, lost, leave, skip only');
 });
 
 test('a story fight\'s card and a scene\'s riddle: ✕ from the first moment, the pass (Hanli 11-03: no stuck waits anywhere)', () => {

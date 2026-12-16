@@ -9,8 +9,6 @@ import os from 'node:os';
 import { loadContent } from '../scripts/content.mjs';
 import { migrate, newState, threshold } from '../scripts/state.mjs';
 import { look, VERBS } from '../scripts/rules.mjs';
-import { drawAt, dealOf, happeningTray, metKinds } from '../scripts/rules/happenings.mjs';
-import { BRANCH, shichenOf } from '../scripts/rules/pool.mjs';
 import { playGrant, storyPlay } from '../scripts/rules/playpay.mjs';
 import { bookView, cardView, daysSince, drillRows, heldOf, lessonRow, levelAt, planView, powerAt, seals } from '../scripts/rules/seals.mjs';
 import { begin, castsOf, confirm, figuresOf, left, next as nextStep, offerTap, switchTo, tick, trayOf, wanted } from '../scripts/games/jieyin/flow.js';
@@ -140,52 +138,53 @@ test('the drill: dealt only with two seals learned; two or three of them, the sa
   assert.deepEqual(castsOf(plan), rows.map((r) => r.id));
 });
 
-test('the happening deals them: the lesson first while it is due, the drill after, the errand\'s step never — and each pays its own games, once a deal', () => {
-  const all = (s, now) => (cfg ? content.happenings.happenings.find((h) => h.id === 'jiangtang-zaoke') : null) && dealOf(content, s, content.happenings.happenings.find((h) => h.id === 'jiangtang-zaoke'), shichenOf(now), 'mac', metKinds(content, s));
-  assert.ok(metKinds(content, at()).has('jieyin'), 'the 讲堂 lesson behind him: 结印 is met');
-  const due = all(at(), DAY(12, 9));
-  assert.equal(due?.task, 'chuanyin-lesson', 'due: the lesson, ahead of the rotation');
+/* What the 讲堂 stands with at `now`: the master's boards, off Look's tasks (the stalls of tasks/world.json — rules/tasks.mjs
+   stallHere reads their `after` and `needs`, rules/seals.mjs answers the gate); one handed in today is listed done, not standing. */
+const standing = (s, now = NOW) => look(s, content, { now, quests: [] }).tasks.filter((x) => x.id.startsWith('chuanyin-') && x.status !== 'done').map((x) => x.id);
+
+test('the 讲堂 offers them: the lesson while it is due, the drill with two learned, the errand\'s step never — and each pays its own games, once a day', () => {
+  assert.deepEqual(standing(at(), DAY(12, 9)), ['chuanyin-lesson', 'chuanyin-drill'], 'due and two learned: both stand, the step is only asked for');
   const learned = run(at(), { action: 'learn', id: 'bingzhui', how: 'hands' }).state;
-  assert.equal(all(learned, DAY(12, 9))?.task, 'chuanyin-lesson', 'passed this morning: still the deal that was made (its win is counted where it stands)');
-  const next = all(learned, DAY(13, 9));
-  assert.notEqual(next?.task, 'chuanyin-lesson', 'the day after: the week is not out');
-  assert.ok(['chuanyin-drill', 'jiangtang-shifa'].includes(next?.task));
-  for (const day of [12, 13, 20]) for (const s of [at(), learned]) assert.notEqual(all(s, DAY(day, 9))?.task, 'chuanyin-step', 'the step is only ever asked for');
+  assert.ok(standing(learned, DAY(12, 9)).includes('chuanyin-lesson'), 'passed this morning: the board stands until it is handed in');
+  assert.deepEqual(standing(learned, DAY(13, 9)), ['chuanyin-drill'], 'the day after: the week is not out, the drill stands');
+  assert.deepEqual(standing(learned, DAY(18, 9)), ['chuanyin-drill'], 'six days on: the week is not out');
+  assert.ok(standing(learned, DAY(19, 9)).includes('chuanyin-lesson'), 'the seventh: the next lesson');
+  for (const day of [12, 13, 20]) for (const s of [at(), learned]) assert.ok(!standing(s, DAY(day, 9)).includes('chuanyin-step'), 'the step is only ever asked for');
   // pay: the lesson three small games, the drill one — in place of the board's own minutes (rules/playpay.mjs playGrant `own`)
   for (const [id, games] of [['chuanyin-lesson', 3], ['chuanyin-drill', 1], ['chuanyin-step', 1]]) assert.deepEqual(content.tasks.tasks.find((x) => x.id === id).own, { games }, `${id}: its pay declared in small games`);
-  let lesson = null;
-  for (let d = 12; d < 26 && !lesson; d += 1) for (const h of [6, 8, 10]) {
-    const now = DAY(d, h), s = at('jiangtang');
-    if (happeningTray(content, s, now).some((e) => e.happening === 'jiangtang-zaoke')) { lesson = { now, s }; break; }
-  }
-  assert.ok(lesson, '讲堂早课 lights within a fortnight');
-  const ctx = { now: lesson.now, quests: [] };
-  const tray = happeningTray(content, lesson.s, lesson.now).find((e) => e.happening === 'jiangtang-zaoke');
-  assert.equal(tray.task, 'chuanyin-lesson');
-  const won = VERBS.win(lesson.s, content, ctx, { id: 'chuanyin-lesson' });
+  const now = DAY(12, 9), s = at('jiangtang'), ctx = { now, quests: [] };
+  const won = VERBS.win(s, content, ctx, { id: 'chuanyin-lesson' });
   assert.equal(won.result.ok, true, JSON.stringify(won.result));
   const done = VERBS.task(won.state, content, ctx, { action: 'done', id: 'chuanyin-lesson' });
   assert.equal(done.result.ok, true, JSON.stringify(done.result));
-  const unit = storyPlay(content, lesson.s);
+  const unit = storyPlay(content, s);
   assert.ok(Math.abs(done.result.paid.progress - 3 * unit) <= 3, `three small games' worth: ${done.result.paid.progress} vs 3 × ${unit}`);
-  assert.ok(done.state.happen.at['jiangtang-zaoke'], 'the happening is gone to');
+  assert.ok(!standing(done.state, now).includes('chuanyin-lesson'), 'handed in: the day\'s stall is spent');
+  assert.equal(VERBS.task(done.state, content, ctx, { action: 'done', id: 'chuanyin-lesson' }).result.ok, false, 'and pays no second time');
 });
 
-test('the week\'s lesson is kept after hours: drawable in any waking 时辰 while it is due and dealt first; not due, 讲堂 stays morning-only', () => {
-  const lit = (st, now) => happeningTray(content, st, now).find((e) => e.happening === 'jiangtang-zaoke');
-  const evenings = [];
-  for (let d = 12; d < 26; d += 1) for (const h of [12, 15, 18, 20, 22]) evenings.push(DAY(d, h));
-  const due = at('jiangtang'), hit = evenings.map((now) => ({ now, e: lit(due, now) })).filter((x) => x.e);
-  assert.ok(hit.length, 'due: the lesson is lit in an afternoon or evening 时辰 within a fortnight');
-  for (const { now, e } of hit) {
-    assert.equal(e.task, 'chuanyin-lesson', 'after hours it deals the lesson, nothing else');
-    const row = content.happenings.happenings.find((h) => h.id === 'jiangtang-zaoke');
-    assert.ok(row.deals.find((x) => x.task === 'chuanyin-lesson').say.some((l) => l.zh === e.say || l.en === e.say), `its own reason after hours: ${e.say}`);
-    assert.ok(!row.when.includes(BRANCH[shichenOf(now).i]), 'outside the row\'s morning');
-  }
+test('the lesson stands at any hour while it is due, and only then: not due, the 讲堂 holds the drill alone', () => {
+  for (const h of [6, 9, 12, 15, 18, 20, 22]) assert.ok(standing(at('jiangtang'), DAY(12, h)).includes('chuanyin-lesson'), `due: ${h}时`);
   const learned = run(at(), { action: 'learn', id: 'bingzhui', how: 'hands' }).state;
-  for (let d = 13; d < 19; d += 1) for (const h of [12, 15, 18, 20, 22]) assert.equal(lit(learned, DAY(d, h)), undefined, `not due (day ${d} ${h}h): 讲堂 stays morning-only`);
-  assert.deepEqual(content.happenings.happenings.find((h) => h.id === 'jiangtang-zaoke').deals.find((x) => x.task === 'chuanyin-lesson').when, BRANCH.slice(3), 'the lesson\'s own `when` is every waking 时辰, 卯–亥');
+  for (let d = 13; d < 19; d += 1) for (const h of [9, 15, 22]) assert.ok(!standing(learned, DAY(d, h)).includes('chuanyin-lesson'), `not due (day ${d} ${h}h)`);
+});
+
+test('the story opens it (2026-12-16): before 古六\'s 讲堂三日 is behind him the 讲堂 stands with no lesson and no drill; after it, the next lesson can be taken', () => {
+  const task = (id) => content.tasks.tasks.find((x) => x.id === id);
+  assert.equal(task('chuanyin-lesson').after, 'wm-qianye');
+  assert.equal(task('chuanyin-drill').after, 'wm-qianye');
+  assert.ok(content.chapters['00-waimen'].scenes['wm-qianye'].show.some((c) => c.card === 'board' && c.id === 'qianye-qiajue'), 'the scene is the one where 褚先生 teaches the hands');
+  const inside = at('jiangtang', { chapter: '00-waimen', scene: 'wm-qianye', ended: ['00-prologue'], done_scenes: [], marks: [] });
+  // the book alone would call a lesson due even here (the first seal has no gate): the offer is what holds it back
+  assert.equal(lessonRow(content, inside, NOW)?.id, 'feijian');
+  assert.deepEqual(standing(inside, NOW), [], 'before the beat: nothing');
+  const after = { ...inside, done_scenes: ['wm-qianye'], marks: ['qiajue-tight'] };
+  assert.equal(lessonRow(content, after, NOW)?.id, 'bingzhui', 'the beat taught the first two');
+  assert.deepEqual(standing(after, NOW), ['chuanyin-lesson', 'chuanyin-drill']);
+  const learned = VERBS.win(after, content, { now: NOW, quests: [] }, { id: 'chuanyin-lesson' });
+  assert.equal(learned.result.ok, true, JSON.stringify(learned.result));
+  // the chapter ending carries it too (a save that passed the scene by the chapter)
+  assert.ok(standing({ ...inside, ended: ['00-prologue', '00-waimen'], marks: ['qiajue-loose'] }, NOW).includes('chuanyin-lesson'));
 });
 
 test('mastery: thresholds in the data, a tapped cast half a camera one, and it never drops', () => {
@@ -399,18 +398,18 @@ test('old saves load: the book is derived (the story\'s seeds at 生, undated), 
   assert.deepEqual(seeded, ['zhishi-09year.json'], 'fixtures with the 讲堂 behind them seed the book');
 });
 
-test('the 讲堂 card on the Look tray: the lesson is a happening\'s deal like any other (the title the player reads, in the book\'s voice)', () => {
+test('the 讲堂\'s boards: three tasks of the master\'s, stalls at the place the story opens (the title the player reads, in the book\'s voice)', () => {
   const t = content.tasks.tasks.filter((x) => x.id.startsWith('chuanyin-'));
   assert.equal(t.length, 3);
   for (const x of t) {
-    assert.ok(x.hosted && x.kind === 'board' && x.game === 'jieyin' && x.own?.games > 0, x.id);
+    assert.ok(x.hosted && x.stall && x.kind === 'board' && x.game === 'jieyin' && x.own?.games > 0, x.id);
     assert.ok(zhLen(x.title.zh) <= 20 && x.title.en && x.how.zh && x.how.en && x.done_line.zh && x.done_line.en, x.id);
   }
-  const h = content.happenings.happenings.find((x) => x.id === 'jiangtang-zaoke');
-  assert.deepEqual(h.deals.map((d) => d.task), ['jiangtang-shifa', 'chuanyin-lesson', 'chuanyin-drill', 'chuanyin-step']);
-  assert.equal(h.who, cfg.master.who, 'the master is 褚先生, who already holds the lesson');
-  assert.equal(content.people.people.find((p) => p.id === cfg.master.who).name.zh, '褚先生');
-  assert.ok(drawAt && look);
+  assert.deepEqual(t.map((x) => [x.id, x.needs ?? null]), [['chuanyin-lesson', 'seals.lesson'], ['chuanyin-drill', 'seals.drill'], ['chuanyin-step', 'seals.step']]);
+  const place = Object.values(content.places).flatMap((d) => d.places).find((p) => p.id === cfg.master.place);
+  assert.deepEqual(place.has.games, t.map((x) => x.id), 'the 讲堂 hosts the three');
+  assert.equal(content.people.people.find((p) => p.id === cfg.master.who).name.zh, '褚先生', 'the master is 褚先生, who already holds the lesson');
+  assert.equal(content.happenings, undefined, 'no 观里的事 deals them any more (2026-12-16)');
 });
 
 /* ── The chain errand's step (quests/guan.json guan-jiujie-4a) ── */
@@ -519,44 +518,21 @@ test('the 印谱 sheet: a learned seal in full with its figures and strength, an
   assert.match(pouchHtml({ lang: 'zh', gear: { ...g1, bag: [], cards: [] }, look: {}, words: {}, sealBook: book }, { pane: 'seals' }), /火弹印 · 熟/);
 });
 
-test('the order the page keeps — the seal learned first, the board\'s win counted after — still counts at the 讲堂 (the day\'s deal stands once the lesson is passed)', () => {
-  let lesson = null;
-  for (let d = 12; d < 26 && !lesson; d += 1) for (const h of [6, 8, 10]) {
-    const now = DAY(d, h), s = at('jiangtang');
-    if (happeningTray(content, s, now).some((e) => e.happening === 'jiangtang-zaoke' && e.task === 'chuanyin-lesson')) { lesson = { now, s }; break; }
-  }
-  assert.ok(lesson, 'the lesson stands at the 讲堂 within a fortnight');
-  const ctx = { now: lesson.now, quests: [] };
-  const learned = VERBS.seals(lesson.s, content, ctx, { action: 'learn', id: 'bingzhui', how: 'tap' });
+test('the order the page keeps — the seal learned first, the board\'s win counted after — still counts at the 讲堂, and the lesson is not offered again the same day', () => {
+  const now = DAY(12, 6), ctx = { now, quests: [] }, s0 = at('jiangtang');
+  assert.ok(standing(s0, now).includes('chuanyin-lesson'));
+  const learned = VERBS.seals(s0, content, ctx, { action: 'learn', id: 'bingzhui', how: 'tap' });
   assert.equal(learned.result.ok, true);
+  assert.ok(standing(learned.state, now).includes('chuanyin-lesson'), 'passed and not yet handed in (the app closed between): still the board that was offered');
   const won = VERBS.win(learned.state, content, ctx, { id: 'chuanyin-lesson' });
-  assert.equal(won.result.ok, true, `the win is counted where the deal stands: ${JSON.stringify(won.result)}`);
+  assert.equal(won.result.ok, true, JSON.stringify(won.result));
   const done = VERBS.task(won.state, content, ctx, { action: 'done', id: 'chuanyin-lesson' });
   assert.equal(done.result.ok, true, JSON.stringify(done.result));
   assert.ok(done.result.paid.progress > 0);
-  assert.ok(done.state.happen.at['jiangtang-zaoke'] && done.state.happen.last === 'chuanyin-lesson', 'the happening is gone to');
   assert.ok(done.state.seals.book.bingzhui, 'and the seal is in the book');
-  // played through, the lesson is not dealt a second time the same day for another seal
-  assert.notEqual(happeningTray(content, done.state, lesson.now).find((e) => e.happening === 'jiangtang-zaoke')?.task, 'chuanyin-lesson');
-});
-
-test('the lesson played through is not dealt again the same day: 卯 lesson, 辰 and 巳 something else (the stamp, not the last game, ends it)', () => {
-  const h = content.happenings.happenings.find((x) => x.id === 'jiangtang-zaoke');
-  const deal = (s, now) => dealOf(content, s, h, shichenOf(now), 'mac', metKinds(content, s))?.task;
-  const s0 = at('jiangtang');
-  assert.equal(deal(s0, DAY(12, 6)), 'chuanyin-lesson');
-  const ctx = { now: DAY(12, 6), quests: [] };
-  const learned = VERBS.seals(s0, content, ctx, { action: 'learn', id: 'bingzhui', how: 'tap' }).state;
-  const won = VERBS.win(learned, content, ctx, { id: 'chuanyin-lesson' });
-  const played = VERBS.task(won.state, content, ctx, { action: 'done', id: 'chuanyin-lesson' }).state;
-  // the day's other games go by (any of them overwrites `happen.last`): the lesson still does not come back
-  const later = { ...played, happen: { ...played.happen, last: 'jiangtang-shifa' } };
-  for (const hour of [8, 10]) assert.notEqual(deal(later, DAY(12, hour)), 'chuanyin-lesson', `${hour}时: not again`);
-  assert.notEqual(deal(played, DAY(12, 7)), 'chuanyin-lesson');
-  assert.notEqual(deal(later, DAY(18, 9)), 'chuanyin-lesson', 'six days on: the week is not out');
-  assert.equal(deal(later, DAY(19, 9)), 'chuanyin-lesson', 'the seventh: the next lesson');
-  // …but a lesson passed and not yet played through (the app closed between) is still the deal that was made
-  assert.equal(deal(learned, DAY(12, 6)), 'chuanyin-lesson');
+  for (const hour of [6, 8, 10, 20]) assert.ok(!standing(done.state, DAY(12, hour)).includes('chuanyin-lesson'), `${hour}时: not again the same day`);
+  assert.ok(!standing(done.state, DAY(18, 9)).includes('chuanyin-lesson'), 'six days on: the week is not out');
+  assert.ok(standing(done.state, DAY(19, 9)).includes('chuanyin-lesson'), 'the seventh: the next lesson');
 });
 
 test('a kit starts without waiting on the rules: a book that never answers costs the start a moment, never the game', async () => {
@@ -610,16 +586,11 @@ test('through the real door: the CLI plays plan, learn, cast and book on a temp 
   } finally { fs.rmSync(data, { recursive: true, force: true }); }
 });
 
-test('the drill pays one small game\'s worth at a lit 时辰, then it is gone from the row; a second play of it the same day pays as the first (2026-12-09)', () => {
+test('the drill pays one small game\'s worth, then it is spent for the day; a second play of it the same day pays as the first (2026-12-09)', () => {
   const week = new Date(2026, 10, 9, 9).toISOString(); // a seal learned three days ago: the lesson is not due, the drill is
-  const s0 = at('jiangtang', { seals: { book: { bingzhui: { at: week, via: 'lesson', hp: 2 } } }, happen: { kinds: { zhazhai: new Date(2026, 10, 12, 5).toISOString() } } });
-  let lit = null;
-  for (let d = 12; d < 26 && !lit; d += 1) for (const h of [6, 8, 10]) {
-    const now = DAY(d, h);
-    const row = happeningTray(content, s0, now).find((e) => e.happening === 'jiangtang-zaoke');
-    if (row?.task === 'chuanyin-drill') { lit = { now, s: { ...s0, stamina_at: now.toISOString() } }; break; }
-  }
-  assert.ok(lit, 'the drill stands at the 讲堂 within a fortnight');
+  const s0 = at('jiangtang', { seals: { book: { bingzhui: { at: week, via: 'lesson', hp: 2 } } } });
+  const now = DAY(12, 9), lit = { now, s: { ...s0, stamina_at: now.toISOString() } };
+  assert.deepEqual(standing(lit.s, now), ['chuanyin-drill'], 'the drill stands at the 讲堂');
   const ctx = { now: lit.now, quests: [] };
   const won = VERBS.win(lit.s, content, ctx, { id: 'chuanyin-drill' });
   assert.equal(won.result.ok, true, JSON.stringify(won.result));
@@ -627,7 +598,7 @@ test('the drill pays one small game\'s worth at a lit 时辰, then it is gone fr
   assert.equal(done.result.ok, true, JSON.stringify(done.result));
   const unit = storyPlay(content, lit.s);
   assert.ok(Math.abs(done.result.paid.progress - unit) <= 2, `one small game: ${done.result.paid.progress} vs ${unit}`);
-  assert.ok(!happeningTray(content, done.state, lit.now).some((e) => e.happening === 'jiangtang-zaoke'), 'gone from the row for the 时辰');
+  assert.deepEqual(standing(done.state, lit.now), [], 'spent for the day');
   assert.equal(done.state.plays.ids['chuanyin-drill'], 1, 'counted once');
   const again = playGrant(content, done.state, 'chuanyin-drill', content.tasks.tasks.find((t) => t.id === 'chuanyin-drill'), lit.now);
   assert.ok(Math.abs(again.progress - unit) <= 2, `a second play the same day pays as the first: ${again.progress} vs ${unit}`);

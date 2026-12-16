@@ -13,8 +13,7 @@ import { gamesToday, lapseWall, poolToday, wallPosts, wallToday } from '../scrip
 
 process.env.LINGJING_STAMINA_LIMIT ??= '1';
 const content = loadContent();
-// A world without 观里的事 (the 观's boards are its happenings' since 2026-11-10).
-const plain = { ...content, happenings: null };
+const plain = content;
 const SAVE = JSON.parse(fs.readFileSync(new URL('./fixtures/saves/waimen.json', import.meta.url), 'utf8'));
 const day = (n, h = 10) => new Date(2026, 9, 27 + n, h);
 const ctx = (now) => ({ now, quests: [] });

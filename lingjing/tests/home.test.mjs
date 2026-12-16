@@ -11,7 +11,6 @@ import { newState } from '../scripts/state.mjs';
 import { playTo } from '../scripts/rules/progress.mjs';
 import { VERBS, look, move, quest, task } from '../scripts/rules.mjs';
 import { homeOf, playsFor } from '../scripts/rules/home.mjs';
-import { happeningTray } from '../scripts/rules/happenings.mjs';
 import { placeOf } from '../scripts/rules/world.mjs';
 import { chorePlay, playGrant } from '../scripts/rules/playpay.mjs';
 import { stageCards, stageSlots, withNext } from '../scripts/stage.mjs';
@@ -20,7 +19,7 @@ import { heldDoor } from './held-door.mjs';
 
 const content = loadContent();
 // 柴房后面 without its board (tests/held-door.mjs): the way into it held at 药园 by the gate, as these tests are about
-const plain = heldDoor({ ...content, happenings: null });
+const plain = heldDoor(content);
 const NOW = new Date('2026-10-27T07:00:00-03:00');
 const WORKOUT = { id: 'health-workout', app: 'health', kind: 'body', period: 'day', reward: 20, due: true, title: { zh: '炼体 · 运动二十分钟以上', en: 'Workout' } };
 const ctx = (quests = []) => ({ now: NOW, quests });
@@ -40,7 +39,7 @@ const html = (l) => cardHtml({ card: 'next' }, { look: l, words: WORDS.zh, lang:
 const mainOf = (l) => stageSlots(l, withNext(l, stageCards(l).filter((c) => !(c.card === 'board' && l.tasks?.find((t) => t.id === c.id)?.tide)))).main.map((c) => c.card);
 
 test('the gate short: the bar, what it still asks with today\'s 功课 counted, and the best board here first', () => {
-  // The board standing at the 观 place by the plate's deal (a world without 观里的事: rules/happenings.mjs since 2026-11-10 deals the 观's through its happenings); the 主页's rule over it unchanged.
+  // The board standing at the 观 place by the plate's deal; the 主页's rule over it unchanged.
   const s = gate146(), l = look(s, plain, ctx([WORKOUT]));
   const g = l.home.gate;
   // The day's 功课: its 体力-units × R (2026-11-02: a fixed number, ≈10 at 练气一层 — was 10% of the layer, 47).
@@ -66,7 +65,7 @@ test('the gate short: the bar, what it still asks with today\'s 功课 counted, 
 });
 
 test('「约 N 局」 is the boards\' honest count: best first, each the replay share it pays that play, a day rolled when all are at the floor', () => {
-  // The board standing at the 观 place by the plate's deal (a world without 观里的事: rules/happenings.mjs since 2026-11-10 deals the 观's through its happenings); the 主页's rule over it unchanged.
+  // The board standing at the 观 place by the plate's deal; the 主页's rule over it unchanged.
   const s = gate146(), l = look(s, plain, ctx());
   const need = SHORT, n = playsFor(plain, s, l, need, NOW);
   // One board less leaves it short: the count is the least that fills it.
@@ -79,7 +78,7 @@ test('「约 N 局」 is the boards\' honest count: best first, each the replay 
 });
 
 test('standing in the gated scene: its ways held, the gate\'s own errand comes first — 接下 · 后山的野猪; taken, never a practice board', () => {
-  // The board standing at the 观 place by the plate's deal (a world without 观里的事: rules/happenings.mjs since 2026-11-10 deals the 观's through its happenings); the 主页's rule over it unchanged.
+  // The board standing at the 观 place by the plate's deal; the 主页's rule over it unchanged.
   // Decided 2026-10-27 (for Hanli, away): in the gated scene the gate's own errand to take comes before a practice board;
   // taken, the best board here is next.
   const s = gate146('yaoyuan'), l = look(s, plain, ctx());
@@ -148,7 +147,7 @@ test('the order is the rules\': set aside → 接着读 before anything; a fight
 });
 
 test('an old loss not in the way is a line at most; the button is what advances the goal (Hanli 10-27: 「这里提示去买东西是什么意思?」)', () => {
-  // The board standing at the 观 place by the plate's deal (a world without 观里的事: rules/happenings.mjs since 2026-11-10 deals the 观's through its happenings); the 主页's rule over it unchanged.
+  // The board standing at the 观 place by the plate's deal; the 主页's rule over it unchanged.
   let s = gate146();
   s = { ...s, bag: { ...s.bag, 'old-bow': 1 }, wear: {}, hunt_losses: { houshan: 1 } };
   const l = look(s, plain, ctx());
@@ -173,7 +172,7 @@ test('a haunt lost to is never in the way: the fight is the button, the way to g
 });
 
 test('short by what one thing pays: that thing is the button, named as enough — a 功课 before a board, an old loss never', () => {
-  // The board standing at the 观 place by the plate's deal (a world without 观里的事: rules/happenings.mjs since 2026-11-10 deals the 观's through its happenings); the 主页's rule over it unchanged.
+  // The board standing at the 观 place by the plate's deal; the 主页's rule over it unchanged.
   const LEDGER = { id: 'cfo-import', app: 'cfo', kind: 'ledger', period: 'week', pool: true, due: true, title: { zh: '导入账单', en: 'Import' } };
   // A week's 功课 (its 体力-units × R, 2026-11-02): short by just that.
   const wk = chorePlay(plain, gate146(), 'week');
@@ -230,28 +229,17 @@ test('at a sealed instance\'s door, walked off to 渡口: the 主页 says where 
   assert.match(fs.readFileSync(new URL('../scripts/lingjing.js', import.meta.url), 'utf8'), /look\.door\.here \? door : `\$\{look\.place\?\.name \?\? ''\}　→ \$\{door\}`/);
 });
 
-test('观里的事: a lit happening is the 下一步 (place · who · 去) ahead of an ordinary errand — story step, hand-in and a beast waiting come first', () => {
-  const s = gate146('waimen');
-  let now = null;
-  for (let h = 6; h < 22 && !now; h += 1) { const t = new Date(2026, 9, 27, h, 5); if (happeningTray(content, s, t).some((e) => e.at !== 'waimen' || e.task)) now = t; }
-  assert.ok(now, 'a happening is lit in some 时辰 of the day');
+test('下一步 with the story quiet: a beast waiting, a hand-in and the story\'s way come first; then the errand to do here (观里的事 went 2026-12-16)', () => {
+  const s = gate146('waimen'), now = new Date(2026, 9, 27, 10, 5);
   const l = { ...look(s, content, { now, quests: [] }) };
   const bare = { ...l, offers: [], book: [], work: null, stage_quest: null, waypoint: null, aside: null, fight: null, seclusion: null, place: { ...l.place, encounter: null }, tasks: (l.tasks ?? []).filter((t) => !t.practice) };
   const errand = { id: 'e1', title: '药园巡夜', ready: false, chore: false, where: { id: bare.place.id } };
-  const nextOf = (kept, c = content) => homeOf(c, s, kept, now).next;
-  const lit = nextOf(bare);
-  assert.equal(lit.kind, 'happening', JSON.stringify(lit));
-  assert.ok(lit.title.includes(' · ') && lit.place?.id && lit.id, 'place · who, and where to');
-  assert.equal(nextOf({ ...bare, book: [errand] }).kind, 'happening', 'ahead of an errand to do here');
-  assert.equal(nextOf({ ...bare, offers: [{ id: 'o1', title: '接活', locked: false }] }).kind, 'happening', 'ahead of an errand to take');
-  assert.equal(nextOf({ ...bare, book: [errand] }, plain).kind, 'errand', 'no happenings in the world: the errand, as before');
-  // …but the story, a hand-in and a beast waiting still come first (story > gate > kept fight > happening > errand).
+  const nextOf = (kept) => homeOf(content, s, kept, now).next;
+  assert.equal(nextOf({ ...bare, book: [errand] }).kind, 'errand', 'no happening ahead of the errand');
   const beast = { ...bare.place, encounter: { game: { id: 'yezhu' }, creature: { name: '野猪' } } };
   assert.equal(nextOf({ ...bare, book: [errand], place: beast }).kind, 'fight');
   assert.equal(nextOf({ ...bare, book: [errand], stage_quest: { met: true, step: '练气一层圆满' } }).kind, 'turnin');
   assert.equal(nextOf({ ...bare, book: [{ ...errand, ready: true }] }).kind, 'turnin');
   assert.equal(homeOf(content, { ...s, progress: NEED1 }, { ...bare, book: [errand], waypoint: { toward: { id: 'yaoyuan', name: '药园' } } }, now).next.kind, 'way', 'the story\'s way open');
   assert.equal(nextOf({ ...bare, book: [errand], aside: { on: true, offers: [] } }).kind, 'resume');
-  // Both clients put the words on it: a button for where to go (or the game, where he stands).
-  assert.match(html({ ...bare, home: homeOf(content, s, bare, now) }), new RegExp(`data-(go|play)="[^"]+"[^>]*>[^<]*${lit.here ? lit.game_title : '去'}`));
 });

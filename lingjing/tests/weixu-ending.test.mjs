@@ -35,7 +35,7 @@ test('卷一 ended with the 主页\'s next act: Look\'s stage holds the 通关 c
 });
 
 test('the lock: Look\'s stage is the list read off Look itself — for every fixture save and 卷一\'s end', () => {
-  // (mijing-kunzhen.json fails Look on main too: an older ladder's step — tests/happenings.test.mjs)
+  // (mijing-kunzhen.json fails Look on main too: an older ladder's step)
   const saves = fs.readdirSync(new URL('./fixtures/saves/', import.meta.url))
     .filter(f => f.endsWith('.json') && f !== 'mijing-kunzhen.json').map(f => [f, migrate(fixture(f.slice(0, -5)), content)]);
   for (const [name, s] of [...saves, ['卷一 ended', weiEnded()]]) {

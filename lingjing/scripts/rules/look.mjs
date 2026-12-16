@@ -6,7 +6,6 @@ import { boardGrant, linesLook, linesOf } from './lines.mjs';
 import { CAST, gameOf } from '../content.mjs';
 import { askMinusStage, cultivationBar, stageCards, stageOwns } from '../stage.mjs';
 import { poolDeal } from './pool.mjs';
-import { happeningHosted } from './happenings.mjs';
 import { waveHosted, waveRow, waveTask } from './forms.mjs';
 import { dayKey, fill, genderOf, itemName, lockedOf, sealsAllowed, periodKey, personOf, pick, rollDay, settleStamina, speedOf, phaseName, realmName, threshold, seedOf, cultivating, layerNo, layerName, stageOf, stageBar } from '../state.mjs';
 import { duanCooling, duanOdds } from './breakthrough.mjs';
@@ -500,8 +499,6 @@ function tasksBrief(content, state, ctx) {
   Object.assign(hosted, mijingHosted(content, state));
   // 切磋 (rules/qiecuo.mjs): the next bout, while the drawer's round is on it.
   Object.assign(hosted, qiecuoHosted(content, state));
-  // 观里的事 (rules/happenings.mjs): the game the happening lit where he stands deals now, as practice.
-  for (const [id, t] of Object.entries(happeningHosted(content, state, ctx.now))) if (!hosted[id]) hosted[id] = t;
   // 妖兽出没's fight as a wave (rules/forms.mjs): its board, while the round's beast here comes as one.
   Object.assign(hosted, waveHosted(content, state, ctx.now));
   const again = new Set([...(content.tasks?.tasks ?? []).map(t => t.id).filter(id => reopened(content, state, id, ctx.now)), ...Object.keys(hosted)]);
@@ -830,9 +827,9 @@ export function look(state, content, ctx) {
   // 主页 (rules/home.mjs): the gate's bar, the one thing to do next, what waits — from this same reading.
   const home = homeOf(content, state, { ...kept, ...aside }, ctx.now);
   // 事 (rules/agenda.mjs): ONE ordered list — 主线 · 目标 · 其他 — the tray its head, the 事 view all of it.
-  const agenda = agendaLook(content, state, { ...kept, ...aside }, tray.rows, tray.hour);
+  const agenda = agendaLook(content, state, { ...kept, ...aside }, tray.rows);
   const moveHeld = seclusionHold(state, 'move', {});
-  const view = { ...kept, ...aside, ...(moveHeld ? { seclusion_move_hold: moveHeld.result.say } : {}), cultivation_bar: cultivationBar(kept), ...(tray.rows.length ? { tray: tray.rows } : {}), ...(agenda.length ? { agenda } : {}), ...(tray.hour ? { tray_hour: tray.hour } : {}), ...(home ? { home } : {}) };
+  const view = { ...kept, ...aside, ...(moveHeld ? { seclusion_move_hold: moveHeld.result.say } : {}), cultivation_bar: cultivationBar(kept), ...(tray.rows.length ? { tray: tray.rows } : {}), ...(agenda.length ? { agenda } : {}), ...(home ? { home } : {}) };
   // The stage is read off this very Look — its `home` and `tray` too, as every verb's own stage is (onStage with no
   // brief) and as the page reads it. Read off `kept` alone, Look's stage never saw `home.next`, and 本王考考你 stood
   // over the 主页's next act and 卷一's 通关 (Hanli 2026-12-09: 「未序的剧情读完, 又蹦出来这个之前关掉的小游戏」).

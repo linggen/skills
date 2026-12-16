@@ -60,24 +60,14 @@ test('handed in, a step pays its size and its work; the next is put in the book 
   assert.ok(t3.state.quests['guan-jiujie-4'] && !t3.state.quests['guan-jiujie-4'].done_at, 'step 4 in the book');
 });
 
-test('山门\'s 主力 practice stands only from 09-dabi on (a task\'s `after`), and comes again after a win — through 山门演武 (观里的事, 2026-11-10)', () => {
-  // The three boards fold into the happening (rules/happenings.mjs): it lights at dusk some days and deals one of them at a time.
-  const dusk = d => [17, 19].map(h => new Date(2026, 10, d, h, 10));
+test('山门\'s 主力 boards stand at the 山门 by no draw of their own (观里的事 went 2026-12-16): none is offered as practice there, before 09-dabi or after', () => {
+  const dusk = d => [8, 12, 17, 19].map(h => new Date(2026, 10, d, h, 10));
   const dealtAt = (s, now) => look(s, content, { now, quests: [] }).tasks.filter(t => t.practice && t.id.startsWith('shanmen-')).map(t => t.id);
-  const before = at('shanmen', 6, 0.5, { done_scenes: ['09-futian'] });
-  for (let d = 12; d < 19; d++) for (const now of dusk(d)) assert.deepEqual(dealtAt(before, now), [], 'before 09-dabi: none');
-  const s = at('shanmen', 7, 0.3);
-  const first = Array.from({ length: 7 }, (_, k) => dusk(12 + k)).flat().find(now => dealtAt(s, now).length);
-  assert.ok(first, '演武 lights at dusk within a week');
-  const [id] = dealtAt(s, first), c = { now: first, quests: [] };
-  assert.ok(['shanmen-qingshen', 'shanmen-qinyan', 'shanmen-shouqiang'].includes(id));
-  const w = VERBS.win(s, content, c, { id, stars: 3 });
-  const d = VERBS.task(w.state, content, c, { action: 'done', id });
-  assert.equal(d.result.ok, true, JSON.stringify(d.result));
-  assert.ok(d.state.progress > s.progress, 'it pays');
-  const later = Array.from({ length: 10 }, (_, k) => dusk(first.getDate() + 1 + k)).flat().find(now => dealtAt(d.state, now).length);
-  assert.ok(later, 'there again on a later day');
-  assert.notEqual(dealtAt(d.state, later)[0], id, 'another of the three first: the least recently played');
+  const before = at('shanmen', 6, 0.5, { done_scenes: ['09-futian'] }), after = at('shanmen', 7, 0.3);
+  for (let d = 12; d < 19; d++) for (const now of dusk(d)) {
+    assert.deepEqual(dealtAt(before, now), [], 'before 09-dabi: none');
+    assert.deepEqual(dealtAt(after, now), [], 'after: still none — the 小游戏抽屉 deals them, wherever he stands');
+  }
 });
 
 test('each 降 step and red tag names a place on 古八\'s map where its beast is fought for the errand itself (quest:<id>)', () => {

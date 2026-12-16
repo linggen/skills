@@ -14,7 +14,7 @@ import { drawerEntries } from '../scripts/rules/drawer.mjs';
 import { placeOf } from '../scripts/rules/world.mjs';
 
 const content = loadContent();
-const plain = { ...content, happenings: null };
+const plain = content;
 const NOW = new Date('2026-10-27T09:00:00-03:00');
 const ctx = { now: NOW };
 const PP = content.balance.play_pay, X = PP.xiuwei;
@@ -59,7 +59,7 @@ test('a board at 练气一层: its 体力 × R, by its kind; ★ scaling it, nev
 });
 
 test('古四 at 146/470: the place games at 沉鼎观 each pay their formula number — the layer is sittings of play, not one', () => {
-  // A world without 观里的事; each board dealt by the 小游戏抽屉 (rules/drawer.mjs, 2026-12-09) — the formula over them unchanged.
+  // Each board dealt by the 小游戏抽屉 (rules/drawer.mjs, 2026-12-09) — the formula over them unchanged.
   let s = playTo(plain, newState(plain, 'zh', NOW), 'wm-chaifang', { now: NOW, policy: 'skip' }).state;
   s = { ...s, tier: 'qi', step: 1, progress: 146, stamina: 100 };
   let plays = 0;

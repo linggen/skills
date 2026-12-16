@@ -12,7 +12,7 @@ import { sealedVerb } from './sealed.mjs';
 import { asideVerb } from './aside.mjs';
 import { stampWin } from './pool.mjs';
 import { drawerAfter, drawerTouches } from './drawer.mjs';
-import { playsHappening, stampHappening, varietyAfter } from './happenings.mjs';
+import { varietyAfter } from './variety.mjs';
 import { pay } from './core.mjs';
 
 /* A chore by id: the apps' menu (`ctx.quests`), 开府's milestones are its `once` rows. */
@@ -56,17 +56,12 @@ export const gated = verbs => Object.fromEntries(Object.entries(verbs).map(([ver
 function played(out, content, state, verb, args = {}, ctx = {}) {
   const now = ctx.now ?? new Date();
   if (!out?.result?.ok) return out;
-  // Only a board put down (✕ · its own 跳过) writes when the verb wrote nothing: a resumed round stays a read.
-  const putDown = (verb === 'task' && ['leave', 'skip'].includes(args.action)) || (verb === 'win' && (args.grade === 'skipped' || args.skipped === true || args.skipped === 'true'));
-  const stamps = putDown && Boolean(playsHappening(content, state, verb, args, now));
-  // …and the drawer's round touched: ended, put down, or his first move.
+  // The drawer's round touched: ended, put down, or his first move.
   const touches = drawerTouches(state, verb, args);
   let next = out.state && out.state !== state ? out.state : null;
-  if (!next && (stamps || touches)) next = structuredClone(state);
+  if (!next && touches) next = structuredClone(state);
   if (!next) return out;
   stampWin(content, state, next, verb, args, now);
-  // 观里的事 (rules/happenings.mjs): a happening's game played — the happening gone to, the game and its kind stamped.
-  stampHappening(content, state, next, verb, args, now);
   // 小游戏抽屉 (rules/drawer.mjs): the round's end settled here, once — its 体力, its play counted, the next drawn.
   const drawn = drawerAfter(content, state, next, verb, args, out.result, now);
   // 变着花样: a new kind of game played to an end today; the third and the fifth each pay one small game's worth.

@@ -1,4 +1,4 @@
-// 变着花样 carried on the result (Hanli 2026-11-10's design; rules/locks.mjs `played` → happenings.mjs varietyAfter): EVERY
+// 变着花样 carried on the result (Hanli 2026-11-10's design; rules/locks.mjs `played` → variety.mjs varietyAfter): EVERY
 // path that can pay it — a board played again, 兽潮, 切磋, a card duel at a haunt, the 妖兽 wave — carries it in the one field
 // `result.variety = { kinds, at, paid }`, once (the page and the phone both read that field and nothing else).
 import test from 'node:test';
@@ -8,13 +8,13 @@ import { loadContent } from '../scripts/content.mjs';
 import { dayKey, newState } from '../scripts/state.mjs';
 import { playTo, VERBS } from '../scripts/rules.mjs';
 import { pay } from '../scripts/rules/core.mjs';
-import { kindOf, varietyAfter } from '../scripts/rules/happenings.mjs';
+import { kindOf, varietyAfter } from '../scripts/rules/variety.mjs';
 import { WORDS } from '../scripts/cards.js';
 
 const content = loadContent();
 const ctx = (now) => ({ now, quests: [] });
 const TIDE = content.tasks.tasks.find((t) => t.shouchao), BOUT = content.tasks.tasks.find((t) => t.qiecuo);
-const WAVE = content.happenings.forms.yaoshou.wave.task;
+const WAVE = content.forms.yaoshou.wave.task;
 const START = new Date(2026, 9, 20, 9, 0);
 /* A save played to a scene, with two other kinds already played today (the next distinct kind is the third). */
 function twoKinds(target, now, place, extra = {}) {
@@ -79,4 +79,24 @@ test('the Mac page reads that one field wherever the play\'s own pay shows: boar
   assert.equal((page.match(/write\('task', \{ action: 'lost'/g) ?? []).length, 1, 'only writeLost writes a loss');
   assert.match(WORDS.zh.varietyPaid, /变着花样/);
   assert.match(WORDS.en.varietyPaid, /Variety/);
+});
+
+test('变着花样: the third kind of game in a day pays one small game\'s worth, the fifth another — once each a day', () => {
+  const NOW = new Date(2026, 10, 12, 9, 10), ctx = { now: NOW, quests: [] };
+  let s = { ...newState(content, 'zh', NOW), place: 'waimen', tier: 'qi', step: 8 };
+  const kinds = ['chaifang-huangshulang', 'shanmen-qinyan', 'yaoyuan-kanlu', 'yaoyuan-zhuochong', 'danfang-nianyao-gu', 'chaifang-huangshulang', 'shanmen-qinyan'];
+  const paidAt = [];
+  kinds.forEach((id, n) => {
+    const next = structuredClone(s);
+    const v = varietyAfter(content, s, next, 'task', { action: n % 2 ? 'lost' : 'done', id }, { ok: true }, ctx, pay);
+    if (v?.paid) paidAt.push(v.kinds);
+    s = next;
+  });
+  assert.deepEqual(paidAt, [3, 5], 'at three kinds, and at five');
+  // A put-down is no play; a new day starts again.
+  const left = structuredClone(s);
+  assert.equal(varietyAfter(content, s, left, 'task', { action: 'leave', id: 'shanmen-qinyan' }, { ok: true }, ctx, pay), null);
+  const tomorrow = { now: new Date(2026, 10, 13, 9, 10), quests: [] }, t = structuredClone(s);
+  varietyAfter(content, s, t, 'task', { action: 'done', id: 'chaifang-huangshulang' }, { ok: true }, tomorrow, pay);
+  assert.deepEqual(t.variety.kinds, ['zhazhai']);
 });

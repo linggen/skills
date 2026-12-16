@@ -50,7 +50,7 @@ function layerOnly(content, step, lang) {
 }
 
 /* The one list. `view`: Look as built so far (after the locks and the sealed instance); `trayRows`: Look's `tray`. */
-export function agendaLook(content, state, view, trayRows = [], hour = view?.tray_hour ?? null) {
+export function agendaLook(content, state, view, trayRows = []) {
   if (!view) return [];
   const items = [], seen = new Set();
   const add = (group, kind, id, extra = {}) => {
@@ -94,11 +94,7 @@ export function agendaLook(content, state, view, trayRows = [], hour = view?.tra
   for (const q of book) if (readyNow(q)) add('other', q.chore ? 'chore' : 'errand', q.id, { ready: true });
   // An errand's board or one hosted here, beside the story (not a tray entry's own): played from here as before.
   for (const t of boards) if (!storys(t)) add('other', 'task', t.id);
-  // 观里的事 (rules/happenings.mjs): the 时辰's happenings under their own heading, with the minutes till the next 时辰's.
-  const happen = tray.filter((e) => e.happening);
-  if (happen.length) add('other', 'happen', 'happen', { n: hour?.change_min ?? happen[0].change_min ?? null });
-  for (const e of happen) add('other', 'tray', e.id, { happening: true });
-  for (const e of tray.filter((x) => !x.happening)) add('other', 'tray', e.id, e.seg === 'cool' ? { cool: true } : {});
+  for (const e of tray) add('other', 'tray', e.id, e.seg === 'cool' ? { cool: true } : {});
   for (const q of book) if (!readyNow(q) && !q.chore) add('other', 'errand', q.id);
   if (view.chance && !view.chance.taken && !view.chance.missed && view.chance.until && (view.chance.minutes_left ?? 1) > 0) add('other', 'chance', 'chance');
   if (view.kaifu) add('other', 'kaifu', 'kaifu', view.kaifu.ready ? { ready: true, n: view.kaifu.ready } : {});

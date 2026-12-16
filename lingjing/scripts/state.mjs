@@ -1017,9 +1017,10 @@ function runLeft(state) {
   return { fix, drop };
 }
 export function fitWorld(saved, content) {
-  // 奇遇 (Branch) went 2026-09-24: an open one is closed quietly, unpaid.
-  const { branch, ...rest } = saved;
-  let state = 'branch' in saved ? rest : saved;
+  // 奇遇 (Branch) went 2026-09-24: an open one is closed quietly, unpaid. 观里的事 went 2026-12-16: its record (`happen`: the
+  // happenings gone to, the games and kinds played through them) is let go.
+  const { branch, happen, ...rest } = saved;
+  let state = 'branch' in saved || 'happen' in saved ? rest : saved;
   // The book set aside at a scene the save no longer stands on (rules/aside.mjs): let go, so Move is never kept shut.
   if (state.aside && state.aside.scene !== state.scene) state = (({ aside, ...r }) => r)(state);
   // A save from before the nine 层 (v15) is carried by the older steps on the three-step ladder it knew, then into 段.

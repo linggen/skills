@@ -13,7 +13,6 @@
 // deals a fresh order every few days, its first day kept clear of the last day before it — never the same errand
 // two days running. Nothing here names a place or a board: the data declares them.
 import { dayKey, dayNumber, seedOf } from '../state.mjs';
-import { claimedAt } from './happenings.mjs';
 
 /* FNV-1a, then a final mix: a spread good enough that each id wins its share of days. */
 function mix(text) {
@@ -46,11 +45,11 @@ export function gamesToday(content, place, now = new Date()) {
 /* Every board a place may ever host (fixed and pooled): for what lints it and for a sim that wants the whole map. */
 export const gamesEver = place => [...new Set([...(place?.has?.games ?? []), ...(place?.has?.games_pool?.from ?? [])])];
 
-/* The boards that stand at a place by themselves: its fixed `has.games`, those no happening claims (rules/happenings.mjs
-   claimedAt: 山门's 主力, 药园's 守家). A pool's boards stand only for an errand that asks (tasks.mjs hostsNow); as practice,
-   every board is the 小游戏抽屉's (rules/drawer.mjs, 2026-12-09 — the plate's one deal, 2026-11-04, is gone with it). */
+/* The boards that stand at a place by themselves: its fixed `has.games`. A pool's boards stand only for an errand that asks
+   (tasks.mjs hostsNow); as practice, every board is the 小游戏抽屉's (rules/drawer.mjs, 2026-12-09 — the plate's one deal,
+   2026-11-04, is gone with it). */
 export function standingToday(content, state, place) {
-  return (place?.has?.games ?? []).filter(id => !claimedAt(content, place.id, id));
+  return place?.has?.games ?? [];
 }
 
 /* ── A wall's errands ── */

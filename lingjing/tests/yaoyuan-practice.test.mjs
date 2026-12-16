@@ -14,7 +14,7 @@ import { practicePairs } from '../scripts/rules/drawer-games.mjs';
 
 process.env.LINGJING_STAMINA_LIMIT ??= '1';
 const content = loadContent();
-const plain = { ...content, happenings: null };
+const plain = content;
 const TASK = content.tasks.tasks.find((t) => t.id === 'yaoyuan-zhuochong');
 const ROW = content.games.games.find((g) => g.task === 'yaoyuan-zhuochong');
 const RUNGS = ROW.levels;
@@ -80,9 +80,6 @@ test('捉虫 left the dealers (灵田 build step 6): the drawer and 药园巡夜
   assert.ok(gamesEver(placeOf(plain, 'yaoyuan')).includes('yaoyuan-zhuochong'), 'the errand\'s board is still hosted there');
   assert.equal((plain.pools['drawer.practice'] ?? []).includes('yaoyuan-zhuochong'), false, 'out of the 小游戏抽屉\'s pool');
   assert.equal(practicePairs(plain).some(([id]) => id === 'yaoyuan-zhuochong'), false, 'so the drawer has no pair for it');
-  const dealt = (content.happenings?.happenings ?? []).flatMap((h) => h.deals ?? []).map((d) => d.task);
-  assert.equal(dealt.includes('yaoyuan-zhuochong'), false, 'no 观里的事 deals it');
-  assert.ok(dealt.includes('yaoyuan-kanlu') && dealt.includes('chaifang-huangshulang'), 'the 药园巡夜 keeps its others');
   // …and the errand still has its board where it sends him.
   const SAVE = JSON.parse(fs.readFileSync(new URL('./fixtures/saves/waimen.json', import.meta.url), 'utf8'));
   const now = new Date(2026, 9, 27, 10);

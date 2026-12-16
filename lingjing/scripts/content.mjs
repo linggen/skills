@@ -189,8 +189,9 @@ export function loadContent(dir = worldDir(DEFAULT_WORLD)) {
     // The levels table (levels.json): a level a row, and where the story plays it — story-cell.mjs storyCellOf is its one reader of
     // a board's place.
     levels,
-    // 观里的事 (rules/happenings.mjs, 2026-11-10): the happenings that deal the small games in the world.
-    happenings: fs.existsSync(path.join(dir, 'happenings.json')) ? readJson(path.join(dir, 'happenings.json')) : null,
+    // 变着花样 (rules/variety.mjs) and the forms a fight takes, rotated (rules/forms.mjs): one file each.
+    variety: fs.existsSync(path.join(dir, 'variety.json')) ? readJson(path.join(dir, 'variety.json')) : null,
+    forms: fs.existsSync(path.join(dir, 'forms.json')) ? readJson(path.join(dir, 'forms.json')) : null,
     // 师父传印 (rules/seals.mjs, 2026-11-11): the master's weekly seal, the 印谱's book, mastery's knobs; and the 结印 kit's seal
     // table (levels/jieyin.json), read for the gestures' figures only.
     chuanyin: fs.existsSync(path.join(dir, 'chuanyin.json')) ? readJson(path.join(dir, 'chuanyin.json')) : null,
@@ -922,7 +923,7 @@ export function lint(content) {
   lintFate(content, bad);
   lintQian(content, bad);
   for (const task of content.tasks.tasks) lintTask(task, content, ids, bad);
-  lintHappenings(content, bad);
+  lintForms(content, bad);
   for (const id of doubled(content.tasks.tasks.map(t => t.id))) bad(`task ${id}`, 'is defined twice (tasks/*.json ids are one namespace)');
   for (const chapter of Object.values(content.chapters)) lintChapter(chapter, content, ids, bad);
   lintQuests(content, ids, bad);
@@ -1636,35 +1637,11 @@ const markSet = (content, chapter, m) => [chapter, ...Object.values(content.chap
   || content.tasks.tasks.some(t => Object.values(t.marks ?? {}).includes(m));
 const doubled = list => [...new Set(list.filter((x, i) => list.indexOf(x) !== i))];
 
-/* 观里的事 (happenings.json, rules/happenings.mjs): each row's place, who, words and deals real — a typo'd id would never
-   deal and never say so. Each deal a hosted board played again with sense (its content varies — a pool, a ladder,
-   `varies: true` — or a skill kit in `again`); the forms' wave board a task. */
-function lintHappenings(content, bad) {
-  const h = content.happenings;
-  if (!h) return;
-  const places = new Set(Object.values(content.places ?? {}).flatMap(pr => (pr.places ?? []).map(p => p.id)));
-  const people = new Set((content.people?.people ?? []).map(p => p.id)), again = new Set(h.again ?? []);
-  const varies = t => ['pool', 'riddles', 'deck'].some(k => (Array.isArray(t.deal?.[k]) ? t.deal[k].length : t.deal?.[k])) || t.varies === true
-    || (t.varies !== false && ((t.climb?.length ?? 0) > 1 || (t.deal?.levels?.length ?? 0) > 1));
-  const seen = new Set();
-  for (const r of h.happenings ?? []) {
-    const where = `happening ${r.id}`;
-    if (seen.has(r.id)) bad(where, 'defined twice');
-    seen.add(r.id);
-    if (!places.has(r.place)) bad(where, `unknown place ${r.place}`);
-    if (!people.has(r.who)) bad(where, `who ${r.who} is not in people.json`);
-    if (!pair(r.title)) bad(where, 'a title in zh and en');
-    if (!(r.say ?? []).length || !r.say.every(pair)) bad(where, 'its reasons, each in zh and en');
-    if (!(r.deals ?? []).length) bad(where, 'deals nothing');
-    for (const d of r.deals ?? []) {
-      const t = content.tasks.tasks.find(x => x.id === d.task);
-      if (!t) { bad(where, `deals unknown task ${d.task}`); continue; }
-      if (!(t.hosted && t.kind === 'board' && t.game)) bad(where, `${d.task} is no hosted board`);
-      if (!(varies(t) || again.has(t.game))) bad(where, `${d.task} plays the same each time and is no skill kit in \`again\``);
-    }
-  }
-  const wave = h.forms?.yaoshou?.wave?.task;
-  if (wave && !content.tasks.tasks.some(t => t.id === wave)) bad('happenings forms.yaoshou', `unknown wave task ${wave}`);
+/* The forms file (forms.json, rules/forms.mjs): the wave board of 妖兽出没 is a real task — a typo'd id would never deal and
+   never say so. */
+function lintForms(content, bad) {
+  const wave = content.forms?.yaoshou?.wave?.task;
+  if (wave && !content.tasks.tasks.some(t => t.id === wave)) bad('forms.json yaoshou', `unknown wave task ${wave}`);
 }
 
 function lintTask(task, content, ids, bad) {

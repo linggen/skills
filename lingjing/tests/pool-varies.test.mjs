@@ -55,7 +55,7 @@ test('a board that varies, won, is still drawn', () => {
   // the boards the drawer still deals that differ each play (pools.json drawer.practice)
   const ids = ['shanmen-qinyan', 'shanmen-qingshen', 'chaifang-huangshulang', 'shishi-lingqi', 'shishi-yinshen'];
   const won = { ...s, pool_won: Object.fromEntries(ids.map(id => [id, START.toISOString()])), stars: Object.fromEntries(ids.map(id => [id, 3])) };
-  assert.ok(ids.some(id => everIn({ ...content, happenings: null }, won, id)), 'a varying board stays in the pool once won');
+  assert.ok(ids.some(id => everIn(content, won, id)), 'a varying board stays in the pool once won');
 });
 
 test('the 灯谜 comes back once its deal carries a riddle pool (`deal.pool`)', () => {

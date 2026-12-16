@@ -1,13 +1,13 @@
-// The 时辰 and the tray's rest card. The 小游戏池 (the 时辰's draw of three, Hanli 2026-11-02) is gone since 2026-12-09:
-// the small games are the 小游戏抽屉's one card (rules/drawer.mjs, tests/drawer.test.mjs). The 时辰 stays for 观里的事
-// (rules/happenings.mjs), which change with it; 体力 spent, the row is one 闭关 card.
+// The tray's rest card. The 小游戏池 (the 时辰's draw of three, Hanli 2026-11-02) is gone since 2026-12-09:
+// the small games are the 小游戏抽屉's one card (rules/drawer.mjs, tests/drawer.test.mjs); 观里的事, the last thing that
+// changed with the 时辰, went 2026-12-16. 体力 spent, the row is one 闭关 card.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadContent } from '../scripts/content.mjs';
 import { newState } from '../scripts/state.mjs';
 import { look, playTo } from '../scripts/rules.mjs';
 import { shichenOf } from '../scripts/rules/pool.mjs';
-import { WORDS, trayHourChipHtml, trayHtml } from '../scripts/cards.js';
+import { WORDS, trayHtml } from '../scripts/cards.js';
 
 const content = loadContent();
 const START = new Date(2026, 9, 20, 9, 0);
@@ -42,11 +42,9 @@ test('闭关 stands in 全部 all day; never in the strip (Hanli 11-09: 「手�
   }
 });
 
-test('the page: the 时辰 chip only while 观里的事 stand lit; 体力 spent, one 闭关 card', () => {
+test('the page: no 时辰 chip (nothing changes with the 时辰 now); 体力 spent, one 闭关 card', () => {
   const w = WORDS.zh;
-  // No title line over the row (Hanli 11-02): the 时辰 is a footer chip beside the sky, with the minutes till the next lit.
-  assert.match(trayHourChipHtml({ words: w, look: { tray_hour: { i: 7, change_min: 47 } } }), />未时 · 47 分换一批</);
-  assert.equal(trayHourChipHtml({ words: w, look: {} }), '', 'nothing lit: no chip — the drawer has no clock');
+  assert.ok(!('trayHourChange' in w) && !('shichen' in w), 'no 时辰 words: the footer has no such chip');
   const full = new Date(Date.now() + 30 * 60_000).toISOString();
   const rest = trayHtml({ words: w, lang: 'zh', look: { tasks: [{ id: 'b1', kind: 'board', title: '一局', status: 'offered' }], stamina: { empty: true, full_at: full }, tray: [{ kind: 'fake', id: 'x', seg: 'open', act: 'open', opens: 'gear' }] } });
   assert.equal(rest.match(/class="card/g).length, 1, 'one card');

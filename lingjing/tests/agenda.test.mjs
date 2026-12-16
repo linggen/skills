@@ -37,7 +37,7 @@ const SOURCE = {
   task: (l, id) => (l.tasks ?? []).find((t) => t.id === id), tray: (l, id) => (l.tray ?? []).find((e) => e.id === id),
   drawer: (l) => l.drawer?.offer, errand: (l, id) => (l.book ?? []).find((q) => q.id === id && !q.chore),
   chore: (l, id) => (l.book ?? []).find((q) => q.id === id && q.chore), chance: (l) => l.chance, kaifu: (l) => l.kaifu,
-  happen: (l) => (l.tray ?? []).some((e) => e.happening), offer: (l, id) => (l.offers ?? []).find((o) => o.id === id), work: (l) => l.work, visitor: (l, id) => (l.visitors ?? []).find((v) => v.place?.id === id),
+  offer: (l, id) => (l.offers ?? []).find((o) => o.id === id), work: (l) => l.work, visitor: (l, id) => (l.visitors ?? []).find((v) => v.place?.id === id),
 };
 
 test('one list in Look: every item once, in 主线 · 目标 · 其他 order, each pointing at the Look field that holds it', () => {
@@ -141,9 +141,9 @@ test('交N sits on 「全部 ›」: the count of what can be handed in, and now
   assert.equal(allChipHtml(page({ agenda: [] })), '');
 });
 
-test('the footer has no 「事」 chip: 去往 · 木牌 · 天气 · 时辰 · 书 · 物品; every way that named 事 opens the list', () => {
+test('the footer has no 「事」 chip: 去往 · 木牌 · 天气 · 书 · 物品; every way that named 事 opens the list', () => {
   assert.ok(!FOOTER.includes('errands'));
-  assert.deepEqual(FOOTER.filter((p) => p !== 'more' && p !== 'festival'), ['her', 'weather', 'hour', 'books', 'bag', 'field']);
+  assert.deepEqual(FOOTER.filter((p) => p !== 'more' && p !== 'festival'), ['her', 'weather', 'books', 'bag', 'field']);
   const src = fs.readFileSync(new URL('../scripts/lingjing.js', import.meta.url), 'utf8');
   const chips = src.slice(src.indexOf('const FOOT_CHIPS = {'), src.indexOf('const IN_A_FIGHT'));
   assert.doesNotMatch(chips, /bookChipHtml|allChipHtml|data-book/, 'no chip of 事 in the footer');

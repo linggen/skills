@@ -1,4 +1,4 @@
-// rules/tray.mjs — 手边的棋局: what stands beside the story now — 闭关, a pool's fight where he stands, the 时辰's happenings,
+// rules/tray.mjs — 手边的棋局: what stands beside the story now — 闭关, a pool's fight where he stands,
 // a 秘境令 (Hanli 2026-11-02: 「可以, 按你说的做」). The small games are not here: they are the 小游戏抽屉's one card
 // (rules/drawer.mjs, Look's `drawer`, Hanli 2026-12-09).
 // Part of the rules engine; rules.mjs is its one door.
@@ -12,7 +12,6 @@ import { gated } from './locks.mjs';
 import { move } from './travel.mjs';
 import { placeName, placeOf } from './world.mjs';
 import { PLAY_KINDS } from './aside.mjs';
-import { shichenOf } from './pool.mjs';
 import { seclusionHold } from './seclusion.mjs';
 
 // The page's opener names the action it invokes; seclusion.mjs alone decides whether it is held.
@@ -45,7 +44,7 @@ function wayTo(content, state, ctx, id) {
 /* Look's `tray`: the registry's entries, each placed and given its button; the book set aside, only what
    先放一放 does not already offer, and no walk (Move waits for the book). */
 export function trayLook(content, state, view, ctx, asideOffers = []) {
-  if (!view || state.mijing?.run) return { rows: [], hour: null };
+  if (!view || state.mijing?.run) return { rows: [] };
   const now = ctx.now ?? new Date(), offered = new Set(state.aside ? asideOffers.map(o => o.id) : []);
   const ways = new Map(), way = id => (ways.has(id) ? ways.get(id) : ways.set(id, wayTo(content, state, ctx, id)).get(id));
   const name = id => placeName(content, state, placeOf(content, id));
@@ -65,8 +64,5 @@ export function trayLook(content, state, view, ctx, asideOffers = []) {
     const held = traySeclusionHold(state, r);
     return held ? { ...r, held: true, held_say: held.result.say } : r;
   });
-  // 观里的事 (rules/happenings.mjs): how many happenings stand lit, and the minutes till the next 时辰 lights its own — the
-  // footer chip's 「未时 · 47 分换一批」.
-  const lit = sorted.filter(r => r.happening).length, shichen = shichenOf(now);
-  return { rows: sorted, hour: lit ? { i: shichen.i, happen: lit, change_min: Math.max(1, Math.ceil((shichen.end - now) / 60_000)) } : null };
+  return { rows: sorted };
 }

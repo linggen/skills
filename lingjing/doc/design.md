@@ -548,7 +548,7 @@ Hanli: 「所有物品, 任务的数值请写一个工具进行校验 … 全局
   - Rhythm and action games, phase 1 【已建 2026-12-12】 (Hanli 2026-12-10 UDXyt3qpYM: each series fits the book and is fun; the ladder rule 2twCTObqyI: each rung one new thing, never a step back after a story board; IKXbxODyhy: the main line is the book, a branch game sits at the book's place with its beasts and people and may invent what happens). No new art. 抚琴: every level says its `new`, the two story boards hold keys, 纸雀儿 plays 竹影 above 一片叶子 (doc/games.md § 抚琴). 太鼓: 井台挑水 and 丹房碾药 (观里的事) deal its ladder. 捉虫: twelve rungs, seven Whac-A-Mole turns (games.md § 捉虫). 炼丹: six rungs, a series of its own (games.md § 炼丹). 砸寨 柴房: ten rungs and a top of five layouts, one new thing each (games.md § 砸寨 · 柴房); graded by `room`, the share of pulls whose flight reaches the pile hiding each weasel (tools/zhazhai/bot.mjs windowOf, measured at bundle build), and no lower than the story's first throw of its ammo. 砸寨 讲堂 · 草人 【已建 2026-12-13】 (Hanli, row 614XRqwZkK: 「讲堂另起一条小梯子：草人，五样法术轮着来」): the 讲堂's own lane of the series — stones before 古六, then 褚先生's five one a rung (火弹 · 冰锥 · 金刃 · 木藤 · 土墙; 木藤 and 土墙 new throws of the kit, on borrowed paintings), all five, the sword, a top of three halls (games.md § 砸寨 · 讲堂 · 草人).
   - A scene's phase is the cap's grind at that scene (rules/cap.mjs) — finer than the 回's cap, which in 古五 sits two 层 above where the book holds him.
   - The score for 夺路 is things a second (`len` beats at `bpm`). The human-like bot's death share was measured first; it does not track difficulty (0 deaths on 最后一罚, 9 in 10 on 吸四吐六).
-  - One dealer, `rules/series.mjs levelFor`. A story board plays its own level. Every other place — the daily boards, 奇遇, 观里的事 (讲堂早课 deals the 讲堂's own 草人 rungs — Hanli 2026-12-13, not 柴房's weasels nor 古六's 讲堂试法 again), a 秘境 room — deals from his phase or the one below; a 秘境 重 only raises that floor, to the phase where the 重 opens. Never above, never lower, never an element the story has not shown him yet. The realm number Look once handed every board (tasks.mjs `gameLevel`) and 残局's own ladder (`deal.depths`, solving past his realm) are gone.
+  - One dealer, `rules/series.mjs levelFor`. A story board plays its own level. Every other place — the daily boards, 奇遇【已删 2026-12-16】, 观里的事【已删 2026-12-16】 (讲堂早课 deals the 讲堂's own 草人 rungs — Hanli 2026-12-13, not 柴房's weasels nor 古六's 讲堂试法 again), a 秘境 room — deals from his phase or the one below; a 秘境 重 only raises that floor, to the phase where the 重 opens. Never above, never lower, never an element the story has not shown him yet. The realm number Look once handed every board (tasks.mjs `gameLevel`) and 残局's own ladder (`deal.depths`, solving past his realm) are gone.
   - Unplayed levels first (his own phase, then the lowest score); once all are played, one a day without repeats (climb.mjs `topLv`). An empty window means the board sits out of the draw, never an easier level; a board handed nothing refuses to open, one line (games/mount.js `dealtNothing`, asked by the story page and the phone). Story wins count as played; an old `climb.<game>` carries over (`climb_were`, fitWorld).
   - Locks: tests/series.test.mjs, generic over the registry. A new series joins by its registry row and the grades the tool writes. `rules/climb.mjs` still climbs the games not yet in a series (the 秘境 rerun's 守家); 撒豆冲关 left it for its series 【已建 2026-12-11】 (§ 小游戏 · the main line and its side paths); 兽潮's nights climb by realm on their own rungs (§ 兽潮).
   - Where a series sits out (`node tools/series-grade.mjs`): 筑基大成 for 夺路 · 捉虫 · 太鼓 (no level graded 筑基中成–大成; 太鼓's story anchors stop at 筑基小成; a 秘境 room also sits out where no level is graded his own phase and the 重's floor is at it). New levels or a knob step would fill them.
@@ -1311,7 +1311,7 @@ before its cards are fitted — a mechanic the lines cannot play cannot be measu
    up by a 破法, goes back to the bag. The lines play both: the lookahead and `careful` weigh the 术 and a laid 符
    as any move (`careful` counts 护体, a held body and a laid 符; trial-sim.mjs's copy of `careful` is gone); the plain line
    reaches for the 术 only where the strike is shut — cast by the beasts' rule, its playouts lost fights the 术 should not
-   (tests/happenings' 妖兽出没 deals). With one of each 符 in the bag he lays about three a fight, nearly all go off, and his
+   (tests/forms.test.mjs 妖兽出没 deals). With one of each 符 in the bag he lays about three a fight, nearly all go off, and his
    win rises about 10 points (48% → 58%, 20 deals × 37 fights, 木). Fitted by the audit: at the sketch's numbers every story and pool fight holds its band and
    its minutes with no fight's 气血 moved; the solved tables were solved again by their own tools where a cell broke
    (balance.json `remeet.grow`: 獙獙's h10 cells, `--only bibi`; mijing.json: 三重's `grow`, `--grow --only 3`, whose cliff
@@ -2130,7 +2130,7 @@ The rule for every small game (Hanli: 「原著故事是主线, 走一个分支�
 - 【已建 2026-12-11, phase 1, no new art】 both kits are series (games.json `series.sadoushou` · `series.sadou`, `kit`, load bands
   零 → 筑基·小) that declare `shown: "beasts"`: a level is dealt only once the book has shown him every beast it sends
   (rules/series.mjs `shown`, rules/reveal.mjs beastOpen; the old 回 swap `revealedOver` is gone). Wherever they are met off the
-  story — 拾遗 · 奇遇 (no more `climb`), the 秘境's rooms (no made night, no `lv_pool`), the 石室's practice — the series deals by realm;
+  story — 拾遗 · 奇遇【已删 2026-12-16: the rerun's qiyu.json went】 (no more `climb`), the 秘境's rooms (no made night, no `lv_pool`), the 石室's practice — the series deals by realm;
   where nothing fits, the place or room sits out, never an easier level (a 中成 player before 古七: every 中成 rung sends 豺, so a
   重 whose floor is 中成 draws no 撒豆 room). A story slot never sits out: past his window it falls back to a shown level.
 - 撒豆布阵: the main line keeps 守灶台 (a 白日梦) and 火把围柴垛 (古二: 家丁 for the 柴垛, no 大妖, and the mirror's light — a strip
@@ -2190,7 +2190,7 @@ The rule for every small game (Hanli: 「原著故事是主线, 走一个分支�
   look whole and not be: tools/pintu-twins.py measures it in the window). The windows leave out the bare paper at a painting's foot
   and the far views' empty sky and water (琅琊台 the stele's foot and the grass, 淮水渡口 the boat and its hut, 广陵 the wall under
   the willows), so all nine places that deal 拼图 read to 6×6 in their own painting, every rung. Past `most`, the page's own list
-  (zhengdian · waimen · the ink map; 沉鼎山 left it, twins at 3×3). A 秘境 room keeps the 重's backdrop, the 奇遇 its own three.
+  (zhengdian · waimen · the ink map; 沉鼎山 left it, twins at 3×3). A 秘境 room keeps the 重's backdrop, the 奇遇【已删 2026-12-16】 its own three.
   The phone's pack carries the table (board-kit.json `pics: table`). 饭堂的蒸屉 and 孙二狗的护身符 no longer speak of 七巧's seven
   pieces; 修屋顶 is played at 藏经阁, the hall that leaks (外门 deals no 拼图 since 10-28), its tiles laid back.
 - 【已建 2026-12-13】 Hanli 12-13 「拼图那几个也按你建议」 (row JwzAOWjBjn; the review's § 6):
@@ -2579,7 +2579,7 @@ found, opened, played and ended. tests/drawer.test.mjs, tests/drawer-lock.test.m
   and every board a scene shows that he won in the story (done, not left with 算了; not `cut`), while he stands outside its scene
   and no errand asks for it. Played as a practice board: its play pay and its 体力; nothing in the story moves — no task,
   scene, grade, mark, ledger line, gift or beat card (tasks.mjs win · taskDone on the round). The story's card fights stay the scene's (a way on, its foe set there: 妖兽出没
-  deals card fights). Out: 差事 and their boards, 秘境, 观里的事 (its own 时辰
+  deals card fights). Out: 差事 and their boards, 秘境, 观里的事【已删 2026-12-16】 (its own 时辰
   draw), 闭关 (「闭关不算小游戏」 — on hand at 0 体力), and 问签 (Hanli
   2026-12-09: 「问签不进抽屉」 — as 闭关, its own way in: the modal that pops up on a day's first open, the tray's 问签
   card till it is shaken, 书 › 今日签; once a real day, § 问签).
@@ -2598,7 +2598,7 @@ found, opened, played and ended. tests/drawer.test.mjs, tests/drawer-lock.test.m
   (银月 away for a level played with her, nothing to feed the 饭桶), the card stays, unplayable (`held`). Inside a sealed instance (the 石室)
   its own boards stand by themselves — the drawer is held there and they earn the room's stage gate (tasks.mjs hostedHere).
 - **No board stands at a place by itself** outside a round: a place's pools say what the drawer may deal; an errand's board
-  stands where the errand puts it, and 观里的事 deals its own.
+  stands where the errand puts it, and 观里的事 dealt its own【已删 2026-12-16】.
   One stated exception, like 开炉 (「开炉不算小游戏」): the **灵田's bug round** (build step 6, rules/lingtian.mjs `bugs`) — a patch
   with bugs is a board he may play when he looks, not a card the drawer deals. It is the 捉虫 ladder's rung by his realm
   (series.mjs levelFor, the field a place of its own) laid in the field's skin, ~30 s, costs 体力 only (no 修为 or 灵石); 捉虫 is
@@ -2756,7 +2756,7 @@ His ruling (2026-09-29): 「不用小人书的方式了，图片作为图鉴，�
 - **手边的棋局 — the tray** (Hanli, 2026-11-02: 「可以, 按你说的做」, and the merge 「1,2 可以合并? 用边框颜色区分一下?」;
   rules/tray.mjs, cards.js trayHtml): one row under the stage, scrolling sideways (the phone too). First what opens
   here — the 回's story boards (gold border; not done, not on the stage, not behind `boardWaits`, not the aside's own
-  board), then what stands beside the story here or anywhere (jade, 开局: a pool's fight, 问签, 观里的事, the 秘境's row;
+  board), then what stands beside the story here or anywhere (jade, 开局: a pool's fight, 问签, 观里的事【已删 2026-12-16】, the 秘境's row;
   闭关 stands in 全部, on the row only when 体力 is spent) — then those a walk away (jade, 去X ›, only where Move would take him), and last, muted, a pool at rest back within
   hours (「约 N 时辰后」). The small games are not in it: they are the 小游戏抽屉's one card (§ 小游戏抽屉). Each entry is
   declared in the one registry with 先放一放 (rules/aside.mjs `PLAY_KINDS` `tray`: what is left, where, its opener, the
@@ -2773,7 +2773,7 @@ His ruling (2026-09-29): 「不用小人书的方式了，图片作为图鉴，�
   A deal with a content pool carries what the board deals the next by: `seed` (the save's) and `n`, his wins of it
   before this play (`pool_wins`, counted as `task done` counts it; an older save won by its ★ alone counts one) — so a
   replay never asks again what he has won (rules/pool.mjs poolDeal, Look's dealOf).
-- **观里的事** (Hanli 11-10: 「要放进剧情里, 现在的兽潮是个好例子…再想点其他点子, 加进去」 → 「可以，按这个做」; rules/happenings.mjs,
+- **观里的事** 【已删 2026-12-16: Hanli 2026-12-16: 「奇遇和观里的事儿感觉也可以删了」 → 「都删，传印挂到剧情」. rules/happenings.mjs, happenings.json, tools/happenings-sim.mjs and the 事 row, 主页 step and footer 时辰 chip are gone; 变着花样 (rules/variety.mjs, variety.json) and 妖兽出没's forms (rules/forms.mjs, forms.json) were not theirs and stay; 师父传印's lessons stand at the 讲堂 once 古六's 讲堂三日 is told (tasks/world.json `after: wm-qianye`, `needs`; tests/seals.test.mjs). What follows is the design as it stood.】 (Hanli 11-10: 「要放进剧情里, 现在的兽潮是个好例子…再想点其他点子, 加进去」 → 「可以，按这个做」; rules/happenings.mjs,
   worlds/jiuding/happenings.json): the small games reach him as things happening in the world. A happening is a place, who
   asks, a reason in the book's voice, when it may stand (`when` 时辰, `days` of the month, `after`) and the games it may deal.
   Each 时辰 lights up to three (seeded: save + day + 时辰; one a place; the Mac and the phone alike); away, the row names place ·

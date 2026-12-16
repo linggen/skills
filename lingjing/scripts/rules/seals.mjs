@@ -11,9 +11,10 @@
 // story's own 讲堂 lesson taught (the book row's `seed.marks` held in `marks`) reads as learned at 生, undated — derived on
 // read, never migrated, so an old save loads untouched and the week's wait never counts from a seed.
 //
-// THE DEAL (rules/happenings.mjs `needs`): `seals.lesson` — the week is out and a seal whose spell he has met (the kits' own
-// gate, `from.marks`) is not yet taught; `seals.drill` — at least `drill.min` seals learned. The tasks' pay is the task's own
-// (`own: {games}`, playpay.mjs playGrant).
+// THE OFFER (2026-12-16: 传印 hangs on the story): the lesson and the drill are stalls at the 讲堂 (tasks/world.json `stall`),
+// open once the story's 讲堂三日 is behind him (`after: wm-qianye`) and while their `needs` holds (rules/tasks.mjs stallHere):
+// `seals.lesson` — the week is out and a seal whose spell he has met (the kits' own gate, `from.marks`) is not yet taught;
+// `seals.drill` — at least `drill.min` seals learned. The tasks' pay is the task's own (`own: {games}`, playpay.mjs playGrant).
 //
 // THE VERB `seals` (the page's; Ling reads, never writes — rules.mjs PAGE_ACTIONS): `plan` (what the board teaches or drills),
 // `book` (the 印谱 rows, the strength each seal lends, the words), `card` (what the share picture says), and the writes `learn`
@@ -59,12 +60,12 @@ export const castHp = (content, how) => num(cfgOf(content)?.mastery?.cast?.[how 
 
 /* ── The week ── */
 const dayNo = key => Math.floor(Date.parse(`${key}T00:00:00Z`) / 864e5);
-/** What he held before today (a seal learned today is not counted): the deal's own view, so a lesson dealt this morning stays
-    dealt after he has passed it (the board's win is counted at the place the deal stands — rules/happenings.mjs) — until that
-    deal's play is stamped after the learn (`happen.games[task]`): the lesson is over then, and is not dealt again the same day. */
-function heldBefore(content, state, now, task = null) {
-  const today = dayKey(now), played = task && state?.happen?.games?.[task] ? Date.parse(state.happen.games[task]) : null;
-  return Object.fromEntries(Object.entries(heldOf(content, state)).filter(([, h]) => !h.at || dayKey(new Date(h.at)) !== today || (played != null && played >= Date.parse(h.at))));
+/** What he held before today (a seal the lesson taught today is not counted): the offer's own view, so a lesson offered this
+    morning stays offered after he has passed it, until its board is handed in (`task done` — then the day's stall is spent).
+    A seal the errand's step taught today counts: the lesson is not offered again for it. */
+function heldBefore(content, state, now) {
+  const today = dayKey(now);
+  return Object.fromEntries(Object.entries(heldOf(content, state)).filter(([, h]) => !h.at || h.via !== 'lesson' || dayKey(new Date(h.at)) !== today));
 }
 /** The days since the last seal was learned (a dated one; the story's seeds are undated), or null when none was. */
 export function daysSince(content, state, now, held = heldOf(content, state)) {
@@ -74,10 +75,10 @@ export function daysSince(content, state, now, held = heldOf(content, state)) {
 }
 /** The next seal to teach by the book's order — his spell met (`from`), not yet learned — or null. `week`: only when the
     week since the last lesson is out (the errand's lesson is not held back by it). */
-export function lessonRow(content, state, now, { week = true, dealing = false, task = null } = {}) {
+export function lessonRow(content, state, now, { week = true, dealing = false } = {}) {
   const cfg = cfgOf(content);
   if (!cfg) return null;
-  const held = dealing ? heldBefore(content, state, now, task) : heldOf(content, state), since = daysSince(content, state, now, held);
+  const held = dealing ? heldBefore(content, state, now) : heldOf(content, state), since = daysSince(content, state, now, held);
   if (week && since != null && since < (cfg.week?.days ?? 7)) return null;
   return rowsOf(content).find(r => !held[r.id] && gateOpen(r, marksOf(state))) ?? null;
 }
@@ -103,14 +104,14 @@ export function drillRows(content, state, now, { prefer = [], min = null } = {})
   return [...learned].sort((a, b) => key(a) - key(b)).slice(0, n);
 }
 
-/* ── The gates a happening's deal may name (rules/happenings.mjs `needs`) ── */
+/* ── The gates a stall's task may name in `needs` (rules/tasks.mjs stallHere) ── */
 const NEEDS = {
-  'seals.lesson': (content, state, now, task) => Boolean(lessonRow(content, state, now, { dealing: true, task })),
+  'seals.lesson': (content, state, now) => Boolean(lessonRow(content, state, now, { dealing: true })),
   'seals.drill': (content, state, now) => Boolean(drillRows(content, state, now)),
-  'seals.step': () => false, // the errand's own board: never dealt by the draw, only asked for (quests/guan.json)
+  'seals.step': () => false, // the errand's own board: never stands by itself, only asked for (quests/guan.json)
 };
-/** Does the deal's `needs` hold now (`task`: the deal's board)? None named: it does. An unknown name: it does not. */
-export const needsHold = (content, state, needs, now, task = null) => needs == null || Boolean(NEEDS[needs]?.(content, state, now, task));
+/** Does the task's `needs` hold now? None named: it does. An unknown name: it does not. */
+export const needsHold = (content, state, needs, now) => needs == null || Boolean(NEEDS[needs]?.(content, state, now));
 
 /* ── What the page reads ── */
 function rowView(content, state, row, held, now) {

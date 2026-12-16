@@ -14,7 +14,6 @@ import { dayKey, pick, poolSpent } from '../state.mjs';
 import { clone, refuse } from './core.mjs';
 import { aside as asideItem } from './tell.mjs';
 import { encounterOf, lockOf, placeOf, poolWait, sceneOf } from './world.mjs';
-import { happeningTray } from './happenings.mjs';
 import { visitorsTray } from './visiting.mjs';
 import { drawerTakes } from './drawer.mjs';
 
@@ -75,9 +74,6 @@ export const PLAY_KINDS = [
   { kind: 'errands', in: 'shi', // 执事堂's work (errands.mjs workOf): where errands wait to be taken, how many
     tray: (content, state, view) => (view?.work?.kind === 'errand' && view.work.titles?.length
       ? [{ id: 'errands', left: { unit: 'errands', n: view.work.titles.length }, places: [view.work.place.id], opens: 'book', stage: 'offer' }] : []) },
-  { kind: 'happening', // 观里的事 (rules/happenings.mjs): the 时辰's happenings lit and not yet gone to — a place, who asks, why;
-    // the game it deals named only where he stands. Its own draw.
-    tray: (content, state, view, now) => (view ? happeningTray(content, state, now) : []) },
   { kind: 'mijing', // 2026-11-12: 秘境令 away from the door lives in this tray row and 全部; the door and run keep their cards.
     tray: (content, state, view) => (view?.mijing?.away ? [{ id: 'mijing', ...(view.mijing.runs_left != null ? { realm_runs: view.mijing.runs_left, cap_day: view.mijing.cap_day, door_cost: view.mijing.door_cost, notice: view.mijing.runs_left === 0 } : { left: { unit: 'keys', n: view.mijing.keys } }), places: [view.mijing.door.id], stage: 'mijing' }] : []) },
   { kind: 'chance', in: 'shi', // the day's 机缘 (road.mjs chanceBrief): where, the minutes left — met on arrival

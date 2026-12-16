@@ -1,8 +1,7 @@
 // The lock on the 小游戏抽屉 (rules/drawer.mjs, Hanli 2026-12-09: 「冷却等其他的都从一个抽屉里出, 玩家有体力, 所以不用有其他
 // 限制」): ONE place decides which small game may be played beside the story. This fails when a game module grows a cooldown,
 // a day's cap or a 时辰 of its own again, or Look carries a second list of the drawer's games.
-// Declared exceptions: 观里的事 (rules/happenings.mjs) deals its own boards by its own 时辰 draw — a happening, not the drawer;
-// 问签 is no small game (Hanli 2026-12-09: 「问签不进抽屉」) — once a real day by what a day's 签 is, its own way in, as 闭关
+// Declared exceptions: 问签 is no small game (Hanli 2026-12-09: 「问签不进抽屉」) — once a real day by what a day's 签 is, its own way in, as 闭关
 // (rules/aside.mjs, rules/fortune.mjs); inside a sealed
 // instance (the 石室) its own boards stand — the drawer is held there, and they earn the room's stage gate (tasks.mjs hostedHere).
 import test from 'node:test';
@@ -59,13 +58,13 @@ test('Look carries the drawer\'s games in `drawer` alone: no tray row, aside off
   const entries = drawerEntries(content, s, NOW), ids = new Set(entries.map(e => e.id)), tasks = new Set(entries.map(e => e.task).filter(Boolean));
   assert.ok(l.drawer?.offer && ids.has(l.drawer.offer.id), 'the one card');
   const names = (x) => ids.has(x?.id) || DRAWER_KINDS.includes(x?.kind) || tasks.has(x?.task) || tasks.has(x?.id);
-  for (const row of l.tray ?? []) if (!row.happening) assert.ok(!names(row), `tray: ${JSON.stringify(row).slice(0, 120)}`);
+  for (const row of l.tray ?? []) assert.ok(!names(row), `tray: ${JSON.stringify(row).slice(0, 120)}`);
   for (const o of l.aside?.offers ?? []) assert.ok(o.kind === 'drawer' || !names(o), `aside: ${o.kind}`);
-  for (const t of l.tasks ?? []) if (tasks.has(t.id) && t.status !== 'done') assert.ok(t.drawer || t.for_errand || t.happening, `tasks: ${t.id} offered outside the drawer`);
+  for (const t of l.tasks ?? []) if (tasks.has(t.id) && t.status !== 'done') assert.ok(t.drawer || t.for_errand, `tasks: ${t.id} offered outside the drawer`);
   const step = l.home?.next;
   assert.ok(!(step?.kind === 'board' && tasks.has(step.id)), `主页: ${JSON.stringify(step)}`);
-  for (const key of ['kept', 'yaoshou', 'tray_hour', 'waits']) if (key === 'waits') assert.ok(!(l.waits ?? []).some(w => names(w)), 'waits');
-    else assert.equal(l[key]?.drawn ?? (key === 'tray_hour' ? undefined : l[key]), undefined, key);
+  for (const key of ['kept', 'yaoshou', 'waits']) if (key === 'waits') assert.ok(!(l.waits ?? []).some(w => names(w)), 'waits');
+    else assert.equal(l[key]?.drawn ?? l[key], undefined, key);
 });
 
 test('no day\'s cap: a game the drawer deals again is played again the same day (切磋, 兽潮, a ladder, a board)', () => {
