@@ -3904,14 +3904,15 @@
        "id": "tower-bingyi",
        "scene": "01-tower",
        "title": {
-        "zh": "河伯明鉴",
-        "en": "Your lordship, in your wisdom"
+        "zh": "河伯明鉴 · 一句一倾",
+        "en": "Your lordship · A word, a lean"
        },
-       "mechanic": "对话",
-       "variety": "对话",
-       "game": "jinchat",
-       "address": "jinchat.tower-bingyi",
-       "level": "bingyi"
+       "mechanic": "节奏",
+       "variety": "节奏",
+       "game": "taiko",
+       "address": "taiko.mingjian-gu",
+       "level": "mingjian-gu",
+       "zhuli": true
       },
       {
        "kind": "read",
@@ -3924,14 +3925,15 @@
        "id": "tower-wali",
        "scene": "01-tower",
        "title": {
-        "zh": "瓦砾 · 一块砖一块砖",
-        "en": "The rubble · Brick by brick"
+        "zh": "瓦砾 · 守住水门",
+        "en": "The rubble · Hold the water gate"
        },
-       "mechanic": "解谜",
-       "variety": "解谜",
-       "game": "huarong",
-       "address": "huarong.wali",
-       "level": "wali"
+       "mechanic": "塔防",
+       "variety": "塔防·shouqiang",
+       "game": "shouqiang",
+       "address": "shouqiang.zl-tower-wali",
+       "level": "sq-zhangshui-renyu",
+       "zhuli": true
       },
       {
        "kind": "read",
@@ -4006,14 +4008,15 @@
        "id": "zhaoang-talk",
        "scene": "01-zhaoang",
        "title": {
-        "zh": "赵昂 · 天下归一",
-        "en": "Zhao Ang · All under heaven, one"
+        "zh": "赵昂 · 神识扫过",
+        "en": "Zhao Ang · The sweep of his sense"
        },
-       "mechanic": "对话",
-       "variety": "对话",
-       "game": "jinchat",
-       "address": "jinchat.zhaoang-talk",
-       "level": "zhaoang"
+       "mechanic": "躲避障碍",
+       "variety": "躲避障碍",
+       "game": "dash",
+       "address": "dash.shenshi-dash",
+       "level": "shenshi-dash",
+       "zhuli": true
       },
       {
        "kind": "read",
@@ -4093,7 +4096,7 @@
       "breakthrough": 0,
       "piece": 3
      },
-     "zhuli": 8,
+     "zhuli": 11,
      "longest": 2146,
      "roaming": 7,
      "side": []

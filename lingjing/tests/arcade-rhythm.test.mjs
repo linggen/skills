@@ -101,8 +101,8 @@ test('no two chats of one game kind back to back within a 回 (灯谜 · 对对�
   }
   assert.deepEqual(met.filter((k) => !KEPT_CHAT_PAIRS[k]), [], 'two of a kind back to back in a 回: give one another classic');
   assert.deepEqual(Object.keys(KEPT_CHAT_PAIRS).filter((k) => !met.includes(k)), []);
-  // 二十问 left the book with 跟着我喘, 成语接龙 with 正在输入 (the trimmed games, 2026-12-15)
-  for (const k of ['riddle', 'couplet']) assert.ok(kinds.has(k), `${k} in the book`);
+  // the trimmed games (2026-12-15): no chat with a word game is left in the book (视频 · 碗里是什么 has none)
+  assert.deepEqual([...kinds], []);
 });
 
 /* Never the same level twice, and the climb goes on (Hanli 10-27: 「最好小游戏关卡不重复, 比如古线玩过的关卡, 到今线换一个关卡,

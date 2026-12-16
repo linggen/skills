@@ -347,7 +347,7 @@ test('keyboard-only: Q/E cycle the picked block in reading order, Esc puts it ba
 test('the story levels in games.json: each layout has its expected solution length', async () => {
   const { readFileSync } = await import('node:fs');
   const reg = JSON.parse(readFileSync(new URL('../worlds/jiuding/games.json', import.meta.url)));
-  const STORY = { jingtai: [14, 17, 17], wali: [47], yading: [17, 18, 19], kunzhen: [18, 19, 20], xilang: [19, 20, 20], tiaoshui: [14, 16, 17], shiqiang: [14, 16, 17], shanmen: [17, 18, 19], 'yaoyuan-ye': [17, 18, 19], zhengdian: [17, 18, 19], laosong: [18, 19, 20], lazhu: [18, 19, 20], kehen: [17, 18, 19], shenshi: [18, 19, 20], mingce: [18, 19, 20] }; // kunzhen · xilang: 古八's years, 2026-10-28; the rest where a 拼图 or a 夺路 stood (2026-10-28, Hanli: 「拼图也少一点」 · 「气走经脉也少一点」), each its 回's band: 古四 14–17, 古七 17–19, 古八 18–20
+  const STORY = { jingtai: [14, 17, 17], yading: [17, 18, 19], kunzhen: [18, 19, 20], xilang: [19, 20, 20], tiaoshui: [14, 16, 17], shiqiang: [14, 16, 17], shanmen: [17, 18, 19], 'yaoyuan-ye': [17, 18, 19], zhengdian: [17, 18, 19], laosong: [18, 19, 20], lazhu: [18, 19, 20], kehen: [17, 18, 19], shenshi: [18, 19, 20], mingce: [18, 19, 20] }; // kunzhen · xilang: 古八's years, 2026-10-28; the rest where a 拼图 or a 夺路 stood (2026-10-28, Hanli: 「拼图也少一点」 · 「气走经脉也少一点」), each its 回's band: 古四 14–17, 古七 17–19, 古八 18–20
   const seen = ladderOf({ games: [...reg.games, ...reg.history] }); // the story's layouts, the ones history keeps (旧版) too
   assert.deepEqual(seen.map((l) => l.id).sort(), Object.keys(STORY).sort());
   // a story level under a rule (瓦砾's `lift`) by the board's own search under it; a classic one by this file's, independently
@@ -409,7 +409,7 @@ test('the 华容道 series: no level plays as another, nor as a story board\'s l
   }
   // the story's boards today (games rows, not history: the retired ones are the ladder's now)
   const story = ladderOf(reg);
-  assert.deepEqual(story.map((l) => l.id).sort(), ['wali']); // 人堆 and 七八个口子 夺路 runs since the trimmed games (2026-12-15)
+  assert.deepEqual(story.map((l) => l.id).sort(), []); // 人堆 and 七八个口子 夺路 runs, 瓦砾 a 守墙 slot since the trimmed games (2026-12-15)
   for (const l of story) for (const grid of l.layouts[1]) assert.ok(!seen.has(playsAs({ ...rulesOf(l), grid })), `${l.id}'s ${grid} plays as the ladder's ${seen.get(playsAs({ ...rulesOf(l), grid }))}`);
 });
 
@@ -810,10 +810,9 @@ test('the beam: it moves only while 小满 stands against it; the tag says when 
   assert.match(html(s, 'zh'), /撑得动/);
 });
 
-/* ── 撑梁 (`lift`): 古九 瓦砾 back on the main line (Hanli 2026-12-13 「华容道那几个都按你建议」, row 9VUVBzQd9P; review § 4.1 · § 6.1) ──
+/* ── 撑梁 (`lift`): the rule 古九's 瓦砾 played (Hanli 2026-12-13, row 9VUVBzQd9P) until the trimmed games (2026-12-15) ──
    The 2×2 X is the broken beam on 老胡 (九:393–397): it never slides; once nothing but 小满 touches it and 小满 stands flush against
    one whole side, 小满 pushed into it props it up — off the board, the win, always the last move. */
-const waliLevel = async () => ladderOf(await registry()).find((l) => l.id === 'wali');
 
 test('撑梁: the beam never slides; it lifts only with 小满 flush against it and nothing else touching it', () => {
   const R = { lift: true };
@@ -840,59 +839,7 @@ test('撑梁: the beam never slides; it lifts only with 小满 flush against it 
   assert.deepEqual(elementsOfLevel({ grid: 'YYA.YYA.BCDDXXEFXXGH', lift: true }), ['lift']);
 });
 
-test('瓦砾 (古九): 47 moves, the lift the last — from the pad, the lit 问询 or a tap on the beam; its own words; no par, no stars', async () => {
-  const W = await waliLevel();
-  assert.equal(W.lift, true);
-  const s0 = newGame('wali', 1, { levels: [W] });
-  assert.equal(s0.lift, true, 'a story level carries its own rules');
-  assert.equal(s0.par, undefined);
-  const zh0 = html(s0, 'zh');
-  assert.match(zh0, /is-lift/);
-  assert.doesNotMatch(zh0, /g-huarong-exit/, 'no door');
-  assert.match(zh0, /g-huarong-lift is-beam[^"]*"[^>]*disabled/, 'the beam, pinned under the rubble');
-  assert.match(zh0, /<span class="g-huarong-tag">断梁<\/span>/);
-  assert.match(zh0, /清开断梁四周，小满贴住它一推，撑起来。/);
-  assert.match(zh0, /瓦砾堆底下，伸出一只手来/);
-  const path = solveRules(s0.blocks, s0, 0);
-  assert.equal(path.length, 47);
-  const { s: before } = playPath(s0, path.slice(0, -1));
-  const last = path.at(-1), beam = before.blocks.find((b) => b.beam);
-  assert.equal(last.id, before.blocks.find(isYou).id, 'the last move is 小满\'s');
-  assert.equal(liftable(before.blocks, beam), true);
-  const lit = html(act(before, { g: 'block', b: String(last.id) }).state, 'zh');
-  assert.match(lit, /is-beam is-free/);
-  assert.match(lit, /撑得动/);
-  assert.match(lit, new RegExp(`data-g="move" data-dir="${last.dir}">`), 'its arrow is live');
-  // the pad
-  const { s: end, won } = playPath(s0, path);
-  assert.equal(won, true);
-  assert.equal(end.moves, 47);
-  assert.equal(end.stars, undefined);
-  assert.equal(end.blocks.some((b) => b.beam), false);
-  assert.match(html(end, 'zh'), /撑住了。47 步。/); // short: ¶30 tells the lift in the book's words, the done line 「梁底下是老胡。」
-  // a tap on the beam
-  const tapped = act(before, { g: 'block', b: String(beam.id) });
-  assert.equal(tapped.won, true);
-  assert.equal(tapped.state.moves, 47);
-  // 问询: the rule first, then the lit lift
-  const asked = act(act(before, { g: 'hint' }).state, { g: 'hint' }).state;
-  assert.match(html(asked, 'zh'), /断梁推不动：刨开它四周的瓦砾/);
-  assert.match(html(asked, 'zh'), new RegExp(`小满往 ${{ up: '↑', down: '↓', left: '←', right: '→' }[last.dir]} 一推，撑起断梁。`));
-});
-
-test('瓦砾: the human-like bot digs it out; a hand that never plays never wins', async () => {
-  const { bot } = await import('../scripts/games/bots/huarong.js');
-  const { playOnce } = await import('../tools/board-bots.mjs');
-  const mod = await import('../scripts/games/huarong.js');
-  const W = await waliLevel(), deal = { levels: [W] };
-  assert.equal(playOnce(mod, bot, { seed: 'bot-wali', deal }).won, true);
-  assert.equal(playOnce(mod, () => null, { seed: 'idle-wali', deal }).won, false);
-  // nor pressing 小满 into the beam from the start: pinned under the rubble, nothing moves
-  let s = newGame('wali', 1, deal);
-  for (const dir of ['up', 'down', 'left', 'right']) s = act(s, { g: 'move', dir }).state;
-  assert.equal(s.won, false);
-  assert.equal(act(s, { g: 'block', b: String(s.blocks.find((b) => b.beam).id) }).state, s, 'a tap on the pinned beam does nothing');
-});
+// 瓦砾 (古九) was this kit's last story board until the trimmed games (2026-12-15): a 守墙 slot now (levels.json zl-tower-wali).
 
 test('the tide: every `tide` moves the water takes a row (two at most); a soaked block is stuck; 小满 under it ends the board, only 重来', () => {
   // the door up; 小满 at the bottom: the water comes for him

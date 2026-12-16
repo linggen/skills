@@ -8,9 +8,6 @@ import fs from 'node:fs';
 import { loadContent } from '../scripts/content.mjs';
 import { chainLine, checkDown, coupletLine, coupletOf, nearOf, riddleLine, riddleOf, riddleOutcome, chainOf } from '../scripts/games/jinchat-games.js';
 import { castOf } from '../scripts/games/jinchat-rules.js';
-import { playTo } from '../scripts/rules/progress.mjs';
-import { newState } from '../scripts/state.mjs';
-import { openBoard, pageWordBoard, reveal, taskOfChat, wordBoardLook } from '../scripts/rules/wordboard.mjs';
 import { look } from '../scripts/rules/look.mjs';
 import { progress } from '../scripts/rules/did.mjs';
 import { win } from '../scripts/rules/tasks.mjs';
@@ -103,71 +100,8 @@ test('each word game\'s open line carries the rule; a miss carries the hints sho
 
 /* ════════ the board on the save: Look, Reveal ════════ */
 
-const at = () => {
-  // a chat board still in the book (祁长松's 我送你下去, then 瞿老's 用哪颗丹, until the trimmed games, 2026-12-15): played up to its scene
-  const s = playTo(content, newState(content, 'zh', now), '01-tower', { now }).state;
-  // the scene's boards before it are played (a board waits for the ones before it: rules/skips.mjs)
-  const before = content.levels.levels.filter((r) => r.story?.scene === '01-tower' && !r.story.cut && r.story.task !== 'tower-bingyi' && (r.story.at ?? 1e9) < 8);
-  s.tasks = { ...s.tasks, ...Object.fromEntries(before.map((r) => [r.story.task, { status: 'done' }])), 'tower-bingyi': { status: 'offered' } };
-  s.lang = 'zh';
-  return s;
-};
-const opened = (s) => {
-  const o = pageWordBoard(content, s, { action: 'open', chat: 'bingyi', kind: 'couplet', face: '宝剑锋从磨砺出', answer: '梅花香自苦寒来', src: '《警世贤文》' }, now);
-  const h = pageWordBoard(content, o.keep, { action: 'step', chat: 'bingyi', hints: JSON.stringify(['上联说一样兵器，下联说一样花。']) }, now);
-  return h.keep;
-};
-
-test('the page keeps the open game; Look and 银月\'s Progress hand its face, the hints shown and the rule — never its answer', () => {
-  assert.equal(taskOfChat(content, at(), 'bingyi'), 'tower-bingyi');
-  const s = opened(at());
-  assert.equal(s.word_board.task, 'tower-bingyi');
-  const wb = wordBoardLook(s, now).word_board;
-  assert.deepEqual(wb.hints, ['上联说一样兵器，下联说一样花。']);
-  assert.equal(wb.face, '宝剑锋从磨砺出');
-  assert.match(wb.rule, /never volunteer it\. Asked whether a word is a real idiom, phrase or line, answer truthfully/);
-  assert.match(wb.rule, /never call wrong what fits a shown hint/);
-  assert.match(wb.rule, /Reveal/);
-  const seen = JSON.stringify(look(s, content, { now, quests: [] }));
-  assert.match(seen, /"word_board"/);
-  assert.ok(!seen.includes('梅花香自苦寒来'), 'Look never carries the answer untold');
-  const hers = JSON.stringify(progress(s, content, { now, quests: [] }).result);
-  assert.match(hers, /"word_board"/);
-  assert.ok(!hers.includes('梅花香自苦寒来'));
-  assert.match(hers, /Whisper/);
-  // Another day, or closed: gone.
-  assert.equal(openBoard(s, new Date('2026-11-04T15:00:00')), null);
-  assert.equal(pageWordBoard(content, s, { action: 'close', chat: 'bingyi' }, now).keep.word_board, undefined);
-  // Opened at another scene: not the board before him.
-  assert.equal(openBoard({ ...s, scene: 'wm-ahe' }, now), null);
-  // 二十问 has no hidden answer: never kept.
-  assert.equal(pageWordBoard(content, at(), { action: 'open', chat: 'yinyue-twenty', kind: 'guess' }, now).result.ok, false);
-});
-
-test('Reveal hands the answer over and the board is told — set aside as a skip, nothing paid; a win after it is refused', () => {
-  const s = opened(at());
-  const r = reveal(s, content, { now, quests: [] });
-  assert.equal(r.result.ok, true);
-  assert.equal(r.result.answer, '梅花香自苦寒来');
-  assert.equal(r.result.told, 'tower-bingyi');
-  assert.ok(r.result.paid == null, 'nothing paid');
-  const t = r.state.tasks['tower-bingyi'];
-  assert.equal(t.status, 'done');
-  assert.equal(t.skipped, true);
-  assert.equal(t.told, true);
-  assert.ok(!r.state.wins?.['tower-bingyi'], 'no win');
-  assert.equal(r.state.progress, s.progress, 'no 修为');
-  assert.equal(r.state.wealth, s.wealth, 'no 灵石');
-  assert.ok(!(r.state.skipped ?? []).some((e) => e.task === 'tower-bingyi'), 'put away as a skip: never offered again by itself (Hanli 11-03)');
-  // The page's watch sees it told; Look says so now, the answer with it.
-  assert.deepEqual(pageWordBoard(content, r.state, { action: 'peek', chat: 'bingyi' }, now).result.told, { answer: '梅花香自苦寒来', src: '《警世贤文》' });
-  assert.equal(wordBoardLook(r.state, now).word_board.told, true);
-  assert.equal(win(r.state, content, { now, quests: [] }, { id: 'tower-bingyi', grade: 'solved' }).result.refused, 'told');
-  // Asked again: the same answer, nothing more changed.
-  assert.equal(reveal(r.state, content, { now, quests: [] }).state, null);
-  // No board open: refused.
-  assert.equal(reveal(at(), content, { now, quests: [] }).result.refused, 'no-word-board');
-});
+// The board on the save (Look and Reveal of an open word game) had its story chats until the trimmed games (2026-12-15):
+// no chat with a word game is left in the book; those two tests left with them.
 
 test('the page keeps the board through the rules, the Mac\'s alone, and watches for a told one; SKILL.md says when to Reveal', () => {
   const page = read('../scripts/games/jinchat.js');
