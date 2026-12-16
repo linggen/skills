@@ -151,6 +151,10 @@ import { promisify } from 'node:util';
 // (arcade-catalog.js gameTiles): within a 回 the chips stand in the book's reading order (the 节奏 table's seat), and a row a place
 // deals beside the story (a daily, a hosted or tester row) stands after the story's chips — compared card by card, 守墙关's,
 // 撒豆布阵's and 聊天's tiles hold the same cards, reordered; the story view's other cards are equal.
+// Captured again (all four views) on the story ladder branch (2026-12-14/15: the story's slots play the games' ladders in order, 21 撒豆布阵 ·
+// 10 守墙关 slots placed or left the story (`story.cut`), the 抽屉 section and 留 gone, four games and the jinchat chats retired, the trimmed 古1–古9
+// boards): by tools/arcade-page.mjs as below, every cell. Not compared token by token — checked: no `undefined` · `NaN` · `[object` on any page, the
+// 待分级 count equal (8, the story's builder view), cards game 543 → 471 · story 201 → 185, the 抽屉 section's details gone.
 const run = promisify(execFile);
 const TOOL = new URL('../tools/arcade-page.mjs', import.meta.url).pathname;
 // A visiting shop's play link moves the clock to the shop's next day (`&days=N`, arcade-board.js visitDays): N turns on today's
