@@ -421,6 +421,11 @@ test('the sprite: asleep holds the sleep pose through its day, a stroke and her 
     assert.equal(z.pose(), 'sleep', 'then it lies down');
     z.rest(true); await pass(60_000);
     assert.equal(z.pose(), 'sleep');
+    z.rest(false); await pass(10);
+    z.sleep(); z.rest(false); await pass(10); // 睡觉 taken; the repaint before the read still says awake
+    assert.equal(z.pose(), 'sleep', 'a lie-down the rules took is not undone by the read from before it');
+    z.rest(true); z.rest(false); await pass(10);
+    assert.notEqual(z.pose(), 'sleep', 'once a read said asleep, a later awake gets it up');
     z.stop();
   }
 });

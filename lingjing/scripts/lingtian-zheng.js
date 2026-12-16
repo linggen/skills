@@ -30,8 +30,9 @@ export function createZheng({ src, flySrc, ripe, still = false, doc = document }
   el.className = 'lt-z pose-idle';
   el.innerHTML = '<div class="lt-zthink" hidden><img alt=""></div><div class="lt-zface"><img class="lt-zimg" alt=""></div><img class="lt-fly" alt="" hidden><span class="lt-zz"><i>z</i><i>z</i><i>Z</i></span>';
   const img = el.querySelector('.lt-zimg'), think = el.querySelector('.lt-zthink'), fly = el.querySelector('.lt-fly');
-  // `on`: its day runs (the panel is open); `asleep`: the rules' fact; `held`: lying asleep now; `seq`: a verb's motion is playing.
-  const L = { gen: 0, pos: { ...AT.home }, pose: 'idle', face: 1, resumeT: 0, frameT: 0, on: false, asleep: false, held: false, seq: false, fx: null };
+  // `on`: its day runs (the panel is open); `asleep`: the rules' fact; `held`: lying asleep now; `seq`: a verb's motion is playing;
+  // `owed`: a verb laid it down (睡觉, or its last 精力 spent) and no read has said asleep yet.
+  const L = { gen: 0, pos: { ...AT.home }, pose: 'idle', face: 1, resumeT: 0, frameT: 0, on: false, asleep: false, held: false, seq: false, owed: false, fx: null };
   for (const n of ZHENG_FRAMES) { const p = new Image(); p.src = src(n); }
 
   const playFrames = (pose) => {
@@ -111,7 +112,7 @@ export function createZheng({ src, flySrc, ripe, still = false, doc = document }
     halt();
     const gen = L.gen;
     Object.assign(L, { seq: true, held: false });
-    if (sleepsAfter) L.asleep = true;
+    if (sleepsAfter) Object.assign(L, { asleep: true, owed: true });
     steps(gen).then(() => { if (gen === L.gen) start(); }).catch(() => { /* stopped by a newer motion */ });
   }
   /* 银月 spoke: it bristles, then hides behind the big stone until she is quiet. Asleep, it sleeps on. */
@@ -148,14 +149,15 @@ export function createZheng({ src, flySrc, ripe, still = false, doc = document }
     }, { sleepsAfter: true });
   }
   /* 睡觉: it lies down now. */
-  function sleep() { L.asleep = true; lieDown(); }
+  function sleep() { Object.assign(L, { asleep: true, owed: true }); lieDown(); }
   /* The rules' read, on every Look: asleep lays it down (unless a verb's motion is playing — that settles into it), awake gets it up. */
   function rest(asleep) {
-    // While a motion plays, only an asleep read counts: the page repaints with the read from before the move (lingtian-page.js run),
-    // and that awake must not cut short a 修行 that ends asleep. The next read after it settles says what holds.
-    if (L.seq) { if (asleep) L.asleep = true; return; }
+    // A verb that lays it down is ahead of the reads: the page repaints with the read from before the move (lingtian-page.js run), and
+    // that awake must not get it up again, nor cut short a 修行 that ends asleep. The first asleep read settles it (`owed` cleared).
+    if (asleep) L.owed = false;
+    else if (L.owed) return;
     L.asleep = Boolean(asleep);
-    if (!L.on) return;
+    if (!L.on || L.seq) return;
     if (L.asleep && !L.held) lieDown();
     else if (!L.asleep && L.held) start();
   }
@@ -171,7 +173,7 @@ export function createZheng({ src, flySrc, ripe, still = false, doc = document }
     setTimeout(() => { node.remove(); if (L.fx === fx) L.fx = null; }, FX_MS[kind] ?? FX_MS.layer);
   }
   /* The panel closed: its day stops (it starts again with the next open). */
-  function stop() { halt(); Object.assign(L, { on: false, seq: false, held: false }); }
+  function stop() { halt(); Object.assign(L, { on: false, seq: false, held: false, owed: false }); }
   setPose('idle', AT.home, { face: 1 });
   return { el, setPose, start, stop, bristle, rub, eat, stroll, cultivate, sleep, rest, flash, pose: () => L.pose,
     /* Lay the figure into the scene's slot (a repaint made a new one): its place, frames and light are kept. */

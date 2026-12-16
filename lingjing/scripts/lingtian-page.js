@@ -169,7 +169,7 @@ export function createField(d) {
   }
   async function yaodan() {
     const r = await run('feed', { yaodan: 'true' });
-    ui.sheetNote = r.ok ? r.say ?? null : d.refusal(r);
+    if (ui.sheet) ui.sheetNote = r.ok ? r.say ?? null : d.refusal(r); // a breakthrough put the sheet away (risen)
     paint();
   }
   /* The 饭桶's field pot: herbs of the basket, exactly three (fantong.json max_in, 三味入炉), fired through the 饭桶's own verb (`fantong feed --from=field`). */
