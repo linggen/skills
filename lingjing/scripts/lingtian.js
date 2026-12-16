@@ -137,7 +137,7 @@ function clockOf(iso, w, now = new Date()) {
 /* 银月 on her stone, and what she last said (hersay.js's line, handed in as `ui.her`) — not while a sheet is up: the sheet lies over the
    scene and cut her bubble in half (the play bot, 2026-12-15); the sheet's own note and the page's bubble carry the word. */
 function herHtml(ctx, ui) {
-  const w = wordsOf(ctx.lang), line = ui.her && !ui.night && !ui.sheet ? `<div class="lt-say" role="status"><b>${esc(w.her)}</b>${esc(ui.her)}</div>` : '';
+  const w = wordsOf(ctx.lang), line = ui.her && !ui.night && !ui.sheet ? `<div class="lt-say${ui.herNew ? ' is-new' : ''}" role="status"><b>${esc(w.her)}</b>${esc(ui.her)}</div>` : '';
   return `<div class="lt-her"><div class="lt-fig"><img src="${esc(fieldArt(ctx, 'yinyue'))}" alt="${esc(w.her)}"><img class="lt-stone" src="${esc(fieldArt(ctx, 'stone-seat'))}" alt=""></div>${line}</div>`;
 }
 

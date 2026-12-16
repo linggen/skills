@@ -91,7 +91,8 @@
 .lt-fig > img:first-child { position: relative; z-index: 1; width: 62%; margin: 0 auto -12%; }
 .lt-stone { width: 100%; }
 .lt-say { position: absolute; left: 0; bottom: 100%; width: max(150px, 62cqw); max-width: 92cqw; z-index: 5; background: var(--yinyue-soft); border: 1px solid color-mix(in srgb, var(--yinyue) 35%, transparent); color: var(--yinyue);
-  border-radius: 12px 12px 12px 3px; padding: 6px 10px; font-family: var(--serif); font-size: 13.5px; line-height: 1.45; animation: lt-pop .35s ease-out; }
+  border-radius: 12px 12px 12px 3px; padding: 6px 10px; font-family: var(--serif); font-size: 13.5px; line-height: 1.45; }
+.lt-say.is-new { animation: lt-pop .35s ease-out; }
 .lt-say b { font-family: var(--ui); font-size: 11px; color: var(--yinyue); margin-right: 6px; }
 @keyframes lt-pop { 0% { transform: scale(.97); } 60% { transform: scale(1.015); } 100% { transform: scale(1); } }
 .lt-bigstone { position: absolute; right: 1%; top: 47%; width: 12%; pointer-events: none; }
@@ -202,4 +203,4 @@
 .lt-dot { position: absolute; top: -1px; right: -1px; width: 10px; height: 10px; border-radius: 50%; background: var(--seal); border: 1.5px solid var(--surface); }
 .lt-mark.has-work::after { content: ''; display: inline-block; width: 5px; height: 5px; margin-left: 2px; border-radius: 50%; background: var(--seal); vertical-align: 5px; }
 
-@media (prefers-reduced-motion: reduce) { .lt-halo, .lt-grub, .lt-zz i, .lt-plus, .lt-patch.is-ripe .lt-herb, .lt-say, .lt-toast { animation: none; } .lt-z { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .lt-halo, .lt-grub, .lt-zz i, .lt-plus, .lt-patch.is-ripe .lt-herb, .lt-say.is-new, .lt-toast { animation: none; } .lt-z { transition: none; } }
