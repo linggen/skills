@@ -30,15 +30,15 @@ const types = [...new Set(live.map((g) => g.mechanic))];
 test('游戏: the sections are the four 精品 types in order, then 其他 holding every other type; no 主力 · 故事 · group section', () => {
   const html = page('game');
   const secs = sectionsOf(html, 'type');
-  // the drawer's own section (「抽屉」, tests/tupu-beside.test.mjs) opens the view; its games are no node of a type
-  assert.deepEqual(secs.map((s) => s.key), ['beside', ...tablesOf(reg).prime.map(([m]) => m).filter((m) => types.includes(m)), '其他']);
-  for (const word of ['主力', '故事', '兽潮', '练习', '日常', '秘境', 'AI', '旧版']) assert.ok(!secs.slice(1).some((s) => s.head.includes(word)), `no ${word} section`);
+  // no 抽屉 section opens the view (Hanli 2026-12-15: 「可以在图谱页拿掉这一个section」): the drawer deals from the games' own ladders
+  assert.deepEqual(secs.map((s) => s.key), [...tablesOf(reg).prime.map(([m]) => m).filter((m) => types.includes(m)), '其他']);
+  for (const word of ['主力', '故事', '兽潮', '练习', '日常', '秘境', 'AI', '旧版']) assert.ok(!secs.some((s) => s.head.includes(word)), `no ${word} section`);
   assert.ok(types.includes('躲避障碍') && !types.includes('调息') && !types.includes('几何冲刺'), '调息 and 几何冲刺 are one type: 躲避障碍');
-  // a type's games, the one with most levels first: 撒豆布阵 with its side paths' ladder (phase 2's seven rungs, 2026-12-12), 守墙关
-  // with its 25-step ladder since its phase 2, 守家 (its 29 story boards and the daily since phase 4, 2026-12-14: no ladder of its
-  // own now), then 撒豆冲关
-  const td = secs[1].body.match(/data-game="([^"]+)"/g).map((m) => m.slice(11, -1));
-  assert.deepEqual(td, ['sadoushou', 'shouqiang', 'shoulu', 'sadou']);
+  // a type's games, the one with most levels first: 撒豆布阵 and 守墙关 both stand at 55 live levels since the story ladder
+  // (2026-12-15: four and three slots left the story, `story.cut`), so the registry's order breaks the tie — 守墙关 first;
+  // then 守家 (its 29 story boards and the daily since phase 4, 2026-12-14: no ladder of its own now), then 撒豆冲关
+  const td = secs[0].body.match(/data-game="([^"]+)"/g).map((m) => m.slice(11, -1));
+  assert.deepEqual(td, ['shouqiang', 'sadoushou', 'shoulu', 'sadou']);
 });
 
 test('游戏: a game a node, its levels a card each in its chips\' order — and nothing on a card names a task or scene', async () => {
