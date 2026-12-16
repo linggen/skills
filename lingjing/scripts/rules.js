@@ -17,7 +17,7 @@ export const SCRATCH = (() => {
 /// The flags a verb is sent with: its own, then the scratch save's.
 export const flagsOf = (args, scratch = SCRATCH) => [...Object.entries(args).map(([k, v]) => `--${k}=${v}`), ...(scratch ? [`--save=${scratch}`] : [])];
 
-/// One verb: `verb('win', { id: 'alchemy-first' })`. Prints one JSON object;
+/// One verb: `verb('win', { id: 'yunlong-nianyao' })`. Prints one JSON object;
 /// a refusal comes back as `{ok: false, refused}` rather than a throw. Runs
 /// through the skill's declared page tool (`Verb` in SKILL.md): the engine
 /// knows what may run, one move at a time.

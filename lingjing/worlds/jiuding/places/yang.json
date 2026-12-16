@@ -54,10 +54,7 @@
    ],
    "has": {
     "shop": true,
-    "scene": "05-town",
-    "games": [
-     "alchemy-daily"
-    ]
+    "scene": "05-town"
    },
    "line": {
     "zh": "吴的旧都，阊门外船挤着船，坊市在门里。",

@@ -30,7 +30,6 @@ import { fieldChipHtml, fieldHereHtml } from './lingtian.js';
 import { createField } from './lingtian-page.js';
 import { holdPlaceholder } from './invite.js';
 import { addressSay, codexHtml, codexOf } from './codex.js';
-import { levelIn, newBoard, tapHeard } from './board.js';
 import { sounded } from './games/kit/heard.js';
 import { REALMS, begin, missingCards, replayInto, shown as shownOf, view as boutView } from './battle.js';
 import { fightOdds, oddsKey } from './fightodds.js';
@@ -234,7 +233,7 @@ function boardCtx(id) {
   const task = look?.tasks?.find((t) => t.id === id);
   const source = isArcadeBoard(id) ? 'arcade' : (look?.scene?.show ?? []).some((c) => c.card === 'board' && c.id === id) ? 'story'
     : view.opened?.id === id ? 'tray' : task?.for_errand ? 'errand' : task?.practice || task?.period === 'day' ? 'today' : 'show';
-  const game = task?.game ?? (task ? 'lianliankan' : null);
+  const game = task?.game ?? null;
   return { game, level: task?.level ?? null, source, scene: look?.scene?.id ?? null, task: task?.id ?? null };
 }
 function gameMod(id) {
@@ -285,7 +284,7 @@ async function herOut(taskId, on) {
 const boardFor = (taskId) => tracker.boardSeen(taskId, dealtBoard(taskId), boardCtx);
 function dealtBoard(taskId) {
   const task = look?.tasks?.find((t) => t.id === taskId);
-  if (task?.game && task.game !== 'lianliankan') {
+  if (task?.game) {
     const mod = gameMod(task.game);
     if (!mod) return null;
     const day = new Date().toDateString(), old = boards.get(taskId);
@@ -308,14 +307,7 @@ function dealtBoard(taskId) {
     }
     return boards.get(taskId);
   }
-  // 炼丹 (board.js): the level its series deals the task (board.js levelIn), seeded by the day; dealt again on another day, or
-  // when the level changes under a board not yet won (a win moves the series on: the won board stays till Look settles it).
-  const level = levelIn(task?.deal), day = new Date().toDateString(), old = boards.get(taskId);
-  if (!old || old.day !== day || (!old.won && !old.sent && old.level !== (level?.id ?? null))) {
-    const herbs = authored.herbs.map((h) => ({ id: h.id, tile: h.tile, label: h.name[lang()] }));
-    boards.set(taskId, { ...newBoard(herbs, taskId, { level, seed: `${day}|${look?.seed ?? ''}|${taskId}` }), day });
-  }
-  return boards.get(taskId);
+  return null;
 }
 
 /* A board solved but not yet counted — the rules refused it where it was
@@ -540,8 +532,8 @@ async function loadInkGeo(world, shapes) {
 async function loadContent(world, force = false) {
   if (!force && authored?.world === world.id) return;
   const baseDir = world.made ? `worlds/${world.base}` : world.dir;
-  const [creatures, herbs, hexagrams, roots, terms, cards] = await Promise.all(
-    ['creatures.json', 'herbs.json', 'hexagrams.json', 'traits.json', 'dictionary.json', 'cards.json'].map((f) => content(baseDir, f)),
+  const [creatures, hexagrams, roots, terms, cards] = await Promise.all(
+    ['creatures.json', 'hexagrams.json', 'traits.json', 'dictionary.json', 'cards.json'].map((f) => content(baseDir, f)),
   );
   let all = creatures.creatures.map((c) => ({ ...c, dir: baseDir }));
   let dictionary = terms;
@@ -557,7 +549,7 @@ async function loadContent(world, force = false) {
   // 品 is read off where a card is found (rules/pin.mjs): a beast that ends a 重 (mijing.json) makes its own cards 宝石.
   const mijing = await content(baseDir, 'mijing.json').catch(() => null);
   const sameWorld = authored?.world === world.id;
-  authored = { world: world.id, dir: baseDir, creatures: all, storyPinyin: storyPinyin(all), herbs: herbs.herbs, hexagrams: hexagrams.hexagrams, traits: roots, dictionary, cards, mijing, codexFiles: { codex, people, creatures, items, arts }, backdrops, loadedAt: Date.now() };
+  authored = { world: world.id, dir: baseDir, creatures: all, storyPinyin: storyPinyin(all), hexagrams: hexagrams.hexagrams, traits: roots, dictionary, cards, mijing, codexFiles: { codex, people, creatures, items, arts }, backdrops, loadedAt: Date.now() };
   if (!sameWorld) boards.clear();
 }
 
@@ -4315,20 +4307,9 @@ function rivalTurn(g) {
     .then((m) => { if (stillAsked(boards, g, asked)) { g.state = g.mod.answer(asked, m); sounded(shellFor(g.taskId, g.mod.meta?.id), g.mod, asked, g.state); if (turnedLost(asked, g.state)) boardLostNow(g); render(); } })
     .catch((e) => console.warn('[lingjing] rival', g.taskId, e));
 }
-function tileTap(tile) {
-  const host = tile.closest('[data-board]');
-  if (!host) return false;
-  const board = boardFor(host.dataset.board);
-  // The herbs sound as the 游戏厅's lianliankan does (board.js tapHeard), and the furnace made chimes (the shell's settle).
-  const { won: cleared, event } = tapHeard(board, Number(tile.dataset.tile));
-  shellFor(board.taskId, 'lianliankan').sound(event);
-  render();
-  if (cleared && !board.sent) { board.sent = true; settleShell(board.taskId, { won: true }); forgetShell(board.taskId); run(`win:${board.taskId}`, () => onWin(board.taskId)); }
-  return true;
-}
 /* A word from the stage, said as his own line in the chat. */
 function sayTap(spoken, e) {
-  if (e.target.closest('[data-play],[data-tile],[data-g],[data-duel-start],[data-spot]')) return false;
+  if (e.target.closest('[data-play],[data-g],[data-duel-start],[data-spot]')) return false;
   if (spoken.matches(':disabled')) return true;
   const line = spoken.dataset.say;
   show({ tapped: line, bookOpen: false, ...(line === words().sayCast ? { casting: true } : {}) });
@@ -4547,7 +4528,6 @@ const CLICKS = [
   ['[data-qnext]', (el) => putOff(el.dataset.qnext)],
   ['[data-reroll]', () => rerollTap()],
   ['[data-g]', (el) => gameMove(el)],
-  ['[data-tile]', (el) => tileTap(el)],
   // A tray card tapped off its buttons (every button above took its own tap first): 事, scrolled to that item.
   ['[data-agenda-at]', (el) => openBook(el.dataset.agendaAt)],
 ];

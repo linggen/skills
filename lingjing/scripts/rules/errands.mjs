@@ -202,7 +202,7 @@ function noticeOf(content, id) {
   // A game notice: one of the place's own games (never the market's 炼丹),
   // by the notice's id — so 稷下's 论道 is asked for as often as its 象棋.
   // …of the notice's own day (rules/rotation.mjs), so the id rebuilds the same game whenever it is read.
-  const games = t.kind === 'board' ? gamesToday(content, at, new Date(`${day.slice(0, 4)}-${day.slice(4, 6)}-${day.slice(6)}T12:00:00`)).filter(g => g !== 'alchemy-daily') : [];
+  const games = t.kind === 'board' ? gamesToday(content, at, new Date(`${day.slice(0, 4)}-${day.slice(4, 6)}-${day.slice(6)}T12:00:00`)) : [];
   const game = games.length ? games[hashOf(id) % games.length] : null;
   if (t.kind === 'board' && !game) return null;
   const name = t.kind === 'visit' || t.kind === 'board' ? at.name : creatureOf(content, target)?.name;
@@ -237,7 +237,7 @@ function noticeTargets(content, state, market, t, now) {
   // A notice asking for a board that sits out for him (no level of its series fits his realm, rules/series.mjs seriesShut)
   // could never be met: a place is asked of only when every game it may name today is dealt to him (noticeOf picks one by id).
   const dealt = g => !seriesShut(content, state, taskOf(content, g), { now });
-  if (t.kind === 'board') return near.filter(p => { const gs = gamesToday(content, p, now).filter(g => g !== 'alchemy-daily'); return gs.length > 0 && gs.every(dealt); }).map(p => p.id);
+  if (t.kind === 'board') return near.filter(p => { const gs = gamesToday(content, p, now); return gs.length > 0 && gs.every(dealt); }).map(p => p.id);
   // A bounty that cannot be won is a lie: not a beast that walks with him, nor one already met today.
   return near.filter(p => huntable(content, p, now) && !state.cast.includes(p.has.creature) && state.duels?.[p.has.creature]?.day !== dayKey(now)).map(p => p.has.creature);
 }

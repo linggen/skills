@@ -14,7 +14,7 @@ const NOW = new Date('2026-10-05T10:00:00');
 
 test('the book: an errand\'s board won but not counted is marked kept, not a bare 0/1', () => {
   const s = { ...newState(content, 'zh', NOW), name: '清玄', traits: ['wood'], place: 'pengcheng', chapter: '02-yan', scene: null, ended: ['00-prologue', '01-ji'],
-    quests: { 'xu-yunlong-herbs': { took: '2026-10-05', have: {} } }, wins: { 'alchemy-first': NOW.toISOString() } };
+    quests: { 'xu-yunlong-herbs': { took: '2026-10-05', have: {} } }, wins: { 'yunlong-nianyao': NOW.toISOString() } };
   const row = look(s, content, { now: NOW, quests: [] }).book.find(b => b.id === 'xu-yunlong-herbs');
   assert.deepEqual(row.need[0], { kind: 'board', have: 0, n: 1, kept: true });
   const plain = look({ ...s, wins: {} }, content, { now: NOW, quests: [] }).book.find(b => b.id === 'xu-yunlong-herbs');

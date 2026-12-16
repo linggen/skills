@@ -210,7 +210,7 @@ export function stageHolds(look, cards) {
    the stage — not even one Ling showed (his, 2026-09-24: 「炼丹卡住了，不让点」).
    An errand that reopens it is another board: `for_errand`
    (offered again). A board named by its
-   game (lianliankan) is its task's. */
+   game is its task's. */
 const taskOfBoard = (look, id) => (look?.tasks ?? []).find(t => t.id === id) ?? (look?.tasks ?? []).find(t => t.kind === 'board' && t.game === id);
 export const boardDoneToday = (look, id) => {
   const t = taskOfBoard(look, id);

@@ -31,7 +31,7 @@ test('every hosted board says whether it varies: a content pool, a ladder, or `v
   }
   assert.equal(boardVaries(task(fixedContent(), RIDDLE)), false, '周衡\'s 灯谜 without its pool: one riddle');
   assert.equal(boardVaries(task(content, RIDDLE)), true, '周衡\'s 灯谜: its riddle pool (deal.pool)');
-  for (const id of ['wuziqi', 'xiangqi', 'huarong', 'pintu', 'alchemy-daily', 'yaoyuan-zhuochong', 'chaifang-huangshulang']) assert.equal(boardVaries(task(content, id)), true, id);
+  for (const id of ['wuziqi', 'xiangqi', 'huarong', 'pintu', 'yaoyuan-zhuochong', 'chaifang-huangshulang']) assert.equal(boardVaries(task(content, id)), true, id);
   // The hook: a content pool in the deal wins over a plain `varies: false`.
   assert.equal(boardVaries({ varies: false, deal: { chat: 'shen', pool: true } }), true);
   assert.equal(boardVaries({ varies: false, deal: { riddles: ['a', 'b'] } }), true);

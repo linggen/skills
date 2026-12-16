@@ -363,20 +363,6 @@ test('mountPure plays the rival\'s turn: 象棋 answers a move off the story, as
   assert.equal(typeof xq.answer, 'function');
 });
 
-test('the story\'s 炼丹 herb board wears the shell: its frame and 🔊, the tiles inside', async () => {
-  const { cardHtml, WORDS } = await import('../scripts/cards.js');
-  const { newBoard } = await import('../scripts/board.js');
-  const g = newBoard([{ id: 'a', tile: '参', label: '参' }, { id: 'b', tile: '芝', label: '芝' }], 'alchemy-daily');
-  const page = { lang: 'zh', words: WORDS.zh, content: {}, reading: null, boardFor: () => g,
-    look: { tasks: [{ id: 'alchemy-daily', kind: 'board', game: 'lianliankan', title: '炼丹', leave: true }], scene: { show: [] } } };
-  const html = cardHtml({ card: 'board', id: 'alchemy-daily' }, page);
-  assert.match(html, /class="gshell[^"]*" data-shell="alchemy-daily"/);
-  assert.match(html, /data-shell-mute/);
-  assert.match(html, /data-board="alchemy-daily"[\s\S]*data-tile="0"/);
-  assert.match(html, /data-board-close="alchemy-daily"/, '✕ in its bar');
-  assert.doesNotMatch(html, /data-board-keep/, 'no 留 (2026-12-09)');
-});
-
 /* 2026-11-04 (Hanli: 「从收着的游戏打开, 界面大小不对」): a board opened another way (the 小游戏抽屉's round since 2026-12-09) stands
    in the same card, with the same shell, shape and fit as the story's own — the size is the stage's rule's, never the way in. */
 test('a drawer\'s board stands in the same card and shell as the story\'s own: one fit for every way in', async () => {

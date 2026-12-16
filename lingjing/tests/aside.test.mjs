@@ -180,5 +180,5 @@ test('a later story board, another scene\'s fight, a daily board: refused while 
   assert.equal(call('win', s, now, { id: later }).result.refused, 'aside');
   assert.equal(call('task', s, now, { action: 'done', id: later }).result.refused, 'aside');
   assert.equal(call('duel', s, now, { id: 'gate-longzhi' }).result.refused, 'aside');
-  assert.equal(call('win', s, now, { id: 'alchemy-daily' }).result.refused, 'aside');
+  assert.equal(call('win', s, now, { id: 'danfang-nianyao-gu' }).result.refused, 'aside');
 });

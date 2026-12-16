@@ -3,7 +3,6 @@
 // model wrote, so a card can't show a number the rules didn't return.
 
 import { spiritStones } from './spirit-stones.js';
-import { boardHtml } from './board.js';
 import { worldPath } from './rules.js';
 import { WORDS as BATTLE_WORDS, boutWords, cardFaceHtml, challengeHtml, wayLabel } from './battle-card.js';
 import { GRADE_WORDS } from './fightodds.js';
@@ -510,7 +509,7 @@ function tribulation(card, ctx) {
 
 /// A board for a task already won or done is a made pill, never a fresh deal —
 /// and never dead tiles: done for the day, it says so (「今日丹已成 · 明日再炼」).
-/// Named by its game (lianliankan), it is that game's task.
+/// Named by its game, it is that game's task.
 function board(card, ctx) {
   const tasks = ctx.look.tasks || [];
   const task = tasks.find((t) => t.id === card.id) ?? tasks.find((t) => t.kind === 'board' && t.game === card.id);
@@ -526,9 +525,7 @@ function board(card, ctx) {
   // on an empty pool — a win there could not count; 闭关 is offered instead.
   const shut = !made && !today && boardShut(task, ctx);
   const g = made || shut ? null : ctx.boardFor?.(id);
-  const doneWord = task?.game && task.game !== 'lianliankan' ? ctx.words.gameDoneToday : ctx.words.boardDoneToday;
-  // A game module (scripts/games/<id>.js) draws itself inside [data-game]; the
-  // 炼丹 herbs keep their own board. Loading, the card waits a beat.
+  const doneWord = task?.game ? ctx.words.gameDoneToday : ctx.words.boardDoneToday;
   // Left (「算了，往下走」): no win line, no module's success text — the story goes on.
   const body = g?.skipped || task?.skipped ? `<div class="dim small">${esc(ctx.words.boardLeft)}</div>`
     : today ? `<div class="boarddone">${esc(doneWord)}</div>`
@@ -536,12 +533,9 @@ function board(card, ctx) {
     : shut ? `<div class="small dim">${esc(ctx.words.emptyNoPlay)}</div>${isShut(ctx.look, 'seclusion') && !spent(ctx.look) ? '' : `<div class="acts"><button class="act" data-seclude-open>${esc(ctx.words.secludeOpen)}</button></div>`}`
     : made ? `<div class="dim small">${esc(ctx.words.boardDone)}</div>`
     : g?.mod ? null
-      : g ? '' : `<div class="dim small">…</div>`;
-  // Its own title, kept once the win is paid and the task leaves Look's list (live 10-27: a won 五子棋 read 「炼丹」):
-  // the task's, else the game's own name; 炼丹 only for the herb board.
-  const herbs = card.id === 'lianliankan' || task?.game === 'lianliankan';
-  const title = task?.game ? task.title : herbs ? ctx.words.play : (g?.mod?.meta?.name?.[ctx.lang] ?? g?.mod?.meta?.name?.zh ?? ctx.boardTitle?.(id) ?? ctx.words.play);
-  const ask = task?.game || !herbs ? say(ctx.words.sayTask, { title }) : ctx.words.sayBoard;
+      : `<div class="dim small">…</div>`;
+  const title = task?.game ? task.title : (g?.mod?.meta?.name?.[ctx.lang] ?? g?.mod?.meta?.name?.zh ?? ctx.boardTitle?.(id) ?? ctx.words.play);
+  const ask = say(ctx.words.sayTask, { title });
   // A scene's own game (the opening's beats, 射鹿 …) is played, not asked about: no 问询 in its corner.
   const own = task?.game && (ctx.look.scene?.show ?? []).some((c) => c.card === 'board' && c.id === id);
   // 收手 under a board not in play yet (loading): a board he opened by choice (Look's task `leave`, rules/skips.mjs leaveOf).
@@ -569,8 +563,7 @@ function board(card, ctx) {
   const framed = body == null ? frameHtml({ id, title, lang: ctx.lang, timed: timedOf(g.mod, g.state), tall: tallOf(g.mod), ...tools,
     how: forInput((task?.deal?.demo ? g.mod.demoHow?.[ctx.lang] : null) ?? task?.how ?? g.mod.meta?.how?.[ctx.lang] ?? g.mod.meta?.how?.zh ?? ''),
     body: mountOnly(g.mod) ? mountHostHtml(id, esc) : `<div class="game" data-game="${esc(id)}">${g.mod.html(g.state, ctx.lang)}</div>` })
-    // 炼丹's herbs (board.js) wear the same shell, its 🔊 with it (Hanli 10-26: every board has both); its tiles as ever.
-    : body === '' ? frameHtml({ id, title, lang: ctx.lang, ...tools, body: boardHtml(g, ctx.words, { lang: ctx.lang }) }) : null;
+    : null;
   const tall = framed && tallStyle(g.mod) ? ` style="${tallStyle(g.mod)}"` : '';
   // Not in play (loading, done, kept, shut): no shell, so the words stay under the card as before.
   const under = framed ? '' : `${own && !leaveBtn ? '' : acts([leaveBtn, about])}`;
@@ -1288,7 +1281,7 @@ export function agendaRowHtml(i, ctx) {
 const heldAttr = (e) => e.held ? ` disabled title="${esc(e.held_say)}"` : '';
 function boardActionHtml(t, ctx) {
   const w = ctx.words, play = t.kind === 'board' && t.status === 'offered' && !t.won;
-  return play ? `<button class="act" data-play="${esc(t.id)}"${t.held ? heldAttr(t) : boardShut(t, ctx) ? ` disabled title="${esc(w.emptyNoPlay)}"` : ''}>${esc(t.light && t.open ? w.playOn : t.game && t.game !== 'lianliankan' ? w.playGame : w.play)}</button>` : '';
+  return play ? `<button class="act" data-play="${esc(t.id)}"${t.held ? heldAttr(t) : boardShut(t, ctx) ? ` disabled title="${esc(w.emptyNoPlay)}"` : ''}>${esc(t.light && t.open ? w.playOn : t.game ? w.playGame : w.play)}</button>` : '';
 }
 function boardRowHtml(t, i, ctx) {
   const w = ctx.words, act = boardActionHtml(t, ctx);
@@ -2269,7 +2262,7 @@ export function trayHtml(ctx) {
     const queued = ctx.trayQueued === t.id;
     const act = state === 'offered' && t.kind === 'board'
       ? queued ? `<button class="act queued" disabled>${esc(ctx.words.trayQueued)}</button>`
-        : `<button class="act" data-play="${esc(t.id)}"${t.held ? heldAttr(t) : shut ? ` disabled title="${esc(ctx.words.emptyNoPlay)}"` : ''}>${t.light && t.open ? ctx.words.playOn : t.game && t.game !== 'lianliankan' ? ctx.words.playGame : ctx.words.play}</button>` : '';
+        : `<button class="act" data-play="${esc(t.id)}"${t.held ? heldAttr(t) : shut ? ` disabled title="${esc(ctx.words.emptyNoPlay)}"` : ''}>${t.light && t.open ? ctx.words.playOn : t.game ? ctx.words.playGame : ctx.words.play}</button>` : '';
     const tell = `<button class="act ask" ${askAttr(say(ctx.words.sayTask, { title: t.title }))}>${esc(ctx.words.about)}</button>`;
     return `<div class="card task plot ${state}"><div class="tasktitle">${esc(t.title)}</div>
       <div class="taskfoot"><span class="chip">${esc(state === 'won' ? ctx.words.keptWin : shut ? ctx.words.emptyShut : ctx.words[state])}</span>${act}${tell}</div></div>`;

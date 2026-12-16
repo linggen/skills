@@ -42,7 +42,7 @@ test('every board 卷一 stands is in the kit (a board missing here is a 「在 
 
 test("the day's boards (兽潮 · the drawer's ladders …), the 秘境's and the 奇遇's are in the kit (the camera 结印 is the Mac's)", () => {
   const live = new Set(JSON.parse(fs.readFileSync(path.join(WORLD, 'games.json'), 'utf8')).games.filter((g) => g.group !== 'old').map((g) => g.id));
-  const day = TASKS.filter((t) => t.kind === 'board' && t.period && live.has(t.game) && !['lianliankan', 'jieyin'].includes(t.game));
+  const day = TASKS.filter((t) => t.kind === 'board' && t.period && live.has(t.game) && !['jieyin'].includes(t.game));
   assert.ok(day.some((t) => t.id === 'shouchao') && day.some((t) => t.id === 'mijing-yue-taiko'), 'the tide and a ladder of the drawer');
   for (const t of day) assert.ok(kitGames().includes(t.game), `${t.id}: ${t.game} is in the kit`);
   for (const g of ['shoulu', 'sadou', 'huarong', 'wuziqi', 'luoshu', 'pintu', 'kailu']) assert.ok(kitGames().includes(g), `${g} is in the kit`);

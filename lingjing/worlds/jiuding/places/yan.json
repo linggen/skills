@@ -50,7 +50,7 @@
     0.3941
    ],
    "has": { "shop": true,
-    "scene": "02-town", "games": ["alchemy-daily"] },
+    "scene": "02-town" },
    "line": {
     "zh": "卫的旧都。桑门里有坊市，门口贴着告示。",
     "en": "The old capital of Wei. A market inside the Mulberry Gate; a notice at the door."

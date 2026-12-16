@@ -52,7 +52,7 @@
     0.3193
    ],
    "has": { "shop": true,
-    "scene": "03-town", "games": ["alchemy-daily"] },
+    "scene": "03-town" },
    "line": {
     "zh": "齐的旧都。稷门外有学宫，门内有坊市。",
     "en": "The old capital of Qi. The academy outside the Ji Gate, the market within."

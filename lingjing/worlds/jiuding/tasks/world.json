@@ -3,11 +3,10 @@
   "_about": "In-world tasks. Real-life ones are never here — each app writes its own to ~/.linggen/quests/<app>.json. A hosted game costs rewards.json stamina.cost.game when it is paid (论道 when it opens) and pays from the `game` table: a little, every day — the card fight is where 修为 is earned. A story board may be left once the player is stuck (「算了，往下走」, rules/skips.mjs): a skip pays NOTHING of `grant` (no 修为, 灵石, item), writes no grade or mark, and the story goes on; what the story itself needs from a board goes in `gives` (handed over even on a skip), never in `grant`. A board left comes back by itself on a later day, offered with its `replay` line (else one made from its title); won then, it pays in full.",
   "tasks": [
     {
-      "id": "alchemy-first",
-      "title": { "zh": "炼丹 · 配齐八味灵草", "en": "Alchemy · Pair the eight spirit herbs" },
+      "id": "yunlong-nianyao",
+      "title": { "zh": "碾药 · 八味灵草", "en": "Grind the eight spirit herbs" },
       "kind": "board",
-      "game": "lianliankan",
-      "_game": "Named 2026-11-07 (Hanli on the phone: 云龙山的八味's 开局 opened nothing): the Mac's page read a board with no game as the herb board, the phone opened none.",
+      "game": "taiko", "deal": { "level": "niannian-gu" },
       "period": "once",
       "grant": { "table": "task", "units": 10 },
       "gives": { "bag": "lingzhi" },
@@ -497,12 +496,6 @@
       "grant": { "table": "task", "units": 5 },
       "done_line": { "zh": "纵、横、斜，都是十五。", "en": "Down, across and corner to corner — fifteen every way." },
       "refuse": { "zh": "九宫还没填满。老执事不看半张卷子。", "en": "The square is not filled yet. The old steward does not look at half an answer." }
-    },
-    {
-      "id": "alchemy-daily", "kind": "board", "game": "lianliankan", "period": "day", "hosted": true, "varies": true, "_varies": "炼丹's ladder: the series deals a rung by his realm (games.json `series.lianliankan`), seeded by the day (board.js newBoard)",
-      "title": { "zh": "炼丹 · 配一炉丹", "en": "Alchemy · A furnace of pills" },
-      "grant": { "table": "game", "units": 2.5, "ls": 3 },
-      "done_line": { "zh": "成了。", "en": "Done." }
     },
     {
       "id": "huarong", "kind": "board", "game": "huarong", "period": "day", "hosted": true, "varies": true,

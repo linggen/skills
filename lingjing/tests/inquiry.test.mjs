@@ -150,5 +150,5 @@ test('[scene] lost / withdrew carry their outcome; no record (an old save) gets 
   } finally { old.done(); }
   // A board's win is not a fight.
   const board = world(atHaunt());
-  try { assert.equal(board.cli('look', '--said=[scene] won alchemy-first', '--for=ling').bout, undefined); } finally { board.done(); }
+  try { assert.equal(board.cli('look', '--said=[scene] won yunlong-nianyao', '--for=ling').bout, undefined); } finally { board.done(); }
 });

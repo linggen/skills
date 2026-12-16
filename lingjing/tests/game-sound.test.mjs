@@ -186,7 +186,7 @@ const storyGames = new Set(loadContent().tasks.tasks.filter((t) => t.kind === 'b
 const SHELL_OWN = new Set(['tap', 'nope']);
 
 test('every playable game is in the lock (the 游戏厅\'s rows and the story\'s boards)', () => {
-  for (const id of ['rain', 'qimai', 'jinchat', 'shouqiang', 'kapai', 'luoshu', 'bread', 'lianliankan']) assert.ok(playable.includes(id), id);
+  for (const id of ['rain', 'qimai', 'jinchat', 'shouqiang', 'kapai', 'luoshu', 'bread']) assert.ok(playable.includes(id), id);
   assert.ok(!playable.includes('simon'), '照着走 is retired (Hanli 11-05): kept in the repo, dealt by no board');
   const cut = new Set((REG.history ?? []).map((r) => r.id)); // games.json `history`: what the story replaced or cut
   assert.deepEqual([...storyGames].filter((g) => has(g) && !playable.includes(g) && !cut.has(g)), [], 'a story board\'s game outside the lock');
@@ -244,7 +244,6 @@ test('every runner sounds each step: off the story (mount.js), the story\'s cloc
   assert.match(page, /onWon: \(g\) => \{ if \(ownSkip\(g\.state\)\) return boardSkipped\(g\); g\.sent = true; settleShell\(g\.taskId/, 'a story board\'s win chimes (its own 跳过 is no win)');
   assert.match(page, /sounded\(shellFor\(g\.taskId, g\.mod\.meta\?\.id\), g\.mod, was, g\.state, press\)/, 'a tapped story board sounds');
   assert.match(page, /shellFor\(fightShell\(b\), 'kapai'\)/, 'the story\'s card fight sounds as the 游戏厅\'s');
-  assert.match(page, /shellFor\(board\.taskId, 'lianliankan'\)\.sound\(event\)/, 'the herb board sounds');
 });
 
 // The phone's WKWebView (10-28, 「兽潮游戏在手机上没有声音」): <audio> answers ogg vorbis 「probably」, Web Audio cannot

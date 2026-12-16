@@ -271,7 +271,7 @@
       "need": [
         {
           "kind": "board",
-          "task": "alchemy-first",
+          "task": "yunlong-nianyao",
           "n": 1,
           "at": "yunlong"
         }
@@ -350,7 +350,7 @@
       "need": [
         {
           "kind": "board",
-          "task": "alchemy-first",
+          "task": "yunlong-nianyao",
           "n": 1,
           "at": "yaoyuan"
         }

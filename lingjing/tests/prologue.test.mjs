@@ -297,7 +297,7 @@ test('蠪侄\'s first sight: played on the stage in full, the classic line last,
 test('an old save whose prologue scene the rewrite took away lands on the nearest new one — his save among them', () => {
   // As his live save stood on 2026-09-28: named, the four roots read, at the first practice.
   const his = { ...start(), version: 5, name: '青玄', traits: ['wood', 'water', 'fire', 'earth'], scene: '00-practice', place: 'sishui',
-    done_scenes: ['00-river', '00-waking', '00-stone'], tasks: { 'alchemy-first': { status: 'offered' } }, bag: { 'moon-bell': 1 },
+    done_scenes: ['00-river', '00-waking', '00-stone'], tasks: { 'yunlong-nianyao': { status: 'offered' } }, bag: { 'moon-bell': 1 },
     cards: ['xiaoyao', 'qingteng', 'leipu', 'luying', 'shuiwu', 'huoya', 'huodan', 'tuou', 'shanjing', 'huiqi'] };
   // prologue-v3: the story begins again at 石坳村 — the v3 outer court assumes the fox he never met
   const m = migrate(his, content);

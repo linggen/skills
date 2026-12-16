@@ -101,7 +101,7 @@ test('each verb tells its fact; a call that changed nothing tells none', () => {
   assert.equal(at('refine', {}, { treasure: { name: '青锋' }, refined: { from: '竹剑', with: '精金' } }), 'refined 本命法宝 「青锋」 from 竹剑 with 精金');
   assert.equal(at('quest', { action: 'take' }, { title: '渔人的请托' }), 'took errand 渔人的请托');
   assert.match(at('quest', { action: 'turn' }, { title: '渔人的请托', paid: { progress: 20, wealth: 10 } }), /^handed in 渔人的请托 \(\+20 修为 · \+10 灵石\)$/);
-  assert.match(at('task', { action: 'done' }, { done: 'alchemy-first', paid: { progress: 12 } }), /^practice alchemy-first done \(\+12 修为\)$/);
+  assert.match(at('task', { action: 'done' }, { done: 'yunlong-nianyao', paid: { progress: 12 } }), /^practice yunlong-nianyao done \(\+12 修为\)$/);
   assert.equal(at('meet', { action: 'pass' }, {}), 'left what lay by the road');
   assert.equal(at('move', {}, { via: [{ name: '潍水' }], place: { name: '稷下' } }), 'moved to 稷下 via 潍水');
   assert.equal(at('move', {}, { here: true, place: { name: '稷下' } }), null);

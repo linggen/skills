@@ -7,7 +7,6 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { cardHtml, WORDS } from '../scripts/cards.js';
 import { mountOnly } from '../scripts/beat-host.js';
-import { newBoard } from '../scripts/board.js';
 
 const read = (p) => fs.readFileSync(new URL(p, import.meta.url), 'utf8');
 const REG = JSON.parse(read('../worlds/jiuding/games.json'));
@@ -27,7 +26,7 @@ const KINDS = {
 };
 
 test('every game, every kind of board: one ✕ at the bar\'s right, from the first frame, and no 留 — no stuck wait', async () => {
-  assert.ok(IDS.length >= 25, `${IDS.length} games`);
+  assert.ok(IDS.length === 24, `${IDS.length} games`);
   let n = 0;
   const drawn = [], unshelled = [];
   for (const id of IDS) {
@@ -48,10 +47,6 @@ test('every game, every kind of board: one ✕ at the bar\'s right, from the fir
   }
   assert.equal(n, drawn.length * Object.keys(KINDS).length, 'every game as every kind');
   assert.deepEqual(unshelled, [], 'a game with no module meta');
-  // The story's 炼丹 herbs too.
-  const herbs = newBoard([{ id: 'a', tile: '参', label: '参' }], 'alchemy-first');
-  const html = cardHtml({ card: 'board', id: 'alchemy-first' }, { lang: 'zh', words: WORDS.zh, content: {}, reading: null, boardFor: () => herbs, look: { tasks: [{ id: 'alchemy-first', kind: 'board', title: '炼丹' }], scene: { show: [{ card: 'board', id: 'alchemy-first' }] } } });
-  assert.equal((tools(html).match(/✕/g) ?? []).length, 1);
 });
 
 test('the 游戏厅 and the try page wear the same two (shell.js playAlone); the arcade keeps its own list', () => {

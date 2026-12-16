@@ -55,10 +55,7 @@
    ],
    "has": {
     "shop": true,
-    "scene": "07-town",
-    "games": [
-     "alchemy-daily"
-    ]
+    "scene": "07-town"
    },
    "line": {
     "zh": "蜀的都会，坊市里挂着锦，银匠铺里敲着银。",

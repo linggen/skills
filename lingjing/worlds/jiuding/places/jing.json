@@ -55,10 +55,7 @@
    ],
    "has": {
     "shop": true,
-    "scene": "06-town",
-    "games": [
-     "alchemy-daily"
-    ]
+    "scene": "06-town"
    },
    "line": {
     "zh": "楚的都城，坊市里有羽毛、齿革和丹砂。",

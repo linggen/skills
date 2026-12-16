@@ -146,16 +146,9 @@ test('least recently played kind first, never the game just played: 演武 walks
 });
 
 test('the reach: a game met in the story, or hosted on the painted map he walks; one neither is not dealt', () => {
-  // 配一炉丹 (alchemy-daily, 连连看): no 卷一 scene shows one, no place of the 观 hosts one — 丹房轮值 deals 守家 alone (its 碾药, a
-  // 太鼓 board, set aside here: the drum is met in 第一回).
   const h = { ...H('danfang-lunzhi'), deals: H('danfang-lunzhi').deals.filter(d => d.task !== 'danfang-nianyao-gu') }, sc = shichenOf(NOW), s = at('yaoyuan');
   const met = metKinds(content, s);
-  assert.ok(!met.has('lianliankan'), '卷一 shows no 连连看 board');
   for (let i = 0; i < 4; i++) assert.equal(dealOf(content, { ...s, happen: { last: 'yaoyuan-kanlu' } }, h, sc, 'mac').task, 'yaoyuan-kanlu');
-  // Met somewhere (a 连连看 board counted): now it is dealt, the least recent first.
-  const s2 = { ...s, tasks: { ...s.tasks, 'alchemy-first': { status: 'done', period: '2026-11-01' } } };
-  assert.ok(metKinds(content, s2).has('lianliankan'));
-  assert.equal(dealOf(content, { ...s2, happen: { last: 'yaoyuan-kanlu' } }, h, sc, 'mac').task, 'alchemy-daily');
   // 残局 (象棋): met in no 卷一 scene, but the 执事堂's pool hosts it on the 观's map — 棋摊 deals it.
   assert.ok(!met.has('xiangqi'));
   assert.equal(dealOf(content, { ...s, place: 'fantang', happen: { last: 'wuziqi' } }, H('fantang-qitan'), sc, 'mac').task, 'xiangqi');
@@ -223,7 +216,7 @@ test('the fold: 山门\'s three boards and 药园\'s 守家 stand only through t
 test('变着花样: the third kind of game in a day pays one small game\'s worth, the fifth another — once each a day', () => {
   const ctx = { now: NOW, quests: [] };
   let s = at('waimen');
-  const kinds = ['huarong', 'pintu', 'wuziqi', 'yaoyuan-zhuochong', 'alchemy-daily', 'huarong', 'xiangqi'];
+  const kinds = ['huarong', 'pintu', 'wuziqi', 'yaoyuan-zhuochong', 'danfang-nianyao-gu', 'huarong', 'xiangqi'];
   const paidAt = [];
   kinds.forEach((id, n) => {
     const next = structuredClone(s);

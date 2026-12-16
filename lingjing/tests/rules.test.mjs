@@ -107,8 +107,8 @@ function missed(fn, state, args, c = ctx()) {
 
 /* The first task offered, its board already won on the page. */
 function offerWon(s) {
-  s.tasks['alchemy-first'] = { status: 'offered' };
-  s.wins['alchemy-first'] = NOW.toISOString();
+  s.tasks['yunlong-nianyao'] = { status: 'offered' };
+  s.wins['yunlong-nianyao'] = NOW.toISOString();
 }
 
 /* Play a fight to its end through the rules: start it, then take the blow
@@ -923,7 +923,7 @@ test('a layer fills and the next begins, the rest carried over', () => {
   const one = content.ladder.tiers[0].thresholds[1];
   s.progress = one - 10;
   offerWon(s);
-  const out = must(task, s, { action: 'done', id: 'alchemy-first' });
+  const out = must(task, s, { action: 'done', id: 'yunlong-nianyao' });
   assert.equal(out.state.step, 2);
   // the grant's 20 crosses the mark with 10 over; the board's minutes (rules/playpay.mjs, 2026-10-27) pay on top, at 二层's rate
   assert.ok(out.state.progress >= 10, String(out.state.progress));
@@ -935,7 +935,7 @@ test('at the realm peak the player stays until the chapter opens — the 修为 
   const peak = content.ladder.tiers[0].thresholds[9];
   s.step = 9; s.progress = peak - 10;
   offerWon(s);
-  const out = must(task, s, { action: 'done', id: 'alchemy-first' });
+  const out = must(task, s, { action: 'done', id: 'yunlong-nianyao' });
   // The grant fills the layer's last 10; the rest of its 修为 converts to 灵石 (rules/core.mjs converting).
   assert.deepEqual([out.state.step, out.state.progress], [9, peak], 'the mark, not past it');
   assert.equal(out.result.paid.hold, null, 'nothing held back: the rest went to 灵石');
@@ -947,7 +947,7 @@ test('no day cap: a day full of play pays every time — 灵气 is the only limi
   const s = joined();
   s.day.progress = 10000; s.day.wealth = 10000;
   offerWon(s);
-  const out = must(task, s, { action: 'done', id: 'alchemy-first' });
+  const out = must(task, s, { action: 'done', id: 'yunlong-nianyao' });
   assert.ok(out.result.paid.progress >= 20, 'the grant and the board\'s minutes, whatever the day already paid');
   assert.equal(out.result.paid.capped, undefined);
 });
@@ -956,9 +956,9 @@ test('a later realm pays more for the same task; the day counts base', () => {
   const s = joined();
   s.tier = 'deity'; s.step = 0; s.progress = 0; // 化神: L37, R's realm ×1.2⁴ (the one realm multiplier since 2026-11-10)
   offerWon(s);
-  const out = must(task, s, { action: 'done', id: 'alchemy-first' });
+  const out = must(task, s, { action: 'done', id: 'yunlong-nianyao' });
   // The grant's size (10 units, 20 at 练气一层) × R where he stands; the board's play on top
-  const base = atLayer(s, content.tasks.tasks.find(t => t.id === 'alchemy-first').grant.units), grant = base, play = out.result.paid.progress - grant;
+  const base = atLayer(s, content.tasks.tasks.find(t => t.id === 'yunlong-nianyao').grant.units), grant = base, play = out.result.paid.progress - grant;
   assert.ok(base > 20 * 3, `the size at 化神's R: ${base}`);
   assert.ok(play >= 0, String(out.result.paid.progress));
   assert.equal(out.state.progress, grant + play);
@@ -1052,7 +1052,7 @@ test('Make with nothing is the template; a scene in its shape is kept and played
 });
 
 test('a task pays once; one never offered cannot be claimed', () => {
-  refused(task, start(), { action: 'done', id: 'alchemy-first' }, 'not-offered');
+  refused(task, start(), { action: 'done', id: 'yunlong-nianyao' }, 'not-offered');
   const s = toFuzhu();
   refused(task, s, { action: 'done', id: 'gate-luoshu' }, 'already-done');
 });
@@ -3133,19 +3133,19 @@ test('组牌: a tap puts a card in or takes it out, ten at most, the rest filled
   assert.ok(fightSetup(content, back.state, jingwei, c.now).you.deck.includes(outsider));
 });
 
-// 云龙山的八味 asks a pill of alchemy-first, done once in the story: the
+// 云龙山的八味 asks a pill of yunlong-nianyao, done once in the story: the
 // errand reopens the furnace, the win pays the errand and not the task again,
 // and once met the board is shut (his, 2026-09-23: 没触发差事).
 test('an errand reopens a board already done, and pays only the errand', () => {
   const s = { ...start(), place: 'yunlong',
-    tasks: { 'alchemy-first': { status: 'done', period: 'once', done_at: '2026-09-01T10:00:00Z' } },
+    tasks: { 'yunlong-nianyao': { status: 'done', period: 'once', done_at: '2026-09-01T10:00:00Z' } },
     quests: { 'xu-yunlong-herbs': { took: '2026-09-10', have: {} } } };
-  const listed = must(task, s, { action: 'list' }).result.tasks.find(t => t.id === 'alchemy-first');
+  const listed = must(task, s, { action: 'list' }).result.tasks.find(t => t.id === 'yunlong-nianyao');
   assert.equal(listed?.status, 'offered');
   assert.equal(listed.for_errand, true);
   assert.equal(listed.pays, null, 'the errand pays, not the task');
-  const won = must(win, s, { id: 'alchemy-first' });
-  const done = must(task, won.state, { action: 'done', id: 'alchemy-first' });
+  const won = must(win, s, { id: 'yunlong-nianyao' });
+  const done = must(task, won.state, { action: 'done', id: 'yunlong-nianyao' });
   assert.equal(done.result.for, 'errand');
   assert.equal(done.result.line, undefined, 'no 「还剩一株灵芝」 — none is given');
   assert.equal(done.state.bag.lingzhi ?? 0, s.bag.lingzhi ?? 0, 'no second task grant');
@@ -3154,8 +3154,8 @@ test('an errand reopens a board already done, and pays only the errand', () => {
   assert.ok(done.state.quests['xu-yunlong-herbs'].done_at);
   assert.deepEqual(done.result.handed.map(h => h.id), ['xu-yunlong-herbs']);
   assert.equal(done.state.bag['qi-pill'], (s.bag['qi-pill'] ?? 0) + 1);
-  assert.equal(must(task, done.state, { action: 'list' }).result.tasks.some(t => t.id === 'alchemy-first'), false, 'met, the board is shut');
-  refused(win, done.state, { id: 'alchemy-first' }, 'not-here');
+  assert.equal(must(task, done.state, { action: 'list' }).result.tasks.some(t => t.id === 'yunlong-nianyao'), false, 'met, the board is shut');
+  refused(win, done.state, { id: 'yunlong-nianyao' }, 'not-here');
 });
 
 // His Chinese game turned English three times on 2026-09-23, each right after

@@ -54,10 +54,7 @@
    ],
    "has": {
     "shop": true,
-    "scene": "09-town",
-    "games": [
-     "alchemy-daily"
-    ]
+    "scene": "09-town"
    },
    "line": {
     "zh": "天下之中，城里嵌着九块空鼎座。",

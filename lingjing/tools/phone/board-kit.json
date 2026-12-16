@@ -544,18 +544,6 @@
         "scripts/games/boards/xq-red.webp"
       ]
     },
-    "lianliankan": {
-      "_about": "炼丹 · 配一炉丹 (games/lianliankan.js over board.js, the story's herb board): its own mount; the herbs are text tiles from herbs.json.",
-      "module": "scripts/games/lianliankan.js",
-      "dirs": [],
-      "css": [
-        "scripts/lingjing.css",
-        "scripts/games/live.css"
-      ],
-      "files": [
-        "worlds/jiuding/herbs.json"
-      ]
-    },
     "jieyin": {
       "_about": "结印 (games/jieyin/helper.js, the dock a 塔防 board offers where a camera is; games/jieyin.js the board itself): the hand model on the device (MediaPipe Hand Landmarker, scripts/vendor/mediapipe, ~19 MB). Its own pack: the boards load helper.js on demand (their `dynamic`), and BoardServer answers it from here. No camera, or the camera refused: the dock is never offered and every board is the board without it.",
       "module": "scripts/games/jieyin.js",

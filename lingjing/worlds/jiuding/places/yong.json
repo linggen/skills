@@ -57,10 +57,7 @@
    ],
    "has": {
     "shop": true,
-    "scene": "08-town",
-    "games": [
-     "alchemy-daily"
-    ]
+    "scene": "08-town"
    },
    "line": {
     "zh": "秦的旧都，夯土的城墙，坊市里摆着球琳琅玕。",
