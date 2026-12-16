@@ -59,7 +59,7 @@ export const shownEntry = (t, unit = 1) => (unit === 1 || !t ? t : { ...t, ...Ob
 /* What a card does, as its face states it in this fight (the page's card text): every amount × the unit, a beast's ×
    its own level factor too — so 「打 3 点」 reads what it is worth at his level. A blow's number on a card is the card's, not
    what it lands on a root (the badges and 「→ 对它 n」 say that). */
-const SHOWN_KEYS = ['damage', 'sweep', 'heal', 'drought'];
+const SHOWN_KEYS = ['damage', 'sweep', 'heal', 'drought', 'guardMaster'];
 export function shownEffect(st, side, e) {
   if (!e || (unitOf(st) === 1 && levelOf(side) === 1)) return e;
   const n = v => shown(st, scaled(side, v));
@@ -190,6 +190,8 @@ export const EFFECTS = {
   blight: { at: 'none' }, //    毒 on all (絜钩's 多疫, 犰狳's 螽蝗): every body of the other rank carries 毒 N
   strip: { at: 'any' }, //      破法: one body of either side loses all it carries; no aim — the other side's oldest 伏符 is turned up and gone
   discover: { at: 'none' }, //  悟 {discover: 'foe'}: three of the other side's own cards shown, one kept in hand for this fight
+  // 2026-12-16 (Hanli: 狰's 入阵抽 1 「不太好」 — 「每轮给小满回1点血」): the second STANDING verb, beside 大旱.
+  guardMaster: { at: 'none' }, // 护主 (the 狰's, `effect.guardMaster` = N): while it stands, at the start of each of its side's turns the lead heals N
 };
 
 /* What a body may carry, beside the verbs (§ stand): 殒 (`fall`, a card's own field — what it leaves as it falls, for its
@@ -417,6 +419,7 @@ function startTurn(st) {
     hurtMinion(st, side, m, m.poison, { from: 'poison' });
   }
   flushFalls(st);
+  if (st.outcome === 'open') guardMasters(st, side);
   for (const m of side.board) m.sick = false;
   for (const m of side.board) m.struck = false;
   // 锁: a body chained on the other side's turn sits out this one, exactly this one.
@@ -716,6 +719,18 @@ function parch(st, side) {
 }
 export const PARCH_TURNS = 2;
 
+/* 护主 (the verb `guardMaster`) — the 狰 that stands at his side: at the start of each of its side's turns the lead heals its
+   number, never past his 血. THE ONE PLACE it acts (called from startTurn); a standing verb like 大旱, read while the body
+   stands, never when it is played. The log is a plain lead `heal` (no body named), so the page already floats and counts it. */
+function guardMasters(st, side) {
+  for (const m of [...side.board]) {
+    if (!m.guardMaster || !side.board.includes(m) || side.hp >= side.hpMax) continue;
+    const n = Math.min(side.hpMax - side.hp, scaled(side, m.guardMaster));
+    side.hp += n;
+    st.log.push({ act: 'heal', who: side.who, amount: n, hp: side.hp, from: 'guard', by: m.id });
+  }
+}
+
 /* ── 殒 — what a body leaves as it falls (design.md § 牌的种类, batch two) ──
    A body whose 血 reaches 0 on the rank (never one swallowed or stripped of it) leaves its card's `fall` for its own side.
    Falls are kept as they come and let go together once the act that caused them is done: the side whose turn it is first,
@@ -1010,7 +1025,7 @@ function poisonOn(st, side, m, n) {
 }
 
 /* What a body carries beyond its card (破法 takes it all): 护主 · 灵光 · 毒 · 殒 · 突袭 · a hold · 旱 · any gain. */
-export const carries = (st, m) => Boolean(m && (m.taunt || m.shield || m.poison > 0 || m.fall || m.rush || m.chain || m.held || m.drought
+export const carries = (st, m) => Boolean(m && (m.taunt || m.shield || m.poison > 0 || m.fall || m.rush || m.chain || m.held || m.drought || m.guardMaster
   || m.atk !== (st.catalog[m.id]?.atk ?? m.atk) || (m.hpBase != null && m.hpMax !== m.hpBase)));
 
 /* 破法 (design.md § 牌的种类, batch two): aimed at a body of either side, it stands at its card's own 攻 and 血, its wounds
@@ -1025,7 +1040,7 @@ function strip(st, side, target) {
   const owner = target.side === 'mine' ? side : them, m = owner.board[target.index];
   if (!m) return;
   const c = st.catalog[m.id] ?? {}, wound = m.hpMax - m.hp, hp = m.hpBase ?? m.hpMax;
-  Object.assign(m, { atk: c.atk ?? m.atk, hpMax: hp, hp: hp - wound, taunt: false, shield: false, poison: 0, rush: false, chain: 0, held: false, drought: 0 });
+  Object.assign(m, { atk: c.atk ?? m.atk, hpMax: hp, hp: hp - wound, taunt: false, shield: false, poison: 0, rush: false, chain: 0, held: false, drought: 0, guardMaster: 0 });
   delete m.fall;
   delete m.turnAtk;
   st.log.push({ act: 'stripped', who: owner.who, id: m.id, uid: m.uid });
@@ -1201,10 +1216,12 @@ function lifted(e, l) {
   if (!e || !on.length) return e;
   return { ...e, ...Object.fromEntries(on.map(k => [k, addOn(e[k], l[k])])) };
 }
-/* A card's keywords in this side's hands: its own, and 护主 when a lift gives it (her ⑥). */
+/* A card's keywords in this side's hands: its own, 护主 (taunt) when a lift gives it (her ⑥), and 入阵 when a lift gives a
+   minion something to do on arrival (the 狰's seals: 水 draws, 金 strikes — its row has no 入阵 of its own since 护主). */
 export const keywordsOf = (side, c) => {
-  const own = c?.keywords ?? [];
-  return side?.lifts?.[c?.id]?.taunt && !own.includes('taunt') ? [...own, 'taunt'] : own;
+  const own = c?.keywords ?? [], l = side?.lifts?.[c?.id];
+  const add = [...(l?.taunt && !own.includes('taunt') ? ['taunt'] : []), ...(c?.kind === 'minion' && (l?.draw || l?.damage) && !own.includes('battlecry') ? ['battlecry'] : [])];
+  return add.length ? [...own, ...add] : own;
 };
 
 /* ── ★ — a 功法 tempered in 闭关 (his, 2026-09-24: 闭关修炼, one pick) ──
@@ -1292,8 +1309,8 @@ function doAct(st, action, who) {
     bindAt(st, them, c, action.target);
     if (c.kind === 'minion') {
       const { atk, hp: raw } = bodyOf(side, c), hp = scaled(side, raw), keys = keywordsOf(side, c);
-      const drought = effectOf(side, c)?.drought;
-      const m = { id, name: c.name, element: c.element, atk, hp, hpMax: hp, taunt: keys.includes('taunt'), sick: true, struck: false, ...(drought ? { drought } : {}) };
+      const { drought, guardMaster } = effectOf(side, c) ?? {};
+      const m = { id, name: c.name, element: c.element, atk, hp, hpMax: hp, taunt: keys.includes('taunt'), sick: true, struck: false, ...(drought ? { drought } : {}), ...(guardMaster ? { guardMaster } : {}) };
       const cry = keys.includes('battlecry') ? effectOf(side, c) : null;
       const kinds = ['enters'];
       if (cry?.damage > 0 && !action.target) kinds.push('struck');
@@ -1474,6 +1491,7 @@ export const VERB_USE = {
   swallow: (st, side, e) => other(st, side).board.some(m => fits(e, m)),
   draw: (st, side) => side.deck.length > 0,
   drought: () => true,
+  guardMaster: () => true,
   dodge: () => true,
   ward: () => true,
   furWard: () => true,

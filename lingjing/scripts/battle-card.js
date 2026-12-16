@@ -761,7 +761,9 @@ export function sayEffect(c, ctx) {
   const rush = c.keywords?.includes('rush') ? (zh ? '突袭' : 'Rush') : null;
   const fall = c.fall ? (zh ? '殒：' : 'Last breath: ') + sayEffect({ effect: c.fall }, ctx) : null;
   const cry = c.keywords?.includes('battlecry') ? (zh ? '入阵：' : 'On arrival: ') : '';
-  return [key, shield, rush, c.lay && laid[c.lay.when], cry + bits.join('，'), fall].filter(x => x && x.trim()).join(' · ');
+  // 护主 (the 狰's `guardMaster`, battle.js § guardMasters): a standing skill, said before the arrival's words, never inside them.
+  const mend = e.guardMaster != null ? (zh ? `舔伤：每轮回 ${e.guardMaster} 血` : `Licks wounds: +${e.guardMaster} HP each turn`) : null;
+  return [key, shield, rush, mend, c.lay && laid[c.lay.when], cry + bits.join('，'), fall].filter(x => x && x.trim()).join(' · ');
 }
 
 /* ── 杀招 — what is coming, in the numbers that will land ──

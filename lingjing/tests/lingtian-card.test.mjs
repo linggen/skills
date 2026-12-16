@@ -185,14 +185,14 @@ test('in the fight: the card stands at its stage\'s numbers plus the lift, and a
   assert.equal(play(st, { kind: 'play', index: 0 }).ok, true);
   const m = st.you.board[0];
   assert.deepEqual([m.atk, m.hp, m.taunt], [row.atk + lift.atk, row.hp + lift.hp, true], 'body = row + lift; 土 gives 护主');
-  assert.equal(st.you.hand.length, 2, '入阵 抽 1 张 and the 水 seal one more');
-  assert.equal(st.you.deck.length, deckBefore - 2);
+  assert.equal(st.you.hand.length, 1, 'no 入阵 draw of its own (护主 since 2026-12-16); the 水 seal brings one');
+  assert.equal(st.you.deck.length, deckBefore - 1);
   assert.ok(st.foe.hp < foeBefore, 'the 金 seal\'s blow lands on the beast');
-  // The plain one (no seals): a card of the row's numbers + the 层 lift, drawing one.
+  // The plain one (no seals): a card of the row's numbers + the 层 lift, drawing none.
   const plain = begin({ ...fightSetup(content, at(qi, 9, { exp: HUGE }), jingwei, START), seed: 'zheng-card' }, catalog);
   plain.you.hand = ['zheng-cheng']; plain.you.mana = 6;
   play(plain, { kind: 'play', index: 0 });
-  assert.deepEqual([plain.you.board[0].atk, plain.you.board[0].hp, plain.you.hand.length, plain.you.board[0].taunt], [row.atk + per('atk'), row.hp + per('hp'), 1, false]);
+  assert.deepEqual([plain.you.board[0].atk, plain.you.board[0].hp, plain.you.hand.length, plain.you.board[0].taunt], [row.atk + per('atk'), row.hp + per('hp'), 0, false]);
 });
 
 test('the 金 seal\'s 入阵 blow asks for no aim even with bodies (a 护主 one too) on the beast\'s rank, and lands on the beast', () => {

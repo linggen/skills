@@ -1,5 +1,5 @@
 // Facts for the duel's coach. All simulations are copies and use seeded shuffles.
-import { act, dealt, effectOf, offers, shuffle, simCopy } from './battle.js';
+import { act, dealt, effectOf, keywordsOf, offers, shuffle, simCopy } from './battle.js';
 import { careful, goalLine, playOut } from './fightline.js';
 
 export function unseen(st, seed) {
@@ -40,7 +40,7 @@ function damage(st, a) {
   if (a.kind === 'skill') { const e = st.you.skill?.effect; return e?.damage != null ? { n: e.damage, element: e.element } : null; }
   if (a.kind === 'play') {
     const c = st.catalog[st.you.hand[a.index]], e = c && effectOf(st.you, c);
-    if (e?.damage != null && (c.kind !== 'minion' || c.keywords?.includes('battlecry'))) return { n: e.damage, element: c.element };
+    if (e?.damage != null && (c.kind !== 'minion' || keywordsOf(st.you, c).includes('battlecry'))) return { n: e.damage, element: c.element };
   }
   return null;
 }
