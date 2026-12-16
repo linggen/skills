@@ -43,7 +43,9 @@ ul, ol { padding: 0; list-style: none; }
 #lesson-pane { min-width: 0; }
 #chat-open { position: fixed; right: 18px; bottom: 18px; z-index: 4; background: var(--card); box-shadow: var(--shadow); }
 #chat-close { flex: none; align-self: flex-end; margin: 8px; }
-#app.drawer-open #chat-pane { position: fixed; left: auto; right: 0; top: 0; z-index: 5; width: min(380px, 100vw); height: 100dvh; opacity: 1; pointer-events: auto; display: flex; flex-direction: column; background: var(--win); border-left: 1px solid var(--line); box-shadow: var(--shadow); }
+#app.drawer-open #chat-pane { position: fixed; left: auto; right: 0; top: 0; z-index: 5; width: min(380px, 100vw); height: 100dvh; opacity: 1; pointer-events: auto; display: flex; flex-direction: column; background: var(--win); border-left: 1px solid var(--line); }
+/* The open drawer sits beside the lesson, never over it (Hanli 2026-12-16: the drawer hid the page's cards). A narrow window keeps it over. */
+@media (min-width: 900px) { #app.drawer-open #lesson-pane { margin-right: 380px; } #app.drawer-open #chat-open { display: none; } }
 .drawer-open #chat-panel { flex: 1; min-height: 0; }
 [hidden] { display: none !important; }
 
