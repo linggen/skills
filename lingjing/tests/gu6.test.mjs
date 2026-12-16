@@ -119,7 +119,9 @@ test('the 10-19 sweep and the 10-20 调息 cut: 讲堂 plays 砸寨 (讲堂试�
   assert.equal(t('qianye-xiangke').cut, '2026-10-19');
   assert.equal(t('laba-diche').cut, '2026-10-19');
   const q = CH.scenes['wm-qianye'], l = CH.scenes['wm-laba'];
-  assert.match(q.story.zh, /头一天他不教法术，先教手[\s\S]*第二天他教咒。$/, 'day one told before the board');
+  // 讲堂试法 stands at ¶7 since the trimmed games (f3de25dc4; the table's `at`): day one's first half before it, 第二天他教咒 after
+  assert.match(q.story.zh, /头一天他不教法术，先教手[\s\S]*后天还要用。」$/, 'day one begun before the board');
+  assert.match(q.story_after.zh, /第二天他教咒。/, 'and the second day told after it');
   // day three is wm-koujue's since 2026-10-26 (扣, 全文后的小游戏 第二批): the 五句 told after its board
   assert.match(CH.scenes['wm-koujue'].story.zh, /^第三天，褚先生教的是扣。/);
   assert.match(CH.scenes['wm-koujue'].story_after.zh, /木得金而伐/, 'day three and the 五句 after it');
