@@ -240,3 +240,48 @@ test('the pot sheet: the 开炉 button waits for three herbs and says how many a
   assert.match(full, new RegExp(`data-lt-fire[^>]*>${wordsOf('zh').fire}<`));
   assert.match(read('scripts/lingtian-page.js'), /ui\.pot\.length !== 3/);
 });
+
+// Hanli 2026-12-16: 「yinyue这句话反复出现. 在左下角web view里」 — her line under the 昨夜 card was never taken down (the timer skipped while the card was
+// up), so it stood on the scene for good and every repaint drew it, its pop and all, again.
+function fakeField() {
+  const node = () => ({ className: '', innerHTML: '', hidden: false, style: { setProperty() {} }, dataset: {}, append() {}, appendChild() {}, replaceWith() {}, remove() {}, contains: () => true, querySelector: () => node(), querySelectorAll: () => [], classList: { add() {}, remove() {}, toggle() {} } });
+  const host = node();
+  host.ownerDocument = { createElement: node };
+  globalThis.Image ??= class {};
+  return { host, page: () => host.pageEl };
+}
+test('her word shows once: the night card takes it down with the card, and a repaint never draws it again', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout', 'setInterval'] });
+  const { createField } = await import('../scripts/lingtian-page.js');
+  const lk = lookAt(sown(past), hours(24));
+  let open = true;
+  const { host } = fakeField();
+  const doc = host.ownerDocument, made = [];
+  const orig = doc.createElement;
+  doc.createElement = (tag) => { const el = orig(tag); made.push(el); return el; };
+  const f = createField({
+    look: () => lk, lang: () => 'zh', artBase: () => '../worlds/jiuding/', cardFace: () => '', still: () => true, host: () => host,
+    isOpen: () => open, setOpen: (v) => { open = v; }, close: () => { open = false; }, write: async () => ({ ok: true }), refresh: async () => {}, failed: () => ({ ok: false }), refusal: () => '', herNight: () => {},
+  });
+  f.draw(); // the night is owed: the card is up
+  const pageEl = made.find((e) => e.className === 'lt-page');
+  const seen = () => pageEl.innerHTML;
+  assert.match(seen(), /lt-night/, 'the card is up');
+  assert.equal(f.herSaid('凡人，方才是谁在木牌外絮叨？'), true);
+  assert.match(seen(), /lt-nher/, 'her word stands under the card');
+  t.mock.timers.tick(7000); // her time is over while the card is still up
+  assert.match(seen(), /lt-nher/, 'the card keeps its word while it is up');
+  f.tap({ target: { closest: (sel) => (sel === '[data-lt-night-go]' ? { dataset: {} } : null) } });
+  assert.doesNotMatch(seen(), /lt-say|lt-nher|方才是谁/, 'the card gone: her word is gone with it, never on the scene');
+  for (let i = 0; i < 3; i += 1) f.paint(); // later repaints (a harvest, a sheet) draw nothing of hers
+  assert.doesNotMatch(seen(), /方才是谁/);
+  // a new line of hers shows once, pops once, and goes at its time
+  assert.equal(f.herSaid('本王看着。'), true);
+  assert.match(seen(), /lt-say is-new/, 'the new line pops in as first drawn');
+  f.paint();
+  assert.match(seen(), /lt-say"/, 'a repaint keeps it standing');
+  assert.doesNotMatch(seen(), /is-new/, 'but does not pop it again');
+  t.mock.timers.tick(7000);
+  assert.doesNotMatch(seen(), /lt-say/, 'and it goes');
+  f.close();
+});

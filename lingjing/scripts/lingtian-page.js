@@ -10,7 +10,7 @@ const TOAST_MS = 3200;
 const HER_MS = 6500;
 
 export function createField(d) {
-  const ui = { sel: null, sheet: null, pot: [], toast: null, sheetNote: null, her: null, night: false, nightKey: null };
+  const ui = { sel: null, sheet: null, pot: [], toast: null, sheetNote: null, her: null, herNew: false, night: false, nightKey: null };
   let page = null, drawn = null, zheng = null, wasOpen = false, busy = false, toastT = 0, herT = 0;
 
   const ctx = () => ({ look: d.look(), lang: d.lang(), artBase: d.artBase(), cardFace: d.cardFace });
@@ -36,6 +36,7 @@ export function createField(d) {
     if (!page || !lt()) return;
     const html = fieldHtml(ctx(), ui);
     if (html !== drawn) { page.innerHTML = html; drawn = html; }
+    ui.herNew = false; // her bubble pops in once, as it is first drawn; a later repaint keeps it still
     zheng.attach(page.querySelector('[data-lt-zslot]'));
   }
   function draw() {
@@ -63,6 +64,9 @@ export function createField(d) {
     d.write('lingtian', { action: 'told' }).then(() => d.refresh()).catch(() => {});
     d.herNight(n);
   }
+
+  /* The night card goes: her word under it was said there, so it does not stand again on the scene (her timer skips while the card is up). */
+  function endNight() { ui.night = false; ui.her = null; }
 
   /* ── Verbs ── */
   function say(text) {
@@ -132,7 +136,7 @@ export function createField(d) {
   /* ── Taps ── */
   const pick = (k) => { ui.sel = ui.sel === k ? null : k; ui.toast = null; paint(); };
   const TAPS = [
-    ['[data-lt-night-go]', () => { ui.night = false; paint(); }],
+    ['[data-lt-night-go]', () => { endNight(); paint(); }],
     ['[data-lt-close]', () => d.close()],
     ['[data-lt-act]', (el) => act(el.dataset.ltAct, el.dataset.ltI)],
     ['[data-lt-patch]', (el) => pick(el.dataset.ltPatch === 'next' ? 'next' : Number(el.dataset.ltPatch))],
@@ -167,14 +171,14 @@ export function createField(d) {
     /* The panel's Esc: a sheet first, then the card, then the panel. */
     esc() {
       if (ui.sheet) { ui.sheet = null; paint(); return true; }
-      if (ui.night) { ui.night = false; paint(); return true; }
+      if (ui.night) { endNight(); paint(); return true; }
       return false;
     },
     /* 银月 spoke while the panel was open: her line stands on the scene and the card; the 狰 bristles, as at the proto. True when the
        panel took it — then the page does not say it again in the footer bubble (it lies over the sheets) or the chat. */
     herSaid(text) {
       if (!d.isOpen() || !text) return false;
-      ui.her = text;
+      ui.her = text; ui.herNew = true;
       clearTimeout(herT);
       herT = setTimeout(() => { if (!ui.night) { ui.her = null; paint(); } }, HER_MS);
       zheng?.bristle(HER_MS);
