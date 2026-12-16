@@ -105,12 +105,3 @@ export function withArcade(look, game, { row = null, title = null } = {}) {
   return { ...look, tasks: [...(look.tasks ?? []), task], ...(Array.isArray(look.stage) ? { stage: [{ card: 'board', id }, ...look.stage] } : {}),
     ...(Array.isArray(look.agenda) ? { agenda: [listed, ...look.agenda] } : {}) };
 }
-
-/* 收着的棋局 in the 游戏厅 (Hanli 11-03, 留 on its shell): this browser's own, at most 20 — the 游戏厅 keeps no save. */
-const KEPT_KEY = 'lingjing:arcade-kept';
-export const keptRead = (store = globalThis.localStorage) => { try { return JSON.parse(store?.getItem(KEPT_KEY) ?? '[]') ?? []; } catch { return []; } };
-export function keptAdd(entry, store = globalThis.localStorage) {
-  const list = [entry, ...keptRead(store).filter((e) => e.id !== entry.id || e.level !== entry.level)].slice(0, 20);
-  try { store?.setItem(KEPT_KEY, JSON.stringify(list)); } catch { /* storage refused: nothing kept */ }
-  return list;
-}

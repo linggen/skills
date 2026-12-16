@@ -12,7 +12,7 @@ import { esc } from './esc.js';
 import { forInput } from './games/kit/device.js';
 import { mountPure } from './games/mount.js';
 import { askOf, playAlone, restartOf, timedOf, tallOf } from './games/shell.js';
-import { arcadeDeal, arcadeLevelDeal, arcadePlayUrl, arcadeSealsDeal, keptAdd, keptRead } from './arcade-board.js';
+import { arcadeDeal, arcadeLevelDeal, arcadePlayUrl, arcadeSealsDeal } from './arcade-board.js';
 import { devPrefetch } from './games/prefetch-ling.js';
 import { gameTiles, huiOfRow, huiTable, huiTag, kitIdsOf, playableRow } from './arcade-catalog.js';
 import { entryFiles, ladderEntryId, tablesOf, tupu, tupuContext } from './tupu-catalog.js';
@@ -31,8 +31,8 @@ const PLAYER = playerOnly(q);
 const lang = () => (q.get('lang') === 'en' ? 'en' : 'zh');
 const root = document.getElementById('arcade');
 const W = {
-  zh: { title: '图谱', note: '测试用 · 不存档、不结算', playerNote: '卷一通关 · 随便玩，不存档、不结算', all: '全部', back: '← 游戏厅', again: '再来', won: '成', grade: '评', left: '离开', lang: 'En', loading: '……', missing: '这个游戏没找到', home: '返回游戏', old: '旧版 · 已删或已被新游戏替换', test: '测试', levels: '关卡', cut: '已删', pick: '换一个', pickNote: '挑一个对手 · 手牌与同行照剧情此时', stats: '游戏记录', numbers: '数值', kept: '收着的棋局', field: '灵田' },
-  en: { title: 'Atlas', note: 'Testing only · nothing saved, nothing paid', playerNote: 'Volume One cleared · play freely; nothing saved, nothing paid', all: 'All', back: '← Arcade', again: 'Again', won: 'Won', grade: 'grade', left: 'Left', lang: '中', loading: '…', missing: 'No such game', home: 'Back to game', old: 'Old versions · cut or replaced', test: 'Tests', levels: 'Levels', cut: 'Cut', pick: 'Pick another', pickNote: 'Pick a foe · your hand and party as the story has them there', stats: 'Play log', numbers: 'Numbers', kept: 'Kept for later', field: 'Field' },
+  zh: { title: '图谱', note: '测试用 · 不存档、不结算', playerNote: '卷一通关 · 随便玩，不存档、不结算', all: '全部', back: '← 游戏厅', again: '再来', won: '成', grade: '评', left: '离开', lang: 'En', loading: '……', missing: '这个游戏没找到', home: '返回游戏', old: '旧版 · 已删或已被新游戏替换', test: '测试', levels: '关卡', cut: '已删', pick: '换一个', pickNote: '挑一个对手 · 手牌与同行照剧情此时', stats: '游戏记录', numbers: '数值', field: '灵田' },
+  en: { title: 'Atlas', note: 'Testing only · nothing saved, nothing paid', playerNote: 'Volume One cleared · play freely; nothing saved, nothing paid', all: 'All', back: '← Arcade', again: 'Again', won: 'Won', grade: 'grade', left: 'Left', lang: '中', loading: '…', missing: 'No such game', home: 'Back to game', old: 'Old versions · cut or replaced', test: 'Tests', levels: 'Levels', cut: 'Cut', pick: 'Pick another', pickNote: 'Pick a foe · your hand and party as the story has them there', stats: 'Play log', numbers: 'Numbers', field: 'Field' },
 };
 const w = () => W[lang()];
 // A row's `mechanic` (games.json) is its type, in Chinese — what kind of game a tile is before it opens
@@ -183,11 +183,6 @@ function headHtml() {
     + `<a class="arcade-view" href="stats.html?dev=1${save ? `&save=${encodeURIComponent(save)}` : ''}">${esc(w().stats)}</a>`
     + fieldLink() + `<a class="arcade-lang" href="${langHref()}">${esc(w().lang)}</a>${home()}</header>`;
 }
-const keptHtml = () => {
-  const list = keptRead();
-  return list.length ? `<section class="arcade-kept"><h2>${esc(w().kept)} <span class="dim small">${list.length}</span></h2><div class="arcade-kept-row">`
-    + list.map((e) => `<a class="arcade-kindchip" href="${href({ level: e.level ?? e.id })}">${esc(e.title ?? e.id)}</a>`).join('') + '</div></section>' : '';
-};
 /* The 图谱's data, fetched once: the registry, the book, the kits, the story's beats (rhythm.json), the tables its entries live in
    (tupu-catalog.js entryFiles), the realm ladder, the tasks (what each gives or needs), the 兽潮 ladders, the 斗法 cards (their names)
    and foes (levels/kapai.json), and the levels table (a level's realm). */
@@ -235,7 +230,7 @@ async function tupuPage() {
   const foot = view === 'game' && !PLAYER ? await quietHtml(reg, opts) : '';
   let sel = q.get('el');
   const draw = () => {
-    root.innerHTML = headHtml() + (view === 'game' ? keptHtml() : '') + tupuHtml(model, ctx, { view, sel, player: PLAYER, lang: lang(), names, hrefOf, kindOf: (m) => kindOf({ mechanic: m }), cardName: (id) => cardNames.get(id) ?? id, won }) + foot;
+    root.innerHTML = headHtml() + tupuHtml(model, ctx, { view, sel, player: PLAYER, lang: lang(), names, hrefOf, kindOf: (m) => kindOf({ mechanic: m }), cardName: (id) => cardNames.get(id) ?? id, won }) + foot;
   };
   draw();
   root.addEventListener?.('click', (e) => {
@@ -291,7 +286,6 @@ async function playPage(level, old) {
     next: (to) => { location.href = href({ level: addressOf(reg, id, foe ? { foe: String(to) } : { lv: String(to) }) }); },
     // 台词预取 off the story only on `?prefetch=1` (a dev check); else the level's own lines.
     prefetch: devPrefetch(mod, { data, lang: lang() }),
-    onKeep: () => keptAdd({ id, level: level ?? id, title: titleOf(row, mod), at: new Date().toISOString() }),
   });
 }
 

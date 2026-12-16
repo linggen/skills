@@ -579,7 +579,7 @@ function toldCard(id, title, told, w) {
 
 /// ✕ for a way on that is no board (a story fight's card, a scene's riddle): it `pass`es it — the way on, no reward.
 const passOut = (exitId, lang, cls, off = '') => `<div class="gshell-tools passout ${cls}">${closeOut(lang, `data-panel-exit="${esc(exitId)}" data-panel-pass="1"${off}`)}</div>`;
-/// A board's one ✕ on the story's page (no 留 since the 小游戏抽屉, 2026-12-09; the 游戏厅 keeps its own pair, games/shell.js outHtml).
+/// A board's one ✕ on the story's page (no 留 since the 小游戏抽屉, 2026-12-09; nor in the 游戏厅 since 2026-12-15).
 const closeOut = (lang, attrs) => toolHtml('close', (WORDS[lang] ?? WORDS.zh).boardClose, attrs);
 
 /// What an item does, in one line — a pill's dose, arms' numbers, a 符.

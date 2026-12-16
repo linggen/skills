@@ -25,8 +25,8 @@ import { nudgeRow, nudgeShown, nudgeTouched } from './nudge.js';
 import { mountLossCard } from './kit/lost.js';
 
 const W = {
-  zh: { pause: '暂停', resume: '继续', paused: '暂停中', won: '成', lost: '未成', again: '再来', next: '下一关', start: '开始', mute: '静音', unmute: '取消静音', restart: '重来', ask: '问询', keep: '留着以后玩', close: '不玩了', away: '收起来了' },
-  en: { pause: 'Pause', resume: 'Resume', paused: 'Paused', won: 'Done', lost: 'Not yet', again: 'Again', next: 'Next', start: 'Start', mute: 'Mute', unmute: 'Unmute', restart: 'Start over', ask: 'Ask', keep: 'Keep for later', close: 'Put it away', away: 'Put away' },
+  zh: { pause: '暂停', resume: '继续', paused: '暂停中', won: '成', lost: '未成', again: '再来', next: '下一关', start: '开始', mute: '静音', unmute: '取消静音', restart: '重来', ask: '问询', close: '不玩了', away: '收起来了' },
+  en: { pause: 'Pause', resume: 'Resume', paused: 'Paused', won: 'Done', lost: 'Not yet', again: 'Again', next: 'Next', start: 'Start', mute: 'Mute', unmute: 'Unmute', restart: 'Start over', ask: 'Ask', close: 'Put it away', away: 'Put away' },
 };
 const words = (lang) => W[lang === 'en' ? 'en' : 'zh'];
 const plain = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -140,12 +140,11 @@ export const tallStyle = (mod) => (tallOf(mod) ? `--ar:${Number(mod.meta.aspect)
 /** The bar's two words as icons (Hanli 10-27: 「收手按钮改成右上的关闭icon button吧」「问询改成右上的icon button也, 全局统一改」):
     `kind` 'ask' (?) or 'close' (✕), its word as title and aria-label, and `attrs` — the host's own route on it
     (the story's `data-board-leave`, `data-ask` …), so the page hears the tap as it heard the text button. */
-export const TOOL_GLYPH = { ask: '?', restart: '↺', keep: '留', close: '✕' };
-/** The two ways out of every board, side by side at the bar's right from the first moment (Hanli 11-03: 「跳过, 我们统一改成右上角
-    的关闭按钮了. 不需要卡住」 · 「还是加一个按钮好一些, 可能用户想丢掉, 可能想以后玩」): 留 (keep it for later) then ✕ (put it
-    away). `keep` and `close` are the host's own routes on them. ✕ is always 「不玩了」 and never a pay (2026-11-04). */
-export const outHtml = (lang, keep, close) =>
-  toolHtml('keep', words(lang).keep, keep) + toolHtml('close', words(lang).close, close);
+export const TOOL_GLYPH = { ask: '?', restart: '↺', close: '✕' };
+/** The way out of every board at the bar's right from the first moment (Hanli 11-03: 「跳过, 我们统一改成右上角的关闭按钮了.
+    不需要卡住」): ✕ (put it away), `close` the host's own route on it. ✕ is always 「不玩了」 and never a pay (2026-11-04). 留 is gone
+    (Hanli 2026-12-15: 「删留按钮」). */
+export const outHtml = (lang, close) => toolHtml('close', words(lang).close, close);
 export const toolHtml = (kind, label, attrs = '') =>
   `<button type="button" class="gshell-btn gshell-${kind}" title="${plain(label)}" aria-label="${plain(label)}" ${attrs}>${TOOL_GLYPH[kind]}</button>`;
 
@@ -404,9 +403,9 @@ export function wireShell(doc = globalThis.document, { onAct = () => {}, every =
 /** Play `mount` in a shell inside `root`; 再来 deals it again. A won game that names its next level (`r.next`, a
     level id or number) gets 下一关, which `next(r.next)` opens. `prefetch({ signal })`, when given (a dev page's
     `?prefetch=1`), is asked once a deal for the mount's 台词预取 options (`{ lines }`, games/prefetch.js). */
-const outTools = (id, lang) => ({ out: outHtml(lang, `data-shell-act="keep" data-shell-for="${plain(id)}"`, `data-shell-act="close" data-shell-for="${plain(id)}"`) });
-export function playAlone(root, mount, { id, game, title, kind, how, timed, tall, lang = 'zh', opts = {}, leadLine = '', next = null, prefetch = null, restart = false, ask = false, onKeep = null } = {}) {
-  // Its ✕ puts it away; its 留 keeps it (`onKeep`, the 游戏厅's list) and puts it away — both from the first moment. Put away,
+const outTools = (id, lang) => ({ out: outHtml(lang, `data-shell-act="close" data-shell-for="${plain(id)}"`) });
+export function playAlone(root, mount, { id, game, title, kind, how, timed, tall, lang = 'zh', opts = {}, leadLine = '', next = null, prefetch = null, restart = false, ask = false } = {}) {
+  // Its ✕ puts it away from the first moment. Put away,
   // the play stops and only 再来 deals it again (Hanli 11-08: 「点右上角关闭, 关闭后会马上再出来」 — ✕ dealt it afresh at once).
   root.innerHTML = frameHtml({ id, title, kind, how, timed, tall, lang, ask: ask ? askHtml(id, lang) : '', restart: restart ? restartHtml(id, lang, false) : '', body: '<div class="gshell-slot" id="slot"></div>',
     ...outTools(id, lang) });
@@ -440,7 +439,7 @@ export function playAlone(root, mount, { id, game, title, kind, how, timed, tall
     if (k !== id) return;
     if (act === 'again') deal();
     else if (act === 'close') away();
-    else if (act === 'keep') { onKeep?.(); away(); } else if (act === 'next') next?.(last?.next);
+    else if (act === 'next') next?.(last?.next);
   } });
   deal();
   return () => { off(); stop?.abort(); forget(id); };

@@ -1,7 +1,7 @@
 // Two ways out of every board, top right, from the first frame (Hanli 11-03: 「跳过, 我们统一改成右上角的关闭按钮了. 不需要卡住,
 // 直接就给这个关闭按钮」): one ✕ on every game the registry plays, as the story's own board, the drawer's round and an errand's.
-// 留 went with the 小游戏抽屉 (Hanli 2026-12-09: 「"留"按钮可以删掉. 点close 按钮就取消这个小游戏」); the 游戏厅's shell keeps
-// its own pair (games/shell.js).
+// 留 went with the 小游戏抽屉 (Hanli 2026-12-09: 「"留"按钮可以删掉. 点close 按钮就取消这个小游戏」), and from the 游戏厅's shell
+// too (2026-12-15: 「删留按钮」).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -49,14 +49,15 @@ test('every game, every kind of board: one ✕ at the bar\'s right, from the fir
   assert.deepEqual(unshelled, [], 'a game with no module meta');
 });
 
-test('the 游戏厅 and the try page wear the same two (shell.js playAlone); the arcade keeps its own list', () => {
+test('the 游戏厅 and the try page wear the same ✕ (shell.js playAlone), and no 留', () => {
   const shell = read('../scripts/games/shell.js');
   const alone = shell.slice(shell.indexOf('export function playAlone('), shell.indexOf('export function playAlone(') + 3200);
   assert.match(alone, /\.\.\.outTools\(id, lang\)/);
   // ✕ puts it away, never deals it again (Hanli 11-08: 「点右上角关闭, 关闭后会马上再出来」 — the 11-03 shell dealt afresh on ✕).
   assert.match(alone, /else if \(act === 'close'\) away\(\);/, '✕ puts it away');
-  assert.match(alone, /else if \(act === 'keep'\) \{ onKeep\?\.\(\); away\(\); \}/);
-  assert.match(read('../scripts/tupu-page.js'), /onKeep: \(\) => keptAdd\(/);
+  assert.doesNotMatch(alone, /act === 'keep'|onKeep/, 'no 留');
+  assert.doesNotMatch(read('../scripts/tupu-page.js'), /onKeep|keptAdd|keptHtml/, 'the 图谱 keeps no list');
+  assert.doesNotMatch(shell, /gshell-keep|keep: '留/, 'no 留 glyph');
   assert.match(read('../scripts/games/phone/host.js'), /\/\/ No stuck wait any more[^\n]*\n\s*post\(\{ t: 'stuck' \}\);/, 'the phone\'s way out from the first moment');
 });
 
@@ -97,8 +98,7 @@ test('the 游戏厅\'s ✕ and 留 put the game away for good — only 再来 de
     ownerDocument: { addEventListener: (k, fn) => { if (k === 'click') click = fn; }, removeEventListener() {} } };
   const mounts = [];
   const mount = (_slot, o) => new Promise((done) => { mounts.push(o); o.signal.addEventListener('abort', () => done({ left: true })); });
-  let kept = 0;
-  const stop = playAlone(root, mount, { id: 'pa-out', opts: {}, onKeep: () => { kept += 1; } });
+  const stop = playAlone(root, mount, { id: 'pa-out', opts: {} });
   const tick = () => new Promise((r) => setTimeout(r, 0));
   const tap = (act) => click({ preventDefault() {}, target: { closest: (q) => (q === '[data-shell-act]' ? { dataset: { shellAct: act }, closest: () => ({ dataset: { shell: 'pa-out' } }) } : null) } });
   await tick();
@@ -111,10 +111,6 @@ test('the 游戏厅\'s ✕ and 留 put the game away for good — only 再来 de
   tap('again');
   await tick();
   assert.equal(mounts.length, 2, '再来 deals it again');
-  tap('keep');
-  await tick(); await tick();
-  assert.equal(kept, 1);
-  assert.equal(mounts.length, 2, '留: kept and put away, not dealt again');
   stop();
 });
 

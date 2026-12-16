@@ -13,7 +13,7 @@ import { createSession, listSkillSessions, pickResumable, fetchCloud, syncCloud,
 import * as sharedApi from '/shared/api.js';
 import { verb, content, SCRATCH, worldPath, LookFailed, newerSave, runtimeState, runtimeWord } from './rules.js';
 import { charsOf, createTracker, trackSender } from './track.js';
-import { arcadeGameOf, arcadeRow, arcadeRowOf, arcadeTitle, isArcadeBoard, keptAdd, withArcade } from './arcade-board.js';
+import { arcadeGameOf, arcadeRow, arcadeRowOf, arcadeTitle, isArcadeBoard, withArcade } from './arcade-board.js';
 import { dealtNothing, nothingBoard } from './games/mount.js';
 /// A test save with no chat at all (`&chat=off`): the crawlers' opt-out (tools/playtest.mjs,
 /// page-crawl.mjs, play-human.mjs) — no Ling, no 银月, a word from the stage only shown. Without it a
