@@ -3,15 +3,16 @@
 // 昨夜 card (step 12's page half). lingjing.js makes one with its own helpers (`createField`) and routes to it in three places: the
 // draw, the icon's tap and 银月's line (`herSaid`). The drawing is lingtian.js; the 狰's walking is lingtian-zheng.js.
 // The field's countdowns are not here: nothing in this file reads `left_min`, `ripe_at` or `work.next_at`.
-import { fieldHtml, fieldArt, herbSrc, patchNeed, spotsOf, wordsOf, zhengArt } from './lingtian.js';
+import { fieldHtml, fieldArt, herbSrc, patchNeed, riseSealHtml, spotsOf, zhengArt } from './lingtian.js';
 import { createZheng } from './lingtian-zheng.js';
 
 const TOAST_MS = 3200;
 const HER_MS = 6500;
+const SEAL_MS = 4200; // lingjing.css `.feat`'s 4 s, and a breath
 
 export function createField(d) {
   const ui = { sel: null, sheet: null, pot: [], toast: null, sheetNote: null, her: null, herNew: false, night: false, nightKey: null };
-  let page = null, drawn = null, zheng = null, wasOpen = false, busy = false, toastT = 0, herT = 0;
+  let page = null, drawn = null, zheng = null, wasOpen = false, busy = false, toastT = 0, herT = 0, seal = null;
 
   const ctx = () => ({ look: d.look(), lang: d.lang(), artBase: d.artBase(), cardFace: d.cardFace });
   const lt = () => d.look()?.lingtian ?? null;
@@ -38,6 +39,7 @@ export function createField(d) {
     if (html !== drawn) { page.innerHTML = html; drawn = html; }
     ui.herNew = false; // her bubble pops in once, as it is first drawn; a later repaint keeps it still
     zheng.attach(page.querySelector('[data-lt-zslot]'));
+    zheng.rest(lt().zheng?.asleep); // each read: asleep holds it lying down, awake lets it up — no timer
   }
   function draw() {
     const host = d.host(), open = d.isOpen();
@@ -51,6 +53,7 @@ export function createField(d) {
   function closed() {
     wasOpen = false;
     zheng?.stop();
+    seal?.remove(); seal = null;
     Object.assign(ui, { sel: null, sheet: null, pot: [], toast: null, sheetNote: null, night: false, her: null });
     drawn = null;
   }
@@ -74,16 +77,43 @@ export function createField(d) {
     clearTimeout(toastT);
     if (text) toastT = setTimeout(() => { ui.toast = null; paint(); }, TOAST_MS);
   }
-  /* One move of the field: the rules' answer, in the rules' own words (`say` or its refusal), then the page reads again. */
-  async function run(action, args = {}) {
+  /* One move of the field: the rules' answer, in the rules' own words (`say` or its refusal), then the page reads again. `moved(r)`
+     runs on a move taken, before the read (the 狰's motion). THE place a breakthrough is seen: the 狰's read before the move against
+     the read after — every verb that can lift it (feed from either sheet, 修行, the 妖丹) comes through here. */
+  async function run(action, args = {}, moved = null) {
     if (busy) return { ok: false };
     busy = true;
+    const before = lt()?.zheng ?? null;
     const r = await d.write('lingtian', { action, ...args }).catch(d.failed);
     busy = false;
     say(r.ok ? r.say : d.refusal(r));
+    if (r.ok) moved?.(r);
     paint();
-    if (r.ok) await d.refresh();
+    if (r.ok) { await d.refresh(); risen(before, lt()?.zheng ?? null); }
     return r;
+  }
+
+  /* ── The breakthrough (design-lingchong § 5): across a realm line or into a new stage, a light pillar on the 狰 and the gold seal of
+     his own 大成就 with its new 境界; a new 层 inside a realm, a short glow. By numbers and ids, never a name (a name read again in the
+     other language is no rise). Plays once, never blocks: the seal takes no tap and goes by itself. ── */
+  function risen(a, b) {
+    if (!a || !b || !(b.L > a.L)) return;
+    const stageNew = (b.stage?.id ?? null) !== (a.stage?.id ?? null), big = stageNew || b.realm > a.realm;
+    zheng.flash(big ? 'rise' : 'layer');
+    if (!big) return;
+    ui.sheet = null; ui.sheetNote = null; // the sheet is put away so the 狰 and its light are seen (on a phone it covers the field)
+    showSeal(riseSealHtml(d.lang(), b, stageNew));
+    paint();
+  }
+  /* The seal lies over the panel beside the page, not in it: a repaint never restarts it. */
+  function showSeal(html) {
+    seal?.remove();
+    const el = d.host().ownerDocument.createElement('div');
+    el.className = 'feat lt-feat'; el.lang = d.lang();
+    el.innerHTML = html;
+    d.host().append(el);
+    seal = el;
+    setTimeout(() => { el.remove(); if (seal === el) seal = null; }, SEAL_MS);
   }
   const keyOf = (k) => { const [id, age] = String(k).split(':'); return { id, age: Number(age) }; };
 
@@ -106,9 +136,31 @@ export function createField(d) {
     paint();
   }
   async function feed(el) {
-    const { id, age } = keyOf(el.dataset.ltFeed), r = await run('feed', { id, age, n: 1 });
-    ui.sheetNote = r.ok ? r.say ?? null : d.refusal(r);
+    const { id, age } = keyOf(el.dataset.ltFeed), r = await run('feed', { id, age, n: 1 }, (x) => zheng.eat(Boolean(x.slept)));
+    if (ui.sheet) ui.sheetNote = r.ok ? r.say ?? null : d.refusal(r);
     paint();
+  }
+  /* The 狰's verbs from its sheet (lingtian.js ZHENG_ACTS) and the stroke of a tap on it: one path each, through the rules; the motion
+     plays only on a move taken. 散步 · 修行 · 睡觉 put the sheet away so it is seen doing it (the say stands as the toast). */
+  const MOTION = {
+    pet: () => zheng.rub(),
+    walk: (r) => zheng.stroll(Boolean(r.slept)),
+    cultivate: () => zheng.cultivate(),
+    sleep: () => zheng.sleep(),
+  };
+  const AWAY = new Set(['walk', 'cultivate', 'sleep']);
+  async function zhengAct(verb) {
+    if (verb === 'feed') { ui.sheet = { kind: 'zheng', feed: !ui.sheet?.feed }; ui.sheetNote = null; return paint(); }
+    const r = await run(verb, {}, MOTION[verb]);
+    if (r.ok && AWAY.has(verb)) { ui.sheet = null; ui.sheetNote = null; }
+    else if (ui.sheet) ui.sheetNote = r.ok ? r.say ?? null : d.refusal(r);
+    paint();
+  }
+  /* A tap on the 狰 in the field: its sheet opens and it is stroked — the same 抚触 as the sheet's button. */
+  function tapZheng() {
+    ui.sheet = { kind: 'zheng' }; ui.sheetNote = null; ui.sel = null;
+    paint();
+    return zhengAct('pet');
   }
   async function sell(el) {
     const { id, age } = keyOf(el.dataset.ltSell), r = await run('sell', { id, age, n: 1 });
@@ -117,7 +169,7 @@ export function createField(d) {
   }
   async function yaodan() {
     const r = await run('feed', { yaodan: 'true' });
-    ui.sheetNote = r.ok ? r.say ?? null : d.refusal(r);
+    if (ui.sheet) ui.sheetNote = r.ok ? r.say ?? null : d.refusal(r); // a breakthrough put the sheet away (risen)
     paint();
   }
   /* The 饭桶's field pot: herbs of the basket, exactly three (fantong.json max_in, 三味入炉), fired through the 饭桶's own verb (`fantong feed --from=field`). */
@@ -160,7 +212,8 @@ export function createField(d) {
     ['[data-lt-outpot]', (el) => { ui.pot = ui.pot.filter((_, k) => k !== Number(el.dataset.ltOutpot)); paint(); }],
     ['[data-lt-fire]', fire],
     ['[data-lt-yaodan]', yaodan],
-    ['.lt-z', () => { zheng.rub(); ui.sheet = { kind: 'zheng' }; ui.sheetNote = null; ui.sel = null; paint(); }],
+    ['[data-lt-zact]', (el) => zhengAct(el.dataset.ltZact)],
+    ['.lt-z', tapZheng],
     ['[data-lt-scene]', () => { if (ui.sel != null) { ui.sel = null; paint(); } }],
   ];
   function tap(e) {

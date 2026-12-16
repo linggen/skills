@@ -27,6 +27,9 @@ const WORDS = {
     potHint: '点灵草放进饭桶，放满三味才能开炉。', plantTitle: (s) => `种 · ${s}田`, exp: '经验', cap: (l) => `最多到${l}`, tired: '累了，歇着', gate: (n) => `要一颗${n}`, passGate: '给它妖丹',
     next: '下一层', root: (r) => `${r}灵根`, nightTitle: '昨夜灵田', nightGo: '去灵田', nightHer: '银月', spring2: (n) => `灵泉 +${n}`, grew: '长', stone: '灵石',
     herbN: (n) => `×${n}`, shelf: '种子铺', buy: '买', price: (p) => `${p} 灵石`, have: (n) => `有 ${n}`, pill: (n) => `催生丹 ×${n}`, her: '银月', icon: '灵田', iconWork: '灵田有活', mark: '田', here: '灵田',
+    energy: '精力', mood: '心情', body: '体魄', bond: '亲近', moods: ['低落', '平静', '欢喜'], asleep: '睡着了',
+    zacts: { feed: '喂食', pet: '抚触', walk: '散步', cultivate: '修行', sleep: '睡觉' },
+    feedNone: (r, h) => `篓里没有${r}属灵草。${h ? `种子铺有${h}。` : ''}`, rise: '突破', riseName: (stage, layer) => `狰 · ${stage ? `${stage} · ` : ''}${layer}`,
   },
   en: {
     title: 'Field', close: 'Close', soil: (s) => `${s} bed`, empty: 'Empty. Neighbours feed each other; it grows faster.', plant: 'Plant', noSeed: 'No seeds',
@@ -37,6 +40,9 @@ const WORDS = {
     potHint: 'Tap herbs into the pot; it takes three to fire.', plantTitle: (s) => `Plant · ${s} bed`, exp: 'Exp', cap: (l) => `Up to ${l}`, tired: 'Tired, resting', gate: (n) => `Needs a ${n}`, passGate: 'Give the core',
     next: 'Next layer', root: (r) => `${r} root`, nightTitle: 'The field last night', nightGo: 'To the field', nightHer: 'Yinyue', spring2: (n) => `Spring +${n}`, grew: 'Grew', stone: 'stones',
     herbN: (n) => `×${n}`, shelf: 'Seed shelf', buy: 'Buy', price: (p) => `${p} stones`, have: (n) => `Have ${n}`, pill: (n) => `Growth pill ×${n}`, her: 'Yinyue', icon: 'Field', iconWork: 'The field has work', mark: 'F', here: 'Field',
+    energy: 'Energy', mood: 'Mood', body: 'Body', bond: 'Bond', moods: ['low', 'calm', 'glad'], asleep: 'Asleep',
+    zacts: { feed: 'Feed', pet: 'Stroke', walk: 'Walk', cultivate: 'Cultivate', sleep: 'Sleep' },
+    feedNone: (r, h) => `No ${r} herbs in the basket.${h ? ` The seed shelf has ${h}.` : ''}`, rise: 'Breakthrough', riseName: (stage, layer) => `Zheng · ${stage ? `${stage} · ` : ''}${layer}`,
   },
 };
 export const wordsOf = (lang) => WORDS[lang] ?? WORDS.zh;
@@ -218,19 +224,52 @@ function basketSheet(ctx, lt, ui) {
   return `${sheetHead(w.basket, w)}${note}${potRow}<div class="lt-rows">${rows || `<p class="lt-empty">${esc(w.basketEmpty)}</p>`}</div>`;
 }
 
-/* The 狰: its layer and stage, its 灵根, how far to the next, and what it may be fed — only the basket's herbs it eats (`eats`: its root
-   and its treat; rules/lingtian.mjs decides). The card is drawn by the page's own card face when the rules name one (`zheng.card`, step 8);
-   until then its painted cub stands in a frame. */
+/* The 狰's verbs, in the order its sheet offers them (rules/lingtian.mjs ACTIONS: `feed` · `pet` · `walk` · `cultivate` · `sleep`). 喂食 opens
+   the feed list; the rest go to the rules as they are — a refusal (asleep, not sleepy, stroked enough) is the rules' word, never a time. */
+export const ZHENG_ACTS = ['feed', 'pet', 'walk', 'cultivate', 'sleep'];
+const moodWord = (w, m) => w.moods[m.n < m.calm - 15 ? 0 : m.n > m.calm + 15 ? 2 : 1];
+const statBar = (n, max) => `<span class="lt-bar"><i style="width:${Math.min(100, Math.round(100 * (n ?? 0) / Math.max(1, max ?? 1)))}%"></i></span>`;
+
+/* What it has now, as facts (Look's `zheng` read): 精力 as pips, 心情 and 体魄 as bars (心情 with its word), 亲近 as its count — never a time. */
+function zhengStats(w, z) {
+  const e = z.energy ?? { n: 0, max: 0 }, m = z.mood ?? { n: 0, calm: 0, max: 0 }, b = z.body ?? { n: 0, max: 0 };
+  const pips = Array.from({ length: e.max }, (_, k) => `<i${k < e.n ? ' class="is-on"' : ''}></i>`).join('');
+  return `<div class="lt-zstats"><span>${esc(w.energy)}</span><span class="lt-pips" role="img" aria-label="${esc(`${w.energy} ${e.n}/${e.max}`)}">${pips}</span>`
+    + `<span>${esc(w.mood)}</span><span class="lt-zstat">${statBar(m.n, m.max)}<em>${esc(moodWord(w, m))}</em></span>`
+    + `<span>${esc(w.body)}</span><span class="lt-zstat">${statBar(b.n, b.max)}</span>`
+    + `<span>${esc(w.bond)}</span><span class="lt-zstat"><em>${esc(z.bond ?? 0)}</em></span></div>`;
+}
+
+/* The feed list (喂食): only the basket's herbs it eats (`eats`: its root and its treat; rules/lingtian.mjs decides). None: one line
+   pointing at the shelf's first herb of its root (艾草 for the 火 狰, 层 1). */
+function feedList(ctx, lt, w, z) {
+  const feeds = lt.basket.filter((b) => b.eats).map((b) => `<button type="button" class="lt-feedbtn" data-lt-feed="${esc(stackKey(b))}">${herbImg(ctx, b)}${esc(b.name)} <em>${esc(b.age_name ?? '')}</em> ${esc(w.herbN(b.n))}<small>+${esc(b.exp)}</small></button>`).join('');
+  if (feeds) return `<div class="lt-feeds">${feeds}</div>`;
+  const root = ctx.lang === 'en' ? z.root?.el ?? '' : z.root?.wx ?? '', shelf = (lt.shelf ?? []).find((h) => h.wx === z.root?.wx);
+  return `<p class="lt-empty">${esc(w.feedNone(root, shelf?.name ?? ''))}</p>`;
+}
+
+/* The 狰: its layer and stage, its 灵根, how far to the next, what it has now (zhengStats), and its five verbs; 喂食 opens the feed list
+   (`ui.sheet.feed`). The card is drawn by the page's own card face when the rules name one (`zheng.card`, step 8); until then its
+   painted cub stands in a frame. */
 function zhengSheet(ctx, lt, ui) {
   const w = wordsOf(ctx.lang), z = lt.zheng;
   const face = (z.card && ctx.cardFace?.(z.card.card ?? z.card)) || `<div class="lt-cardfb"><img src="${esc(zhengArt(ctx, 'card-you'))}" alt=""><b>${esc(z.stage?.name ?? '')}</b></div>`;
-  const feeds = lt.basket.filter((b) => b.eats).map((b) => `<button type="button" class="lt-feedbtn" data-lt-feed="${esc(stackKey(b))}">${herbImg(ctx, b)}${esc(b.name)} <em>${esc(b.age_name ?? '')}</em> ${esc(w.herbN(b.n))}<small>+${esc(b.exp)}</small></button>`).join('');
   const gate = z.gate ? `<button type="button" class="is-gold" data-lt-yaodan>${esc(w.passGate)} · ${esc(w.gate(z.gate.name))}</button>` : '';
   const note = ui.sheetNote ? `<p class="lt-note" role="status">${esc(ui.sheetNote)}</p>` : '';
+  const acts = ZHENG_ACTS.map((a) => `<button type="button" data-lt-zact="${a}"${a === 'feed' && ui.sheet.feed ? ' class="is-on" aria-expanded="true"' : ''}>${esc(w.zacts[a])}</button>`).join('');
+  const state = [w.cap(z.cap?.layer ?? ''), z.tired && w.tired, z.asleep && w.asleep].filter(Boolean).map(esc).join(' · ');
   return `${sheetHead(w.zheng, w)}<div class="lt-zsheet"><div class="lt-zcard">${face}</div><div class="lt-zinfo"><div class="lt-zlayer"><b>${esc(z.layer)}</b> ${esc(z.stage?.name ?? '')}${z.root ? ` ${wxDot(z.root.wx)}` : ''}</div>`
-    + `<div class="lt-zexp">${esc(w.exp)} ${esc(z.exp)}${z.next?.exp ? `/${esc(z.next.exp)}` : ''}<span class="lt-bar"><i style="width:${Math.min(100, Math.round(100 * z.exp / Math.max(1, z.next?.exp ?? 1)))}%"></i></span></div>`
-    + `<div class="lt-zcap">${esc(w.cap(z.cap?.layer ?? ''))}${z.tired ? ` · ${esc(w.tired)}` : ''}</div>${gate}</div></div>${note}`
-    + `<h4>${esc(w.feedZheng)}</h4><div class="lt-feeds">${feeds || `<p class="lt-empty">${esc(w.basketEmpty)}</p>`}</div>`;
+    + `<div class="lt-zexp">${esc(w.exp)} ${esc(z.exp)}${z.next?.exp ? `/${esc(z.next.exp)}` : ''}${statBar(z.exp, z.next?.exp ?? 1)}</div>`
+    + `<div class="lt-zcap">${state}</div>${zhengStats(w, z)}${gate}</div></div>${note}`
+    + `<div class="lt-zacts">${acts}</div>${ui.sheet.feed ? `<h4>${esc(w.feedZheng)}</h4>${feedList(ctx, lt, w, z)}` : ''}`;
+}
+
+/* The breakthrough seal (design-lingchong § 5): the gold seal of his own 大成就 (lingjing.css `.feat`, the markup lingjing.js featNow
+   draws), with the 狰's new 境界 — its stage named when that changed too. The controller lays it over the panel once. */
+export function riseSealHtml(lang, z, stageNew) {
+  const w = wordsOf(lang);
+  return `<i class="rays"></i><div class="featbox"><b>${esc(w.rise)}</b><span>${esc(w.riseName(stageNew ? z.stage?.name : '', z.layer))}</span></div>`;
 }
 
 const SHEETS = { plant: plantSheet, basket: basketSheet, zheng: zhengSheet };

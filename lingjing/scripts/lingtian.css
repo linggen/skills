@@ -105,6 +105,24 @@
 .lt-fly { position: absolute; width: 8cqw; transform: translate(-30%, -140%); }
 .lt-zz { display: none; position: absolute; right: 4%; top: 6%; font-family: var(--serif); color: #6a6458; }
 .lt-z.pose-sleep .lt-zz { display: block; }
+/* 修行: a soft breathing glow round it by the 灵泉 (lighting, not drawing). */
+.lt-z.pose-cultivate::before { content: ''; position: absolute; left: -18%; right: -18%; top: -10%; bottom: -14%; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, rgba(255, 236, 170, .85), rgba(255, 222, 150, .4) 40%, rgba(150, 210, 230, .2) 58%, transparent 72%); animation: lt-breath 3.6s ease-in-out infinite; }
+@keyframes lt-breath { 0%, 100% { opacity: .35; transform: scale(.92); } 50% { opacity: 1; transform: scale(1.06); } }
+/* The breakthrough on it: a pillar of light for a new realm or stage, a short glow for a new 层 (lingtian-zheng.js flash). */
+.lt-zfx { position: absolute; pointer-events: none; }
+.lt-zfx.is-rise { left: 18%; right: 18%; bottom: 8%; height: 520%; transform-origin: 50% 100%; border-radius: 40% 40% 8px 8px;
+  background: linear-gradient(to top, rgba(255, 238, 170, .8), rgba(255, 214, 110, .55) 45%, rgba(255, 250, 220, 0)); box-shadow: 0 0 30px 8px rgba(255, 214, 110, .45);
+  animation: lt-pillar 3.2s ease-out both; }
+@keyframes lt-pillar { 0% { opacity: 0; transform: scaleY(.05); } 18% { opacity: 1; transform: scaleY(1); } 70% { opacity: .9; } 100% { opacity: 0; transform: scaleY(1); } }
+.lt-zfx.is-layer { inset: -16% -16% -8%; border-radius: 50%; background: radial-gradient(circle, rgba(255, 226, 140, .85), rgba(255, 226, 140, 0) 66%); animation: lt-glow 1.5s ease-out both; }
+@keyframes lt-glow { 0% { opacity: 0; transform: scale(.6); } 30% { opacity: 1; } 100% { opacity: 0; transform: scale(1.25); } }
+/* The breakthrough's seal: lingjing.css `.feat` (his own 大成就's), laid over the panel; sized down to a phone's width. */
+.lt-feat { top: 38%; }
+.lt-feat b { font-size: min(44px, 11vw); }
+.lt-feat:lang(en) b { font-size: min(34px, 8vw); letter-spacing: .08em; margin-right: -.08em; }
+.lt-feat:lang(en) span { letter-spacing: .04em; }
+.lt-feat .featbox { padding: 22px min(46px, 8vw); }
 .lt-zz i { font-style: normal; display: inline-block; animation: lt-z 2.4s ease-in-out infinite; }
 .lt-zz i:nth-child(2) { animation-delay: .5s; } .lt-zz i:nth-child(3) { animation-delay: 1s; }
 @keyframes lt-z { 0%, 100% { opacity: 0; transform: translateY(4px); } 50% { opacity: 1; transform: translateY(-6px); } }
@@ -176,6 +194,17 @@
 .lt-zinfo { flex: 1; min-width: 0; display: grid; gap: 6px; }
 .lt-zlayer b { font-family: var(--serif); font-size: 17px; }
 .lt-zexp { font-size: 12.5px; } .lt-zcap { font-size: 12px; color: var(--dim); }
+/* What it has now (精力 pips, 心情 / 体魄 bars, 亲近's count) and its five verbs. */
+.lt-zstats { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 8px; align-items: center; font-size: 12px; color: var(--dim); }
+.lt-zstat { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.lt-zstat .lt-bar { flex: 1; flex-basis: auto; }
+.lt-zstat em { font-style: normal; color: var(--text); white-space: nowrap; }
+.lt-pips { display: flex; flex-wrap: wrap; gap: 3px; }
+.lt-pips i { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--fire); }
+.lt-pips i.is-on { background: var(--fire); }
+.lt-zacts { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; margin-top: 10px; }
+.lt-zacts button { border: 1px solid var(--ling); background: var(--surface); color: var(--ling); border-radius: 99px; padding: 5px 0; font-size: 13px; white-space: nowrap; }
+.lt-zacts button.is-on { background: var(--ling); color: #fff; }
 
 /* 昨夜: the card the first open of a day carries — over the field in its night colours. */
 .lt-night { position: absolute; inset: 0; z-index: 12; display: grid; place-items: center; background: #0007; padding: 14px; }
@@ -198,4 +227,4 @@
 .lt-dot { position: absolute; top: -1px; right: -1px; width: 10px; height: 10px; border-radius: 50%; background: var(--seal); border: 1.5px solid var(--surface); }
 .lt-mark.has-work::after { content: ''; display: inline-block; width: 5px; height: 5px; margin-left: 2px; border-radius: 50%; background: var(--seal); vertical-align: 5px; }
 
-@media (prefers-reduced-motion: reduce) { .lt-halo, .lt-grub, .lt-zz i, .lt-plus, .lt-patch.is-ripe .lt-herb, .lt-say.is-new, .lt-toast { animation: none; } .lt-z { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .lt-halo, .lt-grub, .lt-zz i, .lt-plus, .lt-patch.is-ripe .lt-herb, .lt-say.is-new, .lt-toast, .lt-z.pose-cultivate::before { animation: none; } .lt-z { transition: none; } }

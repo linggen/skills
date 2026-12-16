@@ -2,20 +2,27 @@
 // pose and moved across the scene by position only — a picture is never squashed or wobbled (Hanli 2026-12-14: 「别用一张来回晃」).
 // `setPose` is the one place that places it and picks its frames; the day's walk, 银月's bubble and a tap all go through it.
 // The figure is one node the controller lays back into the scene after every repaint (`attach`), so a walk survives a redraw.
+// Asleep is the rules' fact (Look's `zheng.asleep`, handed in by `rest` on every read): while it holds, it lies in the sleep pose and
+// nothing walks it off — not its day, a tap or 银月's word. The verbs' motions (修行, 散步, 喂食, 睡觉) play once and then settle into it.
 import { ZHENG_FRAMES } from './lingtian.js';
 
 const depth = (y) => 0.42 + 0.58 * (y / 100);
 /* Where it goes, % of the scene (its feet). The path points follow the painted footpath of the ground art. */
 const AT = {
   home: { x: 80, y: 97 }, path1: { x: 46, y: 88 }, path2: { x: 49, y: 66 }, path3: { x: 53, y: 48 },
-  stoneSide: { x: 88, y: 62 }, behindStone: { x: 95, y: 55 },
+  stoneSide: { x: 88, y: 62 }, behindStone: { x: 95, y: 55 }, spring: { x: 64, y: 97 },
 };
 const FLY = [{ x: 40, y: 72 }, { x: 30, y: 62 }, { x: 42, y: 52 }, { x: 34, y: 44 }];
 /* The frames each pose plays, and how fast (ms a frame). The frames face right; --f flips them. */
 const FRAMES = {
   idle: { f: ['sit1', 'sit2'], ms: 420 }, walk: { f: ['walk1', 'walk2', 'walk3', 'walk4'], ms: 150 }, hop: { f: ['walk1', 'walk2', 'walk3', 'walk4'], ms: 110 },
   crouch: { f: ['eat'] }, roll: { f: ['roll'] }, sleep: { f: ['sleep'] }, bristle: { f: ['bristle'] }, hide: { f: ['sit1'] }, rub: { f: ['sit1', 'sit2'], ms: 260 },
+  cultivate: { f: ['sit1'] }, // 修行: it sits still by the 灵泉; the breathing glow is lingtian.css's (`.pose-cultivate`)
 };
+/* The breakthrough's light on it (design-lingchong § 5): a pillar for a new realm or stage, a short glow for a new 层 — ms it stands. */
+const FX_MS = { rise: 3200, layer: 1500 };
+/* 修行's sitting before it lies down to sleep (ms). */
+const CULTIVATE_MS = 6000;
 
 /* `src(name)` → the frame's url; `flySrc`: the butterfly it chases; `ripe()` → { x, y, face, herb } where a ripe herb waits (or null); `still`: no walking (reduced motion). */
 export function createZheng({ src, flySrc, ripe, still = false, doc = document }) {
@@ -23,7 +30,9 @@ export function createZheng({ src, flySrc, ripe, still = false, doc = document }
   el.className = 'lt-z pose-idle';
   el.innerHTML = '<div class="lt-zthink" hidden><img alt=""></div><div class="lt-zface"><img class="lt-zimg" alt=""></div><img class="lt-fly" alt="" hidden><span class="lt-zz"><i>z</i><i>z</i><i>Z</i></span>';
   const img = el.querySelector('.lt-zimg'), think = el.querySelector('.lt-zthink'), fly = el.querySelector('.lt-fly');
-  const L = { gen: 0, pos: { ...AT.home }, pose: 'idle', face: 1, resumeT: 0, frameT: 0 };
+  // `on`: its day runs (the panel is open); `asleep`: the rules' fact; `held`: lying asleep now; `seq`: a verb's motion is playing;
+  // `owed`: a verb laid it down (睡觉, or its last 精力 spent) and no read has said asleep yet.
+  const L = { gen: 0, pos: { ...AT.home }, pose: 'idle', face: 1, resumeT: 0, frameT: 0, on: false, asleep: false, held: false, seq: false, owed: false, fx: null };
   for (const n of ZHENG_FRAMES) { const p = new Image(); p.src = src(n); }
 
   const playFrames = (pose) => {
@@ -63,8 +72,9 @@ export function createZheng({ src, flySrc, ripe, still = false, doc = document }
     fly.hidden = true;
     await wait(600, gen);
   }
-  /* Its day is mostly rest: a long sit at home, one outing, a long sleep by the stone. The butterfly chase is every
-     other outing (Hanli 2026-12-16: 「狰在灵田里移动太频繁, 让它别太频繁做动作」 — it had rested 5 s and slept 8 s). */
+  /* Its day is mostly rest: a long sit at home, one outing, a long sit by the stone. The butterfly chase is every
+     other outing (Hanli 2026-12-16: 「狰在灵田里移动太频繁, 让它别太频繁做动作」 — it had rested 5 s and slept 8 s). The rest by the
+     stone is a sit, not the sleep pose: the sleep pose says the rules' asleep (Hanli 2026-12-16 灵宠: asleep, then awake). */
   async function dayPlan(gen) {
     for (let round = 0; ; round += 1) {
       setPose('idle', AT.home, { ms: 2200 }); await wait(REST.sit, gen);
@@ -76,33 +86,100 @@ export function createZheng({ src, flySrc, ripe, still = false, doc = document }
       if (round % 2 === 1) { await chase(gen); setPose('roll'); await wait(1500, gen); }
       await walk(AT.path1, 2400, gen);
       await walk(AT.stoneSide, 2000, gen);
-      setPose('sleep', AT.stoneSide, { face: 1 }); await wait(REST.sleep, gen);
+      setPose('idle', AT.stoneSide, { face: 1 }); await wait(REST.sleep, gen);
     }
   }
-  const stop = () => { L.gen += 1; clearTimeout(L.resumeT); };
+  const halt = () => { L.gen += 1; clearTimeout(L.resumeT); };
+  /* It lies down where it stands and stays (the rules say asleep). */
+  function lieDown() {
+    halt();
+    Object.assign(L, { held: true, seq: false });
+    setPose('sleep', L.pos, { face: L.face });
+  }
+  /* Its day goes on — unless the rules say it sleeps: then it lies down instead (THE gate every resume passes: a tap, her quiet, a verb's end). */
   function start(delay = 0) {
+    L.on = true;
+    if (L.asleep) return lieDown();
     const gen = ++L.gen;
     clearTimeout(L.resumeT);
+    if (L.held || L.seq) setPose('idle', L.pos); // up from its sleep, or a verb's motion done: it sits where it is until its day moves it
+    L.held = false; L.seq = false;
     if (still) return;
     L.resumeT = setTimeout(() => dayPlan(gen).catch(() => { /* stopped by a newer plan */ }), delay);
   }
-  /* 银月 spoke: it bristles, then hides behind the big stone until she is quiet. */
+  /* A verb's motion: played once over whatever it was doing, then it settles — asleep or on with its day. */
+  function play(steps, { sleepsAfter = false } = {}) {
+    halt();
+    const gen = L.gen;
+    Object.assign(L, { seq: true, held: false });
+    if (sleepsAfter) Object.assign(L, { asleep: true, owed: true });
+    steps(gen).then(() => { if (gen === L.gen) start(); }).catch(() => { /* stopped by a newer motion */ });
+  }
+  /* 银月 spoke: it bristles, then hides behind the big stone until she is quiet. Asleep, it sleeps on. */
   function bristle(quietMs) {
-    stop();
+    if (L.held) return;
+    halt();
     const gen = L.gen;
     setPose('bristle');
     if (still) return;
     wait(1300, gen).then(() => { setPose('walk', AT.behindStone, { ms: 1100 }); return wait(1100, gen); })
       .then(() => { setPose('hide', AT.behindStone, { face: -1 }); start(quietMs); }).catch(() => { /* stopped */ });
   }
-  /* A tap: it turns and rubs, then goes on with its day. */
+  /* A stroke the rules took (抚触): it turns and rubs, then goes on with its day. */
   function rub() {
-    stop();
-    setPose('rub', L.pos, { face: -(L.face || 1) });
-    if (!still) L.resumeT = setTimeout(() => start(), 7000);
+    if (L.held) return;
+    play(async (gen) => { setPose('rub', L.pos, { face: -(L.face || 1) }); await wait(still ? 0 : 7000, gen); });
   }
+  /* 喂食: it crouches to eat, then sits again — or lies down, when that meal was its last 精力. */
+  function eat(sleepsAfter = false) {
+    play(async (gen) => { setPose('crouch'); await wait(1600, gen); }, { sleepsAfter });
+  }
+  /* 散步: a short turn of the path and home again. */
+  function stroll(sleepsAfter = false) {
+    play(async (gen) => {
+      await walk(AT.path1, 2400, gen); await walk(AT.path2, 2600, gen);
+      await walk(AT.path1, 2200, gen); await walk(AT.home, 2400, gen);
+    }, { sleepsAfter });
+  }
+  /* 修行: it goes to the 灵泉 and sits with a breathing glow, then lies down there (修行 spends all its 精力; it always sleeps after). */
+  function cultivate() {
+    play(async (gen) => {
+      await walk(AT.spring, 2000, gen);
+      setPose('cultivate', AT.spring, { face: -1 }); await wait(CULTIVATE_MS, gen);
+    }, { sleepsAfter: true });
+  }
+  /* 睡觉: it lies down now. */
+  function sleep() { Object.assign(L, { asleep: true, owed: true }); lieDown(); }
+  /* The rules' read, on every Look: asleep lays it down (unless a verb's motion is playing — that settles into it), awake gets it up. */
+  function rest(asleep) {
+    // A verb that lays it down is ahead of the reads: the page repaints with the read from before the move (lingtian-page.js run), and
+    // that awake must not get it up again, nor cut short a 修行 that ends asleep. The first asleep read settles it (`owed` cleared).
+    if (asleep) L.owed = false;
+    else if (L.owed) return;
+    L.asleep = Boolean(asleep);
+    if (!L.on || L.seq) return;
+    if (L.asleep && !L.held) lieDown();
+    else if (!L.asleep && L.held) start();
+  }
+  /* The breakthrough's light on it, once: `rise` a pillar, `layer` a short glow. A repaint lays the figure in again, which restarts a
+     CSS animation — `attach` sets the light's delay back by the time it has stood, so it plays on from where it was. */
+  function flash(kind) {
+    L.fx?.node.remove();
+    const node = doc.createElement('i');
+    node.className = `lt-zfx is-${kind}`;
+    el.appendChild(node);
+    const fx = { node, t0: Date.now() };
+    L.fx = fx;
+    setTimeout(() => { node.remove(); if (L.fx === fx) L.fx = null; }, FX_MS[kind] ?? FX_MS.layer);
+  }
+  /* The panel closed: its day stops (it starts again with the next open). */
+  function stop() { halt(); Object.assign(L, { on: false, seq: false, held: false, owed: false }); }
   setPose('idle', AT.home, { face: 1 });
-  return { el, setPose, start, stop, bristle, rub, pose: () => L.pose,
-    /* Lay the figure into the scene's slot (a repaint made a new one): its place and frames are kept. */
-    attach(slot) { if (slot && el.parentNode !== slot) slot.appendChild(el); } };
+  return { el, setPose, start, stop, bristle, rub, eat, stroll, cultivate, sleep, rest, flash, pose: () => L.pose,
+    /* Lay the figure into the scene's slot (a repaint made a new one): its place, frames and light are kept. */
+    attach(slot) {
+      if (!slot || el.parentNode === slot) return;
+      slot.appendChild(el);
+      if (L.fx) L.fx.node.style.animationDelay = `${-(Date.now() - L.fx.t0)}ms`;
+    } };
 }
