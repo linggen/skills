@@ -334,6 +334,11 @@ function run(container, { lang = 'zh', seed = String(Date.now()), signal, shell,
   // 飞剑's blade: the 结印's own painting (games/jieyin/art/feijian.webp), the same sword the 兽潮 boards fly
   art.feijian = new win.Image();
   art.feijian.src = new URL('./jieyin/art/feijian.webp', import.meta.url).href;
+  // The spells' paintings (draw.js spellArt): 冰锥 · 金刃 · 火弹 the 结印's own; 土墙 and 土's spikes this game's (fighter/art, gpt-image 2026-12-16)
+  for (const [k, at] of [['bingzhui', './jieyin/art/bingzhui.webp'], ['jinren', './jieyin/art/jinren.webp'], ['huodan', './jieyin/art/huodan.webp'], ['tuqiang', './fighter/art/tuqiang.webp'], ['dici', './fighter/art/dici.webp']]) {
+    art[k] = new win.Image();
+    art[k].src = new URL(at, import.meta.url).href;
+  }
   for (const who of ['me', 'foe']) {
     const look = level[who]?.look;
     if (!look?.sheet) continue;

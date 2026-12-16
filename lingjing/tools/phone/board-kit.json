@@ -273,7 +273,12 @@
         "worlds/jiuding/art/people/neimen-shijie.webp",
         "worlds/jiuding/art/people/maxiaobao.webp",
 "worlds/jiuding/art/people/laojing.webp",
-        "scripts/games/jieyin/art/feijian.webp"
+        "scripts/games/jieyin/art/feijian.webp",
+        "scripts/games/jieyin/art/bingzhui.webp",
+        "scripts/games/jieyin/art/jinren.webp",
+        "scripts/games/jieyin/art/huodan.webp",
+        "scripts/games/fighter/art/tuqiang.webp",
+        "scripts/games/fighter/art/dici.webp"
       ]
     },
     "jinchat": {

@@ -763,11 +763,33 @@ function yubuPrints(ctx, f, x, age) {
   }
   ctx.restore();
 }
+/* spellArt: a spell's painting (fighter.js loads them: the 结印's own, games/jieyin/art, and art/ here), `w` wide at its own
+   proportions, centred on x,y, turned by `rot` and mirrored when it flies left; false while it has not come (the shape
+   in code stands in). */
+function spellArt(ctx, img, x, y, w, rot = 0, flip = false) {
+  if (!img?.complete || !img.naturalWidth) return false;
+  const h = w * (img.naturalHeight / img.naturalWidth);
+  ctx.save(); ctx.translate(x, y); if (flip) ctx.scale(-1, 1); ctx.rotate(rot);
+  ctx.drawImage(img, -w / 2, -h / 2, w, h);
+  ctx.restore();
+  return true;
+}
 /* His 土墙: rammed earth heaved up from the boards, chest-high, its layers showing; a crack for each face it has given
    (腊八: 「接一颗，碎一面」), and it sinks back as its time runs out. */
-function earthWall(ctx, s, e, faces = s.R.me.tuqiang?.faces ?? 3) {
+function earthWall(ctx, s, e, faces = s.R.me.tuqiang?.faces ?? 3, art = {}) {
   const age = s.t - e.at, fade = s.t > e.until - 200 ? Math.max(0, (e.until - s.t) / 200) : 1, h = Math.min(1, age / 140) * 132 * fade, x = e.x;
   if (h < 2) return;
+  const img = art.tuqiang;
+  if (img?.complete && img.naturalWidth) { // the painting (art/tuqiang.webp), pushed up through the boards: below them is cut
+    const W = 76, H = 150, top = FLOOR - h * (H / 132);
+    ctx.save(); ctx.beginPath(); ctx.rect(x - W, 0, W * 2, FLOOR + 2); ctx.clip();
+    ctx.drawImage(img, x - W / 2, top, W, H);
+    ctx.fillStyle = 'rgba(80,62,40,.8)'; // clods at its foot
+    for (const [dx, r] of [[-44, 5], [-34, 3], [40, 4], [48, 3]]) { ctx.beginPath(); ctx.arc(x + dx, FLOOR - r + 1, r, 0, Math.PI * 2); ctx.fill(); }
+    ctx.restore();
+    cracks(ctx, x, h, faces - e.faces);
+    return;
+  }
   ctx.save();
   const g = ctx.createLinearGradient(0, FLOOR - h, 0, FLOOR);
   g.addColorStop(0, '#9a7a50'); g.addColorStop(1, '#6a5136');
@@ -777,7 +799,12 @@ function earthWall(ctx, s, e, faces = s.R.me.tuqiang?.faces ?? 3) {
   for (let y = FLOOR - 22; y > FLOOR - h + 14; y -= 24) { ctx.beginPath(); ctx.moveTo(x - 31, y); ctx.lineTo(x + 31, y + 2); ctx.stroke(); }
   ctx.fillStyle = 'rgba(80,62,40,.8)'; // clods at its foot
   for (const [dx, r] of [[-40, 5], [-30, 3], [38, 4], [46, 3]]) { ctx.beginPath(); ctx.arc(x + dx, FLOOR - r + 1, r, 0, Math.PI * 2); ctx.fill(); }
-  const lost = faces - e.faces;
+  ctx.restore();
+  cracks(ctx, x, h, faces - e.faces);
+}
+/* A crack across the wall for each face it has given (腊八: 「接一颗，碎一面」). */
+function cracks(ctx, x, h, lost) {
+  ctx.save();
   ctx.strokeStyle = 'rgba(24,16,10,.95)'; ctx.lineWidth = 2;
   for (let i = 0; i < lost; i += 1) { const y0 = FLOOR - h * (0.3 + i * 0.25); ctx.beginPath(); ctx.moveTo(x - 26, y0); ctx.lineTo(x - 8, y0 + 10); ctx.lineTo(x + 4, y0 - 6); ctx.lineTo(x + 26, y0 + 8); ctx.stroke(); }
   ctx.restore();
@@ -903,13 +930,15 @@ function effects(ctx, s, art = {}, calm = false, lang = 'zh') {
     ctx.fillStyle = '#6f5a3e'; ctx.strokeStyle = '#2a2016'; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.moveTo(s.wall.x - 18, FLOOR); ctx.lineTo(s.wall.x - 14, FLOOR - h); ctx.lineTo(s.wall.x + 2, FLOOR - h - 8); ctx.lineTo(s.wall.x + 16, FLOOR - h + 4); ctx.lineTo(s.wall.x + 18, FLOOR); ctx.closePath(); ctx.fill(); ctx.stroke();
   }
-  if (s.earth) earthWall(ctx, s, s.earth);
-  if (s.foeWall) earthWall(ctx, s, s.foeWall, s.R.foe.moves.wall?.faces ?? 3); // hers (v9), the same rammed earth
+  if (s.earth) earthWall(ctx, s, s.earth, undefined, art);
+  if (s.foeWall) earthWall(ctx, s, s.foeWall, s.R.foe.moves.wall?.faces ?? 3, art); // hers (v9), the same rammed earth
   for (const r of s.runes ?? []) rune(ctx, s, r);
   for (const x of s.shots) {
     if (x.kind === 'feijian') { flyingSword(ctx, s, x, art, calm); continue; }
     const px = x.x, py = FLOOR - x.y * (x.kind === 'ice' ? FY_ICE : FY), d = Math.sign(x.vx);
-    if (x.kind === 'blade') { // 金刃: a white crescent skimming the boards
+    if (x.kind === 'blade') { // 金刃: a white crescent skimming the boards (the 结印's jinren.webp, spinning)
+      ctx.strokeStyle = 'rgba(240,238,220,.45)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(px - d * 20, py - 2); ctx.lineTo(px - d * 56, py - 1); ctx.stroke();
+      if (spellArt(ctx, art.jinren, px, py - 4, 46, (s.t / 70) % (Math.PI * 2), d < 0)) continue;
       ctx.fillStyle = 'rgba(246,244,232,.96)'; ctx.strokeStyle = 'rgba(90,90,80,.9)'; ctx.lineWidth = 1.5;
       ctx.beginPath(); ctx.moveTo(px + d * 26, py); ctx.quadraticCurveTo(px - d * 4, py - 16, px - d * 22, py - 4); ctx.quadraticCurveTo(px - d * 2, py - 6, px + d * 26, py); ctx.fill(); ctx.stroke();
       ctx.strokeStyle = 'rgba(240,238,220,.45)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(px - d * 20, py - 2); ctx.lineTo(px - d * 56, py - 1); ctx.stroke();
@@ -923,12 +952,23 @@ function effects(ctx, s, art = {}, calm = false, lang = 'zh') {
       ctx.fillStyle = 'rgba(255,250,220,.95)'; ctx.beginPath(); ctx.arc(px, py, 9, 0, Math.PI * 2); ctx.fill();
       continue;
     }
-    if (x.kind === 'quake') { // 土: the boards heave in a running ridge
+    if (x.kind === 'quake') { // 土: the boards heave in a running ridge — earth spikes bursting up (art/dici.webp)
+      const img = art.dici;
+      if (img?.complete && img.naturalWidth) {
+        const W = 100, H = W * (img.naturalHeight / img.naturalWidth), rise = 0.85 + Math.sin(s.t / 40 + x.id) * 0.08;
+        ctx.save(); ctx.beginPath(); ctx.rect(px - W, 0, W * 2, FLOOR + 4); ctx.clip();
+        ctx.translate(px, FLOOR + 4); if (d < 0) ctx.scale(-1, 1);
+        ctx.drawImage(img, -W / 2, -H * rise, W, H);
+        ctx.restore();
+        continue;
+      }
       ctx.fillStyle = 'rgba(150,118,70,.92)'; ctx.strokeStyle = 'rgba(60,44,24,.9)'; ctx.lineWidth = 1.5;
       for (let i = 0; i < 3; i += 1) { const qx = px - d * i * 18, qh = 22 - i * 6 + Math.sin(s.t / 40 + i) * 3; ctx.beginPath(); ctx.moveTo(qx - 12, FLOOR); ctx.lineTo(qx - 4, FLOOR - qh); ctx.lineTo(qx + 6, FLOOR - qh + 5); ctx.lineTo(qx + 12, FLOOR); ctx.closePath(); ctx.fill(); ctx.stroke(); }
       continue;
     }
     if (x.kind === 'ice') {
+      ctx.strokeStyle = 'rgba(200,232,248,.5)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(px - d * 16, py); ctx.lineTo(px - d * 46, py); ctx.stroke();
+      if (spellArt(ctx, art.bingzhui, px, py, 50, Math.PI / 4, d < 0)) continue; // 冰锥: the 结印's bingzhui.webp, its tip up-right (−45°)
       ctx.fillStyle = 'rgba(205,234,250,.96)'; ctx.strokeStyle = 'rgba(40,70,90,.9)'; ctx.lineWidth = 1.5;
       ctx.beginPath(); ctx.moveTo(px + d * 24, py); ctx.lineTo(px - d * 16, py - 6); ctx.lineTo(px - d * 10, py); ctx.lineTo(px - d * 16, py + 6); ctx.closePath(); ctx.fill(); ctx.stroke();
       ctx.strokeStyle = 'rgba(200,232,248,.5)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(px - d * 16, py); ctx.lineTo(px - d * 46, py); ctx.stroke();
@@ -943,6 +983,7 @@ function effects(ctx, s, art = {}, calm = false, lang = 'zh') {
       const big = x.kind === 'palmfire', r0 = big ? 22 : 10, fl = r0 + Math.sin(s.t / 40 + x.id) * 3;
       ctx.fillStyle = 'rgba(40,20,10,.35)';
       for (let i = 1; i <= 3; i += 1) { ctx.beginPath(); ctx.arc(px - d * i * 12, py + Math.sin(s.t / 60 + i) * 2, fl * (1 - i * 0.22), 0, Math.PI * 2); ctx.fill(); }
+      if (spellArt(ctx, art.huodan, px, py, (fl + 8) * 2.2, -Math.PI / 2, d < 0)) continue; // 火弹: the 结印's huodan.webp, its flame trailing
       const g = ctx.createRadialGradient(px, py, 1, px, py, fl + 10);
       g.addColorStop(0, 'rgba(255,236,150,1)'); g.addColorStop(0.5, 'rgba(232,96,34,.92)'); g.addColorStop(1, 'rgba(120,20,10,0)');
       ctx.fillStyle = g; ctx.beginPath(); ctx.arc(px, py, fl + 10, 0, Math.PI * 2); ctx.fill();
