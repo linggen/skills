@@ -507,7 +507,9 @@ test('a microphone macOS has switched off: its words and the way to System Setti
 
 test('the chat is folded at every width, opened by its button or by a question; the page draws no dock of its own', () => {
   const page = stripComments(readText('../scripts/lingyu.js'));
-  assert.ok(/chatPane\.inert = !drawerOpen;/.test(page) && /getElementById\('chat-open'\)\.hidden = drawerOpen;/.test(page), 'the button alone opens it');
+  assert.ok(/chatPane\.inert = !drawerOpen;/.test(page) && /drawerOpen = !drawerOpen/.test(page), 'the edge handle alone opens and shuts it');
+  const html = readText('../scripts/index.html');
+  assert.ok(/id="chat-toggle" class="chattoggle"/.test(html) && !/chat-open|chat-close/.test(html), 'one handle on the edge, as in 灵境 (Hanli 2026-12-16)');
   assert.ok(!/with-chat|matchMedia/.test(page), 'no side-by-side mode, at any width');
   for (const phase of ['idle', 'starting', 'ending', 'reviewing']) {
     for (const tab of TABS) {

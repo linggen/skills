@@ -107,8 +107,7 @@ function render() {
   const chatPane = document.getElementById('chat-pane');
   chatPane.inert = !drawerOpen;
   chatPane.setAttribute('aria-hidden', String(!drawerOpen));
-  document.getElementById('chat-open').hidden = drawerOpen;
-  document.getElementById('chat-close').hidden = !drawerOpen;
+  paintToggle();
   document.getElementById('app').classList.toggle('drawer-open', drawerOpen);
   const active = document.activeElement;
   const typingIn = TYPED_INTO.find(sel => active && active.matches && active.matches(sel)) || null;
@@ -146,9 +145,17 @@ function draw(html) {
   pane.replaceChildren(fresh.content);
 }
 
-document.getElementById('chat-open').addEventListener('click', () => { drawerOpen = true; render(); document.getElementById('chat-close').focus(); });
-document.getElementById('chat-close').addEventListener('click', () => { drawerOpen = false; render(); document.getElementById('chat-open').focus(); });
-document.addEventListener('keydown', event => { if (event.key === 'Escape' && drawerOpen) { drawerOpen = false; render(); document.getElementById('chat-open').focus(); } });
+// The drawer's one handle, on its edge (灵境's .chattoggle): ‹ opens it, › shuts it.
+function paintToggle() {
+  const btn = document.getElementById('chat-toggle');
+  const say = t(drawerOpen ? 'chat.close' : 'chat.open');
+  btn.textContent = drawerOpen ? '›' : '‹';
+  btn.title = say;
+  btn.setAttribute('aria-label', say);
+  btn.setAttribute('aria-expanded', String(drawerOpen));
+}
+document.getElementById('chat-toggle').addEventListener('click', () => { drawerOpen = !drawerOpen; render(); });
+document.addEventListener('keydown', event => { if (event.key === 'Escape' && drawerOpen) { drawerOpen = false; render(); document.getElementById('chat-toggle').focus(); } });
 
 // ---- Ling's turns, as the student sees them (convo.mjs) ------------------------------------------------------
 function setConvo(next) { state.convo = next; render(); }

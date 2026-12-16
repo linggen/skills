@@ -41,11 +41,16 @@ ul, ol { padding: 0; list-style: none; }
 #chat-pane { position: fixed; left: -10000px; top: 0; width: 480px; height: 640px; opacity: 0; pointer-events: none; overflow: hidden; }
 #chat-panel, #chat-panel iframe { width: 100%; height: 100%; border: 0; }
 #lesson-pane { min-width: 0; }
-#chat-open { position: fixed; right: 18px; bottom: 18px; z-index: 4; background: var(--card); box-shadow: var(--shadow); }
-#chat-close { flex: none; align-self: flex-end; margin: 8px; }
 #app.drawer-open #chat-pane { position: fixed; left: auto; right: 0; top: 0; z-index: 5; width: min(380px, 100vw); height: 100dvh; opacity: 1; pointer-events: auto; display: flex; flex-direction: column; background: var(--win); border-left: 1px solid var(--line); }
+/* The drawer's handle on its edge, as in 灵境 (lingjing.css .chattoggle): at the window's edge while shut, on the drawer's seam while open. */
+.chattoggle { position: fixed; top: 50%; right: 0; z-index: 6; width: 18px; height: 60px; padding: 0; transform: translateY(-50%);
+  display: flex; align-items: center; justify-content: center; border: 1px solid var(--line); border-right: 0; border-radius: 9px 0 0 9px;
+  background: var(--card); color: var(--dim); font: 16px/1 -apple-system, sans-serif; cursor: pointer; box-shadow: 0 2px 8px rgba(0, 0, 0, .12); }
+.chattoggle:hover, .chattoggle:focus-visible { color: var(--ink); border-color: var(--ink); }
+#app.drawer-open .chattoggle { right: min(380px, 100vw); transform: translate(50%, -50%); border-right: 1px solid var(--line); border-radius: 9px; }
+@media (max-width: 420px) { #app.drawer-open .chattoggle { right: auto; left: 0; transform: translateY(-50%); border-radius: 0 9px 9px 0; border-left: 0; } }
 /* The open drawer sits beside the lesson, never over it (Hanli 2026-12-16: the drawer hid the page's cards). A narrow window keeps it over. */
-@media (min-width: 900px) { #app.drawer-open #lesson-pane { margin-right: 380px; } #app.drawer-open #chat-open { display: none; } }
+@media (min-width: 900px) { #app.drawer-open #lesson-pane { margin-right: 380px; } }
 .drawer-open #chat-panel { flex: 1; min-height: 0; }
 [hidden] { display: none !important; }
 
