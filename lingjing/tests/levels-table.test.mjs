@@ -85,7 +85,7 @@ test('a story level\'s realm is written in the table itself (realm_by story): ev
   // A level met in two places keeps it too: 讲堂's and 扣's 结印 are the tasks' camera `alt` (their cells on zhazhai.jiangtang and
   // taiko.kou-gu). (喂饼's other three levels were here until the beat became one round, 2026-12-15.)
   const celless = levels.filter((x) => x.realm_by === 'story' && !x.story).map((x) => x.id);
-  assert.deepEqual(celless, ['jieyin.jiangtang', 'jieyin.koujue']);
+  assert.deepEqual(celless, ['jieyin.jiangtang', 'jieyin.koujue', 'jieyin.bohui']);
   for (const r of levels.filter((x) => x.story?.task && !x.story.cut)) {
     assert.equal(r.realm_by, 'story', `${r.id}: a story level writes its realm`);
     assert.equal(r.story.hui, table.byTask.get(r.story.task)?.id ?? r.story.hui, `${r.id}: its 回 is the one the 节奏 table plays it in`);

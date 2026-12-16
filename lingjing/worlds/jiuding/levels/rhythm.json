@@ -969,7 +969,7 @@
        "variety": "塔防·sadoushou",
        "game": "sadoushou",
        "address": "sadoushou.zl-queue-guiju",
-       "level": "bz-houshan-zhijia",
+       "level": "bz-zhengdian-zha",
        "zhuli": true
       },
       {
@@ -1206,7 +1206,7 @@
        "variety": "塔防·sadoushou",
        "game": "sadoushou",
        "address": "sadoushou.zl-dianmao-canju",
-       "level": "bz-chaifang-huodan",
+       "level": "bz-houshan-zhijia",
        "zhuli": true
       },
       {
@@ -1269,7 +1269,7 @@
        "variety": "塔防·sadoushou",
        "game": "sadoushou",
        "address": "sadoushou.zl-zhishi-zhouheng",
-       "level": "bz-shiao-xiong",
+       "level": "bz-chaifang-huodan",
        "zhuli": true
       },
       {
@@ -1471,7 +1471,7 @@
        "variety": "塔防·sadoushou",
        "game": "sadoushou",
        "address": "sadoushou.zl-baoming-dianfeng",
-       "level": "bz-shishi-bing",
+       "level": "bz-shiao-xiong",
        "zhuli": true
       },
       {
@@ -1835,7 +1835,7 @@
        "variety": "塔防·sadoushou",
        "game": "sadoushou",
        "address": "sadoushou.zl-kunzhen-yabi",
-       "level": "bz-xiongya-qiuyu",
+       "level": "bz-shishi-bing",
        "zhuli": true
       },
       {
@@ -1997,7 +1997,7 @@
        "variety": "塔防·sadoushou",
        "game": "sadoushou",
        "address": "sadoushou.zl-xirang-wumen",
-       "level": "bz-jiangtang-shuangyao",
+       "level": "bz-xiongya-qiuyu",
        "zhuli": true
       },
       {
@@ -2432,7 +2432,7 @@
        "variety": "塔防·sadoushou",
        "game": "sadoushou",
        "address": "sadoushou.zl-jiaxin-letter",
-       "level": "bz-laolin-jiushou",
+       "level": "bz-jiangtang-shuangyao",
        "zhuli": true
       },
       {
@@ -2691,14 +2691,15 @@
        "id": "jiuge-xunsi",
        "scene": "09-jiuge",
        "title": {
-        "zh": "瞿老 · 头一个教巽",
-        "en": "Elder Qu · Xun first"
+        "zh": "巽 · 随它",
+        "en": "Xun · Go with it"
        },
-       "mechanic": "对话",
-       "variety": "对话",
-       "game": "jinchat",
-       "address": "jinchat.jiuge-xunsi",
-       "level": "xunsi"
+       "mechanic": "节奏",
+       "variety": "节奏",
+       "game": "taiko",
+       "address": "taiko.suiye-gu",
+       "level": "suiye-gu",
+       "zhuli": true
       },
       {
        "kind": "read",
@@ -2732,14 +2733,15 @@
        "id": "furnace-deng",
        "scene": "09-furnace",
        "title": {
-        "zh": "邓执事 · 黑线",
-        "en": "Steward Deng · The black lines"
+        "zh": "执事堂 · 岔路",
+        "en": "The Stewards' Hall · A side path"
        },
-       "mechanic": "对话",
-       "variety": "对话",
-       "game": "jinchat",
-       "address": "jinchat.furnace-deng",
-       "level": "deng"
+       "mechanic": "塔防",
+       "variety": "塔防·sadoushou",
+       "game": "sadoushou",
+       "address": "sadoushou.zl-furnace-deng",
+       "level": "bz-laolin-jiushou",
+       "zhuli": true
       },
       {
        "kind": "read",
@@ -2773,14 +2775,15 @@
        "id": "danfang-min",
        "scene": "09-danfang",
        "title": {
-        "zh": "闵丹师 · 拿一颗我看看",
-        "en": "Pill-master Min · Let me see one"
+        "zh": "丹房 · 一寸一寸",
+        "en": "The pill house · An inch at a time"
        },
-       "mechanic": "对话",
-       "variety": "对话",
-       "game": "jinchat",
-       "address": "jinchat.danfang-min",
-       "level": "min"
+       "mechanic": "节奏",
+       "variety": "节奏",
+       "game": "taiko",
+       "address": "taiko.bohui-gu",
+       "level": "bohui-gu",
+       "zhuli": true
       },
       {
        "kind": "read",
@@ -3105,7 +3108,7 @@
       "breakthrough": 0,
       "piece": 1
      },
-     "zhuli": 15,
+     "zhuli": 18,
      "longest": 2134,
      "roaming": 3,
      "side": []

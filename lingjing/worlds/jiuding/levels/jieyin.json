@@ -480,6 +480,7 @@
         3
       ]
     },
+    {"id": "bohui", "mode": "one", "turnMs": 400, "demoMs": 3000, "auto": {"stepMs": 2500, "castMs": 700, "endMs": 1400}, "_teach": "古七's 丹房 (09-danfang ¶7–8, the trimmed games 2026-12-15; the table: 闵丹师 → 结印): 闵丹师 squats at the furnace, 「指尖游出一缕火灵力，一寸一寸地把炉灰拨开」. The marks: 卯 then 午 — wood feeds fire (wm-qianye ¶6's 脾气), two to a move as every 结印's; then `cast`: the same, three times, a thread each — the ash parted an inch at a time. The `alt` of danfang-min (tasks/world.json); no camera → this plays itself, then 丹房 · 一寸一寸 (太鼓).", "title": {"zh": "丹房 · 一缕火", "en": "The pill house · A thread of fire"}, "sequence": ["mao", "wu"], "lead": {"zh": "闵丹师背对着门，蹲在炉前：先掐卯文引一引，再掐午文，指尖游出一缕火灵力，一寸一寸地拨开炉灰。", "en": "Pill-master Min squats at the furnace, back to the door: Mao first to draw it, then Wu, and a thread of fire slips from his fingertip and parts the ash an inch at a time."}, "cast": {"sequence": ["mao", "wu"], "forgive": true, "hits": 3, "say": {"zh": "照他的样子：卯文引，午文送，只送一缕——三回，一寸一寸。", "en": "As he does: Mao to draw, Wu to send, only a thread — three times, an inch at a time."}}, "art": {"bg": "../zhazhai/art/place-chaifang.webp", "foe": "../zhazhai/art/lu-open.webp"}, "stars": [0, 3]},
     {
       "id": "wanyin",
       "mode": "one",
