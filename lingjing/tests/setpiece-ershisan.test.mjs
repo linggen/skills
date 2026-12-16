@@ -37,9 +37,9 @@ function atChu(lang) {
   s = task(s, content, ctx(), { action: 'done', id: 'xirang-wumen' }).state;
   const noon = resolve(earnedFor(content, s, 'sit'), content, ctx(), { exit: 'sit' });
   assert.equal(noon.result.ok, true, JSON.stringify(noon.result).slice(0, 200));
-  // wm-xiqi (2026-10-31): the climb and fall, its 守墙关 (数到十九, 2026-12-10), then the way on behind 四层圆满
-  let x = win({ ...noon.state, tasks: { 'xiqi-shijiu': { status: 'offered' }, ...noon.state.tasks } }, content, ctx(), { id: 'xiqi-shijiu' }).state;
-  x = task(x, content, ctx(), { action: 'done', id: 'xiqi-shijiu' }).state;
+  // wm-xiqi (2026-10-31): the climb and fall, its drum (shubi-gu, the scrapes counted to nineteen, 2026-12-15; the 守墙关 slot left the story), then the way on behind 四层圆满
+  let x = win({ ...noon.state, tasks: { 'xiqi-shubi': { status: 'offered' }, ...noon.state.tasks } }, content, ctx(), { id: 'xiqi-shubi' }).state;
+  x = task(x, content, ctx(), { action: 'done', id: 'xiqi-shubi' }).state;
   const out = resolve(earnedFor(content, x, 'draw'), content, ctx(), { exit: 'draw' });
   assert.equal(out.result.ok, true, JSON.stringify(out.result).slice(0, 200));
   s = out.state;
@@ -130,7 +130,8 @@ test('the reading cap: wm-kaikai → 讲堂 breaks at the blows; past them it ru
   assert.ok(at > 0, 'the blows are a beat');
   assert.equal(parts[at].from, 'wm-xiqi'); // 守墙关 · 数到十九 at wm-xiqi's end since 2026-12-10: the near side under the cap
   assert.ok(parts[at].chars > 0 && RHYTHM_CAP === 2200, `${parts[at].from} → ${parts[at].to}: ${parts[at].chars}`);
-  // past them: 阿禾 on the mudflat (wm-hetan, 全文后的小游戏 第二批 2026-10-26), 守家 · 泥甸 there (2026-12-10), then the 萝卜 (wm-luobo)
+  // past them: the mudflat (wm-hetan) breaks at 守家 · 泥甸 (2026-12-10; 阿禾's chat there left with jinchat, 2026-12-15: the passage reads
+  // whole to the board), then the 萝卜 (wm-luobo)
   assert.equal(parts[at + 1].to, 'wm-hetan');
-  assert.equal(parts[at + 2].to, 'wm-hetan:hetan-nidian');
+  assert.equal(parts[at + 2].to, 'wm-luobo');
 });
