@@ -355,7 +355,7 @@
           "bonus": 0.25,
           "pet": 10,
           "walk": 10,
-          "_why": "心情 rests at calm (50 of 100) and drifts back to it at 5 an hour — from the top in ten hours, a night — from above and from below, so being away never sets it under calm. At its top 修行 gives a quarter more (`bonus`): a happy beast learns faster, a bonus for care, never a penalty. Three strokes (+10 each) or a walk lift it a sitting's worth; the hourly hand who strokes it each visit keeps it at the top, and the climb is derived at that."
+          "_why": "心情 rests at calm (50 of 100) and drifts back to it at 5 an hour — from the top in ten hours, a night — from above and from below, so being away never sets it under calm. At its top 修行 gives a quarter more (`bonus`): a happy beast learns faster, a bonus for care, never a penalty. Three strokes (+10 each) or a walk lift it a sitting's worth. It is stroked only awake: while it climbs, the hourly hand finds it awake about every fourth visit (it sleeps 4 h after each 修行) and strokes it before each 修行 — from calm that is 80, then near the top as the sittings follow (4 h drift −20, three strokes +30); the climb is derived at the top (the sim's hourly hand measured herbs at 28% of its exp against the 30% derived)."
         },
         "pet": {
           "per_sitting": 3,
@@ -364,7 +364,7 @@
         "bond": {
           "sitting": 1,
           "max": 1000,
-          "_why": "亲近 is slow and lasting (Pokémon friendship): one for the first stroke of a sitting, `treat.bond` for its favourite. The hourly player's 16 sittings a day fill 1000 in about two months, the twice-a-day player's in more than a year. What each step opens (it follows him, 游历, 化形) is P2's, derived there."
+          "_why": "亲近 is slow and lasting (Pokémon friendship): one for the first stroke of a sitting, `treat.bond` for its favourite. A stroke needs it awake: the hourly player strokes it about 4 sittings a day while it climbs (it sleeps after each 修行) and up to 16 once it rests at a line — 1000 in two to eight months; the twice-a-day player's 2 a day, in more than a year. What each step opens (it follows him, 游历, 化形) is P2's, derived there."
         },
         "body": {
           "feed": 2,
