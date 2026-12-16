@@ -7,7 +7,6 @@ import { loadContent, lint } from '../scripts/content.mjs';
 import { newState } from '../scripts/state.mjs';
 import { duel, fightSetup, playTo, resolve } from '../scripts/rules.mjs';
 import { hasCompanion } from '../scripts/rules/companion.mjs';
-import { pageHerGame } from '../scripts/rules/hergame.mjs';
 import { foeOf } from '../scripts/rules/world.mjs';
 import { act, begin, foeTurn } from '../scripts/battle.js';
 
@@ -39,8 +38,6 @@ test('讨饼债 is cut: 00-yinyue reads its passage whole — no board, no offer
   const on = resolve(s, content, ctx(), { exit: 'follow' });
   assert.equal(on.result.ok, true, JSON.stringify(on.result));
   assert.equal(hasCompanion(on.state), true);
-  // Unmet, she is never held for a round (the on-stage hold went with this board).
-  assert.equal(pageHerGame(content, s, { hold: 1, task: 'jiaxin-letter' }, NOW).result.refused, 'no-host');
 });
 
 /* ── the teaching 斗法 at 00-fox ── */

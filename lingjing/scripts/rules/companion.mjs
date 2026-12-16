@@ -23,19 +23,9 @@ export const hasCompanion = state => Boolean(state.companion?.joined);
    the deer; the 木牌 from 00-xiuxian), waking where it says (`wakes`: the 火锅 night at wm-laoyin).
    Asleep she walks with the player — her past, her card in the bag — but she is not present: no
    lines of hers, no moments, no fights, and the engine keeps her out of the chat (SKILL.md
-   `absent_until: companion.awake`). One thing wakes her outside the book: a small game that needs
-   her (a task game declaring `needs: "her"` — the 画猜 rounds), for as long as its round
-   holds (`her_game`, rules/hergame.mjs; Hanli, 2026-10-19: 「平时和剧情对齐, 只有在小游戏里需要时醒着」).
-   The game over, she is back in the 木牌. */
-export const HER_GAME_TTL_MS = 5 * 60 * 1000;
-export function herGameNow(state, now = new Date()) {
-  const since = Date.parse(state?.her_game?.since ?? '');
-  return Number.isFinite(since) && now.getTime() - since < HER_GAME_TTL_MS;
-}
-export const herAwake = (state, now = new Date()) => Boolean(state.companion?.joined && (!state.companion?.asleep || herGameNow(state, now)));
-/* Met and on her own line, awake or in the 木牌: a game that needs her may be offered from the token
-   (本王考考你, the 秘境 drawings) — starting it wakes her. */
-export const herNear = (content, state) => Boolean(state.companion?.joined && !herAway(content, state));
+   `absent_until: companion.awake`). The small games that woke her for a round (画猜, 本王考考你; `her_game`)
+   went 2026-12-15: she wakes only by the book. */
+export const herAwake = (state) => Boolean(state.companion?.joined && !state.companion?.asleep);
 /* Asleep by the book, as the save has walked it: the last scene passed whose ways on all put her to
    sleep (`sleeps`) or all wake her (`wakes`) says which — null when none has. Never a made world's. */
 const sceneIndex = new WeakMap();
@@ -71,9 +61,8 @@ export function herAway(content, state) {
 /* The flags of her presence. `here` is the one the engine reads (SKILL.md `absent_until:
    companion.here`): found and not away — asleep in the 木牌 she still speaks, half asleep
    (Hanli 2026-10-27: 「yinyue睡着也可以说话」) — so on a line she does not live on, nothing of
-   hers runs: no turn, no moment, no AppTool. `awake` (herAwake: not asleep, or out of the token
-   for a game that needs her) is the page's: her body on the stage, the games she plays in. Fitted as a save
-   is read and before it is written (the page's `hergame` hold too); the same
+   hers runs: no turn, no moment, no AppTool. `awake` (herAwake: not asleep) is the page's: her body on the stage, the games she plays in. Fitted as a save
+   is read and before it is written; the same
    object when it fits already. A save the book has asleep and the save does
    not (written awake through 卷一 by the 10-19 morning's rule, 504b73fc) goes
    back to the 木牌 as it is read. */

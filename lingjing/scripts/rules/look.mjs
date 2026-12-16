@@ -17,7 +17,7 @@ import { duelLost, fightSetup, heldMark, hpMaxOf, pouchBrief, readOf } from './c
 import { doorOffers } from './pouch.mjs';
 
 const hintsOf = (state, game, lang) => { const h = (game.hints ?? []).filter(x => heldMark(state, x.mark)).map(x => pick(x.say, lang)); return h.length ? { hints: h } : {}; };
-import { callDue, companionOf, hasCompanion, herAwake, herAway, herCard, herGameNow, questBrief, recalledOf } from './companion.mjs';
+import { callDue, companionOf, hasCompanion, herAwake, herAway, herCard, questBrief, recalledOf } from './companion.mjs';
 import { fightStuck } from './skips.mjs';
 import { clone, fightHeld, paysOf, riddleOf, riddleOpen, triedToday } from './core.mjs';
 import { staminaBrief } from './daily.mjs';
@@ -545,7 +545,7 @@ function tasksBrief(content, state, ctx) {
         // game's series' by his realm (rules/series.mjs) — never a realm number of its own.
         ...(task.game ? { game: task.game } : {}),
         // The board's own words and deal where the task has them (二试's 洛书 is no 秘境 seal).
-        ...(how ? { how: pick(how, lang) } : {}), ...(task.needs === 'her' ? { her: true } : {}),
+        ...(how ? { how: pick(how, lang) } : {}),
         // Another way to play the same beat where the device can (`alt`: 古六's 讲堂 as 结印 where a camera is) — the
         // page chooses (caps.js); the rules only hand it on, its words in the reader's tongue.
         ...(task.alt ? { alt: task.alt.map(a => altOf(a, lang)) } : {}),
@@ -754,7 +754,7 @@ export function look(state, content, ctx) {
     // Inside a 秘境探险 run the roads wait outside (rules/mijing.mjs mijingHold): the map's rooms are the only ways.
     place: state.mijing?.run ? { ...placeBrief(content, state, ctx.now), roads: [] } : placeBrief(content, state, ctx.now),
     director: directorBrief(content, state, ctx),
-    companion: hasCompanion(state) ? { id: companionOf(content).id, name: nameOf(content, companionOf(content).id, lang), joined: state.companion.joined, ...(state.companion.asleep && !herGameNow(state, ctx.now) ? { asleep: true } : {}), ...(state.companion.asleep && herGameNow(state, ctx.now) ? { out_for: state.her_game.task } : {}), ...(herAway(content, state) ? { away: herAway(content, state) } : {}), recalled: recalledOf(content, state), card: herCard(content, state) } : null,
+    companion: hasCompanion(state) ? { id: companionOf(content).id, name: nameOf(content, companionOf(content).id, lang), joined: state.companion.joined, ...(state.companion.asleep ? { asleep: true } : {}), ...(herAway(content, state) ? { away: herAway(content, state) } : {}), recalled: recalledOf(content, state), card: herCard(content, state) } : null,
     // 银月的记忆 (rules/memories.mjs): the ones unlocked, and what Ling may say of them — never one still locked.
     ...(memoriesLook(content, state) ? { memories: memoriesLook(content, state) } : {}),
     quest: questBrief(content, state, ctx.now),

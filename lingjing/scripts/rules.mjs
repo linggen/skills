@@ -78,7 +78,6 @@ import { lingtianOpen } from './rules/lingtian.mjs';
 export { lingtian, lingtianBrief, lingtianOpen, zhengAt, zhengNow, zhengTired } from './rules/lingtian.mjs';
 import { fitPresence } from './rules/companion.mjs';
 import { fitHeld, fitPouch } from './rules/pouch.mjs';
-import { pageHerGame } from './rules/hergame.mjs';
 import { pageWordBoard } from './rules/wordboard.mjs';
 export { judge, pageNames, pageThrows, resolve, riddleOf } from './rules/core.mjs';
 export { heardOf, openPromises, remember, settlePromise, writeLedger } from './rules/ledger.mjs';
@@ -292,15 +291,6 @@ function runLocked(verb, args, stateFile, reader) {
     if (r.keep) writeAtomic(stateFile, stateText(r.keep));
     return r.result;
   }
-  // 银月 out of the 木牌 for a small game that needs her, while its round holds (rules/hergame.mjs) —
-  // her presence written with it, for the engine reads the file; never logged.
-  if (verb === 'hergame' && !reader) {
-    const r = pageHerGame(content, state, args, now);
-    const keep = r.keep ? fitPresence(content, r.keep, now) : raw && state !== raw ? state : null;
-    if (keep) writeAtomic(stateFile, stateText(keep));
-    const c = (keep ?? state).companion;
-    return { ...r.result, awake: Boolean(c?.awake), asleep: Boolean(c?.asleep && !c?.awake) };
-  }
   // A 对话 board's word game while it is open (rules/wordboard.mjs): the page's record of it — its face, the hints
   // shown, the answer kept from Ling until Reveal; `peek` is the page's watch for a told board. Never logged.
   if (verb === 'wordboard' && !reader) {
@@ -368,7 +358,7 @@ function runLocked(verb, args, stateFile, reader) {
     // The last player verb (state.mjs awayFit reads the gap from it).
     if (player) next.last_seen = now.toISOString();
     writeAtomic(stateFile, stateText(next));
-    // 师父传印's writes (rules/seals.mjs) are the page's bookkeeping, like `hergame` and `reading`: written, never logged — Undo takes back moves.
+    // 师父传印's writes (rules/seals.mjs) are the page's bookkeeping, like `reading`: written, never logged — Undo takes back moves.
     if (!(standOnly && !out.state) && verb !== 'seals' && verb !== 'xinshi' && !(verb === 'look' && next.xinshi?.day !== state.xinshi?.day)) appendLog(logFile, { at: now.toISOString(), verb, args: logged(args, verb), before: unconfirmed(raw ?? state) });
     trackPay(verb, args, out.result, raw ?? state, next, content, now);
   }

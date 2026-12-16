@@ -1683,9 +1683,6 @@ function lintTask(task, content, ids, bad) {
   if (task.deal != null && !(task.kind === 'board' && task.game && typeof task.deal === 'object' && !Array.isArray(task.deal))) bad(where, 'deal is a game board\'s options object');
   // Another way to play the same board where the device can (`alt`, caps.js): what it needs, a game the 游戏厅 knows.
   for (const alt of task.alt ?? []) lintAlt(where, task, alt, content, bad);
-  // A board 银月 plays in (she guesses: `deal.who`) wakes her for its round — and says so (rules/hergame.mjs).
-  if (task.needs != null && task.needs !== 'her') bad(where, 'needs is "her" or nothing');
-  if (task.deal?.who === 'yinyue' && task.needs !== 'her') bad(where, '银月 plays it (deal.who): it needs: "her"');
   for (const e of task.ledger ?? []) if (!['恩', '仇', '诺'].includes(e.kind) || !pair(e.what) || !(content.people?.people ?? []).some(p => p.id === e.who)) bad(where, 'a ledger line needs a known person, 恩/仇/诺, and its what in zh and en');
 }
 

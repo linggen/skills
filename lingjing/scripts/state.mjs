@@ -1031,7 +1031,6 @@ function runLeft(state) {
   if (state.duels && rooms.some(id => `hunt:${id}` in state.duels)) fix.duels = Object.fromEntries(Object.entries(state.duels).filter(([k]) => !rooms.includes(k.slice(5)) || !k.startsWith('hunt:')));
   const own = id => held.includes(id) || id === run.board;
   for (const k of ['wins', 'stars', 'grades']) if (state[k] && Object.keys(state[k]).some(own)) fix[k] = Object.fromEntries(Object.entries(state[k]).filter(([id]) => !own(id)));
-  if (state.her_game?.task && own(state.her_game.task)) drop.push('her_game');
   if (state.sealed?.run) fix.sealed = (({ run: _, ...rest }) => rest)(state.sealed);
   return { fix, drop };
 }
@@ -1147,7 +1146,7 @@ export function fitWorld(saved, content) {
   const cutIds = new Set((content.tasks?.tasks ?? []).filter(t => t.cut).map(t => t.id));
   if (Object.keys(state.wins ?? {}).some(id => cutIds.has(id))) fix.wins = Object.fromEntries(Object.entries(state.wins).filter(([id]) => !cutIds.has(id)));
   // 银月 held out of the 木牌 for a board cut since: back in.
-  const drop = known && state.her_game?.task && !known.has(state.her_game.task) ? ['her_game'] : [];
+  const drop = [];
   if (state.read_whole_check) drop.push('read_whole_check');
   if (state.econ_carry) drop.push('econ_carry');
   // A system cut whole leaves its state behind (密室 2026-10-27: the room open, a rerun's 暗室, the day's count): gone.

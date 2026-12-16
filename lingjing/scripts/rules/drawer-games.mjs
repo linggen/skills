@@ -33,7 +33,6 @@ import { encounterOf } from './world.mjs';
 import { waveTask, yaoshouWave } from './forms.mjs';
 import { sceneBoards } from './parts.mjs';
 import { storyBoard } from './skips.mjs';
-import { herNear } from './companion.mjs';
 import { ladderEntries } from './ladder.mjs';
 
 const isTask = (args, r) => String(args?.id ?? '') === r.task;
@@ -109,12 +108,11 @@ export const CATALOGUE = [
     entries: practiceEntries,
     cost: playedCost,
   }),
-  // The story's levels passed (storyEntries): one family in the draw; a level played with 银月 (`needs: 'her'`) waits for her.
+  // The story's levels passed (storyEntries): one family in the draw.
   board('story', {
     family: true,
     entries: storyEntries,
     cost: playedCost,
-    held: (content, state, e) => (taskOf(content, e.task)?.needs === 'her' && !herNear(content, state) ? 'her-away' : null),
   }),
   // 兽潮 (rules/shouchao.mjs): tonight's night of 守墙关 and the 主力 塔防 kits.
   board('shouchao', { entries: (content, state) => tideEntry(content, state), cost: (content, state) => tideCost(content, state) }),

@@ -236,7 +236,7 @@ field. The fields:
 | exit `key` | A riddle or a pool: the day's is one unseen, `choices` offered; a miss brings the `hint` and greys that answer; it never shuts; its ✕ stands from the first moment (Resolve `pass`: the way on, no reward). |
 | exit `value` · `born` | A name the player gives on the page's card (none ships since the hero was fixed; a `gender` on it is refused); 生辰 → 灵根 (rules/roots.mjs, private, skippable). |
 | exit `game`, `stamina`, `mark`, `ledger`, `set` | A board or fight the page witnesses; toil that costs 体力; a remembered choice; 恩仇簿 entries; state set. |
-| exit `joins` · `sleeps` · `wakes` · `memory` | 银月 found, asleep in the token, woken; a colour memory granted (only from a 鼎). The book's sleep is hers to keep: she is out of the 木牌 otherwise only for a round of a board that declares `needs: "her"` (a task row, a 奇遇 entry; offered from the 木牌 — the page's `hergame` hold, rules/hergame.mjs; Hanli, 2026-10-19); and her one question a day, § 银月的心事 — Hanli, 2026-12-15). |
+| exit `joins` · `sleeps` · `wakes` · `memory` | 银月 found, asleep in the token, woken; a colour memory granted (only from a 鼎). The book's sleep is hers to keep: she is out of the 木牌 otherwise only for her one question a day (the boards that woke her for a round — 画猜, 本王考考你 — went 2026-12-15), § 银月的心事 — Hanli, 2026-12-15). |
 | exit `next` · `stay` · `ends` | Exactly one. |
 
 The lint also refuses an unreachable scene, a chapter with no ending, a
@@ -2578,8 +2578,7 @@ found, opened, played and ended. tests/drawer.test.mjs, tests/drawer-lock.test.m
   boards on his map (pools.json `drawer.practice`, each dealt where a place that hosts it is open), 兽潮, 比武切磋, 妖兽出没;
   and every board a scene shows that he won in the story (done, not left with 算了; not `cut`), while he stands outside its scene
   and no errand asks for it. Played as a practice board: its play pay and its 体力; nothing in the story moves — no task,
-  scene, grade, mark, ledger line, gift or beat card (tasks.mjs win · taskDone on the round). A level played with 银月
-  (`needs: 'her'`) is held while she is away. The story's card fights stay the scene's (a way on, its foe set there: 妖兽出没
+  scene, grade, mark, ledger line, gift or beat card (tasks.mjs win · taskDone on the round). The story's card fights stay the scene's (a way on, its foe set there: 妖兽出没
   deals card fights). Out: 差事 and their boards, 秘境, 观里的事 (its own 时辰
   draw), 闭关 (「闭关不算小游戏」 — on hand at 0 体力), and 问签 (Hanli
   2026-12-09: 「问签不进抽屉」 — as 闭关, its own way in: the modal that pops up on a day's first open, the tray's 问签

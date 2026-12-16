@@ -262,23 +262,9 @@ function mountData(task) {
   deal.sealed = (args) => write('seals', args);
   deal.shared = () => sharedOut();
   deal.openBook = () => openGear('seals'); // 「印谱」 from the lesson's card
-  // A board that needs her (Look's `her`: the task declares `needs: "her"`) wakes her out
-  // of the 木牌 as its round begins, and puts her back as it ends (rules/hergame.mjs).
-  if (task?.her && task.id) { deal.wake = () => herOut(task.id, true); deal.rest = () => herOut(task.id, false); }
   // 收手 from inside the board (画猜's result card: 下一题 · 收手) puts it down as the card's own 收手 does.
   if (task?.leave && task.id) deal.leave = () => leaveGame(task.id);
   return deal;
-}
-/* 银月 out of the 木牌 for a round of a game that needs her, or back in it (Hanli, 2026-10-19:
-   「平时和剧情对齐, 只有在小游戏里需要时醒着」): the rules hold her presence (`companion.awake`, what the
-   engine reads) and the chip follows their answer. Awake by the book already, nothing changes. */
-async function herOut(taskId, on) {
-  const r = await verb('hergame', { hold: on ? 1 : 0, task: taskId }).catch(() => null);
-  const c = look?.companion;
-  if (!r?.ok || !c) return r;
-  if (on && c.asleep) { delete c.asleep; c.out_for = taskId; render(); }
-  if (!on && c.out_for) { delete c.out_for; if (r.asleep) c.asleep = true; render(); }
-  return r;
 }
 
 const boardFor = (taskId) => tracker.boardSeen(taskId, dealtBoard(taskId), boardCtx);

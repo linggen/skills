@@ -579,7 +579,7 @@ rules/fantong-roll.mjs (pure); the Phaser play tools/kailu/ → games/kailu/; th
       tokens, a typical letter 4–5 looks ≈ 40k. The book's passage untouched; 孙二狗's 恩仇簿 line kept.
     - **Where she is awake (10-19, Hanli: 「平时和剧情对齐, 只有在小游戏里需要时醒着」):** as the book has it —
       asleep in the 木牌 from 00-xiuxian through 卷一, out the 家信 night (wm-laoyin `final` → wm-jiaxin `rest`) —
-      and for the round of a board that declares `needs: "her"` (tasks 家信 · 本王考考你). Those are offered from the 木牌; the round's start holds her out
+      and (until 2026-12-15, when 画猜 and 聊天 went and this hold with them) for the round of a board that declared `needs: "her"` (tasks 家信 · 本王考考你). Those are offered from the 木牌; the round's start holds her out
       (`hergame --hold=1 --task=<id>`, rules/hergame.mjs: `companion.awake` written, 5 min TTL, each round renews),
       its end lets her go. The 游戏厅's 画猜 with her as the guesser holds as `arcade:drawguess` (presence only).
     - **本王考考你** (rules/kao.mjs, task `benwang-kao`): a 小游戏抽屉 round, after 入门, while she is beside him (the 木牌 too).

@@ -89,18 +89,6 @@ test('a story level enters the drawer once passed — won in the story, not left
   assert.ok(drawerEntries(content, s, NOW).filter(e => e.kind === 'story').every(e => taskOf(content, e.task)?.kind === 'board'));
 });
 
-test('a level played with 银月 waits for her: held while she is away, never redrawn for it', () => {
-  const s = saveAt(), id = storyIds(s).find(x => taskOf(content, x).needs === 'her');
-  assert.ok(id, 'a level with her among those passed');
-  // Not beside him (companion.mjs herNear: not with him, or on a line she does not live on).
-  const away = offering({ ...s, companion: { ...s.companion, joined: false } }, `story:${id}`);
-  const d = look(away, content, ctx()).drawer;
-  assert.equal(d.offer.id, `story:${id}`, 'the card stays');
-  assert.equal(d.held, 'her-away');
-  assert.equal(verb('drawer', away, { action: 'play' }).result.refused, 'held');
-  assert.equal(look(offering(s, `story:${id}`), content, ctx()).drawer.held ?? null, null, 'beside him: playable');
-});
-
 /* ════════ a round ════════ */
 
 test('playing a story level moves nothing in the story: its task, scene, marks, grades, ledger, bag, gifts and errands stay', () => {

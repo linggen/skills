@@ -88,15 +88,14 @@ export function arcadeTitle(row, meta, id, lang = 'zh') {
 
 /**
  * Look with the 试玩 board among its tasks: a light board standing open (stage.mjs stands it on any
- * stage), the game's deal from its row, and `her` — the round holds 银月 out of the 木牌
- * (rules/hergame.mjs `arcade:<game>`) — and its card first on Look's `stage`. A Look that already holds it is left as it is.
+ * stage), the game's deal from its row, and its card first on Look's `stage`. A Look that already holds it is left as it is.
  */
 export function withArcade(look, game, { row = null, title = null } = {}) {
   if (!look || !game) return look;
   const id = `${ARCADE_PREFIX}${game}`;
   if ((look.tasks ?? []).some((t) => t.id === id)) return look;
   const deal = { ...(row?.data ?? {}), who: 'yinyue', fixed: true, sealsAllowed: look.sealsAllowed === true };
-  const task = { id, kind: 'board', game, status: 'offered', light: true, open: true, her: true, hosted: true, title: title ?? game, deal };
+  const task = { id, kind: 'board', game, status: 'offered', light: true, open: true, hosted: true, title: title ?? game, deal };
   // …and on the stage Look drew (its `stage`, the rules' reading — made without the 试玩, so the page stood only what the
   // save had: 泗水岸's 降妖, the 试玩 left in the tray, 11-02): first of the games here, so it takes the slot.
   // …and a row in the tray's list (Look's `agenda`, the rules' — made without it too): put away (✕ · 留), the board waits

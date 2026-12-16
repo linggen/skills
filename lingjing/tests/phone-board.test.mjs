@@ -310,6 +310,6 @@ test('the phone host deals no rules seam to a 游戏厅 board: every one comes a
   const gate = body.indexOf('if (!task) return d;');
   assert.ok(gate > 0, 'a board with no task returns its deal as it is');
   const before = body.slice(0, gate);
-  assert.ok(!/rules\(/.test(before) && !/\bd\.(roll|sealBook|sealed|wake|rest|marks)\b/.test(before), 'nothing before the gate reaches the rules');
-  for (const seam of ['d.roll =', 'd.sealBook =', 'd.sealed =', 'd.wake =']) assert.ok(body.indexOf(seam) > gate, `${seam} only for a story board`);
+  assert.ok(!/rules\(/.test(before) && !/\bd\.(roll|sealBook|sealed|marks)\b/.test(before), 'nothing before the gate reaches the rules');
+  for (const seam of ['d.roll =', 'd.sealBook =', 'd.sealed =']) assert.ok(body.indexOf(seam) > gate, `${seam} only for a story board`);
 });

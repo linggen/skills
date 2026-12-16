@@ -29,10 +29,9 @@ test('an old save with the room open, offered, a rerun 暗室 and 银月 held ou
     mishi: { task: 'mishi', room: 'r1', day: '2026-10-27', place: base.place, step: 1, wrong: 2, hints: [] },
     mishi_offer: { task: 'mishi-mijing', place: 'shimen', day: '2026-10-27' },
     mishi_log: { day: '2026-10-27', n: 1, paid: {} },
-    her_game: { task: 'mishi', since: NOW.toISOString() },
   };
   const s = fitWorld(old, content);
-  for (const key of ['mishi', 'mishi_offer', 'mishi_log', 'her_game']) assert.ok(!(key in s), key);
+  for (const key of ['mishi', 'mishi_offer', 'mishi_log']) assert.ok(!(key in s), key);
   assert.equal(s.tasks.mishi, undefined);
   assert.equal(s.tasks['mishi-mijing'], undefined);
   const lk = look(s, content, { now: NOW });
@@ -40,10 +39,8 @@ test('an old save with the room open, offered, a rerun 暗室 and 银月 held ou
   assert.ok(!(lk.tasks ?? []).some((t) => t.id.startsWith('mishi')));
 });
 
-test('a done 密室 stays on the record; a hold for a board that is gone lets 银月 go', () => {
-  // No board needs her since 画猜 and 聊天 went (2026-12-15): a hold a save kept is dropped.
+test('a done 密室 stays on the record', () => {
   const base = newState(content, 'zh', NOW);
-  const s = fitWorld({ ...base, tasks: { ...(base.tasks ?? {}), mishi: { status: 'done' } }, her_game: { task: 'qiyu-guest', since: NOW.toISOString() } }, content);
+  const s = fitWorld({ ...base, tasks: { ...(base.tasks ?? {}), mishi: { status: 'done' } } }, content);
   assert.equal(s.tasks.mishi.status, 'done');
-  assert.equal(s.her_game, undefined);
 });

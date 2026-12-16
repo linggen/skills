@@ -15,7 +15,7 @@ const STALL_MS = 3 * 60_000; //    a board on the stage with no input this long 
 const TICK_MS = 60_000; //         the flush's own pace while events wait
 const KEEPALIVE_MAX = 60_000; //   a keepalive request's body is capped at 64 KB
 /* The page's own calls that ask and may be told no without any tap of his (银月's greeting, a passage's hold …). */
-const QUIET_VERBS = new Set(['greet', 'reading', 'hergame', 'tell', 'look', 'track']);
+const QUIET_VERBS = new Set(['greet', 'reading', 'tell', 'look', 'track']);
 const PENDING_KEY = (save) => `lingjing.track.pending.${save || 'main'}`;
 
 const rid = () => Math.random().toString(36).slice(2, 10);

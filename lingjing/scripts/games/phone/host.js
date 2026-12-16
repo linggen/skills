@@ -159,10 +159,6 @@ async function dealOf(game, data, task) {
     r.readAsDataURL(blob);
   });
   d.openBook = () => { post({ t: 'sealBook' }); return true; };
-  if (task.her && task.id) {
-    d.wake = () => rules('hergame', { hold: 1, task: task.id });
-    d.rest = () => rules('hergame', { hold: 0, task: task.id });
-  }
   return d;
 }
 
