@@ -3481,14 +3481,15 @@
        "id": "qulao-dan",
        "scene": "09-qulao",
        "title": {
-        "zh": "瞿老 · 用哪颗丹",
-        "en": "Elder Qu · Which pill"
+        "zh": "九层之台 · 岔路",
+        "en": "A nine-storey tower · A side path"
        },
-       "mechanic": "对话",
-       "variety": "对话",
-       "game": "jinchat",
-       "address": "jinchat.qulao-dan",
-       "level": "qulao-dan"
+       "mechanic": "塔防",
+       "variety": "塔防·sadoushou",
+       "game": "sadoushou",
+       "address": "sadoushou.zl-qulao-dan",
+       "level": "bz-yading-jiuren",
+       "zhuli": true
       },
       {
        "kind": "read",
@@ -3582,7 +3583,7 @@
       "breakthrough": 1,
       "piece": 2
      },
-     "zhuli": 17,
+     "zhuli": 18,
      "longest": 2064,
      "roaming": 2,
      "side": []
