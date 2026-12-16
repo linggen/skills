@@ -111,12 +111,13 @@ test('the strip on a 今 scene: 沈芒 and his realm and bar; on the 古, as it 
   assert.match(src, /now\.line\) keep\(\{ doNote: `\$\{before\.rank\} → \$\{now\.rank\}` \}\)/);
 });
 
-test('the numbers\' 今 column: 卷一\'s 今 takes a reader from 新生一层 into 二层', () => {
+test('the numbers\' 今 column: 卷一\'s 今 takes a reader from 新生一层 two layers up, a little into 三层', () => {
   const { jin } = lineColumns(content);
   assert.deepEqual(jin.huis.map(h => h.hui), ['j01', 'j04', 'j07', 'j09']);
   assert.ok(jin.huis.every(h => h.boards > 0 && h.progress > 0));
   assert.ok(jin.end >= 1.8 && jin.end <= 2.2, `卷一 ends ${jin.end} layers up at the model's ★ (was 1.2–1.6 before a small game's ×1.5, 2026-11-10)`);
-  assert.match(jin.huis.at(-1).at, /^新生二层 /);
+  // two layers up lands just past 二层's top: the 今 boards as trimmed and re-kitted (2026-12-14/15) bring j09 110 progress, not 91 (it ended 新生二层 177/183), and `end` stays inside 1.8–2.2
+  assert.match(jin.huis.at(-1).at, /^新生三层 /);
   assert.ok(jin.end_best >= jin.end);
   assert.equal(jin.layers[0].name, '新生一层');
   assert.equal(jin.layers[0].hours, content.balance.master.lines.jin.time.first, '新生一层: T₁ on the curve (2026-11-10, no fit)');
