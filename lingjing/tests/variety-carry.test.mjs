@@ -48,7 +48,8 @@ test('兽潮: the third kind played carries variety.paid on the night\'s result 
 });
 
 test('切磋: the bout counted carries variety.paid; the same kind again the same day carries nothing', () => {
-  const T0 = new Date(2026, 9, 28, 9, 0), s = twoKinds('wm-baishi', T0, 'yanwu');
+  // the walk to 古六 ends at the layer's peak, where 修为 past the mark is paid as 灵石 (`converted`, "修为到顶了"): the bout starts from an empty 丹田, so the third kind pays 修为
+  const T0 = new Date(2026, 9, 28, 9, 0), s = twoKinds('wm-baishi', T0, 'yanwu', { progress: 0 });
   const d = played(s, T0, BOUT.id, 3, 'qiecuo');
   carried(d.result, 3);
   assert.equal(varietyAfter(content, d.state, structuredClone(d.state), 'task', { action: 'done', id: BOUT.id }, { ok: true }, ctx(T0), pay), null, 'a kind counts once a day');
