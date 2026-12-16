@@ -519,7 +519,7 @@
     {
       "id": "yaoyuan-zhuochong", "kind": "board", "game": "rain", "period": "day", "hosted": true,
       "title": { "zh": "捉虫 · 药园的架子底下", "en": "Grubs · Under the herb garden's trellises" },
-      "how": {"zh": "哪架的叶子抖了，虫就要往下掉：点哪架，把竹篓递到底下接住；叶子不抖的地方，白递。篓满了自己回到手边。", "en": "Where a trellis's leaves shake, a grub is about to drop: tap it to hold the basket under. Where nothing shakes, the reach is wasted. A full basket comes back to hand by itself."},
+      "how": {"zh": "哪架的叶子抖了，虫就要往下掉：点哪架，把竹篓递到底下接住；叶子不抖的地方，白递。篓满了自己回到手边。起风时满园的叶子一齐抖，只有地上有湿印子的那架才有虫。", "en": "Where a trellis's leaves shake, a grub is about to drop: tap it to hold the basket under. Where nothing shakes, the reach is wasted. A full basket comes back to hand by itself. When the wind blows every leaf shakes; only a trellis with a damp patch under it has a grub."},
       "grant": { "table": "game", "units": 2.5, "ls": 1.5 },
       "done_line": { "zh": "虫捉完了。", "en": "The grubs are caught." }
     },
