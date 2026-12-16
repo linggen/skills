@@ -135,7 +135,12 @@ const pick = (arr, seed, n) => {
    蠪侄 is claws before you stand; 夔 holds the line until your deck is dry;
    狪狪 defends and heals. */
 const CREATURES = JSON.parse(fs.readFileSync(path.join(HERE, '../worlds/jiuding/creatures.json'), 'utf8')).creatures;
-const byRoot = new Map(CREATURES.filter(c => c.deck).map(c => [c.root, c]));
+// The field's reference beast per root, pinned by id. It was "the last creature
+// of that root with a deck", so 0c04b0e89 (外门, 2026-09-29) — which appended new
+// creatures — silently swapped the five measures and turned the gate red. A new
+// beast must never move the yardstick; the pools and bosses have their own rows.
+const FIELD_FOES = { water: 'kui', metal: 'longzhi', wood: 'leishen', earth: 'tongtong', fire: 'jingwei' };
+const byRoot = new Map(Object.entries(FIELD_FOES).map(([root, id]) => [root, CREATURES.find(c => c.id === id && c.deck && c.root === root)]));
 // A foe is named by its root (the one beast of that root the field uses) or,
 // where one piece of gear is weighed against every beast of a root, by its id.
 function foeOf(key) {
