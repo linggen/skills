@@ -22,7 +22,7 @@ test('SKILL.md declares the save a session may be bound to, the pattern the rule
   const block = /\nsession-params:\n {2}save:\n {4}pattern: "([^"]+)"/.exec(fm);
   assert.ok(block, 'session-params.save with a pattern');
   const engine = new RegExp(`^(?:${block[1]})$`); // the engine anchors it
-  for (const ok of ['cc-x', 'arcade-drawguess', 'lx-gu3', 'a']) assert.ok(engine.test(ok), ok);
+  for (const ok of ['cc-x', 'arcade-jinchat', 'lx-gu3', 'a']) assert.ok(engine.test(ok), ok);
   for (const no of ['', '-x', '../x', 'a/b', 'x'.repeat(33)]) assert.ok(!engine.test(no), no);
 });
 

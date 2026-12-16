@@ -132,9 +132,9 @@ test('a 试玩 board on the game page: ✕ · 留 put it away (view.left, its pl
   // the stage drops a board in view.left, whatever Look stands (withArcade stands the 试玩 first)
   assert.match(page, /if \(view\.left\.length\) cards = cards\.filter\(\(c\) => !\(c\.card === 'board' && view\.left\.some\(\(l\) => l\.id === c\.id\)\)\);/);
   const { withArcade } = await import('../scripts/arcade-board.js');
-  const look = withArcade({ tasks: [], stage: [], agenda: [{ key: 'stage:stage', group: 'main', kind: 'stage', id: 'stage', tray: true }] }, 'drawguess');
-  assert.deepEqual(look.agenda[0], { key: 'task:arcade:drawguess', group: 'other', kind: 'task', id: 'arcade:drawguess', tray: true }, 'its tray row, 玩');
+  const look = withArcade({ tasks: [], stage: [], agenda: [{ key: 'stage:stage', group: 'main', kind: 'stage', id: 'stage', tray: true }] }, 'jinchat');
+  assert.deepEqual(look.agenda[0], { key: 'task:arcade:jinchat', group: 'other', kind: 'task', id: 'arcade:jinchat', tray: true }, 'its tray row, 玩');
   const { trayHtml, WORDS } = await import('../scripts/cards.js');
-  assert.match(trayHtml({ look, words: WORDS.zh, lang: 'zh', onStage: [] }), /data-play="arcade:drawguess"/, 'put away, the tray offers it');
-  assert.doesNotMatch(trayHtml({ look, words: WORDS.zh, lang: 'zh', onStage: ['arcade:drawguess'] }), /data-play="arcade:drawguess"/, 'on the stage, not twice');
+  assert.match(trayHtml({ look, words: WORDS.zh, lang: 'zh', onStage: [] }), /data-play="arcade:jinchat"/, 'put away, the tray offers it');
+  assert.doesNotMatch(trayHtml({ look, words: WORDS.zh, lang: 'zh', onStage: ['arcade:jinchat'] }), /data-play="arcade:jinchat"/, 'on the stage, not twice');
 });

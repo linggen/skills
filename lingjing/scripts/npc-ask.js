@@ -7,7 +7,7 @@
 //
 //   const talk = npcAsk({ params, agent: 'ling' }); await talk.say(line) → reply text; talk.close()
 
-import { refusalOf } from './games/drawguess-rules.js';
+import { refusalOf } from './games/chat-ling.js';
 
 const SKILL = 'lingjing';
 /** A refused turn's error, `allowance_spent:<trial|monthly|day>`: the account's free allowance, month's pool or day's share is spent. */

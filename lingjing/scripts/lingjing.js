@@ -14,7 +14,6 @@ import * as sharedApi from '/shared/api.js';
 import { verb, content, SCRATCH, worldPath, LookFailed, newerSave, runtimeState, runtimeWord } from './rules.js';
 import { charsOf, createTracker, trackSender } from './track.js';
 import { arcadeGameOf, arcadeRow, arcadeRowOf, arcadeTitle, isArcadeBoard, keptAdd, withArcade } from './arcade-board.js';
-import { describeDeal } from './games/drawguess-words.js';
 import { dealtNothing, nothingBoard } from './games/mount.js';
 /// A test save with no chat at all (`&chat=off`): the crawlers' opt-out (tools/playtest.mjs,
 /// page-crawl.mjs, play-human.mjs) — no Ling, no 银月, a word from the stage only shown. Without it a
@@ -58,7 +57,7 @@ import { createVoice, nodeMoment } from './voice.js';
 import { bigPlay, createFightSay, cuesOf, fightFacts, strongFoe } from './fightsay.js';
 import { lingtianNightVariant, lingtianNightWhat, lingtianSeedWhat, CLOSE_AT, POOR_AT, createHerSay, duelFacts, gearFacts, gearKey, gearWhat, herMode, mijingEndWhat, mijingWayWhat, wayFacts, whyFacts } from './hersay.js';
 import { factsFor, prefetchLines } from './games/prefetch.js';
-import { skipLingAsk } from './games/drawguess-ling.js';
+import { skipLingAsk } from './games/chat-ling.js';
 import { PREFETCH_TITLE, askHer as askHerLines } from './games/prefetch-ling.js';
 import { NPC_TITLE } from './npc-ask.js';
 import { answerPage } from './sync-now.js';
@@ -6102,19 +6101,14 @@ if (SCRATCH) {
 
 /* 试玩: the game's registry row (its deal) and its name, before the first Look stands it. */
 async function arcadeBoot() {
-  const [reg, mod, bestiary] = await Promise.all([
+  const [reg, mod] = await Promise.all([
     fetch('../worlds/jiuding/games.json').then((r) => (r.ok ? r.json() : null)).catch(() => null),
     import(`./games/${ARCADE_GAME}.js`).catch(() => null),
-    ARCADE_GAME === 'drawguess' ? fetch('../worlds/jiuding/creatures.json').then(r => r.ok ? r.json() : null).catch(() => null) : null,
   ]);
   // the story board asked for (`&row=<task>`): its task, for a board no row of games.json names (arcade-board.js arcadeRow)
   const story = ARCADE_ROW && reg ? (await Promise.all((reg.tupu?.task_files ?? []).map((f) => fetch(`../worlds/jiuding/tasks/${f}.json`)
     .then((r) => (r.ok ? r.json() : null)).catch(() => null)))).flatMap((d) => d?.tasks ?? []).find((t) => t.id === ARCADE_ROW) ?? null : null;
-  let row = arcadeRow(reg, ARCADE_GAME, ARCADE_ROW, story);
-  if (row && ARCADE_GAME === 'drawguess') {
-    const source = arcadeRow(reg, 'drawguess')?.data ?? {};
-    row = { ...row, data: describeDeal({ words: source.words, sets: source.sets, ...row.data }, bestiary?.creatures) };
-  }
+  const row = arcadeRow(reg, ARCADE_GAME, ARCADE_ROW, story);
   arcadeDeal = { row, title: arcadeTitle(row, mod?.meta, ARCADE_GAME, lang()) };
 }
 

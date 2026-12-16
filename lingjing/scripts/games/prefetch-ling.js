@@ -1,11 +1,11 @@
 // prefetch-ling.js — 台词预取's one way to 银月 (prefetch.js holds the facts and the checks). The same path 画猜 uses
-// (drawguess-ling.js): a turn of hers through POST /api/chat, her reply read back from the session. Not the story's
+// (chat-ling.js): a turn of hers through POST /api/chat, her reply read back from the session. Not the story's
 // own chat: this is a side session of its own, bound to the same save (so the engine answers for her presence as it
 // does in the story), with her save tools withheld, and removed once she has answered — her reply is a list of lines
 // for the game, never a message the player should read in the chat, and the page never resumes it
 // (`PREFETCH_TITLE`, lingjing.js recentSessionId). Her reply ends SILENT, so nothing is said aloud.
 
-import { refusalOf } from './drawguess-rules.js';
+import { refusalOf } from './chat-ling.js';
 import { factsFor, prefetchLines } from './prefetch.js';
 
 const SKILL = 'lingjing';

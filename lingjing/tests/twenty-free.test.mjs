@@ -154,5 +154,5 @@ test('both hosts: the end goes through the board\'s react (the Mac\'s chat, the 
   const host = read('../scripts/games/jinchat.js');
   assert.match(host, /if \(typeof data\.ask === 'function'\) return data\.ask\(\{ agent: 'ling', text: line/);
   assert.match(host, /return Math\.min\(2, p\.lines\.length\);/);
-  assert.match(read('../scripts/games/phone/host.js'), /if \(game === 'jinchat' \|\| game === 'drawguess'\) d\.ask = ask\(game\);/);
+  assert.match(read('../scripts/games/phone/host.js'), /if \(game === 'jinchat'\) d\.ask = ask\(game\);/);
 });

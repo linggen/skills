@@ -1130,9 +1130,8 @@
      ],
      "beaten": 0,
      "qiyu": {
-      "task": "qiyu-drawguess",
+      "task": "qiyu-sadou",
       "frame": 0,
-      "word": "钥匙",
       "done": false
      }
     },

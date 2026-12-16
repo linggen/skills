@@ -803,26 +803,6 @@ function lintPlayedRows(content, bad) {
   }
 }
 
-function lintDrawWords(content, ids, bad) {
-  const check = (word, where) => {
-    if (!word || typeof word !== 'object') return;
-    if (word.creature != null && !ids.creatures.has(word.creature)) bad(where, `unknown creature ${word.creature}`);
-    if (word.hint != null && !pair(word.hint)) bad(where, 'hint needs both zh and en');
-  };
-  for (const game of content.games?.games ?? []) {
-    if (game.id !== 'drawguess') continue;
-    const data = game.data ?? {};
-    for (const key of ['words', 'met', 'mijing']) for (const [i, w] of (data[key] ?? []).entries()) check(w, `drawguess ${key}[${i}]`);
-    for (const [id, set] of Object.entries(data.sets ?? {})) for (const [i, w] of (set.words ?? []).entries()) check(w, `drawguess set ${id}[${i}]`);
-    check(data.word, 'drawguess word');
-    for (const [i, round] of (data.rounds ?? []).entries()) check(round.word, `drawguess round[${i}]`);
-  }
-  for (const task of content.tasks.tasks.filter(t => t.game === 'drawguess')) {
-    check(task.deal?.word, `task ${task.id} word`);
-    for (const [i, w] of (task.deal?.words ?? []).entries()) check(w, `task ${task.id} words[${i}]`);
-  }
-}
-
 /* ── Levels (batch 3, Hanli 2026-11-10: 卷一's maps are L1–12; a place sits inside its map's band; the beasts and things on a
    map fall inside it — out of band says why) ──
    A map (a chapter's `map.levels`) with no band (卷二 onwards: not built; 卷二's band starts at 13, decided 2026-11-13 — status.md § The numbers system) is skipped and listed. Returns
@@ -929,7 +909,6 @@ export function lint(content) {
   lintFrom(content, bad);
   lintArts(content, bad);
   lintPlayedRows(content, bad);
-  lintDrawWords(content, ids, bad);
   bilingual(content, 'content', bad);
   for (const [part, node] of Object.entries(content)) {
     if (!['dir', 'world', 'names', 'story_wrong'].includes(part)) refusedNames(node, content, part, bad);

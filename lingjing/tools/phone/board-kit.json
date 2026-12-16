@@ -293,19 +293,6 @@
       ],
       "ai": true
     },
-    "drawguess": {
-      "_about": "画猜 (games/drawguess.js): 家信 and 本王考考你; 银月 guesses through the app (the host's `ask`: a picture and a line).",
-      "module": "scripts/games/drawguess.js",
-      "dirs": [],
-      "css": [
-        "scripts/lingjing.css",
-        "scripts/games/live.css"
-      ],
-      "files": [
-        "worlds/jiuding/games.json"
-      ],
-      "ai": true
-    },
     "zhazhai": {
       "_about": "砸寨 (games/zhazhai.js): 射鹿 and every story throw; its bundle carries its own Phaser and matter.",
       "module": "scripts/games/zhazhai.js",

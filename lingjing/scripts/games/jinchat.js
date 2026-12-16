@@ -9,7 +9,7 @@
 // `turns` (how many lines he sends), `book` (the book's own exchange, played when no one can be asked), `typing`
 // (`slow`: 阿禾 types, stops, types again). The task's `how` says the goal to him in the shell's bar.
 //
-// Each of his lines is a turn in the game's own chat, to Ling (drawguess-ling.js — the one way there): a hidden line with
+// Each of his lines is a turn in the game's own chat, to Ling (chat-ling.js — the one way there): a hidden line with
 // the facts (jinchat-rules.js turnLine), her reply laid out as their bubbles. The rules (jinchat-rules.js) count and
 // decide: the goal met after he spoke → 3 stars; his lines used up → 1; either way the story goes on (the 今 pays
 // nothing). Never stuck on a model: a 测试存档's stub (`&her=stub`) answers on the page; chat off, no engine, no chat
@@ -24,7 +24,7 @@
 //
 // mount(container, { data, lang, signal, shell }) → Promise<{ won, grade, stars } | { won: false, left: true }>
 
-import { askInChat, reachable } from './drawguess-ling.js';
+import { askInChat, reachable } from './chat-ling.js';
 import { HOST_SYSTEM, castOf, outcome, parseChat, stubReply, turnLine } from './jinchat-rules.js';
 import { dictOf, helpWords, kindOf, poolPick, poolPlay, stubLine } from './jinchat-games.js';
 import { chainGame, coupletGame, focusKeeper, guessGame, riddleGame, tableOf } from './jinchat-play.js';

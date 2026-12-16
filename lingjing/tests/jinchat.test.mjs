@@ -133,15 +133,14 @@ test('the tag never reaches the player: an HTML comment the chat panel drops, ne
   }
 });
 
-test('the module: mount() on the contract, ai (no bot), one way to the model (drawguess-ling.js), the book when no one answers', () => {
+test('the module: mount() on the contract, ai (no bot), one way to the model (chat-ling.js), the book when no one answers', () => {
   const src = read('../scripts/games/jinchat.js');
   assert.match(src, /export function mount\(container, \{ data = \{\}, lang: dealt = 'zh', signal, shell, onLang \} = \{\}\)/);
   assert.match(src, /ai: true/);
-  assert.match(src, /import \{ askInChat, reachable \} from '\.\/drawguess-ling\.js'/, 'never a second transport');
+  assert.match(src, /import \{ askInChat, reachable \} from '\.\/chat-ling\.js'/, 'never a second transport');
   assert.match(src, /agent: 'ling'/, 'Ling writes their words (今 is never 银月\'s)');
   assert.match(src, /cannot\(w\.off\)/, 'chat=off plays the book');
   assert.match(src, /e\.isComposing/, 'an IME\'s Enter composes, never sends');
   assert.match(read('../SKILL.md'), /`\[jinchat\]`: their reply only, no tool\./, 'Ling is told what a [jinchat] line is');
-  const turn = read('../scripts/games/drawguess-ling.js');
-  assert.match(turn, /\.\.\.\(png \? \{ images: \[png\] \} : \{\}\)/, 'a turn with no picture sends no images');
+  assert.doesNotMatch(read('../scripts/games/chat-ling.js'), /images:/);
 });

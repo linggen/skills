@@ -1,7 +1,6 @@
 // rules/look.mjs — The reading: the shelf, the briefs, Look, and what is on the stage.
 // Part of the rules engine; rules.mjs is its one door.
 import { afterParts, boardStaged, readThrough, sceneBoards } from './parts.mjs';
-import { describeDeal } from '../games/drawguess-words.js';
 import { gearHint } from './gearhint.mjs';
 import { boardGrant, linesLook, linesOf } from './lines.mjs';
 import { CAST, gameOf } from '../content.mjs';
@@ -662,9 +661,7 @@ function dealOf(content, task, state, now) {
   // The picture where the game's row keeps a table (拼图's: the place's painting, or the open errand's thing — rules/board-pics.mjs).
   const pics = boardPics(content, state, task);
   const deal = { ...own, ...item, ...seals, ...(series ?? (levels ? { levels } : {})), ...(pics ? { pics } : {}), ...(hints.length ? { hints } : {}), ...(art ? { art } : {}), ...(row?.words ? { words: row.words } : {}) };
-  if (task.game !== 'drawguess') return { deal };
-  const source = games.find(g => g.id === 'drawguess' && g.data?.words)?.data ?? {};
-  return { deal: describeDeal({ words: source.words, sets: source.sets, ...deal }, content.creatures?.creatures) };
+  return { deal };
 }
 
 /* The 段 of a realm shown in 段, as the strip draws it (stage.mjs duanOf): `realm` its name, `duan` the 段 — `id`, `name`,

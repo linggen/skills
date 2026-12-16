@@ -6,14 +6,6 @@
     "chance": 0.3,
     "pool": [
       {
-        "task": "qiyu-drawguess", "weight": 3, "needs": "her", "words": "mijing",
-        "frames": [
-          { "zh": "岔口那道刻着「凶」字的窄缝旁，还刻着半幅画，叫水蚀得只剩几道印子。照着补全，给银月认。", "en": "Beside the narrow crack marked 凶 at the fork, half a picture is carved, worn by water to a few lines. Finish it, and let Yinyue read it." },
-          { "zh": "石阶边的崖壁上，前人拿刀刻过一样东西，刻痕叫青苔吃了大半。照着补上，叫银月认。", "en": "On the cliff by the steps someone once cut a picture into the stone; moss has eaten most of it. Fill it back in for Yinyue to read." },
-          { "zh": "干了的河床里一块平石，前人在上头画过东西，水冲得只剩几笔。补上，看银月认不认得。", "en": "A flat stone in the dry riverbed: someone drew on it once, and the water left a few strokes. Fill it in and see if Yinyue knows it." }
-        ]
-      },
-      {
         "task": "qiyu-sadou", "weight": 3,
         "frames": [
           { "zh": "凶崖的石阶上，犰狳一只挨一只横在路上装死。袖子里还有一把豆子。", "en": "On the cliff stair the armadillos lie across the way one after another, playing dead. There is still a handful of beans in your sleeve." },

@@ -42,7 +42,7 @@ test('an old save with the room open, offered, a rerun 暗室 and 银月 held ou
 
 test('a done 密室 stays on the record; a hold for a live board is kept', () => {
   const base = newState(content, 'zh', NOW);
-  const s = fitWorld({ ...base, tasks: { ...(base.tasks ?? {}), mishi: { status: 'done' } }, her_game: { task: 'qiyu-drawguess', since: NOW.toISOString() } }, content);
+  const s = fitWorld({ ...base, tasks: { ...(base.tasks ?? {}), mishi: { status: 'done' } }, her_game: { task: 'qiyu-guest', since: NOW.toISOString() } }, content);
   assert.equal(s.tasks.mishi.status, 'done');
-  assert.equal(s.her_game.task, 'qiyu-drawguess');
+  assert.equal(s.her_game.task, 'qiyu-guest');
 });
