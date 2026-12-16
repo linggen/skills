@@ -1,6 +1,6 @@
 // 灵田's page (build step 11; task 10kxoIVYr1; Hanli 2026-12-15: 「打开后显示一个图标, 随时能打开 … 活干完自然结束, 不要倒计时」):
 // the field drawn from Look's `lingtian` brief — facts only, no countdown anywhere; the way in (icon, map mark, header chip,
-// 图谱 link) shows once the story has opened it; the bug round is a registered board the cover rule holds; the 昨夜 card shows
+// 图谱 link) shows once the story has opened it; bugs go by one tap; the 昨夜 card shows
 // once, before any move, and 银月's line under it is hers (hersay.js), never written here.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -119,12 +119,10 @@ test('the 昨夜 card: facts and the rules\' own lines; her line only when she h
   assert.equal(lookAt(told.state, hours(24)).lingtian.night?.told, true);
 });
 
-test('the controller: the page-only verbs and the round are named once; a round is a registered board the cover rule holds', () => {
+test('the controller: bugs go by one tap through the field\'s own verb, no round (Hanli 2026-12-15: 「灵田里捉虫, 不要小游戏」)', () => {
   const src = read('scripts/lingtian-page.js');
-  assert.match(src, /export const ROUND_ID = 'lingtian-round'/);
-  // the bug round settles through the field's own verb, and only a round played is sent
-  assert.match(src, /action: 'bugs'/);
-  assert.match(src, /!rep\.finished && !rep\.played/);
+  assert.doesNotMatch(src, /ROUND_ID|lingtian-round/, 'no bug round left on the page');
+  assert.match(read('scripts/lingtian.js'), /data-lt-act="bugs"/, 'the patch\'s 捉虫 button is a move like water and harvest');
   // the 饭桶's pot through its own verb, from the field
   assert.match(src, /from: 'field'/);
   // the 昨夜 card writes `told` once, before any move, and asks 银月 for her words (hersay `lingtian_night`)
@@ -132,7 +130,7 @@ test('the controller: the page-only verbs and the round are named once; a round 
   const page = read('scripts/lingjing.js');
   assert.match(page, /lingtian_night/);
   assert.match(page, /holdUnseen\(\)/);
-  assert.equal(page.match(/setHeld\(/g).length, 2, 'the round is held through the one pass, never its own setHeld');
+  assert.equal(page.match(/setHeld\(/g).length, 2, 'boards are held through the one pass, never their own setHeld');
 });
 
 test('the way in from the 图谱 and the 饭桶 from the field are offered once the field is open', () => {

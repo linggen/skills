@@ -4,7 +4,7 @@
 // every move is a `lingtian` verb at a clock, a visit is the player's, 体力 is spent by the rules and counted off the pool.
 //
 // The player is a profile: when he visits (hours of the local day), what the day's chores are (the spring), how fast his 层 climbs. He is the
-// attentive kind — every visit does all the work there is (clear the bugs by a won round, harvest, water while the 灵泉 holds water, plant the
+// attentive kind — every visit does all the work there is (clear the bugs with a tap, harvest, water while the 灵泉 holds water, plant the
 // oldest seed he has, feed the 狰 what it can still take and sell the rest, open the next patch when he can pay) — so what the sim measures is
 // the field's own numbers, never a lazy hand's. He also buys: one more kind for every three patches (the highest 层 his own reaches, one seed, never so
 // dear that the next patch's price is out of reach) — so the field grows more than the 萝卜 (build step 9b).
@@ -54,7 +54,7 @@ function choresOf(P, now, i, n) {
 export function simulate(content, profile = 'hourly', { days = 30, pace = paceOf(content), start = null } = {}) {
   const P = typeof profile === 'string' ? PROFILES[profile] : profile;
   let s = start ?? pastYaoyuan(content);
-  const rows = [], log = { moves: 0, watered: 0, visits: 0, visitsWork: 0, stamina: 0, sold: 0, earned: 0, bought: 0, spent: 0, seedAt: [], kinds: {}, firstAge: {}, patchAt: [], zheng: [], bugsWon: 0, fed: 0, ripened: 0 };
+  const rows = [], log = { moves: 0, watered: 0, visits: 0, visitsWork: 0, stamina: 0, sold: 0, earned: 0, bought: 0, spent: 0, seedAt: [], kinds: {}, firstAge: {}, patchAt: [], zheng: [], bugsCleared: 0, fed: 0, ripened: 0 };
   let now = START, quests = [];
   const call = args => {
     const out = VERBS.lingtian(s, content, { now, quests }, args);
@@ -74,14 +74,12 @@ export function simulate(content, profile = 'hourly', { days = 30, pace = paceOf
       s.stamina = 100; s.stamina_at = now.toISOString(); delete s.resting;
       let moves = 0;
       const doit = args => { const r = call(args); if (r.ok) moves += 1; return r; };
-      // 1. bugs: a won round
+      // 1. bugs: one tap each (Hanli 2026-12-15: 「灵田里捉虫, 不要小游戏」)
       for (let guard = 0; guard < 20; guard++) {
         const b = look().patches.find(p => p.bugs);
         if (!b) break;
-        const open = call({ action: 'bugs', patch: b.i });
-        if (!open.ok) break;
-        const r = call({ action: 'bugs', patch: b.i, caught: open.round.level.need });
-        if (r.ok) { moves += 1; log.bugsWon += 1; } else break;
+        const r = call({ action: 'bugs', patch: b.i });
+        if (r.ok) { moves += 1; log.bugsCleared += 1; } else break;
       }
       // 2. harvest what is ripe
       for (const p of look().patches.filter(p => p.ripe)) {
@@ -131,7 +129,7 @@ if (process.argv[1] === new URL(import.meta.url).pathname) {
   const content = loadContent();
   for (const name of process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(PROFILES)) {
     const r = simulate(content, name);
-    console.log(`── ${name}: ${r.log.visits} visits, ${r.log.visitsWork} with work, ${r.log.moves} moves, 体力 ${r.log.stamina} (${(r.log.stamina / Math.max(1, r.log.visitsWork)).toFixed(2)} a visit with work), earned ${Math.round(r.log.earned)}, bought ${r.log.bought} seeds for ${r.log.spent}, bugs won ${r.log.bugsWon}`);
+    console.log(`── ${name}: ${r.log.visits} visits, ${r.log.visitsWork} with work, ${r.log.moves} moves, 体力 ${r.log.stamina} (${(r.log.stamina / Math.max(1, r.log.visitsWork)).toFixed(2)} a visit with work), earned ${Math.round(r.log.earned)}, bought ${r.log.bought} seeds for ${r.log.spent}, bugs won ${r.log.bugsCleared}`);
     console.log('kinds grown (first harvest day):', JSON.stringify(r.log.kinds));
     console.log(`waters ${r.log.watered}`, 'first of an 年份:', JSON.stringify(r.log.firstAge), '\npatches opened:', JSON.stringify(r.log.patchAt));
     for (const row of r.rows.filter((_, i) => i % 3 === 0 || i === r.rows.length - 1)) console.log(JSON.stringify(row));

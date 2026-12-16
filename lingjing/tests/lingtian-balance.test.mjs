@@ -19,8 +19,7 @@ test('no world file holds a number the master derives, and none is a placeholder
   const lt = file('lingtian.json');
   assert.equal(lt._placeholder, undefined);
   for (const k of ['speed', 'water', 'harvest', 'spring', 'mastery', 'seed', 'sell']) assert.equal(lt[k], undefined, `lingtian.json ${k}`);
-  for (const k of ['chance', 'from', 'to', 'slow']) assert.equal(lt.bugs[k], undefined, `bugs.${k}`);
-  for (const k of ['limit', 'need_share', 'bonus', 'bonus_max']) assert.equal(lt.bugs.round[k], undefined, `bugs.round.${k}`);
+  assert.equal(lt.bugs, undefined, 'bugs are derived whole (the round went 2026-12-15)');
   assert.ok(lt.land.more.every(r => Object.keys(r).join() === 'soil'), 'a patch row is its soil: level and price are derived');
   assert.ok(lt.first.seeds.every(s => s.n === undefined), 'how many seeds he starts with is derived');
   for (const k of ['exp', 'need', 'tired_hours']) assert.equal(lt.zheng[k], undefined, `zheng.${k}`);

@@ -22,8 +22,7 @@ const content = loadContent();
 const T = content.lingtian;
 const START = new Date(2026, 9, 25, 9, 0);
 // The numbers lingtian.json no longer writes: balance.json `lingtian` derives them (tools/master.mjs lingtianOf) and content.mjs lays them on.
-const DERIVED = ['first.seeds[].n', 'speed.soil', 'speed.neighbour', 'water.hours', 'water.boost', 'bugs.chance', 'bugs.from', 'bugs.to', 'bugs.slow', 'bugs.round.limit', 'bugs.round.need_share',
-  'bugs.round.bonus', 'bugs.round.bonus_max', 'harvest.seed_back', 'mastery.need[]', 'land.more[].level', 'land.more[].minutes', 'spring.start', 'spring.cap', 'spring.per_water', 'spring.other',
+const DERIVED = ['first.seeds[].n', 'speed.soil', 'speed.neighbour', 'water.hours', 'water.boost', 'bugs.chance', 'bugs.from', 'bugs.to', 'bugs.slow', 'harvest.seed_back', 'mastery.need[]', 'land.more[].level', 'land.more[].minutes', 'spring.start', 'spring.cap', 'spring.per_water', 'spring.other',
   'seed.minutes_per_hour', 'sell.minutes_per_hour', 'sell.age_mult', 'zheng.exp.per_ceng', 'zheng.exp.age_mult', 'zheng.exp.favourite_mult', 'zheng.need.base', 'zheng.need.per_layer', 'zheng.seal.per_herb', 'zheng.seal.full',
   'zheng.tired_hours', 'zheng.card.per_ceng.atk', 'zheng.card.per_ceng.hp', 'zheng.seal.gives.火.atk', 'zheng.seal.gives.木.hp', 'zheng.seal.gives.水.draw', 'zheng.seal.gives.金.damage',
   'zheng.seal.gives.土.taunt', 'night.dawn_hour', 'night.tend_after', 'night.eat_max_age'];
@@ -189,8 +188,8 @@ const refused = (c, s, now, args) => {
 };
 const patchAt = (c, s, now, i) => VERBS.lingtian(s, c, ctx(now), {}).result.lingtian.patches[i];
 const plant = (c, s, now, patch, id = 'luobo') => move(c, s, now, { action: 'plant', patch, id });
-/* The bug round, settled the way the page does (build step 6): `caught` a number — or all of it (a round won, the bonus). */
-const clearBugs = (c, s, now, patch, caught = 99) => move(c, s, now, { action: 'bugs', patch, caught });
+/* Bugs go by one tap, a move like the others (Hanli 2026-12-15: 「灵田里捉虫, 不要小游戏」). */
+const clearBugs = (c, s, now, patch) => move(c, s, now, { action: 'bugs', patch });
 const ms = d => d.getTime();
 
 test('he is at 练气一层 past wm-yaoyuan: the 萝卜 (层 1) can be planted', () => {
@@ -346,7 +345,7 @@ test('bugs come by the clock, slow the herb until cleared, and never kill it; th
   assert.equal(refused(ALLBUGS, s, new Date(bugAt + 1000), { action: 'water', patch: 0 }).refused, 'bugs');
   // cleared: the growth so far kept, full speed again — sooner than leaving them, later than none
   const clearAt = new Date(bugAt + HOUR_MS);
-  const cleared = clearBugs(NOBUGS, s, clearAt, 0, 0); // no new bugs rolled: the time is exact
+  const cleared = clearBugs(NOBUGS, s, clearAt, 0); // no new bugs rolled: the time is exact
   const c = cleared.lingtian.patches[0];
   assert.equal(c.cleared_at, clearAt.toISOString());
   assert.ok(Math.abs(c.grown - (grown + speed * T.bugs.slow)) < 1e-9, 'one slow hour banked');
@@ -354,7 +353,7 @@ test('bugs come by the clock, slow the herb until cleared, and never kill it; th
   const after = ms(ripeAt(NOBUGS, c));
   assert.ok(after < ripeMs && after > ms(ripeAt(NOBUGS, clean)));
   // the next bugs are rolled from the clearing, never before it
-  const again = clearBugs(ALLBUGS, s, clearAt, 0, 0).lingtian.patches[0];
+  const again = clearBugs(ALLBUGS, s, clearAt, 0).lingtian.patches[0];
   assert.ok(Date.parse(again.bug_at) >= ms(clearAt) && c.bug_at === null);
   // never cleared, never killed: it ripens slowly and is harvested
   assert.equal(patchAt(ALLBUGS, s, hours(1000), 0).ripe, true);
@@ -370,7 +369,7 @@ test('nothing ever wilts: after 1000 hours every herb is whole, ripe herbs wait,
   assert.deepEqual([p.bugs, p.ripe, p.ripe_at], [true, false, null], 'a standing-still herb is still there, waiting for the clearing');
   // cleared (the next roll is turned off, so the outcome does not hang on a hash): it is whole and ripens after
   const CALM = withT({ bugs: { ...T.bugs, chance: 0, slow: 0 } });
-  const cleared = clearBugs(CALM, s, late, 0, 0);
+  const cleared = clearBugs(CALM, s, late, 0);
   assert.equal(patchAt(CALM, cleared, late, 0).herb.id, 'luobo');
   assert.ok(ripeAt(CALM, cleared.lingtian.patches[0]) > late);
   // and the ordinary herb 1000 hours on
@@ -406,8 +405,8 @@ test('sell: the basket\'s herbs go for 灵石 through `wealth`, by the herb\'s �
   assert.equal(refused(NOBUGS, out.state, START, { action: 'sell', id: 'luobo' }).refused, 'none');
 });
 
-/* ── Step 2c+3, the visit rule (Hanli 2026-12-15 「按你说的, 活干完自然结束, 不要倒计时」): every move — plant, water, the bug
-   round, harvest — costs 1 体力 through the pool's one door (core.mjs spendStamina); sell costs nothing; no timer anywhere. ── */
+/* ── Step 2c+3, the visit rule (Hanli 2026-12-15 「按你说的, 活干完自然结束, 不要倒计时」): every move — plant, water, clearing
+   the bugs (one tap), harvest — costs 1 体力 through the pool's one door (core.mjs spendStamina); sell costs nothing; no timer anywhere. ── */
 const pool = (n, over = {}) => stood({ stamina: n, stamina_at: START.toISOString(), ...over });
 const cost1 = (c, s, now, args) => {
   const out = move(c, s, now, args);
@@ -415,13 +414,13 @@ const cost1 = (c, s, now, args) => {
   return out;
 };
 
-test('the visit rule: plant, water, the bug round and harvest cost 1 体力 each; sell and a look cost none; the rule is rewards.json\'s `lingtian` and `lingtian_bugs` costs', () => {
+test('the visit rule: plant, water, clearing the bugs and harvest cost 1 体力 each; sell and a look cost none; the rule is rewards.json\'s `lingtian` cost', () => {
   assert.equal(content.rewards.stamina.cost.lingtian, 1);
-  assert.equal(content.rewards.stamina.cost.lingtian_bugs, 1);
+  assert.equal(content.rewards.stamina.cost.lingtian_bugs, undefined, 'the bug round and its own cost are gone');
   let s = cost1(ALLBUGS, pool(50), START, { action: 'plant', patch: 0, id: 'luobo' });
   s = cost1(ALLBUGS, s, START, { action: 'water', patch: 0 });
   const bugAt = new Date(Date.parse(s.lingtian.patches[0].bug_at) + 1000);
-  s = cost1(NOBUGS, s, bugAt, { action: 'bugs', patch: 0, caught: 0 });
+  s = cost1(NOBUGS, s, bugAt, { action: 'bugs', patch: 0 });
   s = cost1(NOBUGS, s, hours(100), { action: 'harvest', patch: 0 });
   assert.equal(s.stamina, 46);
   const before = s.stamina;

@@ -590,8 +590,8 @@ export function lingtianBrief(content, state, now, quests = []) {
 const ACTIONS = { look, told, plant, water, bugs, harvest, sell, buy, hasten, expand, feed };
 const READS = ['look', 'told']; // the actions that work no field: they act on the save as it is, the night not settled
 
-/* Lingtian — `look`, `plant --patch=<i> --id=<herb> [--age=<n>]`, `water --patch=<i>`, `bugs --patch=<i>` (the page's: opens the
-   bug round) and `bugs --patch=<i> --caught=<n>` (settles it), `harvest --patch=<i>`, `sell --id=<herb> [--age=<n>] [--n=<n>|all]`, `buy --id=<herb> [--n=<n>]` (seeds of a kind at 当年, for 灵石), `hasten --patch=<i>` (a 催生丹 from the bag lifts the herb there one 年份), `expand` (open the next patch), `feed --id=<herb> [--age=<n>] [--n=<n>|all]` (a herb of the basket to the 狰) or `feed --yaodan` (a 妖丹 from the bag at a realm line), `told` (the day's 昨夜 card was shown). Refused `not-yet`, with the table's line, before
+/* Lingtian — `look`, `plant --patch=<i> --id=<herb> [--age=<n>]`, `water --patch=<i>`, `bugs --patch=<i>` (clears its
+   bugs, one tap), `harvest --patch=<i>`, `sell --id=<herb> [--age=<n>] [--n=<n>|all]`, `buy --id=<herb> [--n=<n>]` (seeds of a kind at 当年, for 灵石), `hasten --patch=<i>` (a 催生丹 from the bag lifts the herb there one 年份), `expand` (open the next patch), `feed --id=<herb> [--age=<n>] [--n=<n>|all]` (a herb of the basket to the 狰) or `feed --yaodan` (a 妖丹 from the bag at a realm line), `told` (the day's 昨夜 card was shown). Refused `not-yet`, with the table's line, before
    the field is his. */
 export function lingtian(state, content, ctx, args = {}) {
   const t = tableOf(content);
