@@ -55,7 +55,7 @@ test('page command writes only its field and undo does not erase it', () => {
   try {
     fs.writeFileSync(path.join(dir, 'state.json'), JSON.stringify(joined()));
     const cli = (...args) => {
-      const p = spawnSync(process.execPath, [path.resolve('lingjing/scripts/rules.mjs'), ...args], { encoding: 'utf8', env: { ...process.env, LINGJING_DATA: dir, LINGJING_NOW: now.toISOString() } });
+      const p = spawnSync(process.execPath, [path.resolve(import.meta.dirname, '../scripts/rules.mjs'), ...args], { encoding: 'utf8', env: { ...process.env, LINGJING_DATA: dir, LINGJING_NOW: now.toISOString() } });
       assert.equal(p.status, 0, p.stderr); return JSON.parse(p.stdout.trim().split('\n').at(-1));
     };
     const q = cli('look').xinshi;
