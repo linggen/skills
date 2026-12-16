@@ -145,7 +145,7 @@ Spells won from a fight follow one rule: the beast was fighting with it, and he 
 
 | Card | Does | 出处 | |
 |---|---|---|---|
-| zheng 狰 | 2费 2/2, 护主: heals his lead 1 each turn (its 灵田 stage rows: 2 from 灵兽; since 2026-12-16, was 入阵 draw) | 第四回 wm-yaoyuan: 小狰 follows him (won with a 萝卜) | 书 |
+| zheng 狰 | 2费 2/2, 舔伤 (guardMaster): heals his lead 1 each turn (its 灵田 stage rows: 2 from 灵兽; since 2026-12-16, was 入阵 draw) | 第四回 wm-yaoyuan: 小狰 follows him (won with a 萝卜) | 书 |
 | gui 蛫 | 3费 2/5 护主 | Not tamed in the book (it is the 门闩). Comes only through the 踏马符 jump, 第五回 | 书 |
 | liuzu 六足犬 | 1费 1/2 | won from 从从 (后山崖顶); its plate. Was 衔石 (精卫's bird) until 2026-10-27 — 衔石 is now 精卫's foe card | 游戏 |
 | houer 猴儿 | 2费 2/2 | won from 猕猴. Was 雷仆 until 2026-10-27 — 雷仆 is now 雷神's foe card | 游戏 |

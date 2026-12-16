@@ -67,9 +67,9 @@ test('护主 stops at his full 血 (a 2 on 1 short heals 1, on full heals nothin
 });
 
 test('the card says it, zh and en', () => {
-  assert.equal(sayEffect(ROW.zheng, { lang: 'zh' }), '护主：每轮回 1 血');
-  assert.equal(sayEffect(ROW['zheng-guang'], { lang: 'zh' }), '护主：每轮回 2 血');
-  assert.equal(sayEffect(ROW.zheng, { lang: 'en' }), 'Guards: +1 HP each turn');
+  assert.equal(sayEffect(ROW.zheng, { lang: 'zh' }), '舔伤：每轮回 1 血');
+  assert.equal(sayEffect(ROW['zheng-guang'], { lang: 'zh' }), '舔伤：每轮回 2 血');
+  assert.equal(sayEffect(ROW.zheng, { lang: 'en' }), 'Licks wounds: +1 HP each turn');
   assert.equal(sayEffect(ROW['zheng-wild'], { lang: 'zh' }), '入阵：抽 1 张');
 });
 
