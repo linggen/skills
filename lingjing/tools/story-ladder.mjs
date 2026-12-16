@@ -13,10 +13,12 @@
 //     it plus (T − that level) ÷ (slots left), at least one — 1:1 while the ladder is as long as the story, every other level
 //     where it is longer, and what a blocked stretch (beasts not yet shown) left over is shared by the slots after it. A slot
 //     takes the first allowed level at or past its aim, else the next allowed past the one before it. The last takes T.
-//   - A slot with no new level allowed where it stands leaves the story (`story.cut`: the scene walks on, no stand-in board).
+//   - No kept slot is cut: where the story crowds slots into a stretch the later slots would otherwise run out of levels, the
+//     stretch takes the levels its slots need first (`latest` below), and a slot no level can fit stops the tool with an error. A
+//     slot already cut (`story.cut`: the scene walks on, no stand-in board) takes no seat on the ladder and never comes back.
 //
 //   node tools/story-ladder.mjs           print the map
-//   node tools/story-ladder.mjs --write   write `lv` / `cut` into worlds/jiuding/levels.json (then run levels-table --write)
+//   node tools/story-ladder.mjs --write   write `lv` into worlds/jiuding/levels.json (then run levels-table --write)
 import fs from 'node:fs';
 import { loadContent } from '../scripts/content.mjs';
 import { newState, phaseScale } from '../scripts/state.mjs';
@@ -30,8 +32,9 @@ const HERE = new URL('..', import.meta.url).pathname;
 const read = (p) => JSON.parse(fs.readFileSync(`${HERE}worlds/jiuding/${p}`, 'utf8'));
 const OUT = `${HERE}worlds/jiuding/levels.json`;
 
-/** Every series slot of the story: still to be placed (`deal: "series"`), or placed here (`_ladder`, a note levels-table carries). */
-export const slotsOf = (content, game) => (content.levels?.levels ?? []).filter((r) => r.game === game && r.story?.task
+/** Every KEPT series slot of the story: still to be placed (`deal: "series"`), or placed here (`_ladder`, a note levels-table carries).
+ *  A slot already cut (`story.cut`, by this tool's first run or by hand) is history: it takes no seat on the ladder and never revives. */
+export const slotsOf = (content, game) => (content.levels?.levels ?? []).filter((r) => r.game === game && r.story?.task && !r.story.cut
   && (r.deal === 'series' || r._ladder));
 
 /** The 图谱's context the realm lock reads (as the levels table's tests build it). */
@@ -43,7 +46,7 @@ export function lockContext(table) {
     ladder: read('ladder.json'), tasks, levels: read('levels.json'), fights: read('levels/kapai.json') });
 }
 
-/** The map for one series: [{ row, hui, lv | null (cut) }] in reading order. */
+/** The map for one series: [{ row, hui, lv }] in reading order, one ladder level each. */
 export function ladderMap(content, game, { table, now = new Date(2026, 11, 9), lock = lockContext(table) } = {}) {
   const spec = seriesOf(content, game), scale = phaseScale(content), rank = (id) => scale.findIndex((p) => p.id === id);
   const uses = new Map((content.levels?.levels ?? []).filter((r) => r.game === game).map((r) => [r.level, r.uses ?? {}]));
@@ -68,15 +71,18 @@ export function ladderMap(content, game, { table, now = new Date(2026, 11, 9), l
     s.allowed = ladder.map((l, i) => ((uses.get(l.id)?.beasts ?? []).every((b) => beastOpen(content, state, b)) && fits(l) ? i : -1)).filter((i) => i >= 0);
   }
   const n = slots.length, T = slots.at(-1).allowed.at(-1);
+  // `latest[k]`: the last level slot k may take and still leave a level, in order, for every slot after it. No kept slot is cut:
+  // a stretch the story crowds (古四's slots, the beasts not yet shown) takes the levels its slots need before any later aim does.
+  const latest = new Array(n);
+  for (let k = n - 1; k >= 0; k -= 1) latest[k] = slots[k].allowed.filter((i) => k === n - 1 || i < latest[k + 1]).at(-1);
   let last = -1;
   slots.forEach((s, k) => {
-    const aim = k === 0 ? 0 : last + Math.max(1, Math.round((T - last) / (n - k))), past = s.allowed.filter((i) => i > last);
-    const pick = k === n - 1 && past.includes(T) ? T : past.find((i) => i >= aim) ?? past[0];
-    s.at = pick ?? null;
-    if (pick != null) last = pick;
+    if (latest[k] == null) throw new Error(`${game}: no ladder level left for the slot ${s.row.id} (${s.hui ? huiTag(s.hui) : '?'}) — a slot never leaves the story here`);
+    const aim = k === 0 ? 0 : last + Math.max(1, Math.round((T - last) / (n - k))), past = s.allowed.filter((i) => i > last && i <= latest[k]);
+    s.at = k === n - 1 && past.includes(T) ? T : past.find((i) => i >= aim) ?? past.at(-1);
+    last = s.at;
   });
-  return slots.map((s) => ({ row: s.row, hui: s.hui ? huiTag(s.hui) : '?', lv: s.at == null ? null : s.ladder[s.at].id, grade: s.at == null ? null : s.ladder[s.at].grade, index: s.at,
-    behind: s.at != null && s.behind(s.ladder[s.at]) }));
+  return slots.map((s) => ({ row: s.row, hui: s.hui ? huiTag(s.hui) : '?', lv: s.ladder[s.at].id, grade: s.ladder[s.at].grade, index: s.at, behind: s.behind(s.ladder[s.at]) }));
 }
 
 // 格斗's 心魔 slots stay dealt by his realm: the shadow is 「另一个沈小满, 按境界一重重来」 — his own realm is the point.
@@ -87,7 +93,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const maps = Object.fromEntries(LADDER_GAMES.map((g) => [g, ladderMap(content, g, { table })]));
   for (const [g, m] of Object.entries(maps)) {
     console.log(`== ${g}`);
-    for (const s of m) console.log(`${s.hui}\t${s.row.level}\t${s.lv == null ? 'CUT' : `${s.index + 1}. ${s.lv} (${s.grade})${s.behind ? ' held' : ''}`}`);
+    for (const s of m) console.log(`${s.hui}\t${s.row.level}\t${s.index + 1}. ${s.lv} (${s.grade})${s.behind ? ' held' : ''}`);
   }
   if (process.argv.includes('--write')) {
     let text = fs.readFileSync(OUT, 'utf8');
@@ -96,10 +102,8 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       if (!line) throw new Error(`no row ${s.row.id}`);
       const row = JSON.parse(line.trim().replace(/,$/, ''));
       delete row.deal; delete row.lv; delete row.realm_hold;
-      const placed = { ...row, ...(s.lv ? { lv: s.lv } : {}), _ladder: s.lv ? 'plays the ladder in order (tools/story-ladder.mjs)' : 'left the story: no new ladder level here (tools/story-ladder.mjs)' };
+      const placed = { ...row, lv: s.lv, _ladder: 'plays the ladder in order (tools/story-ladder.mjs)' };
       if (s.behind) placed.realm_hold = 'the story plays its ladder in order (tools/story-ladder.mjs)';
-      placed.story = { ...row.story, ...(s.lv ? {} : { cut: true }) };
-      if (s.lv) delete placed.story.cut;
       text = text.replace(line, line.replace(line.trim().replace(/,$/, ''), JSON.stringify(placed)));
     }
     fs.writeFileSync(OUT, text);

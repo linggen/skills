@@ -155,6 +155,9 @@ import { promisify } from 'node:util';
 // 10 守墙关 slots placed or left the story (`story.cut`), the 抽屉 section and 留 gone, four games and the jinchat chats retired, the trimmed 古1–古9
 // boards): by tools/arcade-page.mjs as below, every cell. Not compared token by token — checked: no `undefined` · `NaN` · `[object` on any page, the
 // 待分级 count equal (8, the story's builder view), cards game 543 → 471 · story 201 → 185, the 抽屉 section's details gone.
+// Captured again (all four views) at the story ladder's regrade (2026-12-16): eight 守墙关 · 撒豆布阵 levels back in the grade band they held before
+// the 野猪 swap (`difficulty` with `wall` / `dps` set so the human hand's wall left holds), the ladder re-read in the story's order with no slot
+// cut — compared hunk by hunk: only which level a 古 slot plays moved (the cards' 古N tags, the play links, the chips of the levels that changed place).
 const run = promisify(execFile);
 const TOOL = new URL('../tools/arcade-page.mjs', import.meta.url).pathname;
 // A visiting shop's play link moves the clock to the shop's next day (`&days=N`, arcade-board.js visitDays): N turns on today's
