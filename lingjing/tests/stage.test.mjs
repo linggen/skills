@@ -350,8 +350,8 @@ test('nothing to tap: the footer names what waits — 「还有：夫诸 · 图�
   assert.doesNotMatch(foot, /queueMore/);
 });
 
-/* The errands where a scene card stands are among its choices (Hanli, 2026-10-14: 外门's 修屋顶
-   and 药园巡夜 sat behind every scene card — the 2 stones for wm-mijing's 交钱 never earnable). */
+/* The errands where a scene card stands are among its choices (Hanli, 2026-10-14: 外门's errands
+   (药园巡夜, once 修屋顶 too) sat behind every scene card — the 2 stones for wm-mijing's 交钱 never earnable). */
 test('外门 · wm-ahe: the errands are buttons among the scene\'s choices, taken by the card\'s own 接下, and the way on still works', async () => {
   const fs = await import('node:fs');
   const { loadContent } = await import('../scripts/content.mjs');
@@ -362,20 +362,20 @@ test('外门 · wm-ahe: the errands are buttons among the scene\'s choices, take
   const s = doc.state ?? doc;
   const l = look(s, content, ctx);
   assert.equal(l.scene.id, 'wm-ahe');
-  assert.ok(l.offers.length >= 2, 'the outer court has errands here');
+  assert.ok(l.offers.length >= 1, 'the outer court has an errand here');
   assert.ok(!l.stage.some(c => c.card === 'offer'), 'no errand card queued behind the scene card');
   const acts = panelActsHtml({ look: l, words: WORDS.zh });
   for (const o of l.offers) assert.match(acts, new RegExp(`data-do="take" data-id="${o.id}">接下差事：${o.title}<`), o.title);
   assert.match(acts, /data-panel-exit="owe"/, 'the scene\'s own ways on stand beside them');
-  assert.match(panelActsHtml({ look: l, words: WORDS.zh }, { inBox: true }), /接下差事：修屋顶/, 'in the box too, where the choices come up');
+  assert.match(panelActsHtml({ look: l, words: WORDS.zh }, { inBox: true }), /接下差事：药园巡夜/, 'in the box too, where the choices come up');
   assert.match(panelActsHtml({ look: l, words: WORDS.en }), /Take the errand: /);
   // 接下 — the card's verb — takes it, and it leaves the choices
-  const roof = l.offers.find(o => o.title === '修屋顶');
+  const roof = l.offers.find(o => o.title === '药园巡夜');
   const took = quest(s, content, ctx, { action: 'take', id: roof.id });
   assert.equal(took.result.ok, true, JSON.stringify(took.result));
   const after = look(took.state, content, ctx);
-  assert.ok(!after.offers.some(o => o.id === roof.id));
-  assert.doesNotMatch(panelActsHtml({ look: after, words: WORDS.zh }), /修屋顶/);
+  assert.ok(!(after.offers ?? []).some(o => o.id === roof.id));
+  assert.doesNotMatch(panelActsHtml({ look: after, words: WORDS.zh }), /接下差事：药园巡夜/);
   // …and the way on is untouched (once 阿禾's board, 分开, is played: 2026-12-10)
   const on = resolve({ ...took.state, tasks: { ...took.state.tasks, 'ahe-fenkai': { status: 'done' } } }, content, ctx, { exit: 'owe' });
   assert.equal(on.result.ok, true, JSON.stringify(on.result));

@@ -1332,12 +1332,6 @@
         "weight": 1
       },
       {
-        "id": "pintu",
-        "room": "jiguan",
-        "task": "mijing-jiguan-pintu",
-        "weight": 1
-      },
-      {
         "id": "wuziqi",
         "room": "zhen",
         "task": "mijing-zhen-wuziqi",

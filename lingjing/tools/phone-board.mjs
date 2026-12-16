@@ -55,23 +55,6 @@ export function itemArt() {
   return [...new Set(rows.map((r) => r.art).filter((a) => typeof a === 'string' && fs.existsSync(path.join(SKILL, 'worlds/jiuding', a))).map((a) => `worlds/jiuding/${a}`))];
 }
 
-/** The pictures a game's row keeps in its picture table (games.json `pics`: 拼图's places and errands, rules/board-pics.mjs) —
-    a board kit entry whose `pics` names `table` carries them, so a place's 拼图 on the phone is its own painting. */
-export function tableArt(game) {
-  const rows = JSON.parse(fs.readFileSync(path.join(SKILL, 'worlds/jiuding/games.json'), 'utf8')).games ?? [];
-  const table = rows.find((r) => r.id === game && r.pics)?.pics ?? {};
-  return [...new Set([...Object.values(table.places ?? {}), ...Object.values(table.errands ?? {})].map((r) => r.src).filter((f) => typeof f === 'string' && fs.existsSync(path.join(SKILL, f))))];
-}
-
-/** The 秘境探险 重's paintings (mijing.json `tiers[].backdrop`): the picture a 机关 拼图 room deals (rules/mijing.mjs
-    mijingRow `pics`) — a board kit entry with `pics` naming `mijing` carries them, so the phone's 拼图 is never blank. */
-export function mijingArt() {
-  const file = path.join(SKILL, 'worlds/jiuding/mijing.json');
-  if (!fs.existsSync(file)) return [];
-  const tiers = JSON.parse(fs.readFileSync(file, 'utf8')).tiers ?? [];
-  return [...new Set(tiers.map((t) => t.backdrop).filter((a) => typeof a === 'string' && fs.existsSync(path.join(SKILL, 'worlds/jiuding', a))).map((a) => `worlds/jiuding/${a}`))];
-}
-
 /** What the phone's packs leave out, by two rules (never by a list of names):
     - a paint source: anything inside a `src` folder under an `art` folder (art/items-comic/src holds the files the
       finished pictures are cut from; no page loads them, only the finished pictures beside them);
@@ -102,9 +85,6 @@ export function boardFiles(game = 'shouqiang') {
   }
   if (g.art === 'auto') for (const f of pieceArt(g.module)) all.add(path.join(SKILL, f));
   if (g.art === 'cards') for (const f of fightArt()) all.add(path.join(SKILL, f));
-  const pics = [g.pics ?? []].flat();
-  if (pics.includes('mijing')) for (const f of mijingArt()) all.add(path.join(SKILL, f));
-  if (pics.includes('table')) for (const f of tableArt(game)) all.add(path.join(SKILL, f));
   for (const f of g.exclude ?? []) all.delete(path.join(SKILL, f));
   for (const f of [...KIT.shared, ...(g.css ?? []), ...(g.files ?? [])]) {
     const file = path.join(SKILL, f);

@@ -69,7 +69,7 @@ test('gating: he roams every 观 place; below the mountain is refused with the r
 test('errands: the east wall offers the 观\'s chores and the tags below the mountain; nothing beyond his realm', () => {
   const s = must(move, roaming(), { place: 'zhishi' });
   const ids = look(s, content, ctx()).offers.map((o) => o.id);
-  for (const id of ['guan-chaifang-wood', 'guan-fantang-zhengti', 'guan-zhishi-ledger', 'guan-cangjing-shai', 'xu-dushu-boat', 'xu-elder-herb', 'xu-yunlong-herbs']) assert.ok(ids.includes(id), `${id} in ${ids}`);
+  for (const id of ['guan-chaifang-wood', 'guan-zhishi-ledger', 'guan-cangjing-shai', 'xu-dushu-boat', 'xu-elder-herb', 'xu-yunlong-herbs']) assert.ok(ids.includes(id), `${id} in ${ids}`);
   assert.ok(!ids.includes('xu-lvliang-look'), '吕梁洪 is beyond 练气 — its tag waits');
   // chores pay 灵石, the night's work 修为 (the numbers are the economy's)
   const all = content.quests;

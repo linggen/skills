@@ -99,11 +99,11 @@ test('outside the gated scene: no board stands to pay first, so the wall\'s erra
 
 test('an errand ready here: 交差 first, the stage quest met too', () => {
   let s = gate146();
-  s = quest(s, plain, ctx(), { action: 'take', id: 'xu-waimen-roof' }).state;
-  s = { ...s, quests: { ...s.quests, 'xu-waimen-roof': { ...s.quests['xu-waimen-roof'], have: { 0: 1 } } } };
+  s = quest(s, plain, ctx(), { action: 'take', id: 'xu-yaoyuan-shouye' }).state;
+  s = { ...s, quests: { ...s.quests, 'xu-yaoyuan-shouye': { ...s.quests['xu-yaoyuan-shouye'], have: { 0: 1 } } } };
   const l = look(s, plain, ctx());
-  assert.deepEqual(l.home.next, { kind: 'turnin', id: 'xu-waimen-roof', title: '修屋顶' });
-  assert.match(html(l), /data-do="turn" data-id="xu-waimen-roof"[^>]*>交差 · 修屋顶</);
+  assert.deepEqual(l.home.next, { kind: 'turnin', id: 'xu-yaoyuan-shouye', title: '药园巡夜' });
+  assert.match(html(l), /data-do="turn" data-id="xu-yaoyuan-shouye"[^>]*>交差 · 药园巡夜</);
   assert.ok(l.home.todo.some((r) => r.kind === 'ready' && r.n === 1));
   const met = look({ ...s, progress: NEED1 }, plain, ctx());
   assert.equal(met.home.gate, null, 'met: no bar to fill');
@@ -117,7 +117,7 @@ test('an errand ready here: 交差 first, the stage quest met too', () => {
 
 test('nothing left here today: the errands done — the next thing is elsewhere or to take; the bar still counts its boards', () => {
   let s = gate146();
-  for (const id of ['xu-waimen-roof', 'xu-yaoyuan-shouye']) s = quest(s, plain, ctx(), { action: 'take', id }).state;
+  for (const id of ['xu-yaoyuan-shouye']) s = quest(s, plain, ctx(), { action: 'take', id }).state;
   s = { ...s, quests: Object.fromEntries(Object.entries(s.quests).map(([id, q]) => [id, { ...q, done_at: NOW.toISOString() }])) };
   const l = look(s, plain, ctx());
   assert.ok(['take', 'go', 'seclude'].includes(l.home.next.kind), JSON.stringify(l.home.next));
@@ -237,7 +237,7 @@ test('观里的事: a lit happening is the 下一步 (place · who · 去) ahead
   assert.ok(now, 'a happening is lit in some 时辰 of the day');
   const l = { ...look(s, content, { now, quests: [] }) };
   const bare = { ...l, offers: [], book: [], work: null, stage_quest: null, waypoint: null, aside: null, fight: null, seclusion: null, place: { ...l.place, encounter: null }, tasks: (l.tasks ?? []).filter((t) => !t.practice) };
-  const errand = { id: 'e1', title: '修屋顶', ready: false, chore: false, where: { id: bare.place.id } };
+  const errand = { id: 'e1', title: '药园巡夜', ready: false, chore: false, where: { id: bare.place.id } };
   const nextOf = (kept, c = content) => homeOf(c, s, kept, now).next;
   const lit = nextOf(bare);
   assert.equal(lit.kind, 'happening', JSON.stringify(lit));

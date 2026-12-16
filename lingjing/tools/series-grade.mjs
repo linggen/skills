@@ -30,7 +30,6 @@ import { parseLayout, solve, fewestOf, rulesOf } from '../scripts/games/huarong.
 import { chartOf as qinChart, clockOf as qinClock, readTune } from '../scripts/games/fuqin.js';
 import { rulesOf as fighterRules } from '../scripts/games/fighter/core.js';
 import { kitTable, loadOf } from './td-story.mjs';
-import { piecesOf } from '../scripts/games/pintu.js';
 
 const FILE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../worlds/jiuding/games.json');
 
@@ -48,11 +47,6 @@ const FILE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../worl
    - `moves` (华容道): the fewest moves out of its layout (games/huarong.js solve): a series level's `grid` under its rules
      (fewestOf: the pinned block, the door, the second person, ice, the beam, the tide), or — a story board's own level, with
      layouts — the most of those it deals at its first difficulty.
-   - `pieces` (拼图): the pieces to set right — those out of place (every free one, or two a traded pair) and those turned —
-     twice that where the picture beside the board is put away after a look (`peek`: each piece found by its edges, not by the
-     picture), a quarter more where it fades as he works (`fade`, 石室四壁), and ten for each 锔钉 (锔: where each goes is
-     reckoned across every crack) — games/pintu.js piecesOf. The incense (`par`) is not counted: every level past 练气零层
-     burns one (games/pintu.js).
    - `room` (砸寨's 柴房): one pull in how many reaches the level's tightest target — 1 ÷ its room (tools/zhazhai/bot.mjs
      windowOf: the share of a pull grid whose flight reaches the pile a weasel hides in, or a soft spot, clear of all else),
      measured when the bundle is built (games/zhazhai/levels.json) and copied on the registry's level with its `ammo`
@@ -112,7 +106,6 @@ export const SCORES = {
   per_second: (level, els) => Math.round((1000 * els.length * level.bpm) / (60 * level.len)) / 1000,
   rival: rivalScore,
   moves: level => (level.layouts ? Math.max(...(level.layouts[1] ?? Object.values(level.layouts)[0]).map(g => movesOf(g, level))) : fewestOf(level)),
-  pieces: piecesOf,
   room: level => r3(1 / level.room),
   marks_a_second: (level, els) => r3((els.length * Number(level.bpm) * Number(level.div)) / (60 * String(level.chart).replace(/[\s|]/g, '').length)),
   // to 9 places first: a tie on the half (竹影's 45 in 34 2/7 s, 1.3125) rounds up however the clock's float path lands

@@ -45,7 +45,7 @@ test("the day's boards (兽潮 · the drawer's ladders …), the 秘境's and th
   const day = TASKS.filter((t) => t.kind === 'board' && t.period && live.has(t.game) && !['jieyin'].includes(t.game));
   assert.ok(day.some((t) => t.id === 'shouchao') && day.some((t) => t.id === 'mijing-yue-taiko'), 'the tide and a ladder of the drawer');
   for (const t of day) assert.ok(kitGames().includes(t.game), `${t.id}: ${t.game} is in the kit`);
-  for (const g of ['shoulu', 'sadou', 'huarong', 'wuziqi', 'luoshu', 'pintu', 'kailu']) assert.ok(kitGames().includes(g), `${g} is in the kit`);
+  for (const g of ['shoulu', 'sadou', 'huarong', 'wuziqi', 'luoshu', 'kailu']) assert.ok(kitGames().includes(g), `${g} is in the kit`);
 });
 
 for (const game of kitGames()) {
@@ -157,8 +157,6 @@ test('packs: every file in exactly one, the host page and the table in the commo
   // 第一回 alone was ~17.8 MB). The phone keeps them bundled until ~100 MB (doc/lingjing-phone.md, decided 10-26).
   // 10-27: + the camera 结印's pack (the hand model, ~19 MB).
   // 10-31: + 邹青松's, 九层师兄's and 老井's fighter sheets (~1.3 MB with their faces).
-  // 12-12: + 拼图's own place pictures (games.json pintu `pics`): 藏经阁 · 柴房 · 饭堂 in its pack, 涿鹿 · 江州 · 岐山 · 琅琊台 ·
-  // 淮水渡口 · 广陵 fetched (~4.4 MB; 81 MiB in all).
   assert.ok(bytes < 84 * 1024 * 1024, `all packs ${bytes} B`);
 });
 
@@ -236,12 +234,6 @@ test('every sound a kit board names is in the phone bundle (the bank, the sprite
   }
 });
 
-test('the phone\'s 拼图 carries every 秘境 重\'s painting (a 机关 拼图 room deals its 重\'s backdrop: rules/mijing.mjs mijingRow)', () => {
-  const tiers = JSON.parse(fs.readFileSync(path.join(SKILL, 'worlds/jiuding/mijing.json'), 'utf8')).tiers;
-  const have = new Set(boardFiles('pintu'));
-  for (const t of tiers) assert.ok(have.has(`worlds/jiuding/${t.backdrop}`), `${t.id}: ${t.backdrop}`);
-});
-
 // What the phone's packs leave out (leaveOut): a paint source, and an ogg that has its m4a — by rule, on a tiny fixture.
 test('leaveOut: an ogg with an m4a twin goes, an ogg without one stays, a paint source goes, finished pictures stay', () => {
   const fixture = [
@@ -285,7 +277,7 @@ test('packs leave out a later chapter\'s art and the world JSON the rules hold; 
   const { common, games, fetched, world } = kitPacks();
   const packed = [...common, ...Object.values(games).flat()];
   const later = laterArt();
-  assert.ok(fetched.length > 50, 'a later chapter\'s art is fetched');
+  assert.ok(fetched.length > 40, 'a later chapter\'s art is fetched');
   for (const f of fetched) {
     assert.ok(f.pack.startsWith('ch-') && f.order > 0, `${f.path}: ${f.pack}`);
     assert.ok(!/\.(?:m?js|wasm|html?|css)$/.test(f.path), `code is never fetched: ${f.path}`);

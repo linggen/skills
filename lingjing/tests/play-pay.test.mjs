@@ -52,7 +52,7 @@ test('a board at 练气一层: its 体力 × R, by its kind; ★ scaling it, nev
   assert.equal(grant('解谜', 1).progress, Math.round(R(1) * BOARD * X.board * PP.stars['1']), '★1');
   const again = { ...s, plays: { day: '2026-10-27', ids: { x: 2 } } };
   assert.deepEqual(grant('解谜', null, again), grant('解谜'), 'the same board again today pays as the first (2026-12-09)');
-  assert.equal(playGrant(content, { tier: 'qi', step: 0 }, 'pintu', { game: 'pintu' }, NOW)?.progress ?? 0, 0, '零层 pays no 修为');
+  assert.equal(playGrant(content, { tier: 'qi', step: 0 }, 'sadou', { game: 'sadou' }, NOW)?.progress ?? 0, 0, '零层 pays no 修为');
   assert.equal(grant('棋牌', null, { tier: 'qi', step: 3, plays: null }).progress, Math.round(R(3) * BOARD * X.board), '三层: R(3)');
   // A fixed number, not a share: the same at 练气一层 whatever the layer asks (a model's `need`).
   assert.equal(grant('棋牌', null, { ...s, need: 5000 }).progress, grant('棋牌').progress);

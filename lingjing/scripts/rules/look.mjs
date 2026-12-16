@@ -69,7 +69,6 @@ import { drawerLook } from './drawer.mjs';
 import { roundOf } from './drawer-round.mjs';
 import { dealtOf } from './climb.mjs';
 import { dealerOf, seriesDeal } from './series.mjs';
-import { boardPics } from './board-pics.mjs';
 import { cellLevelOf, storyCellOf, historyRows } from '../story-cell.mjs';
 
 /* The market's shelf: the catalog sold in this province — and, while the
@@ -656,9 +655,7 @@ function dealOf(content, task, state, now) {
   const hints = (levels?.[0]?.hints ?? []).filter(h => held(h.mark)).map(h => pick(h.say, state.lang));
   // A place's board of a game's series (山门's 轻身, 巡山送信): the one level the series deals him (rules/series.mjs).
   const series = seriesDeal(content, state, task, now);
-  // The picture where the game's row keeps a table (拼图's: the place's painting, or the open errand's thing — rules/board-pics.mjs).
-  const pics = boardPics(content, state, task);
-  const deal = { ...own, ...item, ...seals, ...(series ?? (levels ? { levels } : {})), ...(pics ? { pics } : {}), ...(hints.length ? { hints } : {}), ...(art ? { art } : {}), ...(row?.words ? { words: row.words } : {}) };
+  const deal = { ...own, ...item, ...seals, ...(series ?? (levels ? { levels } : {})), ...(hints.length ? { hints } : {}), ...(art ? { art } : {}), ...(row?.words ? { words: row.words } : {}) };
   return { deal };
 }
 

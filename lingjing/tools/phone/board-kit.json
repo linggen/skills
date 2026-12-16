@@ -354,30 +354,6 @@
         "worlds/jiuding/art/people/chuxiansheng.webp"
       ]
     },
-    "pintu": {
-      "_about": "拼图 (games/pintu.js, pure): the place game, the errands' and the 奇遇's; its pictures are the book's paintings: the 秘境 重's backdrops (`mijing`) and games.json pintu `pics` (`table`), beside `files`.",
-      "module": "scripts/games/pintu.js", "pics": ["mijing", "table"],
-      "dirs": [],
-      "css": [
-        "scripts/lingjing.css",
-        "scripts/games/live.css",
-        "scripts/games/pintu.css"
-      ],
-      "files": [
-        "worlds/jiuding/art/map/jiuzhou-ink.webp",
-        "worlds/jiuding/art/setpiece/chendingshan.webp",
-        "worlds/jiuding/art/places/waimen.webp",
-        "worlds/jiuding/art/places/zhengdian.webp",
-        "worlds/jiuding/art/places/jiangtang.webp",
-        "worlds/jiuding/art/places/houshan.webp",
-        "worlds/jiuding/art/places/zhishi.webp",
-        "worlds/jiuding/art/places/shanmen.webp",
-        "worlds/jiuding/art/places/yaoyuan.webp",
-        "worlds/jiuding/art/places/yaoyuan-night.webp",
-        "worlds/jiuding/art/zheng.webp",
-        "worlds/jiuding/art/codex/sanguan.webp"
-      ]
-    },
     "dash": {
       "_about": "夺路 (games/dash.js, its own frame loop): flat comic shapes drawn in code over one calm sky per land — no art.",
       "module": "scripts/games/dash.js",

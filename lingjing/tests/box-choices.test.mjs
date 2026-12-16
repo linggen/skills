@@ -1,6 +1,6 @@
 // The story view's choices are live (2026-10-15, live at 外门 and 外门 · 告示栏):
 // at a passage's last beat the scene's choices stand inside the box — 交 / 不交,
-// 今日到此 ›, and the errands to take here, 「接下差事：修屋顶」 「接下差事：药园巡夜」.
+// 今日到此 ›, and the errand to take here, 「接下差事：药园巡夜」.
 // The box itself is one big tap target (`data-dlg-next`, the next sentence), and
 // the page's tap list took it before the errands' `data-do="take"`: tapped, they
 // did nothing. A button among the box's choices is that choice's own tap.
@@ -48,7 +48,7 @@ for (const [name, steps] of Object.entries(SCENES)) {
   test(`${name}: the errands inside the box at its last beat are taken by their own tap`, () => {
     const s = walk(newState(content, 'zh', NOW), steps, content, NOW);
     const l = look(s, content, ctx());
-    assert.equal(l.offers?.length, 2, 'two errands to take here');
+    assert.equal(l.offers?.length, 1, 'one errand to take here');
     const acts = panelActsHtml(page(l), { inBox: true });
     const r = showAll(withTold(null, [{ of: 'scene', id: l.scene.id, beats: [{ text: '……' }] }], l.scene.id), 'zh');
     const box = storyHtml(r, { lang: 'zh', acts });

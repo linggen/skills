@@ -42,42 +42,6 @@
       }
     },
     {
-      "id": "guan-fantang-zhengti",
-      "title": {
-        "zh": "饭堂的蒸屉",
-        "en": "The steamer tray"
-      },
-      "thread": "chore",
-      "from": {
-        "place": "zhishi",
-        "who": {
-          "zh": "执事堂 · 东墙的牌子",
-          "en": "a tag on the stewards' hall's east wall"
-        }
-      },
-      "say": {
-        "zh": "东墙一块乌木牌：「伙房的蒸屉摔散了，竹篾和屉框乱成一堆，照原样拼回一个方屉，明早要用。」杂役，外门可揭。",
-        "en": "An ebony tag on the east wall: \"The kitchen's steamer tray was dropped and came apart, slats and frame in a heap; fit it back as it was, a square tray, wanted at dawn.\" A chore, outer disciples may take it."
-      },
-      "done": {
-        "zh": "方屉拼上了，严丝合缝。伙房的人掀开看了看，没说话，给你多舀了半勺粥。",
-        "en": "The tray fits together without a gap. The kitchen hand looks it over, says nothing, and ladles you an extra half-scoop of porridge."
-      },
-      "need": [
-        {
-          "kind": "board",
-          "task": "pintu",
-          "n": 1,
-          "at": "fantang"
-        }
-      ],
-      "work": "labor",
-      "grant": {
-        "table": "labor",
-        "ls": 1.5
-      }
-    },
-    {
       "id": "guan-zhishi-ledger",
       "title": {
         "zh": "陪下一盘",

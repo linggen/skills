@@ -213,9 +213,6 @@
           "why": "The book tells the allowance: three stones at the 入门 (00-waimen: 「他把怀里的灵石一块一块放进他娘给的那个空钱袋里，叮，叮，叮」), one of them the 公中's next morning — paid as written."
         },
         "chapters.00-zhuji.scenes.09-lingcao.exits.fight.grant": {"why": "The book tells the bounty: 「蒙山北灵草谷…每人二十块灵石」 and 「邓执事数出六十块灵石，三个人一人二十」 (09-lingcao) — paid as written."},
-        "quests.xu-waimen-roof.grant": {
-          "why": "The book tells it: 周衡 「修好了，记你五块灵石」 (the errand's own words) — paid as written; its work's 灵石 (play_pay.errand) rides beside it."
-        },
         "quests.xu-yaoyuan-shouye.grant": {"why": "The book tells it: 周衡 「赏灵石——他一块一块地数——十块」 (the errand's done line) — paid as written."}
       },
       "_pouch": "A 储物袋's room by its 品 (items.json `pin`: 1 下品 · 2 中品 · 3 上品 — the names say it): `base` × `step`^(品−1) slots, 6 · 12 · 24 as they were (batch 2; content.mjs withBalance folds it on). Its price is `prices.pouch` a slot × I(its level).",
@@ -864,7 +861,7 @@
       "探索": 12,
       "default": 3
     },
-    "game_minutes": {"qimai": 1, "shouqiang": 5, "shoulu": 3, "sadoushou": 1, "sadou": 2, "pintu": 1, "fuqin": 1},
+    "game_minutes": {"qimai": 1, "shouqiang": 5, "shoulu": 3, "sadoushou": 1, "sadou": 2, "fuqin": 1},
     "wealth": {
       "打地鼠": 1.5,
       "躲避障碍": 0,

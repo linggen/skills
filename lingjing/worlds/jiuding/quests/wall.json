@@ -19,29 +19,6 @@
    },
    "pool": [
     {
-     "id": "cangjing-chaojing",
-     "title": {
-      "zh": "藏经阁 · 抄经",
-      "en": "The scripture hall · Copying"
-     },
-     "say": {
-      "zh": "东墙一块乌木牌：「藏经阁 · 抄经。下三层一卷经叫虫蛀了，散成几片。先拼齐，才抄得下去。」杂役，外门可揭。",
-      "en": "An ebony tag on the east wall: \"Scripture hall · copying. A scroll on the lower floors has been eaten by worms and come apart in pieces. Fit it together first, or it cannot be copied.\" A chore, outer disciples may take it."
-     },
-     "done": {
-      "zh": "散页拼回一卷，字一个不缺。抄经的师兄接过去，压在镇纸底下。",
-      "en": "The loose leaves are one scroll again, not a word missing. The brother copying it takes it and sets a paperweight on it."
-     },
-     "need": [
-      {
-       "kind": "board",
-       "task": "pintu",
-       "n": 1,
-       "at": "cangjing"
-      }
-     ]
-    },
-    {
      "id": "cangjing-lijia",
      "title": {
       "zh": "藏经阁 · 理架",
@@ -104,32 +81,9 @@
      "need": [
       {
        "kind": "board",
-       "task": "pintu",
+       "task": "chaifang-huangshulang",
        "n": 1,
        "at": "chaifang"
-      }
-     ]
-    },
-    {
-     "id": "fantang-zaowang",
-     "title": {
-      "zh": "伙房 · 灶王像",
-      "en": "The kitchen · The stove god"
-     },
-     "say": {
-      "zh": "东墙一块乌木牌：「灶头那张灶王像叫烟熏潮了，一揭就碎。拼齐了，好照着请一张新的。」杂役，外门可揭。",
-      "en": "An ebony tag on the east wall: \"The stove god's picture over the stove has gone damp with smoke and fell apart when it came down. Fit it together so a new one can be had to match.\" A chore, outer disciples may take it."
-     },
-     "done": {
-      "zh": "灶王爷拼回来了，一脸油烟，照旧笑眯眯的。",
-      "en": "The stove god is back together, his face black with smoke, smiling as ever."
-     },
-     "need": [
-      {
-       "kind": "board",
-       "task": "pintu",
-       "n": 1,
-       "at": "fantang"
       }
      ]
     },

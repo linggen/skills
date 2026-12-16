@@ -17,7 +17,7 @@ const WORDS = {
   en: { step: 'Tap ? for the next step', how: 'Tap ? for how to play' },
 };
 
-/** The line for a board's ? : 「看下一步」 when the game declares its ask gives a step (`meta.askStep`: 华容道 · 拼图 light
+/** The line for a board's ? : 「看下一步」 when the game declares its ask gives a step (`meta.askStep`: 华容道 lights
     one move or piece), else 「看玩法」 — a game whose ask only explains. */
 export const nudgeLineOf = (mod, lang = 'zh') => WORDS[lang === 'en' ? 'en' : 'zh'][mod?.meta?.askStep ? 'step' : 'how'];
 

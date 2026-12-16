@@ -1,7 +1,7 @@
 // 主力 is the story's main content (Hanli 10-28: 「我看还不是以主力游戏为主啊」 · 「这个华容道有点多了」 · 「尽力让主力游戏多吧, 除非剧情需要其他类型」).
 // Every board of a 古 回 (第一…第九回) is 主力 (a 兽潮 塔防 kit, 格斗, 抚琴, 太鼓) unless the story calls for another kind — a
 // conversation, a riddle the plot turns on, a game the passage plays — and each such board is listed here with its reason
-// (the same list stands in doc/zhuli-placement-2026-10-28.md). At most one 华容道 a 回, and one 拼图 (10-28 「拼图也少一点」). The 塔防 levels the swap added
+// (the same list stands in doc/zhuli-placement-2026-10-28.md). At most one 华容道 a 回,. The 塔防 levels the swap added
 // (`zl-<task>`, one per board, in the kits' level tables) are checked here: a layout of their own, bot-proved, in the
 // scene that shows their task, with only the beasts the book has met and, before 入门, no talismans.
 import test from 'node:test';
@@ -102,12 +102,11 @@ test('a 古 回\'s boards are 主力 unless the story calls for another kind; ea
   assert.deepEqual(Object.keys(KEPT).filter((k) => !seen.has(k)), [], 'a kept board that is 主力 now (or gone): drop it from KEPT');
 });
 
-test('主力 is the main content of every 古 回, and a 回 plays at most one 华容道 and one 拼图', () => {
+test('主力 is the main content of every 古 回, and a 回 plays at most one 华容道', () => {
   for (const h of huis) {
     const bs = boardsOf(h), z = bs.filter((b) => b.zhuli).length;
     assert.ok(z / bs.length >= FLOOR[h.label.zh], `${h.label.zh}: ${z}/${bs.length} 主力`);
     assert.ok(bs.filter((b) => b.game === 'huarong').length <= 1, `${h.label.zh}: more than one 华容道`);
-    assert.ok(bs.filter((b) => b.game === 'pintu').length <= 1, `${h.label.zh}: more than one 拼图`);
   }
 });
 

@@ -136,11 +136,7 @@
     0.8644,
     0.5476
    ],
-   "has": {
-    "games": [
-     "pintu"
-    ]
-   },
+   "has": {},
    "line": {
     "zh": "一条船，一个老船家。渡人，不渡心事。",
     "en": "One boat, one old boatman. He carries people, not their troubles."
@@ -724,7 +720,7 @@
     0.8492,
     0.4101
    ],
-   "has": {"games_pool": {"from": ["huarong", "pintu"], "today": 1}},
+   "has": {"games": ["huarong"]},
    "line": {
     "zh": "藏经阁七层，外门弟子只许上三层。最顶层的门上一把铜锁，锁眼都绿了。你走近的时候，胸口的木牌烫了一下，一个很困的声音：「……九鼎……神丹……」然后就没声了。",
     "en": "Seven floors, and outer disciples may climb only three. The top floor's door has a bronze lock gone green in the keyhole. As you come near, the token on your chest flares, and a very sleepy voice: \"…Nine cauldrons… divine elixir…\" Then nothing."
@@ -751,7 +747,7 @@
     0.8322,
     0.4043
    ],
-   "has": {"games_pool": {"from": ["huarong", "pintu", "chaifang-huangshulang"], "today": 1}},
+   "has": {"games_pool": {"from": ["huarong", "chaifang-huangshulang"], "today": 1}},
    "line": {
     "zh": "外门后院的柴房，挨着伙房和猪圈。外门也有柴堆——你觉得这是缘分。",
     "en": "The woodshed behind the outer court, by the kitchen and the pigsty. The outer court has a woodpile too — you call that fate."
@@ -898,7 +894,7 @@
     0.8405,
     0.4125
    ],
-   "has": {"games_pool": {"from": ["pintu", "huarong"], "today": 1}},
+   "has": {"games": ["huarong"]},
    "line": {
     "zh": "饭堂门口摆一张榆木桌子，初一发灵石，周衡坐在后头。饭是糙米，菜是萝卜。",
     "en": "A elm-wood table stands at the dining-hall door; on the first of the month Zhou Heng sits behind it handing out spirit stones. The rice is coarse, the vegetable is radish."

@@ -140,7 +140,7 @@ export const hostedOpen = (content, state, t) => !t?.after || (state.done_scenes
   || Object.values(content.chapters).some(c => c.scenes?.[t.after] && (state.ended ?? []).includes(c.id));
 /* The place he stands hosts it now: what stands there (rules/rotation.mjs standingToday: its fixed boards) — or a board an
    errand in the book asks for: the day's of its pool, or any of its pool the errand names at this very place (a wall tag sends him
-   to 柴房's 华容道 on a 拼图 day: the tag is what stands it there). */
+   to 柴房's 华容道 on a day of another board: the tag is what stands it there). */
 function hostsNow(content, state, id, now) {
   const place = placeOf(content, state.place);
   if (standingToday(content, state, place).includes(id)) return true;

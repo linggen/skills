@@ -686,7 +686,7 @@ export function mijingHosted(content, state) {
   return id && mijingBoardHere(content, state, id) ? { [id]: { status: 'offered' } } : {};
 }
 /* …and its row: the room's title, the level the run deals and the knobs it lays on (the 重's depth on the TD level's
-   difficulty, the boons' `td` fields by kit; a 拼图 of the 重's own painting). */
+   difficulty, the boons' `td` fields by kit). */
 export function mijingRow(content, state, id) {
   if (!mijingBoardHere(content, state, id)) return {};
   const run = runOf(state), room = run.room, b = room.board, t = tierRow(content, run.tier), task = content.tasks.tasks.find(x => x.id === id);
@@ -707,7 +707,6 @@ export function mijingRow(content, state, id) {
   if (row) over.title = both;
   // The room's own seed (the page deals a board by it, lingjing.js dealtBoard): each run's 洛书 its own, never the day's.
   const deal = { ...(b.lv != null ? { lv: b.lv } : {}), ...(b.ai != null ? { ai: b.ai } : {}), ...(b.knob ?? {}), ...(Object.keys(over).length ? { over } : {}),
-    ...(task?.game === 'pintu' && t.backdrop ? { pics: [{ src: `worlds/jiuding/${t.backdrop}`, a: 1.5 }] } : {}),
     ...(kit ? {} : levelsDeal(content, task, b.lv, both)), seed: `${run.seed}|${room.id}` };
   // `level`: the module's own (洛书's givens, 残局's ladder), over Look's realm level.
   return { mijing: true, ...paid, title, ...(b.level != null ? { level: b.level } : {}), deal };

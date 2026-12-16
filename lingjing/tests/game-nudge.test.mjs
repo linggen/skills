@@ -10,7 +10,6 @@ import { WORDS, cardHtml } from '../scripts/cards.js';
 import { NUDGE_QUIET_MS, nudgeLineOf } from '../scripts/games/nudge.js';
 import { forget, frameHtml, moved, nudgeOf, setNudge, setPaused, shellFor, tickNudges, watchHands, wireShell } from '../scripts/games/shell.js';
 import * as huarong from '../scripts/games/huarong.js';
-import * as pintu from '../scripts/games/pintu.js';
 
 const read = (p) => fs.readFileSync(new URL(p, import.meta.url), 'utf8');
 const SKILL = new URL('../', import.meta.url);
@@ -28,8 +27,8 @@ test('the wording follows the game\'s declared flag; the default is 「看玩法
   assert.equal(nudgeLineOf(how, 'en'), 'Tap ? for how to play');
   assert.equal(nudgeLineOf(step, 'en'), 'Tap ? for the next step');
   assert.equal(nudgeLineOf(undefined, 'zh'), '点 ? 看玩法', 'a board with no module (炼丹\'s herbs) explains');
-  // …and the boards whose ask lights a move say so: 华容道 and 拼图 (every board with a `meta.ask` today).
-  for (const g of [huarong, pintu]) {
+  // …and the boards whose ask lights a move say so: 华容道 (every board with a `meta.ask` today).
+  for (const g of [huarong]) {
     assert.equal(g.meta.askStep, true);
     assert.equal(typeof g.meta.ask, 'function');
     assert.equal(nudgeLineOf(g, 'zh'), '点 ? 看下一步');

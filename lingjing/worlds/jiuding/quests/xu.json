@@ -45,43 +45,6 @@
       }
     },
     {
-      "id": "xu-waimen-roof",
-      "title": {
-        "zh": "修屋顶",
-        "en": "Mending the roof"
-      },
-      "thread": "chore",
-      "from": {
-        "place": "waimen",
-        "who": {
-          "zh": "周衡",
-          "en": "Zhou Heng"
-        },
-        "person": "zhouheng"
-      },
-      "say": {
-        "zh": "藏经阁漏雨，一场风把屋顶的瓦掀乱了。梯子前天摔断了，你自己想办法，把瓦照原样排回去。修好了，记你五块灵石。",
-        "en": "The scripture hall leaks — a wind threw its roof tiles out of place. The ladder broke the day before yesterday — find your own way up and lay the tiles back as they were. Mend it and I'll book you five spirit stones."
-      },
-      "done": {
-        "zh": "你没用梯子，用了渔网和一根竹竿，瓦一片片排回了原处。周衡看了半天：「……能用就行。」",
-        "en": "No ladder: a fishing net and a bamboo pole, and the tiles back in their places one by one. Zhou Heng looks at it a long while. \"…It works. That will do.\""
-      },
-      "need": [
-        {
-          "kind": "board",
-          "task": "pintu",
-          "n": 1,
-          "at": "cangjing"
-        }
-      ],
-      "work": "labor",
-      "grant": {
-        "table": "labor",
-        "wealth": 5
-      }
-    },
-    {
       "id": "xu-elder-herb",
       "title": {
         "zh": "彭城的药钱",
@@ -396,7 +359,7 @@
       "need": [
         {
           "kind": "board",
-          "task": "pintu",
+          "task": "chaifang-huangshulang",
           "n": 1,
           "at": "chaifang"
         }
