@@ -85,8 +85,11 @@ export function realmProblems(levels = LEVELS) {
   const out = [], gated = new Set(realmGames());
   for (const r of levels) {
     if (!GAMES[r.game] || !RANK.has(r.realm)) continue;
-    if (gated.has(r.game)) {
-      const lv = (GAMES[r.game].levels?.() ?? kit(r.game).levels).find((l) => l.id === (r.lv ?? r.level));
+    // a story slot that plays a ladder level (`lv`, tools/story-ladder.mjs) writes nothing into that level: its realm is its own
+    // row's (levels-table kitWrites), and the level is judged there
+    const plays = r.lv && r.lv !== r.level ? null : r.level;
+    if (gated.has(r.game) && plays) {
+      const lv = (GAMES[r.game].levels?.() ?? kit(r.game).levels).find((l) => l.id === plays);
       if (!lv) continue;
       if (lv.realmPhase !== r.realm) out.push(`${r.id}: its kit level's realmPhase ${lv.realmPhase} is not the table's ${r.realm} (node tools/levels-table.mjs --write)`);
       for (const [b, row] of Object.entries(GAMES[r.game].open?.({ ...lv, realmPhase: r.realm }) ?? beastsOf(kit(r.game), { ...lv, realmPhase: r.realm }))) {
