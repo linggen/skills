@@ -74,7 +74,7 @@ test('the card: ink fireworks, the thanks, the run, the wait, both rewards; 重�
   assert.match(html, /—— 小满/);
   assert.match(html, /卷二 · 即将开放/);
   // The two gifts are the card's main actions, equal; 合上 is quiet, a row under them.
-  assert.match(html, /<div class="acts tgacts"><button class="act tggift" data-arcade-open>去游戏厅<\/button><button class="act tggift" data-again>重玩一遍<\/button><\/div><div class="acts tgshut"><button class="act quiet closeshut tgclose" data-close-chapter="w01">/);
+  assert.match(html, /<div class="acts tgacts"><button class="act tggift" data-arcade-open>图谱<\/button><button class="act tggift" data-again>重玩一遍<\/button><\/div><div class="acts tgshut"><button class="act quiet closeshut tgclose" data-close-chapter="w01">/);
   assert.doesNotMatch(asked0(), /tgclose/, 'while the ask stands, 算了 is the way back');
   assert.doesNotMatch(html, /tupu\.html/, 'the one door stays dev-arcade.js');
   const asked = asked0();
@@ -140,4 +140,10 @@ test('carried only within its world, and never invented: a fresh save of another
   assert.equal(carryCleared(content, { ...done, world: 'other' }, fresh).cleared, undefined);
   assert.equal(carryCleared(content, newState(content, 'zh', NOW), fresh).cleared, undefined);
   assert.equal(carryCleared(content, null, fresh), fresh);
+});
+
+test('the 图谱 door opens one tab, never also this page (Hanli 2026-12-16: 「当前页变成图谱, 还会多打开一个新图谱tab页」)', () => {
+  const src = fs.readFileSync(new URL('../scripts/dev-arcade.js', import.meta.url), 'utf8').replace(/\/\/[^\n]*/g, '');
+  assert.doesNotMatch(src, /window\.open\([^)]*noopener/, 'noopener makes window.open return null even when it opened');
+  assert.match(src, /const tab = window\.open\(url, '_blank'\);\s*if \(tab\) \{ tab\.opener = null; return; \}\s*location\.href = url;/);
 });

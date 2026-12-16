@@ -33,8 +33,12 @@ const label = () => (asPlayer ? PLAYER_WORD : WORD)[document.documentElement.lan
 export const arcadeUrl = (scratch, player = false) => `tupu.html?dev=1&from=game${player ? '&player=1' : ''}${scratch ? `&save=${encodeURIComponent(scratch)}` : ''}`;
 
 function openUrl(url) {
-  // A new tab where the shell allows popups (its iframe sandbox does); else this frame goes there.
-  if (!window.open(url, '_blank', 'noopener')) location.href = url;
+  // A new tab where the shell allows popups (its iframe sandbox does); else this frame goes there. Not 'noopener' in the
+  // features: with it window.open returns null even when the tab opened, and this frame went there too — two 图谱 (Hanli
+  // 2026-12-16: 「当前页变成图谱, 还会多打开一个新图谱tab页」). The new tab is cut from this one by hand instead.
+  const tab = window.open(url, '_blank');
+  if (tab) { tab.opener = null; return; }
+  location.href = url;
 }
 function openArcade(e) {
   e.preventDefault();

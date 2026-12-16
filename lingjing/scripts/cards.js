@@ -2042,8 +2042,8 @@ function readHref(ctx, { book, ch, at }) {
 /// thanks, what the run came to, the wait, and both rewards: the 游戏厅 opened to him and 重玩一遍 (the finished game
 /// kept as a named save first, after one ask on the card — never a plain wipe; lingjing.js playAgain).
 const TONGGUAN_WORDS = {
-  zh: { arcade: '去游戏厅', again: '重玩一遍', ask: '先把这一局存成「{keep}」，再从头开始？', go: '存档并重玩', no: '算了', run: '这一程' },
-  en: { arcade: 'Open the Arcade', again: 'Play again', ask: 'Keep this game as "{keep}", then start over?', go: 'Keep it and start over', no: 'Not now', run: 'This road' },
+  zh: { arcade: '图谱', again: '重玩一遍', ask: '先把这一局存成「{keep}」，再从头开始？', go: '存档并重玩', no: '算了', run: '这一程' },
+  en: { arcade: 'Atlas', again: 'Play again', ask: 'Keep this game as "{keep}", then start over?', go: 'Keep it and start over', no: 'Not now', run: 'This road' },
 };
 const BURSTS = [[24, 52, 0, '#B0413E'], [66, 44, 0.7, '#2F3A40'], [45, 40, 1.3, '#B8923A'], [80, 58, 2.0, '#B0413E'], [10, 46, 2.6, '#2F3A40']]; // % of the sky band (lingjing.css .tgsky)
 const burstHtml = () => BURSTS.map(([x, y, d, c]) => `<i class="tgburst" style="--x:${x}%;--y:${y}%;--d:${d}s;--c:${c}">${Array.from({ length: 12 }, (_, i) => `<b style="--a:${i * 30}deg"></b>`).join('')}</i>`).join('');
