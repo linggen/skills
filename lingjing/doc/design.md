@@ -2915,6 +2915,8 @@ needs no migration and a read never writes) … `log.jsonl` records every change
 fight's `mark` lines kept as its first and newest). One writer
 at a time (`state.json.lock`, then `busy`).
 
+【已建 2026-12-16】 The 灵田 狰's card (cards.json `zheng` · `zheng-cheng` · `zheng-lingshou` · `zheng-guang`): 护主 replaced 入阵 抽 1, at Hanli's word (「抽一张牌不太好 … 每轮给小满回1点血」) — while it stands, at the start of each of his turns his lead heals 1 (幼崽 · 成年) or 2 (灵兽 · 独角狰), never past his 血; the verb `guardMaster`, decided in battle.js `guardMasters`; the 水/金 seals still bring their own 入阵. The wild 狰 (`zheng-wild`) keeps 入阵 抽 1. tests/zheng-guard.test.mjs.
+
 ## A turn — what the context holds 【已建】
 
 SKILL.md (~1.8k tokens, cached) · tools (~0.9k, cached) · Look's brief

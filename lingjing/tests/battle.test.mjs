@@ -182,7 +182,7 @@ test('the closed vocabulary: sweep, draw and buff each do one thing', () => {
   const grow = st.you.hand.indexOf('grow');
   act(st, { kind: 'play', index: grow, target: { kind: 'minion', index: 0 } });
   assert.deepEqual([st.you.board[0].atk, st.you.board[0].hp], [2, 2]);
-  assert.deepEqual(Object.keys(EFFECTS).sort(), ['armor', 'blight', 'buff', 'chain', 'cleanse', 'damage', 'discover', 'dodge', 'drain', 'draw', 'drought', 'furWard', 'heal', 'hold', 'holdAll', 'mana', 'poison', 'rally', 'shield', 'strip', 'summon', 'swallow', 'sweep', 'turnRally', 'ward'], 'the vocabulary stays closed (锁 吞 灵力− 大旱 added 2026-09-25; 一滚 · 回气 2026-10-16, party.test.mjs; 御 2026-11-07, ward.test.mjs; the beasts\' skills 2026-12-10, doufa-beasts.test.mjs)');
+  assert.deepEqual(Object.keys(EFFECTS).sort(), ['armor', 'blight', 'buff', 'chain', 'cleanse', 'damage', 'discover', 'dodge', 'drain', 'draw', 'drought', 'furWard', 'guardMaster', 'heal', 'hold', 'holdAll', 'mana', 'poison', 'rally', 'shield', 'strip', 'summon', 'swallow', 'sweep', 'turnRally', 'ward'], 'the vocabulary stays closed (锁 吞 灵力− 大旱 added 2026-09-25; 一滚 · 回气 2026-10-16, party.test.mjs; 御 2026-11-07, ward.test.mjs; the beasts\' skills 2026-12-10, doufa-beasts.test.mjs)');
 });
 
 test('召唤 fills the bench to its limit; 齐心 lifts everyone standing', () => {
@@ -452,8 +452,8 @@ test('a beast card whose effect is spoken on arrival carries 入阵 — else the
   const { loadWorld } = await import('../scripts/content.mjs');
   const cards = loadWorld('jiuding').cards;
   const list = cards.cards ?? cards;
-  // A standing effect on the minion itself (大旱) is read where it stands, not on arrival.
-  const standing = new Set(['drought']);
+  // A standing effect on the minion itself (大旱 · 护主) is read where it stands, not on arrival.
+  const standing = new Set(['drought', 'guardMaster']);
   const silent = list.filter(c => c.kind === 'minion' && c.effect
     && Object.keys(c.effect).some(k => !standing.has(k)) && !(c.keywords ?? []).includes('battlecry'));
   assert.deepEqual(silent.map(c => c.id), []);
