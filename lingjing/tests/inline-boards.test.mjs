@@ -18,8 +18,9 @@ const taskOf = (id) => content.tasks.tasks.find((t) => t.id === id);
 // The 年 pools, read through their boards since 11-04 (each its kept boards, in order).
 const POOLS = {
   'wm-dianmao': ['dianmao-jiangtang', 'dianmao-canju', 'dianmao-sunergou', 'dianmao-ahe'],
-  '09-suifeng': ['suifeng-yading', 'suifeng-yezi', 'suifeng-xunwei', 'suifeng-shanmen'],
-  '09-nianyao': ['nianyao-niannian', 'nianyao-mindanshi', 'nianyao-yaoyuan', 'nianyao-ahe'],
+  // suifeng-shanmen, nianyao-mindanshi and nianyao-yaoyuan (撒豆/守墙 岔路 slots) are `cut` since the fixed story ladder (2026-12-15)
+  '09-suifeng': ['suifeng-yading', 'suifeng-yezi', 'suifeng-xunwei'],
+  '09-nianyao': ['nianyao-niannian', 'nianyao-ahe'],
   '09-shenshi': ['shenshi-jiangtang', 'shenshi-canju', 'shenshi-zhique', 'shenshi-qingshen'],
   '09-dingfeng': ['dingfeng-qulao', 'dingfeng-zhenyan', 'dingfeng-songzhi'],
   '09-yanceng': ['yanceng-chu', 'yanceng-mingce', 'yanceng-sunergou'],
@@ -79,15 +80,12 @@ test('an inline board is hidden before its line and shown at it, one at a time; 
   assert.deepEqual(r.items.map((i) => i.id), ['09-suifeng/after/1']);
   assert.match(r.items[0].text, /他还得等风。」$/);
   assert.deepEqual(boardsIn(s), ['suifeng-xunwei']);
-  // ✕ again (留 is gone, 2026-12-09): the story moves on too.
+  // ✕ again (留 is gone, 2026-12-09): the story moves on too — to the end of the passage, 山门 · 岔路 having left the story.
   s = must(task(s, content, ctx, { action: 'skip', id: 'suifeng-xunwei' }));
   r = told(s); s = r.s;
   assert.deepEqual(r.items.map((i) => i.id), ['09-suifeng/after/2']);
-  assert.deepEqual(boardsIn(s), ['suifeng-shanmen']);
-  s = won(s, 'suifeng-shanmen');
-  r = told(s); s = r.s;
-  assert.deepEqual(r.items.map((i) => i.id), ['09-suifeng/after/3']);
-  assert.match(r.items[0].text, /^临走，他又添了一句[\s\S]*等它漏气。」$/);
+  assert.match(r.items[0].text, /^他把扫帚靠回墙角[\s\S]*等它漏气。」$/);
+  assert.deepEqual(boardsIn(s), []);
   assert.equal(told(s).items.length, 0, 'nothing owed twice');
 });
 
@@ -99,7 +97,7 @@ test('a later board is refused while one before it is still to play', () => {
 test('his live save (yading won, the rest offered, the passage still owed, away at 山门): the parts read on to the next board, the rest hidden', () => {
   const live = { ...SUIFENG, place: 'shanmen', tasks: { ...SUIFENG.tasks } };
   live.tasks['suifeng-yading'] = { status: 'done', period: 'once', done_at: NOW.toISOString() };
-  for (const id of ['suifeng-yezi', 'suifeng-qinyan', 'suifeng-canju', 'suifeng-xunwei', 'suifeng-qulao', 'suifeng-shanmen']) live.tasks[id] = { status: 'offered' };
+  for (const id of ['suifeng-yezi', 'suifeng-qinyan', 'suifeng-canju', 'suifeng-xunwei', 'suifeng-qulao']) live.tasks[id] = { status: 'offered' };
   let s = fitWorld(live, content);
   for (const id of ['suifeng-qinyan', 'suifeng-canju', 'suifeng-qulao']) assert.equal(s.tasks[id], undefined, `${id}: let go`);
   assert.equal(s.tasks['suifeng-yading'].status, 'done');
@@ -131,18 +129,17 @@ test('a save that read a pool\'s passage whole before the cut (v16) owes none of
   assert.equal(migrate({ ...SUIFENG, version: 16 }, content).read_whole, undefined);
 });
 
-test('a save from before the cut, a later board already won in the old order (09-nianyao\'s 东角那三棵禾, its first then): every part told once, none lost', () => {
+test('a save from before the cut, a later board already won in the old order (09-nianyao: 阿禾\'s 筑基 won before 东角那三棵禾): every part told once, none lost', () => {
   const s0 = playTo(content, newState(content, 'zh', NOW), '09-nianyao', { now: NOW }).state;
   let s = { ...toldUpTo(content, s0), place: scenes['09-nianyao'].at, stamina: 100, stamina_at: NOW.toISOString() };
-  s = { ...s, tasks: { ...s.tasks, 'nianyao-yaoyuan': { status: 'done', period: 'once', done_at: NOW.toISOString() } } };
+  // 闵丹师 · 岔路 and 夜里的药园 · 岔路 left the story (2026-12-15): two boards stay, and the later one is done in this save
+  s = { ...s, tasks: { ...s.tasks, 'nianyao-ahe': { status: 'done', period: 'once', done_at: NOW.toISOString() } } };
   const ids = [];
   let r = told(s); s = r.s; ids.push(...r.items.map((i) => i.id));
-  for (const b of ['nianyao-niannian', 'nianyao-mindanshi', 'nianyao-ahe']) {
-    assert.deepEqual(boardsIn(s), [b], `${b} stands next`);
-    s = won(s, b);
-    r = told(s); s = r.s; ids.push(...r.items.map((i) => i.id));
-  }
-  assert.deepEqual(ids, ['09-nianyao', '09-nianyao/after', '09-nianyao/after/1', '09-nianyao/after/2', '09-nianyao/after/3'], '阿禾\'s 筑基 and the east corner, each once');
+  assert.deepEqual(boardsIn(s), ['nianyao-niannian'], 'the first board stands next');
+  s = won(s, 'nianyao-niannian');
+  r = told(s); s = r.s; ids.push(...r.items.map((i) => i.id));
+  assert.deepEqual(ids, ['09-nianyao', '09-nianyao/after', '09-nianyao/after/1'], '阿禾\'s 筑基 and the east corner, each once');
 });
 
 /* 09-qulao's 巽四 board (2026-12-14: the book's afternoon put back at the scene's head, 抚琴 `qulao-fengxiang` after ¶1). A save
