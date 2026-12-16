@@ -380,3 +380,10 @@ test('the shelf lock is not vacuous: there are places, shops do list goods, and 
   assert.ok(places.some(p => (p.has?.shop?.goods ?? []).length > 0), 'some shop lists goods');
   assert.ok(places.some(p => shelfOf(content, p, null, START).length > 0), 'some shelf is not empty');
 });
+
+test('the 狰 rests far more than it moves: a long sit and a long sleep, the chase every other outing (Hanli 2026-12-16)', () => {
+  const src = fs.readFileSync(new URL('../scripts/lingtian-zheng.js', import.meta.url), 'utf8');
+  const m = src.match(/const REST = \{ sit: (\d+), sleep: (\d+) \}/);
+  assert.ok(m && Number(m[1]) >= 20000 && Number(m[2]) >= 30000, 'rests of at least 20 s and 30 s');
+  assert.match(src, /if \(round % 2 === 1\) \{ await chase\(gen\)/);
+});

@@ -47,6 +47,8 @@ export function createZheng({ src, flySrc, ripe, still = false, doc = document }
     if (r) think.querySelector('img').src = r.herbSrc ?? '';
     fly.hidden = pose !== 'hop';
   }
+  // How long it rests between outings (ms): sitting at home, then asleep by the stone.
+  const REST = { sit: 30000, sleep: 45000 };
   const wait = (ms, gen) => new Promise((ok, no) => setTimeout(() => (gen === L.gen ? ok() : no(new Error('stop'))), ms));
   async function walk(to, ms, gen) { setPose('walk', to, { ms }); await wait(ms, gen); }
   async function chase(gen) {
@@ -61,19 +63,20 @@ export function createZheng({ src, flySrc, ripe, still = false, doc = document }
     fly.hidden = true;
     await wait(600, gen);
   }
+  /* Its day is mostly rest: a long sit at home, one outing, a long sleep by the stone. The butterfly chase is every
+     other outing (Hanli 2026-12-16: 「狰在灵田里移动太频繁, 让它别太频繁做动作」 — it had rested 5 s and slept 8 s). */
   async function dayPlan(gen) {
-    for (;;) {
-      setPose('idle', AT.home, { ms: 2200 }); await wait(5200, gen);
+    for (let round = 0; ; round += 1) {
+      setPose('idle', AT.home, { ms: 2200 }); await wait(REST.sit, gen);
       await walk(AT.path1, 2400, gen);
       await walk(AT.path2, 2600, gen);
       const r = ripe();
       if (r) { await walk(r, 2200, gen); setPose('crouch', r, { face: r.face }); await wait(4800, gen); }
       await walk(AT.path2, 1800, gen);
-      await chase(gen);
-      setPose('roll'); await wait(1500, gen);
+      if (round % 2 === 1) { await chase(gen); setPose('roll'); await wait(1500, gen); }
       await walk(AT.path1, 2400, gen);
       await walk(AT.stoneSide, 2000, gen);
-      setPose('sleep', AT.stoneSide, { face: 1 }); await wait(8000, gen);
+      setPose('sleep', AT.stoneSide, { face: 1 }); await wait(REST.sleep, gen);
     }
   }
   const stop = () => { L.gen += 1; clearTimeout(L.resumeT); };
