@@ -1276,7 +1276,7 @@ function boardActionHtml(t, ctx) {
 }
 function boardRowHtml(t, i, ctx) {
   const w = ctx.words, act = boardActionHtml(t, ctx);
-  return taskRow({ id: `task-${t.id}`, tag: i.group === 'main' ? 'main' : 'board', title: t.title, meta: t.won ? w.keptWin : '', act, expand: false, thread: i.group === 'main' ? 'main' : null }, ctx);
+  return taskRow({ id: `task-${t.id}`, tag: i.group === 'main' ? 'main' : t.id.startsWith('chuanyin-') && ['day', 'week'].includes(t.period) ? t.period : 'board', title: t.title, meta: t.won ? w.keptWin : '', act, expand: false, thread: i.group === 'main' ? 'main' : null }, ctx);
 }
 /* A tray entry (a game beside the story, a cooldown) as a 事 row: what it is, what is left and where, its one button. */
 function trayRowHtml(e, ctx) {

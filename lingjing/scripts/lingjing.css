@@ -1663,7 +1663,7 @@ button.qchip.on { color: var(--ling); border-color: var(--ling); background: var
    pinned to the top right of every card and overlay over the scene. A card under it keeps its words clear of it. */
 .cardx, .card > .cardx.gshell-btn.gshell-close { position: absolute; top: 8px; right: 8px; z-index: 4; background: var(--surface); }
 .card:has(> .cardx), .lu, .spentcard, .dlglog .dlgloghead { position: relative; }
-.card:has(> .cardx) > .cardtitle:first-of-type, .card:has(> .cardx) .crow, .card.mijing:has(> .cardx) > .small:first-of-type,
+.card:has(> .cardx) > .cardtitle:first-of-type, .card:has(> .cardx) .crow, .card.mijing:has(> .cardx) > .small:first-of-type, .card.mijing:has(> .cardx) > .mj-head,
 .luhead:has(> .cardx) { padding-right: 40px; }
 /* A popover scrolls: its ✕ floats at the top right and stays in sight (sticky); the words wrap round it. */
 .bookpop > .cardx.gshell-btn.gshell-close { position: sticky; top: 0; float: right; margin: -6px -8px 4px 8px; }

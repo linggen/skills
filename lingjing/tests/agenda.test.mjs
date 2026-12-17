@@ -22,6 +22,13 @@ const page = (l) => ({ look: l, lang: 'zh', words: WORDS.zh, qi: { st: 'full' } 
 const keysIn = (html) => [...html.matchAll(/data-agenda="([^"]+)"/g)].map((m) => m[1]);
 const GROUPS = ['main', 'goal', 'other'];
 
+test('传印 lessons and drills use their existing period tags, not board', () => {
+  for (const [id, tag] of [['chuanyin-lesson', 'week'], ['chuanyin-drill', 'day']]) {
+    const look = { tasks: [{ id, kind: 'board', status: 'offered', title: id, period: tag }], agenda: [{ key: id, kind: 'task', id, group: 'other' }] };
+    assert.match(bookPopHtml(page(look)), new RegExp(`class="tag t-${tag}"`));
+  }
+});
+
 /* Saves across 卷一: walked to each scene, 体力 full. */
 const played = (scene) => { const s = playTo(content, newState(content, 'zh', START), scene, { now: START }).state; return { ...s, stamina: 100, stamina_at: NOW.toISOString() }; };
 const SAVES = ['wm-ahe', 'wm-yaoyuan', 'wm-chaifang', 'wm-kaikai'].map(played);

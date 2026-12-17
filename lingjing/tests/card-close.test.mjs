@@ -23,6 +23,10 @@ const drawn = (attr) => new RegExp(`${attr}(?=[=\\s>"'\`$])`).test(SRC.replace(/
 // …and one the page listens for (a CLICKS row, a closest(), a dataset read).
 const heard = (attr) => SRC.includes(`'[${attr}]'`) || SRC.includes(`"[${attr}]"`) || SRC.includes(`[${attr}]`) || SRC.includes(`[${attr}=`);
 
+test('秘境 header reserves room for the close button', () => {
+  assert.match(read('lingjing.css'), /\.card\.mijing:has\(> \.cardx\) > \.mj-head[^\{]*\{\s*padding-right:\s*40px/);
+});
+
 const renderKinds = () => {
   const m = read('cards.js').match(/const RENDER = \{([^}]*)\}/);
   return m[1].split(',').map((s) => s.trim().split(':')[0].trim()).filter(Boolean);
