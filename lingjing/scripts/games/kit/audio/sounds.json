@@ -1152,43 +1152,25 @@
      "min": 140,
      "vol": 0.7
     },
-    "wallBreak": "hit.plate",
     "boss": "hit.bell",
-    "charge": "tone.warn",
     "cast": "tone.cast",
     "wave": "ui.confirm",
     "low": {
      "sound": "ui.error",
      "min": 2000
-    },
-    "cardPump": {
-     "sound": "card.flip",
-     "min": 120
-    },
-    "cardPay": "coins"
+    }
    }
   },
   "throw": {
    "music": "throw",
-   "events": {
-    "launch": "tone.whoosh",
-    "hit": {
-     "sound": "hit.wood.medium",
-     "min": 50
-    }
-   }
+   "events": {}
   },
   "rope": {
    "music": "rope",
    "events": {
     "cut": "blade.slice",
-    "bounce": {
-     "sound": "ui.pluck",
-     "min": 80
-    },
     "eat": "tone.good",
     "gust": "tone.whoosh",
-    "pop": "tone.pop",
     "star": {
      "sound": "tone.star",
      "min": 100
@@ -1250,12 +1232,6 @@
   "card": {
    "music": "card",
    "events": {
-    "draw": {
-     "sound": "card.flip",
-     "min": 90
-    },
-    "play": "card.place",
-    "pay": "coins",
     "hurt": {
      "sound": "hit.punch",
      "min": 60
@@ -1267,7 +1243,6 @@
    "music": null,
    "events": {
     "cast": "tone.cast",
-    "fail": "tone.bad",
     "seal": {
      "sound": "ui.pluck",
      "min": 80
@@ -1435,7 +1410,6 @@
   "board": {
    "music": null,
    "events": {
-    "start": "tone.go",
     "pick": {
      "sound": "ui.select",
      "min": 60,
@@ -1445,67 +1419,6 @@
     "lift": {
      "sound": "ui.back",
      "vol": 0.6
-    },
-    "move": {
-     "sound": "hit.wood.light",
-     "min": 50
-    },
-    "turn": {
-     "sound": "ui.pluck",
-     "min": 60,
-     "vol": 0.6
-    },
-    "match": "tone.chime",
-    "capture": "hit.wood.heavy",
-    "reply": {
-     "sound": "hit.wood.light",
-     "vol": 0.7
-    },
-    "good": "tone.good",
-    "bad": "tone.bad",
-    "hurt": {
-     "sound": "hit.punch",
-     "min": 80
-    },
-    "early": {
-     "sound": "ui.error",
-     "min": 150,
-     "vol": 0.5
-    },
-    "short": {
-     "sound": "ui.error",
-     "min": 150,
-     "vol": 0.5
-    },
-    "tell": "tone.whoosh",
-    "beat": {
-     "sound": "tone.tick",
-     "min": 120
-    },
-    "hold": {
-     "sound": "cloth",
-     "vol": 0.6
-    },
-    "step": {
-     "sound": "step.grass",
-     "min": 80
-    },
-    "loud": {
-     "sound": "hit.stone",
-     "vol": 0.6
-    },
-    "trip": "hit.soft.heavy",
-    "bet": "coins",
-    "open": "door",
-    "send": "tone.pop",
-    "recv": {
-     "sound": "ui.pluck",
-     "min": 120
-    },
-    "stroke": {
-     "sound": "blade.draw",
-     "min": 400,
-     "vol": 0.4
     }
    }
   },
