@@ -71,8 +71,8 @@
        "card": "jiushou",
        "atk": 0,
        "cry": {
-        "empty": {"zh": "呜—哇", "en": "hoo-ah"},
-        "true": {"zh": "呜—饿", "en": "hoo-grr"}
+        "empty": {"zh": "呜—哇", "en": "woo—wah"},
+        "true": {"zh": "呜—饿", "en": "woo—hungry"}
        }
       },
       "goal": {
