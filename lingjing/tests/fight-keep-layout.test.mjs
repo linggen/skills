@@ -43,6 +43,6 @@ test('a desk\'s hand: the 丹囊 tray beside it, the fan inside the room, the la
   assert.match(base, /\.bleaf \.bcost \{ position: absolute; top: 3px; left: 3px; z-index: 2;/, 'the cost inside its own card, over its picture');
   assert.match(base, /\.bleaf \.bcost::after \{ content: ''; position: absolute; inset: 0; \}/, 'its whole square its own');
   assert.match(base, /\.bshown \.bleaf \.bcost \{ pointer-events: auto; \}/);
-  // the phone's own hand is its wheel, the tray in its action row (duel-phone-hand.test.mjs); the desk shows its dock tray only
+  // the phone's own hand is its row, the tray in its action row (duel-phone-hand.test.mjs); the desk shows its dock tray only
   assert.match(base, /\.bacts > \.bpouch \{ display: none; \}/);
 });

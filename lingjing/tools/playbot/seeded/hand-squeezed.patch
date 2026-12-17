@@ -1,13 +1,12 @@
-diff --git a/lingjing/scripts/battle.css b/lingjing/scripts/battle.css
 --- a/lingjing/scripts/battle.css
 +++ b/lingjing/scripts/battle.css
-@@ -505,7 +505,8 @@
-   .battle .bdock > .bhand {
-     /* never taller than the dock leaves (the playbot, 11-05 at 375: a 150 px floor pushed the dots under the chat bar once the
-        beast's rank filled): its dots always inside; its floor is the dock's row (--handfloor), the field gives way first. */
--    --wheel: 1; container-type: size; position: relative; display: block; flex: 1 1 0; min-height: 96px; height: auto; padding: 0;
-+    /* SEEDED (playbot selftest): the hand pinned short — its centre card ~82 px tall, under the 120 px floor. */
-+    --wheel: 1; container-type: size; position: relative; display: block; flex: 0 0 130px; min-height: 0; height: auto; padding: 0;
-     touch-action: pan-y; perspective: 900px;
-     --wcw: min(47cqw, calc((100cqh - 48px) * .71)); /* ~45% of the room's width, or what the hand's height allows */
-     --wtop: max(8px, calc((100cqh - var(--wcw) / .71 - 36px) / 2)); /* the wheel and its dots in the middle of the hand's height */
+@@ -671,7 +671,8 @@
+   /* A hand that fits is centred; one that does not starts at its left edge (auto margins, never `center`, which would cut the first card off). */
+   .battle .bhand > .bcard:first-child { margin-left: auto; }
+   .battle .bhand > .bcard:last-child { margin-right: auto; }
+-  .battle .bhand > .bcard { flex: 1 1 0; min-width: 54px; max-width: var(--mw); height: auto; aspect-ratio: 1 / 1.45; transform: none; transition: none; z-index: 1; }
++  /* SEEDED (playbot selftest): the row's cards pinned small — 40 px wide, under the 54 px floor. */
++  .battle .bhand > .bcard { flex: 0 0 40px; min-width: 0; max-width: 40px; height: auto; aspect-ratio: 1 / 1.45; transform: none; transition: none; z-index: 1; }
+   .battle .bhand > .bcard:hover, .battle .bhand > .bcard.dim:hover { transform: none; }
+   .battle .bhand > .bcard.held { transform: translateY(-6px); z-index: 2; }
+   .battle .bhand > .bcard .bcost { width: 19px; height: 21px; }

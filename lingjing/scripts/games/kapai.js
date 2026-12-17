@@ -31,7 +31,7 @@ import { lendOf } from '../rules/lend.mjs';
 import { WORDS as BATTLE_WORDS, battleHtml, boutSays, boutWords, cardFaceHtml, dropOf, endOf, pickOf } from '../battle-card.js';
 import { banner, ghostsOf, hurry, playLog, since } from '../battle-anim.js';
 import { wireDrag } from '../battle-drag.js';
-import { wireWheel } from '../battle-wheel.js';
+import { wireHand } from '../battle-hand.js';
 import { pinsOf } from '../rules/pin.mjs';
 import { WORDS, duelTitle } from '../cards.js';
 import { codexOf } from '../codex.js';
@@ -238,7 +238,7 @@ export async function mount(container, { data = {}, lang = 'zh', seed = String(D
     summaryReply = null;
     return answer ?? empty();
   };
-  const room = { ...fight, setup, lang, st: st0, picked: null, openLog: false, help: false, note: null, busy: false, mine: false, queue: [], ended: false, settling: false, yielded: false };
+  const room = { ...fight, setup, lang, st: st0, picked: null, peek: null, openLog: false, help: false, note: null, busy: false, mine: false, queue: [], ended: false, settling: false, yielded: false };
   const hook = (name, ...a) => { try { return story[name]?.(...a); } catch (e) { console.warn('[kapai]', name, e); return undefined; } };
   const ctx = () => { const base = ctxOf(room), more = hook('ctx', room) ?? {}; return { ...base, ...more, says: { ...base.says, ...(more.says ?? {}) } }; };
   const paused = () => Boolean(shell?.paused?.());
@@ -247,8 +247,8 @@ export async function mount(container, { data = {}, lang = 'zh', seed = String(D
 
   return new Promise((resolve) => {
     let done = false, idleTimer = null, release = null;
-    const wheel = wireWheel(host);
-    const draw = () => { if (done) return; keepPictures(host, battleHtml(view(room.st), offers(room.st), ctx(), room.picked, room.openLog, room.note, room.help)); wheel.apply(); idleSoon(); };
+    const hand = wireHand(host);
+    const draw = () => { if (done) return; keepPictures(host, battleHtml(view(room.st), offers(room.st), ctx(), room.picked, room.openLog, room.note, room.help, room.peek)); hand.apply(); idleSoon(); };
     const finish = (r) => {
       if (done) return;
       done = true;
@@ -258,7 +258,7 @@ export async function mount(container, { data = {}, lang = 'zh', seed = String(D
       summaryReply?.(null); summaryReply = null;
       clearTimeout(idleTimer);
       offDrag();
-      wheel.off();
+      hand.off();
       offPause?.();
       host.removeEventListener('click', onClick);
       resolve(r);
@@ -270,7 +270,7 @@ export async function mount(container, { data = {}, lang = 'zh', seed = String(D
     function idleSoon() {
       clearTimeout(idleTimer);
       const st = room.st;
-      if (done || room.busy || room.picked || room.help || paused() || st.outcome !== 'open' || st.whose !== 'you' || !idle(st)) return;
+      if (done || room.busy || room.picked || room.peek != null || room.help || paused() || st.outcome !== 'open' || st.whose !== 'you' || !idle(st)) return;
       idleTimer = setTimeout(() => { if (!room.busy && !gone()) endTurn(); }, IDLE_MS);
     }
 
@@ -359,6 +359,7 @@ export async function mount(container, { data = {}, lang = 'zh', seed = String(D
 
     async function doMove(out) {
       room.note = null;
+      room.peek = null;
       if (out.quit) return yieldFight();
       if (out.clear) { room.picked = null; draw(); return drain(); }
       if (out.pick) { room.picked = out.pick; draw(); return drain(); }
@@ -449,6 +450,12 @@ export async function mount(container, { data = {}, lang = 'zh', seed = String(D
       }
       if (room.st.outcome !== 'open') return;
       if (spot.kind === 'stage' && !room.picked) return;
+      // The phone's hand shows no rule text on its small cards (battle-hand.js): a tap on one raises it, big, with its words
+      // and 出牌 — never a first tap that plays a card whose words he has not seen. 出牌 is then the desk's tap on that card.
+      if (spot.kind === 'hand' && hand.compact()) { room.picked = null; room.peek = room.st.you.hand[spot.index] == null ? null : spot.index; return draw(); }
+      if (spot.kind === 'peek-keep') return;
+      if (spot.kind === 'peek-close' || spot.kind === 'peek-bg') { room.peek = null; return draw(); }
+      if (spot.kind === 'peek-play') { const index = room.peek; room.peek = null; return doMove(index == null ? { clear: true } : pickOf(null, { kind: 'hand', index }, view(room.st), room.catalog, offers(room.st))); }
       return doMove(pickOf(room.picked, spot, view(room.st), room.catalog, offers(room.st)));
     }
     function onClick(e) {
@@ -475,13 +482,13 @@ export async function mount(container, { data = {}, lang = 'zh', seed = String(D
         go();
       },
     });
-    const offPause = shell?.onPause?.((on) => { if (on) { room.picked = null; clearTimeout(idleTimer); } else idleSoon(); });
+    const offPause = shell?.onPause?.((on) => { if (on) { room.picked = null; room.peek = null; clearTimeout(idleTimer); } else idleSoon(); });
     if (signal) {
       if (signal.aborted) return finish({ won: false, left: true });
       signal.addEventListener('abort', () => finish({ won: false, left: true }), { once: true });
     }
     // The bot's door (tests, the live check): the room's state and its move, as the story's probe gives them.
-    host.kapai = { wheel, state: () => room.st, room: () => room, busy: () => room.busy, picked: () => room.picked, draw, tap: onTap, move: (action) => (room.busy || gone() ? null : doMove({ action })) };
+    host.kapai = { hand, state: () => room.st, room: () => room, busy: () => room.busy, picked: () => room.picked, draw, tap: onTap, move: (action) => (room.busy || gone() ? null : doMove({ action })) };
     draw();
     // The beast's opening line when the fight first starts, never on a resume (the playbot's third run, 11-06 at 430: a kept
     // fight reopened said it again, and the bubble under the 杀招 panel lay over the corner of 火鸦 on the beast's row).

@@ -1,10 +1,12 @@
 // tools/card-fit.mjs — every card fits its face: each card of the catalog (worlds/jiuding/cards.json, 银月's lent cards
-// too) × every 品 (凡 银 金 宝石 钻石) × every place a card is drawn (hand-side, hand-centre, hand-small — the phone hand
-// shrunk by a full board —, board-ours, board-foe, board-short (compressed rank), board-name (desktop only), reveal — 得牌 —, kace — 卡册) × 430x932, 375x812, 1280x820, drawn
+// too) × every 品 (凡 银 金 宝石 钻石) × every place a card is drawn (hand-row — the phone's row card at the width its row gives it, the desk's middle leaf —,
+// hand-narrow — the row card at its 54 px floor, the desk's first leaf —, hand-peek — the phone's raised card, 出牌 under it —,
+// hand-small — the desk's hand under a full board —, board-ours, board-foe, board-short (compressed rank), board-name (desktop only), reveal — 得牌 —, kace — 卡册) × 430x932, 375x812, 1280x820, drawn
 // by the page's own markup (battle-card.js cardFaceHtml / minionHtml, card-reveal.js revealHtml, kace.js's face) on the
 // live page of a scratch save, with its CSS, and measured: no badge (cost, 五行 seal, 攻, 血, 借 / 新, the board's status)
-// lies on a text (name, effect line, status) or on another badge by more than 1 px; no text is clipped by its box, or out
-// of its card's face (inside the 品 frame's band); every text is ≥ 10 px as drawn. The field seal is also sampled for
+// lies on a text (name, effect line, status) or on another badge by more than 1 px; no text is clipped by its box (a name the small hand card
+// shortens with … on purpose, -webkit-line-clamp, is not: its whole name is the hand-peek cell's), or out
+// of its card's face (inside the 品 frame's band); every text is ≥ 10 px as drawn, and on a hand card its cost, 攻 and 血 are ≥ 12 px. The field seal is also sampled for
 // paint-order occlusion (25 interior points; the reported count is samples, not pixels). At desktop width a field card's NAME
 // (board-name: a name of 2 to 5 characters, the status 「可出手」 and 「护主 · 可出手」, every 品, the card from its short-row
 // height up to its tall form) stands clear of its status line by 4 px (or on another line), clear of the seal and the two
@@ -29,7 +31,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const flag = (k, d = null) => process.argv.find((a) => a.startsWith(`--${k}=`))?.split('=').slice(1).join('=') ?? d;
 const SKILL = path.resolve(flag('skill', path.join(HERE, '..')));
 const SIZES = flag('sizes', '430x932,375x812,1280x820').split(',');
-const PLACES = flag('places', 'hand-side,hand-centre,hand-small,board-ours,board-foe,board-short,board-name,reveal,kace').split(',');
+const PLACES = flag('places', 'hand-row,hand-narrow,hand-peek,hand-small,board-ours,board-foe,board-short,board-name,reveal,kace').split(',');
 const PINS = flag('pins', 'fan,yin,jin,baoshi,zuanshi').split(',');
 const ONLY = flag('cards', null)?.split(',') ?? null;
 const SHOTS = flag('shots', null);
@@ -89,7 +91,9 @@ const PAGE = String.raw`
     const inset = band ? parseFloat(getComputedStyle(band).borderTopWidth) * (fr.height / (face.offsetHeight || fr.height)) : 0;
     const inner = { left: fr.left + inset - 1, right: fr.right - inset + 1, top: fr.top + inset - 1, bottom: fr.bottom - inset + 1 };
     const badges = [...host.querySelectorAll(BADGES)].filter(shown).map((el) => ({ el, r: el.getBoundingClientRect(), round: round(getComputedStyle(el)), name: label(el) }));
-    const texts = [...host.querySelectorAll(TEXTS)].filter(shown).map((el) => ({ el, rs: lines(el), name: label(el) }));
+    // a name shortened with … (-webkit-line-clamp) draws only the lines its box holds: the rest is not on the face
+    const drawn = (el) => { const box = el.getBoundingClientRect(); return parseInt(getComputedStyle(el).webkitLineClamp) > 0 ? lines(el).filter((r) => r.bottom <= box.bottom + 1) : lines(el); };
+    const texts = [...host.querySelectorAll(TEXTS)].filter(shown).map((el) => ({ el, rs: drawn(el), name: label(el) }));
     // Geometry alone misses a seal painted underneath a later grid item. Sample its interior in
     // the browser's hit-test paint order; the badge (or its descendant) must be on top. The same
     // for a field card's status line: raising the picture to free the seal once hid it.
@@ -104,11 +108,17 @@ const PAGE = String.raw`
       }
       if (hidden) fails.push({ kind: 'occluded-badge', what: b.name, px: hidden });
     }
+    // a hand card's cost, 攻 and 血 are read at a glance: never under 12 px as drawn (Hanli 11-05, the unreadable two-row hand)
+    if (host.matches('.bcard')) for (const b of badges.filter((b) => b.el.matches('.bcost, .batk, .bhp'))) {
+      const px = parseFloat(getComputedStyle(b.el).fontSize) * scale;
+      if (px < 11.95) fails.push({ kind: 'small-badge', what: b.name, px: Math.round(px * 10) / 10 });
+    }
     for (const t of texts) {
       const cs = getComputedStyle(t.el), px = parseFloat(cs.fontSize) * scale;
       if (px < 9.95) fails.push({ kind: 'small-text', what: t.name, px: Math.round(px * 10) / 10 });
+      const ellipsed = parseInt(cs.webkitLineClamp) > 0; // a name shortened on purpose (the small hand card's); its whole is the raised card's
       if (cs.overflowX !== 'visible' && t.el.scrollWidth > t.el.clientWidth + 1) fails.push({ kind: 'clipped', what: t.name, px: t.el.scrollWidth - t.el.clientWidth });
-      if (cs.overflowY !== 'visible' && t.el.scrollHeight > t.el.clientHeight + 1) fails.push({ kind: 'clipped', what: t.name, px: t.el.scrollHeight - t.el.clientHeight });
+      if (!ellipsed && cs.overflowY !== 'visible' && t.el.scrollHeight > t.el.clientHeight + 1) fails.push({ kind: 'clipped', what: t.name, px: t.el.scrollHeight - t.el.clientHeight });
       for (const r of t.rs) {
         const out = Math.max(inner.left - r.left, r.right - inner.right, inner.top - r.top, r.bottom - inner.bottom);
         if (out > 1) { fails.push({ kind: 'off-face', what: t.name, px: Math.round(out) }); break; }
@@ -142,7 +152,7 @@ for (const size of SIZES) {
   const fightSave = `pb-b-fit-${w}`, bookSave = `pb-b-book-${w}`;
   if (!save(fightSave, true)) { console.error(`card-fit: no fight to open for ${size}`); process.exit(2); }
   save(bookSave, false);
-  const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, hasTouch: phone, isMobile: phone, locale: 'zh-CN' });
+  const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: Number(process.env.DPR ?? 1), hasTouch: phone, isMobile: phone, locale: 'zh-CN' });
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e).slice(0, 200)));
@@ -207,24 +217,32 @@ for (const size of SIZES) {
   for (let i = 0; i < 8 && !(await page.$('.battle .bhand > .bcard')); i += 1) { await page.evaluate(() => document.querySelector('[data-duel-start]')?.click()); await tap(['回到斗法', '回到这一战', '还有', '✕']); await sleep(1500); }
   if (!(await page.$('.battle .bhand > .bcard'))) { console.error(`card-fit: the fight did not open at ${size}`); process.exit(2); }
   await setup();
-  // the hand: a card's face swapped into the centre card (the one in front) or a side card (phone: the next one out on the
-  // right; desk: the first of the fan), with its 新 chip, and 借 when the card is lent
+  // the hand: a card's face swapped into a card of the row (phone: the first, at the width its row gives it — or at its 54 px floor,
+  // `narrow` —; desk: the middle leaf of the fan, or its first), with its 新 chip, and 借 when the card is lent
   const handDraw = (which) => `async (c, ctx) => {
     const cards = [...document.querySelectorAll('.battle .bhand > .bcard')];
-    const z = (e) => (Number(getComputedStyle(e).zIndex) || 0) * 1000 + e.getBoundingClientRect().width;
     const phone = matchMedia('(max-width: 700px)').matches;
-    const order = cards.slice().sort((a, b) => z(b) - z(a));
-    const el = '${which}' === 'side' ? (phone ? order.slice(1).find((e) => e.classList.contains('r')) ?? order[1] : cards[0]) : (phone ? order[0] : cards[Math.floor(cards.length / 2)]);
+    const el = phone ? cards[0] : '${which}' === 'narrow' ? cards[0] : cards[Math.floor(cards.length / 2)];
     if (!el) return null;
+    if (phone) { el.style.flex = '${which}' === 'narrow' ? 'none' : ''; el.style.width = '${which}' === 'narrow' ? '54px' : ''; }
     el.querySelectorAll(':scope > .bfresh, :scope > .blent-mark').forEach((e) => e.remove());
     el.classList.toggle('lent', Boolean(c.lent)); el.classList.remove('dim');
     el.querySelector('.bleaf').outerHTML = __fit.bc.cardFaceHtml(c.id, ctx);
     el.insertAdjacentHTML('beforeend', '<i class="bfresh">新</i>' + (c.lent ? '<span class="blent-mark">借</span>' : ''));
     return { host: el, face: el.querySelector('.bleaf'), scale: el };
   }`;
+  // the phone's raised card: the face as peekHtml sets it, in its sheet over the room (battle-card.js peekHtml)
+  const peekDraw = `async (c, ctx) => {
+    document.querySelector('.fit-peek')?.remove();
+    const room = document.querySelector('.battle');
+    room.insertAdjacentHTML('beforeend', '<div class="bpeek fit-peek" style="animation:none"><div class="bpeekbox"><div class="bcard el-' + (c.element ?? 'none') + (c.lent ? ' lent' : '') + '" data-spot="peek-keep">' + __fit.bc.cardFaceHtml(c.id, ctx) + '<i class="bfresh">新</i>' + (c.lent ? '<span class="blent-mark">借</span>' : '') + '</div></div></div>');
+    const host = room.querySelector('.fit-peek .bcard');
+    return { host, face: host.querySelector('.bleaf') };
+  }`;
   const restoreRanks = `async () => {}`;
-  if (PLACES.includes('hand-centre')) await cells('hand-centre', restoreRanks, handDraw('centre'));
-  if (PLACES.includes('hand-side')) await cells('hand-side', restoreRanks, handDraw('side'));
+  if (PLACES.includes('hand-row')) await cells('hand-row', restoreRanks, handDraw('row'));
+  if (PLACES.includes('hand-narrow')) await cells('hand-narrow', restoreRanks, handDraw('narrow'));
+  if (phone && PLACES.includes('hand-peek')) { await cells('hand-peek', restoreRanks, peekDraw); await page.evaluate(() => document.querySelector('.fit-peek')?.remove()); }
   // the ranks: minionHtml's own card in the first slot of each (ours ready and 护主, theirs 护主 and 锁: the longest status)
   const boardDraw = (side) => `async (c, ctx) => {
     if (c.kind !== 'minion') return null;
@@ -301,7 +319,7 @@ for (const size of SIZES) {
     await page.screenshot({ path: flag('field-shot') });
   }
   // the small hand: both ranks full (4 a side, as a crowded fight), so the phone's hand gives way to its floor
-  if (PLACES.includes('hand-small')) {
+  if (!phone && PLACES.includes('hand-small')) {
     await cells('hand-small', `async () => {
       const ctx = { lang: 'zh', words: __fit.bc.WORDS.zh, catalog: __fit.catalog, pins: {}, artBase: '../worlds/jiuding/', reasons: new Map(), st: { scale: {}, you: {}, foe: {} } };
       const any = Object.values(__fit.catalog).find((c) => c.kind === 'minion');
@@ -309,7 +327,7 @@ for (const size of SIZES) {
         const rank = document.querySelector('.battle .brank.' + side);
         [...rank.querySelectorAll('.bminion')].forEach((s, i) => { s.outerHTML = __fit.bc.minionHtml({ id: any.id, atk: any.atk, hp: any.hp, element: any.element, taunt: i === 0, ready: side === 'mine' }, side, i, ctx, null); });
       }
-    }`, handDraw('centre'));
+    }`, handDraw('row'));
   }
   // 得牌: the big card as revealHtml writes it, in its veil over the page
   if (PLACES.includes('reveal')) {

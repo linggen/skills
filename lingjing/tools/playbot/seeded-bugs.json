@@ -108,7 +108,7 @@
         "kind": "layout",
         "why": "hand-too-small"
       },
-      "note": "Gate 11-07 at 375: the 杀招 line, both ranks full and the 丹 row at once squeezed the wheel's centre card to 65×90 — 青光's name cut, its words under 气血已满 (fixed 94b26505). The patch pins the hand at 130 px, so every fight's centre card is ~82 px tall"
+      "note": "Gate 11-07 at 375: the 杀招 line, both ranks full and the 丹 row at once squeezed the hand's card (then the wheel's centre, 65×90) — 青光's name cut (fixed 94b26505). Since 2026-12-17 the phone's hand is a row of cards 54–80 px wide (battle.css); the patch pins them at 40 px wide, under the lint's 54×75 row floor"
     },
     {
       "id": "hand-floor-control",
@@ -121,7 +121,7 @@
         "kind": "layout",
         "why": "hand-too-small"
       },
-      "note": "The control: the same fight at the fix, no patch — the centre card stands at its floor (128 px), the check stays quiet."
+      "note": "The control: the same fight at the fix, no patch — the row's cards stand at or above their 54×75 floor, the check stays quiet."
     },
     {
       "id": "art-missing",

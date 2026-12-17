@@ -29,5 +29,5 @@ test('the action slots and phone deck survive an emptied pouch', () => {
   assert.match(css, /\.bacts > \.end \{ flex-basis: 80px; width: 80px; \}/);
   assert.match(css, /\.bside\.you \.bdeck \{ margin-left: 0; width: auto; height: auto; display: inline-flex;/);
   assert.match(css, /\.bside\.you \.bdeck\.dry \{ border-color: var\(--cinnabar\);/);
-  assert.match(css, /--handfloor: 180px/);
+  assert.match(css, /--handfloor: 138px/);
 });

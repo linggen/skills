@@ -155,7 +155,7 @@ export const WORDS = {
     // A story fight weighed with a thing he owns and does not wear (Look's door `gear_hint`, rules/gearhint.mjs).
     gearHint: '这一场按戴着{name}调的。', gearHintWear: '给{who}戴上 · {name}',
     lean: { hide: '厚皮', ward: '避法', quick: '迅捷', fierce: '凶猛' },
-    ready: '可出手', nothing: '这一回合没别的可做了 —— 点「结束回合」', how: '怎么玩', close: '知道了',
+    ready: '可出手', nothing: '这一回合没别的可做了 —— 点「结束回合」', how: '怎么玩', close: '知道了', play: '出牌', peekShut: '合上',
     armor: '护体', ward: '抗{el} {n}', absorbed: '护体挡 {n}',
     help: [
       ['目标', '把妖的气血打到 0。'],
@@ -205,7 +205,7 @@ export const WORDS = {
     stale: 'The cards did not load — refresh, then begin.',
     gearHint: 'This fight was weighed with the {name} worn.', gearHintWear: 'Put the {name} on {who}',
     lean: { hide: 'thick-hided', ward: 'warded', quick: 'quick', fierce: 'fierce' },
-    ready: 'ready', nothing: 'nothing else this turn — press End turn', how: 'How to play', close: 'Got it',
+    ready: 'ready', nothing: 'nothing else this turn — press End turn', how: 'How to play', close: 'Got it', play: 'Play', peekShut: 'Close',
     armor: 'Shield', ward: '{el} −{n}', absorbed: 'shield took {n}',
     help: [
       ['The point', "Take the beast's Life to zero."],
@@ -584,23 +584,51 @@ function emptyHandHtml(st, w) {
   return `<div class="bhandempty" aria-label="${esc(w.handSpent)}"><i aria-hidden="true">牌</i><b>${esc(w.handSpent)}</b><small>${esc(deck)}</small>${next}</div>`;
 }
 
+/* One card of his hand, as the room draws it: its classes, the title that says why it is greyed, and its face (the leaf with
+   the 五行 seal, 新 and 借 chips). The row's small card (handHtml) and the enlarged one (peekHtml) both come from here, so the
+   two can never read a card differently — the words, the cost, the numbers and 狰's skill names are decided once. */
+function handCardOf(st, ctx, picked, index) {
+  const id = st.you.hand[index], c = ctx.catalog[id], w = ctx.words;
+  if (!c) return null;
+  const why = ctx.reasons.get(`hand:${index}`)?.why;
+  const held = picked?.from === 'hand' && picked.index === index;
+  const b = bodyOf(st.you, c);
+  // 闭关's ★: the cost it has now, and the stars by its name.
+  // On the beast's turn every card waits alike: the seal and the turn say why once, not each card.
+  const shownWhy = why && why !== 'not-your-turn' ? (w.why[why] ?? why) : null;
+  const text = `${esc(faceWords(st.you, c, shownEffect(st, st.you, effectOf(st.you, c)), ctx))}${liftOf(st.you, c, ctx)}${onBeast(st, c, ctx)}${backlash(st, c, ctx)}`;
+  return {
+    id, why, c,
+    cls: `bcard el-${esc(c.element ?? 'none')}${herOf(id, ctx)}${c.lent ? ' lent' : ''}${why ? ' dim' : ''}`,
+    live: `${held ? ' held' : ''}${!why && !held ? ' can' : ''}`,
+    title: why ? ` title="${esc(w.why[why] ?? why)}"` : '',
+    face: `${leafHtml(c, ctx, { cost: costOf(st.you, c), atk: shown(st, b.atk), hp: shown(st, b.hp), text, why: shownWhy, pet: true })}${sealHtml(c, st, ctx)}${freshHtml(id, ctx)}${c.lent ? `<span class="blent-mark">${ctx.lang === 'en' ? 'Lent' : '借'}</span>` : ''}`,
+  };
+}
+
 function handHtml(st, ctx, picked) {
-  const w = ctx.words, n = st.you.hand.length;
-  if (!n) return emptyHandHtml(st, w);
+  const n = st.you.hand.length;
+  if (!n) return emptyHandHtml(st, ctx.words);
   return st.you.hand.map((id, index) => {
-    const c = ctx.catalog[id];
-    if (!c) return '';
-    const why = ctx.reasons.get(`hand:${index}`)?.why;
-    const held = picked?.from === 'hand' && picked.index === index;
-    const b = bodyOf(st.you, c);
-    // 闭关's ★: the cost it has now, and the stars by its name.
-    // On the beast's turn every card waits alike: the seal and the turn say why once, not each card.
-    const shownWhy = why && why !== 'not-your-turn' ? (w.why[why] ?? why) : null;
-    const text = `${esc(faceWords(st.you, c, shownEffect(st, st.you, effectOf(st.you, c)), ctx))}${liftOf(st.you, c, ctx)}${onBeast(st, c, ctx)}${backlash(st, c, ctx)}`;
-    return `<button class="bcard el-${esc(c.element ?? 'none')}${herOf(id, ctx)}${c.lent ? ' lent' : ''}${held ? ' held' : ''}${why ? ' dim' : ''}${!why && !held ? ' can' : ''}" data-spot="hand" data-index="${index}" data-id="${esc(id)}" style="${fanOf(index, n)}"${why ? ` title="${esc(w.why[why] ?? why)}"` : ''}>
-      ${leafHtml(c, ctx, { cost: costOf(st.you, c), atk: shown(st, b.atk), hp: shown(st, b.hp), text, why: shownWhy, pet: true })}${sealHtml(c, st, ctx)}${freshHtml(id, ctx)}${c.lent ? `<span class="blent-mark">${ctx.lang === 'en' ? 'Lent' : '借'}</span>` : ''}
+    const h = handCardOf(st, ctx, picked, index);
+    return h && `<button class="${h.cls}${h.live}" data-spot="hand" data-index="${index}" data-id="${esc(h.id)}" style="${fanOf(index, n)}"${h.title}>
+      ${h.face}
     </button>`;
   }).join('');
+}
+
+/* The phone's hand is a row of cards about a field card's size, with no rule text on them (battle.css § The phone's hand):
+   a tap on one raises it here, big, with its words, and 出牌 plays it as a tap on the desk's card does (pickOf). `index`: the
+   card in his hand; a card that has left it (played, or the hand redrawn) raises nothing. A card he cannot play now says
+   why on its face and has 出牌 greyed. */
+function peekHtml(st, ctx, picked, index) {
+  const h = index != null ? handCardOf(st, ctx, picked, index) : null;
+  if (!h) return '';
+  const w = ctx.words;
+  return `<div class="bpeek" data-spot="peek-bg"><div class="bpeekbox">
+      <div class="${h.cls}" data-spot="peek-keep" data-id="${esc(h.id)}">${h.face}</div>
+      <div class="bpeekacts"><button class="bact bpeekgo" data-spot="peek-play"${h.why ? ' disabled' : ''}>${esc(w.play)}</button><button class="bact" data-spot="peek-close">${esc(w.peekShut)}</button></div>
+    </div></div>`;
 }
 
 /* 所得 — what a won fight left, on the stage after the room closes: the card
@@ -1128,7 +1156,7 @@ function trialStake(st, ctx) {
   return text ? `<small class="bstake bsurvive">${esc(text)}</small>` : '';
 }
 
-export function battleHtml(st, offers, ctx, picked = null, openLog = false, note = null, help = false) {
+export function battleHtml(st, offers, ctx, picked = null, openLog = false, note = null, help = false, peek = null) {
   const w = ctx.words;
   ctx.reasons = reasons(st, offers);
   const aim = aimable(offers, picked, st);
@@ -1213,7 +1241,7 @@ export function battleHtml(st, offers, ctx, picked = null, openLog = false, note
 
     <div class="bdock">${pillTrayHtml(st, ctx, picked)}<div class="bhand">${handHtml(st, ctx, picked)}</div></div>
 
-    ${help ? `<div class="bhelp" data-spot="help-bg"><div class="bsheet">
+    ${peekHtml(st, ctx, picked, peek)}${help ? `<div class="bhelp" data-spot="help-bg"><div class="bsheet">
       <h3>${esc(w.how)}</h3>
       ${w.help.map(([k, v]) => `<p><b>${esc(k)}</b>${esc(v)}</p>`).join('')}
       <button class="bact" data-spot="help">${esc(w.close)}</button>

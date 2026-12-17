@@ -151,8 +151,8 @@ test('a framed card\'s cost and 五行 seal stand above the frame, and in from i
   const reveal = fs.readFileSync(new URL('../scripts/card-reveal.css', import.meta.url), 'utf8');
   assert.match(battle, /\.bleaf:is\(\.pin-yin, \.pin-jin, \.pin-baoshi, \.pin-zuanshi\)\s*>\s*:is\(\.bcost, \.belem\)\s*\{\s*z-index:\s*4\s*;/);
   assert.match(reveal, /\.rv-card:is\(\.pin-yin, \.pin-jin, \.pin-baoshi, \.pin-zuanshi\)\s+\.rv-cost\s*\{\s*z-index:\s*4\s*;/);
-  // the phone hand's fixed 4px inset is overridden by the band's own width (6cqw) on a framed card
-  assert.match(battle, /\.battle \.bhand > \.bcard \.bleaf:is\(\.pin-yin, \.pin-jin, \.pin-baoshi, \.pin-zuanshi\) > \.bcost \{ top: max\(4px, 6cqw\); left: max\(4px, 6cqw\); \}/);
+  // the phone hand's fixed 4px inset is overridden by the band's own width (6cqw) on a framed card (the row's and the raised card's)
+  assert.match(battle, /\.battle :is\(\.bhand, \.bpeekbox\) > \.bcard \.bleaf:is\(\.pin-yin, \.pin-jin, \.pin-baoshi, \.pin-zuanshi\) > \.bcost \{ top: max\(4px, 6cqw\); left: max\(4px, 6cqw\); \}/);
 });
 
 test('a framed board card\'s status stands above the frame, in from its corner by the band', () => {
@@ -172,7 +172,7 @@ test('a framed board card\'s 五行 seal is never clipped by its short picture r
 test('a body\'s foot keeps the room its 攻 and 血 rise into; 新 and 借 keep off the cost and the seal (tools/card-fit.mjs)', () => {
   const battle = fs.readFileSync(new URL('../scripts/battle.css', import.meta.url), 'utf8');
   assert.match(battle, /\.bleaf:has\(> \.batk\), \.battle \.bhand > \.bcard \.bleaf:has\(> \.batk\) \{ padding-bottom: 20px; \}/);
-  assert.match(battle, /\.battle \.bhand > \.bcard \.bleaf:has\(> \.batk\) \{ padding-bottom: 23px; \}/);
+  assert.match(battle, /\.battle \.bpeekbox > \.bcard \.bleaf:has\(> \.batk\) \{ padding-bottom: 23px; \}/);
   assert.match(battle, /\.bcard > \.bfresh, \.deckfaces \.bcard \.deckfresh \{ left: 50%;/);
   assert.match(battle, /\.bcard\.lent > \.blent-mark \{ top: auto; right: auto; left: 50%; bottom: -\.5em;/);
 });

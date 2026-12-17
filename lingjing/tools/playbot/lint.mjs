@@ -12,7 +12,7 @@
 // what it lies over reads as covered; and a cut sideways is excused only by a scroller that scrolls sideways (切磋's 重腿).
 
 /** The lint, as a function the page runs (page.evaluate(LINT, opts)). Returns { fails: [...], warns: [...] }. */
-export const LINT = ({ minShown = 0.9, band = 100, scope = null, cardFloor = 120, bodyFloor = 66 } = {}) => {
+export const LINT = ({ minShown = 0.9, band = 100, scope = null, cardFloor = 120, rowCard = [54, 75], bodyFloor = 66 } = {}) => {
   const W = innerWidth, H = innerHeight;
   // A scratch save's own furniture (the 测试存档 badge, the dev 游戏厅 link): never on a player's page.
   const DEV_ONLY = '.scratch-badge, .dev-arcade';
@@ -130,9 +130,6 @@ export const LINT = ({ minShown = 0.9, band = 100, scope = null, cardFloor = 120
   // A thing that lets taps through (pointer-events: none — a speech bubble over the room) is never what elementFromPoint
   // meets, so it cannot be measured by it: its place is the page's to choose (2026-11-05: every 银月 line read as covered).
   const passThrough = (x) => getComputedStyle(x).pointerEvents === 'none';
-  // A card laid behind another on purpose (`data-peek`: the phone's hand wheel, battle-wheel.js) is read at the centre, a
-  // tap away: only its cost must show — on the corner left in view (2026-11-05).
-  const peeks = (x) => !!x.closest('[data-peek]');
   // A word laid over the page that lets taps through (a fight's bubble, games/shell.js `.gshell-bubble`) still hides what is
   // under it from the eye: for the measure it is made solid a moment, so elementFromPoint meets it where it lies over
   // something to be read (the playbot, 11-06 at 375: 犰狳's line over its own 杀招's words, unflagged because it was skipped).
@@ -146,7 +143,6 @@ export const LINT = ({ minShown = 0.9, band = 100, scope = null, cardFloor = 120
   try {
   for (const { kind, e, node } of items) {
     if (veils.some((v) => v.contains(e)) || moving(e) || passThrough(e)) continue;
-    if (kind !== 'cost' && peeks(e)) continue;
     const r = e.getBoundingClientRect();
     rects.push(r);
     const clip = clipOf(e);
@@ -301,18 +297,22 @@ export const LINT = ({ minShown = 0.9, band = 100, scope = null, cardFloor = 120
     }
   }
   // The hand's card big enough to read (the gate's playbot, 11-07 at 375: the 杀招 line, both ranks full and the 丹 row at
-  // once squeezed the wheel's centre card to 65×90 — its name cut, its words under its 「气血已满」, and nothing above saw it,
-  // for nothing lay over anything). In a fight, the card a thumb reads — the phone wheel's centre (battle-wheel.js: the one
-  // card without `data-peek`), or on the desk's fan the tallest — is at least `cardFloor` px tall.
+  // once squeezed the then wheel's centre card to 65×90 — its name cut, its words under its 「气血已满」, and nothing above saw
+  // it, for nothing lay over anything). In a fight, on the desk the tallest leaf of the fan is at least `cardFloor` px tall;
+  // on the phone (`--small-hand`, battle.css: a row of cards a field card's size, words on the raised card) every card is
+  // at least `rowCard` px wide and tall — the row's own floor, 54 × 75 (the card's face keeps the name, cost and 攻/血 at 12 px+).
   for (const hand of root.querySelectorAll('.battle .bhand')) {
     if (!vis(hand) || hand.closest('.battle.over')) continue;
-    const cards = [...hand.querySelectorAll(':scope > .bcard')].filter((c) => vis(c) && !c.classList.contains('far'));
+    const cards = [...hand.querySelectorAll(':scope > .bcard')].filter((c) => vis(c));
     if (!cards.length) continue;
-    const wheel = hand.classList.contains('wheel');
-    const read = wheel ? cards.find((c) => !c.hasAttribute('data-peek')) : cards.reduce((a, c) => (c.getBoundingClientRect().height > a.getBoundingClientRect().height ? c : a));
-    if (!read || moving(read)) continue;
-    const r = (read.querySelector('.bleaf') ?? read).getBoundingClientRect();
-    if (r.height < cardFloor - 0.5) fails.push({ el_kind: 'card', why: 'hand-too-small', el: label(read), floor: cardFloor, size: [r.width, r.height].map(Math.round), rect: [r.left, r.top, r.width, r.height].map(Math.round) });
+    const row = getComputedStyle(hand).getPropertyValue('--small-hand').trim() === '1';
+    const reads = row ? cards : [cards.reduce((a, c) => (c.getBoundingClientRect().height > a.getBoundingClientRect().height ? c : a))];
+    for (const read of reads) {
+      if (moving(read)) continue;
+      const r = (read.querySelector('.bleaf') ?? read).getBoundingClientRect();
+      const [fw, fh] = row ? rowCard : [0, cardFloor];
+      if (r.width < fw - 0.5 || r.height < fh - 0.5) fails.push({ el_kind: 'card', why: 'hand-too-small', el: label(read), floor: row ? rowCard : cardFloor, size: [r.width, r.height].map(Math.round), rect: [r.left, r.top, r.width, r.height].map(Math.round) });
+    }
   }
   // Blank bands: rows of the screen no drawn thing covers, between two that are covered.
   const rows = new Array(Math.ceil(H)).fill(false);

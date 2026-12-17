@@ -28,14 +28,14 @@ test('a hand played out is an empty seat with words and the deck count, never a 
   assert.match(spent, /<div class="bhand"><div class="bhandempty"[^>]*><i[^>]*>牌<\/i><b>手牌已出完<\/b><small>牌库 5 张<\/small><small>结束回合，下回合再抽 1 张<\/small><\/div><\/div>/);
   assert.match(room([], 0), /<small>牌库已空<\/small>/);
   assert.match(room([], 3, 'en'), /<b>Hand played out<\/b><small>Deck: 3 left<\/small>/);
-  // It is no card: the wheel and the lint count .bcard, so a seat is not a hand of one.
+  // It is no card: the phone's row and the lint count .bcard, so a seat is not a hand of one.
   assert.doesNotMatch(spent, /class="bcard/);
   assert.doesNotMatch(room(null, 5), /bhandempty/);
 });
 
-test('the empty seat is a card of the hand in the desk fan and in the phone wheel', () => {
+test('the empty seat is a card of the hand in the desk fan and in the phone row', () => {
   assert.match(battleCss, /\.bhandempty \{[^}]*width: var\(--cw\); height: var\(--ch\)[^}]*border: 1\.5px dashed/);
-  assert.match(battleCss, /\.battle \.bhand > \.bhandempty \{ position: absolute; left: 50%; top: var\(--wtop\); width: var\(--wcw\); height: calc\(var\(--wcw\) \/ \.71\)/);
+  assert.match(battleCss, /\.battle \.bhand > \.bhandempty \{ align-self: center; margin: 0 auto; width: min\(var\(--mw\), 100%\); height: calc\(var\(--mw\) \* 1\.45\)/);
 });
 
 test('a bag slot is as tall as what it says: empty = one line, worn = name with 卸下 beside it', () => {

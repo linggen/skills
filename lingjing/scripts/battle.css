@@ -572,6 +572,8 @@
 
 /* ── 怎么玩, behind one mark ── */
 .bhelp { position: absolute; inset: 0; z-index: 11; display: grid; place-items: center; padding: 16px; background: rgba(31, 28, 24, 0.4); animation: fadein .18s ease-out; }
+.bpeek { position: absolute; inset: 0; z-index: 12; display: grid; place-items: center; padding: 12px; background: rgba(31, 28, 24, 0.45); animation: fadein .15s ease-out; }
+.bpeekbox { display: grid; justify-items: center; gap: 14px; max-height: 100%; }
 .bsheet { max-width: 540px; max-height: 100%; overflow-y: auto; display: grid; gap: 9px; padding: 20px 22px; border: 1px solid var(--ink-line); border-radius: 10px; background: var(--paper); box-shadow: 0 20px 60px rgba(31, 28, 24, 0.35); }
 .bsheet h3 { margin: 0 0 2px; font-size: 20px; letter-spacing: .25em; font-weight: 600; text-align: center; }
 .bsheet p { margin: 0; font-family: var(--ui); font-size: 12.5px; line-height: 1.65; color: var(--ink-2); }
@@ -647,86 +649,74 @@
   .bdmg { font-size: 11px; }
   .bclose .bseal { right: -6px; }
 
-  /* ── The phone's hand, a turning wheel (Hanli 2026-11-05 on a real iPhone: 「牌分两排的时候完全看不清内容了」, then
-     「可以做成旋转木马样式的吗? 用户可以转着看」) ── One card at the centre, about 45% of the room's width with its
-     cost, name and words large; two each side step back (.8, .65), tilted a little and dimmer, their cost on the outer
-     corner where it shows; the rest wait behind, unseen. battle-wheel.js lays them out (--wx in centre widths, --ws,
-     --wl, --wt, --wz), turns it on a swipe or a tap, and puts a dot a card under it. The slack goes to the hand: the ranks
-     are as tall as --mh asks (an empty rank lower), the party a row of slim chips, the 丹囊 in the action row. */
-  /* The hand's floor (the gate's playbot, 11-07 at 375: the 杀招 line, both ranks full and the 丹 row at once left the hand
-     ~140 px, its centre card 65×90 — 青光's name cut, its words under 气血已满): a centre card never under 128 px tall (91 wide,
-     ~6 字 a line): its cost, its name, three lines of its words and a why on its picture's row all read; the row adds its dots
-     (48 px) and the dock's foot (4 px). The lint's floor is 120 (tools/playbot/lint.mjs hand-too-small); the dock's track is
-     --handfloor, 180 (a centre card of 128). When the room is short the ranks shrink first (--mh down to --mmin, an empty rank's
-     band with them), the hand is that floor; the log and the hint stay; what is still short scrolls (§ The board never
-     overlaps itself, at the foot of this file). */
-  .battle { --handfloor: 180px; --dock-track: minmax(var(--handfloor), 1fr); --rmax: var(--mh); --rempty: calc(var(--mh) * .62); }
+  /* ── The phone's hand: one row of cards about a field card's size (Hanli 2026-12-17, on a duel: 「手里的牌和桌面上的大小可以一样吗,
+     不要差这么多」 — the hand had been a turning wheel since 2026-11-05, its centre card ~45% of the room's width, three times a field
+     card). Each card is as wide as the row gives it, never wider than a field card (--mw, 80) and never under 54: 80 px at four cards,
+     66 at five, 54 at six on a 375 room; 77 at five, 54 at seven at 430. A name of four characters or more wraps to a second line
+     there (the picture gives); it is never cut. Past what the row holds at 54 px (seven cards at 375, eight at 430) the row scrolls
+     sideways — an unusual hand (it opens at five and draws one a turn); every card stays whole and readable, none overlaps. No rule text on a small card: its name, cost and
+     攻/血 stay at the sizes a field card's do (12.5 / 13 / 12 px, never scaled) and a tap raises it, big, with its words and 出牌
+     (battle-card.js peekHtml, the `.bpeek` sheet below). `--small-hand: 1` is the one flag that says this room is a phone's
+     (battle-hand.js reads it for the tap), so the layout and the tap cannot disagree. ── */
+  /* The hand's floor: its row of cards (54–80 px × 1.45), the lift of a held card, and the dock's foot. The field gives way first. */
+  .battle { --handfloor: 138px; --dock-track: minmax(var(--handfloor), 1fr); --rmax: var(--mh); --rempty: calc(var(--mh) * .62); }
   .brank:not(:has(> .bminion:not(.empty))) > .bminion.empty { max-height: 100%; }
-  .battle .bdock { min-height: 0; display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 4px; padding-bottom: 4px; }
+  .battle .bdock { min-height: 0; display: flex; flex-direction: column; align-items: stretch; justify-content: flex-end; gap: 4px; padding-bottom: 4px; }
   .battle .bdock > .dn-tray { display: none; }
   .battle .bdock > .bhand {
-    /* never taller than the dock leaves (the playbot, 11-05 at 375: a 150 px floor pushed the dots under the chat bar once the
-       beast's rank filled): its dots always inside; its floor is the dock's row (--handfloor), the field gives way first. */
-    --wheel: 1; container-type: size; position: relative; display: block; flex: 1 1 0; min-height: 96px; height: auto; padding: 0;
-    touch-action: pan-y; perspective: 900px; container-name: hand; /* its @container below: the .bon-why line */
-    --wcw: min(47cqw, calc((100cqh - 48px) * .71)); /* ~45% of the room's width, or what the hand's height allows */
-    --wtop: max(8px, calc((100cqh - var(--wcw) / .71 - 36px) / 2)); /* the wheel and its dots in the middle of the hand's height */
+    --small-hand: 1; display: flex; flex: none; align-items: flex-start; gap: 4px; min-height: 0; height: auto; padding: 10px 4px 6px;
+    overflow-x: auto; overflow-y: hidden; scrollbar-width: none; overscroll-behavior-x: contain; touch-action: pan-x pan-y;
   }
-  .battle .bhand > .bcard {
-    position: absolute; left: 50%; top: var(--wtop); width: var(--wcw); height: calc(var(--wcw) / .71); margin-left: calc(var(--wcw) / -2);
-    transform-origin: 50% 55%; z-index: var(--wz, 1); filter: brightness(var(--wl, 1));
-    transform: translateX(calc(var(--wx, 0) * var(--wcw))) rotateY(var(--wt, 0deg)) scale(var(--ws, 1));
-    transition: transform .34s cubic-bezier(.2, .8, .2, 1), filter .34s;
-  }
-  .battle .bhand.turning > .bcard { transition: none; }
-  .battle .bhand > .bcard.far { opacity: 0; pointer-events: none; }
-  /* The phone's empty seat: the size the wheel's centre card would be, where it would stand. */
-  .battle .bhand > .bhandempty { position: absolute; left: 50%; top: var(--wtop); width: var(--wcw); height: calc(var(--wcw) / .71); margin-left: calc(var(--wcw) / -2); }
-  /* The seat's words scale with its width and wrap balanced. */
-  .battle .bhand > .bhandempty { padding: 4px; }
-  .battle .bhand > .bhandempty > b { font-size: clamp(12px, calc(var(--wcw) * .12), 19px); letter-spacing: 0; }
-  .battle .bhand > .bhandempty > small { font-size: clamp(11px, calc(var(--wcw) * .09), 14.5px); }
-  .battle .bhand > .bcard:hover { transform: translateX(calc(var(--wx, 0) * var(--wcw))) rotateY(var(--wt, 0deg)) scale(var(--ws, 1)); }
-  .battle .bhand > .bcard.held { transform: translateX(calc(var(--wx, 0) * var(--wcw))) translateY(-8px) scale(calc(var(--ws, 1) * 1.03)); z-index: 41; }
-  .battle .bhand > .bcard .bleaf, .battle .bhand > .bcard:last-child:not(:first-child) .bleaf { inset: 0; width: 100%; height: 100%; padding: 7px 7px 16px; }
-  .battle .bhand > .bcard .bname { font-size: clamp(14px, calc(var(--wcw) * .095), 19px); line-height: 1.3; margin-top: 5px; }
-  /* 12.5 at least: a side card is drawn at ~.81 of its size, and its words stay ≥ 10 px (tools/card-fit.mjs) */
-  .battle .bhand > .bcard .btext { font-size: clamp(12.5px, calc(var(--wcw) * .072), 14.5px); line-height: 1.3; margin-top: 2px; }
-  /* A hand squeezed under 112 px a card (--wcw: 47cqw, or (100cqh − 48 px) × .71) keeps 「打 4 点 → 对它 2」 to two lines: the 五行's why
-     (battle-card.js onBeast .bon-why) lets go there; the aimed blow's badge says it (the gate, 2026-12-12 at 375: four lines). */
-  @container hand (max-height: 205px) or (max-width: 238px) { .battle .bhand > .bcard .bon-why { display: none; } }
+  .battle .bhand::-webkit-scrollbar { display: none; }
+  /* A hand that fits is centred; one that does not starts at its left edge (auto margins, never `center`, which would cut the first card off). */
+  .battle .bhand > .bcard:first-child { margin-left: auto; }
+  .battle .bhand > .bcard:last-child { margin-right: auto; }
+  .battle .bhand > .bcard { flex: 1 1 0; min-width: 54px; max-width: var(--mw); height: auto; aspect-ratio: 1 / 1.45; transform: none; transition: none; z-index: 1; }
+  .battle .bhand > .bcard:hover, .battle .bhand > .bcard.dim:hover { transform: none; }
+  .battle .bhand > .bcard.held { transform: translateY(-6px); z-index: 2; }
+  .battle .bhand > .bcard .bcost { width: 19px; height: 21px; }
+  /* 新 at the card's top edge, to the right of the cost: centred, a 54 px card's chip lay on the cost. */
+  .battle .bhand > .bcard > .bfresh { left: auto; right: 3px; top: -9px; transform: none; }
+  /* 狰's 层 chip (battle-card.js petHtml) is on the raised card: a 54 px card has no free place for it between its gems and its cost. */
+  .battle .bhand > .bcard .bceng { display: none; }
+  /* The owner's seal (a card of the party's) sits inside the card: out at its edge it lay on the next card, or past the row's end. */
+  .battle .bhand > .bcard .bseal-owner { right: 2px; }
+  /* The seat of a hand played out: the size of a card, where a card would stand. */
+  .battle .bhand > .bhandempty { align-self: center; margin: 0 auto; width: min(var(--mw), 100%); height: calc(var(--mw) * 1.45); padding: 4px; }
+  .battle .bhand > .bhandempty > b { font-size: 12.5px; letter-spacing: 0; }
+  .battle .bhand > .bhandempty > small { font-size: 11px; }
+  .battle .bhand > .bcard .bleaf, .battle .bhand > .bcard:last-child:not(:first-child) .bleaf { inset: 0; width: 100%; height: 100%; }
+  /* The words and the why live on the raised card. */
+  .battle .bhand > .bcard :is(.btext, .bwhy) { display: none; }
+  .battle .bhand > .bcard .bleaf, .battle .bhand > .bcard .bleaf:has(> .batk) { grid-template-rows: minmax(16px, 1fr) auto; padding: 5px 4px 17px; }
+  /* A name keeps two lines at most (「一箭 · 偏左半寸」, the one name of nine characters, would be three at 54 px): shortened with …,
+     whole on the raised card. */
+  .battle .bhand > .bcard .bname { font-size: 12.5px; line-height: 1.15; margin-top: 3px; letter-spacing: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+  /* A card he cannot play now is greyed, never see-through: the one beside it must not show through it. */
+  .battle :is(.bhand, .bpeekbox) > .bcard.dim .bleaf { opacity: 1; filter: grayscale(.85) brightness(.97); }
+
+  /* The raised card: over the room as the how-to sheet is, the card big (the old wheel's centre card: ~47% of the room, its words
+     large), then 出牌 and 合上. A tap beside it, or 合上, puts it back; the card itself is no button. */
+  .battle .bpeek { --wcw: min(58cqw, 220px); }
+  .battle .bpeekbox > .bcard { position: relative; flex: none; width: var(--wcw); height: calc(var(--wcw) / .71); cursor: default; }
+  .battle .bpeekbox > .bcard .bleaf { inset: 0; width: 100%; height: 100%; padding: 7px 7px 16px; grid-template-rows: minmax(16px, 1fr) min-content auto; }
+  .battle .bpeekbox > .bcard .bname { font-size: clamp(14px, calc(var(--wcw) * .095), 19px); line-height: 1.3; margin-top: 5px; }
+  .battle .bpeekbox > .bcard .btext { font-size: clamp(12.5px, calc(var(--wcw) * .072), 14.5px); line-height: 1.3; margin-top: 2px; }
   /* Why it cannot be played lies at the foot of the picture's row, never over the name or the words (11-07: 气血已满 hid
-     青光's words): that row is never lower than the cost and the why together, a why of two lines too (the playbot, 11-07:
-     「对方阵前无人」 wrapped and rose over the cost) — the picture sized out of it (contain: size), the why's top margin the
-     cost's height; and the name keeps its whole two lines (a min-content row: its own overflow: hidden would let the art row
-     squeeze it to a sliver). */
-  .battle .bhand > .bcard .bpic { grid-row: 1; grid-column: 1; }
-  .battle .bhand > .bcard .bleaf { grid-template-rows: minmax(16px, 1fr) min-content auto; }
-  .battle .bhand > .bcard .bleaf:has(> .bwhy) { grid-template-rows: minmax(min-content, 1fr) min-content auto; }
-  .battle .bhand > .bcard .bleaf:has(> .bwhy) > .bpic { contain: size; }
-  .battle .bhand > .bcard .bwhy { font-size: clamp(11px, calc(var(--wcw) * .066), 13.5px); position: relative; inset: auto; grid-row: 1; grid-column: 1; align-self: end; z-index: 2;
+     青光's words): that row is never lower than the cost and the why together, a why of two lines too — the picture sized out of
+     it (contain: size), the why's top margin the cost's height; and the name keeps its whole two lines (a min-content row). */
+  .battle .bpeekbox > .bcard .bpic { grid-row: 1; grid-column: 1; }
+  .battle .bpeekbox > .bcard .bleaf:has(> .bwhy) { grid-template-rows: minmax(min-content, 1fr) min-content auto; }
+  .battle .bpeekbox > .bcard .bleaf:has(> .bwhy) > .bpic { contain: size; }
+  .battle .bpeekbox > .bcard .bwhy { font-size: clamp(11px, calc(var(--wcw) * .066), 13.5px); position: relative; inset: auto; grid-row: 1; grid-column: 1; align-self: end; z-index: 2;
     margin: calc(clamp(24px, calc(var(--wcw) * .18), 35px) - 2px) -1px 0; padding: 1px 3px; line-height: 1.25; }
-  .battle .bhand > .bcard .bcost { width: clamp(22px, calc(var(--wcw) * .165), 32px); height: clamp(24px, calc(var(--wcw) * .18), 35px); font-size: clamp(14px, calc(var(--wcw) * .1), 19px); top: 4px; left: 4px; }
-  .battle .bhand > .bcard .belem { top: 9px; right: 9px; font-size: 12px; }
-  .battle .bhand > .bcard .batk, .battle .bhand > .bcard .bhp { --gem: 28px; bottom: -7px; }
-  /* A card he cannot play now is greyed, never see-through: the one behind it must not show through it. */
-  .battle .bhand > .bcard.dim .bleaf { opacity: 1; filter: grayscale(.85) brightness(.97); }
-  /* A card right of the centre shows its outer edge: its cost there, its element where the centre covers. */
-  .battle .bhand > .bcard.r .bcost { left: auto; right: 4px; }
-  /* Two back: only a strip shows, so its cost is read on its dot below the wheel (the playbot, 11-05: at 375 its badge lay
-     half under the card in front). */
-  .battle .bhand > .bcard.deep .bcost { visibility: hidden; }
-  .battle .bhand > .bcard.r .belem { right: auto; left: 9px; }
-  .battle .bhand > .bcard.r .bseal-owner { right: auto; left: -4px; }
-  /* The dots: one a card, its element's colour and its cost; the centre's ringed. */
-  /* One row, always (the playbot, 11-05: a long hand wrapped its dots onto a second row under the chat bar — a tap there opened
-     the chat over the fight): a dot gives way in size before the row would wrap. */
-  .bwheeldots { position: absolute; left: 0; right: 0; top: calc(var(--wtop) + var(--wcw) / .71 + 12px); display: flex; justify-content: center; flex-wrap: nowrap; gap: 4px; padding: 0 8px; }
-  .bwheeldots > .bdot { flex: 0 1 22px; min-width: 14px; }
-  .bdot { width: 22px; height: 22px; padding: 0; border-radius: 50%; border: 1px solid rgba(31, 28, 24, 0.25); cursor: pointer;
-    background: color-mix(in srgb, var(--el, #8A8478) 30%, #F3EEE2); color: #1F1C18; font: 700 11.5px/1 var(--serif); display: grid; place-items: center; }
-  .bdot.dim { opacity: .5; }
-  .bdot.on { border: 2px solid var(--ink, #1F1C18); background: color-mix(in srgb, var(--el, #8A8478) 55%, #F3EEE2); transform: scale(1.12); }
+  .battle .bpeekbox > .bcard .bcost { width: clamp(22px, calc(var(--wcw) * .165), 32px); height: clamp(24px, calc(var(--wcw) * .18), 35px); font-size: clamp(14px, calc(var(--wcw) * .1), 19px); top: 4px; left: 4px; }
+  .battle .bpeekbox > .bcard .belem { top: 9px; right: 9px; font-size: 12px; }
+  .battle .bpeekbox > .bcard .batk, .battle .bpeekbox > .bcard .bhp { --gem: 28px; bottom: -7px; }
+  .bpeekacts { display: flex; justify-content: center; gap: 12px; }
+  .bpeekacts .bact { min-width: 96px; padding: 9px 22px; font-size: 16px; border: 1px solid var(--ink-2); border-radius: 8px; background: var(--paper); cursor: pointer; }
+  .bpeekacts .bpeekgo { background: var(--cinnabar); border-color: var(--cinnabar); color: #FBF5EA; font-weight: 600; letter-spacing: .2em; }
+  .bpeekacts .bact:disabled { opacity: .45; cursor: default; }
 
   /* The party's chips, slim (half their height): the face, the name with its 嘲讽, a thin 气血 bar and its number. */
   .battle .bparty { gap: 6px; flex-wrap: wrap; }
@@ -920,7 +910,7 @@ body.fighting .focus > .gshell > .gshell-bar { padding-bottom: 4px; background: 
 .bleaf.kback .kwhere { display: block; margin-top: 3px; font-family: var(--ui); font-size: 10.5px; line-height: 1.3; color: #7C766B; }
 
 /* Keep the band bright when the phone dims an unaffordable face. */
-@media (max-width: 700px) { .battle .bhand > .bcard.dim .bleaf:has(> .bpin) { filter: none; opacity: 1; } }
+@media (max-width: 700px) { .battle :is(.bhand, .bpeekbox) > .bcard.dim .bleaf:has(> .bpin) { filter: none; opacity: 1; } }
 .bleaf:is(.pin-yin, .pin-jin, .pin-baoshi, .pin-zuanshi) > .bpin { inset: 0; }
 /* 新 on a framed card stays at the corner, out over the frame, as on a plain one: in by 8% it lay on the 五行 seal (the
    卡册 at 430, 11-14: 冰锥's 新 half under its 水). */
@@ -931,20 +921,21 @@ body.fighting .focus > .gshell > .gshell-bar { padding-bottom: 4px; background: 
    phone's enlarged centre card (430: the band 11px, a corner scroll 26px) had the gem all but under the scroll. In from
    each corner by the band's own width, the seal too. */
 @container scene (max-width: 640px) {
-  .battle .bhand > .bcard .bleaf:is(.pin-yin, .pin-jin, .pin-baoshi, .pin-zuanshi) > .bcost { top: max(4px, 6cqw); left: max(4px, 6cqw); }
-  .battle .bhand > .bcard .bleaf:is(.pin-yin, .pin-jin, .pin-baoshi, .pin-zuanshi) > .belem { top: max(9px, calc(6cqw + 3px)); right: max(9px, calc(6cqw + 3px)); }
-  .battle .bhand > .bcard.r .bleaf:is(.pin-yin, .pin-jin, .pin-baoshi, .pin-zuanshi) > .bcost { left: auto; right: max(4px, 6cqw); }
-  .battle .bhand > .bcard.r .bleaf:is(.pin-yin, .pin-jin, .pin-baoshi, .pin-zuanshi) > .belem { right: auto; left: max(9px, calc(6cqw + 3px)); }
+  /* The raised card's words stay inside its frame's band (6% of its own width, like any card's) and above the gems (28 px, 7 under the foot). */
+  .battle .bpeekbox > .bcard .bleaf:has(> .batk) { padding-bottom: 23px; }
+  .battle .bpeekbox > .bcard .bleaf:is(.pin-yin, .pin-jin, .pin-baoshi, .pin-zuanshi) { padding: max(4.5px, calc(6% + 1.5px)); padding-bottom: max(14px, calc(6% + 1.5px)); }
+  .battle .bpeekbox > .bcard .bleaf:is(.pin-yin, .pin-jin, .pin-baoshi, .pin-zuanshi):has(> .batk) { padding-bottom: max(23px, calc(6% + 10px)); }
+  .battle :is(.bhand, .bpeekbox) > .bcard .bleaf:is(.pin-yin, .pin-jin, .pin-baoshi, .pin-zuanshi) > .bcost { top: max(4px, 6cqw); left: max(4px, 6cqw); }
+  .battle :is(.bhand, .bpeekbox) > .bcard .bleaf:is(.pin-yin, .pin-jin, .pin-baoshi, .pin-zuanshi) > .belem { top: max(9px, calc(6cqw + 3px)); right: max(9px, calc(6cqw + 3px)); }
 }
 
 /* Every card fits its face (tools/card-fit.mjs: every card × 品 × place × size, by its boxes). */
 /* A body's 攻 and 血 rise into its card — 18 px on the desk (24 px gems, 6 px below the foot), 15 px on a narrow leaf
-   (20, 5), 21 px in the phone hand (28, 7) — so its foot keeps that room and its words never run under them (the gate,
+   (20, 5), 21 px in the raised card (28, 7) — so its foot keeps that room and its words never run under them (the gate,
    11-14: 狰's 「入阵：抽 1 张」 under its gems in the small 375 hand, framed or not). The picture's row gives it. */
 .bleaf:has(> .batk), .battle .bhand > .bcard .bleaf:has(> .batk) { padding-bottom: 20px; }
 @container scene (max-width: 640px) {
   .bleaf:has(> .batk) { padding-bottom: 17px; }
-  .battle .bhand > .bcard .bleaf:has(> .batk) { padding-bottom: 23px; }
 }
 /* 新 and 借 keep off the corners — the cost top left, the 五行 seal top right (both turn about on a card right of the
    centre): 新 on the card's top edge at its middle, 借 on its foot between 攻 and 血. */
@@ -965,8 +956,8 @@ body.fighting .focus > .gshell > .gshell-bar { padding-bottom: 4px; background: 
        (「银月借力 · …」) ran onto the beast's name (the gate 2026-11-20 at 375×812). A part's min-height is a floor inside its
        row, never the row's;
      · what gives, in this order: (1) the ranks, from what they ask (--rmax: --mh on a phone, whatever is left on the desk) down
-       to --mmin; (2) the hand, down to its floor — the phone's dock to --handfloor, 180 (a centre card of 128, never under the
-       lint's 120), the desk's cards, plates, gaps and dock foot a little smaller on a short screen (below), always, never only
+       to --mmin; (2) the hand, down to its floor — the phone's dock to --handfloor, 138 (its row of cards, 80 × 116 at most, and the
+       lift of a held one), the desk's cards, plates, gaps and dock foot a little smaller on a short screen (below), always, never only
        while a banner is up (the hand would jump as the banner came and went); a phone's plate and gaps are at those short-screen
        values already; (3) if even that is not enough on the smallest screen, the board scrolls (`.battle`'s `overflow-y`) —
        never an overlap.
@@ -978,4 +969,4 @@ body.fighting .focus > .gshell > .gshell-bar { padding-bottom: 4px; background: 
   }
 }
 /* A finished fight and the how-to sheet are laid over the board's own box (inset 0): they hold it still, so they never slide off a scroll. */
-.battle.over, .battle:has(> .bhelp) { overflow-y: hidden; }
+.battle.over, .battle:has(> .bhelp), .battle:has(> .bpeek) { overflow-y: hidden; }

@@ -1109,6 +1109,13 @@ is the pure core; the page draws it on the stage beside the chat.
   are 【远景】 — the table (§ Playing together) comes first.
 - **Cards are pictured** (7 山海经 plates, 45 FLUX); the art never pushes the
   rule text off a small card.
+- **The phone's hand is one row of cards a field card's size** 【已建 2026-12-17】 (Hanli: 「手里的牌和桌面上的大小可以一样吗, 不要差这么多」;
+  it was a turning wheel, one card at ~45% of the room, from 2026-11-05). Each card is as wide as the row gives it — 80 px (a field card's) at
+  most, 54 at least — in ONE line (two rows were unreadable on his iPhone, 11-05); past what the row holds (seven at 375, eight at 430) it
+  scrolls sideways. A small card shows the name, cost and 攻/血 (≥ 12 px, never scaled) and no rule text; a tap raises it big with its words
+  and 出牌 (`battle-card.js` `peekHtml`, `games/kapai.js` onTap), so a first tap never plays a card whose words are unseen. The face is read
+  once (`handCardOf`), for the row and the raised card. The desk keeps its fan. Tests: tests/duel-phone-hand.test.mjs; tools/card-fit.mjs
+  (hand-row · hand-narrow · hand-peek).
 
 ## 斗法 v4 — fair sheets, one pool, cards to collect 【设计 2026-11-12】
 

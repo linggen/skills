@@ -208,6 +208,10 @@ test('the card\'s face (the sheet\'s, the hand\'s) says the carried skills by na
   st.you.hand = [two.card];
   const ctx = { lang: 'zh', words: WORDS.zh, catalog, pins: {}, artBase: '', reasons: new Map(), st };
   assert.match(battleHtml(st, offers(st), ctx), /<small class="btext">火息 · 击石之音/);
+  // the phone's small card shows no words: the raised card (a tap) says the same skills, by the same reader
+  const raised = battleHtml(st, offers(st), ctx, null, false, null, false, 0);
+  assert.equal((raised.match(/<small class="btext">火息 · 击石之音/g) ?? []).length, 2, 'the row\'s card and the raised one');
+  assert.match(raised, /<div class="bpeekbox">\s*<div class="bcard[^"]*" data-spot="peek-keep"[^>]*>[\s\S]*?<small class="btext">火息 · 击石之音/);
 });
 
 /* ── the lock ── */
