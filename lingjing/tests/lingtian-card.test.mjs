@@ -92,7 +92,7 @@ test('zhengAt names the card, the frame and the numbers by stage (the stage row 
   assert.deepEqual(got.guang.slice(0, 4), ['guang', 'zheng-guang', 'zuanshi', 13]);
   assert.deepEqual(got.guang[6], {}, 'the first 层 of a stage adds nothing');
   const fresh = zhengNow(pastYaoyuan, START) ?? zhengNow(content, pastYaoyuan, START);
-  assert.deepEqual([fresh.card, fresh.atk, fresh.hp, fresh.lift], ['zheng', catalog.zheng.atk, catalog.zheng.hp, { skills: { effect: catalog.zheng.effect, keywords: [] } }], 'new-hatched: no 层 lift, and it carries 舔伤 alone — the printed row');
+  assert.deepEqual([fresh.card, fresh.atk, fresh.hp, fresh.lift], ['zheng', catalog.zheng.atk, catalog.zheng.hp, { skills: { effect: catalog.zheng.effect, keywords: [], names: [{ zh: '舔伤', en: 'Lick Wounds' }] } }], 'new-hatched: no 层 lift, and it carries 舔伤 alone — the printed row');
 });
 
 test('攻 and 血 never fall as it grows: every 层 from 1 to 13 is at least the one before, across the stage lines', () => {
@@ -163,7 +163,7 @@ test('in the fight: the card stands at its stage\'s numbers plus its 层 lift �
   const setup = fightSetup(content, at(qi, 9, { exp: HUGE, carry: ['tianshang'] }), jingwei, START);
   const lift = setup.you.lifts['zheng-cheng'], row = catalog['zheng-cheng'];
   const st9 = Z.stages[1], per = k => Math.round((9 - st9.from) * Z.card.per_ceng[k]);
-  assert.deepEqual(lift, { atk: per('atk'), hp: per('hp'), skills: { effect: row.effect, keywords: [] } }, 'the lift is the 层 and the carried 舔伤 (here alone: the printed row)');
+  assert.deepEqual(lift, { atk: per('atk'), hp: per('hp'), skills: { effect: row.effect, keywords: [], names: [{ zh: '舔伤', en: 'Lick Wounds' }] } }, 'the lift is the 层 and the carried 舔伤 (here alone: the printed row)');
   const plain = begin({ ...setup, seed: 'zheng-card' }, catalog);
   plain.you.hand = ['zheng-cheng']; plain.you.mana = 6;
   const deckBefore = plain.you.deck.length, foeBefore = plain.foe.hp;

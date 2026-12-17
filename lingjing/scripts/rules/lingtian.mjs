@@ -11,7 +11,8 @@
 // when a card fight is lost (the 狰's `tired_until`; that loss writes the starting record beside it):
 //   { last_act, patches: [{ soil, herb, age, planted_at, speed, grown, since, wet_at, bug_at, cleared_at, bitten }],
 //     seeds: { "<id>:<age>": n }, basket: { "<id>:<age>": n }, mastery: { <id>: n }, spring: { fill, at },
-//     sown: [<herb id>], zheng: { exp, yaodan, tired_until, energy, energy_at, slept_at, body, mood, mood_at, bond, pet_n, pet_at } }
+//     sown: [<herb id>], zheng: { exp, yaodan, tired_until, energy, energy_at, slept_at, body, mood, mood_at, bond, pet_n, pet_at,
+//     skills: { <skill id>: 熟练 points }, carry: [<skill id>] | null } }  (灵宠 P2: the skills are creatures.json's, `train` · `carry`)
 // `sown`: the kinds whose first seed the story has given (lingtian.json `story_seeds`; `withStorySeeds`, the one place) — a stamp, so it is given once.
 // `spring` and `zheng` are absent until the first watering banks it (springNow reads the table's `start` till then); an absent `zheng` is a new-hatched one
 // (blankZheng).
@@ -389,7 +390,8 @@ function carriedLift(list) {
     for (const [k, v] of Object.entries(s.effect)) effect[k] = typeof v === 'number' ? (effect[k] ?? 0) + v : v;
     for (const k of s.keywords ?? []) if (!keywords.includes(k)) keywords.push(k);
   }
-  return { effect, keywords };
+  // `names` (both languages): what the card's face says (battle-card.js faceWords) — a set's words would not fit a body's face.
+  return { effect, keywords, names: list.map(s => ({ zh: s.names.zh, en: s.names.en ?? s.names.zh })) };
 }
 /* Its skills as Look shows them, at its 层 L: each with the 层 it is learned at, whether learned, its 熟练 and the points to the next, whether
    carried, and what it does now (or, not learned yet, what it will do when learned). Facts; the page words the effect (battle-card.js sayEffect). */
@@ -404,7 +406,8 @@ function skillsAt(content, z, rec, L, lang) {
       effect: skillEffect(z, s, lv, ok ? realm : Math.floor((s.at - 1) / LAYERS)), keywords: s.keywords ?? [],
     };
   });
-  return { list, slots, carry, lift: carriedLift(list.filter(s => s.carried)) };
+  const carried = all.flatMap((s, i) => (list[i].carried ? [{ ...list[i], names: s.name }] : []));
+  return { list, slots, carry, lift: carriedLift(carried) };
 }
 
 /* The 狰's card at a stage (build step 8): which row of cards.json it is (`card`, the stage's), its frame (rules/pin.mjs STAGE_PINS),

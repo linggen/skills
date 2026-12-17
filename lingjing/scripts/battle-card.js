@@ -17,7 +17,7 @@ import { pinClass } from './rules/pin.mjs';
 import { convertedSay } from './turned.js';
 import { freshHtml, partyHtml, sealHtml } from './battle-party.js';
 import { pillTrayHtml, pouchPickHtml } from './danang.js';
-import { POWER_COST, asleep, bodyOf, boostedOf, clash, costOf, dealt, effectOf, hashOf, keywordsOf, landed, ownEffect, pierces, scaled, shieldOf, shown, shownEffect, shownEntry, sigEffect, starsOf } from './battle.js';
+import { POWER_COST, asleep, bodyOf, boostedOf, clash, costOf, dealt, effectOf, hashOf, keywordsOf, landed, ownEffect, ownNames, pierces, scaled, shieldOf, shown, shownEffect, shownEntry, sigEffect, starsOf } from './battle.js';
 
 const GLYPH = { metal: '金', wood: '木', water: '水', fire: '火', earth: '土' };
 const EL_EN = { metal: 'metal', wood: 'wood', water: 'water', fire: 'fire', earth: 'earth' };
@@ -529,7 +529,15 @@ function leafHtml(c, ctx, o = {}) {
    and the fight's agree. */
 function heldLeafHtml(c, ctx) {
   const side = { lifts: ctx.lifts }, b = bodyOf(side, c);
-  return leafHtml({ ...c, effect: effectOf(side, c), keywords: keywordsOf(side, c) }, ctx, c.kind === 'minion' ? { atk: b.atk, hp: b.hp, pet: Boolean(ctx.pet) } : {});
+  const text = esc(faceWords(side, c, effectOf(side, c), ctx));
+  return leafHtml(c, ctx, c.kind === 'minion' ? { atk: b.atk, hp: b.hp, text, pet: Boolean(ctx.pet) } : { text });
+}
+/* What a card in his hands says on its face: its words — or, for his 狰, the names of the skills it carries (灵宠 P2: two skills' words
+   already run past a body's face at 375 — tools/card-fit.mjs, 2026-12-17 —; the 狰's sheet says each in full). The hand's and the
+   sheet's one path. */
+function faceWords(side, c, effect, ctx) {
+  const names = ownNames(side, c, ctx.lang);
+  return names ? names.join(' · ') : sayEffect({ ...c, effect, keywords: keywordsOf(side, c) }, ctx);
 }
 
 /// One card's face by its id, as the hand draws it — for a card shown in passing (the beast's 功法).
@@ -585,7 +593,7 @@ function handHtml(st, ctx, picked) {
     // 闭关's ★: the cost it has now, and the stars by its name.
     // On the beast's turn every card waits alike: the seal and the turn say why once, not each card.
     const shownWhy = why && why !== 'not-your-turn' ? (w.why[why] ?? why) : null;
-    const text = `${esc(sayEffect({ ...c, effect: shownEffect(st, st.you, effectOf(st.you, c)), keywords: keywordsOf(st.you, c) }, ctx))}${liftOf(st.you, c, ctx)}${onBeast(st, c, ctx)}${backlash(st, c, ctx)}`;
+    const text = `${esc(faceWords(st.you, c, shownEffect(st, st.you, effectOf(st.you, c)), ctx))}${liftOf(st.you, c, ctx)}${onBeast(st, c, ctx)}${backlash(st, c, ctx)}`;
     return `<button class="bcard el-${esc(c.element ?? 'none')}${herOf(id, ctx)}${c.lent ? ' lent' : ''}${held ? ' held' : ''}${why ? ' dim' : ''}${!why && !held ? ' can' : ''}" data-spot="hand" data-index="${index}" data-id="${esc(id)}" style="${fanOf(index, n)}"${why ? ` title="${esc(w.why[why] ?? why)}"` : ''}>
       ${leafHtml(c, ctx, { cost: costOf(st.you, c), atk: shown(st, b.atk), hp: shown(st, b.hp), text, why: shownWhy, pet: true })}${sealHtml(c, st, ctx)}${freshHtml(id, ctx)}${c.lent ? `<span class="blent-mark">${ctx.lang === 'en' ? 'Lent' : '借'}</span>` : ''}
     </button>`;

@@ -2907,7 +2907,7 @@ Each 卷's 大场面 comes with its 卷 (§ 规矩).
 rules/lingtian.mjs and only by a move in the field — or by `zhengTired` when a card fight is lost (the 狰's mark): `{patches: [{soil, herb,
 age, planted_at, speed, grown, since, wet_at, bug_at, cleared_at, bonus}], seeds: {"<id>:<age>": n},
 basket: {"<id>:<age>": n}, mastery: {<id>: n}, spring: {fill, at}, zheng: {exp, yaodan, tired_until, energy, energy_at, slept_at, body,
-mood, mood_at, bond, pet_n, pet_at}}` (§ 灵宠); absent until that first
+mood, mood_at, bond, pet_n, pet_at, skills: {<skill id>: 熟练 points}, carry: [<skill id>] | null}}` (§ 灵宠); absent until that first
 move — open from wm-yaoyuan (lingtian.json `after`), every read before it
 takes the starting record from lingtian.json `first`, so an older save
 needs no migration and a read never writes) … `log.jsonl` records every change
@@ -2935,8 +2935,25 @@ Hanli 2026-12-16: 「灵兽和人一样, 有灵根, 一般是单一灵根. 不�
   night's dawn; 心情 drifts back to calm from either side, so being away never sets it under calm. 体魄 and 亲近 never fall.
 - **Numbers** (balance.json master.lingtian `zheng` · `pet`, each with its why): it climbs 层 1 → 9 in about `line_days` for the hourly
   player — `herb_share` (0.3) of it from its root's herbs, the rest from 修行 at the 心情 his strokes keep.
-- **Later** (design-lingchong § 4–6): 训练 and skills of its root, 亲近's unlocks, 体魄 → its card's 血, the stages' looks and 化形,
-  more 灵宠 of other roots (the basket's other herbs find their eater), 装备 · 法宝. The page's buttons and the phone come next.
+- **Skills** 【P2 已建 2026-12-17, task HuBidtw2pe】 (design-lingchong § 4). Its own, of its root: creatures.json `zheng.lingchong.skills`
+  (the beast's row; lingtian.json `zheng.beast` names it) — 舔伤 (层 1) · 火息 (2, 入阵 aimed blow) · 击石之音 (4, 入阵 定) · 一角
+  (7, `pierce`: its blow at the lead passes N 护体) · 五尾燎原 (10, the 灵兽 stage, 入阵 at its whole rank). Never before the phase its
+  kinds open (cards.json `skill_realms`). A skill's number rises by 熟练 (1–5, `per_level`) and the realm of its 层 (`per_realm`; 击石之音's
+  blow by 熟练 only, `by_realm: false`, the gate's call). `train --skill` (训练: 精力, a little 心情, points × 心情) raises 熟练; `carry
+  --skills` picks the set it brings to 斗法 — `zheng.slots` 2 · 3 at 筑基 · 4 at 结丹, by its realm; no pick: the first learned. Record:
+  `zheng.skills` (points), `zheng.carry` (his pick); a P1 save has neither and reads as 熟练 1, the first learned.
+- **In the fight** the carried set rides on the card's lift (`lifts[id].skills`, rules/lingtian.mjs `standingAt`; `fightSetup` freezes it
+  at the door) and stands in place of the printed row's effect and keywords — battle.js `ownEffect` · `keywordsOf`, the one reader
+  (tests/lingchong-skills.test.mjs locks it). The printed rows stay 舔伤 alone at each stage's first 层, so every path without a lift (a
+  tool, a wild context) fights as before. The card's face says the carried skills by name (`ownNames`; their words run past a body's
+  face at 375); the 狰's sheet says each in full, with 熟练, 训练 and 带上.
+- **Balance:** a full set, trained to the top, at each stage's top 层 lifts the fight no more than one rarity step (the next stage's card)
+  plus the sim's spread — tools/battle-sim.mjs `petRows` (`--pet`, part of `--gate`). rules/power.mjs has no rarity scale; the check is
+  there.
+- **亲近** is shown (its count) and grows from 抚触 and the treat; its unlocks (it follows him, 游历, 化形) are § 6's and wait — nothing
+  reads it yet. Not built from design § 2: 熟练 from a fight's use, 亲近 from fighting together.
+- **Later** (design-lingchong § 5–6): 亲近's unlocks, 体魄 → its card's 血, the stages' looks and 化形, more 灵宠 of other roots (the
+  basket's other herbs find their eater), 装备 · 法宝. The phone comes next.
 
 ## A turn — what the context holds 【已建】
 

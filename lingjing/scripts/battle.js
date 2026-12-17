@@ -1233,6 +1233,8 @@ export const keywordsOf = (side, c) => {
 /* What a card does as its own in this side's hands, before any number is lifted: the printed row's effect, or — a 灵宠 whose
    carried skills the door locked (`lifts[id].skills`, rules/lingtian.mjs zhengAt) — theirs in its place. THE ONE READER of a
    灵宠's skills: the aim (`legal`, `offers`), the arrival and every number (`effectOf`) read the card through here. */
+/* The carried set's names, for a card's face (battle-card.js): null for a card without one. */
+export const ownNames = (side, c, lang) => side?.lifts?.[c?.id]?.skills?.names?.map(x => x[lang] ?? x.zh) ?? null;
 export const ownEffect = (side, c) => {
   const s = side?.lifts?.[c?.id]?.skills;
   return s ? s.effect : c?.effect;

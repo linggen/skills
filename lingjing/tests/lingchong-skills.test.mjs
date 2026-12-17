@@ -11,7 +11,7 @@ import { newState, phaseScale } from '../scripts/state.mjs';
 import { playTo, VERBS } from '../scripts/rules.mjs';
 import { fightSetup, rootsOf, usable } from '../scripts/rules/cards.mjs';
 import { zhengCards, zhengNow } from '../scripts/rules/lingtian.mjs';
-import { cardFaceHtml, sayEffect } from '../scripts/battle-card.js';
+import { WORDS, battleHtml, cardFaceHtml, sayEffect } from '../scripts/battle-card.js';
 import { act, begin, EFFECTS, endTurn, KEYWORDS, offers } from '../scripts/battle.js';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
@@ -158,7 +158,7 @@ test('carry: learned skills only, at most its slots, at least one — free, and 
 test('the fight takes the carried set in place of the printed row (frozen at the door): 舔伤 left home heals nothing; 火息 and 击石之音 land on one aimed body', () => {
   const s = at(qi, 9, { exp: HUGE, carry: ['huoxi', 'jishi'] });
   const setup = fightSetup(content, s, jingwei, START), id = 'zheng-cheng';
-  assert.deepEqual(setup.you.lifts[id].skills, { effect: { damage: 1, hold: 1 }, keywords: ['battlecry'] });
+  assert.deepEqual(setup.you.lifts[id].skills, { effect: { damage: 1, hold: 1 }, keywords: ['battlecry'], names: [{ zh: '火息', en: 'Fire Breath' }, { zh: '击石之音', en: 'Struck-Stone Cry' }] });
   const st = begin({ ...setup, seed: 'lingchong' }, catalog);
   st.you.hand = [id]; st.you.mana = 9;
   st.foe.board.push({ id: 'cub', name: '小妖', element: null, atk: 2, hp: 3, hpMax: 3, taunt: false, sick: false, struck: false });
@@ -173,7 +173,7 @@ test('the fight takes the carried set in place of the printed row (frozen at the
   assert.equal(st.you.hp, st.you.hpMax - 5, '舔伤 not carried: no heal at his turn');
   // the default (no pick) at 层 9 carries 舔伤 and 火息: the heal comes back
   const dflt = fightSetup(content, at(qi, 9, { exp: HUGE }), jingwei, START);
-  assert.deepEqual(dflt.you.lifts[id].skills, { effect: { guardMaster: 1, damage: 1 }, keywords: ['battlecry'] });
+  assert.deepEqual(dflt.you.lifts[id].skills.effect, { guardMaster: 1, damage: 1 });
 });
 
 test('五尾燎原 sweeps the foe\'s rank on arrival; 一角 passes the foe lead\'s 护体', () => {
@@ -195,15 +195,19 @@ test('五尾燎原 sweeps the foe\'s rank on arrival; 一角 passes the foe lead
   assert.ok(st.foe.armor < 50 || st.foe.hp <= hp - m.atk, 'the rest the 护体 took');
 });
 
-test('the card\'s face outside a fight (the sheet, ctx.lifts from Look) says the carried set, in both languages', () => {
-  const z = look(at(qi, 9, { exp: HUGE, carry: ['huoxi', 'jishi'] }));
-  for (const lang of ['zh', 'en']) {
-    const face = cardFaceHtml(z.card, { catalog, lang, lifts: { [z.card]: z.lift } });
-    const said = sayEffect({ ...catalog[z.card], effect: z.lift.skills.effect, keywords: z.lift.skills.keywords }, { lang });
-    assert.ok(face.includes(said.split(' · ')[0].slice(0, 4)), `${lang}: ${said}`);
-    assert.ok(!face.includes(lang === 'zh' ? '舔伤' : 'Licks'), `${lang}: not the printed 舔伤`);
-  }
-  assert.equal(sayEffect({ effect: { pierce: 2 } }, { lang: 'zh' }), '一角：打它穿 2 护体');
+test('the card\'s face (the sheet\'s, the hand\'s) says the carried skills by name — their words run past a body\'s face (card-fit); the sheet says each', () => {
+  const one = look(at(qi, 9, { exp: HUGE, carry: ['jiaoci'] })), two = look(at(qi, 9, { exp: HUGE, carry: ['huoxi', 'jishi'] }));
+  const zh = (z, lang = 'zh') => cardFaceHtml(z.card, { catalog, lang, lifts: { [z.card]: z.lift } }).match(/<small class="btext">([^<]*)<\/small>/)[1];
+  assert.equal(zh(one), '一角');
+  assert.equal(zh(two), '火息 · 击石之音');
+  assert.equal(zh(two, 'en'), 'Fire Breath · Struck-Stone Cry');
+  assert.equal(zh({ card: two.card, lift: null }), sayEffect(catalog[two.card], { lang: 'zh' }), 'no lift: the printed row');
+  // in the fight's hand the same
+  const setup = fightSetup(content, at(qi, 9, { exp: HUGE, carry: ['huoxi', 'jishi'] }), jingwei, START);
+  const st = begin({ ...setup, seed: 'face' }, catalog);
+  st.you.hand = [two.card];
+  const ctx = { lang: 'zh', words: WORDS.zh, catalog, pins: {}, artBase: '', reasons: new Map(), st };
+  assert.match(battleHtml(st, offers(st), ctx), /<small class="btext">火息 · 击石之音/);
 });
 
 /* ── the lock ── */
