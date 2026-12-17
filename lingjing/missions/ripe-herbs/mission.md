@@ -2,7 +2,7 @@
 name: ripe-herbs
 description: Check the field hourly and offer newly ripe herbs to Yinyue.
 schedule: "0 * * * *"
-run-if: 'bash scripts/run-js.sh scripts/ripe-herbs.mjs --check'
+run-if: 'bash "$SKILL_DIR/scripts/run-js.sh" "$SKILL_DIR/scripts/ripe-herbs.mjs" --check'
 enabled: true
 cwd: ~/.linggen/skills/lingjing
 kickoff-stop: [DONE]
