@@ -12,7 +12,7 @@
 import { dayKey } from '../state.mjs';
 import { chorePlay, playGrant } from './playpay.mjs';
 import { questOf, taskOf } from './errands.mjs';
-import { gamesToday } from './rotation.mjs';
+import { gamesAt } from './rotation.mjs';
 import { strengthen } from './strengthen.mjs';
 import { allPlaces, sceneOf } from './world.mjs';
 import { sideLine } from './hui.mjs';
@@ -28,7 +28,7 @@ const openFor = (content, state, t) => !t?.after || (state?.done_scenes ?? []).i
 function practiceIds(content, kept, now, state = null) {
   const open = new Set([kept.place?.id, ...(kept.place?.places ?? []).filter(p => !p.closed).map(p => p.id)].filter(Boolean));
   const ids = new Set();
-  for (const p of allPlaces(content)) if (open.has(p.id)) for (const id of gamesToday(content, p, now)) {
+  for (const p of allPlaces(content)) if (open.has(p.id)) for (const id of gamesAt(p)) {
     const t = taskOf(content, id);
     if (t?.hosted && t.kind === 'board' && !t.stall && openFor(content, state, t)) ids.add(id);
   }

@@ -78,7 +78,7 @@ test('a board put into or out of the drawer pool is dealt, or not, wherever its 
   assert.ok(was.includes(B), `${B} dealt: ${was}`);
   const without = boards(withPools({ 'drawer.practice': P['drawer.practice'].filter((id) => id !== B) }));
   assert.deepEqual(without, was.filter((id) => id !== B), 'one id out: that board out, no other moved');
-  const hosts = Object.values(content.places).flatMap((f) => f.places).filter((p) => (p.has?.games ?? []).includes(B) || (p.has?.games_pool?.from ?? []).includes(B));
+  const hosts = Object.values(content.places).flatMap((f) => f.places).filter((p) => (p.has?.games ?? []).includes(B));
   assert.ok(hosts.length >= 1, `${B} still stands in its places: the pool does not move a board off the map`);
   assert.deepEqual(boards(withPools({ 'drawer.practice': [] })), []);
   assert.deepEqual(practicePairs(withPools({ 'drawer.practice': [] })), []);

@@ -538,7 +538,7 @@ Hanli: 「所有物品, 任务的数值请写一个工具进行校验 … 全局
   - A game's levels are ONE ladder across every place it is met (games.json `series`). Each level carries a `grade` on the realm phases (练气零层 · 练气小成 · 中成 · 大成 · 筑基小成 …; state.mjs `phaseScale`) and a `score`, written by `tools/series-grade.mjs`, never by hand.
   - Grade = the higher of the phase where the story first shows the level's newest element, and its pressure phase (its score against the story's own boards: each phase's anchor is the lowest score the story deals there).
   - A game the story meets too seldom to anchor (五子棋 once, 象棋 never) declares its anchors: `bands`, phase → least score, the one number per phase set by hand. Every story board of the game must still grade at or below its own scene; one that plays the page's own default (接雨 · 十七个盆) is shown, not held; a 砸寨 story yard is scored by its bundle level's numbers.
-  - A knob is a series too: each value a level (五子棋's people — a rival's strength and the rules against him, § 小游戏 · 五子棋 —, 残局's fifteen levels of mate patterns (§ 小游戏 · 象棋残局 below), 华容道's own grids by fewest moves 10–123 and one rule a phase from 中成, § 小游戏 · the main line and its side paths, 拼图's boards by the pieces to set right 4–108, the same section). Its levels sit in the registry with `knob`, the fields the page plays by (rules/series.mjs `knobDeal`, the one translation). 砸寨's 柴房 yards copy their numbers from the bundle's levels.json, locked.
+  - The series `knob` (五子棋 · 残局 · 华容道 · 拼图: each value a level, `knobDeal` the one translation) and `teach: "levels"` (`ownTaught`) went with those games, 2026-12-16: nothing reads them. 砸寨's 柴房 yards copy their numbers from the bundle's levels.json, locked.
   - Scores: things a second (夺路) · the hands' measured losses in a hundred (五子棋, tools/wuziqi-sweep.json; a clock adds a declared step) · mate in N · fewest moves · rung · leaks to catch a second (捉虫) · weasels × blocks ÷ stones (柴房) · marks a second (太鼓) · judgements a second, a held tile twice (抚琴) · herbs to pair × (1 + half a rule each) (炼丹) · the shadow's arts × 250 ÷ his `react` (心魔); tools/series-grade.mjs documents each.  - 太鼓 is graded by the story (its five boards anchor 练气零层 … 筑基小成; its marks 咚 · 咔 · 大咚 · roll · 大咔 · balloon are its elements, read off the chart's characters), three levels a phase; 四击头 · 庙会鼓 · 急急风 had copied the story's strips note for note and are charted anew under the same ids, and no two levels of a series may play alike (tests/series.test.mjs). 抚琴 declares bands (the story meets it at two phases): 茉莉花 · 送别 and two tunes written for it (溪山, 竹影 in 3/4), slow taps up to fast holds.
   - 心魔 (the 秘境's room, and the 小游戏抽屉's `xinmo` kind) is `series.fighter` held to its room (`rows`: 切磋 and 山门's 秦雁 keep their own bouts) with `story: false` (the story's bouts are other foes under other rules: they neither anchor nor are held). Seven shadows, one a phase 练气零层 … 筑基大成: the first only fists and slow eyes, each next more arts and a quicker eye, the old `xinmo` the 筑基小成 one (kept for a run already dealt it). The 秘境's per-重 level cells are gone for 心魔 · 太鼓 · 抚琴 as for the rest; a 重 only raises the floor, so 重 1–5 (one door) deal alike at one phase — locked instead: every phase dealt its own shadow, each door at its own phase a different one.
   - 调息 (气走经脉) is no series (Hanli 2026-12-09: 「先只保留2个把」): two levels, each its story board's own — 洗髓 (古二, `sleep-xisui`) and 恬惔虚无 (古八, `shijie-tiandan`); a save holding a level since removed lets it go (state.mjs fitWorld). It and 夺路 are one type, 躲避障碍 (`mechanic`); its boards keep their own minutes (balance.json `game_minutes.qimai`).
@@ -714,7 +714,8 @@ only while a walled map (`home`) holds the place. A shop's shape (`name · keepe
 钱掌柜's. No game. Look `visitors` feeds the 事 row, the 下一步 line and the plate seal's mark.
 Not 石坳村's 走南路的货郎 (古二). No 符: a made thing is sold nowhere.
 **The 观's practice boards · 东墙的杂役** (Hanli 2026-10-27: 「好像没什么任务能做, 感觉卡在了一个小地图」 → 「可以, 加吧」): each 观
-place names two or three of the kit's practice boards (places' `has.games_pool`, beside its fixed `has.games`) — what the
+place names the kit's practice boards it hosts (places' `has.games`; the day's pool of them, `has.games_pool`, was deleted
+2026-12-16 — no place kept one) — what the
 小游戏抽屉 may deal (§ 小游戏抽屉); no board stands at a place by itself, and a board an errand asks for is hosted where the
 errand puts it. 执事堂's east wall (quests/wall.json, 07-第七回's 乌木牌) posts three 杂役 a day from twelve —
 a board at a 观 place (the tag stands it there whatever the day's set) or a fetch-and-deliver walk — by the day and the
@@ -1633,12 +1634,11 @@ replaces those.
     `levelFor` deals it by his realm. **`drawer.practice`**: the boards the 小游戏抽屉 may deal as practice (task ids): in or out of the
     drawer is one id; read by `rules/drawer-games.mjs practicePairs`. The drawer's unit is a hosted *board* (a task; its level is the
     series' by his realm), not a level, so the ids are tasks, not levels.json rows. **Where a board is hosted stays in the places**
-    (`has.games` · `has.games_pool`: the map's standing boards, errands, gates, Look, balance read it; the pool only says WHICH of them the
+    (`has.games`, rules/rotation.mjs gamesAt: the map's standing boards, errands, gates, Look, balance read it; the pool only says WHICH of them the
     drawer deals), so a pool row carries no `at`; whether it is dealt today is still placeOpen · hostedOpen · seriesShut · boardVaries.
     `tests/pools.test.mjs` locks the shape (a deal holds no ladder of its own; a pool board is a hosted practice board some place
     hosts); `scripts/tupu-refs.mjs` the ids; the proof the move dealt what it dealt before (`tests/pool-draws.test.mjs`) was retired at the
-    first deliberate tuning (2026-12-15: the drawer's practice pool trimmed, `drawer.ladders` added). Not moved: 兽潮的梯子 (`levels/tide.json`, already a ladder by realm), `CATALOGUE`, a daily errand's pool
-    (`has.games_pool` is the day's boards of a place, not the drawer's).
+    first deliberate tuning (2026-12-15: the drawer's practice pool trimmed, `drawer.ladders` added). Not moved: 兽潮的梯子 (`levels/tide.json`, already a ladder by realm), `CATALOGUE`, a daily errand's pool.
   - Used as tables as they are: items, creatures, cards, people, places.
   - clues.json is folded into those tables, then deleted 【已建 2026-12-10】. `tupu-catalog.js entriesOf` is the one reader; every reader
     (tupu-page.js, tools/levels-table.mjs, the phone, the tests) hands `tupuContext` the files `entryFiles` names (`readThings`).

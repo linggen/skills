@@ -23,7 +23,7 @@ import { taskOf } from './errands.mjs';
 import { playedRow } from './playpay.mjs';
 import { playerPhase, scenePhase, seriesShut } from './series.mjs';
 import { allPlaces, placeOpen } from './world.mjs';
-import { gamesEver } from './rotation.mjs';
+import { gamesAt } from './rotation.mjs';
 import { boardVaries, wonEver } from './pool.mjs';
 import { tideCost, tideEntry } from './shouchao.mjs';
 import { boutEntry } from './qiecuo.mjs';
@@ -60,12 +60,12 @@ const playedCost = (content, state, e) => boardCost(content, 'game', playedRow(c
 const board = (kind, own) => ({ kind, opens: boardOpens, takes: boardTakes, moves: () => false, ends: boardEnds, drop: dropWin, ...own });
 
 /* Every (board, place) the practice boards may stand at: each board of the pool `drawer.practice` (pools.json — which boards the
-   drawer deals; out of the list is out of the drawer) at each place that hosts it (`has.games` · `has.games_pool`, rules/rotation.mjs
-   gamesEver — where a board is hosted is the places' fact, read by the map, the errands and the gates too), a cut board none.
+   drawer deals; out of the list is out of the drawer) at each place that hosts it (`has.games`, rules/rotation.mjs
+   gamesAt — where a board is hosted is the places' fact, read by the map, the errands and the gates too), a cut board none.
    What a pool board has to be is tests/pools.test.mjs'. */
 export function practicePairs(content) {
   const out = [], inPool = new Set(content.pools?.['drawer.practice'] ?? []);
-  for (const p of allPlaces(content)) for (const id of gamesEver(p)) if (inPool.has(id) && !taskOf(content, id)?.cut) out.push([id, p.id]);
+  for (const p of allPlaces(content)) for (const id of gamesAt(p)) if (inPool.has(id) && !taskOf(content, id)?.cut) out.push([id, p.id]);
   return out;
 }
 

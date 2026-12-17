@@ -15,8 +15,7 @@ test('featured series chips follow the rules and deal the selected level', () =>
     for (const { lv } of levels) {
       const deal = arcadeLevelDeal(reg, row, lv);
       const level = expected.find(x => x.level.id === lv).level;
-      if (reg.series[id].knob) for (const key of reg.series[id].knob) assert.equal(deal[key], level[key]);
-      else if (reg.series[id].from) assert.equal(deal.lv, lv);
+      if (reg.series[id].from) assert.equal(deal.lv, lv);
       else assert.equal(deal.levels[0].id, lv);
     }
   }

@@ -29,7 +29,7 @@ import { duelBrief } from './look.mjs';
 import { beastOpen, kitOf } from './reveal.mjs';
 import { hostOf } from './chores.mjs';
 import { TIDES } from '../games/tide.js';
-import { dealerOf, knobDeal, levelFor, seriesShut, tierFloor } from './series.mjs';
+import { dealerOf, levelFor, seriesShut, tierFloor } from './series.mjs';
 import { zhengTired } from './lingtian.mjs';
 
 const tableOf = content => content.mijing ?? null;
@@ -706,7 +706,7 @@ export function mijingRow(content, state, id) {
   const both = { zh: `${pick(t.name, 'zh')} · ${pick(name, 'zh') ?? ''}`, en: `${pick(t.name, 'en')} · ${pick(name, 'en') ?? ''}` };
   if (row) over.title = both;
   // The room's own seed (the page deals a board by it, lingjing.js dealtBoard): each run's 洛书 its own, never the day's.
-  const deal = { ...(b.lv != null ? { lv: b.lv } : {}), ...(b.ai != null ? { ai: b.ai } : {}), ...(b.knob ?? {}), ...(Object.keys(over).length ? { over } : {}),
+  const deal = { ...(b.lv != null ? { lv: b.lv } : {}), ...(b.ai != null ? { ai: b.ai } : {}), ...(Object.keys(over).length ? { over } : {}),
     ...(kit ? {} : levelsDeal(content, task, b.lv, both)), seed: `${run.seed}|${room.id}` };
   // `level`: the module's own (洛书's givens, 残局's ladder), over Look's realm level.
   return { mijing: true, ...paid, title, ...(b.level != null ? { level: b.level } : {}), deal };
@@ -776,14 +776,12 @@ export function mijingBoardDone(state, content, ctx, id) {
 
 /* A board of a game with a series (夺路, 华容道…; its deal has no cells): the level the series deals him
    (rules/series.mjs levelFor), the 重 raising the floor to where it opens — the run's seed and room as the place and its
-   start as the day, so a rotation is the room's and a reload deals the same; a knob series' level with its knob (`knob`,
-   rules/series.mjs knobDeal), which mijingRow lays on the deal. Other boards as they are. */
+   start as the day, so a rotation is the room's and a reload deals the same. Other boards as they are. */
 function withSeries(content, state, run, tier, room, b) {
   const task = b ? content.tasks.tasks.find(x => x.id === b.task) : null;
   if (dealerOf(content, task) !== 'mijing') return b;
   const level = levelFor(content, state, task.game, { place: `mijing|${run.seed}|${room.id}`, now: new Date(run.started ?? 0), floor: tierFloor(content, tier), lane: task.id });
-  const knob = knobDeal(content, task.game, level);
-  return { ...b, lv: level?.id ?? null, ...(Object.keys(knob).length ? { knob } : {}) };
+  return { ...b, lv: level?.id ?? null };
 }
 
 /* ── Look ── */

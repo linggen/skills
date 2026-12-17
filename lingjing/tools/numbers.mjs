@@ -557,7 +557,7 @@ function gates(ctx) {
     // scene (`after`, rules/tasks.mjs hostedOpen: 山门's 主力 from 古八) once the walk has passed it.
     const order = bookWalk(content).map(w => w.id), here = order.indexOf(sceneId);
     const standing = id => { const a = content.tasks.tasks.find(t => t.id === id)?.after; return !a || (order.indexOf(a) >= 0 && order.indexOf(a) < here); };
-    const nGames = p => (p.has?.games ?? []).filter(standing).length + (p.has?.games_pool?.today ?? 0);
+    const nGames = p => (p.has?.games ?? []).filter(standing).length;
     const posts = p => (content.walls ?? []).filter(w => w.at === p.id).reduce((n, w) => n + Math.min(w.posts ?? 3, (w.pool ?? []).length), 0);
     return mapOf(sceneId).map(id => all.get(id)).filter(p => p && (p.has?.pool || nGames(p) || posts(p)))
       .map(p => `${zh(p.name) || p.id}${p.has?.pool ? ' 斗法' : ''}${nGames(p) ? ` ${nGames(p)} 局` : ''}${posts(p) ? ` 墙上 ${posts(p)} 牌` : ''}`);

@@ -34,7 +34,7 @@ import { catchHere, errandAsking, errandWants, hostedHere, lundaoBrief, reopened
 import { hashOf } from './travel.mjs';
 import { visitorGoods, visitorHere, visitorsBrief } from './visiting.mjs';
 import { shopsNear } from './shops.mjs';
-import { gamesToday } from './rotation.mjs';
+import { gamesAt } from './rotation.mjs';
 import { fightsNear } from './fights.mjs';
 import { allPlaces, atScene, doorOf, lockOf, creatureOf, encounterOf, foeOf, ofJuan, passed, placeBrief, placeOf, poolWait, sceneOf, settlePlace } from './world.mjs';
 import { rowOf } from './ledger.mjs';
@@ -481,9 +481,9 @@ function tasksBrief(content, state, ctx) {
   // not today's (his "what is this task for today?", 2026-09-16).
   const today = dayKey(ctx.now);
   // A board an errand wants stands offered, whatever it was: the errand pays.
-  // Today's boards here (rules/rotation.mjs: the fixed and the day's of its pool), and a pooled one a wall tag in the book names here.
+  // The boards the place hosts (rules/rotation.mjs gamesAt).
   const here = placeOf(content, state.place);
-  const hosted = Object.fromEntries([...new Set([...gamesToday(content, here, ctx.now), ...(here?.has?.games_pool?.from ?? [])])]
+  const hosted = Object.fromEntries(gamesAt(here)
     .filter(id => hostedHere(content, state, id, ctx.now) || stallHere(content, state, id, ctx.now))
     .map(id => [id, { status: 'offered', ...(stallHere(content, state, id, ctx.now) || errandWants(content, state, id, state.place) ? {} : { practice: true }) }]));
   // The 小游戏抽屉's board (rules/drawer.mjs), wherever he stands: opened from its card, never standing on the stage by itself —

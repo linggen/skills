@@ -1,7 +1,6 @@
 // 观内 thickened (Hanli 2026-10-27: 「目前就只能战斗刷经验吗? 好像没什么任务能做, 感觉卡在了一个小地图」 → 「可以, 加吧」):
-// each place of the 观 keeps a pool of the kit's practice boards and today's stand there, turning with the day; and
 // 执事堂's east wall posts three 杂役 a day from its pool — never a tag two days running, gone at day's end
-// (rules/rotation.mjs, places xu.json `has.games_pool`, quests/wall.json).
+// (rules/rotation.mjs, quests/wall.json). The day's pool of boards at each place (`has.games_pool`) was deleted 2026-12-16.
 import test from 'node:test';
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
@@ -9,7 +8,7 @@ import { loadContent } from '../scripts/content.mjs';
 import { chorePlay, xiuweiOf } from '../scripts/rules/playpay.mjs';
 import { look, move, quest, task, win } from '../scripts/rules.mjs';
 import { placeOf } from '../scripts/rules/world.mjs';
-import { gamesToday, lapseWall, poolToday, wallPosts, wallToday } from '../scripts/rules/rotation.mjs';
+import { gamesAt, lapseWall, wallPosts, wallToday } from '../scripts/rules/rotation.mjs';
 
 process.env.LINGJING_STAMINA_LIMIT ??= '1';
 const content = loadContent();
@@ -29,14 +28,10 @@ function walkTo(s, place, c) {
 }
 const ok = (out, what) => { assert.equal(out.result.ok, true, `${what}: ${JSON.stringify(out.result).slice(0, 300)}`); return out.state; };
 
-test('a place\'s pool turns with the day: two or three boards, today\'s stand there — another set another day', () => {
-  // No place of the 观 keeps a pool now (the puzzle boards left, 2026-12-16): the mechanism is read on a pool of its own.
-  const p = { id: 'x', has: { games_pool: { from: ['a', 'b', 'c'], today: 2 } } }, pool = p.has.games_pool;
-  const sets = new Set(Array.from({ length: 6 }, (_, n) => poolToday(p, day(n)).join('|')));
-  assert.ok(sets.size >= 2, `it turns: ${[...sets]}`);
-  for (let n = 0; n < 6; n += 1) assert.equal(poolToday(p, day(n)).length, pool.today);
-  assert.equal(poolToday(p, day(0, 1)).join(), poolToday(p, day(0, 23)).join(), 'the same all day');
-  assert.ok(!GUAN.some((id) => gamesToday(content, placeOf(content, id), day(0)).includes('luoshu')), '洛书 stays at its one gate (Hanli 10-19)');
+test('no place keeps a daily pool of boards (the puzzle boards left, 2026-12-16): its boards are its `games`, the same every day; 洛书 stays at its one gate', () => {
+  for (const doc of Object.values(content.places)) for (const p of doc.places) assert.equal(p.has?.games_pool, undefined, `${p.id}: no pool`);
+  assert.deepEqual(gamesAt(placeOf(content, 'chaifang')), ['chaifang-huangshulang']);
+  assert.ok(!GUAN.some((id) => gamesAt(placeOf(content, id)).includes('luoshu')), '洛书 stays at its one gate (Hanli 10-19)');
 });
 
 test('no board stands on the plate by itself (2026-12-09): the pools say what a place may host, the 小游戏抽屉 deals them', () => {

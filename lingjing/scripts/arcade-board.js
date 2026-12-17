@@ -5,7 +5,7 @@
 // in the story. Only a test save takes it (`board=` is read with `save=`), and a win there pays
 // nothing: the board is dealt again. No DOM here.
 
-import { seriesLevels, knobDeal } from './series-levels.mjs';
+import { seriesLevels } from './series-levels.mjs';
 
 // The rules own series membership and order; explicit row ladders retain their own boards.
 export function arcadeLevels(reg, row, kit = null, lang = 'zh') {
@@ -24,7 +24,6 @@ export function arcadeLevelDeal(reg, row, lv) {
   const own = row.data ?? {};
   const entry = !row.ladder && !(row.task && Array.isArray(row.levels)) && reg.series?.[row.id] ? seriesLevels({ games: reg }, row.id).find(x => x.level.id === lv) : null;
   if (entry) {
-    if (reg.series[row.id].knob) return { ...own, ...knobDeal({ games: reg }, row.id, entry.level) };
     if (reg.series[row.id].from || reg.series[row.id].kit) return { ...own, lv }; // the page reads the kit's level by `lv`
     return { ...own, levels: [entry.level], lv };
   }

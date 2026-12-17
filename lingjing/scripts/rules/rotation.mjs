@@ -2,16 +2,14 @@
 // (Hanli 2026-10-27: 「目前就只能战斗刷经验吗? 好像没什么任务能做, 感觉卡在了一个小地图」 → 「可以, 加吧」).
 // Part of the rules engine; rules.mjs is its one door.
 //
-// - **A place's boards** (places' `has.games_pool: {from, today}`): of the pool's boards, `today` stand there each
-//   day beside the place's fixed `has.games`. The pick is the day's and the place's alone — every device, every
-//   save, every reload agree, and a notice rebuilt from its id (errands.mjs noticeOf) finds the same set.
+// - **A place's boards**: its fixed `has.games` (gamesAt). The daily pool of boards (`has.games_pool`) is gone — no place kept one.
 // - **A wall's errands** (quests/*.json `walls`: 执事堂's east wall, 07-第七回 「杂役，外门也揭得」): `posts` of its
 //   pool go up each day, by the day and the save's seed. A posted errand's id says it all — `wall-<day>-<entry>` —
 //   so the save holds nothing more than for an authored one; one left undone lapses with its day (lapseWall).
 //
-// Both are a window on a seeded order: day n takes the next `k` of it. A board pool turns through its order; a wall
-// deals a fresh order every few days, its first day kept clear of the last day before it — never the same errand
-// two days running. Nothing here names a place or a board: the data declares them.
+// A wall is a window on a seeded order: day n takes the next `k` of it; it deals a fresh order every few days, its first day
+// kept clear of the last day before it — never the same errand two days running. Nothing here names a place or a board: the
+// data declares them.
 import { dayKey, dayNumber, seedOf } from '../state.mjs';
 
 /* FNV-1a, then a final mix: a spread good enough that each id wins its share of days. */
@@ -26,31 +24,9 @@ const ordered = (list, key) => [...list].sort((a, b) => mix(`${key}|${a}`) - mix
 
 /* ── A place's boards ── */
 
-/* The day's `today` of the pool: day n takes positions n·k … n·k+k−1 of the place's order, so a pool of two
-   alternates and a pool of three walks round. All of it when it asks for as many as it holds. */
-export function poolToday(place, now) {
-  const pool = place?.has?.games_pool, from = pool?.from ?? [];
-  const k = Math.max(0, Math.min(from.length, pool?.today ?? 1));
-  if (k >= from.length) return [...from];
-  const order = ordered(from, `games|${place.id}`), d = dayNumber(now);
-  return Array.from({ length: k }, (_, i) => order[(d * k + i) % order.length]);
-}
-
-/* The boards a place hosts today: its fixed `has.games`, then the day's of its pool. */
-export function gamesToday(content, place, now = new Date()) {
-  if (!place) return [];
-  return [...new Set([...(place.has?.games ?? []), ...poolToday(place, now)])];
-}
-
-/* Every board a place may ever host (fixed and pooled): for what lints it and for a sim that wants the whole map. */
-export const gamesEver = place => [...new Set([...(place?.has?.games ?? []), ...(place?.has?.games_pool?.from ?? [])])];
-
-/* The boards that stand at a place by themselves: its fixed `has.games`. A pool's boards stand only for an errand that asks
-   (tasks.mjs hostsNow); as practice, every board is the 小游戏抽屉's (rules/drawer.mjs, 2026-12-09 — the plate's one deal,
-   2026-11-04, is gone with it). */
-export function standingToday(content, state, place) {
-  return place?.has?.games ?? [];
-}
+/* The boards a place hosts: its fixed `has.games`, the one answer (no place keeps a daily pool of boards any more, 2026-12-16:
+   the map, the errands, the gates and the drawer all read it; content.mjs lints the places' list). */
+export const gamesAt = place => place?.has?.games ?? [];
 
 /* ── A wall's errands ── */
 

@@ -1111,7 +1111,7 @@ function lintAtlas(content, bad) {
 
 function lintVisitor(p, itemIds, bad) {
   const st = p.has.visitor, v = st.visits ?? {}, where = `place ${p.id} visitor`;
-  if (p.has.shop || p.has.games?.length || p.has.games_pool) bad(where, 'a visiting shop stands alone: no shop, no game beside it');
+  if (p.has.shop || p.has.games?.length) bad(where, 'a visiting shop stands alone: no shop, no game beside it');
   if (!pair(st.name) || !pair(st.keeper) || !pair(st.line)) bad(where, 'needs a name, a keeper and a line in zh and en');
   for (const id of [...(st.goods ?? []), ...(st.odd ?? [])]) if (!itemIds.has(id)) bad(where, `unknown item ${id}`);
   if (!(st.goods ?? []).length) bad(where, 'sells nothing');
@@ -1156,11 +1156,8 @@ function lintPlaces(content, ids, bad) {
       // A pool (world.mjs poolBeast): one of its province's, and not beside a haunt of its own.
       if (place.has?.pool != null && !doc.pools?.[place.has.pool]) bad(at, `joins unknown pool ${place.has.pool}`);
       if (place.has?.pool != null && place.has?.creature) bad(at, 'a haunt or a pool, not both');
-      // A game a place hosts is a hosted board task with a module to play it — fixed, or in its daily pool (rules/rotation.mjs).
-      const pool = place.has?.games_pool;
-      if (pool && !(Array.isArray(pool.from) && pool.from.length >= 2 && Number.isInteger(pool.today) && pool.today >= 1 && pool.today < pool.from.length)) bad(at, 'games_pool needs `from` (two boards or more) and `today` (1 to one fewer than `from`)');
-      if (pool && (pool.from ?? []).some(g => (place.has?.games ?? []).includes(g))) bad(at, 'a board is fixed (`games`) or pooled (`games_pool`), not both');
-      for (const g of [...(place.has?.games ?? []), ...(pool?.from ?? [])]) {
+      // A game a place hosts is a hosted board task with a module to play it (rules/rotation.mjs gamesAt).
+      for (const g of place.has?.games ?? []) {
         const t = (content.tasks?.tasks ?? []).find(x => x.id === g);
         if (!t) bad(at, `hosts unknown game ${g}`);
         else if (!t.hosted || !['board', 'word'].includes(t.kind)) bad(at, `hosts ${g}, which is not a hosted game`);
@@ -1310,8 +1307,7 @@ function lintNotices(content, bad) {
 }
 
 /* A wall's daily tags (rules/rotation.mjs): a place to hang on, a pool of at least three days' posts (so no tag
-   stands two days running), each tag a quest's words and needs — a board one its place hosts (fixed or pooled). */
-const gamesEver = place => [...(place?.has?.games ?? []), ...(place?.has?.games_pool?.from ?? [])];
+   stands two days running), each tag a quest's words and needs — a board one its place hosts (`has.games`; rules/rotation.mjs gamesAt). */
 function lintWalls(content, ids, bad) {
   const byPlace = Object.fromEntries(Object.values(content.places).flatMap(d => d.places.map(p => [p.id, p])));
   const quests = new Set((content.quests ?? []).map(q => q.id)), seen = new Set();
@@ -1335,7 +1331,7 @@ function lintWalls(content, ids, bad) {
         if (!['board', 'visit'].includes(n?.kind)) bad(at, `a wall tag asks a board or a walk, not ${n?.kind}`);
         if (!(n?.n > 0)) bad(at, `${n?.kind} needs a count`);
         if (n?.place && !byPlace[n.place]) bad(at, `names unknown place ${n.place}`);
-        if (n?.kind === 'board' && !gamesEver(byPlace[n.at]).includes(n.task)) bad(at, `asks ${n.task} at ${n.at}, which does not host it`);
+        if (n?.kind === 'board' && !(byPlace[n.at]?.has?.games ?? []).includes(n.task)) bad(at, `asks ${n.task} at ${n.at}, which does not host it`);
       }
     }
   }

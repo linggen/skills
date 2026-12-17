@@ -17,7 +17,7 @@ import { fitWorld, newState, phaseAt, phaseScale } from '../scripts/state.mjs';
 import { look, playTo } from '../scripts/rules.mjs';
 import { VERBS } from '../scripts/rules/verbs.mjs';
 import { dealOf } from '../scripts/rules/look.mjs';
-import { dealerOf, elementsOf, levelFor, ownTaught, scenePhase, seriesLevels, seriesOf, seriesShut, seriesWon, storyBoards, taughtAt, teachingBoards, tierFloor, windowOf } from '../scripts/rules/series.mjs';
+import { dealerOf, elementsOf, levelFor, scenePhase, seriesLevels, seriesOf, seriesShut, seriesWon, storyBoards, taughtAt, teachingBoards, tierFloor, windowOf } from '../scripts/rules/series.mjs';
 import { bundleLevel, gradesOf, patched } from '../tools/series-grade.mjs';
 import { kitOf } from '../scripts/rules/reveal.mjs';
 import { storyCellOf } from '../scripts/story-cell.mjs';
@@ -109,9 +109,7 @@ test('(c) the story\'s anchors rise phase by phase (or the declared bands do, un
       for (const b of story.filter(x => x.graded != null)) assert.ok(b.graded <= b.phase, `${g}: the story's ${b.task} (${b.score}) grades ${scale[b.graded].id}, above its scene's ${scale[b.phase].id}`);
     }
     if (!spec.elements) continue;
-    // a series that teaches its own elements: by its levels in their order, the story never (rules/series.mjs ownTaught)
-    if (spec.teach === 'levels') assert.equal(taughtAt(content, g).size, 0, `${g}: the story shows none of its elements`);
-    const taught = spec.teach === 'levels' ? [...new Set(seriesLevels(content, g).flatMap(({ level }) => elementsOf(spec, level)))] : [...taughtAt(content, g).keys()];
+    const taught = [...taughtAt(content, g).keys()];
     assert.deepEqual(taught, spec.order.filter(k => taught.includes(k)), `${g}: taught in order`);
     for (const { level } of seriesLevels(content, g)) for (const k of elementsOf(spec, level)) assert.ok(spec.order.includes(k), `${g} ${level.id}: ${k} is declared`);
   }
@@ -134,11 +132,11 @@ test('(b) no task or 秘境 deal of a series game carries its own levels — a s
     assert.ok(tasks.length, g);
     for (const t of tasks) {
       for (const k of ['climb', 'climb_top', 'daily_levels']) assert.equal(t[k], undefined, `${t.id}: ${k}`);
-      for (const k of ['lv', 'level', 'levels', 'depths', ...(seriesOf(content, g).knob ?? [])]) assert.equal(t.deal?.[k], undefined, `${t.id}: deal.${k}`);
+      for (const k of ['lv', 'level', 'levels', 'depths']) assert.equal(t.deal?.[k], undefined, `${t.id}: deal.${k}`);
       assert.equal(t.varies, true, `${t.id}: it varies by the series (pool.mjs boardVaries)`);
     }
     const ids = new Set(tasks.map(t => t.id));
-    for (const d of content.mijing.deals.pool) if (ids.has(d.task)) for (const k of ['lv', 'level', 'ai', ...(seriesOf(content, g).knob ?? [])]) assert.equal(d[k], undefined, `秘境 ${d.id}: ${k}`);
+    for (const d of content.mijing.deals.pool) if (ids.has(d.task)) for (const k of ['lv', 'level', 'ai']) assert.equal(d[k], undefined, `秘境 ${d.id}: ${k}`);
     // A place's row names no level. Any other row may keep `data.level` only as the 游戏厅's anchor for one of ITS OWN
     // levels — the page reads the row's `data` there (arcade-board.js arcadeDeal: 心魔's chips, games/fighter.js pickLevel;
     // each 气走经脉 tile, games/qimai.js levelFor) — never a deal: a place's level is the series' (rules/look.mjs dealOf →
@@ -190,10 +188,8 @@ test('(a) every dealer × every phase × a fresh and a seasoned save: the level 
       const L = lvOf(id), P = phaseAt(content, s.tier, s.step), lo = Math.min(P, Math.max(0, P - 1, floor)), at = phaseIdx(L?.grade);
       assert.ok(L, `${where}: ${id} is a level of the series`);
       assert.ok(at >= lo && at <= P, `${where}: ${id} is ${L.grade}, his window ${scale[lo].id}…${scale[P].id}`);
-      // shown him: the story's scene behind him — or, a series that teaches its own (`teach: "levels"`, 残局), his phase at its level's
-      for (const k of elementsOf(spec, L)) assert.ok(spec.teach === 'levels' ? ownTaught(content, g).get(k) <= P : s.done_scenes.includes(taughtAt(content, g).get(k)), `${where}: ${id}'s ${k} not yet shown him`);
-      // a knob series' level reaches the page as its knob (rules/series.mjs knobDeal)
-      if (deal) for (const k of spec.knob ?? []) assert.equal(deal[k], L[k], `${where}: ${id}'s ${k} on the deal`);
+      // shown him: the story's scene behind him
+      for (const k of elementsOf(spec, L)) assert.ok(s.done_scenes.includes(taughtAt(content, g).get(k)), `${where}: ${id}'s ${k} not yet shown him`);
       return 1;
     };
     let dealt = 0, rooms_dealt = 0;

@@ -148,11 +148,8 @@ test('调息 keeps two levels, the two the story plays — 洗髓 (古2) and 恬
 test('every chip deals the level it names, and every live row\'s own levels are on a chip', () => {
   const tiles = gameTiles(reg, opts);
   for (const t of tiles) for (const c of t.levels.filter((x) => x.lv != null)) {
-    const row = reg.games[c.n], spec = reg.series?.[t.id], deal = arcadeLevelDeal(reg, row, c.lv);
-    if (spec?.knob) {
-      const level = spec.levels.find((l) => l.id === c.lv);
-      for (const k of spec.knob) assert.equal(deal[k], level[k], `${t.id} ${c.lv}: knob ${k}`);
-    } else assert.equal(deal.levels?.[0]?.id ?? deal.lv, c.lv, `${t.id} ${c.lv}: row ${c.n} (${row.task ?? row.group}) deals it`);
+    const row = reg.games[c.n], deal = arcadeLevelDeal(reg, row, c.lv);
+    assert.equal(deal.levels?.[0]?.id ?? deal.lv, c.lv, `${t.id} ${c.lv}: row ${c.n} (${row.task ?? row.group}) deals it`);
   }
   // the story's own levels (`story`) and a 秘境's (`realm`) are played where the story and the room deal them, as before
   for (const [row, n] of reg.games.map((g, i) => [g, i]).filter(([g]) => liveRow(g) && !g.test && !huiOfRow(table, g))) {

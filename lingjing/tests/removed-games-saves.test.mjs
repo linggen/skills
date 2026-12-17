@@ -15,9 +15,11 @@ const ctx = () => ({ now: NOW, quests: [] });
 const raw = JSON.parse(fs.readFileSync(new URL('./fixtures/saves/zhishi-09year.json', import.meta.url), 'utf8'));
 const iso = NOW.toISOString();
 
+// The last cleanup (2026-12-16): the four boards only 观里的事 dealt, and the fields of machinery no place uses any more.
+const LAST_CLEANUP = ['jingtai-tiaoshui-gu', 'danfang-nianyao-gu', 'jiangtang-shifa', 'xunshan-songxin'];
 const GAMES = ['xiangqi', 'pintu', 'wuziqi', 'huarong'];
 const TASKS = ['xiangqi', 'pintu', 'wuziqi', 'huarong', 'qiyu-pintu', 'qiyu-qiqiao', 'qiyu-wuziqi', 'qiyu-huarong', 'mijing-huarong', 'mijing-zhen-wuziqi',
-  'mijing-zhen-xiangqi', 'mijing-jiguan-pintu', 'mijing-jiguan-huarong', 'shishi-sibi', 'qiyu-sadou'];
+  'mijing-zhen-xiangqi', 'mijing-jiguan-pintu', 'mijing-jiguan-huarong', 'shishi-sibi', 'qiyu-sadou', ...LAST_CLEANUP];
 const ERRANDS = ['xu-waimen-roof', 'guan-fantang-zhengti', 'guan-zhishi-ledger', 'guan-cangjing-shai', 'xu-dushu-boat', 'ji-liu-boat'];
 const GONE = [...GAMES, ...TASKS, ...ERRANDS];
 
@@ -82,4 +84,14 @@ test('a 秘境 run begun before, standing in a room that deals a removed board, 
   assert.equal(task(loaded, content, ctx(), { action: 'done', id: 'mijing-huarong' }).result.ok, false, 'the board cannot be handed in');
   const out = VERBS.mijing(loaded, content, ctx(), { action: 'leave' });
   assert.ok(out.result.ok === true || typeof out.result.refused === 'string', JSON.stringify(out.result).slice(0, 200));
+});
+
+test('a save holding fields of machinery that is gone loads and looks: `happen`, a pooled board\'s day, a room\'s `knob`, a series climb', () => {
+  const s = oldSave();
+  s.happen = { at: { 'shanmen-yanwu': iso }, games: { 'jiangtang-shifa': iso }, kinds: { zhazhai: iso }, last: 'jiangtang-shifa' };
+  s.climb = { dash: 3, chaifang: 2, wuziqi: 4 };
+  s.series = { ...(s.series ?? {}), huarong: { seen: ['pintu-r0'] }, dash: { seen: ['shanmen-1'] } };
+  const loaded = fitWorld(migrate(s), content);
+  assert.equal(look(loaded, content, ctx()).ok, true);
+  assert.deepEqual(fitWorld(loaded, content).series, loaded.series, 'loaded once, the same again');
 });

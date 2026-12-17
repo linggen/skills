@@ -13,10 +13,7 @@
 //     place deals from its own lane alone (levelFor `lane`, the dealing task's id); `elements` where a level's elements are (a list, or a strip of `marks`:
 //     太鼓's chart) and `order` their teaching order, when its levels have elements; `story: false` where the story's
 //     boards of the game are other things (格斗's bouts are other foes): none anchors the series or is held under it;
-//   - a KNOB series (华容道's rungs) or a kit whose levels live in
-//     its bundle (砸寨's 柴房): `levels` in the registry row itself, and `knob` the fields of such a level the page plays
-//     by, laid on the deal (knobDeal) — a story board's own deal is not one of them. A series the story never meets may teach
-//     its own `elements` (`teach: "levels"`: 残局's mate patterns, each first met at the lowest graded level holding it — ownTaught).
+//   - a kit whose levels live in its bundle (砸寨's 柴房): `levels` in the registry row itself.
 // Every level carries `grade` (a phase id, state.mjs phaseScale) and `score`, written by tools/series-grade.mjs — never
 // set by hand (tests/series.test.mjs recomputes them and fails when stale). Its grade comes from the story's own boards
 // (their anchors), or where the story has too few boards of the game to anchor it, from the registry's declared `bands`.
@@ -30,11 +27,11 @@ import { beastOpen } from './reveal.mjs';
 import { roundBoard } from './drawer-round.mjs';
 import { cellLevelOf, dealtBySeries, storyCellOf } from '../story-cell.mjs';
 
-import { seriesOf, seriesLevels, knobDeal } from '../series-levels.mjs';
-export { seriesOf, seriesLevels, knobDeal } from '../series-levels.mjs';
+import { seriesOf, seriesLevels } from '../series-levels.mjs';
+export { seriesOf, seriesLevels } from '../series-levels.mjs';
 /* A level's elements, where the registry says they are (`elements`: the list and, in each item, the place of its kind) —
    or a strip of marks (太鼓's `chart`: each of its characters that is one of `marks`, in the order they come); none for a
-   series whose levels have none (a knob's). */
+   series whose levels have none. */
 export function elementsOf(spec, level) {
   if (!spec?.elements) return [];
   const list = level?.[spec.elements.list] ?? [];
@@ -42,15 +39,13 @@ export function elementsOf(spec, level) {
   return list.map(x => (spec.elements.at == null ? x : x[spec.elements.at]));
 }
 /* A story board's level (story-cell.mjs: its cell in the levels table): the level its game's row holds (cellLevelOf: an
-   in-row game, 夺路's, 华容道's 人堆), else — a board that plays a knob, or a kit's level by key — its own deal as it stands
+   in-row game, 夺路's), else — a kit's level by key — its own deal as it stands
    (`id` null; tools/series-grade.mjs scores it to check the bands). Null: the story does not play the task as this game. */
 function storyLevel(content, task) {
   const cell = storyCellOf(content, task?.id);
   if (!cell || cell.story.cut || cell.game !== task.game || dealtBySeries(cell)) return null; // a branch slot is the series' own, no anchor
   return cellLevelOf(content, cell)?.level ?? { id: null, ...(task.deal ?? {}) };
 }
-/* The fields of a knob series' level the page plays by (the registry's `knob`: 华容道's `rung` and `layout`),
-   laid on a deal — the one translation from a level to what the page reads (Look's place deal, the 秘境 room's). */
 
 /* Who deals a task's level: 'story' (its cell in the levels table places it as this game — a tombstone included) · 'branch' (a
    story slot the series deals, story-cell.mjs dealtBySeries) · 'mijing' · 'place'; null, too, for every board off the story where
@@ -123,19 +118,6 @@ export const taughtAt = (content, game) => memo(content, `taught|${game}`, () =>
   const at = new Map(readingOrder(content).map((o, i) => [o.scene, i]));
   return new Map([...seen].sort(([, a], [, b]) => (at.get(a) ?? Infinity) - (at.get(b) ?? Infinity)));
 });
-/* A series the story never meets that teaches its own elements (`teach: "levels"`: 残局's mate patterns): each element is
-   shown him by the lowest graded of its levels that hold it — its phase. A level dealing it is graded no lower
-   (tools/series-grade.mjs gradesOf reads the same rule off the levels' pressure), and it is taught once his phase reaches
-   it: by grade, never by what he played, so a player who first meets the series at 筑基 is dealt it all the same. */
-export const ownTaught = (content, game) => memo(content, `own-taught|${game}`, () => {
-  const spec = seriesOf(content, game), out = new Map();
-  for (const { level } of seriesLevels(content, game)) {
-    const g = phaseIndex(content, level.grade);
-    for (const k of elementsOf(spec, level)) if (!out.has(k) || g < out.get(k)) out.set(k, g);
-  }
-  return out;
-});
-
 /* ── The deal ── */
 const phaseIndex = (content, id) => phaseScale(content)?.findIndex(p => p.id === id) ?? -1;
 /* His phase: the 古 line's realm (the 今's boards are dealt by it too). */
@@ -147,7 +129,6 @@ export function seenOf(content, state, game) {
   return seen;
 }
 const taught = (content, state, game, spec, level) => elementsOf(spec, level).every(k => {
-  if (spec.teach === 'levels') return (ownTaught(content, game).get(k) ?? Infinity) <= playerPhase(content, state);
   const at = taughtAt(content, game).get(k);
   return Boolean(at) && passed(content, state, at);
 });
@@ -203,7 +184,7 @@ export const tierFloor = (content, tier) => (tier?.after ? scenePhase(content, t
 
 /* A place's deal as Look hands it to the page: the level, in the place's own words where it is another row's (its title
    the task's, its `book` the task's how, no `say` or `end` — the story's lines; rules/mijing.mjs levelsDeal does the same
-   for a 秘境 room); a knob series' level as its id and its knob (knobDeal), the page keeping its own look. Null: not a
+   for a 秘境 room); a series level of a kit as its id, the page keeping its own look. Null: not a
    place's board of a series; no level (`lv: null, levels: []`) where nothing fits — the board sits out (seriesShut), and
    is never handed an easier one (the page refuses it: games/mount.js dealtNothing). */
 /* A branch slot's level (dealerOf 'branch'): the place's choice — and, where his window holds none (past the ladder's top, or
@@ -231,7 +212,7 @@ export function seriesDeal(content, state, task, now = new Date()) {
   if (!level) return { lv: null, levels: [] };
   const row = seriesLevels(content, task.game).find(x => x.level === level)?.row;
   const lv = pageLv(state, task, level, now);
-  if (!row) return { lv, ...knobDeal(content, task.game, level) };
+  if (!row) return { lv };
   if (row.task === task.id) return { lv, levels: [level] };
   const { say, end, ...rest } = level;
   return { lv, levels: [{ ...rest, ...(task.title ? { title: task.title } : {}), ...('book' in level ? { book: task.how ?? null } : {}) }] };

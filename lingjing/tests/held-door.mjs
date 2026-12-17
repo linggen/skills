@@ -9,7 +9,7 @@ export function heldDoor(content) {
   // …and its room hosts no board either (rules/gates.mjs roomWorks): 柴房 holds 赶黄鼠狼 since 华容道 · 拼图 left (2026-12-16).
   const places = Object.fromEntries(Object.entries(content.places).map(([k, doc]) => [k, { ...doc, places: doc.places.map(p => {
     if (p.id !== sc.at || !p.has) return p;
-    const { games: _g, games_pool: _p, ...has } = p.has;
+    const { games: _g, ...has } = p.has;
     return { ...p, has };
   }) }]));
   return { ...content, places, chapters: { ...content.chapters, '00-waimen': { ...ch, scenes: { ...ch.scenes, 'wm-chaifang': scene } } } };

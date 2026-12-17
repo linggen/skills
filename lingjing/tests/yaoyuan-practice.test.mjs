@@ -9,7 +9,7 @@ import { playOnce } from '../tools/board-bots.mjs';
 import { loadContent } from '../scripts/content.mjs';
 import { look, VERBS } from '../scripts/rules.mjs';
 import { placeOf } from '../scripts/rules/world.mjs';
-import { gamesEver } from '../scripts/rules/rotation.mjs';
+import { gamesAt } from '../scripts/rules/rotation.mjs';
 import { practicePairs } from '../scripts/rules/drawer-games.mjs';
 
 process.env.LINGJING_STAMINA_LIMIT ??= '1';
@@ -75,9 +75,9 @@ test('a deal plays its one level, named or not; another day, another rain', () =
 });
 
 test('捉虫 left the dealers (灵田 build step 6): the drawer and 药园巡夜 no longer deal it; the 药园 still hosts it for the errand that asks', () => {
-  // The errand 九节菖蒲 (quests/guan.json guan-jiujie-2) asks this board at the 药园: the place keeps it in its pool as the errand's
-  // route (rules/tasks.mjs hostsNow) — a pool is no dealer by itself ("no board stands at a place by itself", design.md § 小游戏抽屉).
-  assert.ok(gamesEver(placeOf(plain, 'yaoyuan')).includes('yaoyuan-zhuochong'), 'the errand\'s board is still hosted there');
+  // The errand 九节菖蒲 (quests/guan.json guan-jiujie-2) asks this board at the 药园: the place hosts it (`has.games`) as the errand's
+  // route (rules/tasks.mjs hostsNow) — hosting is no dealing by itself ("no board stands at a place by itself", design.md § 小游戏抽屉).
+  assert.ok(gamesAt(placeOf(plain, 'yaoyuan')).includes('yaoyuan-zhuochong'), 'the errand\'s board is still hosted there');
   assert.equal((plain.pools['drawer.practice'] ?? []).includes('yaoyuan-zhuochong'), false, 'out of the 小游戏抽屉\'s pool');
   assert.equal(practicePairs(plain).some(([id]) => id === 'yaoyuan-zhuochong'), false, 'so the drawer has no pair for it');
   // …and the errand still has its board where it sends him.

@@ -12,7 +12,7 @@
 // the Mac's 事 book, the 主页's 待办 and the phone all take it as it is (none builds its own need text).
 import { itemName, pick } from '../state.mjs';
 import { shopsNear } from './shops.mjs';
-import { gamesToday } from './rotation.mjs';
+import { gamesAt } from './rotation.mjs';
 import { nearestPlace } from './companion.mjs';
 import { creatureOf, hauntsOf, placeName, placeOf, placeOpen } from './world.mjs';
 
@@ -72,7 +72,7 @@ function stepOf(content, state, need, now, w, lang) {
   }
   if (need.kind === 'board') {
     const task = content.tasks.tasks.find(t => t.id === need.task), game = pick(task?.title, lang) ?? need.task;
-    const host = need.at ? placeOf(content, need.at) : nearestPlace(content, state, now, p => gamesToday(content, p, now).includes(need.task));
+    const host = need.at ? placeOf(content, need.at) : nearestPlace(content, state, now, p => gamesAt(p).includes(need.task));
     const at = host ? placeRef(content, state, placeOf(content, host.id)) : null;
     return { text: at ? w.board(bareName(at.name), game) : cap(w.play(game), lang), at, task: need.task, game };
   }

@@ -9,7 +9,7 @@ import { boardCost, newState, staminaCost } from '../scripts/state.mjs';
 import { playTo } from '../scripts/rules/progress.mjs';
 import { look, move, task, win, VERBS } from '../scripts/rules.mjs';
 import { chorePlay, fightPlay, gapOf, levelOf, playGrant, rateAt, secludeHour, xiuweiOf } from '../scripts/rules/playpay.mjs';
-import { gamesToday } from '../scripts/rules/rotation.mjs';
+import { gamesAt } from '../scripts/rules/rotation.mjs';
 import { drawerEntries } from '../scripts/rules/drawer.mjs';
 import { placeOf } from '../scripts/rules/world.mjs';
 
@@ -92,7 +92,7 @@ test('a board lost costs its 体力 in full (it was played; the coordinator for 
   s = { ...s, tier: 'qi', step: 1, progress: 146, stamina: 100 };
   const m = move(s, content, ctx, { place: 'chaifang' });
   if (m.result.ok) s = { ...m.state, stamina: 100 };
-  const id = gamesToday(content, placeOf(content, s.place), NOW).find((x) => content.tasks.tasks.find((t) => t.id === x)?.hosted);
+  const id = gamesAt(placeOf(content, s.place)).find((x) => content.tasks.tasks.find((t) => t.id === x)?.hosted);
   assert.ok(id, 'a hosted board here');
   const t = content.tasks.tasks.find((x) => x.id === id);
   const cost = boardCost(content, 'game', content.games.games.find((g) => g.task === id && !g.cut && !g.replaced));

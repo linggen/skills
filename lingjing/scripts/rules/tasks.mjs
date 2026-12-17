@@ -17,7 +17,7 @@ import { advance, countsOf, questDoneBefore, questOf, taskOf } from './errands.m
 import { errandLine } from './errand-line.mjs';
 import { duelBrief, tasksBrief } from './look.mjs';
 import { hashOf, move } from './travel.mjs';
-import { poolToday, standingToday } from './rotation.mjs';
+import { gamesAt } from './rotation.mjs';
 import { stow, fullLine } from './pouch.mjs';
 import { zhengTired } from './lingtian.mjs';
 import { leaveBoard, owePart, sceneBoards, skipBoard, storyBoard } from './skips.mjs';
@@ -93,11 +93,11 @@ export function errandWants(content, state, id, place = null) {
 }
 /* …and which errand it is: the board opened for it is titled by it (2026-10-15 play-test:
    码柴 opened 华容道 under the task's own 「走出秘境」). */
-function errandAsking(content, state, id, place = null, exact = false) {
+function errandAsking(content, state, id, place = null) {
   for (const qid of Object.keys(state.quests ?? {})) {
     if (questDoneBefore(state, qid)) continue;
     const q = questOf(content, qid);
-    if (q && countsOf(content, state, q).some(n => n.kind === 'board' && n.task === id && !n.done && (exact ? n.at === place : !place || !n.at || n.at === place))) return q;
+    if (q && countsOf(content, state, q).some(n => n.kind === 'board' && n.task === id && !n.done && (!place || !n.at || n.at === place))) return q;
   }
   return null;
 }
@@ -128,30 +128,23 @@ function hostedHere(content, state, id, now = new Date()) {
   // …and inside a sealed instance (the 石室, rules/sealed.mjs) its own boards stand by themselves: the world outside is held
   // there, the drawer's card with it (rules/drawer.mjs drawerHeld 'sealed'), and the room's boards are how its stage gate is
   // earned — a declared exception (tests/drawer-lock.test.mjs).
-  if (sealedOf(content, state) && standingToday(content, state, placeOf(content, state.place)).includes(id)) return true;
+  if (sealedOf(content, state) && gamesAt(placeOf(content, state.place)).includes(id)) return true;
   // …and where a place hosts it, when an errand in the book asks for it.
-  return hostsNow(content, state, id, now) && errandWants(content, state, id, state.place);
+  return hostsNow(content, state, id) && errandWants(content, state, id, state.place);
 }
 /* A hosted board that stands only once the story is there (`after`: a scene, Hanli 2026-11-10: 「也可以加一个地点刷其他主力游戏」 —
    演武场's 主力 practice from 古八 on): that scene behind him, or its chapter ended. Open always where it names none. */
 export const hostedOpen = (content, state, t) => !t?.after || (state.done_scenes ?? []).includes(t.after)
   || Object.values(content.chapters).some(c => c.scenes?.[t.after] && (state.ended ?? []).includes(c.id));
-/* The place he stands hosts it now: what stands there (rules/rotation.mjs standingToday: its fixed boards) — or a board an
-   errand in the book asks for: the day's of its pool, or any of its pool the errand names at this very place (a wall tag sends him
-   to 柴房's 赶黄鼠狼 on a day of another board: the tag is what stands it there). */
-function hostsNow(content, state, id, now) {
-  const place = placeOf(content, state.place);
-  if (standingToday(content, state, place).includes(id)) return true;
-  if (poolToday(place, now).includes(id) && errandAsking(content, state, id, state.place)) return true;
-  return (place?.has?.games_pool?.from ?? []).includes(id) && Boolean(errandAsking(content, state, id, state.place, true));
-}
+/* The place he stands hosts it: what stands there (rules/rotation.mjs gamesAt: its fixed boards). */
+const hostsNow = (content, state, id) => gamesAt(placeOf(content, state.place)).includes(id);
 /* A stall's board (tasks/world.json `stall: true`: the 秘境's 石室 boards, 师父传印's lesson and drill at the 讲堂): played where a
    place hosts it whenever he stands there, once a period, for its own pay — no
    errand needed. An errand that wants it still takes it first (it pays the errand). It stands only once the story has opened
    it (`after`, hostedOpen) and while its gate holds (`needs`, a name rules/seals.mjs answers; none: always). */
 function stallHere(content, state, id, now) {
   const t = taskOf(content, id);
-  return Boolean(t?.stall && t.hosted) && hostedOpen(content, state, t) && needsHold(content, state, t.needs, now) && hostsNow(content, state, id, now)
+  return Boolean(t?.stall && t.hosted) && hostedOpen(content, state, t) && needsHold(content, state, t.needs, now) && hostsNow(content, state, id)
     && !doneThisPeriod(content, state, id, now) && !errandWants(content, state, id, state.place);
 }
 const doneThisPeriod = (content, state, id, now) => {
