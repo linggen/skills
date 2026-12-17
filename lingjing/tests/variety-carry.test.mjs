@@ -84,7 +84,7 @@ test('the Mac page reads that one field wherever the play\'s own pay shows: boar
 test('变着花样: the third kind of game in a day pays one small game\'s worth, the fifth another — once each a day', () => {
   const NOW = new Date(2026, 10, 12, 9, 10), ctx = { now: NOW, quests: [] };
   let s = { ...newState(content, 'zh', NOW), place: 'waimen', tier: 'qi', step: 8 };
-  const kinds = ['chaifang-huangshulang', 'shanmen-qinyan', 'yaoyuan-kanlu', 'yaoyuan-zhuochong', 'danfang-nianyao-gu', 'chaifang-huangshulang', 'shanmen-qinyan'];
+  const kinds = ['chaifang-huangshulang', 'shanmen-qinyan', 'yaoyuan-kanlu', 'yaoyuan-zhuochong', 'shanmen-qingshen', 'chaifang-huangshulang', 'shanmen-qinyan'];
   const paidAt = [];
   kinds.forEach((id, n) => {
     const next = structuredClone(s);

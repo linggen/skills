@@ -92,31 +92,25 @@ test('柴房\'s top (`chaifang-top`, a level of five yards): past every rung, th
   assert.ok(new Set(yards).size >= 3, `the yards come round: ${yards.join()}`);
 });
 
-test('the 讲堂早课 deals the 讲堂\'s 草人 lane, the 柴房 its weasels (Hanli 2026-12-13): stones before 古六, a spell rung of his realm after', async () => {
-  const { levelFor, seriesDeal } = await import('../scripts/rules/series.mjs');
-  const { phaseAt, phaseScale } = await import('../scripts/state.mjs');
+test('the 柴房 deals its weasels alone: the 讲堂\'s 草人 ladder is no longer dealt (its board went 2026-12-16), no level of it in the registry', async () => {
+  const { seriesDeal } = await import('../scripts/rules/series.mjs');
   const spec = content.games.series.zhazhai, lane = id => spec.levels.find(l => l.id === id)?.lane;
   const SAVE = JSON.parse(fs.readFileSync(new URL('./fixtures/saves/waimen.json', import.meta.url), 'utf8'));
-  const jiangtang = content.tasks.tasks.find(t => t.id === 'jiangtang-shifa'), chaifang = content.tasks.tasks.find(t => t.id === 'chaifang-huangshulang');
-  const now = day(0), before = { ...SAVE, tier: 'qi', step: 1, done_scenes: (SAVE.done_scenes ?? []).filter(x => x !== 'wm-qianye'), series: {} };
-  assert.equal(seriesDeal(content, before, jiangtang, now).lv, 'caoren-1', 'before 古六: stones at the dummy');
-  assert.equal(lane(seriesDeal(content, before, chaifang, now).lv), 'chaifang');
-  // 练气中成, every scene of the book through 古六's 讲堂 behind him: a spell rung, never a weasel yard.
-  const done = content.levels.levels.filter(r => r.story?.scene).map(r => r.story.scene);
-  const P = phaseScale(content).findIndex(p => p.id === 'qi-zhong'), step = content.ladder.tiers.find(t => t.id === 'qi').thresholds.findIndex((_, st) => phaseAt(content, 'qi', st) === P);
-  const mid = { ...SAVE, tier: 'qi', step, done_scenes: [...new Set([...(SAVE.done_scenes ?? []), ...done])], series: {} };
-  const lv = levelFor(content, mid, 'zhazhai', { place: jiangtang.id, now, lane: jiangtang.id });
-  assert.equal(lane(lv.id), 'jiangtang');
-  assert.ok(lv.ammo.length >= 1, `a spell rung: ${lv.id}`);
+  const chaifang = content.tasks.tasks.find(t => t.id === 'chaifang-huangshulang');
+  const before = { ...SAVE, tier: 'qi', step: 1, done_scenes: (SAVE.done_scenes ?? []).filter(x => x !== 'wm-qianye'), series: {} };
+  assert.equal(lane(seriesDeal(content, before, chaifang, day(0)).lv), 'chaifang');
+  assert.deepEqual(Object.keys(spec.lanes), ['chaifang-huangshulang'], 'one lane');
+  assert.ok(spec.levels.every(l => l.lane === 'chaifang'), 'every registry level is a weasel yard');
+  assert.ok(!content.tasks.tasks.some(t => t.id === 'jiangtang-shifa'), 'the 草人 board is gone');
 });
 
-test('every 砸寨 level played, at 筑基中成: the 讲堂 walks its own three halls and the 柴房 its own five yards, day by day — one lane never deals the other\'s', async () => {
+test('every 砸寨 level played, at 筑基中成: the 柴房 walks its own five yards, day by day', async () => {
   const { seriesDeal } = await import('../scripts/rules/series.mjs');
   const spec = content.games.series.zhazhai, top = id => spec.levels.find(l => l.id === id);
   const SAVE = JSON.parse(fs.readFileSync(new URL('./fixtures/saves/waimen.json', import.meta.url), 'utf8'));
   const done = content.levels.levels.filter(r => r.story?.scene).map(r => r.story.scene);
   const s = { ...SAVE, tier: 'foundation', step: 5, done_scenes: [...new Set([...(SAVE.done_scenes ?? []), ...done])], series: { zhazhai: { seen: spec.levels.map(l => l.id) } } };
-  for (const [task, own, other] of [['jiangtang-shifa', 'caoren-top', 'chaifang'], ['chaifang-huangshulang', 'chaifang-top', 'caoren']]) {
+  for (const [task, own, other] of [['chaifang-huangshulang', 'chaifang-top', 'caoren']]) {
     const t = content.tasks.tasks.find(x => x.id === task), lvs = [];
     for (let n = 0; n < 12; n += 1) lvs.push(seriesDeal(content, s, t, day(n)).lv);
     assert.ok(lvs.every(lv => lv && !lv.startsWith(other)), `${task}: its own lane only (${lvs.join()})`);

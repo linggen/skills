@@ -266,9 +266,9 @@ test('an empty window: the place sits out of the draw (the 山门\'s hosting, th
   const s = saveAt(phaseIdx('foundation-xiao'));
   const high = { ...s, ...stepOf(phaseIdx('foundation-da')) };
   assert.equal(levelFor(content, high, 'dash', { place: 'shanmen-qingshen', now: NOW }), null);
-  for (const id of ['shanmen-qingshen', 'xunshan-songxin', 'mijing-xian-dash']) assert.equal(seriesShut(content, high, taskOf(id), { now: NOW }), true, id);
-  assert.equal(seriesShut(content, s, taskOf('xunshan-songxin'), { now: NOW }), false, 'at 筑基小成 it deals');
-  assert.deepEqual(dealOf(content, taskOf('xunshan-songxin'), high, NOW).deal.levels, []);
+  for (const id of ['shanmen-qingshen', 'mijing-xian-dash']) assert.equal(seriesShut(content, high, taskOf(id), { now: NOW }), true, id);
+  assert.equal(seriesShut(content, s, taskOf('shanmen-qingshen'), { now: NOW }), false, 'at 筑基小成 it deals');
+  assert.deepEqual(dealOf(content, taskOf('shanmen-qingshen'), high, NOW).deal.levels, []);
 });
 
 test('a save from before the series: its 山门 climb (`climb.dash`) is those layouts played; the story boards he won count as played', () => {

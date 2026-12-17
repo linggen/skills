@@ -31,7 +31,9 @@ test('no module, no data, no tool, no registry kind, no footer chip', () => {
 test('what was not theirs stays: 变着花样 and the forms have their own files, the kept boards their own rows', () => {
   assert.deepEqual(content.variety.at, [3, 5]);
   assert.deepEqual(content.forms.yaoshou.order, ['duel', 'wave']);
-  for (const id of ['yaoshou-wave', 'jiangtang-shifa', 'xunshan-songxin', 'chuanyin-lesson', 'chuanyin-drill', 'chuanyin-step']) assert.ok(content.tasks.tasks.some(t => t.id === id), id);
+  for (const id of ['yaoshou-wave', 'chuanyin-lesson', 'chuanyin-drill', 'chuanyin-step']) assert.ok(content.tasks.tasks.some(t => t.id === id), id);
+  // The four boards only a happening dealt (挑水 · 碾药 · 草人 · 送信) went with the last cleanup (2026-12-16): no task row of theirs.
+  for (const id of ['jingtai-tiaoshui-gu', 'danfang-nianyao-gu', 'jiangtang-shifa', 'xunshan-songxin']) assert.ok(!content.tasks.tasks.some(t => t.id === id), `${id} is gone`);
 });
 
 /* A save as it was: `happen`, and the boards a happening had dealt played (a day's record each, and a play counted). */
@@ -39,7 +41,7 @@ const yesterday = new Date(NOW.getTime() - 24 * 3600_000).toISOString();
 const oldSave = () => {
   const s = structuredClone(raw.state ?? raw);
   s.happen = { at: { 'shanmen-yanwu': iso, 'jiangtang-zaoke': iso }, games: { 'jiangtang-shifa': iso, 'chuanyin-lesson': iso }, kinds: { zhazhai: iso, jieyin: iso }, last: 'chuanyin-lesson' };
-  const played = ['jiangtang-shifa', 'xunshan-songxin', 'danfang-nianyao-gu'];
+  const played = ['jiangtang-shifa', 'xunshan-songxin', 'danfang-nianyao-gu', 'jingtai-tiaoshui-gu'];
   s.tasks = { ...s.tasks, ...Object.fromEntries(played.map(id => [id, { status: 'done', period: '2026-10-26', done_at: yesterday }])) };
   s.pool_won = { ...s.pool_won, ...Object.fromEntries(played.map(id => [id, yesterday])) };
   return s;
@@ -58,7 +60,7 @@ test('a save holding `happen` and boards a happening dealt loads and looks; the 
 test('a board a happening had dealt is dealt nowhere now: not shown, and handing one in with no win refuses and never throws, the save untouched', () => {
   const s = fitWorld(migrate(oldSave()), content), before = JSON.stringify(s);
   const l = look(s, content, ctx());
-  for (const id of ['jiangtang-shifa', 'xunshan-songxin', 'danfang-nianyao-gu']) {
+  for (const id of ['jiangtang-shifa', 'xunshan-songxin', 'danfang-nianyao-gu', 'jingtai-tiaoshui-gu']) {
     assert.ok(!(l.tasks ?? []).some(x => x.id === id), `${id}: not offered`);
     assert.equal(task(s, content, ctx(), { action: 'done', id }).result.ok, false, `${id}: refused`);
   }

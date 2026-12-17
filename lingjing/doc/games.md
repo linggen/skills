@@ -216,9 +216,7 @@ while its key is down; a finger sees 鼓心 · 鼓边 instead.
   wm-dianmao (`dianmao-jiangtang`) · 第七回 09-nianyao (`nianyao-niannian`) · 第九回 01-altar (`altar-dagu`, 「打鼓的那个，便是
   沈小满。」 at 河伯娶妇) · 今四 (`jin-hongshu`) · the 秘境's 古乐 room (`mijing-yue-taiko`). Not the 大比: its text has a 锣, no
   drum. No two 节奏 back to back; no story level repeats (tests/arcade-rhythm.test.mjs).
-- **In the 观 (rhythm p1, 2026-12-12; 【已删 2026-12-16: 观里的事 went — no place deals these two boards now, the game stays in the 秘境's 古乐 room and the story】):** two 观里的事 dealt its ladder by his realm — 井台挑水 (外门, 阿禾, 卯 辰 申 酉: 挑水 · 井台的鼓点,
-  `jingtai-tiaoshui-gu`) and 丹房's 碾药 (闵丹师: 碾药 · 丹房的碾轮, `danfang-nianyao-gu`) (worlds/jiuding/happenings.json,
-  tests/happenings.test.mjs, both gone).
+- **In the 观 (rhythm p1, 2026-12-12; gone):** 挑水 (`jingtai-tiaoshui-gu`) and 碾药 (`danfang-nianyao-gu`) were dealt only by 观里的事 (deleted 2026-12-16); the two boards' task rows went with the last cleanup (2026-12-16). The game stays in the 秘境's 古乐 room and the story.
 - **Two story boards' own turns (2026-12-13, Hanli 「都按你建议」; review smallgames-review/taiko.md § 5)**, level fields of taiko.js,
   each off unless a level names it: **示范** (`demo`: phrases of that many bars) — 寿宴锣鼓 listens first, as 吴婆婆 listened: the drum
   plays each two-bar phrase alone (pale marks that strike themselves, 「先听」), then it rolls in again for him (「跟着打」); and

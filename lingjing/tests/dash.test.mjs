@@ -231,10 +231,11 @@ test('the climb (form `climb`, 上崖 2026-10-31): the run turned up a cliff fac
   assert.match(d.html(d.newGame('t', 1, { levels: [flat([[2, 's']])] }), 'zh'), new RegExp(`viewBox="0 0 ${d.W} ${d.H}"[^]*class="g-dash-world" transform="translate\\(`));
 });
 
-test('巡山送信\'s four routes: three stretches each denser, a checkpoint at each, every one cleared by its bots', () => {
+test('巡山送信\'s four routes (a row of the series no board names since 2026-12-16; 秘境 deals them): three stretches each denser, a checkpoint at each, every one cleared by its bots', () => {
   // Since 2026-12-06 the series deals them (rules/series.mjs; tests/series.test.mjs): by his realm, never a thing before
   // the story has shown it — no `after` of their own, no rotation of their own.
-  const row = reg.games.find(g => g.task === 'xunshan-songxin');
+  const row = reg.games.find(g => g.id === 'dash' && g.levels?.some(l => /^songxin-/.test(l.id)));
+  assert.equal(row.task, undefined, 'no board of its own');
   assert.equal(row.levels.length, 4);
   for (const L of row.levels) {
     assert.deepEqual(d.problems(L), [], L.id);
@@ -251,7 +252,7 @@ test('巡山送信\'s four routes: three stretches each denser, a checkpoint at 
 });
 
 test('the series\' own levels (山径, 2026-12-06): each cleared first try by the bot at a 10 and a 50 ms clock, by the human-like hand in three tries, never idle', () => {
-  const row = reg.games.find(g => g.id === 'dash' && !g.task && g.levels?.length);
+  const row = reg.games.find(g => g.id === 'dash' && g.levels?.some(l => /^shanjing-/.test(l.id)));
   assert.equal(row.levels.length, 5);
   for (const L of row.levels) {
     assert.deepEqual(d.problems(L), [], L.id);

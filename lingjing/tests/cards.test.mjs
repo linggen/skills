@@ -535,20 +535,20 @@ test('路上 in the mist, the page: a short ink mist, then the page reveals it (
 test('a board done for the day never enters the stage — not even one Ling showed; reopened for an errand it does; drawn anyway it says it is done', async () => {
   const { stageCards, boardDoneToday } = await import('../scripts/stage.mjs');
   const { WORDS, cardHtml } = await import('../scripts/cards.js');
-  const done = { id: 'danfang-nianyao-gu', title: '碾药', kind: 'board', status: 'done', won: false, game: 'taiko', done_at: '2026-09-24T14:09:09.608Z' };
+  const done = { id: 'chaifang-huangshulang', title: '赶黄鼠狼', kind: 'board', status: 'done', won: false, game: 'zhazhai', done_at: '2026-09-24T14:09:09.608Z' };
   const look = { place: { id: 'fajiu' }, tasks: [done] };
-  assert.equal(boardDoneToday(look, 'danfang-nianyao-gu'), true);
-  assert.equal(boardDoneToday(look, 'taiko'), true, 'named by its game, it is its task');
-  for (const focus of [[{ card: 'board', id: 'danfang-nianyao-gu' }], [{ card: 'board', id: 'taiko' }]]) {
+  assert.equal(boardDoneToday(look, 'chaifang-huangshulang'), true);
+  assert.equal(boardDoneToday(look, 'zhazhai'), true, 'named by its game, it is its task');
+  for (const focus of [[{ card: 'board', id: 'chaifang-huangshulang' }], [{ card: 'board', id: 'zhazhai' }]]) {
     assert.ok(!stageCards(look, { focus }).some((c) => c.card === 'board'), `Ling's ${focus[0].id} stays off the stage`);
   }
   // Reopened for an errand (offered again, for_errand): on the stage.
   const again = { ...look, tasks: [{ ...done, status: 'offered', for_errand: true }] };
-  assert.equal(boardDoneToday(again, 'danfang-nianyao-gu'), false);
-  assert.ok(stageCards(again, { focus: [] }).some((c) => c.card === 'board' && c.id === 'danfang-nianyao-gu'));
+  assert.equal(boardDoneToday(again, 'chaifang-huangshulang'), false);
+  assert.ok(stageCards(again, { focus: [] }).some((c) => c.card === 'board' && c.id === 'chaifang-huangshulang'));
   // Drawn anyway: a plain word, no tiles.
   for (const lang of ['zh', 'en']) {
-    const html = cardHtml({ card: 'board', id: 'danfang-nianyao-gu' }, { look, lang, words: WORDS[lang], boardFor: () => { throw new Error('no deal'); } });
+    const html = cardHtml({ card: 'board', id: 'chaifang-huangshulang' }, { look, lang, words: WORDS[lang], boardFor: () => { throw new Error('no deal'); } });
     assert.match(html, new RegExp(WORDS[lang].gameDoneToday));
     assert.doesNotMatch(html, /data-tile|data-game/);
     const game = { tasks: [{ id: 'luoshu', title: '洛书', kind: 'board', status: 'done', game: 'luoshu', hosted: true }] };
