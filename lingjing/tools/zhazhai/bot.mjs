@@ -158,13 +158,6 @@ export function pileOf(info, target) {
   // Its middle and half its width: where a throw that misses it lands nearest (choose's fallback).
   return { box, own, x: (box.x0 + box.x1) / 2, y: (box.y0 + box.y1) / 2, r: (box.x1 - box.x0) / 2 };
 }
-/** Where a 土墙 is aimed (讲堂 · 草人): a spot above the target's middle, higher than anything standing within a unit and a
-    half of it — the hand taps there and the clod drops straight down (src/abilities/DropAbility.ts). */
-export function dropAim(info, target) {
-  const box = target.aim.box, x = (box.x0 + box.x1) / 2, half = 1.5 * (info.unit ?? 70);
-  const top = Math.min(box.y0, ...info.blocks.filter((b) => b.x1 > x - half && b.x0 < x + half).map((b) => b.y0));
-  return { x, y: top - 140, r: 60 };
-}
 /** What a throw at a target aims for: its soft spot, else its pile (pileOf), else its middle. */
 export const aimOf = (info, target) => target.aim ?? (pileOf(info, target) ?? { x: target.x, y: target.y, r: 40 });
 
@@ -257,7 +250,7 @@ export async function playLevel(browser, base, lv, policy, seed, { firstThrow = 
       if (!now.playing && !now.ready) { await run(200); t += 200; continue; }
       if (!now.ready) { await run(100); t += 100; continue; }
       const target = now.targets[0];
-      let angle, power, wait = 0, dash = false, drop = null;
+      let angle, power, wait = 0, dash = false;
       if (firstThrow && throws === 0) {
         ({ angle, power } = firstThrow);
       } else if (policy === 'lazy') {
@@ -268,10 +261,8 @@ export async function playLevel(browser, base, lv, policy, seed, { firstThrow = 
         // 暗河: a stone into the dark first (where the level's hint says), then the arrow only while the light shows.
         const decoy = target.kind === 'gourd' && now.next === 'red' && hint.decoy;
         if (target.kind === 'gourd' && !decoy && !target.open) { await run(100); t += 100; continue; }
-        // 土墙 (讲堂 · 草人): over the dummy, clear of what stands by it, then the tap drops it straight down (below).
-        drop = now.next === 'earth' && target.aim?.box ? dropAim(now, target) : null;
-        const aim = decoy ? { ...hint.decoy, r: 80 } : drop ?? aimOf(now, target);
-        const pick = choose(now, aim, decoy || drop ? null : target.body);
+        const aim = decoy ? { ...hint.decoy, r: 80 } : aimOf(now, target);
+        const pick = choose(now, aim, decoy ? null : target.body);
         angle = pick.angle + gauss(r) * 0.6;
         power = Math.min(1, pick.power + gauss(r) * 0.012);
         dash = Boolean(hint.dash);
@@ -292,9 +283,6 @@ export async function playLevel(browser, base, lv, policy, seed, { firstThrow = 
         t += 33;
         const f = await info();
         if (!f.bird) { if (i > 3) break; continue; }
-        if (drop && f.bird.type === 'earth' && f.canTap && target?.aim?.box && f.bird.x >= (target.aim.box.x0 + target.aim.box.x1) / 2 - 15 && f.bird.y < target.aim.box.y0) {
-          await page.evaluate(() => document.getElementById('host').zhazhaiBot.tap());
-        }
         if (dash && f.canTap && target?.aim) {
           const { x, y, vx, vy } = f.bird;
           const ax = target.aim.x - x, ay = target.aim.y - y;

@@ -12,7 +12,6 @@ import type { IBird } from "../types/IBird";
 import {
   BIRD_PHYSICS,
   BIRD_ASSET_MAP,
-  BIRD_TINT,
   BOUNCE_CONFIG,
   MIN_IMPACT_THRESHOLD_SQ,
   BIRD_FLIGHT_CONFIG,
@@ -137,9 +136,6 @@ export class Bird implements IBird {
       const scale = visualDiameter / frameWidth;
       this.matterImage.setScale(scale);
     }
-
-    const tint = BIRD_TINT[this.type]; // 砸寨: a thing drawn from another's painting (the 土墙 from the rock)
-    if (tint != null) this.matterImage.setTint(tint);
 
     this.matterImage.setCollisionCategory(CollisionCategory.BIRD);
     this.matterImage.setStatic(true);

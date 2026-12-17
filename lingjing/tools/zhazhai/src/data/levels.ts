@@ -13,7 +13,6 @@ import {
 import type { Position } from "../types/Vector2";
 import { THROW_LEVELS, THROW_WORDS } from "./throws";
 import { CHAIFANG_LEVELS, CHAIFANG_WORDS } from "./chaifang";
-import { CAOREN_LEVELS, CAOREN_WORDS } from "./caoren";
 
 export type { ThemeType };
 
@@ -609,8 +608,8 @@ function convertGridLevelToLevelData(gridLevel: GridLevelData): LevelData {
 }
 
 /** 砸寨: the forts (1…5, the title screen's select), then the story's throws (data/throws.ts: by `key`), then the 柴房's
-    practice rungs (data/chaifang.ts: `chaifang-1`…), then the 讲堂's 草人 (data/caoren.ts: `caoren-1`…). */
-export const LEVELS: LevelData[] = [...GRID_LEVELS.map(convertGridLevelToLevelData), ...THROW_LEVELS, ...CHAIFANG_LEVELS, ...CAOREN_LEVELS];
+    practice rungs (data/chaifang.ts: `chaifang-1`…). */
+export const LEVELS: LevelData[] = [...GRID_LEVELS.map(convertGridLevelToLevelData), ...THROW_LEVELS, ...CHAIFANG_LEVELS];
 
 /** 砸寨's words for each fort, in both languages (upstream's English names stay in GRID_LEVELS, unused). */
 export const LEVEL_WORDS: Record<number, Record<Lang, { name: string; description: string; teachingFocus: string }>> = {
@@ -636,7 +635,6 @@ export const LEVEL_WORDS: Record<number, Record<Lang, { name: string; descriptio
   },
   ...THROW_WORDS,
   ...CHAIFANG_WORDS,
-  ...CAOREN_WORDS,
 };
 
 const localize = (level: LevelData): LevelData => ({ ...level, ...(LEVEL_WORDS[level.levelId]?.[Runtime.lang] ?? {}) });

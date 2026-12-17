@@ -4,7 +4,6 @@ import { SpeedBoostAbility } from "./SpeedBoostAbility";
 import { ExplosionAbility } from "./ExplosionAbility";
 import { EggDropAbility } from "./EggDropAbility";
 import { SplitAbility } from "./SplitAbility";
-import { DropAbility } from "./DropAbility";
 
 /**
  * Registry that maps bird types to their ability implementations
@@ -23,8 +22,6 @@ export class AbilityRegistry {
     this.register(new ExplosionAbility(BirdType.FIRE));
     this.register(new SplitAbility(BirdType.ICE));
     this.register(new SpeedBoostAbility(BirdType.METAL));
-    // 讲堂 · 草人: 土墙 drops where it is tapped; 木藤 has no trick (it splits stone on its own).
-    this.register(new DropAbility());
   }
 
   /**
