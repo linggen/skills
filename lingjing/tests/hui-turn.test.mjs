@@ -20,7 +20,7 @@ import { advance, atLast, emptyReading, showAll, withTold } from '../scripts/dia
 import { wireLiveGames } from '../scripts/live-games.js';
 import { newState } from '../scripts/state.mjs';
 import { TO_HALL, walk } from './prologue.mjs';
-import * as sneeze from '../scripts/games/sneeze.js';
+import * as rain from '../scripts/games/rain.js';
 
 
 const content = loadContent();
@@ -102,14 +102,14 @@ test('显示全文 never runs past a 回\'s turn: the old 回\'s last passage sh
   assert.equal(atLast(rest), true, 'inside 古二, 显示全文 shows the rest and the choices');
 });
 
-test('a game on the clock lays its board again only when it changed: its start stays one button until it is tapped (喷嚏符; 一千米\'s old board deleted 2026-10-19)', async () => {
+test('a game on the clock lays its board again only when it changed: its start stays one button until it is tapped (接雨; 一千米\'s old board deleted 2026-10-19)', async () => {
   // Idle before 起跑, and over after a fall: the clock changes nothing on the board.
-  const idle = sneeze.newGame('x');
-  assert.equal(sneeze.html(sneeze.tick(idle, 100)), sneeze.html(idle));
+  const idle = rain.newGame('x');
+  assert.equal(rain.html(rain.tick(idle, 100)), rain.html(idle));
   // The clock, on a stand-in host.
   let writes = 0, html = '';
-  const host = { dataset: { game: 'dabi-sneeze' }, isConnected: true, get innerHTML() { return html; }, set innerHTML(v) { writes += 1; html = v; } };
-  const g = { taskId: 'dabi-sneeze', mod: sneeze, state: sneeze.newGame('x') };
+  const host = { dataset: { game: 'yaoyuan-zhuochong' }, isConnected: true, get innerHTML() { return html; }, set innerHTML(v) { writes += 1; html = v; } };
+  const g = { taskId: 'yaoyuan-zhuochong', mod: rain, state: rain.newGame('x') };
   const was = { document: globalThis.document };
   const timers = [];
   const realSet = globalThis.setInterval;
@@ -119,7 +119,7 @@ test('a game on the clock lays its board again only when it changed: its start s
     wireLiveGames({ boardFor: () => g, lang: () => 'zh', onWon: () => {}, step: 10 });
     await new Promise(r => setTimeout(r, 120));
     assert.equal(writes, 0, 'the page\'s own board stands: no button laid over it under the finger');
-    g.state = sneeze.act(g.state, { g: 'start' }).state;
+    g.state = rain.act(g.state, { g: 'start' }).state;
     await new Promise(r => setTimeout(r, 1800)); // the shoulder's first drop comes ~1.5 s in
     assert.ok(writes > 0, 'running, the board moves');
   } finally {

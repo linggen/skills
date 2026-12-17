@@ -72,7 +72,7 @@ test('camera present → the teaching board (same id); absent → 讲堂试法, 
     assert.equal(demo.deal.demo, true);
   }
   assert.equal(cam.deal.demo, undefined);
-  const lk = { tasks: [t, { id: 'other', game: 'sneeze' }] };
+  const lk = { tasks: [t, { id: 'other', game: 'rain' }] };
   assert.equal(withCaps(lk, {}).tasks[0].deal.demo, true);
   assert.equal(withCaps(lk, { camera: true }).tasks[0].game, 'jieyin');
   assert.equal(withCaps(lk, { camera: true }).tasks[1], lk.tasks[1]);

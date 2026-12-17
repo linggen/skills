@@ -106,29 +106,8 @@ SUBJECTS = {
   'feather/bamboo': ('sprite', (900, 90), (1536, 256), 3,
     'ONE thin flat strip of split bamboo lying perfectly horizontal across the picture, pale muted yellow-green with two '
     'dark ink nodes. Ink and soft wash.'),
-  # ── 喷嚏符 (wm-dabi): 何七 swings, 小满 yields.
-  'sneeze/heqi-guard': ('sprite', (400, 600), (768, 1152), 2,
-    'A big burly young Chinese martial disciple of about twenty, whole body seen from the side, facing LEFT, standing in a '
-    'fighting stance on his feet, knees bent, his right fist drawn back at his hip and his left hand open in front of him, '
-    'glaring. A plain grey Chinese cotton short jacket with a crossed collar, a WIDE soft cloth sash knotted at the side with its '
-    'ends hanging (NOT a karate belt, NOT a gi), loose Chinese trousers bound at the shins with cloth strips, black cloth shoes, '
-    'hair in a topknot with a cloth band. Old Chinese storybook figure. Ink lines and soft grey wash.'),
-  'sneeze/heqi-punch': ('sprite', (520, 600), (1024, 1152), 2,
-    'A big burly young Chinese martial disciple of about twenty, whole body seen from the side, facing LEFT, lunging forward '
-    'and throwing a heavy straight punch to the LEFT with his right arm fully stretched out, front knee bent, back leg '
-    'straight. A plain grey Chinese cotton short jacket with a crossed collar, a WIDE soft cloth sash knotted at the side with its '
-    'ends hanging (NOT a karate belt, NOT a gi), loose Chinese trousers bound at the shins with cloth strips, black cloth shoes, '
-    'hair in a topknot with a cloth band. Old Chinese storybook figure. Ink lines and soft grey wash.'),
-  'sneeze/xiaoman': ('sprite', (360, 560), (768, 1152), 1,
-    'A thin Chinese boy of thirteen, whole body seen from the side, facing RIGHT, standing light on his feet and leaning a '
-    'little away, his right hand raised in front of his chest holding a small paper talisman between two fingers. A patched '
-    'hemp jacket crossed at the front, rope belt, loose trousers, straw sandals, hair in a small topknot. Old Chinese '
-    'storybook figure. Ink lines and soft grey wash.'),
   # 芦苇里那一等's 鯥 and shoal (lu/*) were here: a level of 砸寨 since 2026-10-20 (tools/paint-zhazhai-throws.py).
-  'sneeze/stage': ('sprite', (960, 160), (1536, 256), 3,
-    'The front edge of a low stone fighting platform seen from the side, a long horizontal strip of big grey dressed stone '
-    'blocks running across the whole width, its top edge flat, a few cracks and moss. Grey ink wash and dark ink.'),
-  # ── 时机's story levels (全文后的小游戏, 2026-10-26; kept seeds looked at 2 a piece; sneeze.js steps): each a stage strip, the other side idle and on
+  # ── 时机's story levels (全文后的小游戏, 2026-10-26; kept seeds looked at 2 a piece): each a stage strip, the other side idle and on
   #    its tell, and the hero. 今 levels are 沈芒 at the 沂中医 gym, the same ink as the 古.
   'shiji/shangya-stage': ('sprite', (960, 160), (1536, 256), 1,
     'A long horizontal strip of steep rock cliff face seen from the side, a narrow crack running across it with clumps of '

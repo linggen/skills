@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { runsLive, tapGate, wireLiveGames } from '../scripts/live-games.js';
-import * as sneeze from '../scripts/games/sneeze.js';
+import * as rain from '../scripts/games/rain.js';
 import * as luoshu from '../scripts/games/luoshu.js';
 
 test('a pointerdown tap acts once: the click after it is swallowed, once', () => {
@@ -30,10 +30,10 @@ test('two fingers down at once: each tap acts, each lift is swallowed once', () 
 });
 
 test('only a game running in time takes taps on pointerdown', () => {
-  const live = { mod: sneeze, state: walking() };
+  const live = { mod: rain, state: walking() };
   assert.equal(runsLive(live), true);
-  assert.equal(runsLive({ mod: sneeze, state: { ...live.state, won: true } }), false);
-  assert.equal(runsLive({ mod: sneeze, state: sneeze.newGame('t') }), false, 'a board before its start is not live: click path');
+  assert.equal(runsLive({ mod: rain, state: { ...live.state, won: true } }), false);
+  assert.equal(runsLive({ mod: rain, state: rain.newGame('t') }), false, 'a board before its start is not live: click path');
   assert.equal(runsLive({ mod: luoshu, state: luoshu.newGame('t') }), false, 'no tick: click path');
   assert.equal(runsLive(null), false);
 });
@@ -45,7 +45,7 @@ test('wired: pointerdown on a live board acts once, the click is stopped; a keyb
   globalThis.setInterval = () => 0;
   try {
     let acts = 0;
-    const mod = { ...sneeze, act: (s, d) => { acts += 1; return sneeze.act(s, d); }, html: () => '' };
+    const mod = { ...rain, act: (s, d) => { acts += 1; return rain.act(s, d); }, html: () => '' };
     const g = { taskId: 'j07-dark', mod, state: walking() };
     wireLiveGames({ boardFor: () => g, lang: () => 'zh', onWon: () => {} });
     const host = { dataset: { game: 'j07-dark' }, isConnected: false, closest: () => host };
@@ -72,5 +72,5 @@ test('wired: pointerdown on a live board acts once, the click is stopped; a keyb
   } finally { Object.assign(globalThis, saved); }
 });
 
-// The 黑地 and 挑水 tests went with their games, deleted 2026-10-19 (「没用在游戏中的, 都删了吧」); any board that runs in time does here.
-function walking() { return sneeze.act(sneeze.newGame('t'), { g: 'start' }).state; }
+// The 黑地 and 挑水 tests went with their games, deleted 2026-10-19 (「没用在游戏中的, 都删了吧」); any board that runs in time does here (接雨 since 喷嚏符 went, 2026-12-16).
+function walking() { return rain.act(rain.newGame('t'), { g: 'start' }).state; }

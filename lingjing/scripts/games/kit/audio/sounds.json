@@ -1482,7 +1482,6 @@
      "sound": "tone.tick",
      "min": 120
     },
-    "sneeze": "hit.soft",
     "hold": {
      "sound": "cloth",
      "vol": 0.6

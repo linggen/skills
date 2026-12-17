@@ -7,7 +7,7 @@ import { loadContent, lint } from '../scripts/content.mjs';
 import { fitWorld, newState } from '../scripts/state.mjs';
 import { look, resolve, task, win } from '../scripts/rules.mjs';
 import { TO_OPEN, walk } from './prologue.mjs';
-import * as sneeze from '../scripts/games/sneeze.js';
+import * as rain from '../scripts/games/rain.js';
 import { earnedFor } from './earn.mjs';
 
 const content = loadContent();
@@ -24,8 +24,6 @@ const opened = () => ({ ...walk(newState(content, 'zh', NOW), TO_OPEN, content, 
 const at = (scene, place, extra = {}) => ({ ...opened(), scene, place, step: 4, progress: 0, done_scenes: ['wm-ahe', 'wm-chu'], ...extra });
 // a save set down by hand is offered the scene's boards, as arriving does (core.mjs)
 const play = (s, id, grade) => must(task, must(win, { ...s, tasks: { [id]: { status: 'offered' }, ...s.tasks } }, { id, ...(grade ? { grade } : {}) }), { action: 'done', id });
-const run = (mod, s, verbs) => verbs.reduce((x, d) => mod.act(x, d).state, s);
-const liveUntil = (mod, s, step, done = (x) => x.won) => { let x = s; for (let i = 0; i < 4000 && !done(x); i += 1) x = step(mod.tick(x, 100)); return x; };
 
 // 全文后的小游戏 第二批 (2026-10-26): wm-yaban before the lesson; 扣, the water vat, the two bouts' told ends and the final's wind split off
 const H08 = ['wm-yaban', 'wm-qianye', 'wm-koujue', 'wm-zhaojing', 'wm-laba', 'wm-dabi', 'wm-lun1', 'wm-fushi', 'wm-shuigang', 'wm-lun2', 'wm-yingjian', 'wm-juesai', 'wm-jiejing', 'wm-laoyin', 'wm-fengtou', 'wm-jiaxin', 'wm-baishi', 'wm-caowu', 'wm-heluo'];
@@ -185,8 +183,8 @@ test('the 大比 reads what 古六 taught: 底册 and 相克 put the foe\'s line
 
 /* ── the boards themselves ── */
 
-test('no 古六 board draws its own skip (the page lays it, 2026-10-15), and each says what it is in both languages', () => {
-  for (const mod of [sneeze]) { // the rest of 古六's old boards deleted 2026-10-19 (「没用在游戏中的, 都删了吧」); 喂饭桶 · 开炉夜 2026-10-20
+test('no pure board draws its own skip (the page lays it, 2026-10-15), and each says what it is in both languages', () => {
+  for (const mod of [rain]) { // 古六's old boards deleted 2026-10-19 (「没用在游戏中的, 都删了吧」), 喂饭桶 · 开炉夜 2026-10-20, 喷嚏符 2026-12-16
     const s = mod.newGame('t');
     for (const lang of ['zh', 'en']) {
       assert.doesNotMatch(mod.html(s, lang), /data-g="skip"/);
@@ -204,20 +202,6 @@ test('开炉夜 told (2026-10-20): the lid on the fourth press and the five feed
   assert.match(sc.story_after.zh, /按到第四回，「咔哒」[\s\S]*喷嚏符[\s\S]*痒痒针[\s\S]*自拍镜[\s\S]*「嗝」[\s\S]*猪蜻蜓；乘风而起，见木而栖[\s\S]*收破烂的/);
   const old = fitWorld({ ...at('wm-zhaojing', 'waimen'), tasks: { 'zhaojing-fantong': { status: 'offered' } } }, content);
   assert.equal(old.tasks['zhaojing-fantong'], undefined, 'a save holding the old board offered lets it go');
-});
-
-test('喷嚏符: step aside on the shoulder\'s drop, a thread of qi, push on the third sneeze → clean; idle, the fist lands', () => {
-  let s = run(sneeze, sneeze.newGame('a'), [{ g: 'start' }]);
-  s = liveUntil(sneeze, s, (x) => (x.note === 'tell' ? sneeze.act(x, { g: 'yield' }).state : x), (x) => x.phase !== 'face');
-  s = run(sneeze, s, [{ g: 'hold' }]);
-  for (let i = 0; i < 5; i += 1) s = sneeze.tick(s, 100);
-  s = run(sneeze, s, [{ g: 'release' }]);
-  assert.equal(s.phase, 'sneeze');
-  s = liveUntil(sneeze, s, (x) => (x.k === 2 && x.part === 'ah' ? sneeze.act(x, { g: 'push' }).state : x));
-  assert.equal(s.grade, 'clean');
-  let hit = run(sneeze, sneeze.newGame('b'), [{ g: 'start' }]);
-  for (let i = 0; i < 30; i += 1) hit = sneeze.tick(hit, 100);
-  assert.ok(hit.hits >= 1);
 });
 
 test('猪蜻蜓 has left wm-laoyin: no board before 摸出那个油纸包; an old save holding it offered lets it go', () => {
