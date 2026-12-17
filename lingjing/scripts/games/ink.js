@@ -7,7 +7,7 @@
 // here leans on a CSS animation that a repaint would restart: what moves is drawn
 // where it stands at the state's own clock, and a splash fades by its age.
 
-/** Reduced motion asked for: what drifts on its own (reeds, leaves, a drop, the feather's
+/** Reduced motion asked for: what drifts on its own (leaves, a drop, the feather's
     sway) holds still; what the player does still shows. */
 export const still = () => Boolean(globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches);
 
@@ -17,13 +17,6 @@ export const n = (v, d = 1) => (Number.isFinite(v) ? Number(v.toFixed(d)) : 0);
 /** The page's button, in the game: `main` (the one thing to do) or `soft`. */
 export const btn = (label, attrs, kind = 'main', extra = '') => `<button type="button" class="g-btn g-btn-${kind}${extra ? ` ${extra}` : ''}" ${attrs}>${label}</button>`;
 
-/** RETIRED (Hanli, 2026-10-15: 「跳过这个按钮不要一开始就显示, 玩家卡住了才显示」): a module draws
-    no skip of its own. The page lays 「算了，往下走」 under EVERY story board, only once the player
-    is stuck (scripts/stuck.js: the board unwon a while, or the module's optional `stuck(state)`),
-    and a skip pays nothing (rules/skips.mjs). Kept as a no-op so a module that still calls it
-    draws nothing; a new game neither calls it nor needs to — it may export `stuck(state)`. */
-export const skipBtn = () => '';
-export const SKIP = { zh: '算了，往下走', en: 'Skip — go on' };
 /** The state a skipped game ends in: won, no grade, the module's own `skipped` line. */
 export const skipped = (s) => ({ ...s, live: false, won: true, grade: null, note: 'skipped' });
 
@@ -45,12 +38,4 @@ export function stroke(x, y, w, age) {
   if (!(age >= 0 && age < SPLASH_MS * 1.5)) return '';
   const k = Math.min(1, age / 300), o = n(age < SPLASH_MS ? 0.7 : 0.7 * (1 - (age - SPLASH_MS) / (SPLASH_MS * 0.5)), 2);
   return `<path class="g-stroke" d="M${n(x)} ${n(y)} q${n(w * k * 0.5)} ${-3} ${n(w * k)} 0" opacity="${o}"/>`;
-}
-
-/** Reeds by water, leaning with the wind `w` (0 still … 1 a gust), swaying with time `t`. */
-export function reeds(xs, base, h, w, t) {
-  return xs.map((x, i) => {
-    const sway = still() ? 0 : Math.sin(t / 380 + i * 1.7) * (1.2 + w * 3), lean = w * 16 + sway;
-    return `<path class="g-reed" d="M${x} ${base} Q${n(x + lean * 0.3)} ${n(base - h * 0.55)} ${n(x + lean)} ${n(base - h - (i % 3) * 3)}"/>`;
-  }).join('');
 }

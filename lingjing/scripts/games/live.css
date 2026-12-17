@@ -31,14 +31,13 @@
 .g-scene { display: block; width: 100%; height: auto; color: var(--text); border: 1px solid var(--line); border-radius: 10px;
   background: radial-gradient(120% 90% at 30% 20%, var(--surface), var(--raised)); }
 .g-scene path, .g-scene ellipse, .g-scene circle, .g-scene rect { fill: currentColor; }
-.g-scene .g-line, .g-scene .g-reed, .g-scene .g-water, .g-scene .g-mist, .g-scene .g-guide, .g-scene .g-quill, .g-scene .g-stroke, .g-scene .g-bow, .g-scene .g-beam, .g-scene .g-strip, .g-scene .g-cloth, .g-scene .g-crumbs {
+.g-scene .g-line, .g-scene .g-water, .g-scene .g-mist, .g-scene .g-guide, .g-scene .g-quill, .g-scene .g-stroke, .g-scene .g-bow, .g-scene .g-beam, .g-scene .g-strip, .g-scene .g-cloth, .g-scene .g-crumbs {
   fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
 .g-scene .g-line { stroke-width: 2; }
 .g-scene .g-thin { stroke-width: 1.2; }
 .g-scene .g-faint { opacity: .45; }
 .g-scene .g-wash { opacity: .06; }
 .g-scene .g-water { stroke: var(--water); stroke-width: 1.3; opacity: .5; }
-.g-scene .g-reed { stroke-width: 1.7; opacity: .72; }
 .g-scene .g-leaf { fill: var(--wood); opacity: .6; }
 .g-scene .g-wood, .g-scene .g-wood circle { fill: var(--wood); stroke: var(--wood); opacity: .75; }
 .g-scene .g-earth { stroke: var(--earth); }
