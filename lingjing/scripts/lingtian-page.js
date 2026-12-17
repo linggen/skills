@@ -162,6 +162,19 @@ export function createField(d) {
     paint();
     return zhengAct('pet');
   }
+  /* 训练 · 带上 (灵宠 P2): a skill drilled (its motion only on a drill taken), or the carried set changed — the rules' answer is the note. */
+  async function trainSkill(el) {
+    const r = await run('train', { skill: el.dataset.ltTrain }, (x) => zheng.drill(Boolean(x.slept)));
+    if (ui.sheet) ui.sheetNote = r.ok ? r.say ?? null : d.refusal(r);
+    paint();
+  }
+  async function carrySkill(el) {
+    const id = el.dataset.ltCarry, now = lt()?.zheng?.carry ?? [];
+    const next = now.includes(id) ? now.filter((x) => x !== id) : [...now, id];
+    const r = await run('carry', { skills: next.join(',') });
+    if (ui.sheet) ui.sheetNote = r.ok ? r.say ?? null : d.refusal(r);
+    paint();
+  }
   async function sell(el) {
     const { id, age } = keyOf(el.dataset.ltSell), r = await run('sell', { id, age, n: 1 });
     ui.sheetNote = r.ok ? r.say ?? null : d.refusal(r);
@@ -213,6 +226,8 @@ export function createField(d) {
     ['[data-lt-fire]', fire],
     ['[data-lt-yaodan]', yaodan],
     ['[data-lt-zact]', (el) => zhengAct(el.dataset.ltZact)],
+    ['[data-lt-train]', trainSkill],
+    ['[data-lt-carry]', carrySkill],
     ['.lt-z', tapZheng],
     ['[data-lt-scene]', () => { if (ui.sel != null) { ui.sel = null; paint(); } }],
   ];

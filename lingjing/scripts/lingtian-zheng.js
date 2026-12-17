@@ -141,6 +141,13 @@ export function createZheng({ src, flySrc, ripe, still = false, doc = document }
       await walk(AT.path1, 2200, gen); await walk(AT.home, 2400, gen);
     }, { sleepsAfter });
   }
+  /* 训练: a short drill — crouch and pounce, twice (the eat and bristle frames; no drill painting yet) — then on with its day, or asleep
+     when that drill was its last 精力. */
+  function drill(sleepsAfter = false) {
+    play(async (gen) => {
+      for (let k = 0; k < 2; k += 1) { setPose('crouch'); await wait(450, gen); setPose('bristle'); await wait(550, gen); }
+    }, { sleepsAfter });
+  }
   /* 修行: it goes to the 灵泉 and sits with a breathing glow, then lies down there (修行 spends all its 精力; it always sleeps after). */
   function cultivate() {
     play(async (gen) => {
@@ -175,7 +182,7 @@ export function createZheng({ src, flySrc, ripe, still = false, doc = document }
   /* The panel closed: its day stops (it starts again with the next open). */
   function stop() { halt(); Object.assign(L, { on: false, seq: false, held: false, owed: false }); }
   setPose('idle', AT.home, { face: 1 });
-  return { el, setPose, start, stop, bristle, rub, eat, stroll, cultivate, sleep, rest, flash, pose: () => L.pose,
+  return { el, setPose, start, stop, bristle, rub, eat, stroll, drill, cultivate, sleep, rest, flash, pose: () => L.pose,
     /* Lay the figure into the scene's slot (a repaint made a new one): its place, frames and light are kept. */
     attach(slot) {
       if (!slot || el.parentNode === slot) return;

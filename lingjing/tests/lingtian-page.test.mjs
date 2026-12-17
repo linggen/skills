@@ -461,3 +461,41 @@ test('the breakthrough: across a realm line or into a stage, the 大成就 seal 
   assert.equal(laid3.filter((e) => /\bfeat\b/.test(e.className)).length + made3.filter((e) => /lt-zfx/.test(e.className)).length, 0, 'no light, no seal');
   f.close(); f2.close(); f3.close();
 });
+
+// 灵宠 P2 (task HuBidtw2pe): the sheet's skills — learned ones with their 熟练 and what they do (the card's own words), 训练 and 带上;
+// one not yet learned says the 层 it comes at; the head counts the carried set against the slots. Labels only, ≤ 20 words.
+const atLayer = (L) => {
+  const base = lookAt(past);
+  const exp = 1e9, s = { ...past, tier: 'qi', step: Math.min(9, L), lingtian: { patches: [{ soil: '金', herb: null }], seeds: {}, mastery: {}, basket: {}, sown: base.lingtian.sown.map((x) => x.id), zheng: { exp, yaodan: 0 } } };
+  return lookAt(s, hours(2));
+};
+
+test('the 狰 sheet lists its skills: learned with 熟练, a bar, its words, 训练 and 带上 / 带着; the rest with the 层 they come at', () => {
+  const lk = atLayer(9), z = lk.lingtian.zheng;
+  assert.deepEqual(z.carry, ['tianshang', 'huoxi']);
+  for (const lang of ['zh', 'en']) {
+    const w = wordsOf(lang), html = fieldHtml(ctxOf(lk, lang), { sheet: { kind: 'zheng' } });
+    assert.ok(html.includes(w.slots(2, 2)), 'the head counts the carried set');
+    assert.deepEqual([...html.matchAll(/data-lt-train="([a-z]+)"/g)].map((m) => m[1]), ['tianshang', 'huoxi', 'jishi', 'jiaoci'], '训练 for each learned skill below its top');
+    assert.deepEqual([...html.matchAll(/data-lt-carry="([a-z]+)" aria-pressed="true"/g)].map((m) => m[1]), ['tianshang', 'huoxi']);
+    assert.match(html, /lt-skill is-locked"><b>[^<]+<\/b><small>[^<]+<\/small>/, '五尾燎原 is not learned yet: its 层 alone');
+    assert.ok(html.includes(w.learnAt(z.skills.find((s) => s.id === 'liaoyuan').layer)));
+    for (const t of [w.skills, w.slots(4, 4), w.train, w.take, w.taken, w.lv(5, 5), w.learnAt('筑基一层')]) assert.ok(words(t, lang) <= 20, t);
+  }
+  const zh = fieldHtml(ctxOf(lk), { sheet: { kind: 'zheng' } });
+  assert.match(zh, /<b>火息<\/b><em>熟练 1\/5<\/em><small>入阵：打 1 点<\/small>/, '火息 in the card\'s own words');
+  assert.match(zh, /<b>舔伤<\/b><em>熟练 1\/5<\/em><small>每轮回 1 血<\/small>/, 'the name is not said twice');
+});
+
+test('训练 and 带上 go to the rules: a drill names its skill; 带上 adds to the carried set, 带着 takes it off — a refusal is the rules\' word', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout', 'setInterval'] });
+  const lk = atLayer(9);
+  const { f, seen, tapOn, settle, writes } = await zhengField(lk, (a) => (a.action === 'carry' && a.skills.split(',').length > 2 ? { ok: false, reason: 'carry-many', say: '最多带 2 个。' } : { ok: true, say: 'ok' }));
+  tapOn('[data-lt-sheet]', { ltSheet: 'zheng' });
+  tapOn('[data-lt-train]', { ltTrain: 'huoxi' }); await settle();
+  tapOn('[data-lt-carry]', { ltCarry: 'tianshang' }); await settle();
+  tapOn('[data-lt-carry]', { ltCarry: 'jishi' }); await settle();
+  assert.deepEqual(writes, [{ action: 'train', skill: 'huoxi' }, { action: 'carry', skills: 'huoxi' }, { action: 'carry', skills: 'tianshang,huoxi,jishi' }]);
+  assert.match(seen(), /class="lt-note" role="status">最多带 2 个。</);
+  f.close();
+});

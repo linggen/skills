@@ -5,6 +5,7 @@
 // never `left_min`, `ripe_at` or the brief's `work.next_at` — tests/lingtian-page.test.mjs locks it.
 import { esc } from './esc.js';
 import { closeX } from './card-close.js';
+import { sayEffect } from './battle-card.js';
 
 /* The herbs the field has painted sprites for (art/lingtian/herbs/<item id>.webp; the folder is claimed whole by
    tools/art-packs.mjs and tests/lingtian-page.test.mjs keeps this list equal to it). Any other herb stands as its item's own
@@ -29,6 +30,7 @@ const WORDS = {
     herbN: (n) => `×${n}`, shelf: '种子铺', buy: '买', price: (p) => `${p} 灵石`, have: (n) => `有 ${n}`, pill: (n) => `催生丹 ×${n}`, her: '银月', icon: '灵田', iconWork: '灵田有活', mark: '田', here: '灵田',
     energy: '精力', mood: '心情', body: '体魄', bond: '亲近', moods: ['低落', '平静', '欢喜'], asleep: '睡着了',
     zacts: { feed: '喂食', pet: '抚触', walk: '散步', cultivate: '修行', sleep: '睡觉' },
+    skills: '技能', slots: (n, m) => `带入斗法 ${n}/${m}`, train: '训练', take: '带上', taken: '带着', lv: (l, m) => `熟练 ${l}/${m}`, learnAt: (l) => `${l}学会`,
     feedNone: (r, h) => `篓里没有${r}属灵草。${h ? `种子铺有${h}。` : ''}`, rise: '突破', riseName: (stage, layer) => `狰 · ${stage ? `${stage} · ` : ''}${layer}`,
   },
   en: {
@@ -42,6 +44,7 @@ const WORDS = {
     herbN: (n) => `×${n}`, shelf: 'Seed shelf', buy: 'Buy', price: (p) => `${p} stones`, have: (n) => `Have ${n}`, pill: (n) => `Growth pill ×${n}`, her: 'Yinyue', icon: 'Field', iconWork: 'The field has work', mark: 'F', here: 'Field',
     energy: 'Energy', mood: 'Mood', body: 'Body', bond: 'Bond', moods: ['low', 'calm', 'glad'], asleep: 'Asleep',
     zacts: { feed: 'Feed', pet: 'Stroke', walk: 'Walk', cultivate: 'Cultivate', sleep: 'Sleep' },
+    skills: 'Skills', slots: (n, m) => `Into fights ${n}/${m}`, train: 'Train', take: 'Take', taken: 'Taken', lv: (l, m) => `Practice ${l}/${m}`, learnAt: (l) => `Learned at ${l}`,
     feedNone: (r, h) => `No ${r} herbs in the basket.${h ? ` The seed shelf has ${h}.` : ''}`, rise: 'Breakthrough', riseName: (stage, layer) => `Zheng · ${stage ? `${stage} · ` : ''}${layer}`,
   },
 };
@@ -249,12 +252,34 @@ function feedList(ctx, lt, w, z) {
   return `<p class="lt-empty">${esc(w.feedNone(root, shelf?.name ?? ''))}</p>`;
 }
 
+/* Its skills (灵宠 P2, Look's `zheng.skills`, rules/lingtian.mjs decides each): a learned one with its 熟练, how far to the next, what it does
+   now (the card's own words, battle-card.js sayEffect — never a second text), 训练 and 带上/带着; one not learned yet says the 层 it comes
+   at. The head counts what it carries against its slots. Facts and labels; nothing about the beast in a sentence of ours. */
+function skillWords(ctx, s) {
+  const said = sayEffect({ effect: s.effect, keywords: s.keywords }, { lang: ctx.lang });
+  return said.startsWith(`${s.name}：`) ? said.slice(s.name.length + 1) : said.replace(new RegExp(`^${s.name}: `, 'i'), '');
+}
+function skillsHtml(ctx, w, z) {
+  const list = z.skills ?? [];
+  if (!list.length) return '';
+  const rows = list.map((s) => {
+    if (!s.learned) return `<li class="lt-skill is-locked"><b>${esc(s.name)}</b><small>${esc(w.learnAt(s.layer))}</small></li>`;
+    const need = s.next == null ? null : s.pts + s.next, bar = need ? statBar(s.pts, need) : statBar(1, 1);
+    return `<li class="lt-skill${s.carried ? ' is-carried' : ''}"><b>${esc(s.name)}</b><em>${esc(w.lv(s.lv, s.max))}</em>`
+      + `<small>${esc(skillWords(ctx, s))}</small>${bar}`
+      + `<span class="lt-skacts">${s.lv < s.max ? `<button type="button" data-lt-train="${esc(s.id)}">${esc(w.train)}</button>` : ''}`
+      + `<button type="button" data-lt-carry="${esc(s.id)}" aria-pressed="${s.carried}"${s.carried ? ' class="is-on"' : ''}>${esc(s.carried ? w.taken : w.take)}</button></span></li>`;
+  }).join('');
+  return `<h4 class="lt-skhead">${esc(w.skills)} <small>${esc(w.slots((z.carry ?? []).length, z.slots ?? 0))}</small></h4><ul class="lt-skills">${rows}</ul>`;
+}
+
 /* The 狰: its layer and stage, its 灵根, how far to the next, what it has now (zhengStats), and its five verbs; 喂食 opens the feed list
    (`ui.sheet.feed`). The card is drawn by the page's own card face when the rules name one (`zheng.card`, step 8); until then its
    painted cub stands in a frame. */
 function zhengSheet(ctx, lt, ui) {
   const w = wordsOf(ctx.lang), z = lt.zheng;
-  const face = (z.card && ctx.cardFace?.(z.card.card ?? z.card)) || `<div class="lt-cardfb"><img src="${esc(zhengArt(ctx, 'card-you'))}" alt=""><b>${esc(z.stage?.name ?? '')}</b></div>`;
+  // The face as a fight would deal it: its 层 lift and the skills it carries (Look's `zheng.lift`, battle-card.js reads it as the fight does).
+  const id = z.card?.card ?? z.card, face = (z.card && ctx.cardFace?.(id, z.lift ? { [id]: z.lift } : null)) || `<div class="lt-cardfb"><img src="${esc(zhengArt(ctx, 'card-you'))}" alt=""><b>${esc(z.stage?.name ?? '')}</b></div>`;
   const gate = z.gate ? `<button type="button" class="is-gold" data-lt-yaodan>${esc(w.passGate)} · ${esc(w.gate(z.gate.name))}</button>` : '';
   const note = ui.sheetNote ? `<p class="lt-note" role="status">${esc(ui.sheetNote)}</p>` : '';
   const acts = ZHENG_ACTS.map((a) => `<button type="button" data-lt-zact="${a}"${a === 'feed' && ui.sheet.feed ? ' class="is-on" aria-expanded="true"' : ''}>${esc(w.zacts[a])}</button>`).join('');
@@ -262,7 +287,7 @@ function zhengSheet(ctx, lt, ui) {
   return `${sheetHead(w.zheng, w)}<div class="lt-zsheet"><div class="lt-zcard">${face}</div><div class="lt-zinfo"><div class="lt-zlayer"><b>${esc(z.layer)}</b> ${esc(z.stage?.name ?? '')}${z.root ? ` ${wxDot(z.root.wx)}` : ''}</div>`
     + `<div class="lt-zexp">${esc(w.exp)} ${esc(z.exp)}${z.next?.exp ? `/${esc(z.next.exp)}` : ''}${statBar(z.exp, z.next?.exp ?? 1)}</div>`
     + `<div class="lt-zcap">${state}</div>${zhengStats(w, z)}${gate}</div></div>${note}`
-    + `<div class="lt-zacts">${acts}</div>${ui.sheet.feed ? `<h4>${esc(w.feedZheng)}</h4>${feedList(ctx, lt, w, z)}` : ''}`;
+    + `<div class="lt-zacts">${acts}</div>${ui.sheet.feed ? `<h4>${esc(w.feedZheng)}</h4>${feedList(ctx, lt, w, z)}` : ''}${skillsHtml(ctx, w, z)}`;
 }
 
 /* The breakthrough seal (design-lingchong § 5): the gold seal of his own 大成就 (lingjing.css `.feat`, the markup lingjing.js featNow

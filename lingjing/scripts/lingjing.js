@@ -3846,7 +3846,7 @@ const field = createField({
   host: () => $('ltbook'), look: () => look, lang, artBase, write, verb, refresh: () => refresh(), refusal, failed,
   isOpen: () => Boolean(view.fieldOpen && look?.lingtian && !bout), setOpen: (on) => show(on ? { fieldOpen: true, luOpen: false, codexOpen: null, ...othersShut('fieldOpen') } : { fieldOpen: false }),
   close: () => closeField(), holdNow: () => holdUnseen(), still: () => stillMotion() || (SCRATCH && new URLSearchParams(location.search).has('still')),
-  cardFace: (id) => cardFaceHtml(id, { catalog: cardCatalog(), pins: cardPins(), artBase: artBase(), lang: lang() }),
+  cardFace: (id, lifts = null) => cardFaceHtml(id, { catalog: cardCatalog(), pins: cardPins(), artBase: artBase(), lang: lang(), ...(lifts ? { lifts } : {}) }),
   herNight: (n) => document.dispatchEvent(new CustomEvent('lingjing:her', { detail: { kind: 'lingtian_night', what: lingtianNightWhat(n, lang() !== 'en'), variant: lingtianNightVariant(n), key: `lingtian|${n.at}` } })),
 });
 const openField = () => field.open();
