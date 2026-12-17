@@ -9,25 +9,42 @@ import { doorIsOurs } from './mac-door.mjs';
 import { withLock, writeAtomic } from './rules/files.mjs';
 import { newerVersion } from './rules/newer.mjs';
 import { lingtianOpen, ripeAt } from './rules/lingtian.mjs';
+import { stateText } from './rules/language.mjs';
 
 // A patch is its index in the field; its planting time identifies this crop.
+function newlyRipe(state, now) {
+  if (newerVersion(state) || !knownWorld(state.world) || !state.lingtian) return { status: 'no-field' };
+  const content = loadWorld(state.world);
+  if (!lingtianOpen(content, state)) return { status: 'no-field' };
+  const told = state.lingtian.told_ripe ?? {};
+  const ripe = (state.lingtian.patches ?? []).flatMap((patch, i) => {
+    if (!patch.herb || !patch.planted_at || told[i] === patch.planted_at) return [];
+    const at = ripeAt(content, patch);
+    return at && at <= now ? [{ i, patch }] : [];
+  });
+  return ripe.length ? { status: 'ripe', content, told, ripe } : { status: 'nothing' };
+}
+
+const daytime = now => now.getHours() >= 8 && now.getHours() < 22;
+
+// The scheduler's gate is read-only: no lock, post or state write.
+export function checkRipe({ dir, now = new Date() }) {
+  if (!daytime(now)) return { status: 'night' };
+  const file = path.join(dir, 'state.json');
+  if (!fs.existsSync(file)) return { status: 'no-save' };
+  return { status: newlyRipe(JSON.parse(fs.readFileSync(file, 'utf8')), now).status };
+}
+
 export function offerRipe({ dir, now = new Date(), post }) {
-  if (now.getHours() < 8 || now.getHours() >= 22) return { status: 'night' };
+  if (!daytime(now)) return { status: 'night' };
   const file = path.join(dir, 'state.json');
   if (!fs.existsSync(file)) return { status: 'no-save' };
   return withLock(file, () => {
     if (!fs.existsSync(file)) return { status: 'no-save' };
     const state = JSON.parse(fs.readFileSync(file, 'utf8'));
-    if (newerVersion(state) || !knownWorld(state.world) || !state.lingtian) return { status: 'no-field' };
-    const content = loadWorld(state.world);
-    if (!lingtianOpen(content, state)) return { status: 'no-field' };
-    const told = state.lingtian.told_ripe ?? {};
-    const ripe = (state.lingtian.patches ?? []).flatMap((patch, i) => {
-      if (!patch.herb || !patch.planted_at || told[i] === patch.planted_at) return [];
-      const at = ripeAt(content, patch);
-      return at && at <= now ? [{ i, patch }] : [];
-    });
-    if (!ripe.length) return { status: 'nothing' };
+    const selection = newlyRipe(state, now);
+    if (selection.status !== 'ripe') return selection;
+    const { content, told, ripe } = selection;
     const counts = new Map();
     for (const { patch } of ripe) {
       const item = content.items.items.find(row => row.id === patch.herb);
@@ -37,7 +54,7 @@ export function offerRipe({ dir, now = new Date(), post }) {
     const text = `灵田可收获：${[...counts].map(([name, n]) => `${name} ${n} 块`).join('，')}。`;
     if (!post({ app: 'lingjing', text })) return { status: 'post-failed' };
     state.lingtian.told_ripe = { ...told, ...Object.fromEntries(ripe.map(({ i, patch }) => [i, patch.planted_at])) };
-    writeAtomic(file, `${JSON.stringify(state, null, 2)}\n`);
+    writeAtomic(file, stateText(state));
     return { status: 'offered', patches: ripe.length };
   }, () => ({ status: 'busy' }));
 }
@@ -51,10 +68,14 @@ function postMoment(body) {
 }
 
 async function main() {
+  if (process.argv.includes('--check')) return checkRipe({ dir: dataDir() });
   if (!await doorIsOurs('lingjing')) return { status: 'other-account' };
   return offerRipe({ dir: dataDir(), post: postMoment });
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  main().then(result => console.log(JSON.stringify(result))).catch(err => { console.error(err.message); process.exitCode = 1; });
+  main().then(result => {
+    console.log(JSON.stringify(result));
+    if (process.argv.includes('--check') && result.status !== 'ripe') process.exitCode = 1;
+  }).catch(err => { console.error(err.message); process.exitCode = 1; });
 }
