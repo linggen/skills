@@ -59,7 +59,7 @@ export const shownEntry = (t, unit = 1) => (unit === 1 || !t ? t : { ...t, ...Ob
 /* What a card does, as its face states it in this fight (the page's card text): every amount × the unit, a beast's ×
    its own level factor too — so 「打 3 点」 reads what it is worth at his level. A blow's number on a card is the card's, not
    what it lands on a root (the badges and 「→ 对它 n」 say that). */
-const SHOWN_KEYS = ['damage', 'sweep', 'heal', 'drought', 'guardMaster'];
+const SHOWN_KEYS = ['damage', 'sweep', 'heal', 'drought', 'guardMaster', 'pierce'];
 export function shownEffect(st, side, e) {
   if (!e || (unitOf(st) === 1 && levelOf(side) === 1)) return e;
   const n = v => shown(st, scaled(side, v));
@@ -192,6 +192,8 @@ export const EFFECTS = {
   discover: { at: 'none' }, //  悟 {discover: 'foe'}: three of the other side's own cards shown, one kept in hand for this fight
   // 2026-12-16 (Hanli: 狰's 入阵抽 1 「不太好」 — 「每轮给小满回1点血」): the second STANDING verb, beside 大旱.
   guardMaster: { at: 'none' }, // 护主 (the 狰's, `effect.guardMaster` = N): while it stands, at the start of each of its side's turns the lead heals N
+  // 2026-12-17 (灵宠 P2, design-lingchong § 4: 「一角 — its blow pierces 护体」): a STANDING verb of the body, as 大旱 and 舔伤.
+  pierce: { at: 'none' }, // 一角 (the 狰's, `effect.pierce` = N): its blow at the other lead passes N of that lead's 护体 straight to 气血
 };
 
 /* What a body may carry, beside the verbs (§ stand): 殒 (`fall`, a card's own field — what it leaves as it falls, for its
@@ -279,6 +281,9 @@ export function shuffle(ids, seed) {
    it does (`effectOf`; a `damage` it lacked is a blow at the beast itself, no
    aim asked), 护主 (`keywordsOf`), and `ward` { element: n } — a blow of that
    element lands n lighter on the body (`minionLands`, at least 1: her 佩).
+   `skills` { effect, keywords } — a 灵宠's carried skills (rules/lingtian.mjs zhengAt, the 狰's chosen set at its
+   levels): what the card does and its keywords IN PLACE OF the printed row's (`ownEffect` · `keywordsOf`); the
+   printed row is what its first skill alone does. Read here alone (tests/lingchong-skills.test.mjs).
    `power` is what a worn 法器 adds to 主灵根一击; `boost` is the day's cast
    asked about fights — { element, n }: that element's 功法 hit n harder
    (or softer, n < 0). Both are locked at the door like the rest.
@@ -792,8 +797,9 @@ function hurt(st, side, amount, why = {}) {
     side.feint.glanced += 1;
     st.log.push({ act: 'glanced', who: side.who, glanced: side.feint.glanced });
   }
-  // 护体 takes it first (the 法衣): what it holds never reaches 气血.
-  const absorbed = Math.min(side.armor ?? 0, amount);
+  // 护体 takes it first (the 法衣): what it holds never reaches 气血 — but a body's 一角 (`why.pierce`, § EFFECTS pierce) passes
+  // that much of its blow by the 护体.
+  const absorbed = Math.min(side.armor ?? 0, Math.max(0, amount - (why.pierce ?? 0)));
   if (absorbed) side.armor -= absorbed;
   side.hp = Math.max(0, side.hp - (amount - absorbed));
   if (side.hp === 0 && side.lendWard > 0 && why.from) {
@@ -801,7 +807,8 @@ function hurt(st, side, amount, why = {}) {
     if (side.ward === 1) side.ward = null;
     st.log.push({ act: 'ward', who: side.who });
   }
-  st.log.push({ act: 'hurt', who: side.who, amount: amount - absorbed, hp: side.hp, ...(absorbed ? { absorbed, armor: side.armor } : {}), ...why });
+  const { pierce: _pierce, ...said } = why; // the 一角's share is how the blow landed, not a word of the log
+  st.log.push({ act: 'hurt', who: side.who, amount: amount - absorbed, hp: side.hp, ...(absorbed ? { absorbed, armor: side.armor } : {}), ...said });
   settle(st);
   if (st.outcome === 'open') gather(st, side);
 }
@@ -1025,7 +1032,7 @@ function poisonOn(st, side, m, n) {
 }
 
 /* What a body carries beyond its card (破法 takes it all): 护主 · 灵光 · 毒 · 殒 · 突袭 · a hold · 旱 · any gain. */
-export const carries = (st, m) => Boolean(m && (m.taunt || m.shield || m.poison > 0 || m.fall || m.rush || m.chain || m.held || m.drought || m.guardMaster
+export const carries = (st, m) => Boolean(m && (m.taunt || m.shield || m.poison > 0 || m.fall || m.rush || m.chain || m.held || m.drought || m.guardMaster || m.pierce
   || m.atk !== (st.catalog[m.id]?.atk ?? m.atk) || (m.hpBase != null && m.hpMax !== m.hpBase)));
 
 /* 破法 (design.md § 牌的种类, batch two): aimed at a body of either side, it stands at its card's own 攻 and 血, its wounds
@@ -1040,7 +1047,7 @@ function strip(st, side, target) {
   const owner = target.side === 'mine' ? side : them, m = owner.board[target.index];
   if (!m) return;
   const c = st.catalog[m.id] ?? {}, wound = m.hpMax - m.hp, hp = m.hpBase ?? m.hpMax;
-  Object.assign(m, { atk: c.atk ?? m.atk, hpMax: hp, hp: hp - wound, taunt: false, shield: false, poison: 0, rush: false, chain: 0, held: false, drought: 0, guardMaster: 0 });
+  Object.assign(m, { atk: c.atk ?? m.atk, hpMax: hp, hp: hp - wound, taunt: false, shield: false, poison: 0, rush: false, chain: 0, held: false, drought: 0, guardMaster: 0, pierce: 0 });
   delete m.fall;
   delete m.turnAtk;
   st.log.push({ act: 'stripped', who: owner.who, id: m.id, uid: m.uid });
@@ -1156,11 +1163,12 @@ export function legal(st, action, who = 'you') {
     if (c.lay && (side.laid ?? []).length >= 2) return 'laid-full';
     if (c.lay) return null;
     if (c.kind === 'minion' && side.board.length >= st.mode.board) return 'board-full';
-    const at = EFFECTS[Object.keys(EFFECTS).find(k => c.effect?.[k] != null)]?.at;
-    if (c.effect?.strip != null) return stripWhy(side, them, action.target);
-    if (c.effect?.heal != null && action.target?.side === 'mine' && (action.target.kind !== 'minion' || !side.board[action.target.index])) return 'no-target';
+    const own = ownEffect(side, c);
+    const at = EFFECTS[Object.keys(EFFECTS).find(k => own?.[k] != null)]?.at;
+    if (own?.strip != null) return stripWhy(side, them, action.target);
+    if (own?.heal != null && action.target?.side === 'mine' && (action.target.kind !== 'minion' || !side.board[action.target.index])) return 'no-target';
     // A 功法 of 毒 or 定 needs a body to land on; a body that brings one in (鼠足's 入阵) comes in all the same, aimed while one stands.
-    if (c.kind !== 'minion' && (c.effect?.poison != null || c.effect?.hold != null) && (!action.target || action.target.kind !== 'minion' || action.target.side === 'mine' || !them.board[action.target.index])) return 'no-target';
+    if (c.kind !== 'minion' && (own?.poison != null || own?.hold != null) && (!action.target || action.target.kind !== 'minion' || action.target.side === 'mine' || !them.board[action.target.index])) return 'no-target';
     if (at === 'enemy' && action.target?.kind === 'minion' && !them.board[action.target.index]) return 'no-target';
     if (at === 'friendly' && !side.board.length) return 'no-friendly';
     if (at === 'minion') {
@@ -1216,11 +1224,18 @@ function lifted(e, l) {
   if (!e || !on.length) return e;
   return { ...e, ...Object.fromEntries(on.map(k => [k, addOn(e[k], l[k])])) };
 }
-/* A card's keywords in this side's hands: its own, and 护主 (taunt) when a lift gives it (her ⑥). (A lift never gives 入阵: her card
-   carries its own, and the 狰's 五行 seals that once did are gone — design-lingchong § 1.) */
+/* A card's keywords in this side's hands: its own — a 灵宠's carried skills' in place of the printed row's (§ Setup `skills`) — and
+   护主 (taunt) when a lift gives it (her ⑥). */
 export const keywordsOf = (side, c) => {
-  const own = c?.keywords ?? [], l = side?.lifts?.[c?.id];
+  const l = side?.lifts?.[c?.id], own = l?.skills ? l.skills.keywords ?? [] : c?.keywords ?? [];
   return l?.taunt && !own.includes('taunt') ? [...own, 'taunt'] : own;
+};
+/* What a card does as its own in this side's hands, before any number is lifted: the printed row's effect, or — a 灵宠 whose
+   carried skills the door locked (`lifts[id].skills`, rules/lingtian.mjs zhengAt) — theirs in its place. THE ONE READER of a
+   灵宠's skills: the aim (`legal`, `offers`), the arrival and every number (`effectOf`) read the card through here. */
+export const ownEffect = (side, c) => {
+  const s = side?.lifts?.[c?.id]?.skills;
+  return s ? s.effect : c?.effect;
 };
 
 /* ── ★ — a 功法 tempered in 闭关 (his, 2026-09-24: 闭关修炼, one pick) ──
@@ -1245,7 +1260,7 @@ function starred(e, n) {
 
 /* The day's cast alone — the card says why its number moved. */
 export function boostedOf(side, c) {
-  const e = c?.effect;
+  const e = ownEffect(side, c);
   const b = side?.boost;
   if (!e || c.kind !== 'spell' || !b?.n || b.element !== c.element) return e;
   const lift = n => (n == null ? n : Math.max(1, n + b.n));
@@ -1308,8 +1323,8 @@ function doAct(st, action, who) {
     bindAt(st, them, c, action.target);
     if (c.kind === 'minion') {
       const { atk, hp: raw } = bodyOf(side, c), hp = scaled(side, raw), keys = keywordsOf(side, c);
-      const { drought, guardMaster } = effectOf(side, c) ?? {};
-      const m = { id, name: c.name, element: c.element, atk, hp, hpMax: hp, taunt: keys.includes('taunt'), sick: true, struck: false, ...(drought ? { drought } : {}), ...(guardMaster ? { guardMaster } : {}) };
+      const { drought, guardMaster, pierce } = effectOf(side, c) ?? {};
+      const m = { id, name: c.name, element: c.element, atk, hp, hpMax: hp, taunt: keys.includes('taunt'), sick: true, struck: false, ...(drought ? { drought } : {}), ...(guardMaster ? { guardMaster } : {}), ...(pierce ? { pierce } : {}) };
       const cry = keys.includes('battlecry') ? effectOf(side, c) : null;
       const kinds = ['enters'];
       if (cry?.damage > 0 && !action.target) kinds.push('struck');
@@ -1353,7 +1368,7 @@ function doAct(st, action, who) {
     const a = them.allies[action.target.index];
     hurtAlly(st, them, a, dealt(st, side.who, m.atk, m.element, a.root), { from: 'attack', element: m.element ?? null });
   } else {
-    hurt(st, them, landed(st, side.who, m.atk, m.element), { from: 'attack', element: m.element ?? null });
+    hurt(st, them, landed(st, side.who, m.atk, m.element), { from: 'attack', element: m.element ?? null, ...(m.pierce ? { pierce: scaled(side, m.pierce) } : {}) });
   }
   return { ok: true };
 }
@@ -1491,6 +1506,7 @@ export const VERB_USE = {
   draw: (st, side) => side.deck.length > 0,
   drought: () => true,
   guardMaster: () => true,
+  pierce: () => true,
   dodge: () => true,
   ward: () => true,
   furWard: () => true,
@@ -1518,7 +1534,7 @@ export function playerOffers(st) {
     if (o.ok && o.action.kind === 'skill') return artIdle(st, o);
     if (!o.ok || o.action.kind !== 'play') return o;
     const m = o.action.target?.side === 'mine' ? st.you.board[o.action.target.index] : null;
-    const why = m && o.card.effect?.heal != null && st.you.healsLeft !== 0 && (m.hp < m.hpMax || m.poison) ? null : idleWhy(st, st.you, o.card);
+    const why = m && ownEffect(st.you, o.card)?.heal != null && st.you.healsLeft !== 0 && (m.hp < m.hpMax || m.poison) ? null : idleWhy(st, st.you, o.card);
     return why ? { ...o, ok: false, why } : o;
   });
 }
@@ -1548,25 +1564,25 @@ export function foeTurn(st) {
 /* Where a creature points a card: a sweep needs no aim, a buff takes its own
    biggest body, and anything that hurts goes at the 护主 first, then the hero. */
 function aimFor(st, side, c) {
-  const them = other(st, side);
-  if (c.effect?.buff) return { kind: 'minion', index: 0 };
+  const them = other(st, side), own = ownEffect(side, c);
+  if (own?.buff) return { kind: 'minion', index: 0 };
   // A bite (`effect.bite`) is a beast's own teeth, not a spell: it goes where a strike must — the 护主 first
   // (Hanli 10-22: 「护主牌没发挥作用」 — 00-fox's 「挡住它咬」).
-  if (c.effect?.bite) return guardOf(them) ?? faceOf(st, side);
+  if (own?.bite) return guardOf(them) ?? faceOf(st, side);
   // 锁 / 吞: the hardest hitter it may take — for 锁 one not already chained.
-  if (c.effect?.hold != null || c.effect?.poison != null || c.effect?.chain != null || c.effect?.swallow != null) {
+  if (own?.hold != null || own?.poison != null || own?.chain != null || own?.swallow != null) {
     const e = effectOf(side, c);
     const ok = them.board.map((m, index) => ({ m, index })).filter(({ m }) => fits(e, m))
       .sort((a, b) => (Boolean(a.m.chain) - Boolean(b.m.chain)) || (b.m.atk - a.m.atk) || (b.m.hp - a.m.hp));
     return ok.length ? { kind: 'minion', index: ok[0].index } : undefined;
   }
   // 灵光 on its hardest hitter that lacks it.
-  if (c.effect?.shield != null) {
+  if (own?.shield != null) {
     const ok = side.board.map((m, index) => ({ m, index })).filter(({ m }) => !m.shield).sort((a, b) => (b.m.atk - a.m.atk) || (b.m.hp - a.m.hp));
     return ok.length ? { kind: 'minion', index: ok[0].index } : undefined;
   }
   // 破法: a 符 lying on his side first; else the body of his carrying the most (a 护主, a 灵光), else its own body held or poisoned.
-  if (c.effect?.strip != null) {
+  if (own?.strip != null) {
     if ((them.laid ?? []).length) return undefined;
     const theirs = them.board.map((m, index) => ({ m, index })).filter(({ m }) => carries(st, m))
       .sort((a, b) => (Boolean(b.m.taunt) - Boolean(a.m.taunt)) || (Boolean(b.m.shield) - Boolean(a.m.shield)) || (b.m.atk - a.m.atk));
@@ -1574,7 +1590,7 @@ function aimFor(st, side, c) {
     const own = side.board.findIndex(m => m.poison > 0 || m.chain || m.held);
     return own >= 0 ? { kind: 'minion', index: own, side: 'mine' } : undefined;
   }
-  if (c.effect?.damage == null) return undefined;
+  if (own?.damage == null) return undefined;
   // A blow goes where it does the most: the hero when it is close to the end;
   // else the hardest-hitting body it drives off; else the hero (a spell
   // never minds a 护主). A blow that only grazes a body is a blow wasted.
@@ -1740,7 +1756,7 @@ export function offers(st) {
   st.you.hand.forEach((id, index) => {
     const c = card(st, id);
     if (!c) return;
-    for (const target of effectTargets(st, st.you, c.effect)) {
+    for (const target of effectTargets(st, st.you, ownEffect(st.you, c))) {
       const action = { kind: 'play', index, target };
       const why = legal(st, action, 'you');
       out.push({ action, card: c, id, cost: costOf(st.you, c), why, ok: why === null });

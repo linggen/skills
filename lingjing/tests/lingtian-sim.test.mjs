@@ -55,6 +55,16 @@ test('the 狰: it follows his 层 (never three above it, never past the realm\'s
   assert.ok(hourly.rows.at(-1).exp <= hourly.rows.find(x => x.zheng >= 9).exp + 600, 'it eats no more once it cannot grow (the herbs are sold)');
 });
 
+test('灵宠 P2 训练: the hourly hand drills its carried skills `train.per_day` times a day while it climbs, the 层 line still lands in about `line_days`, and a skill drilled every day reaches its top in about `top_days`', () => {
+  const S = content.balance.master.lingtian.skill;
+  assert.ok(hourly.log.trained > 0 && twice.log.trained > 0, 'both hands drilled');
+  hourly.rows.forEach((x, d) => assert.ok(x.trained <= S.train.per_day, `day ${d}: ${x.trained} drills`));
+  // its two carried skills share the drills: each reaches 5 in about twice `top_days`
+  const top = dayOf(hourly, x => Object.values(x.skills ?? {}).filter(lv => lv >= S.levels).length >= 2);
+  assert.ok(top > 0 && Math.abs(top - 2 * S.train.top_days) <= 4, `both carried skills at their top on day ${top}`);
+  assert.ok(Object.keys(hourly.rows.find(x => x.zheng >= 4).skills).includes('jishi'), 'at 层 4 it has learned 击石之音');
+});
+
 test('patch prices against 灵石 income: every patch is bought within a few days\' play of the day it opens, all six in a month, the lot a fraction of the month\'s income', () => {
   for (const r of [hourly, twice, mac]) {
     assert.equal(r.log.patchAt.length, T.land.more.length, 'every patch he can reach is opened inside the month');

@@ -17,7 +17,7 @@ import { pinClass } from './rules/pin.mjs';
 import { convertedSay } from './turned.js';
 import { freshHtml, partyHtml, sealHtml } from './battle-party.js';
 import { pillTrayHtml, pouchPickHtml } from './danang.js';
-import { POWER_COST, asleep, bodyOf, boostedOf, clash, costOf, dealt, effectOf, hashOf, keywordsOf, landed, pierces, scaled, shieldOf, shown, shownEffect, shownEntry, sigEffect, starsOf } from './battle.js';
+import { POWER_COST, asleep, bodyOf, boostedOf, clash, costOf, dealt, effectOf, hashOf, keywordsOf, landed, ownEffect, pierces, scaled, shieldOf, shown, shownEffect, shownEntry, sigEffect, starsOf } from './battle.js';
 
 const GLYPH = { metal: '金', wood: '木', water: '水', fire: '火', earth: '土' };
 const EL_EN = { metal: 'metal', wood: 'wood', water: 'water', fire: 'fire', earth: 'earth' };
@@ -524,11 +524,19 @@ function leafHtml(c, ctx, o = {}) {
     </span>`;
 }
 
+/* A card of his drawn in passing as a fight would deal it (`ctx.lifts`, the same shape as the setup's — the page passes his 狰's from Look,
+   rules/lingtian.mjs zhengAt `lift`): its body and what it does in his hands (bodyOf · effectOf · keywordsOf), so the sheet's face
+   and the fight's agree. */
+function heldLeafHtml(c, ctx) {
+  const side = { lifts: ctx.lifts }, b = bodyOf(side, c);
+  return leafHtml({ ...c, effect: effectOf(side, c), keywords: keywordsOf(side, c) }, ctx, c.kind === 'minion' ? { atk: b.atk, hp: b.hp, pet: Boolean(ctx.pet) } : {});
+}
+
 /// One card's face by its id, as the hand draws it — for a card shown in passing (the beast's 功法).
 export function cardFaceHtml(id, ctx, foeState = null) {
   const c = ctx.catalog?.[id];
   if (!c) return '';
-  if (!foeState) return leafHtml(c, ctx);
+  if (!foeState) return ctx.lifts?.[id] ? heldLeafHtml(c, ctx) : leafHtml(c, ctx);
   const hit = n => shown(foeState, dealt(foeState, 'foe', n, c.element, null));
   const effect = { ...c.effect };
   for (const key of ['damage', 'sweep', 'drought']) if (effect[key] != null) effect[key] = hit(effect[key]);
@@ -688,7 +696,7 @@ function backlash(st, c, ctx) {
    printed one says why. */
 function liftOf(side, c, ctx) {
   const b = side.boost;
-  if (boostedOf(side, c) === c.effect) return '';
+  if (boostedOf(side, c) === ownEffect(side, c)) return '';
   const m = Math.sign(b.n) * shown(ctx.st, Math.abs(b.n)), n = m > 0 ? `+${m}` : `${m}`;
   return ` <b class="blift${b.n < 0 ? ' down' : ''}">${ctx.lang === 'en' ? `cast ${n}` : `卦 ${n}`}</b>`;
 }
@@ -761,7 +769,9 @@ export function sayEffect(c, ctx) {
   const cry = c.keywords?.includes('battlecry') ? (zh ? '入阵：' : 'On arrival: ') : '';
   // 护主 (the 狰's `guardMaster`, battle.js § guardMasters): a standing skill, said before the arrival's words, never inside them.
   const mend = e.guardMaster != null ? (zh ? `舔伤：每轮回 ${e.guardMaster} 血` : `Licks wounds: +${e.guardMaster} HP each turn`) : null;
-  return [key, shield, rush, mend, c.lay && laid[c.lay.when], cry + bits.join('，'), fall].filter(x => x && x.trim()).join(' · ');
+  // 一角 (the 狰's `pierce`, battle.js § EFFECTS): a standing skill of the body, said beside 舔伤.
+  const horn = e.pierce != null ? (zh ? `一角：打${pro(ctx).it}穿 ${e.pierce} 护体` : `One horn: its blow passes ${e.pierce} armor`) : null;
+  return [key, shield, rush, mend, horn, c.lay && laid[c.lay.when], cry + bits.join('，'), fall].filter(x => x && x.trim()).join(' · ');
 }
 
 /* ── 杀招 — what is coming, in the numbers that will land ──

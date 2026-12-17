@@ -24,7 +24,7 @@
 //
 // Pure of the DOM: the page hands in `ask`, the clock and the timers.
 
-import { BEATS, TIERS, asleep, costOf, effectOf, shown, shownEffect } from './battle.js';
+import { BEATS, TIERS, asleep, costOf, effectOf, keywordsOf, shown, shownEffect } from './battle.js';
 import { intentBits, sayEffect, sigWords } from './battle-card.js';
 import { BROWSER_TIMERS, cleanLine, sayer, WAIT_MS } from './hersay.js';
 
@@ -107,7 +107,7 @@ function handWords(v, id, ctx, full) {
   const nm = nameOf(c, ctx.lang), cost = costOf(v.you, c);
   if (!full) return zh ? `${nm}${cost}` : `${nm} ${cost}`;
   // A 灵兽's body (its 入阵 too, as the card prints it: 银月's heal); a 功法's effect as it stands now.
-  const said = (c.kind !== 'minion' || c.effect) ? plain(sayEffect({ ...c, effect: shownEffect(v, v.you, effectOf(v.you, c)) }, ctx)).replace(/\s+/g, zh ? '' : ' ') : '';
+  const said = (c.kind !== 'minion' || c.effect) ? plain(sayEffect({ ...c, effect: shownEffect(v, v.you, effectOf(v.you, c)), keywords: keywordsOf(v.you, c) }, ctx)).replace(/\s+/g, zh ? '' : ' ') : '';
   const does = c.kind === 'minion'
     ? `${shown(v, c.atk ?? 0)}/${shown(v, c.hp ?? 0)}${said ? `${zh ? ',' : ', '}${said}` : c.keywords?.includes('taunt') ? (zh ? '护主' : ' Guard') : ''}`
     : said;

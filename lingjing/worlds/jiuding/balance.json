@@ -376,6 +376,13 @@
           "_why": "its favourite, the 萝卜 that tamed it (第四回), is a treat any root eats: half the 修为 a herb of its 层 and 年份 would give (a 当年 萝卜 gives 1), more 心情 than a stroke, twice a sitting's 亲近. Real 修为 is its root's herbs and 修行."
         }
       },
+      "skill": {
+        "levels": 5,
+        "per_level": 0.25,
+        "per_realm": 1,
+        "train": {"jingli": 2, "mood": -5, "points": 10, "per_day": 2, "top_days": 10},
+        "_why": "灵宠 P2 (design-lingchong § 4, task HuBidtw2pe): each skill has a 熟练 of 1–`levels` (5), raised by 训练. A skill's number (creatures.json lingchong `grow`) rises `per_level` a 熟练 step — a full 熟练 is one more of it — and `per_realm` a realm of the 狰's 层: 舔伤 heals 1 in 练气 and 2 in 筑基, what the stage rows printed before (the 舔伤 rebalance, wfay0fd5PN, measured there). 训练 spends `train.jingli` 精力 (design § 3: 「精力 2, 心情 − a little」 — `mood`, half a stroke) and gives `points` × what 心情 does (moodMult, as 修行); the hourly player trains `per_day` times a day while it climbs and takes one skill from 1 to 5 in `top_days` days at calm — the steps are even (tools/master.mjs lingtianOf). That 精力 is not 修行's: the climb's 修行 rate is derived on what is left, so `line_days` holds. A full carried set stays within one rarity step: tools/battle-sim.mjs --pet weighs it (its gate)."
+      },
       "card": {
         "cost": [2, 3, 4, 4],
         "premium": [0, 0.2, 0.25, 0.5],
@@ -1007,13 +1014,15 @@
       "zheng": {
         "exp": {"per_ceng": 1, "age_mult": 1.6},
         "need": {"base": 26, "per_layer": 13},
-        "cultivate": {"per_jingli": 1.58},
+        "cultivate": {"per_jingli": 1.98},
         "jingli": {"max": 6, "sleep_hours": 4},
         "mood": {"calm": 50, "max": 100, "drift": 5, "bonus": 0.25, "pet": 10, "walk": 10},
         "pet": {"per_sitting": 3, "sitting_hours": 1},
         "bond": {"sitting": 1, "max": 1000},
         "body": {"feed": 2, "walk": 5, "max": 100},
         "treat": {"exp_share": 0.5, "mood": 15, "bond": 2},
+        "skill": {"levels": 5, "per_level": 0.25, "per_realm": 1},
+        "train": {"jingli": 2, "mood": -5, "points": 10, "need": [0, 50, 100, 150, 200]},
         "tired_hours": 24,
         "card": {"per_ceng": {"atk": 0.1667, "hp": 0.1667}}
       },

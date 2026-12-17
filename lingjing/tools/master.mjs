@@ -241,8 +241,11 @@ export function lingtianOf(K, raw, { lingtian: T, fantong: F, cards, items }) {
   const ramp = K.zheng.ramp, base = Math.round(toLine / (LAYERS - 1 + ramp * ((LAYERS - 1) * (LAYERS - 2)) / 2));
   // 修行 gives the rest: the hourly player's 精力 a day (a full bar each time it wakes — `day_hours` ÷ `sleep_hours` sittings, rounded up), less
   // the one a herb he feeds, at the 心情 an attentive hand keeps it at (the top: he strokes it each sitting, `mood.bonus`).
-  const P = K.pet, jingliDay = Math.ceil(P.jingli.day_hours / P.jingli.sleep_hours) * P.jingli.max;
-  const perJingli = r2((1 - K.zheng.herb_share) * toLine / K.zheng.line_days / ((jingliDay - herbsDay) * (1 + P.mood.bonus)));
+  // 训练 (灵宠 P2) takes its share of the day's 精力 first: `skill.train.per_day` drills of `train.jingli` each — never 修行's.
+  const P = K.pet, S = K.skill, jingliDay = Math.ceil(P.jingli.day_hours / P.jingli.sleep_hours) * P.jingli.max, trainDay = S.train.per_day * S.train.jingli;
+  const perJingli = r2((1 - K.zheng.herb_share) * toLine / K.zheng.line_days / ((jingliDay - herbsDay - trainDay) * (1 + P.mood.bonus)));
+  // 熟练: even steps, so `top_days` of the hourly player's drills (at calm: `points` each) take one skill from 1 to `levels`.
+  const step = Math.round(S.train.points * S.train.per_day * S.train.top_days / (S.levels - 1));
   const row = k => {
     const stats = Math.round(budgetOf(cards, K.card.cost[k]) * (1 + K.card.premium[k])), atk = Math.floor(stats / 2);
     return { cost: K.card.cost[k], atk, hp: stats - atk };
@@ -269,6 +272,8 @@ export function lingtianOf(K, raw, { lingtian: T, fantong: F, cards, items }) {
       bond: { sitting: P.bond.sitting, max: P.bond.max },
       body: { feed: P.body.feed, walk: P.body.walk, max: P.body.max },
       treat: { exp_share: P.treat.exp_share, mood: P.treat.mood, bond: P.treat.bond },
+      skill: { levels: S.levels, per_level: S.per_level, per_realm: S.per_realm },
+      train: { jingli: S.train.jingli, mood: S.train.mood, points: S.train.points, need: Array.from({ length: S.levels }, (_, k) => k * step) },
       tired_hours: K.zheng.tired_hours,
       card: { per_ceng: { atk: per('atk'), hp: per('hp') } },
     },

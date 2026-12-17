@@ -71,6 +71,10 @@
     "root": "火",
     "_root": "Its 灵根 (design-lingchong § 1; Hanli 2026-12-16 「灵兽和人一样, 有灵根, 一般是单一灵根. 不能喂其他属性灵草」): one 五行, the same as its card's `element` (cards.json `zheng`, fire; tests/lingtian-pet.test.mjs holds the two equal). It eats herbs of this root only; `favourite` is the treat any root eats.",
     "favourite": "luobo",
+    "beast": "zheng",
+    "_beast": "The creatures.json row whose `lingchong.skills` are its skills (灵宠 P2, design-lingchong § 4) — the list is the beast's, the field only raises it.",
+    "slots": [2, 3, 4],
+    "_slots": "How many skills it carries into 斗法, by its own realm (练气 · 筑基 · 结丹 on; design-lingchong § 4, Hanli's 「2 at first, 3 at 筑基, 4 at 结丹」 — Pokémon's move set). Until he picks (`carry`), the first it learned fill them.",
     "cap_over": 3,
     "gate": { "items": ["yaodan-1", "yaodan-2", "yaodan-3"] },
     "card": {
@@ -150,7 +154,16 @@
       "walked": "你带它沿田埂走了一圈。",
       "cultivated": "狰在灵泉边吐纳，修为涨了{exp}。",
       "slept": "它趴下睡了。",
-      "not_sleepy": "它精神着，不困。"
+      "not_sleepy": "它精神着，不困。",
+      "no_skill": "它没有这个技能。",
+      "not_learned": "{name}：{layer}学会。",
+      "train_top": "{name}已练到顶。",
+      "train_tired": "精力不够，先让它睡。",
+      "trained": "{name} 熟练 +{n}",
+      "trained_up": "{name} 熟练升到 {lv}",
+      "carry_none": "至少带一个技能。",
+      "carry_many": "最多带 {n} 个。",
+      "carried": "带入斗法：{names}"
     },
     "en": {
       "name": "The spirit field",
@@ -212,7 +225,16 @@
       "walked": "You walk it once round the field.",
       "cultivated": "The zheng breathes by the spring: +{exp} cultivation.",
       "slept": "It lies down to sleep.",
-      "not_sleepy": "It is wide awake."
+      "not_sleepy": "It is wide awake.",
+      "no_skill": "It has no such skill.",
+      "not_learned": "{name}: learned at {layer}.",
+      "train_top": "{name} is at its top.",
+      "train_tired": "Not enough energy — let it sleep.",
+      "trained": "{name} practice +{n}",
+      "trained_up": "{name} rises to {lv}",
+      "carry_none": "Carry at least one skill.",
+      "carry_many": "At most {n}.",
+      "carried": "Into fights: {names}"
     }
   }
 }

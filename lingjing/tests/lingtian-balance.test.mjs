@@ -85,9 +85,10 @@ test('the 狰: it eats its root\'s herbs only — a fifth of the field\'s kinds 
   assert.ok(Math.abs(share - 0.2) < 0.01, `the root's share of the field's kinds: ${share}`);
   const cycles = 24 / (D.hours[0] + K.visit.hours), herbsDay = K.zheng.ref_patches * cycles * share;
   const herbDay = herbsDay * Z.exp.per_ceng * Z.exp.age_mult ** T.ages.cap_by_realm[0];
-  // 修行: a full bar each time it wakes, the hourly player's sittings, less the 精力 a herb he feeds, at the top 心情 his strokes keep
-  const jingliDay = Math.ceil(K.pet.jingli.day_hours / Z.jingli.sleep_hours) * Z.jingli.max;
-  const cultDay = (jingliDay - herbsDay) * Z.cultivate.per_jingli * (1 + Z.mood.bonus);
+  // 修行: a full bar each time it wakes, the hourly player's sittings, less the 精力 a herb he feeds and his day's 训练 drills, at the top
+  // 心情 his strokes keep
+  const jingliDay = Math.ceil(K.pet.jingli.day_hours / Z.jingli.sleep_hours) * Z.jingli.max, trainDay = K.skill.train.per_day * Z.train.jingli;
+  const cultDay = (jingliDay - herbsDay - trainDay) * Z.cultivate.per_jingli * (1 + Z.mood.bonus);
   const days = need(9) / (herbDay + cultDay);
   assert.ok(Math.abs(days - K.zheng.line_days) < 0.5, `${days.toFixed(2)} days against ${K.zheng.line_days}`);
   const fromHerbs = herbDay / (herbDay + cultDay);
@@ -106,6 +107,21 @@ test('the 狰 as a 灵宠: every number is the master\'s, and a sitting is the h
   assert.ok(P.jingli._why && P.pet._why && K.zheng._why);
   assert.ok(Z.mood.calm > 0 && Z.mood.calm < Z.mood.max && Z.mood.drift > 0, 'it rests at calm, below the top, and drifts back');
   assert.ok(Z.treat.exp_share < 1, 'the treat gives a little 修为');
+});
+
+test('灵宠 P2: 训练 and the skills\' growth are the master\'s — even 熟练 steps that take one skill to the top in `top_days` of the hourly player\'s drills', () => {
+  const S = K.skill;
+  assert.ok(S._why, 'skill says why');
+  assert.deepEqual(Z.skill, { levels: S.levels, per_level: S.per_level, per_realm: S.per_realm });
+  assert.deepEqual([Z.train.jingli, Z.train.mood, Z.train.points], [S.train.jingli, S.train.mood, S.train.points]);
+  assert.equal(Z.train.need.length, S.levels);
+  assert.equal(Z.train.need[0], 0);
+  const steps = Z.train.need.slice(1).map((n, k) => n - Z.train.need[k]);
+  assert.ok(steps.every(d => d === steps[0] && d > 0), `even steps: ${steps}`);
+  const days = Z.train.need.at(-1) / (S.train.points * S.train.per_day);
+  assert.ok(Math.abs(days - S.train.top_days) < 0.5, `${days} days of drills to the top`);
+  assert.ok(S.train.mood < 0 && Math.abs(S.train.mood) < K.pet.mood.pet, '心情 − a little: less than a stroke gives');
+  assert.equal(Math.floor(S.per_level * (S.levels - 1)), 1, 'a full 熟练 is one more of its number');
 });
 
 test('the 狰 cards: cards.json holds the derived rows (the page reads it raw), each stage the median of its cost plus its premium, each evolving a step up', () => {

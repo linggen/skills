@@ -57,7 +57,7 @@ function choresOf(P, now, i, n) {
 export function simulate(content, profile = 'hourly', { days = 30, pace = paceOf(content), start = null } = {}) {
   const P = typeof profile === 'string' ? PROFILES[profile] : profile;
   let s = start ?? pastYaoyuan(content);
-  const rows = [], log = { moves: 0, watered: 0, visits: 0, visitsWork: 0, stamina: 0, sold: 0, earned: 0, bought: 0, spent: 0, seedAt: [], kinds: {}, firstAge: {}, patchAt: [], zheng: [], bugsCleared: 0, fed: 0, ripened: 0, pets: 0, cult: 0, cultivations: 0, herbExp: 0 };
+  const rows = [], log = { moves: 0, watered: 0, visits: 0, visitsWork: 0, stamina: 0, sold: 0, earned: 0, bought: 0, spent: 0, seedAt: [], kinds: {}, firstAge: {}, patchAt: [], zheng: [], bugsCleared: 0, fed: 0, ripened: 0, pets: 0, cult: 0, cultivations: 0, herbExp: 0, trained: 0 };
   let now = START, quests = [];
   const call = args => {
     const out = VERBS.lingtian(s, content, { now, quests }, args);
@@ -70,7 +70,7 @@ export function simulate(content, profile = 'hourly', { days = 30, pace = paceOf
     s = levelState(s, level);
     // the day's play pays 灵石 (a share of it goes to the field's land: `land_share`, the rest he spends elsewhere)
     s.wealth = (s.wealth ?? 0) + pace.income[d] * (P.land_share ?? 0.5);
-    const row = { day: d, level, moves: 0, visits: 0, work: 0, stamina: 0, harvested: 0, sold: 0, earned: 0, bought: 0, spent: 0, fed: 0, exp: 0, cult: 0, patches: 0, watered: 0 };
+    const row = { day: d, level, moves: 0, visits: 0, work: 0, stamina: 0, harvested: 0, sold: 0, earned: 0, bought: 0, spent: 0, fed: 0, exp: 0, cult: 0, patches: 0, watered: 0, trained: 0 };
     for (const [vi, hour] of P.visits.entries()) {
       now = new Date(START.getTime() + d * 24 * HOUR + (hour - 8) * HOUR);
       quests = choresOf(P, now, vi, P.visits.length);
@@ -97,6 +97,14 @@ export function simulate(content, profile = 'hourly', { days = 30, pace = paceOf
         if (!grows()) break;
         const r = call({ action: 'feed', id: h.id, age: h.age, n: 'all' });
         if (r.ok) { row.fed += r.fed.n; row.exp += r.fed.exp; log.fed += r.fed.n; log.herbExp += r.fed.exp; }
+      }
+      // 训练 (灵宠 P2): the drills a day the master's hourly hand is derived at (balance.json master.lingtian.skill.train.per_day — his
+      // habit, not a number the rules read), before 修行 takes what is left: its least-trained carried skill
+      const perDay = content.balance?.master?.lingtian?.skill?.train?.per_day ?? 0;
+      if (row.trained < perDay && !look().zheng.asleep) {
+        const z = look().zheng, s1 = z.skills.filter(x => x.carried && x.lv < x.max).sort((a, b) => a.pts - b.pts)[0];
+        const r = s1 ? call({ action: 'train', skill: s1.id }) : null;
+        if (r?.ok) { row.trained += 1; log.trained += 1; }
       }
       if (grows()) { const r = call({ action: 'cultivate' }); if (r.ok) { row.cult += r.cultivated.exp; log.cult += r.cultivated.exp; log.cultivations += 1; } }
       const stuck = (() => { const z = look().zheng; return !z.next || z.next.blocked; })();
@@ -135,7 +143,7 @@ export function simulate(content, profile = 'hourly', { days = 30, pace = paceOf
       if (moves > 0) { log.visitsWork += 1; row.work += 1; }
     }
     const l = look();
-    Object.assign(row, { patches: l.patches.length, zheng: l.zheng.L, cap: l.zheng.cap.L, exp: l.zheng.exp, wealth: Math.round(s.wealth ?? 0), spring: l.spring.fill,
+    Object.assign(row, { skills: Object.fromEntries(l.zheng.skills.filter(x => x.learned).map(x => [x.id, x.lv])), patches: l.patches.length, zheng: l.zheng.L, cap: l.zheng.cap.L, exp: l.zheng.exp, wealth: Math.round(s.wealth ?? 0), spring: l.spring.fill,
       ages: Object.fromEntries(l.seeds.map(x => [x.age_name, x.n])), bitten: l.patches.filter(p => p.bitten).length });
     log.sold += row.sold; log.earned += row.earned; log.zheng.push(l.zheng.L);
     rows.push(row);
@@ -147,7 +155,7 @@ if (process.argv[1] === new URL(import.meta.url).pathname) {
   const content = loadContent();
   for (const name of process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(PROFILES)) {
     const r = simulate(content, name);
-    console.log(`狰: fed ${r.log.fed} root herbs (${r.log.herbExp} exp), 修行 ${r.log.cultivations}× for ${r.log.cult} exp, ${r.log.pets} strokes; 层 9 on day ${r.rows.findIndex(x => x.zheng >= 9)}`);
+    console.log(`狰: fed ${r.log.fed} root herbs (${r.log.herbExp} exp), 修行 ${r.log.cultivations}× for ${r.log.cult} exp, ${r.log.pets} strokes, 训练 ${r.log.trained}×; 层 9 on day ${r.rows.findIndex(x => x.zheng >= 9)}`);
     console.log(`── ${name}: ${r.log.visits} visits, ${r.log.visitsWork} with work, ${r.log.moves} moves, 体力 ${r.log.stamina} (${(r.log.stamina / Math.max(1, r.log.visitsWork)).toFixed(2)} a visit with work), earned ${Math.round(r.log.earned)}, bought ${r.log.bought} seeds for ${r.log.spent}, bugs won ${r.log.bugsCleared}`);
     console.log('kinds grown (first harvest day):', JSON.stringify(r.log.kinds));
     console.log(`waters ${r.log.watered}`, 'first of an 年份:', JSON.stringify(r.log.firstAge), '\npatches opened:', JSON.stringify(r.log.patchAt));

@@ -23,6 +23,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { BEATS, MODES, TIERS, act, begin, legal, offers, shuffle } from '../scripts/battle.js';
+import { loadContent } from '../scripts/content.mjs';
+import { zhengAtLayer } from '../scripts/rules/lingtian.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const world = JSON.parse(fs.readFileSync(path.join(HERE, '../worlds/jiuding/cards.json'), 'utf8'));
@@ -416,6 +418,59 @@ function herRows(decks, problems) {
   row(`${zh[top] ?? top} 全 + 她全副 +${gear.atk}/+${gear.hp}`, top, addLift(lift, gear), prev);
 }
 
+/* ── 灵宠 — the 狰's carried skills (灵宠 P2, design-lingchong § 4: 「a full set one rarity step, not a fight-winner」) ──
+   At each stage's top 层 his 狰 stands in every deck (the deck's last card gives way), first as a P1 狰 carries it (its first skill
+   alone, 熟练 1 — the printed row), then with the strongest set its slots hold there, every skill at its top 熟练. The yardstick is one
+   rarity step: the next stage's card (the next 品 frame) at its first 层, as P1 carries it, in this row's fights. A full set may lift the fight that step and
+   `PET_NOISE` (the sim's spread over its days and foes) — no more; and never past `PET_CAP` in all (a fight-winner). The last stage has no
+   next: the step before it is its yardstick. Numbers from the rules (rules/lingtian.mjs zhengAtLayer), never written here. */
+const PET_NOISE = 0.04, PET_CAP = 0.15, PET_DAYS = 8;
+function petRows(decks, problems) {
+  const content = loadContent(), Z = content.lingtian.zheng, need = Z.train.need, top = need.at(-1);
+  const tierOf = L => ['qi', 'foundation', 'core'][Math.floor((L - 1) / 9)] ?? 'core';
+  const withPet = (id) => decks.map(d => ({ ...d, cards: [...d.cards.slice(0, -1), id] }));
+  // `tier`: the fight's realm — the yardstick's card is weighed in the row's own fights, so only the card differs
+  const rate = (L, rec, tier = tierOf(L)) => {
+    const p = zhengAtLayer(content, L, rec);
+    return run(smart, { decks: withPet(p.card), tiers: [tier], days: PET_DAYS, you: { lifts: { [p.card]: p.lift } } }).rate;
+  };
+  const combos = (ids, k) => (k === 0 ? [[]] : ids.flatMap((id, i) => combos(ids.slice(i + 1), k - 1).map(c => [id, ...c])));
+  // each stage's top 层 (its last before the next stage; the last stage at its realm's line), and 结丹 for the fourth slot
+  const rows = Z.stages.map((st, k) => ({ name: st.name.zh, L: (Z.stages[k + 1]?.from ?? 19) - 1 }));
+  rows.push({ name: `${Z.stages.at(-1).name.zh} · 结丹`, L: 22 });
+  console.log('\n灵宠 · 狰（会读场的，对全部牌组；只带第一个技能 → 带满、练满；准绳是下一品）');
+  let lastStep = null;
+  rows.forEach((row, k) => {
+    const first = zhengAtLayer(content, row.L, {}).skills[0].id;
+    const base = rate(row.L, { carry: [first] });
+    const p = zhengAtLayer(content, row.L, {}), learned = p.skills.filter(x => x.learned).map(x => x.id);
+    const full = Object.fromEntries(learned.map(id => [id, top]));
+    let best = { r: -1, set: [] };
+    for (const set of combos(learned, Math.min(p.slots, learned.length))) {
+      const r = rate(row.L, { skills: full, carry: set });
+      if (r > best.r) best = { r, set };
+    }
+    const nextSt = Z.stages[k + 1];
+    const next = nextSt ? rate(nextSt.from, { carry: [first] }, tierOf(row.L)) : null;
+    const step = next != null ? next - base : lastStep;
+    if (next != null) lastStep = step;
+    const d = best.r - base;
+    const names = best.set.map(id => p.skills.find(x => x.id === id).name).join('·');
+    console.log(`${row.name.padEnd(10)} 层${String(row.L).padStart(2)}  只带第一个 ${(base * 100).toFixed(1)}% → 带满 ${(best.r * 100).toFixed(1)}%（+${(d * 100).toFixed(1)}，${names}）  一品 ${step == null ? '—' : `${step >= 0 ? '+' : ''}${(step * 100).toFixed(1)}`}`);
+    if (step != null && d > Math.max(0, step) + PET_NOISE) problems.push(`狰 ${row.name} 带满 +${(d * 100).toFixed(1)} 点，超过一品（+${(step * 100).toFixed(1)}）— 技能该弱一些`);
+    if (d > PET_CAP || best.r > 0.97) problems.push(`狰 ${row.name} 带满赢 ${(best.r * 100).toFixed(1)}%（+${(d * 100).toFixed(1)}）— 一只灵宠替人打仗`);
+  });
+}
+
+async function petOnly() {
+  const { foeTurn } = await import('../scripts/battle.js');
+  globalThis.__battle = { foeTurn };
+  const problems = [];
+  petRows(fieldDecks(5), problems);
+  console.log(problems.length ? `\n闸：${problems.length} 处越界\n · ${problems.join('\n · ')}` : '\n闸：全部在带内');
+  if (process.argv.includes('--gate') && problems.length) process.exit(1);
+}
+
 async function herOnly() {
   const { foeTurn } = await import('../scripts/battle.js');
   globalThis.__battle = { foeTurn };
@@ -567,6 +622,7 @@ async function main() {
   if (process.argv.includes('--pools')) return poolOnly();
   if (process.argv.includes('--kit')) return kitOnly();
   if (process.argv.includes('--her')) return herOnly();
+  if (process.argv.includes('--pet')) return petOnly();
   const { foeTurn } = await import('../scripts/battle.js');
   globalThis.__battle = { foeTurn };
   const gate = process.argv.includes('--gate');
@@ -668,6 +724,7 @@ async function main() {
 
   gearRows(decks, problems);
   herRows(decks, problems);
+  petRows(decks, problems);
   bossRows(problems);
   poolRows();
 

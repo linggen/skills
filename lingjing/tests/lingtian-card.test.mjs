@@ -33,9 +33,9 @@ function playedTo(scene) {
 const pastYaoyuan = playedTo('wm-chaifang');
 const [qi, foundation] = content.ladder.tiers.map(t => t.id);
 /* A save with the 狰 holding `exp`, `yaodan` 妖丹 spent, at his layer (tier, step). */
-const at = (tier, step, { exp = 0, yaodan = 0, tired_until = null } = {}) => withMany({
+const at = (tier, step, { exp = 0, yaodan = 0, tired_until = null, carry = null } = {}) => withMany({
   ...pastYaoyuan, tier, step, stamina: 50, stamina_at: START.toISOString(),
-  lingtian: { patches: [{ soil: '金', herb: null }], seeds: {}, basket: {}, mastery: {}, zheng: { exp, yaodan, tired_until } },
+  lingtian: { patches: [{ soil: '金', herb: null }], seeds: {}, basket: {}, mastery: {}, zheng: { exp, yaodan, tired_until, carry } },
 });
 /* He holds more than ten cards he can use, so the ten is a real ten (a save with few cards deals fewer: two of each). */
 function withMany(s) {
@@ -82,7 +82,7 @@ test('the table: one card row per stage, each with a frame in STAGE_PINS and a p
 });
 
 test('zhengAt names the card, the frame and the numbers by stage (the stage row plus its 层 lift); a new-hatched one is the plain 幼 card', () => {
-  const got = Object.fromEntries(Object.entries(BY_STAGE).map(([k, s]) => { const z = zhengNow(content, s, START); return [k, [z.stage.id, z.card, z.frame, z.L, z.atk, z.hp, z.lift]]; }));
+  const got = Object.fromEntries(Object.entries(BY_STAGE).map(([k, s]) => { const z = zhengNow(content, s, START); const { skills: _carried, ...lift } = z.lift; return [k, [z.stage.id, z.card, z.frame, z.L, z.atk, z.hp, lift]]; })); // the carried skills on the lift: tests/lingchong-skills.test.mjs
   const lift = (stage, L) => Object.fromEntries(['atk', 'hp'].map(k => [k, Math.round((L - stage.from) * Z.card.per_ceng[k])]).filter(([, n]) => n));
   const row = id => content.cards.cards.find(c => c.id === id);
   assert.deepEqual(got.you, ['you', 'zheng', 'yin', 3, row('zheng').atk + (lift(Z.stages[0], 3).atk ?? 0), row('zheng').hp + (lift(Z.stages[0], 3).hp ?? 0), lift(Z.stages[0], 3)], '2 层 past the first: each stat rounds its share');
@@ -92,7 +92,7 @@ test('zhengAt names the card, the frame and the numbers by stage (the stage row 
   assert.deepEqual(got.guang.slice(0, 4), ['guang', 'zheng-guang', 'zuanshi', 13]);
   assert.deepEqual(got.guang[6], {}, 'the first 层 of a stage adds nothing');
   const fresh = zhengNow(pastYaoyuan, START) ?? zhengNow(content, pastYaoyuan, START);
-  assert.deepEqual([fresh.card, fresh.atk, fresh.hp, fresh.lift], ['zheng', catalog.zheng.atk, catalog.zheng.hp, {}]);
+  assert.deepEqual([fresh.card, fresh.atk, fresh.hp, fresh.lift], ['zheng', catalog.zheng.atk, catalog.zheng.hp, { skills: { effect: catalog.zheng.effect, keywords: [] } }], 'new-hatched: no 层 lift, and it carries 舔伤 alone — the printed row');
 });
 
 test('攻 and 血 never fall as it grows: every 层 from 1 to 13 is at least the one before, across the stage lines', () => {
@@ -159,11 +159,11 @@ test('tired: not dealt (the ten is still ten), nothing of its own in the fight; 
   for (const lang of ['zh', 'en']) assert.ok((lang === 'en' ? T.words[lang].zheng_tired.split(/\s+/).length : [...T.words[lang].zheng_tired].length) <= 20, `${lang} say ≤ 20`);
 });
 
-test('in the fight: the card stands at its stage\'s numbers plus its 层 lift — no 入阵, no 护主 from the field, nothing a seal once gave', () => {
-  const setup = fightSetup(content, at(qi, 9, { exp: HUGE }), jingwei, START);
+test('in the fight: the card stands at its stage\'s numbers plus its 层 lift — no 护主 from the field, nothing a seal once gave; what it does is the skills it carries', () => {
+  const setup = fightSetup(content, at(qi, 9, { exp: HUGE, carry: ['tianshang'] }), jingwei, START);
   const lift = setup.you.lifts['zheng-cheng'], row = catalog['zheng-cheng'];
   const st9 = Z.stages[1], per = k => Math.round((9 - st9.from) * Z.card.per_ceng[k]);
-  assert.deepEqual(lift, { atk: per('atk'), hp: per('hp') }, 'the lift is the 层 alone');
+  assert.deepEqual(lift, { atk: per('atk'), hp: per('hp'), skills: { effect: row.effect, keywords: [] } }, 'the lift is the 层 and the carried 舔伤 (here alone: the printed row)');
   const plain = begin({ ...setup, seed: 'zheng-card' }, catalog);
   plain.you.hand = ['zheng-cheng']; plain.you.mana = 6;
   const deckBefore = plain.you.deck.length, foeBefore = plain.foe.hp;

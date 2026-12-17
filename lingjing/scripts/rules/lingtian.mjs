@@ -285,8 +285,10 @@ function masteryAfter(content, state, t, field, id, age) {
 const LAYERS = 9; // a realm of nine 层, one level a 层 (playpay.mjs levelOf)
 const zhengTable = t => t.zheng ?? {};
 /* The 狰's record, the one shape (design.md § Player state). `energy` null = full; `mood` null = calm; `slept_at` the last time it lay
-   down (asleep for `jingli.sleep_hours` after); `pet_n` strokes in the sitting that began at `pet_at`. */
-const blankZheng = () => ({ exp: 0, yaodan: 0, tired_until: null, energy: null, energy_at: null, slept_at: null, body: 0, mood: null, mood_at: null, bond: 0, pet_n: 0, pet_at: null });
+   down (asleep for `jingli.sleep_hours` after); `pet_n` strokes in the sitting that began at `pet_at`. `skills` { <skill id>: 熟练 points }
+   (训练 writes them; a level is read off `train.need`); `carry` the skills he chose to carry into 斗法 — null until he picks (the first
+   learned fill the slots). A P1 save has neither: it reads as no points and no pick, with no migration. */
+const blankZheng = () => ({ exp: 0, yaodan: 0, tired_until: null, energy: null, energy_at: null, slept_at: null, body: 0, mood: null, mood_at: null, bond: 0, pet_n: 0, pet_at: null, skills: {}, carry: null });
 /* The record as the rules know it: only the shape's keys (a key the rules no longer know — the old 五行 tallies, `wx` — is not carried). */
 const zhengRec = field => {
   const blank = blankZheng(), have = field.zheng ?? {};
@@ -345,6 +347,66 @@ const moodMult = (z, mood) => { const m = z.mood ?? {}; return 1 + (m.bonus ?? 0
 /* Strokes left in this sitting: a sitting is `pet.sitting_hours` from its first stroke; `pet.per_sitting` a sitting. */
 const petLeft = (z, rec, now) => Math.max(0, (z.pet?.per_sitting ?? 0) - (hoursSince(rec.pet_at, now) < (z.pet?.sitting_hours ?? 0) ? rec.pet_n : 0));
 
+/* ── 灵宠 P2: its skills (design-lingchong § 4, task HuBidtw2pe) ──
+   The list is the beast's (creatures.json `<beast>.lingchong.skills`, lingtian.json `zheng.beast`): each learned at its 层 (`at`), its
+   number rising by 熟练 and by the realm of its 层 (`skillEffect`). He carries a chosen set into 斗法 — `slots` by its realm; until he
+   picks, the first learned. `zhengAt` reads all of it (`skills`, `slots`, `carry`, and the carried set as the card's `lift.skills`);
+   battle.js reads that lift in place of the card's printed row (ownEffect) — the ONE reader in the fight. */
+const skillList = (content, z) => (content.creatures?.creatures ?? []).find(c => c.id === z.beast)?.lingchong?.skills ?? [];
+const levelsOf = z => z.skill?.levels ?? 1;
+/* A skill's 熟练 (1 – levels) from its points: the last step of `train.need` (cumulative, [0, …]) the points reach. */
+function skillLevel(z, pts) {
+  const need = z.train?.need ?? [0];
+  let lv = 1;
+  while (lv < Math.min(levelsOf(z), need.length) && pts >= need[lv]) lv += 1;
+  return lv;
+}
+/* What a skill does at a 熟练 and a realm: its `effect`, the `grow` number lifted `per_level` a step above 1 and `per_realm` a realm
+   (rounded down: a full 熟练 is one more) — by 熟练 alone for a skill marked `by_realm: false` (击石之音: its blow is its training's, the
+   balance gate's call). A grown number of 0 is left out (击石之音's blow, before it is trained). */
+function skillEffect(z, s, lv, realm) {
+  const e = { ...s.effect }, k = s.grow;
+  if (!k) return e;
+  const byRealm = s.by_realm === false ? 0 : (z.skill?.per_realm ?? 0) * realm;
+  const n = (e[k] ?? 0) + Math.floor((z.skill?.per_level ?? 0) * (lv - 1) + byRealm + 1e-9);
+  if (n > 0) e[k] = n; else delete e[k];
+  return e;
+}
+/* How many it carries at a realm (lingtian.json `zheng.slots`, a row a realm; past the list, the last). */
+const slotsAt = (z, realm) => { const s = z.slots ?? [1]; return s[Math.min(realm, s.length - 1)] ?? 1; };
+/* The carried set: his pick, kept to what it has learned and to the slots — or, with no pick, the first learned. */
+function carriedOf(rec, learned, slots) {
+  const known = new Set(learned.map(s => s.id));
+  const pick = (rec.carry ?? []).filter((id, i, a) => known.has(id) && a.indexOf(id) === i).slice(0, slots);
+  return pick.length ? pick : learned.slice(0, slots).map(s => s.id);
+}
+/* The carried set as the fight takes it (battle.js § Setup `skills`): the verbs added together (火息's blow and 击石之音's on one aim), the
+   keywords in one list. null when it carries none. */
+function carriedLift(list) {
+  if (!list.length) return null;
+  const effect = {}, keywords = [];
+  for (const s of list) {
+    for (const [k, v] of Object.entries(s.effect)) effect[k] = typeof v === 'number' ? (effect[k] ?? 0) + v : v;
+    for (const k of s.keywords ?? []) if (!keywords.includes(k)) keywords.push(k);
+  }
+  return { effect, keywords };
+}
+/* Its skills as Look shows them, at its 层 L: each with the 层 it is learned at, whether learned, its 熟练 and the points to the next, whether
+   carried, and what it does now (or, not learned yet, what it will do when learned). Facts; the page words the effect (battle-card.js sayEffect). */
+function skillsAt(content, z, rec, L, lang) {
+  const realm = Math.floor((L - 1) / LAYERS), all = skillList(content, z), learned = all.filter(s => s.at <= L);
+  const slots = slotsAt(z, realm), carry = carriedOf(rec, learned, slots), need = z.train?.need ?? [0];
+  const list = all.map(s => {
+    const pts = rec.skills?.[s.id] ?? 0, lv = skillLevel(z, pts), ok = s.at <= L, top = lv >= levelsOf(z);
+    return {
+      id: s.id, name: pick(s.name, lang), at: s.at, layer: layerName(content, s.at, lang), learned: ok, lv, max: levelsOf(z), pts,
+      next: ok && !top ? Math.max(0, need[lv] - pts) : null, carried: carry.includes(s.id),
+      effect: skillEffect(z, s, lv, ok ? realm : Math.floor((s.at - 1) / LAYERS)), keywords: s.keywords ?? [],
+    };
+  });
+  return { list, slots, carry, lift: carriedLift(list.filter(s => s.carried)) };
+}
+
 /* The 狰's card at a stage (build step 8): which row of cards.json it is (`card`, the stage's), its frame (rules/pin.mjs STAGE_PINS),
    the 攻/血 it stands at (the row's own plus the lift), and the lift itself — what `fightSetup` hands the fight as `you.lifts`
    (battle.js bodyOf / effectOf read it): each 层 past the stage's first adds `card.per_ceng` (rounded). 体魄 → 血 waits for P2
@@ -356,6 +418,21 @@ function cardAt(content, z, stage, L) {
   const add = (key, n) => { if (n) lift[key] = (lift[key] ?? 0) + n; };
   for (const key of ['atk', 'hp']) add(key, Math.round(steps * (per[key] ?? 0)));
   return { card: row.id, frame: STAGE_PINS[row.id] ?? null, atk: row.atk + (lift.atk ?? 0), hp: row.hp + (lift.hp ?? 0), lift };
+}
+
+/* At 层 L with this record: its stage, its card (the row, its frame, 攻/血 and the lift) and its skills — the carried set riding on the
+   card's lift (what `fightSetup` hands the fight; battle.js takes it in place of the printed row). zhengAt's, and the balance gate's. */
+function standingAt(content, z, rec, L, lang) {
+  const stage = [...(z.stages ?? [])].reverse().find(s => L >= s.from) ?? null;
+  const card = cardAt(content, z, stage, L), sk = skillsAt(content, z, rec, L, lang);
+  if (card.lift && sk.lift) card.lift.skills = sk.lift;
+  return { stage, card, sk };
+}
+/* The 狰 at 层 L with a record of skills ({ skills: {id: points}, carry }) — for tools/battle-sim.mjs --pet, which weighs a full set at
+   each stage: the card id and the lift the fight would be handed, the skills and slots. Pure; the same `standingAt` zhengAt reads. */
+export function zhengAtLayer(content, L, rec = {}) {
+  const z = zhengTable(tableOf(content)), { card, sk } = standingAt(content, z, { ...blankZheng(), ...rec }, L, 'zh');
+  return { card: card.card ?? null, lift: card.lift ?? null, skills: sk.list, slots: sk.slots, carry: sk.carry };
 }
 
 /* The 狰 as it stands — THE ONE PLACE its 层 is decided (every view, the card and the fight read it; nothing else sets one).
@@ -374,14 +451,14 @@ export function zhengAt(content, state, field, now) {
   const L = Math.max(1, Math.min(byExp, cap, line));
   const ready = L < top && rec.exp >= expFor(z, L + 1);
   const blocked = ready ? (L >= cap ? 'cap' : 'gate') : null;
-  const stage = [...(z.stages ?? [])].reverse().find(s => L >= s.from) ?? null;
+  const { stage, card, sk } = standingAt(content, z, rec, L, lang);
   const item = line < top && L === line ? (z.gate?.items ?? [])[Math.min(Math.floor(L / LAYERS) - 1, (z.gate?.items?.length ?? 1) - 1)] ?? null : null;
   const until = Date.parse(rec.tired_until ?? ''), mood = moodAt(z, rec, now);
   return {
     L, layer: layerName(content, L, lang), exp: rec.exp,
     realm: Math.floor((L - 1) / LAYERS), // which realm its 层 stands in (0 练气, 1 筑基 …): the page's breakthrough seal compares it
     stage: stage ? { id: stage.id, name: pick(stage.name, lang) } : null,
-    ...cardAt(content, z, stage, L),
+    ...card,
     cap: { L: cap, layer: layerName(content, cap, lang) },
     next: L < top ? { exp: Math.max(0, expFor(z, L + 1) - rec.exp), ready, blocked } : null,
     gate: item ? { item, name: itemName(itemOf(content, item), state, lang) ?? item } : null,
@@ -392,6 +469,8 @@ export function zhengAt(content, state, field, now) {
     mood: { n: Math.round(mood), calm: z.mood?.calm ?? 0, max: z.mood?.max ?? 0 },
     body: { n: rec.body, max: z.body?.max ?? 0 },
     bond: rec.bond, pet_left: petLeft(z, rec, now),
+    // 灵宠 P2: every skill of its list (learned or not), how many it carries at its realm, and which (ids, in his order).
+    skills: sk.list, slots: sk.slots, carry: sk.carry,
   };
 }
 
@@ -640,11 +719,11 @@ export function lingtianBrief(content, state, now, quests = []) {
 
 /* ── The verb ── */
 
-const ACTIONS = { look, told, plant, water, bugs, harvest, sell, buy, hasten, expand, feed, pet: stroke, walk: stroll, cultivate, sleep: lieDown };
+const ACTIONS = { look, told, plant, water, bugs, harvest, sell, buy, hasten, expand, feed, pet: stroke, walk: stroll, cultivate, sleep: lieDown, train, carry };
 const READS = ['look', 'told']; // the actions that work no field: they act on the save as it is, the night not settled
 
 /* Lingtian — `look`, `plant --patch=<i> --id=<herb> [--age=<n>]`, `water --patch=<i>`, `bugs --patch=<i>` (clears its
-   bugs, one tap), `harvest --patch=<i>`, `sell --id=<herb> [--age=<n>] [--n=<n>|all]`, `buy --id=<herb> [--n=<n>]` (seeds of a kind at 当年, for 灵石), `hasten --patch=<i>` (a 催生丹 from the bag lifts the herb there one 年份), `expand` (open the next patch), `feed --id=<herb> [--age=<n>] [--n=<n>|all]` (herbs of its root, or its treat, from the basket to the 狰 — one 精力 each) or `feed --yaodan` (a 妖丹 from the bag at a realm line), `pet` (抚触), `walk` (散步), `cultivate` (修行: all its 精力, then it sleeps), `sleep`, `told` (the day's 昨夜 card was shown). Refused `not-yet`, with the table's line, before
+   bugs, one tap), `harvest --patch=<i>`, `sell --id=<herb> [--age=<n>] [--n=<n>|all]`, `buy --id=<herb> [--n=<n>]` (seeds of a kind at 当年, for 灵石), `hasten --patch=<i>` (a 催生丹 from the bag lifts the herb there one 年份), `expand` (open the next patch), `feed --id=<herb> [--age=<n>] [--n=<n>|all]` (herbs of its root, or its treat, from the basket to the 狰 — one 精力 each) or `feed --yaodan` (a 妖丹 from the bag at a realm line), `pet` (抚触), `walk` (散步), `cultivate` (修行: all its 精力, then it sleeps), `sleep`, `train --skill=<id>` (训练: one learned skill's 熟练, `train.jingli` 精力), `carry --skills=<id>,<id>` (the skills it carries into 斗法, up to its slots), `told` (the day's 昨夜 card was shown). Refused `not-yet`, with the table's line, before
    the field is his. */
 export function lingtian(state, content, ctx, args = {}) {
   const t = tableOf(content);
@@ -941,6 +1020,44 @@ function lieDown(state, content, ctx, args, t, w) {
     const iso = ctx.now.toISOString();
     return { rec: { ...rec, energy: z.jingli?.max ?? 0, energy_at: iso, slept_at: iso }, result: { slept: true }, say: w.slept };
   });
+}
+
+/* 训练: one skill it has learned drills — `train.points` × what 心情 does (moodMult, as 修行) into its 熟练, `train.jingli` 精力 spent and
+   `train.mood` off its 心情 (design-lingchong § 3: 「精力 2, 心情 − a little」). Refused, with the table's word, for a skill not learned, one
+   at its top, or too little 精力 (it is never laid down by a drill it could not do). */
+function train(state, content, ctx, args, t, w) {
+  const id = String(args.skill ?? '');
+  return withZheng(state, content, ctx, t, w, (rec, z, before) => {
+    const s = before.skills.find(x => x.id === id);
+    if (!s) return { refused: refuse('no-skill', w.no_skill ?? null, { skill: id }) };
+    if (!s.learned) return { refused: refuse('not-learned', fill(w.not_learned, { name: s.name, layer: s.layer }), { skill: id, at: s.at }) };
+    if (s.lv >= s.max) return { refused: refuse('top', fill(w.train_top, { name: s.name }), { skill: id }) };
+    const cost = z.train?.jingli ?? 1;
+    if (before.energy.n < cost) return { refused: refuse('no-energy', w.train_tired ?? null, { need: cost, energy: before.energy.n }) };
+    const gain = Math.max(1, Math.round((z.train?.points ?? 1) * moodMult(z, before.mood.n)));
+    let next = { ...rec, skills: { ...rec.skills, [id]: (rec.skills?.[id] ?? 0) + gain } };
+    next = moodBy(z, spent(z, next, before.energy.n, cost, ctx.now), ctx.now, z.train?.mood ?? 0);
+    const lv = skillLevel(z, next.skills[id]);
+    return {
+      rec: next, sleepy: true,
+      result: { trained: { skill: id, name: s.name, pts: gain, from: s.lv, to: lv } },
+      say: lv > s.lv ? fill(w.trained_up, { name: s.name, lv }) : fill(w.trained, { name: s.name, n: gain }),
+    };
+  });
+}
+
+/* The skills it carries into 斗法 (`--skills=a,b`, his order): learned ones only, no more than its slots, at least one. A choice, not a
+   drill: no 精力, and it may be made while it sleeps. The next fight's door locks it (zhengDeal → the card's lift). */
+function carry(state, content, ctx, args, t, w) {
+  const field = clone(fieldOf(content, state)), z = zhengAt(content, state, field, ctx.now);
+  const ids = String(args.skills ?? '').split(',').map(x => x.trim()).filter(Boolean).filter((x, i, a) => a.indexOf(x) === i);
+  if (!ids.length) return refuse('carry-none', w.carry_none ?? null);
+  const bad = ids.find(id => !z.skills.some(s => s.id === id && s.learned));
+  if (bad) return refuse('not-learned', w.no_skill ?? null, { skill: bad });
+  if (ids.length > z.slots) return refuse('carry-many', fill(w.carry_many, { n: z.slots }), { slots: z.slots });
+  field.zheng = { ...zhengRec(field), carry: ids };
+  const names = ids.map(id => z.skills.find(s => s.id === id).name).join(state.lang === 'en' ? ', ' : '、');
+  return moved(state, content, ctx, field, { carried: ids, say: fill(w.carried, { names }) }, { free: true });
 }
 
 /* `feed --yaodan`: the 妖丹 the realm line asks for, from the bag, once the 狰 stands at that line (zhengAt `gate`). It

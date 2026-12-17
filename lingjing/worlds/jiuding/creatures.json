@@ -1603,6 +1603,16 @@
       ],
       "_deck": "五尾一角 —— 偷灵草长大的，手快，嘴更快。",
       "skills": ["yijiao"],
+      "lingchong": {
+        "_about": "灵宠 P2 (design-lingchong § 4; Hanli 2026-12-16 「灵宠有自己的技能, 随修为会增长」): his OWN 狰's skills, of its 灵根 (火) — not the wild 狰's deck cards above (`skills`). Each is learned at a 层 (`at`, the 狰's own 修为: never before the realm phase its kinds open, cards.json `skill_realms`; `stage`, the stage it names); `effect` is what it does at 熟练 1 in 练气, and `grow` the number that rises — `zheng.skill.per_level` a 熟练 step, `per_realm` a realm of its 层 (lingtian.json, derived by tools/master.mjs lingtianOf) — by 熟练 alone where `by_realm` is false (击石之音: with its blow grown by realm too, a full set at 灵兽 lifted the fight past one rarity step, tools/battle-sim.mjs --pet, 2026-12-17). He carries a chosen set into 斗法 (lingtian.json `zheng.slots`); battle.js reads it in place of the card's printed row (§ Setup `skills`). The printed row is 舔伤 alone (tests/lingchong-skills.test.mjs).",
+        "skills": [
+          { "id": "tianshang", "name": { "zh": "舔伤", "en": "Lick Wounds" }, "at": 1, "effect": { "guardMaster": 1 }, "grow": "guardMaster" },
+          { "id": "huoxi", "name": { "zh": "火息", "en": "Fire Breath" }, "at": 2, "effect": { "damage": 1 }, "keywords": ["battlecry"], "grow": "damage" },
+          { "id": "jishi", "name": { "zh": "击石之音", "en": "Struck-Stone Cry" }, "at": 4, "effect": { "hold": 1 }, "keywords": ["battlecry"], "grow": "damage", "by_realm": false },
+          { "id": "jiaoci", "name": { "zh": "一角", "en": "One Horn" }, "at": 7, "effect": { "pierce": 1 }, "grow": "pierce" },
+          { "id": "liaoyuan", "name": { "zh": "五尾燎原", "en": "Five Tails Ablaze" }, "at": 10, "stage": "lingshou", "effect": { "sweep": 1 }, "keywords": ["battlecry"], "grow": "sweep" }
+        ]
+      },
       "signature": {
         "id": "wuwei",
         "name": {
