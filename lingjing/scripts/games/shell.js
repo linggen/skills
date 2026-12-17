@@ -25,8 +25,8 @@ import { nudgeRow, nudgeShown, nudgeTouched } from './nudge.js';
 import { mountLossCard } from './kit/lost.js';
 
 const W = {
-  zh: { pause: '暂停', resume: '继续', paused: '暂停中', won: '成', lost: '未成', again: '再来', next: '下一关', start: '开始', mute: '静音', unmute: '取消静音', restart: '重来', ask: '问询', close: '不玩了', away: '收起来了' },
-  en: { pause: 'Pause', resume: 'Resume', paused: 'Paused', won: 'Done', lost: 'Not yet', again: 'Again', next: 'Next', start: 'Start', mute: 'Mute', unmute: 'Unmute', restart: 'Start over', ask: 'Ask', close: 'Put it away', away: 'Put away' },
+  zh: { pause: '暂停', resume: '继续', paused: '暂停中', won: '成', lost: '未成', again: '再来', next: '下一关', start: '开始', mute: '静音', unmute: '取消静音', restart: '重来', close: '不玩了', away: '收起来了' },
+  en: { pause: 'Pause', resume: 'Resume', paused: 'Paused', won: 'Done', lost: 'Not yet', again: 'Again', next: 'Next', start: 'Start', mute: 'Mute', unmute: 'Unmute', restart: 'Start over', close: 'Put it away', away: 'Put away' },
 };
 const words = (lang) => W[lang === 'en' ? 'en' : 'zh'];
 const plain = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -152,11 +152,6 @@ export const toolHtml = (kind, label, attrs = '') =>
     once there is something to undo); its ↺ sits after ? and is the board's own tap (`data-g="restart"` for the board
     `id`, as a board's ? is) — the story's page routes it by `data-gfor`, mountPure by the frame it shares. */
 export const restartOf = (mod) => typeof mod?.meta?.restart === 'function';
-/** 问询 a board answers itself (`meta.ask(state)`: the tap's `data-g`, null when there is nothing to ask): where
-    no page of the story hosts it (the 游戏厅, try-game), its ? is the board's own tap by `data-gfor`, as ↺ is; mountPure keeps its
-    `data-g` and `disabled` in step with the state. The story's page lays its own (cards.js `boardAsk`), the phone its native one. */
-export const askOf = (mod) => typeof mod?.meta?.ask === 'function';
-export const askHtml = (id, lang) => toolHtml('ask', words(lang).ask, `data-g="hint" data-gfor="${plain(id)}"`);
 export const restartHtml = (id, lang, on = true) =>
   toolHtml('restart', words(lang).restart, `data-g="restart" data-gfor="${plain(id)}"${on ? '' : ' disabled'}`);
 
@@ -404,10 +399,10 @@ export function wireShell(doc = globalThis.document, { onAct = () => {}, every =
     level id or number) gets 下一关, which `next(r.next)` opens. `prefetch({ signal })`, when given (a dev page's
     `?prefetch=1`), is asked once a deal for the mount's 台词预取 options (`{ lines }`, games/prefetch.js). */
 const outTools = (id, lang) => ({ out: outHtml(lang, `data-shell-act="close" data-shell-for="${plain(id)}"`) });
-export function playAlone(root, mount, { id, game, title, kind, how, timed, tall, lang = 'zh', opts = {}, leadLine = '', next = null, prefetch = null, restart = false, ask = false } = {}) {
+export function playAlone(root, mount, { id, game, title, kind, how, timed, tall, lang = 'zh', opts = {}, leadLine = '', next = null, prefetch = null, restart = false } = {}) {
   // Its ✕ puts it away from the first moment. Put away,
   // the play stops and only 再来 deals it again (Hanli 11-08: 「点右上角关闭, 关闭后会马上再出来」 — ✕ dealt it afresh at once).
-  root.innerHTML = frameHtml({ id, title, kind, how, timed, tall, lang, ask: ask ? askHtml(id, lang) : '', restart: restart ? restartHtml(id, lang, false) : '', body: '<div class="gshell-slot" id="slot"></div>',
+  root.innerHTML = frameHtml({ id, title, kind, how, timed, tall, lang, restart: restart ? restartHtml(id, lang, false) : '', body: '<div class="gshell-slot" id="slot"></div>',
     ...outTools(id, lang) });
   root.querySelector('.gshell').dataset.lang = lang;
   let stop = null, n = 0, last = null;

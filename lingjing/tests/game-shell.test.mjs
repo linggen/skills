@@ -350,13 +350,18 @@ test('timedOf: a game that says which of its boards run in time (meta.timed) —
   assert.equal(timedOf({ meta: { pause: false }, tick() {} }), false);
 });
 
-// 问询 where no story page hosts the board (the 游戏厅, try-game): a board that answers it itself (`meta.ask`; no board declares one since 华容道
-// left, 2026-12-16, so a fabricated one stands for it) gets the shell's ? as its own tap by `data-gfor`, as ↺ is. A board without `meta.ask` gets none (the 游戏厅 has no chat to ask).
-test('the 游戏厅 and try-game lay the board\'s own ? for a board that answers 问询 itself, none for one that does not', async () => {
-  const { askOf, askHtml } = await import('../scripts/games/shell.js');
-  assert.equal(askOf({ meta: { ask: () => null } }), true);
-  assert.equal(askOf({ meta: {} }), false);
-  assert.match(askHtml('arcade-x', 'zh'), /class="gshell-btn gshell-ask"[^>]*data-g="hint" data-gfor="arcade-x"/);
-  for (const page of ['../scripts/tupu-page.js', '../scripts/try-game.html']) assert.match(read(page), /ask: askOf\(mod\)/, page);
-  assert.match(frameHtml({ id: 'x', ask: askHtml('x', 'zh') }), /gshell-ask/);
+// 问询 is the story page's own ? (cards.js lays it, `data-ask`): no board answers it itself — `meta.ask` and the shell's ? by
+// `data-gfor` were deleted 2026-12-16 with the last board that declared one (华容道). A lock: no board module declares it.
+test('no board declares `meta.ask`: the ? is the page\'s, never a board\'s own tap', async () => {
+  const dir = new URL('../scripts/games/', import.meta.url);
+  let n = 0;
+  for (const f of fs.readdirSync(dir).filter((x) => x.endsWith('.js'))) {
+    const mod = await import(new URL(f, dir));
+    if (mod.meta) { n += 1; assert.equal(mod.meta.ask, undefined, `${f}: meta.ask`); }
+  }
+  assert.ok(n >= 15, `boards looked at: ${n}`);
+  const shell = await import('../scripts/games/shell.js');
+  assert.equal(shell.askOf, undefined);
+  assert.equal(shell.askHtml, undefined);
 });
+

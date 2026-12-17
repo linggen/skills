@@ -170,11 +170,12 @@ test('wireShell: the frame\'s own hands (stage · ?) and time (its tick) move th
   forget('w1');
 });
 
-test('one decision: the quiet stretch is written once, and the phone\'s host only carries the shell\'s answer', () => {
+test('one decision: the quiet stretch is written once; the phone\'s host has no ? of its own to point at (no board declares `meta.ask`, 2026-12-16), so it carries none', () => {
   const sources = ['../scripts/games/shell.js', '../scripts/games/phone/host.js', '../scripts/cards.js', '../scripts/lingjing.js'].map((p) => [p, read(p)]);
   for (const [p, src] of sources) assert.doesNotMatch(src, /\b40_?000\b|NUDGE_QUIET_MS =/, `${p}: the stretch is decided in games/nudge.js only`);
   const host = read('../scripts/games/phone/host.js');
-  assert.match(host, /on\.nudge = g \? nudgeOf\(ID\) : null/, 'the tools message carries the shell\'s answer');
+  assert.match(host, /ask: null, nudge: null/, 'the tools message says it has none');
+  assert.doesNotMatch(host, /nudgeOf|setNudge|nudgeLineOf/, 'the host decides nothing of it');
   assert.match(host, /post\(\{ t: 'tools', \.\.\.on \}\)/);
   assert.match(host, /watchHands\(document, \(\) => \[ID\]\)/, 'the phone\'s hands are the page\'s touches');
   assert.doesNotMatch(host, /setTimeout\([^)]*nudge|setInterval\([^)]*nudge/i, 'no timer of its own for it (the tools read it already runs is the clock)');

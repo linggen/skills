@@ -225,7 +225,6 @@ const goAttr = (id) => `data-go="${esc(id)}"`;
    the ask bar of 2026-09-21 is kept only for 问问银月). */
 const askAttr = (line) => `data-ask="${esc(line)}"`;
 const acts = (items) => `<div class="acts">${items.filter(Boolean).map((a) => (a.do ? doBtn(a.label, a.do, a.id) : a.leave ? `<button class="act quiet" data-board-leave="${esc(a.leave)}">${esc(a.label)}</button>` :
-  a.g ? `<button class="act ask" data-g="${esc(a.g)}" data-gfor="${esc(a.gfor)}">${esc(a.label)}</button>` :
   `<button class="act ${a.ask ? 'ask' : 'say'}" ${a.ask ? askAttr(a.say) : sayAttr(a.say)}${a.disabled ? ` disabled title="${esc(a.disabled)}"` : ''}>${esc(a.label)}</button>`)).join('')}</div>`;
 
 /// A tap that only changes the save — 接下 · 交差 · 买 · 卖 · 服用 · 佩戴. The page
@@ -545,15 +544,13 @@ function board(card, ctx) {
   // chose, an errand's too, is put down — never a pay: 2026-11-04, 「点关闭, 结果给奖励了」; the 小游戏抽屉's round is
   // cancelled, rules/drawer.mjs). Never a stuck wait.
   const out = !today && !made && !shut && !g?.state?.won && !g?.sent ? closeOut(ctx.lang, `data-board-close="${esc(id)}"`) : '';
-  // A board that answers 问询 itself (`meta.ask`: how to play, then a lit next move) takes it on the board.
-  const boardAsk = g?.mod?.meta?.ask?.(g.state);
-  const about = own ? null : boardAsk ? { label: ctx.words.about, g: boardAsk, gfor: id } : { label: ctx.words.about, ask: true, say: ask };
+  const about = own ? null : { label: ctx.words.about, ask: true, say: ask };
   // A game in play wears the one shell every small game wears (games/shell.js; Hanli 10-20: 「确保所有小游戏一套外壳」):
   // its title and how-to in the shell's bar, pause for a game in time; the game's own host inside, as ever. Its way out
   // and its 问询 are the bar's icons, top right (Hanli 10-27: 「收手按钮改成右上的关闭icon button吧」「问询改成右上的icon
   // button也, 全局统一改」): ✕ puts it down (收手) or, once stuck, goes on (算了); ? asks — nothing under the board.
   const tools = {
-    ask: !about ? '' : about.g ? toolHtml('ask', about.label, `data-g="${esc(about.g)}" data-gfor="${esc(about.gfor)}"`) : toolHtml('ask', about.label, askAttr(about.say)),
+    ask: !about ? '' : toolHtml('ask', about.label, askAttr(about.say)),
     // 重来 (↺): a board that can start over (shell.js restartOf); its tap is the board's own, by `data-gfor`.
     restart: restartOf(g?.mod) && !g?.state?.won ? restartHtml(id, ctx.lang, g.mod.meta.restart(g.state)) : '',
     out,

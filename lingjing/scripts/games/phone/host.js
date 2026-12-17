@@ -9,8 +9,8 @@
 //                    LingjingHost.leave()       the player walked away (settles { left: true })
 //                    LingjingHost.mute(true)    the native 🔊 (the shell's one mute, kept in this webview: games/kit/sound.js)
 //                    LingjingHost.heard(id, '{"reply":"…"}' | '{"error":"…"}')   the answer to an `ask`
-//                    LingjingHost.tool('restart' | 'ask')   the native ↺ 重来 or ? 问询 of a board that declares it
-//                                              (`meta.restart` · `meta.ask`): the board's own tap, as the Mac's shell bar sends it
+//                    LingjingHost.tool('restart')   the native ↺ 重来 of a board that declares it (`meta.restart`):
+//                                              the board's own tap, as the Mac's shell bar sends it
 //   page → Flutter   Linggen.postMessage(JSON) with { t: 'ready' | 'mounted' | 'lead' | 'say' | 'event' | 'ask' | 'stuck' | 'end' | 'error', … }
 //                    mounted { game, muted }   the board's module is up (a lead card, if it has one, is asked for next); muted: the 🔊's state
 //                    lead  { text }            the story lines the lead card reads; the game starts when go() answers it
@@ -21,9 +21,9 @@
 //                    rules { id, verb, args }  a rules call the board makes itself (开炉's feed, 银月
 //                                              out of the 木牌 for a round): the app calls its rules, answers heard('{"result":…}')
 //                    stuck {}                  the board says it may be left (its `stuck()`): the app offers 「算了，往下走」
-//                    tools { restart, ask, nudge }   which of ↺ · ? the board declares, null when not, else whether it is on now;
-//                                              nudge: the line that points at ? after a quiet stretch (games/nudge.js), else null —
-//                                              the page decides and times it, the native bar only draws it (a pulse on ?, the line under)
+//                    tools { restart, ask, nudge }   ↺: null when the board declares none (`meta.restart`), else whether it is on now;
+//                                              `ask` · `nudge` are always null since no board declares a `meta.ask` (2026-12-16) — the
+//                                              field stays for the app's bar (lingjing_board.dart), which reads it
 //                    end   { won, stars, grade, left, next, stats, outcome, picks }
 //
 // Which boards there are, and the sheets each links, is boards.json (written by tools/phone-board.mjs from
@@ -33,8 +33,7 @@
 //
 // The shell's sound controller IS used (games/kit/sound.js through shellFor): a game names what happened, data says
 // what it sounds like, and the result chimes at the end. iOS wakes the AudioContext on the first touch in the page.
-import { forget, moved, nudgeOf, setNudge, setPaused, settle, shellFor, watchHands } from '../shell.js';
-import { nudgeLineOf } from '../nudge.js';
+import { forget, moved, setPaused, settle, shellFor, watchHands } from '../shell.js';
 import { sound, unlockOn } from '../kit/sound.js';
 import { enablePlayback } from './audio-session.js';
 import { mountLossCard } from '../kit/lost.js';
@@ -164,10 +163,11 @@ async function dealOf(game, data, task) {
 
 let go = null, abort = null, toolTimer = null;
 
-/* ↺ 重来 and ? 问询 (games/shell.js restartHtml · cards.js boardAsk): every board hears them as a tap on its frame's bar
+/* ↺ 重来 (games/shell.js restartHtml): every board hears it as a tap on its frame's bar
    (`.gshell > .gshell-bar [data-g][data-gfor]` — mount.js for a pure board, dash.js and fuqin.js on their own). The
    phone's bar is native, so the page keeps that bar hidden — the body is the frame — and the app's taps click it
-   (Hanli 10-27: the phone's boards up to the Mac's). Which the board declares, and whether each is on now, go to the app. */
+   (Hanli 10-27: the phone's boards up to the Mac's). Whether the board declares it, and whether it is on now, goes to the app.
+   No board declares a `meta.ask` (the story page lays its own ? , cards.js), so `ask` and `nudge` go null. */
 function toolBar(mod, look) {
   document.body.classList.add('gshell');
   document.querySelector('body > .gshell-bar')?.remove();
@@ -175,33 +175,25 @@ function toolBar(mod, look) {
   const bar = document.createElement('div');
   bar.className = 'gshell-bar';
   bar.hidden = true;
-  const has = { restart: typeof mod.meta?.restart === 'function', ask: typeof mod.meta?.ask === 'function' };
-  setNudge(ID, has.ask ? nudgeLineOf(mod, boardLang) : null); // its quiet clock starts as the board does (`go` starts it over)
-  const btn = (kind) => {
+  const hasRestart = typeof mod.meta?.restart === 'function';
+  if (hasRestart) {
     const b = document.createElement('button');
     b.type = 'button';
-    b.dataset.g = kind === 'restart' ? 'restart' : 'hint';
+    b.dataset.g = 'restart';
     b.dataset.gfor = ID;
-    b.dataset.tool = kind;
-    return b;
-  };
-  for (const k of ['restart', 'ask']) if (has[k]) bar.append(btn(k));
+    b.dataset.tool = 'restart';
+    bar.append(b);
+  }
   document.body.append(bar);
   let last = '';
   const read = () => {
     const s = look();
-    const on = { restart: has.restart ? Boolean(s !== undefined && mod.meta.restart(s)) : null, ask: null, nudge: null };
-    if (has.ask) {
-      const g = s !== undefined ? mod.meta.ask(s) : null;
-      on.ask = Boolean(g);
-      on.nudge = g ? nudgeOf(ID) : null; // a won board has no ? to point at
-      if (g) bar.querySelector('[data-tool=ask]').dataset.g = g;
-    }
+    const on = { restart: hasRestart ? Boolean(s !== undefined && mod.meta.restart(s)) : null, ask: null, nudge: null };
     for (const b of bar.children) b.disabled = !on[b.dataset.tool];
     const now = JSON.stringify(on);
     if (now !== last) { last = now; post({ t: 'tools', ...on }); }
   };
-  if (has.restart || has.ask) toolTimer = setInterval(read, 250);
+  if (hasRestart) toolTimer = setInterval(read, 250);
   read();
 }
 let state = () => undefined; // the board's state, when its mount hands a look at it (`peek`)

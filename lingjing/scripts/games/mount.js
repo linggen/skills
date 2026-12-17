@@ -75,8 +75,6 @@ function run(mod, container, { data = {}, lang: dealt = 'zh', seed = String(Date
     morph(host, mod.html(g.state, lang));
     const re = mod.meta?.restart && frame()?.querySelector(':scope > .gshell-bar [data-g="restart"]');
     if (re) re.disabled = !mod.meta.restart(g.state);
-    const ask = mod.meta?.ask && frame()?.querySelector(':scope > .gshell-bar .gshell-ask[data-gfor]'), to = ask && mod.meta.ask(g.state);
-    if (ask) { ask.disabled = !to; if (to) ask.dataset.g = to; } // the shell's ? (shell.js askHtml)
   };
   onLang?.((to) => { lang = to; paint(); });
   return new Promise((resolve) => {
