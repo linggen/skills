@@ -14,6 +14,7 @@ import { meta, levelAsked, gradeOf, mount } from '../scripts/games/zhazhai.js';
 import { sourceHash } from '../tools/zhazhai/hash.mjs';
 import { fieldOf, playLevel, playwrightOrNull, serve, windowOf } from '../tools/zhazhai/bot.mjs';
 import { playedTasks } from './played.mjs';
+import { slowTest } from './_slow.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const out = join(root, 'scripts/games/zhazhai');
@@ -185,8 +186,8 @@ test('the bundle was rebuilt after its source last changed (cd tools/zhazhai && 
   assert.equal(forts.source, sourceHash(join(root, 'tools/zhazhai')));
 });
 
-// The levels played: headless Chromium on the built bundle, under a fake clock (tools/zhazhai/bot.mjs). Skipped without
-// playwright (CI installs none); run it before a push that touches tools/zhazhai.
+// The levels played: headless Chromium on the built bundle, under a fake clock (tools/zhazhai/bot.mjs). SLOW=1 only
+// (tests/_slow.mjs), and skipped without playwright (CI installs none); run it before a push that touches tools/zhazhai.
 const pw = playwrightOrNull();
 const STORY = ['deer-wind', 'toulan', 'faqiu', 'anhe-dark', 'jiangtang', 'yishui-reed']; // story order: 第二回, 今一, 今二 (Hanli 10-22: 「改成玩」), 第五回, 第六回, 古七
 // Off the tightening line: 今二's 投篮 is the easy one, six balls and a long aim arc (Hanli 10-22: 「游戏本身不用改, 可以想办法降低一下难度」).
@@ -208,7 +209,7 @@ async function assertHands(t, browser, url, lv, { need, most }) {
   t.diagnostic(`${lv}: sensible won ${wonIn(sensible)} in ${sensible.length} game(s)`);
 }
 
-test('each story throw is won by a sensible hand and not by a lazy one, and each is tighter than the one before', { skip: !pw && 'playwright not installed (cd tools && npm install)', timeout: 900000 }, async (t) => {
+slowTest('each story throw is won by a sensible hand and not by a lazy one, and each is tighter than the one before', { skip: !pw && 'playwright not installed (cd tools && npm install)', timeout: 900000 }, async (t) => {
   const srv = await serve();
   const browser = await pw.chromium.launch();
   try {
@@ -232,7 +233,7 @@ test('each story throw is won by a sensible hand and not by a lazy one, and each
 // The 柴房's rungs (data/chaifang.ts) and the top's five layouts, each won as surely as the story's throws, none by a lazy
 // hand (20 games a level by tools/zhazhai/bot.mjs, 2026-12-12: the sensible hand won at least 17 of 20 on each, lazy
 // none). Some 70 games when all is well.
-test('each 柴房 rung and top layout is won by a sensible hand and not by a lazy one', { skip: !pw && 'playwright not installed (cd tools && npm install)', timeout: 1800000 }, async (t) => {
+slowTest('each 柴房 rung and top layout is won by a sensible hand and not by a lazy one', { skip: !pw && 'playwright not installed (cd tools && npm install)', timeout: 1800000 }, async (t) => {
   const srv = await serve();
   const browser = await pw.chromium.launch();
   try {

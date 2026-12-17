@@ -8,6 +8,7 @@ import { loadContent } from '../scripts/content.mjs';
 import { TIDES } from '../scripts/games/tide.js';
 import { aimAt, needOf } from '../scripts/games/tide-fair.js';
 import { kitOf } from '../scripts/rules/reveal.mjs';
+import { slowTest } from './_slow.mjs';
 
 const content = loadContent();
 const creatures = content.creatures.creatures;
@@ -31,7 +32,7 @@ test('the search: the hardest step the panel still wins at the share, the panel\
   assert.equal(needOf(0.6), 13);
 });
 
-test('every kit\'s maker turns its night to `ask.fair`: asked 60%, its first-time human loses clearly more than asked 95%', () => {
+slowTest('every kit\'s maker turns its night to `ask.fair`: asked 60%, its first-time human loses clearly more than asked 95%', () => {
   for (const [game, maker] of Object.entries(TIDES)) {
     const table = tableOf(game);
     const share = fair => {

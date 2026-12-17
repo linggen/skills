@@ -9,6 +9,7 @@ import { sim, humanBot, BOTS, jieyinOf, jieyinState, newGame, step, aim } from '
 import { levelDealt, levelAsked, ladderOf } from '../scripts/games/sadoushou.js';
 import { loadContent } from '../scripts/content.mjs';
 import { huiOrder } from '../scripts/rules/hui.mjs';
+import { slowTest } from './_slow.mjs';
 
 const at = (p) => new URL(`../${p}`, import.meta.url);
 const table = JSON.parse(readFileSync(at('worlds/jiuding/levels/sadoushou.json'), 'utf8'));
@@ -102,7 +103,7 @@ test('difficulty climbs with tier and plateaus at 1', () => {
   assert.equal(c, d, 'tier past 1 = 1');
 });
 
-test('the bot proof: every night won by the first-time human (no 结印) on at least half his tries, ≥ 75% overall; standing still loses', () => {
+slowTest('the bot proof: every night won by the first-time human (no 结印) on at least half his tries, ≥ 75% overall; standing still loses', () => {
   const TRIES = 4;
   let won = 0, all = 0;
   const rows = [];
@@ -199,7 +200,7 @@ const asProved = (l) => {
   return tide.withLeader(table, l.deal, LEADER, { open, tier: l.tier, seed: `tide-level|sadoushou|${l.i - 1}` });
 };
 
-test('every one of the twenty won as written (its `won`, replayed on the generator\'s own seeds, its 头目 laid as proved), and the squad never past its ceiling', () => {
+slowTest('every one of the twenty won as written (its `won`, replayed on the generator\'s own seeds, its 头目 laid as proved), and the squad never past its ceiling', () => {
   for (const l of LV.levels) {
     const won = Array.from({ length: LV.seeds }, (_, j) => tide.prove(table, asProved(l), `lv-prove|${j}`)).filter(Boolean).length;
     assert.equal(`${won}/${LV.seeds}`, l.won, `${l.i}`);

@@ -10,6 +10,7 @@ import { look, playTo, quest, VERBS } from '../scripts/rules.mjs';
 import { bossNight, shouchaoHosted, shouchaoRow, tonight } from '../scripts/rules/shouchao.mjs';
 import { TIDES } from '../scripts/games/tide.js';
 import { beastOpen } from '../scripts/rules/reveal.mjs';
+import { slowTest } from './_slow.mjs';
 
 const content = loadContent();
 const T = content.tasks.tasks.find((t) => t.shouchao);
@@ -62,7 +63,7 @@ test('the task row: no cooldown (the drawer deals it), the 主力 塔防 kits in
   assert.deepEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10].filter((n) => bossNight(C, n)), [4, 7, 10]);
 });
 
-test('240 nights ( tools/tide-prove.mjs walks 720): every layout distinct, the kits in turn, a 大妖 on the planned nights, beasts of his 回', () => {
+slowTest('240 nights ( tools/tide-prove.mjs walks 720): every layout distinct, the kits in turn, a 大妖 on the planned nights, beasts of his 回', () => {
   const s8 = at('09-qulao'); // 古八: every beast of the tide open
   const { nights } = run(s8, Number(process.env.TIDE_NIGHTS ?? 240));
   const sigs = nights.map((x) => x.sig);
@@ -82,7 +83,9 @@ test('240 nights ( tools/tide-prove.mjs walks 720): every layout distinct, the k
   const unmet = [...new Set(nights.flatMap((x) => x.kinds).filter((k) => !beastOpen(content, s8, k)))];
   assert.deepEqual(unmet, [], 'beasts of his 回 only');
   assert.ok(!nights.some((x) => x.kinds.some((k) => ['tianma', 'linghu', 'renyu'].includes(k))), '古九\'s beasts wait for 古九');
-  // His save's arc (古五, rows 1–3 won): night 4 is the first 大妖's.
+});
+
+test('his save\'s arc (古五, rows 1–3 won): night 4 is the first 大妖\'s', () => {
   const s5 = at('09-snow');
   const four = tonight(content, { ...s5, shouchao: { won: ['shouchao-1', 'shouchao-2', 'shouchao-3'], told: true } });
   assert.deepEqual([four.n, four.row?.id, four.boss], [4, 'shouchao-4', true]);

@@ -4,10 +4,10 @@
 // (party.json by_hui — Hanli: 「小队是人数跟剧情走」) and grows with them (party.json `roaming`): with a
 // party it is still lost now and then (≥ 10%) and seldom outlasted (≤ 20% ran dry). Met alone it holds
 // its band too, and is seldom outlasted alone either (≤ 20%).
-import test from 'node:test';
 import assert from 'node:assert/strict';
 import { content, FIGHTS, keyOf, rateOf, stateAt, TWO_PILLS } from '../tools/story-fights.mjs';
 import { partyFor } from '../scripts/rules/cards.mjs';
+import { slowTest } from './_slow.mjs';
 
 const BARE = [0.25, 0.68];
 const PILLED = [0.45, 0.88];
@@ -24,7 +24,7 @@ function holds(f, opts, who) {
 
 for (const f of FIGHTS.filter(f => f.pool)) {
   const party = partyFor(content, stateAt(f.at), {}).map(m => m.id);
-  test(`${f.name} (${f.at}${party.length ? ` · with ${party.join(' + ')}` : ''}): won about 45% bare, about 65% with two pills`, () => {
+  slowTest(`${f.name} (${f.at}${party.length ? ` · with ${party.join(' + ')}` : ''}): won about 45% bare, about 65% with two pills`, () => {
     const bare = holds(f, {}, party.length ? `with ${party.join(' + ')}` : 'alone');
     if (!party.length) return;
     assert.ok(bare.lost >= 0.1, `${keyOf(f)} with the party is lost ${pct(bare.lost)} — the beast must still win now and then`);

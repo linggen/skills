@@ -15,6 +15,7 @@ import { content, FIGHTS, keyOf, rateOf, setupOf, TWO_PILLS } from '../tools/sto
 import { ownRealm, partyKey, remeetFactor } from '../scripts/rules/cards.mjs';
 import { phaseScale } from '../scripts/state.mjs';
 import { cellsOf, firstHand, minOf, powerAt, REMEET, remeetRows } from '../tools/remeet.mjs';
+import { slowTest } from './_slow.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const scale = phaseScale(content).map(p => p.id);
@@ -117,7 +118,7 @@ test('no first meeting moves: every fight of 卷一 deals the same setup with th
 
 for (const f of remeetRows()) for (const c of cellsOf(firstHand(f.id), f.id).filter(x => !x.pinned || x.hand !== f.at)) {
   const g = remeetFactor(content, beast(f.id), c.L, c.party), who = c.party.length ? `with ${c.key}` : 'alone';
-  test(`${f.name} at ${c.hand} (level ${c.L}) ${who}: ×${g} — neither a walkover nor a wall${g !== 1 ? ', bare and with two pills' : ''}`, () => {
+  slowTest(`${f.name} at ${c.hand} (level ${c.L}) ${who}: ×${g} — neither a walkover nor a wall${g !== 1 ? ', bare and with two pills' : ''}`, () => {
     const at = { ...f, at: c.hand }, opts = { party: c.party };
     if (g === 1) assert.deepEqual(setupOf(at, opts), without(() => setupOf(at, opts)), `${keyOf(f)}: ×1, yet its setup moved`);
     const bare = rateOf(at, SEEDS, 0, 'lookahead', opts);

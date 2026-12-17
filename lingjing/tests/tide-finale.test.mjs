@@ -17,6 +17,7 @@ import * as gate from '../scripts/games/sadoushou/core.js';
 import { callLine, levelDealt as wallLevel } from '../scripts/games/shouqiang.js';
 import { dealtOf as gateLevel } from '../scripts/games/sadoushou/tide.js';
 import { jieyinCfg } from '../scripts/games/shoulu.js';
+import { slowTest } from './_slow.mjs';
 import { soonLine } from '../scripts/games/jieyin/helper.js';
 
 const content = loadContent();
@@ -77,7 +78,7 @@ test('the one place: finaleOf(task row, n) — the 大妖 on the boss nights, el
   for (const [g, maker] of Object.entries(TIDES)) for (const f of ['night', 'prove', 'withLeader', 'finaleOf']) assert.equal(typeof maker[f], 'function', `${g}.${f}`);
 });
 
-test('every night 1–40 on three saves ends on a 头目, or on the 大妖 on a boss night where a kit can bring one — and is won by the human-like hand with no 结印', () => {
+slowTest('every night 1–40 on three saves ends on a 头目, or on the 大妖 on a boss night where a kit can bring one — and is won by the human-like hand with no 结印', () => {
   let won = 0, plays = 0;
   for (const save of SAVES) {
     const { nights } = run(at(save), 40);
@@ -244,7 +245,7 @@ test('the pay: a night with a 头目 pays an ordinary night\'s, star for star (�
   assert.equal(night({ ...boss }, now, 3).result.boss, true);
 });
 
-test('each kit\'s `prove` wins made nights that end on a 头目, with no 结印; nothing done loses (守墙)', () => {
+slowTest('each kit\'s `prove` wins made nights that end on a 头目, with no 结印; nothing done loses (守墙)', () => {
   const sets = { h05: ['yezhu', 'zheng', 'longzhi'], h07: ['yezhu', 'zheng', 'longzhi', 'qiuyu', 'heyu'], h09: ['yezhu', 'zheng', 'longzhi', 'qiuyu', 'heyu', 'qique'] };
   for (const [game, maker] of Object.entries(TIDES)) {
     const table = tableOf(game);
@@ -261,7 +262,7 @@ test('each kit\'s `prove` wins made nights that end on a 头目, with no 结印;
   }
 });
 
-test('the stored twenty (levels/tide.json) are dealt with a 头目 laid on at dealing time: same sig, same stored deal, still won without 结印', () => {
+slowTest('the stored twenty (levels/tide.json) are dealt with a 头目 laid on at dealing time: same sig, same stored deal, still won without 结印', () => {
   const huiOf = (l) => l.hui;
   for (const game of Object.keys(TIDES)) {
     const table = tableOf(game), maker = TIDES[game];

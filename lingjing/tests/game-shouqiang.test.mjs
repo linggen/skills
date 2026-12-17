@@ -13,6 +13,7 @@ import { sourceHash } from '../tools/shouqiang/hash.mjs';
 import { playedTasks } from './played.mjs';
 import { storyCellOf } from '../scripts/story-cell.mjs';
 import { arcadeAt } from './arcade-at.mjs';
+import { slowTest } from './_slow.mjs';
 
 const at = (p) => new URL(`../${p}`, import.meta.url);
 // where the story plays a board: its cell in the levels table (scripts/story-cell.mjs) — [game, lv, scene, 回]
@@ -201,7 +202,7 @@ test('focus: a tap on a beast makes it the target; a dead or unknown one clears 
   assert.equal(setFocus(g, 99999), null);
 });
 
-test('balance: never picking loses on every opening line; random picks lose some; the sensible build wins every seed', () => {
+slowTest('balance: never picking loses on every opening line; random picks lose some; the sensible build wins every seed', () => {
   for (const line of LINES) {
     const lazy = run('lazy', line);
     assert.ok(lazy.every((r) => !r.won && r.wave <= 6), `lazy on ${line} reached waves ${lazy.map((r) => r.wave)}`);
@@ -217,7 +218,7 @@ test('balance: never picking loses on every opening line; random picks lose some
 
 // A first-time human (Hanli 10-20: 「感觉有点难」 at wave 2 with 125 of 1200 left): ~0.4 s late, a card that looks
 // good rather than the build list, rarely a focus tap. Today's tuning (「目前难度感觉还行」) must be winnable by it.
-test('balance for a human: the human-like bot wins most seeds, never near death early, and still feels it', () => {
+slowTest('balance for a human: the human-like bot wins most seeds, never near death early, and still feels it', () => {
   const human = run('human');
   const won = human.filter((r) => r.won && r.stars >= 1).length;
   assert.ok(won >= SEEDS.length * 0.75, `human won ${won}/${SEEDS.length}`);
@@ -227,7 +228,7 @@ test('balance for a human: the human-like bot wins most seeds, never near death 
 });
 
 // 《向僵尸开炮》's starting weapon: whichever line a first-timer opens with, level 1 is winnable with sensible play.
-test('balance per opening line: the sensible build and the human-like bot win level 1 on each of 剑阵, 火符, 雷符', () => {
+slowTest('balance per opening line: the sensible build and the human-like bot win level 1 on each of 剑阵, 火符, 雷符', () => {
   const SEEDS30 = Array.from({ length: 30 }, (_, i) => `p${i}`);
   for (const line of LINES) {
     const greedy = SEEDS30.map((seed) => sim(kit, level, BOTS.greedy, { seed, open: line }));
@@ -574,7 +575,7 @@ test('the range line holds in the 药园: a full game with talismans never hurts
   }
 });
 
-test('balance in the 药园: never setting a talisman loses; a first-timer wins L2 comfortably and L5 is a real fight', () => {
+slowTest('balance in the 药园: never setting a talisman loses; a first-timer wins L2 comfortably and L5 is a real fight', () => {
   const rate = (rs) => rs.filter((r) => r.won).length / rs.length;
   const target = [[0.95, 1], [0.75, 1], [0.55, 0.95], [0.45, 0.9]]; // 40 seeds; measured over 60: see games.md
   const got = [];
@@ -600,6 +601,10 @@ test('difficulty is one knob in the data on a 药园 level too: more beasts and 
   };
   const a = wave1(1), b = wave1(1.5);
   assert.ok(b.n > a.n && b.hp > a.hp, JSON.stringify({ a, b }));
+});
+
+slowTest('difficulty on a 药园 level bites: a first-timer wins less at 1.6', () => {
+  const l = lanes[1];
   const won = (k) => laneRun(l, 'human', 12, { difficulty: k }).filter((r) => r.won).length;
   assert.ok(won(1.6) < won(1), 'harder at 1.6');
 });
@@ -659,7 +664,7 @@ test('守白菜: a story row of 00-baicai — hens only, two waves, one pick of 
   for (const k of ['won', 'lost', 'wallLeft', 'kills', 'focus']) assert.ok(row.words[k].zh && row.words[k].en, k);
   assert.ok(row.teach.length && Object.keys(row.moments).every((m) => row.teach.includes(m)), 'every line the level\'s own: 银月 is not met yet');
 });
-test('守白菜, gentle: any card the first-timer takes wins; the sensible hand keeps the cabbage; taking none loses; about a minute', () => {
+slowTest('守白菜, gentle: any card the first-timer takes wins; the sensible hand keeps the cabbage; taking none loses; about a minute', () => {
   const row = kit.levels.find((l) => l.id === 'baicai');
   const S30 = Array.from({ length: 30 }, (_, i) => `bc${i}`);
   const go = (bot) => S30.map((seed) => sim(kit, row, BOTS[bot], { seed }));
@@ -718,7 +723,7 @@ test('抬鹿下山: a story row of 00-tailu — 野猪 down the two trails at th
 });
 // Hanli 10-22: 「难度可以稍微提高一点」 (守灶台, 706276b8) → 「好的」 for these too: 第二回 a touch harder than 守白菜 (30/30).
 // hpMul 2.2→2.6, the door 240→205 — the human hand 27/30 here (81% over 120 other seeds), ★ spread; it was 30/30 ★★★.
-test('抬鹿下山 (第二回): the human hand holds it nearly always, its stars spread; any card about as often; none loses', () => {
+slowTest('抬鹿下山 (第二回): the human hand holds it nearly always, its stars spread; any card about as often; none loses', () => {
   const row = kit.levels.find((l) => l.id === 'tailu');
   const S30 = Array.from({ length: 30 }, (_, i) => `bc${i}`);
   const go = (bot) => S30.map((seed) => sim(kit, row, BOTS[bot], { seed }));
@@ -736,7 +741,7 @@ test('抬鹿下山 (第二回): the human hand holds it nearly always, its stars
 /* 断肋 · 半个月的夜 (wm-xunye, 2026-10-28, Hanli: 「主力的意思是多用」 · 「气走经脉也少一点」): the half month of night watches on
    a broken rib, a defense beat — 第四回's board where 夺路 stood. The player's first 药园 lane board: 聚灵阵 and 剑符,
    野猪 only, every line the level's own (银月 asleep in the 木牌); harder than 兽潮's 药园 · 头一夜. */
-test('断肋 · 半个月的夜: a story row of wm-xunye — 野猪 only, 聚灵阵 and 剑符, off the 兽潮 and the ladder; a first-timer always holds it', async () => {
+test('断肋 · 半个月的夜: a story row of wm-xunye — 野猪 only, 聚灵阵 and 剑符, off the 兽潮 and the ladder', async () => {
   const row = kit.levels.find((l) => l.id === 'xunye');
   assert.equal(row.story, 'wm-xunye');
   const { tideRows } = await import('../scripts/rules/shouchao.mjs');
@@ -753,6 +758,10 @@ test('断肋 · 半个月的夜: a story row of wm-xunye — 野猪 only, 聚灵
   const hall = arcadeAt('xunye-duanlei')?.at;
   assert.ok(hall && hall.row.id === 'shouqiang' && hall.lv === 'xunye', 'the 游戏厅 opens it by id');
   assert.deepEqual(cellOf('xunye-duanlei'), ['shouqiang', 'xunye', 'wm-xunye', 'h05'], 'its cell places it');
+});
+
+slowTest('断肋 · 半个月的夜: a first-timer always holds it (20 bot games), the heroes alone never do', () => {
+  const row = kit.levels.find((l) => l.id === 'xunye');
   const human = laneRun(row, 'human', 20), lazy = laneRun(row, 'lazy', 4);
   assert.ok(human.every((r) => r.won), `a first-timer holds it: ${human.map((r) => r.stars).join('')}`);
   assert.ok(human.some((r) => r.stars < 3), 'but not always clean');

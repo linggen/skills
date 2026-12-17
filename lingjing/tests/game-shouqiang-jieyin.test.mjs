@@ -11,6 +11,7 @@ import { callLine, gateOpen, offerJieyin } from '../scripts/games/shouqiang.js';
 import { WORDS, offerSeals, shortOf, tiersOf } from '../scripts/games/jieyin/helper.js';
 import { COUNTER, REFERENCE_UNIT, spellOf } from '../scripts/games/jieyin/spellbook.js';
 import { poseOf } from '../scripts/games/jieyin/pose.js';
+import { slowTest } from './_slow.mjs';
 
 const at = (p) => new URL(`../${p}`, import.meta.url);
 const json = (p) => JSON.parse(readFileSync(at(p), 'utf8'));
@@ -154,7 +155,7 @@ test('no spell cast → the game is the game it was: the jieyin block changes no
 });
 
 // The sims (doc/games.md § 结印): `seals` = s a player takes to make a move once one may fly; `spell` the move.
-test('balance: spells shorten the 大妖\'s fight; without them the levels are still won; the hand rests ≥ 95% of a level', () => {
+slowTest('balance: spells shorten the 大妖\'s fight; without them the levels are still won; the hand rests ≥ 95% of a level', () => {
   const NIGHTS = Array.from({ length: 16 }, (_, i) => `q${i}`);
   const avg = (rs, f) => rs.reduce((s, r) => s + f(r), 0) / rs.length;
   // a level that takes no spell (`jieyin: false`, core.js castJieyin) is left out: 沂水's 鯥 falls to the book's sword alone
@@ -213,7 +214,7 @@ const withFetch = async (fn) => {
 
 // Hanli 10-21: 「用户结印失败, 或者不愿意使用摄像头, 塔防游戏也能正常完成, 不会影响剧情推进.」 Every level — the story's and
 // 兽潮's above all — is won by a first-timer with no 结印 at all; nothing in the hp assumes a cast.
-test('no 结印 at all: a first-timer still wins every level, story and 兽潮 rows first, in the normal band', () => {
+slowTest('no 结印 at all: a first-timer still wins every level, story and 兽潮 rows first, in the normal band', () => {
   const NIGHTS = Array.from({ length: 10 }, (_, i) => `nc${i}`);
   for (const lvl of kit.levels) {
     const won = NIGHTS.filter((seed) => sim(kit, lvl, BOTS.human, { seed, limit: 1500 }).won).length;

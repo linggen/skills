@@ -8,6 +8,7 @@ import { readFileSync } from 'node:fs';
 import { BEASTS, TOWERS, beastsOf, layLevel, offRoad, sim } from '../scripts/games/shoulu/core.js';
 import { ladderOf, leadSplit, levelAsked, levelAt, nextLv } from '../scripts/games/shoulu.js';
 import { tide } from '../scripts/games/shoulu/tide.js';
+import { slowTest } from './_slow.mjs';
 
 const reg = JSON.parse(readFileSync(new URL('../worlds/jiuding/games.json', import.meta.url), 'utf8'));
 const table = reg.games.find((g) => g.id === 'shoulu' && g.levels);
@@ -106,7 +107,7 @@ test('deterministic: the same ask deals the same night', () => {
   for (const { a, got } of sample.filter((_, i) => i % 9 === 0)) assert.deepEqual(tide.night(table, a), got);
 });
 
-test('the bot proof: the human hand wins every layout on most sim seeds (no 结印); nothing done loses', () => {
+slowTest('the bot proof: the human hand wins every layout on most sim seeds (no 结印); nothing done loses', () => {
   let all = 0, won = 0;
   const cells = {};
   for (const { hui, tier, boss, got } of sample) {

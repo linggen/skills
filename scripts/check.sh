@@ -15,6 +15,11 @@ export TZ=${CHECK_TZ:-UTC}
 # Test files run in parallel: node's default on CI (one runner per job); at most 3 at a time on a
 # dev machine, where agents run several of these checks at once (2026-12-11/12: three at a time drove
 # a 12-core Mac to load 80–127 and failed timing tests). CHECK_JOBS overrides either.
+# The slow bot sweeps (lingjing/tests/_slow.mjs: 兽潮 nights, balance by bot) run with SLOW=1 only. CI — the run every
+# push gets, and skills go out with a release batch — turns them on; the everyday run on the Mac leaves them off. Before a
+# release on the Mac: SLOW=1 ./scripts/check.sh (Hanli 2026-12-15 「不然你每次测试都跑一遍」; decided 2026-12-17).
+export SLOW=${SLOW:-$([ -n "${CI:-}" ] && echo 1 || echo 0)}
+
 jobs=${CHECK_JOBS:-$([ -n "${CI:-}" ] && echo "" || echo 3)}
 par=()
 [ -n "$jobs" ] && par=(--test-concurrency="$jobs")

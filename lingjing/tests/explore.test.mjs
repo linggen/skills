@@ -13,6 +13,7 @@ import { rankOf } from '../scripts/rules/cap.mjs';
 import { coverage, explore, keyOf, playBoard, readsOf, sweep } from '../tools/explore.mjs';
 import { resolve } from '../scripts/rules.mjs';
 import { TO_VALLEY, walk } from './prologue.mjs';
+import { slowTest } from './_slow.mjs';
 
 process.env.LINGJING_STAMINA_LIMIT ??= '0';
 const content = loadContent();
@@ -58,7 +59,7 @@ test('Layer 2: all-win, all-skip and lose-then-retry each end 卷一 clean, the 
   assert.ok(ranks[0].includes('h09:foundation:0'), '卷一 ends at 筑基');
 });
 
-test('Layer 2: fifty random players end 卷一 clean', () => {
+slowTest('Layer 2: fifty random players end 卷一 clean', () => {
   for (let seed = 1; seed <= 50; seed++) played('random', seed);
 });
 

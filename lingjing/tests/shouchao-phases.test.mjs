@@ -24,6 +24,7 @@ import * as wall from '../scripts/games/shouqiang/core.js';
 import * as furnace from '../scripts/games/shoulu/core.js';
 import * as gate from '../scripts/games/sadoushou/core.js';
 import * as run from '../scripts/games/sadou/core.js';
+import { slowTest } from './_slow.mjs';
 
 const content = loadContent();
 const T = content.tasks.tasks.find((t) => t.shouchao), C = T.shouchao, RUNGS = C.phases.rungs;
@@ -213,7 +214,7 @@ const TOL = 0.1; // as the story's boards (tests/td-story-climb.test.mjs): a run
 const shareAt = (game, j) => rungFair(C.phases, RUNGS[j])[game];
 const floorOf = (game, j, below) => below.filter((b) => shareAt(game, b.j) <= shareAt(game, j)).reduce((f, b) => (b.m > f.m ? b : f), { m: 0, j: null });
 
-test(`(d) measured, ${N} nights a kit a rung: the load never eases back, the human-like hand wins 6–9 in 10, standing still loses`, () => {
+slowTest(`(d) measured, ${N} nights a kit a rung: the load never eases back, the human-like hand wins 6–9 in 10, standing still loses`, () => {
   const report = [];
   for (const game of KITS) {
     const first = median(nightsAt(game, 0).map((x) => x.load)), below = [];
@@ -245,7 +246,7 @@ test(`(d) measured, ${N} nights a kit a rung: the load never eases back, the hum
   console.log(report.join('\n'));
 });
 
-test('(d) every hand-made row is at least as heavy as the typical night of each rung it may be dealt on (else it carries an `upto`)', () => {
+slowTest('(d) every hand-made row is at least as heavy as the typical night of each rung it may be dealt on (else it carries an `upto`)', () => {
   const kit = wallKit(content);
   // the errand's own night (the first row, retried until won: quests guan-shouchao) is the tide's first ever and kept as
   // written — the old count dealt it first too; it is dealt at the first rung only
