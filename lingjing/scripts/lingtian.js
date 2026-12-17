@@ -255,9 +255,10 @@ function feedList(ctx, lt, w, z) {
 /* Its skills (灵宠 P2, Look's `zheng.skills`, rules/lingtian.mjs decides each): a learned one with its 熟练, how far to the next, what it does
    now (the card's own words, battle-card.js sayEffect — never a second text), 训练 and 带上/带着; one not learned yet says the 层 it comes
    at. The head counts what it carries against its slots. Facts and labels; nothing about the beast in a sentence of ours. */
+/* A standing skill (no 入阵) is worded with its own label first (「舔伤：…」, "Licks wounds: …"): the row names it already, so the label goes. */
 function skillWords(ctx, s) {
   const said = sayEffect({ effect: s.effect, keywords: s.keywords }, { lang: ctx.lang });
-  return said.startsWith(`${s.name}：`) ? said.slice(s.name.length + 1) : said.replace(new RegExp(`^${s.name}: `, 'i'), '');
+  return s.keywords?.length ? said : said.replace(/^[^：:]+[：:]\s*/, '').replace(/^[a-z]/, (c) => c.toUpperCase());
 }
 function skillsHtml(ctx, w, z) {
   const list = z.skills ?? [];

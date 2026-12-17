@@ -245,8 +245,9 @@ export function wantsTarget(card, st) {
   if (card.effect?.damage != null || aimsAtRank(card)) return st.foe.board.length > 0;
   return false;
 }
-/* 锁, 吞 and 破法 point at one of its rank, never the beast itself (破法 on his own rank: not on the page yet). */
-const aimsAtRank = card => card?.effect?.chain != null || card?.effect?.swallow != null || card?.effect?.strip != null;
+/* 锁, 吞, 破法 and 定 point at one of its rank, never the beast itself (破法 on his own rank: not on the page yet). 定 in a hand card:
+   his 狰's 击石之音 (灵宠 P2). */
+const aimsAtRank = card => card?.effect?.chain != null || card?.effect?.swallow != null || card?.effect?.strip != null || card?.effect?.hold != null;
 /* A lift (加持) and 灵光 go on one of his own. */
 const lifts = card => card?.effect?.buff != null || card?.effect?.shield != null;
 
@@ -324,7 +325,9 @@ function firstTap(spot, st, catalog, offers = null) {
   const one = onlyOne(spot, offers);
   if (one) return one;
   if (spot.kind === 'hand') {
-    const card = catalog?.[st.you.hand[spot.index]];
+    const printed = catalog?.[st.you.hand[spot.index]];
+    // in his hands: his 狰 asks for an aim by the skills it carries (battle.js ownEffect), not by its printed row
+    const card = printed && { ...printed, effect: ownEffect(st.you, printed) };
     return wantsTarget(card, st) ? { pick: { from: 'hand', index: spot.index } } : { action: { kind: 'play', index: spot.index } };
   }
   if (spot.kind === 'mine') return { pick: { from: 'board', index: spot.index } };

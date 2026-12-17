@@ -367,7 +367,7 @@
           "feed": 2,
           "walk": 5,
           "max": 100,
-          "_why": "体魄: a root herb fed adds 2, a walk 5 — the hourly player who feeds its ~4 herbs and walks it once a day fills 100 in about a week. Its uses (the card's 血, how long it can 修行 before it sleeps) wait for P2 and will be derived there; nothing reads it in a fight yet."
+          "_why": "体魄: a root herb fed adds 2, a walk 5 — the hourly player who feeds its ~4 herbs and walks it once a day fills 100 in about a week. Its uses (the card's 血, how long it can 修行 before it sleeps) come later (P2, 2026-12-17, built the skills and left them) and will be derived there; nothing reads it in a fight yet."
         },
         "treat": {
           "exp_share": 0.5,

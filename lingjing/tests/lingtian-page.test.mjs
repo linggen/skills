@@ -485,6 +485,9 @@ test('the 狰 sheet lists its skills: learned with 熟练, a bar, its words, 训
   const zh = fieldHtml(ctxOf(lk), { sheet: { kind: 'zheng' } });
   assert.match(zh, /<b>火息<\/b><em>熟练 1\/5<\/em><small>入阵：打 1 点<\/small>/, '火息 in the card\'s own words');
   assert.match(zh, /<b>舔伤<\/b><em>熟练 1\/5<\/em><small>每轮回 1 血<\/small>/, 'the name is not said twice');
+  const en = fieldHtml(ctxOf(lk, 'en'), { sheet: { kind: 'zheng' } }); // the names are the save's language (Look's), the words the page's
+  assert.match(en, /<em>Practice 1\/5<\/em><small>\+1 HP each turn<\/small>/, 'nor in English');
+  assert.match(en, /<small>Its blow passes 1 armor<\/small>/);
 });
 
 test('训练 and 带上 go to the rules: a drill names its skill; 带上 adds to the carried set, 带着 takes it off — a refusal is the rules\' word', async (t) => {

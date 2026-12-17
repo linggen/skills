@@ -412,8 +412,8 @@ function skillsAt(content, z, rec, L, lang) {
 
 /* The 狰's card at a stage (build step 8): which row of cards.json it is (`card`, the stage's), its frame (rules/pin.mjs STAGE_PINS),
    the 攻/血 it stands at (the row's own plus the lift), and the lift itself — what `fightSetup` hands the fight as `you.lifts`
-   (battle.js bodyOf / effectOf read it): each 层 past the stage's first adds `card.per_ceng` (rounded). 体魄 → 血 waits for P2
-   (design-lingchong § 8). Nothing here is a number of its own: the table and the card row decide. */
+   (battle.js bodyOf / effectOf read it): each 层 past the stage's first adds `card.per_ceng` (rounded). 体魄 → 血 comes later
+   (design-lingchong § 8; P2 built the skills and left it). Nothing here is a number of its own: the table and the card row decide. */
 function cardAt(content, z, stage, L) {
   const row = stage ? (content.cards?.cards ?? []).find(c => c.id === stage.card) : null;
   if (!row) return {};

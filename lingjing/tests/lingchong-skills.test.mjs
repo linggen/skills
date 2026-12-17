@@ -221,3 +221,20 @@ test('one reader: only battle.js reads a lift\'s carried skills; rules/lingtian.
   const writers = files.filter(f => /lift\.skills\s*=/.test(read(f)));
   assert.deepEqual(writers.map(f => path.basename(f)), ['lingtian.mjs']);
 });
+
+test('the page\'s tap: a 狰 carrying 火息 or 击石之音 asks where (two foe bodies stand); carrying 五尾燎原 and 一角 it plays at once', async () => {
+  const { pickOf } = await import('../scripts/battle-card.js');
+  const body = id => ({ id, name: id, element: null, atk: 2, hp: 5, hpMax: 5, taunt: false, sick: false, struck: false });
+  const tapOn = (rec, carry) => {
+    const s = at(rec.tier, rec.step, { exp: HUGE, yaodan: rec.yaodan, carry });
+    const st = begin({ ...fightSetup(content, s, jingwei, START), seed: 'tap' }, catalog);
+    st.you.hand = [look(s).card]; st.you.mana = 9;
+    st.foe.board.push(body('a'), body('b'));
+    return pickOf(null, { kind: 'hand', index: 0 }, st, catalog, offers(st));
+  };
+  assert.deepEqual(tapOn({ tier: qi, step: 9, yaodan: 0 }, ['huoxi']), { pick: { from: 'hand', index: 0 } });
+  assert.deepEqual(tapOn({ tier: qi, step: 9, yaodan: 0 }, ['jishi']), { pick: { from: 'hand', index: 0 } });
+  const now = r => [r.action?.kind, r.action?.index, r.action?.target ?? null, r.pick ?? null];
+  assert.deepEqual(now(tapOn({ tier: foundation, step: 0, yaodan: 1 }, ['liaoyuan', 'jiaoci'])), ['play', 0, null, null]);
+  assert.deepEqual(now(tapOn({ tier: qi, step: 9, yaodan: 0 }, ['tianshang'])), ['play', 0, null, null], '舔伤 alone: as before');
+});
