@@ -146,6 +146,11 @@ permission:
     (a line saying you shared a picture today). It writes nothing else
     outside its folder.
 tools:
+  - name: RipeHerbs
+    description: Check the Mac account's field and offer newly ripe herbs to Yinyue.
+    cmd: "bash $SKILL_DIR/scripts/run-js.sh $SKILL_DIR/scripts/ripe-herbs.mjs"
+    tier: edit
+    reach: here
   - name: Look
     description: >-
       The game as it stands, as JSON — the scene, the place, the stage, `ask`,
