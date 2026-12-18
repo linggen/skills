@@ -85,28 +85,28 @@
     "zh": "三转回春丹",
     "en": "Three-turn mending pill"
    },
-   "art": "art/items/mend-pill.webp"
+   "art": "art/items/mend-pill-3.webp"
   },
   "mend-pill-2": {
    "name": {
     "zh": "二转回春丹",
     "en": "Two-turn mending pill"
    },
-   "art": "art/items/mend-pill.webp"
+   "art": "art/items/mend-pill-2.webp"
   },
   "huiqi-pill-2": {
    "name": {
     "zh": "二转回气丹",
     "en": "Two-turn qi-return pill"
    },
-   "art": "art/cards/huiqi.webp"
+   "art": "art/items/huiqi-pill-2.webp"
   },
   "huiqi-pill-3": {
    "name": {
     "zh": "三转回气丹",
     "en": "Three-turn qi-return pill"
    },
-   "art": "art/cards/huiqi.webp"
+   "art": "art/items/huiqi-pill-3.webp"
   }
  },
  "fights": [

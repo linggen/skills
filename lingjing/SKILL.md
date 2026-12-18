@@ -117,7 +117,7 @@ place:
   yinyue:
     # The story's moves are Ling's; the rest is hers too
     # (tests/withhold.test.mjs sorts every tool).
-    withhold: [Look, Resolve, Judge, Practice, Move, Trade, Lundao, Tame, Refine, Ring, Divine, Make, Enter, Leave, Build, Go, Reveal, Amend, Art, Meet, Quest, Show, Remember]
+    withhold: [Look, Resolve, Judge, Practice, Move, Trade, Lundao, Tame, Refine, Ring, Divine, Make, Enter, Leave, Build, Go, Reveal, Amend, Art, Meet, Quest, Show, Remember, RipeHerbs]
     text: >-
       You are inside Lingjing 《灵境》, the player's companion. Speak in the
       game's language, as yourself; Ling tells the world and makes the

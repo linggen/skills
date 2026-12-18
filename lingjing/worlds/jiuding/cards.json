@@ -2716,8 +2716,8 @@
         "guardMaster": 1
       },
       "_stage": "zheng",
-      "art": "art/lingtian/zheng/card-you.webp",
-      "art_source": "同 幼崽 的画，等 10b 画好各阶段再换 (rules/lingtian.mjs zheng.stages).",
+      "art": "art/lingtian/zheng/card-cheng.webp",
+      "art_source": "成年狰, 水墨淡彩, painted 2026-12-18 with this session's image tool after Hanli set that style. No outside source.",
       "_about": "灵田 · 狰 的 成年狰 阶段牌 (lingtian.json zheng.stages): no `from` — never dealt or collected as a card, it is the 狰's own face while it stands at this stage (rules/cards.mjs fightDeck)."
     },
     {
@@ -2736,8 +2736,8 @@
         "guardMaster": 2
       },
       "_stage": "zheng",
-      "art": "art/lingtian/zheng/card-you.webp",
-      "art_source": "同 幼崽 的画，等 10b 画好各阶段再换 (rules/lingtian.mjs zheng.stages).",
+      "art": "art/lingtian/zheng/card-lingshou.webp",
+      "art_source": "灵兽狰, 水墨淡彩, painted 2026-12-18 with this session's image tool after Hanli set that style. No outside source.",
       "_about": "灵田 · 狰 的 灵兽狰 阶段牌 (lingtian.json zheng.stages): no `from` — never dealt or collected as a card, it is the 狰's own face while it stands at this stage (rules/cards.mjs fightDeck)."
     },
     {
@@ -2756,8 +2756,8 @@
         "guardMaster": 2
       },
       "_stage": "zheng",
-      "art": "art/lingtian/zheng/card-you.webp",
-      "art_source": "同 幼崽 的画，等 10b 画好各阶段再换 (rules/lingtian.mjs zheng.stages).",
+      "art": "art/lingtian/zheng/card-guang.webp",
+      "art_source": "独角狰, 水墨淡彩, the 结丹 look Hanli accepted 2026-12-18, painted with this session's image tool. No outside source.",
       "_about": "灵田 · 狰 的 独角狰 阶段牌 (lingtian.json zheng.stages): no `from` — never dealt or collected as a card, it is the 狰's own face while it stands at this stage (rules/cards.mjs fightDeck)."
     },
     {

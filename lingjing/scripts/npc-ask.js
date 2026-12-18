@@ -20,7 +20,7 @@ export const NPC_TITLE = 'NPC对话';
 export const NPC_WITHHELD = ['AskUser', 'Reveal', 'Whisper', 'GenerateImage', 'Look', 'Progress', 'Story', 'Resolve', 'Judge', 'Practice', 'Move', 'Trade',
   'Lundao', 'Twenty', 'Qian', 'Tame', 'Refine', 'Ring', 'Divine', 'Lang', 'Make', 'Enter', 'Leave', 'Build', 'Restart', 'Go', 'Undo',
   'Unstick', 'Saves', 'Save', 'Load', 'Forget', 'Worlds', 'Travel', 'Amend', 'Art', 'Meet', 'Quest', 'Show', 'Remember', 'Guide', 'Verb', 'BookFile',
-  'BookChanges', 'AppTool'];
+  'BookChanges', 'AppTool', 'RipeHerbs'];
 
 /** Which allowance an error row says is spent. The site's refusal carries `error.limit: day | month` under the one code
     `monthly_cap_exceeded`; the engine's row keeps the code and the site's message, whose day wording is "Today's … allowance". */

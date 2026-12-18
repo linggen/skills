@@ -66,8 +66,13 @@ test('the table: one card row per stage, each with a frame in STAGE_PINS and a p
     assert.ok(fs.existsSync(path.join(ROOT, 'worlds/jiuding', row.art)), `${row.art} exists`);
     assert.equal(pinOf(content, row), STAGE_PINS[s.card]);
   }
-  // Until 10b paints the others every stage wears the grey Q版 portrait — each row's `art` is the one place that maps stage → picture.
-  assert.deepEqual([...new Set(FAMILY.map(id => catalog[id].art))], ['art/lingtian/zheng/card-you.webp']);
+  // Each stage wears its own picture. The 幼崽 stays the grey portrait; 成年 · 灵兽 · 独角生光 are the 水墨淡彩 stages.
+  assert.deepEqual(FAMILY.map(id => catalog[id].art), [
+    'art/lingtian/zheng/card-you.webp',
+    'art/lingtian/zheng/card-cheng.webp',
+    'art/lingtian/zheng/card-lingshou.webp',
+    'art/lingtian/zheng/card-guang.webp',
+  ]);
   assert.ok(FAMILY.slice(1).every(id => !catalog[id].from?.length), 'a stage row is no way to have a card');
   assert.deepEqual(content.cards.cards.filter(c => c._stage).map(c => c.id), FAMILY.slice(1), 'the later stages are marked `_stage` (content lint and provenance exempt them)');
   // The tame at wm-yaoyuan hands the 幼 card and only it; the book lists the 狰 once.

@@ -10,8 +10,8 @@ import { sayEffect } from './battle-card.js';
 /* The herbs the field has painted sprites for (art/lingtian/herbs/<item id>.webp; the folder is claimed whole by
    tools/art-packs.mjs and tests/lingtian-page.test.mjs keeps this list equal to it). Any other herb stands as its item's own
    painted picture (`art/items/<id>.webp`, the brief's `art`). */
-export const HERB_SPRITES = ['aicao', 'baimaogen', 'banxia', 'bohe', 'cangzhu', 'chaihu', 'cheqiancao', 'chonglou', 'fuling', 'ginseng', 'heshouwu',
-  'huangjing', 'jiucai', 'lingzhi', 'lugen', 'luobo', 'pugongying', 'shanyao', 'shihu', 'yuanzhi', 'zisu'];
+export const HERB_SPRITES = ['aicao', 'baimaogen', 'baishao', 'banxia', 'bohe', 'cangzhu', 'chaihu', 'cheqiancao', 'chiyanghua', 'chonglou', 'danshen', 'dongchongxiacao', 'fuling', 'gancao', 'ginseng', 'gouqi', 'hanyulan', 'heshouwu',
+  'huangjing', 'huangqi-gen', 'jiaogulan', 'jinxianlian', 'jiucai', 'jiujiechangpu', 'juhua', 'lancao', 'lingzhi', 'longxu-cao', 'lugen', 'luobo', 'mohanlian', 'pugongying', 'qinglingzhu', 'rougui', 'roucongrong', 'shanyao', 'shihu', 'songmo', 'songzhen', 'tianma-jing', 'wumei', 'xirangshen', 'xuanbingcao', 'xuejie', 'xuelian', 'yuanzhi', 'yuzhu', 'zhuguo', 'zhuye', 'zisu'];
 /* A broad picture drawn smaller so it sits inside its bed. */
 const FIT = { lingzhi: 0.78, fuling: 0.8 };
 /* The 狰's painted frames (art/lingtian/zheng/<name>.webp), by pose: lingtian-zheng.js plays them. */

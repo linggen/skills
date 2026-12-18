@@ -521,7 +521,8 @@
         "zh": "二转聚气丹",
         "en": "Two-turn qi-gathering pill"
       },
-      "art": "art/items/qi-pill.webp",
+      "art": "art/items/qi-pill-2.webp",
+      "art_source": "Painted 2026-12-18, 水墨淡彩, this session's image tool: a pale pill, two gold rings, in a dish. No outside source.",
       "about": {
         "zh": "丹房角上那口旁炉炼的聚气丹，青白，两道纹。头尾的武火下足了，中间的文火守住了。",
         "en": "A qi-gathering pill from the side furnace in the corner of the pill house, pale, two rings. Strong fire at both ends, gentle fire held in the middle."
@@ -1929,7 +1930,7 @@
         "zh": "三转聚气丹",
         "en": "Three-turn qi-gathering pill"
       },
-      "art": "art/items/qi-pill.webp",
+      "art": "art/items/qi-pill-3.webp",
       "about": {
         "zh": "饭桶吐出来的聚气丹，青白透亮，三道纹。纹缝里刻着两个米粒大的字：聚气；底下一行更小的。",
         "en": "A qi-gathering pill out of the Rice Bucket, clear and pale, three rings. Two rice-grain characters in the grooves: Gather Qi; and a smaller line."
@@ -1943,7 +1944,7 @@
         "table": "pill"
       },
       "_about": "Free play's 饭桶 (worlds/jiuding/fantong.json, Hanli 2026-10-15): 古七: 隔上好几个月，才蹦出一颗三道四道的 — the rare draw of the 聚气丹 方子. 15% of the layer (balance.json pills, 三转), between the market one (5%) and the nine-turn (30%); never sold.",
-      "art_source": "The 聚气丹's picture."
+      "art_source": "Painted 2026-12-18, 水墨淡彩, this session's image tool: a pale pill, three gold rings, in a dish. No outside source."
     },
     {
       "id": "mend-pill-3",
@@ -1956,7 +1957,7 @@
         "zh": "三转回春丹",
         "en": "Three-turn mending pill"
       },
-      "art": "art/items/mend-pill.webp",
+      "art": "art/items/mend-pill-3.webp",
       "about": {
         "zh": "饭桶吐出来的回春丹，三道纹，一股豆腥气，回口一点甜。纹缝里刻着两个字：回春；底下一行小字。",
         "en": "A mending pill out of the Rice Bucket, three rings, a smell of beans and a sweet aftertaste. In the grooves: Spring Returns; and a line of small print."
@@ -1970,7 +1971,7 @@
         "table": "pill"
       },
       "_about": "Free play's 饭桶 (worlds/jiuding/fantong.json, Hanli 2026-10-15): 古七's 回春丹 方子, its rare draw. 15% of the layer (balance.json pills, 三转); never sold.",
-      "art_source": "The 回春丹's picture."
+      "art_source": "Painted 2026-12-18, 水墨淡彩, this session's image tool: a green pill, three gold rings, in a dish. No outside source."
     },
     {
       "id": "mend-pill-2",
@@ -1984,7 +1985,7 @@
         "zh": "二转回春丹",
         "en": "Two-turn mending pill"
       },
-      "art": "art/items/mend-pill.webp",
+      "art": "art/items/mend-pill-2.webp",
       "about": {
         "zh": "田里的草炼的回春丹，两道纹，一股青草气。药铺柜台上的是一转，它多一道。",
         "en": "A mending pill from the field's herbs, two rings, a green smell. The shop's is one-turn; this has one more."
@@ -1998,7 +1999,7 @@
         "table": "pill"
       },
       "_about": "灵田's 饭桶 door (build step 7, rules/fantong-field.mjs): a pill only a pot of field herbs gives (`only: 'field-pot'` keeps it out of the ordinary pool); the 年份 → 转 table (fantong.json field.zhuan) is why it exists. Never sold.",
-      "art_source": "The 回春丹's picture."
+      "art_source": "Painted 2026-12-18, 水墨淡彩, this session's image tool: a green pill, two gold rings, in a dish. No outside source."
     },
     {
       "id": "huiqi-pill-2",
@@ -2012,7 +2013,7 @@
         "zh": "二转回气丹",
         "en": "Two-turn qi-return pill"
       },
-      "art": "art/cards/huiqi.webp",
+      "art": "art/items/huiqi-pill-2.webp",
       "about": {
         "zh": "田里的草炼的回气丹，两道纹。丹田空了吞一颗，灌回来的比一转的多。",
         "en": "A qi-return pill from the field's herbs, two rings. One when the dantian runs dry; it refills more than the one-turn."
@@ -2026,7 +2027,7 @@
         "table": "pill"
       },
       "_about": "灵田's 饭桶 door (build step 7, rules/fantong-field.mjs): a pill only a pot of field herbs gives (`only: 'field-pot'` keeps it out of the ordinary pool); the 年份 → 转 table (fantong.json field.zhuan) is why it exists. Never sold.",
-      "art_source": "The 回气丹's picture."
+      "art_source": "Painted 2026-12-18, 水墨淡彩, this session's image tool: a pale pill, two gold rings, in a dish. No outside source."
     },
     {
       "id": "huiqi-pill-3",
@@ -2040,7 +2041,7 @@
         "zh": "三转回气丹",
         "en": "Three-turn qi-return pill"
       },
-      "art": "art/cards/huiqi.webp",
+      "art": "art/items/huiqi-pill-3.webp",
       "about": {
         "zh": "百年的草炼的回气丹，三道纹。丹田空了吞一颗，一口灵力灌回来满满一缸。",
         "en": "A qi-return pill from hundred-year herbs, three rings. One when the dantian runs dry, and the vat comes back full."
@@ -2054,7 +2055,7 @@
         "table": "pill"
       },
       "_about": "灵田's 饭桶 door (build step 7, rules/fantong-field.mjs): a pill only a pot of field herbs gives (`only: 'field-pot'` keeps it out of the ordinary pool); the 年份 → 转 table (fantong.json field.zhuan) is why it exists. Never sold.",
-      "art_source": "The 回气丹's picture."
+      "art_source": "Painted 2026-12-18, 水墨淡彩, this session's image tool: a pale pill, three gold rings, in a dish. No outside source."
     },
     {
       "id": "cuisheng-pill",
@@ -2069,7 +2070,7 @@
         "zh": "颗",
         "en": "pill"
       },
-      "art": "art/items/qi-pill.webp",
+      "art": "art/items/cuisheng-pill.webp",
       "about": {
         "zh": "田里的草在饭桶里偶尔滚出来的一颗小丹，青里透金。撒在一垄地上，那垄的草能长一个年份。",
         "en": "Now and then the Rice Bucket rolls out a small green-gold pill from field herbs. Scattered on a patch, it lifts the herb there one age."
@@ -2080,7 +2081,7 @@
       },
       "sold": [],
       "_about": "灵田's 催生丹 (design.md § The upgrade system: lifts one planted herb a 年份). Only a pot of field herbs gives it (fantong.json field.cuisheng); never sold. Its use on a patch is NOT built (a later step: a lingtian action).",
-      "art_source": "The 聚气丹's picture."
+      "art_source": "Painted 2026-12-18, 水墨淡彩, this session's image tool: a small green-gold pill, one gold ring, in a dish. No outside source."
     },
     {
       "id": "baina-dai",

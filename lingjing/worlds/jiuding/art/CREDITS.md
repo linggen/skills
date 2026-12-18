@@ -297,6 +297,10 @@ edge fringe and some tail counts are to be checked when the stages are painted).
 portrait, the Q版 picture Hanli chose in the prototype's second round, kept exactly as painted (the woodcut `zheng.webp` is the wild
 狰's). Everything else re-encoded with cwebp at the size the small games' sprites use (q 76, alpha 70; grounds q 80), 3.6 MB to 2.5 MB. No outside source.
 
+2026-12-18, 10b in 水墨淡彩 (Hanli: 「图片风格是水墨淡彩」, after he accepted a 结丹 sample): `zheng/card-cheng.webp` (成年, short pale horn), `zheng/card-lingshou.webp` (灵兽), `zheng/card-guang.webp` (独角生光, the accepted sample). Herb sprites started the same day, keyed off a flat magenta ground. The 29 that were missing now have their own pictures: longxu-cao, songmo, gouqi, juhua, zhuye, wumei, rougui, gancao, baishao, lancao, danshen, huangqi-gen, xuelian, jiujiechangpu, yuzhu, songzhen, mohanlian, zhuguo, roucongrong, jinxianlian, jiaogulan, dongchongxiacao, xuejie, tianma-jing, hanyulan, qinglingzhu, xuanbingcao, chiyanghua, xirangshen. Painted with this session's image tool. No outside source.
+
+The same day, the field cub's ten frames were repainted in that wash and keyed off magenta (`zheng/walk1`–`walk4`, `sit1`, `sit2`, `eat`, `roll`, `sleep`, `bristle`): one short horn, five tails, sit2 a turned pose rather than a flip of sit1, the four walks different strides. Item pictures for the pills that had been borrowing a one-turn face: `items/cuisheng-pill.webp` (green-gold, one ring), `qi-pill-2.webp` and `qi-pill-3.webp` (pale, two and three rings), `mend-pill-2.webp` and `mend-pill-3.webp` (green, two and three), `huiqi-pill-2.webp` and `huiqi-pill-3.webp` (pale, two and three). No written characters. The one-turn faces, and 九转聚气丹, 九转回春丹 and 仙丹, are unchanged.
+
 ## Sounds
 
 `worlds/jiuding/sound/deer/` — the old 射鹿 board's sound effects (CC0: Kenney, artisticdude, ezwa / qubodup, Jan Schupke)
