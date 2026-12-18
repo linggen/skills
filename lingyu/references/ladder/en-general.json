@@ -58,7 +58,7 @@
             },
             {
               "who": "Maya",
-              "text": "I've seen a big one. I saw it in Chicago in 2019."
+              "text": "I've seen a bigger one. I saw it in Chicago in 2019."
             },
             {
               "who": "Dan",
@@ -66,7 +66,7 @@
             },
             {
               "who": "Maya",
-              "text": "I stayed inside. I've never been so bored!"
+              "text": "I stayed inside all day. I was so bored!"
             },
             {
               "who": "Dan",
@@ -83,7 +83,7 @@
               "I saw a big storm in 2019."
             ],
             "swap": [
-              "I've never tried skiing. Swap in: made a snowman; been to Boston."
+              "I've never skied. Swap in: I've never made a snowman; been to Boston."
             ],
             "spot": [
               {
