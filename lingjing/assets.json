@@ -137,15 +137,15 @@
     },
     {
       "path": "worlds/jiuding/art/games/fighter/laojing.json",
-      "sha256": "587d1d4a12c1484c290ad8786f6a3db59608ec6fd8eefb5f394dd6068d6dcbcc",
-      "size": 4772,
+      "sha256": "b2bbe7119865ad5e020c92323978774ceeadd7f2870de6b6069d19619cddb943",
+      "size": 4769,
       "pack": "ch-01-ji",
       "order": 20
     },
     {
       "path": "worlds/jiuding/art/games/fighter/laojing.webp",
-      "sha256": "6efa92a00497f19c1b231953d4237c97cf7f57f81db5219d2122fa593f9e008b",
-      "size": 371000,
+      "sha256": "baab4a2f48bb6f89ecbfe4b6b3bce9ecd538ec8330581266ad5c516e6e1acccf",
+      "size": 303322,
       "pack": "ch-01-ji",
       "order": 20
     },
