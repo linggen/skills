@@ -903,3 +903,29 @@ test('the voice gone and asked for again: what of her text side never reached he
   assert.equal(t.told().length, 1);
   assert.ok(t.told()[0].startsWith(question.text), t.told()[0]);
 });
+
+test('a reply with no question in it does not ask the card: their "yes" after it answers nothing, and the card is asked again (seen 2026-12-18: "It\'s already done.")', async () => {
+  const t = await talking();
+  t.begins('r1', 'Hello.');
+  t.done();
+  await settle();
+  t.talks.tells([item('card-11', 'question', 'tell', 'needs their yes: "Edit notes.txt" (card-11)')]);
+  await settle();
+  await t.room.at(1000);
+  assert.equal(t.told().length, 1, 'the card is told once, as its question');
+  t.begins('r2', "It's already done.");
+  t.sound(3);
+  t.done();
+  await t.room.at(6000);
+  assert.equal(t.told().length, 2, 'the question is told again');
+  assert.ok(t.told()[1].includes('card-11'), t.told()[1]);
+  t.begins('r3', 'May I edit notes.txt?');
+  t.sound(3);
+  t.done();
+  await t.room.at(2000);
+  t.student('Yes.');
+  await settle();
+  const ling = t.talks.state.thread.filter(l => l.who === 'ling');
+  assert.deepEqual(ling.map(l => l.asks), [undefined, undefined, 'card-11'], 'only the line that asked it is marked (cut by their "yes", its question still asked)');
+  assert.equal(ling[1].text, "It's already done.");
+});
