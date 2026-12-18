@@ -643,7 +643,7 @@ function floorSvg(a0, z0, pits, B) {
   let from = a0;
   const pieces = [];
   for (const p of cuts) { if (p.x > from) pieces.push([from, p.x]); from = Math.max(from, p.x + p.w); }
-  pieces.push([from, z0]);
+  if (from < z0) pieces.push([from, z0]); // a pit running past the end leaves no ground after it
   return pieces.map(([a, b]) => `<rect class="g-dash-ground" x="${fmt(a)}" y="${GROUND}" width="${fmt(b - a)}" height="${B - GROUND}"/>`
     + `<rect class="g-dash-ground-low" x="${fmt(a)}" y="${GROUND + 16}" width="${fmt(b - a)}" height="${B - GROUND - 16}"/>`
     + `<rect class="g-dash-lip" x="${fmt(a)}" y="${GROUND}" width="${fmt(b - a)}" height="4"/>`

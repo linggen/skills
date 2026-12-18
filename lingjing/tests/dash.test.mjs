@@ -706,3 +706,19 @@ test('no two courses are one course moved along the beat', () => {
     seen.set(shape, L.id);
   }
 });
+
+test('no level draws a rect of negative size, from its start to its end (yufeng-7/8: a pit past the view\'s end, 2026-12-18)', () => {
+  for (const L of ladder) {
+    let s = d.newGame('t', 1, { levels: [L] }), t = 0;
+    for (;;) {
+      const bad = d.html(s).match(/<rect[^>]*(width|height)="-[0-9.]+"/);
+      assert.equal(bad, null, `${L.id} at ${t} ms: ${bad?.[0]}`);
+      if (s.won || t >= 200000) break;
+      for (let k = 0; k < 25 && !s.won; k++) {
+        const a = perfect(s);
+        if (a?.hold) s = d.act(s, { g: 'hold' }).state; else if (a?.release) s = d.act(s, { g: 'release' }).state;
+        s = d.tick(s, 10); t += 10;
+      }
+    }
+  }
+});
