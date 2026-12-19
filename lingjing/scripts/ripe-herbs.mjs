@@ -60,7 +60,7 @@ export function offerRipe({ dir, now = new Date(), post }) {
       counts.set(name, (counts.get(name) ?? 0) + 1);
     }
     const text = `灵田可收获：${[...counts].map(([name, n]) => `${name} ${n} 块`).join('，')}。他还没看到。`;
-    if (!post({ app: 'lingjing', text, keep: untilNight(now) })) return { status: 'post-failed' };
+    if (!post({ app: 'lingjing', text, keep: untilNight(now), news: true })) return { status: 'post-failed' };
     state.lingtian.told_ripe = { ...told, ...Object.fromEntries(ripe.map(({ i, patch }) => [i, patch.planted_at])) };
     writeAtomic(file, stateText(state));
     return { status: 'offered', patches: ripe.length };
