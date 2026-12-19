@@ -1270,7 +1270,25 @@
             "As far as I can tell",
             "It appears to be"
           ],
-          "check": "Give a cautious opinion about a change in your daily routine and explain its limits."
+          "check": "Give a cautious opinion about a change in your daily routine and explain its limits.",
+          "scene": {"place": "an office meeting", "people": ["Maya", "Dan"], "task": "assess a trial schedule without overclaiming"},
+          "dialogue": [
+            {"who": "Maya", "text": "How is the later start working for the team so far?"},
+            {"who": "Dan", "text": "It seems to help, though it's only been a week."},
+            {"who": "Maya", "text": "Afternoons tend to be quieter when I'm here."},
+            {"who": "Dan", "text": "To some extent, yes, but the client calls still interrupt us."},
+            {"who": "Maya", "text": "Arguably, we need more feedback first."},
+            {"who": "Dan", "text": "Agreed. Let's ask the team about the trade-offs."},
+            {"who": "Maya", "text": "I'll send a survey; let's review it next month."}
+          ],
+          "practice": {
+            "repeat": ["It seems to help with focus.", "The afternoon tends to be quieter."],
+            "swap": ["The bus tends to be crowded. Swap in: the train; the ferry."],
+            "spot": [{"said": "The bus tends be crowded.", "better": "The bus tends to be crowded."}],
+            "translate": [{"zh": "这似乎有助于集中注意力。", "en": "It seems to help with focus."}, {"zh": "在某种程度上，这有帮助。", "en": "To some extent, this helps."}],
+            "questions": ["What seems to help your routine?", "What are the limits of your observation?"]
+          },
+          "game": ["Hedge a claim about your commute.", "Give a cautious view and a limit."]
         },
         {
           "id": "c1-02",
@@ -1302,7 +1320,25 @@
             "On the whole",
             "Getting back to work"
           ],
-          "check": "Describe a recent trip or workday, qualify one point, and move on to another topic."
+          "check": "Describe a recent trip or workday, qualify one point, and move on to another topic.",
+          "scene": {"place": "a team meeting after a conference", "people": ["Priya", "Kevin"], "task": "summarize the trip"},
+          "dialogue": [
+            {"who": "Priya", "text": "How was the conference?"},
+            {"who": "Kevin", "text": "By and large, it went well; we met potential partners."},
+            {"who": "Priya", "text": "Were the sessions useful?"},
+            {"who": "Kevin", "text": "Most were. That said, a few were too general."},
+            {"who": "Priya", "text": "What about following up with them?"},
+            {"who": "Kevin", "text": "As for follow-up, I'll send notes and suggest a call."},
+            {"who": "Priya", "text": "Good. Let's review their replies next week."}
+          ],
+          "practice": {
+            "repeat": ["By and large, the trip went well.", "That said, some sessions were too general."],
+            "swap": ["As for the trip, I'll send a summary. Swap in: the meeting; the event."],
+            "spot": [{"said": "By and largely, the trip went well.", "better": "By and large, the trip went well."}],
+            "translate": [{"zh": "总的来说，会议很顺利。", "en": "By and large, the conference went well."}, {"zh": "话虽如此，有些环节太笼统了。", "en": "That said, some sessions were too general."}],
+            "questions": ["How did a recent event go overall?", "What qualification would you add?" ]
+          },
+          "game": ["Summarize a trip, then qualify it.", "Shift topics with as for."]
         },
         {
           "id": "c1-03",
@@ -1334,7 +1370,25 @@
             "I wouldn't be so busy now",
             "Things would be different now"
           ],
-          "check": "Describe a past choice and imagine how your life would be different now if you'd chosen otherwise."
+          "check": "Describe a past choice and imagine how your life would be different now if you'd chosen otherwise.",
+          "scene": {"place": "a cafe near work", "people": ["Ana", "Jo"], "task": "reflect on housing choices"},
+          "dialogue": [
+            {"who": "Ana", "text": "How is your commute since you moved?"},
+            {"who": "Jo", "text": "If I'd rented near work, I'd have more time now."},
+            {"who": "Ana", "text": "But you have a garden."},
+            {"who": "Jo", "text": "True. If I'd chosen downtown, I wouldn't have it now."},
+            {"who": "Ana", "text": "If I'd moved farther out, I'd pay less rent now."},
+            {"who": "Jo", "text": "Would you move now?"},
+            {"who": "Ana", "text": "Maybe. For now, I value being close to work."}
+          ],
+          "practice": {
+            "repeat": ["If I'd rented nearby, I'd have more time now.", "If I'd moved, I'd pay less now."],
+            "swap": ["If I'd moved, I'd have a garden now. Swap in: a garage; a balcony."],
+            "spot": [{"said": "If I'd moved, I would lived closer now.", "better": "If I'd moved, I would live closer now."}],
+            "translate": [{"zh": "如果当时租得近些，我现在会有更多时间。", "en": "If I'd rented nearby, I'd have more time now."}, {"zh": "如果当时搬了家，我现在会付更少房租。", "en": "If I'd moved, I'd pay less rent now."}],
+            "questions": ["Which choice matters now?", "What would differ today?"]
+          },
+          "game": ["Change a past choice.", "Imagine another home today."]
         },
         {
           "id": "c1-04",
@@ -1366,7 +1420,25 @@
             "It was yesterday that",
             "What surprised me was"
           ],
-          "check": "Tell me what you most need this week and emphasise one reason for a recent delay."
+          "check": "Tell me what you most need this week and emphasise one reason for a recent delay.",
+          "scene": {"place": "a meeting with a manager", "people": ["Carla", "Sam"], "task": "explain a delay and prioritize support"},
+          "dialogue": [
+            {"who": "Sam", "text": "Why was the proposal late?"},
+            {"who": "Carla", "text": "It was the missing figures that held us up, not the writing."},
+            {"who": "Sam", "text": "I see. Are the figures ready for the next draft?"},
+            {"who": "Carla", "text": "Yes. What I need now is a quiet hour to check them."},
+            {"who": "Sam", "text": "Would moving your call give you enough time?"},
+            {"who": "Carla", "text": "It would. What matters most is sending accurate numbers."},
+            {"who": "Sam", "text": "Agreed. I'll update the client."}
+          ],
+          "practice": {
+            "repeat": ["What I need is a quiet hour.", "It was the missing figures that held us up."],
+            "swap": ["What I need is a quiet hour. Swap in: a clear deadline; a second review."],
+            "spot": [{"said": "What I need a quiet hour.", "better": "What I need is a quiet hour."}],
+            "translate": [{"zh": "我需要的是一个安静的小时。", "en": "What I need is a quiet hour."}, {"zh": "耽误我们的是缺失的数据。", "en": "It was the missing figures that held us up."}],
+            "questions": ["What do you need most this week?", "What caused a recent delay?"]
+          },
+          "game": ["Highlight one priority.", "Emphasize the cause of a delay."]
         },
         {
           "id": "c1-05",
@@ -1398,7 +1470,25 @@
             "find out more",
             "obtain more information"
           ],
-          "check": "Explain a decision you've made, then describe delaying a plan in casual and more formal words."
+          "check": "Explain a decision you've made, then describe delaying a plan in casual and more formal words.",
+          "scene": {"place": "an office", "people": ["Kevin", "Maya"], "task": "request a delay"},
+          "dialogue": [
+            {"who": "Kevin", "text": "The figures aren't ready. Can we put off the meeting?"},
+            {"who": "Maya", "text": "Probably, but let's find out when the client is free."},
+            {"who": "Kevin", "text": "Have we made a decision on the agenda?"},
+            {"who": "Maya", "text": "Not yet. Let's reach an agreement before we write."},
+            {"who": "Kevin", "text": "How should I phrase the email?"},
+            {"who": "Maya", "text": "Try, 'We'd like to postpone the meeting until Friday.'"},
+            {"who": "Kevin", "text": "Good. I'll ask whether Friday suits them."}
+          ],
+          "practice": {
+            "repeat": ["Let's put off the meeting.", "We'd like to postpone the meeting."],
+            "swap": ["Let's put off the meeting. Swap in: the trip; the appointment."],
+            "spot": [{"said": "We've done a decision about the meeting.", "better": "We've made a decision about the meeting."}],
+            "translate": [{"zh": "我们决定推迟会议。", "en": "We've decided to postpone the meeting."}, {"zh": "我们先弄清楚他们什么时候有空。", "en": "Let's find out when they're free."}],
+            "questions": ["What decision have you made?", "How would you request a delay formally?"]
+          },
+          "game": ["Say it casually, then formally.", "Pair a verb with decision or agreement."]
         },
         {
           "id": "c1-06",
@@ -1430,7 +1520,25 @@
             "hardly surprising",
             "far from simple"
           ],
-          "check": "Describe a time a plan didn't go well, using understatement or emphasis to explain how it felt."
+          "check": "Describe a time a plan didn't go well, using understatement or emphasis to explain how it felt.",
+          "scene": {"place": "a rental office", "people": ["Jo", "Dan"], "task": "discuss a disruptive repair"},
+          "dialogue": [
+            {"who": "Jo", "text": "The repair crew arrived at six this morning without warning."},
+            {"who": "Dan", "text": "That's hardly ideal. Did they at least fix the heater?"},
+            {"who": "Jo", "text": "Not yet. They left the window open, so it's not exactly warm."},
+            {"who": "Dan", "text": "I'm sorry. Our notice system is far from perfect."},
+            {"who": "Jo", "text": "I understand, but I need a reliable time for the visit."},
+            {"who": "Dan", "text": "I'll confirm a time and call before they return."},
+            {"who": "Jo", "text": "Thank you. Notice would make a difference."}
+          ],
+          "practice": {
+            "repeat": ["That's hardly ideal.", "The notice system is far from perfect."],
+            "swap": ["The timing is hardly ideal. Swap in: the location; the schedule."],
+            "spot": [{"said": "The timing is hardly ideally.", "better": "The timing is hardly ideal."}],
+            "translate": [{"zh": "这个时间安排并不理想。", "en": "The timing is hardly ideal."}, {"zh": "通知系统远非完美。", "en": "The notice system is far from perfect."}],
+            "questions": ["When was your timing hardly ideal?", "What was far from perfect?"]
+          },
+          "game": ["Understate a bad surprise.", "Describe a flawed plan with far from."]
         },
         {
           "id": "c1-07",
@@ -1462,7 +1570,25 @@
             "It could have gone wrong",
             "I should have called"
           ],
-          "check": "Describe a recent choice, what could have happened, and something you should have done."
+          "check": "Describe a recent choice, what could have happened, and something you should have done.",
+          "scene": {"place": "after a community dinner", "people": ["Priya", "Ben"], "task": "review the dinner"},
+          "dialogue": [
+            {"who": "Priya", "text": "Dinner went well, but the food arrived late."},
+            {"who": "Ben", "text": "Their driver might have got lost."},
+            {"who": "Priya", "text": "I should have confirmed delivery with the caterer."},
+            {"who": "Ben", "text": "I'd have called, but I didn't know they were late."},
+            {"who": "Priya", "text": "Thanks for bringing extra plates!"},
+            {"who": "Ben", "text": "The center had plenty, so I needn't have brought them."},
+            {"who": "Priya", "text": "Let's keep a shared checklist for the next dinner."}
+          ],
+          "practice": {
+            "repeat": ["The driver might have got lost.", "I needn't have brought the plates."],
+            "swap": ["I should have called the caterer. Swap in: the driver; the manager."],
+            "spot": [{"said": "I should have call the caterer.", "better": "I should have called the caterer."}],
+            "translate": [{"zh": "他们的司机可能迷路了。", "en": "Their driver might have got lost."}, {"zh": "我本来不必带盘子来。", "en": "I needn't have brought the plates."}],
+            "questions": ["What could have gone wrong?", "What was unnecessary?"]
+          },
+          "game": ["Imagine a possible past mishap.", "Name something you needn't have done."]
         },
         {
           "id": "c1-08",
@@ -1494,7 +1620,25 @@
             "Never have I felt so welcome",
             "Had we left earlier"
           ],
-          "check": "Describe an unusual experience or a missed opportunity using an emphatic opening."
+          "check": "Describe an unusual experience or a missed opportunity using an emphatic opening.",
+          "scene": {"place": "a community meeting", "people": ["Ana", "Sam"], "task": "report on a cleanup"},
+          "dialogue": [
+            {"who": "Ana", "text": "How did the cleanup go on Saturday?"},
+            {"who": "Sam", "text": "Rarely have I seen so many neighbors turn out."},
+            {"who": "Ana", "text": "Wonderful. Did you have enough supplies?"},
+            {"who": "Sam", "text": "Not only did we run out of gloves, but we also needed bags."},
+            {"who": "Ana", "text": "Had I known, I'd have brought spare supplies."},
+            {"who": "Sam", "text": "Thanks. Next time we'll share a list in advance."},
+            {"who": "Ana", "text": "I'll mention it in my report to the group."}
+          ],
+          "practice": {
+            "repeat": ["Rarely have I seen such a turnout.", "Had I known, I'd have brought gloves."],
+            "swap": ["Had I known, I'd have brought gloves. Swap in: bags; water."],
+            "spot": [{"said": "Rarely I have seen such a turnout.", "better": "Rarely have I seen such a turnout."}],
+            "translate": [{"zh": "我很少见过这么多人参加。", "en": "Rarely have I seen such a turnout."}, {"zh": "如果早知道，我就带手套来了。", "en": "Had I known, I'd have brought gloves."}],
+            "questions": ["When have you seen an unusual turnout?", "What would you have brought if you'd known?"]
+          },
+          "game": ["Emphasize an unusual event.", "Finish a missed opportunity with had I known."]
         }
       ]
     }

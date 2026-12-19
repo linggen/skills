@@ -45,6 +45,14 @@ const POINT_MARKERS = {
   'b2-10': /\b(she said|she told me|suggested testing)\b/i,
   'b2-11': /\b(although|whereas|despite|even though)\b/i,
   'b2-12': /\b(I think|I see your point|it seems to me|I'm not sure)\b/i,
+  'c1-01': /\b(it seems|tends to|to some extent|arguably)\b/i,
+  'c1-02': /\b(by and large|that said|as for)\b/i,
+  'c1-03': /\bif I'd (rented|chosen|moved)\b/i,
+  'c1-04': /\b(what I need|what matters most|it was .+ that)\b/i,
+  'c1-05': /\b(put off|postpone|made a decision|reach an agreement)\b/i,
+  'c1-06': /\b(hardly ideal|not exactly|far from)\b/i,
+  'c1-07': /\b(could have|should have|would have|needn't have)\b/i,
+  'c1-08': /\b(rarely have|not only did|had I known)\b/i,
 };
 // The unit's own VOA lesson: our dialogue is written for the scene and topic of a "Let's Learn English" lesson (public domain); the
 // credit and the page are kept. Never another site (AP and others are copyrighted).

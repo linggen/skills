@@ -544,9 +544,10 @@ test('the unit brief teaches one card in five parts and reviews only the last po
 
 test('a unit with a life tells its scene, dialogue and practice items, in the brief and in the next unit\'s card; a unit without one tells none of them', () => {
   const bands = shipped.ladders['en-general'].bands;
-  const [lived, plain] = [bands.find(b => b.band === 'B1').units[0], bands.find(b => b.band === 'C1').units[0]];
+  const lived = bands.find(b => b.band === 'B1').units[0];
+  const { scene, dialogue, practice, game, source, ...plain } = lived;
   assert.ok(lived.scene && lived.dialogue && lived.practice && lived.game && lived.source, 'the first B1 unit has a life');
-  assert.ok(!plain.scene && !plain.dialogue, 'a C1 unit is taught from its point alone');
+  assert.ok(!plain.scene && !plain.dialogue, 'a plain unit is taught from its point alone');
   const review = { last_point: 'x', last_result: 'met' };
   const lesson = unit => instructionFor({ look: { ...LOOK, stage: 'lesson', course_lesson: { band: 'B1', number: 1, total: 12, done: 0, unit, review } }, persona, guide: stageGuide('lesson', shipped, { unit }), language: 'en' });
   const text = lesson(lived);
