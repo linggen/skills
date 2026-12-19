@@ -27,6 +27,7 @@ the language they read easily, and only when it matters to them. Format of each 
 - no_correction: better is missing or the same as text. Give the corrected sentence (a mistake), a fuller way (a habit) or the more standard form (a tip).
 - quote_wrong_language: that line is not in the language of the talk (a Chinese line in an English talk, or the other way round). Quote lines written in the talk's language, or drop it.
 - spoken_not_verbatim: that line is marked [transcribed]: a speech recogniser wrote it (a voice service, or a device's own) and may have fixed the student's grammar, so it cannot show a mistake. Quote the mistake from a line without the mark, use the line for a habit or a tip, or drop the quote.
+- quote_drill_answer: that line is marked [drill]: the teacher asked no question there, or gave the very words, so it answers a drill and is not the student's own speech. It cannot be the quote of a habit. Quote a habit from a line without the mark, use the line for a mistake, a tip or a word, or drop the quote.
 - quote_other_weakness: that sentence is already the evidence of another weak point in this answer. A sentence supports one weak point; use another sentence for this one, or drop it.
 - aim_result_bad_shape: aim_result must be {result, line?} with a result from the list Analyse gave and line a whole number. It was left out of the finding; the rest stands.
 - aim_result_no_aim: this talk had no aim, so there is no result to give. It was left out.

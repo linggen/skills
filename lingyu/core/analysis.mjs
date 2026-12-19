@@ -19,6 +19,7 @@ import { unsaidSpans } from './say.mjs';
 import { OTHER_KEY, isOtherKey, isHabit, kindsOf, declaredKind, quotesNeeded, quotesNeededByNature } from './weaknesses.mjs';
 
 const MAX_WORD_LENGTH = 40; // a "word" is a word or a short phrase, never a whole sentence
+const DRILL_MARK = '[drill]'; // a student line that answers a drill, not their own speech (isDrillAnswer)
 const NOT_VERBATIM_MARK = '[transcribed]'; // a student line whose words a recogniser wrote that is not known to keep them as said (records.mjs isVerbatim)
 const KNOWN_QUOTES_SHOWN = 3;
 
@@ -228,6 +229,17 @@ function criteriaRules(criteria) {
     + (criteria.some(c => c.verbatim) ? ' A line marked ' + NOT_VERBATIM_MARK + ' may have had its grammar repaired by a recogniser: it is never the evidence of ' + criteria.filter(c => c.verbatim).map(c => c.label).join(', ') + '.' : '')];
 }
 
+// What the unit teaches, as facts for the review: its rule and its common slips (the course's ladder: point.rule, point.slips), so the
+// slip this unit is about can be named from the student's words. Facts only; what may be claimed is decided by the gate.
+function unitFacts(card) {
+  const { rule, slips } = card.point;
+  const facts = [];
+  if (isText(rule)) facts.push('  The unit\'s rule: ' + rule);
+  const listed = (Array.isArray(slips) ? slips : []).filter(slip => isText(slip.said) && isText(slip.better));
+  if (listed.length) facts.push('  The unit\'s common slips (said -> better): ' + listed.map(slip => '"' + slip.said + '" -> "' + slip.better + '"').join('; '));
+  return facts;
+}
+
 function settlementRules(session, known, settlement) {
   const aim = session.aim || null;
   const open = settlement && Array.isArray(settlement.open_homework) ? settlement.open_homework : [];
@@ -239,6 +251,7 @@ function settlementRules(session, known, settlement) {
     lines.push('  aim_result: this lesson\'s aim was to practise ' + target + ' for about ' + aim.minutes + ' minutes'
       + (isText(aim.note) ? ' (the student\'s own subject: "' + aim.note + '")' : '') + '. Say whether it was reached: result is one of '
       + Object.keys(AIM_RESULTS).join(', ') + ' (not_checkable: the talk gave no way to tell); line is the number of a STUDENT line that shows it.');
+    if (card) lines.push(...unitFacts(card));
     if (aimIsAMistake(session)) lines.push('  This aim practises a mistake: met needs a STUDENT line that shows it said right, one not marked ' + NOT_VERBATIM_MARK + ' (a recogniser may have repaired it); with none, the result is not_checkable.');
     if (aim.then && settlement?.then) {
       const next = settlement.then;
@@ -273,7 +286,11 @@ function requestPieces(session, known, options) {
   // A line a recogniser wrote that is not known to keep the words as said (a voice service's, or a device's own) is marked, and only
   // then is the rule about it said: a typed talk's request is as before.
   const repaired = l => l.who === 'student' && !isVerbatim(l);
-  const numbered = session.lines.map((l, i) => (i + 1) + '. ' + (l.who === 'student' ? 'STUDENT' : 'TEACHER') + (repaired(l) ? ' ' + NOT_VERBATIM_MARK : '') + ': ' + l.text);
+  const drilled = (l, i) => l.who === 'student' && isDrillAnswer(session.lines, i);
+  const numbered = session.lines.map((l, i) => (i + 1) + '. ' + (l.who === 'student' ? 'STUDENT' : 'TEACHER') + (repaired(l) ? ' ' + NOT_VERBATIM_MARK : '') + (drilled(l, i) ? ' ' + DRILL_MARK : '') + ': ' + l.text);
+  const drillRule = session.lines.some(drilled)
+    ? ['- A line marked ' + DRILL_MARK + ' answers a drill (the teacher asked no question, or gave the very words): it is never the quote of a habit. It may be a quote of a mistake, a tip or a word.']
+    : [];
   const verbatimRule = session.lines.some(repaired)
     ? ['- A line marked ' + NOT_VERBATIM_MARK + ' was written by a speech recogniser (a voice service, or a device\'s own): it may have repaired the student\'s grammar, so it is never',
       '  the quote of a mistake. It may be a quote of a habit, a tip or a word.']
@@ -303,6 +320,7 @@ function requestPieces(session, known, options) {
     '  Copy the student\'s words exactly: do not correct, shorten or paraphrase them. Teacher lines are not quotes.',
     '  better must differ from text in its words, not only in spacing, case or punctuation. session and line are only hints; the code finds the line itself. You may cite a known quote again.',
     ...verbatimRule,
+    ...drillRule,
     '  Every weak point needs at least one quote from THIS session. A sentence is the evidence of one weak point only, and a line of the',
     '  other language than the talk is no evidence. Quotes of a habit must be different sentences.',
     '- tips: a list at the top of the answer, apart from weaknesses. A tip is a student sentence that is fine as said, but a more standard',
@@ -436,6 +454,28 @@ const holds = (line, text) => line.trim() === text || sentencesOf(line).includes
 export const verbatimFault = (line, mistake) => (mistake && !isVerbatim(line) ? 'spoken_not_verbatim' : null);
 // Is a quote of this weak point a claim of a mistake? Every nature but habit is (the free key, a key nobody declared).
 const claimsAMistake = (language, key) => !isHabit(language, key);
+const CLAIMS = Object.freeze({ mistake: 'a slip', habit: 'a pattern', tip: 'a tip' }); // what a quote says of its line (locateQuote)
+const claimOf = (language, key) => (claimsAMistake(language, key) ? CLAIMS.mistake : CLAIMS.habit);
+
+// ---- drills ----------------------------------------------------------------------------------------
+// A drill answer is the student doing what the teacher just told them to say (repeat, swap a word, say it again), not their own
+// speech: "answers too short" quoted from drills judges the exercise. THE ONE RULE, asked by the request's mark (requestPieces)
+// and by the gate (drillFault): the student line at `index` answers a drill when the TEACHER line before it (the nearest, past
+// other student lines) puts no question (no ? or ？), or when the student's words are inside that line (case and punctuation
+// ignored). No teacher line before it: their own speech. Word-overlap ratios were tried on a real class and failed to tell them apart.
+const plainWords = text => ' ' + text.toLowerCase().replace(/['’]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim() + ' ';
+export function isDrillAnswer(lines, index) {
+  let before = index - 1;
+  while (before >= 0 && lines[before].who !== 'teacher') before--;
+  if (before < 0 || lines[index].who !== 'student') return false;
+  const asked = lines[before].text;
+  if (!/[?？]/.test(asked)) return true;
+  const said = plainWords(lines[index].text);
+  return said.trim() !== '' && plainWords(asked).includes(said);
+}
+// A habit quoted from a drill answer is refused (a mistake, a tip or a word may stand on one). The fault code, or null.
+// Asked by the gate only: a finding already kept is not unproven when it is read again (see quoteIsReal).
+const drillFault = (lines, index, claim) => (claim === CLAIMS.habit && isDrillAnswer(lines, index) ? 'quote_drill_answer' : null);
 
 // ---- evidence, judged again where a finding is read ----------------------------------------------
 // A finding that came from another device, or was spoken, is not taken on trust: wherever it is READ (view.mjs)
@@ -448,7 +488,8 @@ export const PROOF = Object.freeze({ proven: 1, waits: 2, unproven: 3 });
 // Every quote of a finding with the key of its weak point (a tip has none: it is never a mistake).
 const quotesOfFinding = f => f.weaknesses.flatMap(w => w.quotes.map(q => ({ q, key: w.key }))).concat((f.tips || []).map(q => ({ q, key: null })));
 
-// A quote is real when a student's line holds it and the line may carry its claim (verbatimFault).
+// A quote is real when a student's line holds it and the line may carry its claim (verbatimFault). Not drillFault: that is the
+// gate's alone, so a finding kept before it existed is still read as proven.
 function quoteIsReal({ q, key }, session) {
   const line = Number.isInteger(q.line) ? session.lines[q.line - 1] : undefined;
   if (!line || line.who !== 'student' || !holds(line.text, String(q.text).trim())) return false;
@@ -513,9 +554,9 @@ function studentPlaces(text, sources, hint) {
 
 // The place of a quote or a tip and its correction, or why it is refused: `{place, text, better}` or `{fault}`.
 // A quote is evidence about the talk's language only if it is written in it (scales.mjs isWrittenIn).
-// `mistake`: the quote claims a mistake, so only a line that may carry one is a place for it (verbatimFault): the
-// same sentence typed elsewhere in the talk is taken; found only in a recogniser's text, it is refused.
-function locateQuote(q, sources, language, mistake) {
+// `claim` (CLAIMS): a mistake needs a line that may carry one (verbatimFault), a habit needs a line that is not a drill answer
+// (drillFault): the same sentence said elsewhere in the talk is taken; found only on a line that cannot carry it, it is refused.
+function locateQuote(q, sources, language, claim) {
   if (!isObject(q) || !isText(q.text)) return { fault: 'quote_bad_shape' };
   const text = q.text.trim();
   if (!isWrittenIn(language, text)) return { fault: 'quote_wrong_language' };
@@ -525,8 +566,9 @@ function locateQuote(q, sources, language, mistake) {
     const teacher = sources.some(source => source.lines.some(l => l.who === 'teacher' && holds(l.text, text)));
     return { fault: teacher ? 'quote_teacher_line' : 'quote_not_said' };
   }
-  const places = said.filter(p => !verbatimFault(p.source.lines[p.line - 1], mistake));
-  if (!places.length) return { fault: verbatimFault(said[0].source.lines[said[0].line - 1], mistake) };
+  const faultAt = p => verbatimFault(p.source.lines[p.line - 1], claim === CLAIMS.mistake) || drillFault(p.source.lines, p.line - 1, claim);
+  const places = said.filter(p => !faultAt(p));
+  if (!places.length) return { fault: faultAt(said[0]) };
   if (!showsCorrection(text, q.better)) return { fault: 'no_correction' };
   return { place: places[0], text, better: q.better.trim() };
 }
@@ -591,7 +633,7 @@ function checkWeakness(w, path, session, sources, rejected, claimed) {
   const said = new Set();
   w.quotes.forEach((q, j) => {
     const quotePath = path + '.quotes.' + j;
-    const found = locateQuote(q, sources, session.language, claimsAMistake(session.language, w.key));
+    const found = locateQuote(q, sources, session.language, claimOf(session.language, w.key));
     if (found.fault) return rejected.push({ path: quotePath, why: found.fault });
     const at = placed(found);
     // Inside one weak point a LINE counts once: two sentences of one line are not two pieces of evidence.
@@ -646,7 +688,7 @@ function checkTips(list, session, sources, kept, rejected) {
   const tips = [];
   list.forEach((t, i) => {
     const path = 'tips.' + i;
-    const found = locateQuote(t, sources, session.language, false); // a tip is never a mistake
+    const found = locateQuote(t, sources, session.language, CLAIMS.tip); // a tip is never a mistake
     if (found.fault) return rejected.push({ path, why: found.fault });
     const at = placed(found);
     if (!claim(taken, at.cells)) return rejected.push({ path, why: 'quote_duplicate' });

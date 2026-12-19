@@ -83,7 +83,7 @@ test('Analyse: the largest talk tested (8000 lines, 837 KiB of text) comes in pa
       assert.equal(out.reply.part, part);
       parts = out.reply.parts;
       assert.equal(Boolean(out.reply.schema), part === 1, 'the schema comes once, with part 1');
-      for (const m of out.reply.instruction.matchAll(/^(\d+)\. (STUDENT|TEACHER): /gm)) seen.push(Number(m[1]));
+      for (const m of out.reply.instruction.matchAll(/^(\d+)\. (STUDENT|TEACHER)(?: \[[a-z]+\])*: /gm)) seen.push(Number(m[1]));
       sizes.push(out.bytes);
     }
     assert.ok(parts >= 20, 'a talk this long is many parts: ' + parts);

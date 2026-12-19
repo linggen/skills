@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { isDrillAnswer } from '../analysis.mjs';
 import { make, view, today, week, acceptAnalysis, analysisRequest, scales, kindsOf, natureOf, quotesNeeded, OTHER_KEY } from '../index.mjs';
 import { NO_STREAK, sessionFixtures, analysisFixtures, sessionRecord, fixtureLog, setPath, UTC } from './support.mjs';
 
@@ -147,7 +148,8 @@ for (const a of analyses) {
 test('analysisRequest: lines are numbered from 1, the same base acceptAnalysis uses', () => {
   for (const s of sessions) {
     const { instruction, schema } = analysisRequest(sessionRecord(s), view([], '2026-11-30T00:00:00.000Z', UTC), { meaningLanguage: 'English' });
-    s.lines.forEach((l, i) => assert.ok(instruction.includes((i + 1) + '. ' + (l.who === 'student' ? 'STUDENT' : 'TEACHER') + ': ' + l.text), s.id + ' line ' + (i + 1)));
+    const drilled = (l, i) => l.who === 'student' && isDrillAnswer(s.lines, i); // marked [drill], and then the mark is the only addition
+    s.lines.forEach((l, i) => assert.ok(instruction.includes((i + 1) + '. ' + (l.who === 'student' ? 'STUDENT' : 'TEACHER') + (drilled(l, i) ? ' [drill]' : '') + ': ' + l.text), s.id + ' line ' + (i + 1)));
     assert.ok(instruction.includes(scales[s.language].join(', ')));
     assert.ok(instruction.includes('Session id: ' + s.id));
     assert.deepEqual(schema.required, ['level', 'strengths', 'weaknesses', 'words']);

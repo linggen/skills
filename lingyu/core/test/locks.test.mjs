@@ -106,6 +106,21 @@ test('teaching: only view.mjs reads what was given and marked, and only in the o
   assert.ok(!/\.homework_marks\b|\.homework_given\b|\.homework\b|HOMEWORK_STATES\.open\b/.test(outside), 'what was given or marked is read outside homeworkOf and givenBy');
 });
 
+// ---- what a drill answer is, decided in one place ---------------------------------------------------------
+// analysis.mjs `isDrillAnswer` says whether a student line answers a drill; the request's `[drill]` mark and the gate's refusal of a
+// habit quoted from one (`drillFault`, asked by locateQuote) both read it. No other core file decides it, so a second rule cannot grow.
+test('drill answer: one rule in analysis.mjs, asked by the request\'s mark and by the gate, and nowhere else', () => {
+  const analysis = stripComments(readText('../analysis.mjs'));
+  assert.ok(/export function isDrillAnswer\(/.test(analysis), 'the rule moved: the lock looks at the wrong thing');
+  assert.equal((analysis.match(/\bisDrillAnswer\(/g) || []).length, 3, 'the definition, the request\'s mark and the gate\'s fault only');
+  assert.equal((analysis.match(/'quote_drill_answer'/g) || []).length, 1, 'the refusal code is written once');
+  const fn = name => analysis.slice(analysis.indexOf('function ' + name), analysis.indexOf('\n}\n', analysis.indexOf('function ' + name)));
+  assert.ok(/drillFault\(/.test(fn('locateQuote')), 'the gate does not ask the rule');
+  for (const file of coreFiles().filter(f => f !== 'analysis.mjs')) {
+    assert.ok(!/isDrillAnswer|quote_drill_answer|\[drill\]/.test(stripComments(readText('../' + file))), file + ' decides about a drill answer');
+  }
+});
+
 // ---- the nature of a weak point is decided in one place ---------------------------------------
 // A key is a `mistake` or a `habit` (weaknesses.mjs); how many quotes it needs and how its trend is
 // counted follow from that. Only weaknesses.mjs spells the two words; analysis.mjs and view.mjs ask it.
