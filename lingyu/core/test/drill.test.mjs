@@ -10,50 +10,57 @@ import { readJson, UTC } from './support.mjs';
 
 const T = text => ({ who: 'teacher', text });
 const S = (text, src) => ({ who: 'student', text, ...(src ? { src } : {}) });
-// Student lines are what this Mac heard (`device`), as in the class.
+// The lines of the class as the door holds them once every heard line of hers is kept (the order of the chat log: her lines cut short by
+// the voice service, and the lines she said twice, are in): the unit "Past simple and present perfect". Student lines are what this
+// Mac heard (`device`). The tail of goodbyes is left off.
 const CLASS = src => [
-  /* 1 */ T('Welcome. Today\'s point is past simple and present perfect. Are you ready?'),
+  /* 1 */ T('Welcome. You are about A2 to B1 right now. This course has eight units, working towards B1. By the end, you can talk about your experiences and say when things happened, and explain what you will do if something possible happens. We will do ten minutes a day, five days a week. You can change that any time, just tell me in the chat after the lesson. Today\'s point is past simple and present perfect. Are you ready?'),
   /* 2 */ S('Yes, I\'m ready. I have seen my daughter yesterday.', src),
   /* 3 */ T('Almost. With yesterday, use the past simple. Say, I saw my daughter yesterday. Now, today\'s point. Tell me about a place you have visited and when you went there.'),
   /* 4 */ S('I have been to the hospital last week.', src),
   /* 5 */ T('Good try. With last week, use the past simple. Say, I went to the hospital last week. Say that again, please.'),
-  /* 6 */ T('Good. Now let\'s practice. Repeat after me. I went there last year.'),
-  /* 7 */ S('I went there last year.', src),
-  /* 8 */ T('Good. Now say, I\'ve never seen so much snow.'),
-  /* 9 */ S('I have never seen so much snow.', src),
-  /* 10 */ T('Good. Now swap a word. Say, I\'ve never tried skiing, but with made a snowman.'),
-  /* 11 */ S('Sorry, one quick question before we go on. Do you remember what my daughter is called?', src),
-  /* 12 */ T('I don\'t know her name yet. You haven\'t told me. What is her name?'),
-  /* 13 */ S('My daughter is Mia. She is seven years old.', src),
-  /* 14 */ T('Noted. Mia, seven. Now back to the practice. Say, I\'ve never tried skiing, but with made a snowman.'),
-  /* 15 */ T('Say it like this. I\'ve never made a snowman.'),
-  /* 16 */ T('Good. Now with been to Boston.'),
-  /* 17 */ S('I\'ve never been to Boston.', src),
-  /* 18 */ T('Good. Now, spot my mistake. I say, We\'ve gone to Chicago last year.'),
-  /* 19 */ S('We went to Chicago last year.', src),
-  /* 20 */ T('Right. Now, a real question. Have you ever made a snowman, or been in a big storm? Tell me when.'),
-  /* 21 */ S('I have made a snowman last winter with Mia.', src),
-  /* 22 */ T('Almost. With last winter, use the past simple. Say, I made a snowman last winter with Mia.'),
-  /* 23 */ S('I made a snowman last winter with Mia.', src),
-  /* 24 */ T('Good. Now, have you ever been in a really big storm?'),
-  /* 25 */ S('Yes, I have been in a big storm last year.', src),
-  /* 26 */ T('Almost. With last year, use the past simple. Say, I was in a big storm last year.'),
-  /* 27 */ S('I was in a big storm last year.', src),
-  /* 28 */ T('Perfect. What happened in that storm?'),
-  /* 29 */ S('The wind was so strong, and I couldn\'t walk.', src),
-  /* 30 */ T('That sounds scary. Did you stay inside?'),
-  /* 31 */ T('Good. Let\'s stop here. For homework, tell me one thing you have never done, and one thing you did last week.'),
-  /* 32 */ S('I have never been to London. I did laundry last week.', src),
-  /* 33 */ T('Both right. You can press End now, or stay and talk about anything.'),
+  /* 6 */ T('Good try. With last week, use the past simple. Say, I went to the hospital last week. Say that again, please.'),
+  /* 7 */ T('Good. Now let\'s practice. Repeat after me. I went there last year.'),
+  /* 8 */ S('I went there last year.', src),
+  /* 9 */ T('Good. Now say, I\'ve never seen so much snow.'),
+  /* 10 */ S('I have never seen so much snow.', src),
+  /* 11 */ T('Good. Now swap a word. Say, I\'ve never tried skiing, but with made a snowman.'),
+  /* 12 */ S('Sorry, one quick question before we go on. Do you remember what my daughter is called?', src),
+  /* 13 */ T('I don\'t know her name yet. You haven\'t told me. What is her name?'),
+  /* 14 */ S('My daughter is Mia. She is seven years old.', src),
+  /* 15 */ T('Noted. Mia, seven. Now back to the practice. Say, I\'ve never tried skiing, but with made a snowman.'),
+  /* 16 */ T('Noted. Mia, seven. Now back to the practice. Say, I\'ve never tried skiing, but with made a snowman.'),
+  /* 17 */ T('Say it like this. I\'ve never made a snowman.'),
+  /* 18 */ T('Good. Now with been to Boston.'),
+  /* 19 */ S('I\'ve never been to Boston.', src),
+  /* 20 */ T('Good. Now, spot my mistake. I say, We\'ve gone to Chicago last year.'),
+  /* 21 */ S('We went to Chicago last year.', src),
+  /* 22 */ T('Right. Now, a real question. Have you ever made a snowman, or been in a big storm? Tell me when.'),
+  /* 23 */ S('I have made a snowman last winter with Mia.', src),
+  /* 24 */ T('Almost. With last winter, use the past simple. Say, I made a snowman last winter with Mia.'),
+  /* 25 */ T('Good. Now, have you…'),
+  /* 26 */ S('I made a snowman last winter with Mia.', src),
+  /* 27 */ T('Good. Now, have you ever been in a really big storm?'),
+  /* 28 */ T('Have you ever been in a…'),
+  /* 29 */ S('Yes, I have been in a big storm last year.', src),
+  /* 30 */ T('Almost. With last year, use the past simple. Say, I was in a big storm last year.'),
+  /* 31 */ T('Almost. With last year, use the past simple. Say, I was in a big storm last year.'),
+  /* 32 */ S('I was in a big storm last year.', src),
+  /* 33 */ T('Perfect. What happened in that storm?'),
+  /* 34 */ S('The wind was so strong, and I couldn\'t walk.', src),
+  /* 35 */ T('That sounds scary. Did you stay inside?'),
+  /* 36 */ T('Good. Let\'s stop here. You used the past simple well with finished times like last year. For homework, tell me one thing you have never done, and one thing you did last week.'),
+  /* 37 */ S('I have never been to London. I did laundry last week.', src),
+  /* 38 */ T('Both right. You can press End now, or stay and talk about anything.'),
 ];
 const talk = (lines, id = 'class') => make('session', { language: 'en', scene: 'lesson', started: '2026-12-18T22:00:00.000Z', minutes: 10, lines }, { device: 'mac', now: '2026-12-18T22:10:00.000Z', id });
 const unit = readJson('../../references/ladder/en-general.json').bands.flatMap(b => b.units).find(u => u.id === 'b1-01');
 
-const repeatsAndRetells = [7, 9, 17, 19, 23, 27]; // the repeat (two), the swap, the spot-the-mistake, the two re-says
-const free = [2, 13, 21, 25, 29]; // "Are you ready?", "What is her name?", the snowman question, the storm question, "What happened…?"
-// Marked too, and wrongly: no question came before them (the speaking check "Tell me about a place…", the student's own aside, the
-// homework "tell me one thing…"). That is a safe error: it only keeps a habit quote off them, mistakes and words may still stand on them.
-const markedToo = [4, 11, 32];
+const repeatsAndRetells = [8, 10, 19, 21, 26, 32]; // the repeat (two), the swap, the spot-the-mistake, the two re-says
+const free = [2, 14, 23, 29, 34, 37]; // "Are you ready?", "What is her name?", the snowman question, the storm question (whose cut second line has no ?), "What happened…?", the homework (after "Did you stay inside?")
+// Marked too, and wrongly: no question came before them (the speaking check "Tell me about a place…", the student's own aside while she
+// drills). That is a safe error: it only keeps a habit quote off them, mistakes and words may still stand on them.
+const markedToo = [4, 12];
 
 test('isDrillAnswer: on a real class the six drill answers are marked, and the answers to a question are not', () => {
   const lines = CLASS('device');
@@ -73,6 +80,8 @@ test('isDrillAnswer: no question before it, or its words inside the teacher line
   assert.equal(isDrillAnswer([S('Hello.')], 0), false, 'no teacher line before it');
   assert.equal(isDrillAnswer([T('Say it.'), S('It.'), S('And more.')], 2), true, 'the teacher line before is the nearest one, past another student line');
   assert.equal(isDrillAnswer([T('Say it.')], 0), false, 'a teacher line is never a drill answer');
+  assert.equal(isDrillAnswer([T('Now, have you ever been in a big storm?'), T('Have you ever been in a…'), S('Yes, I have.')], 2), false, 'her run of lines: a ? in any of them is a question asked (the service cuts one turn into lines)');
+  assert.equal(isDrillAnswer([T('Did you stay in?'), S('Yes.'), T('Say, I stayed in.'), S('I stayed in.')], 3), true, 'a question before another student line does not make the drill free');
 });
 
 test('the request marks a drill answer [drill] (beside [transcribed]), the rule is said only then, and the free answers carry no mark', () => {
