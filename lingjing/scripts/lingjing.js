@@ -388,7 +388,7 @@ const view = {
   ftFuel: 0, //      …and its 炉炭
   ftPhase: 'fill', //   the pot's beat (play.js): fill · chew · wait · reveal · done · full
   pangluLast: null, //   the 旁炉's last batch here (rules/panglu.mjs fire): its outcome and words, shown in its pane
-  handin: null, //       an errand handed in: { place, title, seen, paid }, until put away or walked on
+  handin: null, //       an errand handed in: { place, title, seen, paid, gives? }, until put away or walked on
   spoils: null, //       what a won fight left: { place, cards, items }, until put away or walked on
   bookSeen: null, //     how many lines the book held when last drawn: one more and the chip says so
   bookFresh: false,
@@ -3702,7 +3702,7 @@ async function chooseFork(id, path) {
   const h = r.ok ? r.handed?.find((x) => x.id === id) : null;
   if (!h) return;
   showTurned(id, { title: h.title, paid: h.paid });
-  show({ bookOpen: false, handin: { place: look?.place?.id ?? null, title: h.title ?? '', seen: h.done ?? null, paid: h.paid ?? null } });
+  show({ bookOpen: false, handin: { place: look?.place?.id ?? null, title: h.title ?? '', seen: h.done ?? null, paid: h.paid ?? null, gives: h.gives ?? null } });
 }
 /* A story fight up whose difficulty was weighed with a thing he owns and does not wear (Look's door `gear_hint`,
    rules/gearhint.mjs; Hanli 2026-11-04: 「要加」): 银月 says it from the facts — once a fight a day, and once more after

@@ -124,3 +124,48 @@ test('the Mac\'s 事 book draws the fork as one button a path, each `quest choos
   const chosen = must(quest(taken(), content, ctx, { action: 'choose', id: ID, path: 'drive' })).state;
   assert.doesNotMatch(bookPopHtml(page(chosen)), /data-choose=/);
 });
+
+test('typed by the player (Ling\'s choose), his words go with the 恩仇簿 line; a tap keeps none', () => {
+  const said = must(quest(taken(), content, { ...ctx, words: ['放了它吧'] }, { action: 'choose', id: ID, path: 'follow' }));
+  assert.equal(said.result.ledger[0].said, '放了它吧');
+  const tapped = must(quest(taken(), content, ctx, { action: 'choose', id: ID, path: 'follow' }));
+  assert.equal(tapped.result.ledger[0].said, undefined);
+});
+
+/* The mechanism beyond the sample: a quest with its own step before the fork, a path with a step of its own, and a third
+   path that opens only with a mark held (proposal-D § 2: 2 paths, 3 with a mark). */
+const SYNTH = {
+  id: 'test-fork', title: { zh: '试', en: 'Test' }, thread: 'person', from: { place: 'liuwan', who: { zh: '渔家', en: 'the fishermen' } },
+  say: { zh: '试。', en: 'Test.' }, need: [{ kind: 'visit', place: 'ye', n: 1 }],
+  fork: { ask: { zh: '选。', en: 'Choose.' }, paths: [
+    { id: 'a', label: { zh: '甲', en: 'A' }, need: [{ kind: 'visit', place: 'ye-doufu', n: 1 }], done: { zh: '甲了。', en: 'A done.' }, mark: 'test-a', ledger: [{ who: 'renyu', kind: '仇', what: { zh: '甲', en: 'A' } }], grant: { table: 'quest', item: 'gan-yu' } },
+    { id: 'b', label: { zh: '乙', en: 'B' }, done: { zh: '乙了。', en: 'B done.' }, mark: 'test-b', ledger: [{ who: 'renyu', kind: '恩', what: { zh: '乙', en: 'B' } }], grant: { table: 'quest', item: 'renyu-lin' } },
+    { id: 'c', label: { zh: '丙', en: 'C' }, needs: { mark: 'renyu-freed' }, done: { zh: '丙了。', en: 'C done.' }, mark: 'test-c', ledger: [{ who: 'renyu', kind: '诺', what: { zh: '丙', en: 'C' } }], grant: { table: 'quest', item: 'ganliang' } },
+  ] },
+};
+const synth = { ...content, quests: [...content.quests, SYNTH] };
+
+test('a fork after the quest\'s own step: refused until it is met; a path\'s own step counts after the choice', () => {
+  let s = must(quest(at('liuwan'), synth, ctx, { action: 'take', id: 'test-fork' })).state;
+  const rowOf = (x) => look(x, synth, ctx).book.find((b) => b.id === 'test-fork');
+  assert.equal(rowOf(s).fork, undefined, 'its own step first');
+  assert.equal(quest(s, synth, ctx, { action: 'choose', id: 'test-fork', path: 'a' }).result.refused, 'not-yet');
+  advance(synth, s, { kind: 'visit', place: 'ye' }, ctx);
+  assert.deepEqual(rowOf(s).fork.paths.map((p) => p.id), ['a', 'b'], 'two open; the third waits on its mark');
+  assert.equal(quest(s, synth, ctx, { action: 'choose', id: 'test-fork', path: 'c' }).result.refused, 'unknown-path');
+  s = must(quest(s, synth, ctx, { action: 'choose', id: 'test-fork', path: 'a' })).state;
+  assert.deepEqual(rowOf(s).need.map((n) => [n.kind, n.have]), [['visit', 1], ['choose', 1], ['visit', 0]]);
+  const handed = advance(synth, s, { kind: 'visit', place: 'ye-doufu' }, ctx);
+  assert.equal(handed[0]?.id, 'test-fork');
+  assert.equal(handed[0].done, '甲了。');
+  assert.equal(s.bag['gan-yu'], 1);
+});
+
+test('a third path opens with its mark held', () => {
+  let s = must(quest(at('liuwan', { marks: ['renyu-freed'] }), synth, ctx, { action: 'take', id: 'test-fork' })).state;
+  advance(synth, s, { kind: 'visit', place: 'ye' }, ctx);
+  assert.deepEqual(look(s, synth, ctx).book.find((b) => b.id === 'test-fork').fork.paths.map((p) => p.id), ['a', 'b', 'c']);
+  s = must(quest(s, synth, ctx, { action: 'choose', id: 'test-fork', path: 'c' })).state;
+  assert.ok(s.quests['test-fork'].done_at);
+  assert.equal(s.ledger.at(-1).kind, '诺');
+});

@@ -210,6 +210,8 @@ export function contentHealth(content, chapters = Object.keys(content.chapters))
   }
   for (const t of content.tasks.tasks) { for (const m of Object.values(t.marks ?? {})) marks.add(m); if (t.gives?.bag) items.add(t.gives.bag); if (t.grant?.item) items.add(t.grant.item); }
   for (const q of content.quests ?? []) for (const k of ['grant', 'gives', 'reward']) if (q[k]?.item) items.add(q[k].item);
+  // A 差事's fork (rules/errands.mjs errandNow): each path's mark and its own thing are the world's too.
+  for (const p of (content.quests ?? []).flatMap(q => q.fork?.paths ?? [])) { if (p.mark) marks.add(p.mark); if (p.grant?.item) items.add(p.grant.item); }
   const sold = new Set(Object.values(content.places ?? {}).flatMap(d => d.places ?? []).flatMap(p => (typeof p.has?.shop === 'object' ? Object.keys(p.has.shop.goods ?? p.has.shop) : [])));
   const out = [];
   for (const sc of scenes) for (const e of sc.exits ?? []) {
