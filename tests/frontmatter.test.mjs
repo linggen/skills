@@ -158,10 +158,13 @@ const inlineList = text => {
 };
 
 /* `live:` — what a page that holds a live talk declares (linggen doc/skill-spec.md, `live.instant`): `instant`, the tools its voice
-   keeps and its page answers at once, an inline list of tool names. Everything else of hers goes to her text side. */
+   keeps and its page answers at once, an inline list of tool names. Everything else of hers goes to her text side. `told: asked`
+   (`live.told`): only answers to her own asks, and a card, interrupt her; the engine reads no other word, so a typo is caught here. */
 function liveProblems(entry) {
   const keys = entry.block.map(l => /^ {2}([A-Za-z][\w-]*):/.exec(l)?.[1]).filter(Boolean);
-  const problems = keys.filter(k => k !== 'instant').map(k => `live.${k} is not a key the engine reads`);
+  const problems = keys.filter(k => k !== 'instant' && k !== 'told').map(k => `live.${k} is not a key the engine reads`);
+  const told = blockKey(entry, 'told');
+  if (told !== null && told !== 'asked') problems.push('live.told must be `asked`, or left out');
   const instant = inlineList(blockKey(entry, 'instant'));
   if (!instant || !instant.length) problems.push('live.instant must be an inline list of tool names, like `instant: [write_board]`');
   else for (const name of instant) if (!/^[A-Za-z][A-Za-z0-9_]{0,63}$/.test(name)) problems.push(`live.instant: \`${name}\` is not a tool name`);
@@ -230,13 +233,13 @@ test('the checks catch what they are for', () => {
     'world-line:', '  file: ../data/world.json', '  fields: [Ok, b]',
     'activity-verbs: [used, Bad Verb]',
     'offers:', '  storage-filling:', '    - { tool: Nope }', '    - run: x',
-    'live:', '  instant: [write_board, bad name]', '  later: x', '---', '',
+    'live:', '  instant: [write_board, bad name]', '  later: x', '  told: all', '---', '',
   ].join('\n');
   const got = problemsOf('lingjing', bad);
   for (const want of ['unknown key `bogus`', 'is not the folder', 'description is missing', 'user-invocable',
     'queue must be', 'does not exist', 'args is a list', 'no description', 'needs {id} and {at}', 'is not <app>-<verb>',
     'world-line.file must be', 'is not a key of [a-z0-9_]', "is the engine's own", 'is not a slug',
-    '`Nope` is not one of its tools', 'is not `- { tool: X }`', 'is not a tool name', 'live.later is not a key']) {
+    '`Nope` is not one of its tools', 'is not `- { tool: X }`', 'is not a tool name', 'live.later is not a key', 'live.told must be `asked`']) {
     assert.ok(got.some(p => p.includes(want)), `expected a problem mentioning "${want}" in ${JSON.stringify(got)}`);
   }
 });

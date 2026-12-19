@@ -992,8 +992,8 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
   //   quiet   into her context with no reply asked for (live.mjs asideFrames), between her replies: a word put in while one is being made is
   //           refused (measured 2026-12-03). A service that cannot be told so is told nothing.
   //   tell    said at a quiet moment, through tellLater, like a call's late result.
-  // A QUESTION (a yes the person must give on the screen) is never quiet: it is told alone, and counts as asked only when her line that asks
-  // it was heard whole (closeLing). Cut off, or never begun (the student spoke first, no reply came, the line dropped), it is asked again.
+  // A QUESTION told (a card is told everywhere: a yes the person must give on the screen) is told alone, and counts as asked only when her
+  // line that asks it was heard whole (closeLing); one the engine keeps quiet (an unasked ask_them where she leads the talk) is an aside. Cut off, or never begun (the student spoke first, no reply came, the line dropped), it is asked again.
   // Each item is taken once by its id for the whole talk: a talk the engine opens again is told every item anew. What reached her is kept
   // (`toldHer`) for a connection that remembers nothing (connect: stateText).
   const textSideIds = new Set(); // the ids of the items this page was told
@@ -1008,7 +1008,7 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
       if (!item || typeof item.id !== 'string' || typeof item.text !== 'string' || !item.text.trim() || textSideIds.has(item.id)) continue;
       textSideIds.add(item.id);
       if (item.section === QUESTION_SECTION) questionsSeen.set(item.id, item);
-      if (item.section === QUESTION_SECTION || item.weight === 'tell') tellLater(item);
+      if (item.weight === 'tell') tellLater(item);
       else if (item.weight === 'quiet' && takesAsides()) asides.push(item);
     }
     sendAsides();

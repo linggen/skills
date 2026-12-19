@@ -849,15 +849,15 @@ test('a voice that remembers nothing is told what her text side told her; the as
   assert.equal(t.asides().length, 1, 'nothing is put in twice');
 });
 
-test('a question is never put in quietly, and a reply to it cut before its first word leaves it to be asked again', async () => {
+test('a card the engine tells is asked aloud, never put in quietly, and a reply to it cut before its first word leaves it to be asked again', async () => {
   const t = await talking();
   t.begins('r1', 'Hello.');
   t.done();
   await settle();
-  const question = item('card-3', 'question', 'quiet', 'needs their yes on the screen: "write notes.md"');
+  const question = item('card-3', 'question', 'tell', 'needs their yes on the screen: "write notes.md"');
   t.talks.tells([question]);
   await settle();
-  assert.deepEqual(t.asides(), [], 'a question is never quiet');
+  assert.deepEqual(t.asides(), [], 'a card is told');
   await t.room.at(1000);
   assert.equal(t.told().length, 1);
   t.begins('r2'); // her reply begins, and the student speaks before a word of it
@@ -871,6 +871,22 @@ test('a question is never put in quietly, and a reply to it cut before its first
   await t.room.at(2000);
   assert.equal(t.told().length, 2);
   assert.ok(t.told()[1].startsWith(question.text), t.told()[1]);
+});
+
+// Where she leads the talk (SKILL.md live.told: asked) the engine keeps an unasked ask_them quiet: the page follows its weight, a question
+// too (talk_view.rs Section::weight decides; the page never does).
+test('a question the engine keeps quiet goes in as an aside, asking her nothing', async () => {
+  const t = await talking();
+  t.begins('r1', 'Hello.');
+  t.done();
+  await settle();
+  const before = t.told().length;
+  t.talks.tells([item('q9', 'question', 'quiet', 'asks you to ask them: Do they want a break?')]);
+  await settle();
+  assert.equal(t.asides().length, 1);
+  assert.match(t.asides()[0], /Do they want a break/);
+  await t.room.at(1000);
+  assert.equal(t.told().length, before, 'no reply is asked');
 });
 
 test('a tell waits while he speaks and the service has not taken the turn, then goes out once his voice has been gone', async () => {
