@@ -289,7 +289,7 @@ function requestPieces(session, known, options) {
   const drilled = (l, i) => l.who === 'student' && isDrillAnswer(session.lines, i);
   const numbered = session.lines.map((l, i) => (i + 1) + '. ' + (l.who === 'student' ? 'STUDENT' : 'TEACHER') + (repaired(l) ? ' ' + NOT_VERBATIM_MARK : '') + (drilled(l, i) ? ' ' + DRILL_MARK : '') + ': ' + l.text);
   const drillRule = session.lines.some(drilled)
-    ? ['- A line marked ' + DRILL_MARK + ' answers a drill (the teacher asked no question, or gave the very words): it is never the quote of a habit. It may be a quote of a mistake, a tip or a word.']
+    ? ['- A line marked ' + DRILL_MARK + ' answers a drill (it gives back the teacher\'s own words): it is never the quote of a habit. It may be a quote of a mistake, a tip or a word.']
     : [];
   const verbatimRule = session.lines.some(repaired)
     ? ['- A line marked ' + NOT_VERBATIM_MARK + ' was written by a speech recogniser (a voice service, or a device\'s own): it may have repaired the student\'s grammar, so it is never',
@@ -463,7 +463,12 @@ const claimsAMistake = (language, key) => !isHabit(language, key);
 // her run of lines in a row: the voice service cuts one turn into lines ("Have you ever been in a…" after a whole question), so a
 // ? anywhere in the run is a question asked. The run ends at the nearest teacher line before it, past other student lines. No teacher
 // line before it: their own speech. Word-overlap ratios were tried on a real class and failed to tell the two apart.
-const plainWords = text => ' ' + text.toLowerCase().replace(/['’]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim() + ' ';
+// A word list of a line: lower case, English short forms said in full (I've = I have), punctuation a break; Chinese and Japanese go
+// by the character.
+const SHORT_FORMS = [[/n['’]t\b/g, ' not'], [/['’]ve\b/g, ' have'], [/['’]re\b/g, ' are'], [/['’]m\b/g, ' am'], [/['’]ll\b/g, ' will'], [/['’]d\b/g, ' would'], [/['’]s\b/g, ' is']];
+const wordsOf = text => SHORT_FORMS.reduce((t, [form, full]) => t.replace(form, full), text.toLowerCase()).replace(/['’]/g, '').replace(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/gu, ' $& ')
+  .split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+// Her lines just before a student line: the voice service cuts one turn of hers into several lines, so the whole run counts.
 function herRunBefore(lines, index) {
   let end = index - 1;
   while (end >= 0 && lines[end].who !== 'teacher') end--;
@@ -471,12 +476,17 @@ function herRunBefore(lines, index) {
   while (start > 0 && lines[start - 1].who === 'teacher') start--;
   return end < 0 ? [] : lines.slice(start, end + 1);
 }
+const DRILL_WORDS = 3;
+const DRILL_SHARE = 0.8; // measured on the 2026-12-18 class: repeats, the swap and spot-the-mistake 0.83–1; free answers 0.6 at most
+// A drill answer gives back her words: a repeat, a swap, a re-say, a mistake spotted. When this share of the student's words was
+// said by her just before, the line is a drill answer and not their own speech. Her asking a question or not decides nothing: a cue
+// card ("Tell me about a place…") asks none, and its answer is the freest speech of a lesson.
 export function isDrillAnswer(lines, index) {
-  const run = herRunBefore(lines, index);
-  if (!run.length || lines[index].who !== 'student') return false;
-  if (!run.some(l => /[?？]/.test(l.text))) return true;
-  const said = plainWords(lines[index].text);
-  return said.trim() !== '' && run.some(l => plainWords(l.text).includes(said));
+  if (lines[index]?.who !== 'student') return false;
+  const said = wordsOf(lines[index].text);
+  if (said.length < DRILL_WORDS) return false; // a short answer ("去过。", "Yes, I have.") echoes her question's words: it is their own
+  const hers = new Set(herRunBefore(lines, index).flatMap(l => wordsOf(l.text)));
+  return said.filter(w => hers.has(w)).length / said.length >= DRILL_SHARE;
 }
 // A habit quoted from a drill answer is refused (a mistake, a tip or a word may stand on one). The fault code, or null.
 // Asked by the gate only: a finding already kept is not unproven when it is read again (see quoteIsReal).

@@ -58,30 +58,32 @@ const unit = readJson('../../references/ladder/en-general.json').bands.flatMap(b
 
 const repeatsAndRetells = [8, 10, 19, 21, 26, 32]; // the repeat (two), the swap, the spot-the-mistake, the two re-says
 const free = [2, 14, 23, 29, 34, 37]; // "Are you ready?", "What is her name?", the snowman question, the storm question (whose cut second line has no ?), "What happened…?", the homework (after "Did you stay inside?")
-// Marked too, and wrongly: no question came before them (the speaking check "Tell me about a place…", the student's own aside while she
-// drills). That is a safe error: it only keeps a habit quote off them, mistakes and words may still stand on them.
-const markedToo = [4, 12];
+// Not marked though no question came before them: the speaking check "Tell me about a place…" (a cue card) and the student's own aside.
+const freeWithoutQuestion = [4, 12];
 
 test('isDrillAnswer: on a real class the six drill answers are marked, and the answers to a question are not', () => {
   const lines = CLASS('device');
   const drilled = lines.map((l, i) => i + 1).filter(n => lines[n - 1].who === 'student' && isDrillAnswer(lines, n - 1));
-  assert.deepEqual(drilled, [...repeatsAndRetells, ...markedToo].sort((a, b) => a - b));
-  for (const n of free) assert.equal(isDrillAnswer(lines, n - 1), false, 'line ' + n + ' is their own speech');
+  assert.deepEqual(drilled, repeatsAndRetells);
+  for (const n of [...free, ...freeWithoutQuestion]) assert.equal(isDrillAnswer(lines, n - 1), false, 'line ' + n + ' is their own speech');
 });
 
-test('isDrillAnswer: no question before it, or its words inside the teacher line (case and punctuation aside); no teacher line, no drill', () => {
+test('isDrillAnswer: most of the student\'s words are hers from just before; a short answer, a cue card\'s answer and a reply to a question are theirs', () => {
   const ask = (teacher, student) => isDrillAnswer([T(teacher), S(student)], 1);
-  assert.equal(ask('Say, I went there last year.', 'i went THERE last year'), true, 'no question');
-  assert.equal(ask('Say it again? I\'ve never been to Boston, remember.', 'I\'ve never been to Boston'), true, 'a question, but their words are in her line');
+  assert.equal(ask('Say, I went there last year.', 'i went THERE last year'), true, 'her words given back (case and punctuation aside)');
+  assert.equal(ask('Say it again? I\'ve never been to Boston, remember.', 'I have never been to Boston'), true, 'a short form is its full words');
+  assert.equal(ask('Now, spot my mistake. We\'ve gone to Chicago last year.', 'We went to Chicago last year.'), true, 'a mistake spotted: most of her words');
   assert.equal(ask('Did you go there?', 'Yes, I went there last year.'), false);
-  assert.equal(ask('你去过北京吗？', '去过。'), false);
+  assert.equal(ask('Describe a place you have visited.', 'I visited Paris last summer with my family.'), false, 'a cue card asks no question: its answer is free');
+  assert.equal(ask('Tell me more.', 'We walked by the river and ate fish every night.'), false);
+  assert.equal(ask('你去过北京吗？', '去过。'), false, 'a short answer echoes her words and is still theirs');
+  assert.equal(ask('Have you ever been to Boston?', 'Yes, I have.'), false);
   assert.equal(ask('你说：我去过北京。', '我去过北京'), true, 'it works the same in Chinese');
   assert.equal(ask('Did you go? Yes, I did!', '...'), false, 'nothing to compare');
-  assert.equal(isDrillAnswer([S('Hello.')], 0), false, 'no teacher line before it');
-  assert.equal(isDrillAnswer([T('Say it.'), S('It.'), S('And more.')], 2), true, 'the teacher line before is the nearest one, past another student line');
+  assert.equal(isDrillAnswer([S('Hello there my friend.')], 0), false, 'no teacher line before it');
+  assert.equal(isDrillAnswer([T('Say, I went there last year.'), S('Okay.'), S('I went there last year.')], 2), true, 'her line before, past another student line');
   assert.equal(isDrillAnswer([T('Say it.')], 0), false, 'a teacher line is never a drill answer');
-  assert.equal(isDrillAnswer([T('Now, have you ever been in a big storm?'), T('Have you ever been in a…'), S('Yes, I have.')], 2), false, 'her run of lines: a ? in any of them is a question asked (the service cuts one turn into lines)');
-  assert.equal(isDrillAnswer([T('Did you stay in?'), S('Yes.'), T('Say, I stayed in.'), S('I stayed in.')], 3), true, 'a question before another student line does not make the drill free');
+  assert.equal(isDrillAnswer([T('Now, say: I stayed in all day.'), T('Go on…'), S('I stayed in all day.')], 2), true, 'her run of lines: the service cuts one turn into lines');
 });
 
 test('the request marks a drill answer [drill] (beside [transcribed]), the rule is said only then, and the free answers carry no mark', () => {
@@ -112,11 +114,13 @@ test('the gate: a mistake, a tip and a word may still stand on a [drill] line (D
   const mistake = { key: 'present_perfect_misuse', quotes: [
     { text: 'I have been to the hospital last week.', better: 'I went to the hospital last week.' },
     { text: 'I have made a snowman last winter with Mia.', better: 'I made a snowman last winter with Mia.' },
+    { text: 'I have never seen so much snow.', better: 'I have never seen so much snow before.' },
   ] };
   const session = talk(CLASS(undefined));
   const out = acceptAnalysis({ level: { low: 'A2', high: 'B1' }, strengths: [], weaknesses: [mistake], words: [{ text: 'snowman', meaning: 'a figure made of snow', line: 23 }], tips: [{ text: 'I was in a big storm last year.', better: 'There was a big storm last year.' }] }, session, [session]);
   assert.equal(out.rejected, undefined, JSON.stringify(out.rejected));
-  assert.equal(isDrillAnswer(session.lines, 3), true, 'line 4 is a drill answer by the rule');
+  assert.equal(isDrillAnswer(session.lines, 9), true, 'line 10 is a drill answer by the rule');
+  assert.equal(isDrillAnswer(session.lines, 31), true, 'line 32 (the tip\'s quote) is a drill answer by the rule');
   assert.deepEqual(out.finding.weaknesses.map(w => w.key), ['present_perfect_misuse']);
   assert.equal(out.finding.tips.length, 1);
   assert.equal(out.finding.words.length, 1);

@@ -18,9 +18,9 @@
   "lines": [
     { "who": "teacher", "text": "Welcome back, Alex. Your exam is in three weeks, so today let's do a proper mock of part two. Ready?" },
     { "who": "student", "text": "Ready. A little bit nervous." },
-    { "who": "teacher", "text": "That is normal. Here is your card. Describe a place you visited that you really liked. You have one minute to think, then speak for two minutes. Can you start now?" },
+    { "who": "teacher", "text": "That is normal. Here is your card. Describe a place you visited that you really liked. You have one minute to think, then speak for two minutes. Start whenever you are ready." },
     { "who": "student", "text": "Okay. I would like to talk about Kyoto. I have visited Kyoto last spring with my sister. It was a very good trip. The city is very beautiful and the people are very kind." },
-    { "who": "teacher", "text": "Mm-hm, can you go on? You still have time." },
+    { "who": "teacher", "text": "Mm-hm, go on, you still have time." },
     { "who": "student", "text": "We stayed in a small hotel near the river. Every morning we walk along the river and we eat breakfast in a little cafe. The food was very good, and the coffee was very good too." },
     { "who": "teacher", "text": "And what was your favourite moment?" },
     { "who": "student", "text": "My favourite moment was the temple on the mountain. We climbed for one hour, and the view was very beautiful. I have taken many photos on that day." },
