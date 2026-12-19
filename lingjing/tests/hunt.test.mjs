@@ -176,9 +176,11 @@ test('蠪侄 and 狰 of a pool fight with the pool\'s deck; their story fights k
 });
 
 test('an errand for a pool\'s beast points to its stretch', () => {
+  // 第二十六只船's fork (D-3): its fight path asks 柳湾's 人鱼; the beat is offered by 刘船匠 once 老胡's bowl is carried.
   const s = at('liuwan');
-  const l = look(s, content, ctx);
+  const l = look(at('zhangnan', { quests: { 'ji-doufu-liuwan': { done_at: NOW.toISOString() } } }), content, ctx);
   assert.ok((l.offers ?? []).some(o => o.id === 'ji-liuwan-renyu'));
+  assert.ok(content.quests.find(q => q.id === 'ji-liuwan-renyu').fork.paths[0].need.some(n => n.creature === 'renyu'));
   const pool = poolOf(content, allPlaces(content).find(p => p.id === s.place));
   assert.ok(pool.beasts.some(b => b.creature === 'renyu'), 'the errand beast belongs to this stretch');
   assert.ok(pool.beasts.some(b => b.creature === encounterOf(content, s, NOW).creature.id), 'the encounter is drawn from that pool');

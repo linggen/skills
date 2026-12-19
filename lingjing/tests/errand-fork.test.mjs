@@ -2,12 +2,13 @@
 // `quest choose` where it stands; the path taken writes its mark and its 恩仇簿 line the way a scene's exit does (rules/ledger.mjs
 // writeChoice), its steps and pay are the path's (rules/errands.mjs errandNow), and the side not chosen is gone for that save.
 // The sample is 柳湾's 夜里哭的鱼 (quests/ji.json): drive the renyu back (a fight, the old errand's pay, 一网干鱼) or follow the
-// crying (the choice is the play: 人鱼鳞, no 修为).
+// crying (the choice is the play: 人鱼鳞, no 修为). Since D-3 it is the fork of 第二十六只船 (tests/chuan-story.test.mjs): taken with
+// 老胡's bowl handed in at 柳湾, chosen there, handed back to 刘船匠 at 漳水南岸.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadContent, lint } from '../scripts/content.mjs';
 import { newState } from '../scripts/state.mjs';
-import { look, quest } from '../scripts/rules.mjs';
+import { look, move, quest } from '../scripts/rules.mjs';
 import { advance, modelErrand } from '../scripts/rules/errands.mjs';
 
 process.env.LINGJING_STAMINA_LIMIT ??= '1';
@@ -23,7 +24,9 @@ const at = (place, extra = {}) => ({
 });
 const must = (r) => { assert.ok(r.state, JSON.stringify(r.result)); return r; };
 const row = (s) => look(s, content, ctx).book.find((b) => b.id === ID);
-const taken = () => must(quest(at('liuwan'), content, ctx, { action: 'take', id: ID })).state;
+// Taken as the story hands it over: the bowl carried to 柳湾 (ji-doufu-liuwan), the fork's beat in the book where he stands.
+const taken = () => at('liuwan', { quests: { 'ji-doufu-liuwan': { took: '2026-10-08', have: { 0: 1 }, done_at: NOW.toISOString() }, [ID]: { took: '2026-10-08', have: {} } } });
+const home = (s) => must(move(s, content, ctx, { place: 'zhangnan' }));
 
 test('taken, the errand waits on its fork: the row carries the moment and its two paths, and nothing is promised yet', () => {
   const r = row(taken());
@@ -46,19 +49,20 @@ test('choose is refused untaken, elsewhere, or for a path that is not there', ()
   assert.equal(quest(taken(), content, ctx, { action: 'choose', id: 'guan-houshan-yezhu', path: 'x' }).result.refused, 'no-fork');
 });
 
-test('follow the crying: the mark and an 恩 written, handed in at once with its own thing and no 修为', () => {
+test('follow the crying: the mark and an 恩 written; handed back to 刘船匠 with its own thing and no 修为', () => {
   const r = must(quest(taken(), content, ctx, { action: 'choose', id: ID, path: 'follow' }));
-  const s = r.state;
+  const c = r.state;
   assert.equal(r.result.chose, 'follow');
-  assert.ok(s.marks.includes('renyu-freed') && !s.marks.includes('renyu-driven'));
-  assert.ok(s.mark_days['renyu-freed'], 'dated, as a story exit\'s mark');
+  assert.ok(c.marks.includes('renyu-freed') && !c.marks.includes('renyu-driven'));
+  assert.ok(c.mark_days['renyu-freed'], 'dated, as a story exit\'s mark');
   assert.deepEqual(r.result.ledger.map((e) => [e.who, e.kind]), [['renyu', '恩']]);
-  assert.ok(s.quests[ID].done_at, 'nothing more to do: handed in');
-  assert.equal(r.result.handed[0].id, ID);
-  assert.match(r.result.handed[0].done, /旧船/, 'the path\'s own last word');
+  assert.ok(!c.quests[ID].done_at, 'nothing more to do but tell 刘船匠');
+  const back = home(c), s = back.state, h = back.result.handed.find((x) => x.id === ID);
+  assert.ok(s.quests[ID].done_at, 'handed in at 漳水南岸');
+  assert.match(h.done, /旧船/, 'the path\'s own last word');
   assert.equal(s.bag['renyu-lin'], 1, '人鱼鳞: only this path gives it');
   assert.ok(!s.bag['gan-yu']);
-  assert.equal(r.result.handed[0].paid.progress, 0, 'the choice itself gives no 修为');
+  assert.equal(h.paid.progress, 0, 'the choice itself gives no 修为');
   assert.equal(quest(s, content, ctx, { action: 'choose', id: ID, path: 'drive' }).result.refused, 'already-done');
 });
 
@@ -71,12 +75,12 @@ test('drive it back: the fight is the path\'s step; a drop and a retake never op
   assert.equal(r.fork, undefined, 'chosen: no fork on the row');
   assert.deepEqual(r.steps.map((x) => x.done), [true, false]);
   assert.match(r.steps[0].text, /赶它回深水/, 'the choice reads as the path taken');
-  // Dropped and taken again: the path is still the one held by the mark.
+  // Dropped and taken again (from 刘船匠, at 漳水南岸): the path is still the one held by the mark.
   s = must(quest(s, content, ctx, { action: 'drop', id: ID })).state;
-  s = must(quest(s, content, ctx, { action: 'take', id: ID })).state;
+  s = must(quest({ ...s, place: 'zhangnan' }, content, ctx, { action: 'take', id: ID })).state;
   assert.equal(row(s).fork, undefined);
   assert.deepEqual(quest(s, content, ctx, { action: 'choose', id: ID, path: 'follow' }).result, { ok: false, refused: 'already-chosen', say: null, path: 'drive' });
-  // The renyu subdued: handed in with the old errand's pay and its own thing.
+  // The renyu subdued (the win counted where he stands, here 刘船匠's bank): handed in with the old errand's pay and its own thing.
   const handed = advance(content, s, { kind: 'subdue', creature: 'renyu' }, ctx);
   assert.equal(handed[0]?.id, ID);
   assert.match(handed[0].done, /决决水/);

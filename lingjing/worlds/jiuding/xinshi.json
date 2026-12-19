@@ -35,6 +35,8 @@
     {"id":"choice-jiujie-chased","kind":"choice","after_mark":"jiujie-chased","question":{"zh":"同一只猴子较劲，赢了。本王问你：你赢了什么？","en":"You wrestled a monkey and won. This queen asks: what did you win?"}},
     {"id":"choice-sun-stood","kind":"choice","after_mark":"sun-stood","question":{"zh":"为一个结巴，打一个穿绸子的。你图什么？","en":"You fought a boy in silk for a stammerer. What were you after?"}},
     {"id":"choice-sun-paid","kind":"choice","after_mark":"sun-paid","question":{"zh":"拿灵石买太平——换了本王，一个子儿也不给。你为何给？","en":"Buying peace with spirit stones — this queen wouldn't have given a coin. Why did you?"}},
-    {"id":"choice-ma-cleared","kind":"choice","after_mark":"ma-cleared","question":{"zh":"欠的还了，人也丢了一个。值不值？","en":"The debt is paid, and a friend is lost with it. Was it worth it?"}}
+    {"id":"choice-ma-cleared","kind":"choice","after_mark":"ma-cleared","question":{"zh":"欠的还了，人也丢了一个。值不值？","en":"The debt is paid, and a friend is lost with it. Was it worth it?"}},
+    {"id":"choice-renyu-freed","kind":"choice","after_mark":"renyu-freed","question":{"zh":"渔家一个谢字也没给你。下回，还放么？","en":"The fishermen never gave you one word of thanks. Next time — would you still let it go?"}},
+    {"id":"choice-renyu-driven","kind":"choice","after_mark":"renyu-driven","question":{"zh":"那东西哭得像个娃娃，你也下得去手？","en":"The thing cried like a baby — and you could still raise your hand to it?"}}
   ]
 }

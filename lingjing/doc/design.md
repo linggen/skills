@@ -899,7 +899,7 @@ locks the two apart.
   downstream, **柳湾** (the fishing village under the willows). 冀's errands are
   古九's people (`quests/ji.json`), kept to the story's time by `opens.before` /
   `opens.done` (a scene ahead / behind): the innkeeper and the old drummer before
-  the 漳水; 刘船匠's boat that does not leak and 老胡's bowl for 柳湾 after.
+  the 漳水; 刘船匠's 第二十六只船 after (老胡's bowl to 柳湾, the 人鱼's fork — § 差事 as a small story, D-3).
 - **储物袋** (2026-09-25): room in slots by realm (`pouch.by_tier`: 24/36/48/60),
   plus the one bigger pouch he wears (Hanli 2026-11-04: 「储物袋不要叠加了…只能有一个
   储物袋吧」): 换上 takes it from the bag and swaps out the one he wore, which goes
@@ -1506,7 +1506,19 @@ chosen is gone for that save. The proposal is `~/.cache/linggen-tasks/game-revie
   (the 狰 eats its root's herbs and one `favourite` from the basket — it is a thing in the bag); 二狗's 「……{兄姐}。」 greeting after 两清
   (no person's greeting reads a mark — it is in the path's last word only); the phone's 簿 row for a repaid 恩; strengthen.mjs's odds after a
   lost errand fight still weigh the creature's own row, not the need's band.
-- **Not built yet:** the other four stories (D-3…D-6), `opens.mark`/`no_mark`, the wall and 榜文 retired, the new things' own
+- **D-3 已建 2026-12-19: 第二十六只船** (邺城 · 刘船匠; quests/ji.json; tests/chuan-story.test.mjs). Three beats, after 01-rise: 刘船匠 at
+  漳水南岸 sends the new boat's first trip down to 柳湾 with 老胡's bowl of 豆浆 (ji-doufu-liuwan — the old 老胡 errand's id, step and
+  杂役 pay; on arrival what is seen is the 渔家's word, and `then` puts the fork's beat in the book) → D-0's 人鱼 fork at 柳湾
+  (ji-liuwan-renyu, the same id, marks, lines and things; `fork.at` 柳湾, its giver now 刘船匠) → back to 刘船匠, each path's last word
+  his (`from.person`: a hand-in where he stands; he has no people.json row, the flag only places the hand-in). 〔赶它回深水〕 the
+  人鱼 fight (renyu-driven, 仇·人鱼, 一网干鱼); 〔顺着哭声找〕 no small game (renyu-freed, 恩·人鱼, 人鱼鳞). 老胡 is dead by then (01-tower):
+  his daughter sends the bowl. Old saves by the same ids: the old 刘船匠 errand (ji-liu-boat, its 华容道 gone 12-16) held open stands
+  for the first beat (`was`) — unless the 人鱼 is already in the save (state.mjs fitQuests now reads the beat's `opens.unless`, as
+  offersOf does); one handed in leaves the story to start at the bowl; a 人鱼 beat taken or done puts the bowl behind him (`unless`);
+  a chosen path is the mark's, never reopened. Pacing: the 人鱼 beat now opens after the bowl (`opens.after`), so the model pays it
+  when open, not at the 回's start — h10 light 5.2→5.4 days, frugal 3.4→3.5; typical and heavy unchanged. Not built: the 图鉴
+  「人鱼」 line and 刘船匠's 工账 line as data (no codex entry or ledger reads a mark — both live in the freed path's last word).
+- **Not built yet:** the other three stories (D-4…D-6), `opens.mark`/`no_mark`, the wall and 榜文 retired, the new things' own
   pictures (they borrow one, `art_source`).
 
 ### 小游戏 in the story — the book's actions, played 【已建】

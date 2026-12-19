@@ -1017,7 +1017,8 @@ function runLeft(state) {
   return { fix, drop };
 }
 /* An errand step folded into a story's beat since (quests' `was`, D-1: 九节菖蒲's 捉虫 and 秦雁问剑 went): one held open stands for
-   the beat that names it — that beat put in the book in its place, taken the same day, unless the save holds it already — so an
+   the beat that names it — that beat put in the book in its place, taken the same day, unless the save holds it already or is
+   past it (its `opens.unless` held, as errands.mjs offersOf reads it: D-3, 刘船匠's old boat open beside the 人鱼 taken) — so an
    old step never keeps a slot of the book with nothing to do. One done stays, for the record (it holds no slot). */
 function fitQuests(content, state) {
   const beatOf = new Map((content.quests ?? []).flatMap(q => (q.was ?? []).map(old => [old, q])));
@@ -1026,8 +1027,8 @@ function fitQuests(content, state) {
   const quests = { ...state.quests };
   for (const [id, h] of open) {
     delete quests[id];
-    const beat = beatOf.get(id);
-    if (!quests[beat.id]) quests[beat.id] = { took: h.took ?? null, have: {} };
+    const beat = beatOf.get(id), past = beat.opens?.unless && quests[beat.opens.unless];
+    if (!quests[beat.id] && !past) quests[beat.id] = { took: h.took ?? null, have: {} };
   }
   return { quests };
 }

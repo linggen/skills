@@ -41,23 +41,148 @@
       "grant": { "table": "labor", "ls": 3 }
     },
     {
+      "_story": "D-3 (task Rbex1FXVIs; Hanli 2026-12-17: a 差事 is a small story with ONE real choice, the side not chosen gone for that save — proposal-D § 3 ③): 第二十六只船 is three beats — 刘船匠 at 漳水南岸 sends the new boat's first trip downstream with 老胡's bowl of 豆浆 — his daughter's since 01-tower; 老胡 is dead by the time the story opens (here, handed in on arrival at 柳湾: what is seen there is the 渔家's word) → the fork at 柳湾 (ji-liuwan-renyu, taken with this hand-in, `then`) → back to 刘船匠, each path's last word his. This beat keeps the old 老胡 errand's id, step and pay, so an old save holding it open walks on where it was and one handed in counts as this beat; the old 刘船匠 errand (ji-liu-boat, its 华容道 gone 2026-12-16) held open stands for it (`was`). A save that took the 人鱼 already is past this beat (`unless`).",
       "id": "ji-doufu-liuwan",
-      "title": { "zh": "下游的柳树", "en": "The willow downstream" },
+      "title": {
+        "zh": "第二十六只船 · 一碗豆浆",
+        "en": "The twenty-sixth boat · A bowl of soy milk"
+      },
       "thread": "person",
-      "from": { "place": "ye-doufu", "who": { "zh": "老胡和豆腐西施", "en": "Old Hu and the Tofu Beauty" } },
-      "opens": { "done": "01-rise" },
+      "from": {
+        "place": "zhangnan",
+        "who": {
+          "zh": "城西的刘船匠",
+          "en": "Liu the boatwright of the west side"
+        }
+      },
+      "opens": {
+        "done": "01-rise",
+        "unless": "ji-liuwan-renyu"
+      },
+      "was": [
+        "ji-liu-boat"
+      ],
       "say": {
-        "zh": "（老胡拿碗盛了一碗豆浆，闺女在旁边比划）她说，那天要是船漂下去，是该漂到柳湾那棵老柳底下的。这碗豆浆，替她送给柳湾的渔家——二十五年，那边的人，也一回没敢往上游看。",
-        "en": "(Old Hu ladles a bowl of soy milk while his daughter signs beside him) She says, had the boat floated off that day, it would have come to rest under the old willow at Willow Bend. Take this bowl to the fishermen there for her — for twenty-five years, they never dared look upstream either."
+        "zh": "二十五年，二十五只船，底下都凿了七个洞。今年这一只，我一个洞也没凿——渡人过河用。（他拍了拍船帮）明天头一趟下水，顺水下柳湾。老胡家的闺女一早端来一碗豆浆，搁在船头。她说，那些年的船要是漂下去，是该漂到柳湾那棵老柳底下的。你搭这趟船，替她把豆浆送给柳湾的渔家——二十五年，那边的人，也一回没敢往上游看。",
+        "en": "Twenty-five years, twenty-five boats, every one with seven holes in its bottom. This one I didn't hole once — it's for ferrying people across. (He pats the gunwale.) Tomorrow she goes in the water for the first time, downstream to Willow Bend. Old Hu's daughter brought a bowl of soy milk this morning and set it in the bow. She says the boats of those years, had they floated off, would have come to rest under the old willow at Willow Bend. Ride down with it and take the soy milk to the fishermen there for her — for twenty-five years, they never dared look upstream either."
       },
       "seen": {
-        "zh": "柳湾的老柳底下，渔家的老婆婆接过那碗豆浆，喝了一口，没说话，望着上游，望了很久。",
-        "en": "Under the old willow at Willow Bend, the fishermen's old grandmother takes the bowl of soy milk, drinks a mouthful and says nothing, looking upstream for a long time."
+        "zh": "新船顺水走得稳当，一路没进一滴水。柳湾的老柳底下，渔家的老婆婆接过那碗豆浆，喝了一口，没说话，望着上游，望了很久。末了她道：「河里太平了，可一到夜里，浅滩上就有东西哭，跟婴儿似的。孩子们不敢下水。不用打死，赶回深水里去就成。」",
+        "en": "The new boat runs steady downstream, and not a drop comes in. Under the old willow at Willow Bend, the fishermen's old grandmother takes the bowl of soy milk, drinks a mouthful and says nothing, looking upstream for a long time. At last she says: \"The river is quiet now, but at night something cries in the shallows, like a baby. The children won't go in the water. No need to kill it — just drive it back into deep water.\""
       },
-      "need": [{ "kind": "visit", "place": "liuwan", "n": 1 }],
+      "need": [
+        {
+          "kind": "visit",
+          "place": "liuwan",
+          "n": 1
+        }
+      ],
       "work": "labor",
-      "grant": { "table": "labor", "ls": 4.5, "item": "ganliang" }
+      "grant": {
+        "table": "labor",
+        "ls": 4.5,
+        "item": "ganliang"
+      },
+      "then": "ji-liuwan-renyu"
     },
-    {"id": "ji-liuwan-renyu", "title": {"zh": "夜里哭的鱼", "en": "The fish that cries at night"}, "thread": "person", "from": {"place": "liuwan", "who": {"zh": "柳湾的渔家", "en": "the fishermen of Willow Bend"}}, "opens": {"done": "01-rise"}, "say": {"zh": "河里太平了，可一到夜里，浅滩上就有东西哭，跟婴儿似的。孩子们不敢下水。你替我们瞧瞧——不用打死，赶回深水里去就成。", "en": "The river is quiet now, but at night something cries in the shallows, like a baby. The children won't go in the water. Have a look for us — no need to kill it, just drive it back into deep water."}, "_fork": "D-0's sample story (Hanli 2026-12-17: a 差事 is a small story with ONE real choice; the side not chosen is gone for that save — proposal-D § 3 ③). The fight path keeps the old errand's pay, so the pacing model plays it as before (tools/balance.mjs plays a fork's first path); the other path is the choice itself, and gives no 修为.", "need": [], "fork": {"ask": {"zh": "天黑透了，浅滩上的哭声又起来，一声接一声，细得像娃娃。往浅水里走，是渔家说的那东西；顺着哭声往下游走，是那棵老柳。", "en": "Full dark, and the crying starts again in the shallows, one cry after another, thin as a baby's. Out into the shallows is the thing the fishermen spoke of; downstream along the crying is the old willow."}, "paths": [{"id": "drive", "label": {"zh": "赶它回深水", "en": "Drive it back to deep water"}, "need": [{"kind": "subdue", "creature": "renyu", "n": 1}], "work": "cultivation", "done": {"zh": "渔家的老婆婆点了点头：「人鱼。四只脚，哭起来像娃娃。老辈人说，它从北边山里的决决水下来。」临走，她塞给你一网晒干的小鱼。", "en": "The fishermen's old grandmother nods: \"A renyu. Four legs, cries like a child. The old folk say it comes down from the Juejue, in the hills up north.\" As you leave she presses a net of dried fish on you."}, "mark": "renyu-driven", "ledger": [{"who": "renyu", "kind": "仇", "what": {"zh": "柳湾浅滩那只人鱼，叫你赶回了深水。", "en": "The renyu in the Willow Bend shallows: you drove it back into deep water."}, "said": true}], "grant": {"table": "quest", "units": 20, "ls": 4.5, "item": "gan-yu"}}, {"id": "follow", "label": {"zh": "顺着哭声找", "en": "Follow the crying"}, "done": {"zh": "老柳底下，水里沉着一只旧船，船底七个洞。一只小人鱼卡在洞里，哭哑了嗓子。你撬开船板，水里翻起一道白，大的那只叼起小的，回了深水。渔家没说谢，夜里也再没有哭声。船板缝里留着一片鳞，月光底下发青。", "en": "Under the old willow an old boat lies sunk, seven holes in its bottom. A young renyu is stuck in one, cried hoarse. You prise the planks apart; something white turns in the water, the big one takes the small one and goes back to deep water. The fishermen say no thanks, and there is no more crying at night. In a crack of the planks a scale is left, green under the moon."}, "mark": "renyu-freed", "ledger": [{"who": "renyu", "kind": "恩", "what": {"zh": "柳湾老柳下，你撬开旧船，放了它的崽。", "en": "Under the old willow at Willow Bend, you prised the old boat open and let its young go."}, "said": true}], "grant": {"table": "quest", "item": "renyu-lin"}}]}}
+    {
+      "_story": "D-3: the fork of 第二十六只船 (the beat before: ji-doufu-liuwan). D-0's sample, now inside the story: the same id, marks, 恩仇簿 lines (`who: renyu`, a named 妖 — the 渔家 are neither a person of people.json nor a named 妖) and things; the giver is 刘船匠 (`from.person`: handed back where he stands — 刘船匠 is in no people.json row, the flag only says the hand-in is his), the fork at 柳湾 (`at`). A save that holds it open meets the fork, or the path its mark holds; one handed in stays done. 赶它回深水 is the first path: the fight and the old errand's pay, so the pacing model plays it (rules/errands.mjs modelErrand); 顺着哭声找 has no small game — walking there and choosing is the play (proposal-D § 3 ③: 割绳子 has no ladder to deal). The 图鉴 「人鱼」 line and 刘船匠's 工账 line live in the path's last word: no codex entry or ledger reads a mark.",
+      "id": "ji-liuwan-renyu",
+      "title": {
+        "zh": "第二十六只船 · 夜里哭的鱼",
+        "en": "The twenty-sixth boat · The fish that cries at night"
+      },
+      "thread": "person",
+      "from": {
+        "place": "zhangnan",
+        "who": {
+          "zh": "城西的刘船匠",
+          "en": "Liu the boatwright of the west side"
+        },
+        "person": "liuchuanjiang"
+      },
+      "opens": {
+        "done": "01-rise",
+        "after": "ji-doufu-liuwan"
+      },
+      "say": {
+        "zh": "柳湾的渔家托人捎了话来：一到夜里，浅滩上就有东西哭，跟婴儿似的，孩子们不敢下水。（刘船匠擦着手上的桐油）我这船往后要走那一段水。你替他们瞧瞧，回来跟我说一声。",
+        "en": "Word came up from the Willow Bend fishermen: at night something cries in the shallows, like a baby, and the children won't go in the water. (Liu wipes the tung oil off his hands.) My boat will be running that stretch from now on. Have a look for them, and come back and tell me."
+      },
+      "need": [],
+      "fork": {
+        "at": "liuwan",
+        "ask": {
+          "zh": "天黑透了，浅滩上的哭声又起来，一声接一声，细得像娃娃。往浅水里走，是渔家说的那东西；顺着哭声往下游走，是那棵老柳。",
+          "en": "Full dark, and the crying starts again in the shallows, one cry after another, thin as a baby's. Out into the shallows is the thing the fishermen spoke of; downstream along the crying is the old willow."
+        },
+        "paths": [
+          {
+            "id": "drive",
+            "label": {
+              "zh": "赶它回深水",
+              "en": "Drive it back to deep water"
+            },
+            "need": [
+              {
+                "kind": "subdue",
+                "creature": "renyu",
+                "n": 1
+              }
+            ],
+            "work": "cultivation",
+            "done": {
+              "zh": "渔家的老婆婆点了点头：「人鱼。四只脚，哭起来像娃娃。老辈人说，它从北边山里的决决水下来。」临走，她塞给你一网晒干的小鱼。回到漳水南岸，刘船匠听你说完，往船底又抹了一遍桐油：「赶回深水就好。往后那一段水，我的船走得。」",
+              "en": "The fishermen's old grandmother nods: \"A renyu. Four legs, cries like a child. The old folk say it comes down from the Juejue, in the hills up north.\" As you leave she presses a net of dried fish on you. Back on the south bank of the Zhang, Liu hears you out and gives the boat's bottom another coat of tung oil. \"Back in deep water — good. That stretch is fit for my boat now.\""
+            },
+            "mark": "renyu-driven",
+            "ledger": [
+              {
+                "who": "renyu",
+                "kind": "仇",
+                "what": {
+                  "zh": "柳湾浅滩那只人鱼，叫你赶回了深水。",
+                  "en": "The renyu in the Willow Bend shallows: you drove it back into deep water."
+                },
+                "said": true
+              }
+            ],
+            "grant": {
+              "table": "quest",
+              "units": 20,
+              "ls": 4.5,
+              "item": "gan-yu"
+            }
+          },
+          {
+            "id": "follow",
+            "label": {
+              "zh": "顺着哭声找",
+              "en": "Follow the crying"
+            },
+            "done": {
+              "zh": "老柳底下，水里沉着一只旧船，船底七个洞，一只小人鱼卡在洞里，哭哑了嗓子。你撬开船板，大的那只翻上来，叼起小的，回了深水。渔家没说谢，夜里也再没有哭声。船板缝里留下一片鳞，月光底下发青。刘船匠听你说到那七个洞，半天没作声。第二天他把旧船起了上来，在工账「渡船一只，不凿」底下添了一行：柳湾老柳下，旧船一只，起出。",
+              "en": "Under the old willow an old boat lies sunk, seven holes in its bottom, and a young renyu stuck in one, cried hoarse. You prise the planks apart; the big one rises, takes the small one and goes back to deep water. The fishermen say no thanks, and there is no more crying at night. In a crack of the planks a scale is left, green under the moon. Liu says nothing for a long while when you tell him of the seven holes. The next day he raises the old boat, and under \"One ferry, no holes\" in his work book he adds a line: Under the old willow at Willow Bend, one old boat, raised."
+            },
+            "mark": "renyu-freed",
+            "ledger": [
+              {
+                "who": "renyu",
+                "kind": "恩",
+                "what": {
+                  "zh": "柳湾老柳下，你撬开旧船，放了它的崽。",
+                  "en": "Under the old willow at Willow Bend, you prised the old boat open and let its young go."
+                },
+                "said": true
+              }
+            ],
+            "grant": {
+              "table": "quest",
+              "item": "renyu-lin"
+            }
+          }
+        ]
+      }
+    }
   ]
 }

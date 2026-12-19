@@ -65,8 +65,9 @@ test('冀\'s errands keep the story\'s time: the city before the 漳水, the cit
   const offered = s => (look(s, content, ctx).offers ?? []).map(o => o.id);
   assert.ok(offered(before('ye-kezhan')).includes('ji-kezhan-hebo'));
   assert.ok(!offered(at('ye-kezhan')).includes('ji-kezhan-hebo'), 'not after');
-  assert.ok(!offered(before('ye-doufu')).includes('ji-doufu-liuwan'), 'not before');
-  assert.ok(offered(at('ye-doufu')).includes('ji-doufu-liuwan'));
+  // 第二十六只船 (D-3): 刘船匠's new boat, at 漳水南岸 — after the 漳水 only.
+  assert.ok(!offered(before('zhangnan')).includes('ji-doufu-liuwan'), 'not before');
+  assert.ok(offered(at('zhangnan')).includes('ji-doufu-liuwan'));
 });
 
 test('story time reads a chapter ended as every scene of it behind him', () => {
