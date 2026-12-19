@@ -675,7 +675,8 @@ export const lateNote = things => (things.length === 1 && things[0].section === 
   ? lateLine(things[0]) + '\n\n' + ASK_IT
   : things.map(lateLine).filter(Boolean).join('\n\n') + '\n\nTell them now, in a sentence or two, then go on with the talk.');
 
-const LESSON_ENDS = 'When you close the lesson (part 6), say that they may press End, or stay and talk about anything. If the student wants to stop before [wrap-up] has come, close it, and call lesson_over in that same turn.';
+// Close only on [wrap-up] or their ask: on a scratch class 2026-12-18 she closed at 4 and 6 of 10 minutes, on qwen and on terra alike.
+const LESSON_ENDS = 'Close (part 6) only on [wrap-up] or their ask to stop; parts done early: another round or game. Then say they may press End or stay and talk. If they stop before [wrap-up], close and call lesson_over that turn.';
 const LESSON_STANDS = Object.freeze({
   more: 'They have had a lesson today: do not offer one; if they ask for one more, start it.',
   taken: 'This talk has had its lesson: do not offer one. For another they begin a new talk.',
