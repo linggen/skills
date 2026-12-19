@@ -10,7 +10,7 @@ import { loadContent } from '../scripts/content.mjs';
 import { migrate, newState, threshold } from '../scripts/state.mjs';
 import { look, quest, xinshi, xinshiDue } from '../scripts/rules.mjs';
 import { advance } from '../scripts/rules/errands.mjs';
-import { fieldOf } from '../scripts/rules/lingtian.mjs';
+import { fieldOf, lingtianOpen } from '../scripts/rules/lingtian.mjs';
 
 process.env.LINGJING_STAMINA_LIMIT = '0';
 const content = loadContent();
@@ -125,6 +125,23 @@ test('an old save at the old step 3 (捉虫 done, 黄精 open) meets the fork', 
   const s = oldSave({ 'guan-jiujie-1': { took: '2026-11-10', have: { 0: 1 }, done_at: done }, 'guan-jiujie-2': { took: '2026-11-12', have: { 0: 1 }, done_at: done }, [FORK]: { took: '2026-11-12', have: {} } });
   assert.deepEqual(Object.keys(s.quests).sort(), ['guan-jiujie-1', 'guan-jiujie-2', FORK], 'a done old step stays for the record');
   assert.deepEqual(row(s).fork.paths.map((p) => p.id), ['chase', 'feed']);
+});
+
+test('his old step 3 open with a stale count (the old fight, need 0 — now the choice): no hand-in before the fork, the fight still asked after it', () => {
+  const s = oldSave({ 'guan-jiujie-1': { took: '2026-11-10', have: { 0: 1 }, done_at: done }, 'guan-jiujie-2': { took: '2026-11-12', have: { 0: 1 }, done_at: done }, [FORK]: { took: '2026-11-12', have: { 0: 1 } } });
+  assert.deepEqual(row(s).fork.paths.map((p) => p.id), ['chase', 'feed'], 'the fork is met');
+  assert.equal(quest(s, content, ctx, { action: 'turn', id: FORK }).result.refused, 'not-done', 'no hand-in with no mark');
+  const c = must(quest(s, content, ctx, { action: 'choose', id: FORK, path: 'chase' })).state;
+  const r = quest(c, content, ctx, { action: 'turn', id: FORK }).result;
+  assert.equal(r.refused, 'not-done', 'chosen, the macaque is still to be fought');
+  assert.deepEqual(r.need.map((n) => [n.kind, n.have]), [['choose', 1], ['subdue', 0]], 'the old count does not stand for the fight');
+});
+
+test('the 芦头 always has a field to go to: the 灵田 opens (外门) before the chain does (古八)', () => {
+  const opensAfter = content.quests.find((q) => q.id === 'guan-jiujie-1').opens.done;
+  assert.equal(content.lingtian.after, 'wm-yaoyuan');
+  assert.ok(FIXTURE.done_scenes.includes(content.lingtian.after) && !FIXTURE.done_scenes.includes(opensAfter), 'his save had the field before the chain opened');
+  assert.ok(lingtianOpen(content, oldSave({})), 'open on his save');
 });
 
 test('an old save holding a retired step open has the beat after it instead — no slot kept by a step with nothing to do', () => {
