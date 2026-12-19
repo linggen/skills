@@ -1,5 +1,7 @@
-// 药园捉虫 — the 药园's board for the errand 九节菖蒲 (quests/guan.json guan-jiujie-2): the 打地鼠 kit (games/rain.js) on one
-// level (games.json the daily rain row), each day its own rain. A sensible hand wins it, idle floods; the 药园 hosts it.
+// 药园捉虫 — the 药园's board that the errand 九节菖蒲 asked for until D-1 (its 捉虫 step, guan-jiujie-2, went when the chain became
+// a story; the 灵田 has the bugs now): the 打地鼠 kit (games/rain.js) on one level (games.json the daily rain row), each day its own
+// rain. A sensible hand wins it, idle floods; the 药园 still hosts it, the 游戏厅 plays it, and tests/rules.test.mjs stands it at
+// other places as its kept board.
 import test from 'node:test';
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
@@ -36,9 +38,9 @@ function hand(L, seed, pace) {
   }
   return { won: s.won, worst };
 }
-/* One level since 灵田's bugs went to a tap (Hanli 2026-12-15: 「没用上的接雨都删了吧」 · 「灵田里捉虫, 不要小游戏」): the errand
-   九节菖蒲 (quests/guan.json guan-jiujie-2) still asks this board at the 药园, so `yaoyuan-5` (起风) stays; the other eleven rungs,
-   their turns and the 捉虫 series went (95edc6692). */
+/* One level since 灵田's bugs went to a tap (Hanli 2026-12-15: 「没用上的接雨都删了吧」 · 「灵田里捉虫, 不要小游戏」): `yaoyuan-5`
+   (起风) stayed for the errand 九节菖蒲's 捉虫 step (gone with D-1); the other eleven rungs, their turns and the 捉虫 series went
+   (95edc6692). */
 const L = RUNGS[0];
 test('one level, 起风: its own words and art, no story in it; the task says its line', () => {
   assert.equal(ROW.group, 'daily');
@@ -74,15 +76,16 @@ test('a deal plays its one level, named or not; another day, another rain', () =
   assert.notDeepEqual(rain.newGame('2026-10-27|x|yaoyuan-zhuochong', 1, { levels: ROW.levels }).sched, rain.newGame('2026-10-28|x|yaoyuan-zhuochong', 1, { levels: ROW.levels }).sched, 'another day, another rain');
 });
 
-test('捉虫 left the dealers (灵田 build step 6): the drawer and 药园巡夜 no longer deal it; the 药园 still hosts it for the errand that asks', () => {
-  // The errand 九节菖蒲 (quests/guan.json guan-jiujie-2) asks this board at the 药园: the place hosts it (`has.games`) as the errand's
-  // route (rules/tasks.mjs hostsNow) — hosting is no dealing by itself ("no board stands at a place by itself", design.md § 小游戏抽屉).
-  assert.ok(gamesAt(placeOf(plain, 'yaoyuan')).includes('yaoyuan-zhuochong'), 'the errand\'s board is still hosted there');
+test('捉虫 left the dealers (灵田 build step 6) and the errand (D-1): the drawer, 药园巡夜 and 九节菖蒲 no longer ask it; the 药园 still hosts it', () => {
+  // The 药园 hosts it (`has.games`) — hosting is no dealing by itself ("no board stands at a place by itself", design.md § 小游戏抽屉),
+  // and since D-1 no errand asks it there (九节菖蒲's 捉虫 step went; a save holding it open has the fork's beat instead).
+  assert.ok(gamesAt(placeOf(plain, 'yaoyuan')).includes('yaoyuan-zhuochong'), 'still hosted there');
+  assert.ok(!content.quests.some((q) => [...(q.need ?? []), ...(q.fork?.paths ?? []).flatMap((p) => p.need ?? [])].some((n) => n.task === 'yaoyuan-zhuochong')), 'no errand asks it');
   assert.equal((plain.pools['drawer.practice'] ?? []).includes('yaoyuan-zhuochong'), false, 'out of the 小游戏抽屉\'s pool');
   assert.equal(practicePairs(plain).some(([id]) => id === 'yaoyuan-zhuochong'), false, 'so the drawer has no pair for it');
-  // …and the errand still has its board where it sends him.
+  // …so nothing stands it at the 药园 for a save, as nothing deals it.
   const SAVE = JSON.parse(fs.readFileSync(new URL('./fixtures/saves/waimen.json', import.meta.url), 'utf8'));
   const now = new Date(2026, 9, 27, 10);
-  const e = { ...SAVE, place: 'yaoyuan', tier: 'qi', step: 1, progress: 100, stamina: 100, stamina_at: now.toISOString(), quests: { 'guan-jiujie-2': { took: '2026-10-27' } } };
-  assert.ok(look(e, plain, { now, quests: [] }).tasks.some((t) => t.id === 'yaoyuan-zhuochong'), 'the errand\'s board stands at the 药园');
+  const e = { ...SAVE, place: 'yaoyuan', tier: 'qi', step: 1, progress: 100, stamina: 100, stamina_at: now.toISOString(), quests: {} };
+  assert.ok(!look(e, plain, { now, quests: [] }).tasks.some((t) => t.id === 'yaoyuan-zhuochong'), 'no board of its own at the 药园');
 });

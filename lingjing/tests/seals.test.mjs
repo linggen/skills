@@ -424,11 +424,12 @@ const offeredAt = (s, now = NOW) => (look(s, content, { now, quests: [] }).offer
 test('the chain\'s step: the master\'s seal before 看炉 — data, its gate, and nobody already past it is ever offered it', () => {
   const chain = content.quests.filter((q) => q.chain === 'jiujie');
   const i = chain.findIndex((q) => q.id === 'guan-jiujie-4a');
-  assert.equal(chain[i - 1].id, 'guan-jiujie-4');
+  // D-1: the story's third beat, after the fork (秦雁问剑 left for 秦雁's own story, D-4).
+  assert.equal(chain[i - 1].id, 'guan-jiujie-3');
   assert.equal(chain[i + 1].id, 'guan-jiujie-5', 'before 看炉');
   assert.equal(chain[i - 1].then, 'guan-jiujie-4a');
   assert.equal(chain[i].then, 'guan-jiujie-5');
-  assert.equal(chain[i].opens.after, 'guan-jiujie-4');
+  assert.equal(chain[i].opens.after, 'guan-jiujie-3');
   assert.equal(chain[i + 1].opens.after, 'guan-jiujie-4a');
   const q = chain[i];
   assert.equal(q.from.place, 'jiangtang');
@@ -442,13 +443,13 @@ test('the chain\'s step: the master\'s seal before 看炉 — data, its gate, an
   // The step\'s seals are in 守家\'s own move list: what he learns there, the 看炉 board can use.
   const shoulu = kit.hosts.shoulu.moves.map((m) => m.jieyin ?? m.id);
   for (const id of cfg.step.seals) assert.ok(cfg.book.find((r) => r.id === id).move.every((m) => shoulu.includes(m)), `${id} is a 守家 move`);
-  // the gate: after 秦雁's step, at 八层 70%, at the 讲堂 — never once 看炉 is in the book or done
-  const q4 = { 'guan-jiujie-1': { done_at: done }, 'guan-jiujie-2': { done_at: done }, 'guan-jiujie-3': { done_at: done }, 'guan-jiujie-4': { done_at: done } };
-  assert.ok(!offeredAt(chainAt(8, 0.69, q4)).includes('guan-jiujie-4a'), '69%: shut');
-  assert.ok(offeredAt(chainAt(8, 0.7, q4)).includes('guan-jiujie-4a'), '70%: 褚先生 offers it at the 讲堂');
+  // the gate: after the fork's beat, at 八层 60%, at the 讲堂 — never once 看炉 is in the book or done
+  const q4 = { 'guan-jiujie-1': { done_at: done }, 'guan-jiujie-3': { done_at: done } };
+  assert.ok(!offeredAt(chainAt(8, 0.59, q4)).includes('guan-jiujie-4a'), '59%: shut');
+  assert.ok(offeredAt(chainAt(8, 0.6, q4)).includes('guan-jiujie-4a'), '60%: 褚先生 offers it at the 讲堂');
   assert.ok(offeredAt(chainAt(9, 0.1, q4)).includes('guan-jiujie-4a'), 'a layer past it: open');
-  const { 'guan-jiujie-4': _4, ...q3 } = q4;
-  assert.ok(!offeredAt(chainAt(8, 0.9, q3)).includes('guan-jiujie-4a'), 'before 秦雁\'s step is done: shut');
+  const { 'guan-jiujie-3': _3, ...q1 } = q4;
+  assert.ok(!offeredAt(chainAt(8, 0.9, q1)).includes('guan-jiujie-4a'), 'before the fork\'s beat is done: shut');
   const past = { ...q4, 'guan-jiujie-5': { took: '2026-11-12', have: {} } };
   assert.ok(!offeredAt(chainAt(9, 0.5, past)).includes('guan-jiujie-4a'), 'a save with 看炉 taken: never offered the step behind it');
   assert.ok(!offeredAt(chainAt(9, 0.9, { ...past, 'guan-jiujie-5': { done_at: done } })).includes('guan-jiujie-4a'), '…nor one past it');
@@ -479,8 +480,8 @@ test('the step is a lesson where a seal is owed, else a drill; the errand takes 
   assert.equal(daysSince(content, lesson.state, NOW), 0, 'the clock starts from it');
   // the errand: taken at the 讲堂, the step's board won and counted — the step is handed in at once
   const ctx = { now: NOW, quests: [] };
-  const q4 = { 'guan-jiujie-1': { done_at: done }, 'guan-jiujie-2': { done_at: done }, 'guan-jiujie-3': { done_at: done }, 'guan-jiujie-4': { done_at: done } };
-  const s = chainAt(8, 0.7, q4);
+  const q4 = { 'guan-jiujie-1': { done_at: done }, 'guan-jiujie-3': { done_at: done } };
+  const s = chainAt(8, 0.6, q4);
   const took = VERBS.quest(s, content, ctx, { action: 'take', id: 'guan-jiujie-4a' });
   assert.ok(took.state?.quests?.['guan-jiujie-4a'], JSON.stringify(took.result));
   const won = VERBS.win(took.state, content, ctx, { id: 'chuanyin-step' });

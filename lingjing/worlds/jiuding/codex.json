@@ -318,6 +318,10 @@
   "moon-bell": {
    "tag": "信物"
   },
+  "minshi-huangzhi": {
+   "tag": "信物",
+   "_tag": "D-1: 闵丹师's 九节聚气方 in his own hand — the chased path of 九节菖蒲's fork gives it, and only that path (items.json `only: fork`)."
+  },
   "wangqi-2": {
    "image": null,
    "_image": "an eye-of-providence motif — reads Western",

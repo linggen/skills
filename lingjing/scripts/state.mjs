@@ -1016,6 +1016,22 @@ function runLeft(state) {
   if (state.sealed?.run) fix.sealed = (({ run: _, ...rest }) => rest)(state.sealed);
   return { fix, drop };
 }
+/* An errand step folded into a story's beat since (quests' `was`, D-1: 九节菖蒲's 捉虫 and 秦雁问剑 went): one held open stands for
+   the beat that names it — that beat put in the book in its place, taken the same day, unless the save holds it already — so an
+   old step never keeps a slot of the book with nothing to do. One done stays, for the record (it holds no slot). */
+function fitQuests(content, state) {
+  const beatOf = new Map((content.quests ?? []).flatMap(q => (q.was ?? []).map(old => [old, q])));
+  const open = Object.entries(state.quests ?? {}).filter(([id, h]) => beatOf.has(id) && !h?.done_at);
+  if (!open.length) return {};
+  const quests = { ...state.quests };
+  for (const [id, h] of open) {
+    delete quests[id];
+    const beat = beatOf.get(id);
+    if (!quests[beat.id]) quests[beat.id] = { took: h.took ?? null, have: {} };
+  }
+  return { quests };
+}
+
 export function fitWorld(saved, content) {
   // 奇遇 (Branch) went 2026-09-24: an open one is closed quietly, unpaid. 观里的事 went 2026-12-16: its record (`happen`: the
   // happenings gone to, the games and kinds played through them) is let go.
@@ -1092,6 +1108,7 @@ export function fitWorld(saved, content) {
     // Each other line's place (rules/lines.mjs): one never held starts at zero (v14).
     ...fitLines(content, state),
     ...(Object.keys(state.bag ?? {}).some(id => RETIRED_ITEMS.includes(id)) ? { bag: bagWithout(state.bag) } : {}),
+    ...fitQuests(content, state),
   };
   // v19's mark (MIGRATIONS): the 秘境令 gone, the 聚灵阵 at its first level.
   if (state.econ_carry) Object.assign(fix, econCarry(content, { ...state, ...fix }));

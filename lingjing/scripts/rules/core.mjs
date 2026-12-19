@@ -19,6 +19,7 @@ import { seenMet } from './examine.mjs';
 import { companionOf } from './companion.mjs';
 import { grantMemory } from './memories.mjs';
 import { addMark, writeChoice } from './ledger.mjs';
+import { giveSeed } from './lingtian.mjs';
 import { comingOf, sideLine } from './hui.mjs';
 import { landProgress, overStones, pastCapSay, storyAllows, underCap } from './cap.mjs';
 import { entryGate, stageBrief, stageGate, stageSay } from './gates.mjs';
@@ -178,10 +179,12 @@ function pay(content, state, ctx, grant, landing = state) {
   const full = fullLine(state, [stowed, ...extra]);
   // An art is taught by a person, in a scene — never by the beast itself.
   const learned = grant.art ? learn(content, state, grant.art) : null;
+  // A seed into his field (`seed` {herb, age?}): the 灵田 writes it (rules/lingtian.mjs giveSeed, its only writer).
+  const seed = grant.seed ? giveSeed(content, state, grant.seed) : null;
   // A 层 inside a 段 is the bar's, never a rise told (筑基 · 小成 → 筑基 · 小成): only a step whose name moves.
   const named = levels.map(l => ({ from: stepName(content, l.from.tier, l.from.step, state.lang), to: stepName(content, l.to.tier, l.to.step, state.lang) })).filter(l => l.from !== l.to);
   // `progress` is what the bar really took; `converted` what did not fit, paid as 灵石 (in `wealth`).
-  return { progress: landed, wealth, ...(trial ? { duan: trial } : {}), ...(converted ? { converted } : {}), cast: grant.cast ?? null, item: grant.item ?? null, ...(extra.length ? { more: extra } : {}), ...(full ? { offered: true, pouch_full: full } : {}), levels: named, hold, ...(cards.length ? { cards } : {}), ...(learned ? { learned } : {}) };
+  return { progress: landed, wealth, ...(trial ? { duan: trial } : {}), ...(converted ? { converted } : {}), cast: grant.cast ?? null, item: grant.item ?? null, ...(extra.length ? { more: extra } : {}), ...(full ? { offered: true, pouch_full: full } : {}), levels: named, hold, ...(cards.length ? { cards } : {}), ...(learned ? { learned } : {}), ...(seed ? { seed } : {}) };
 }
 
 /* What a story grant put in his hands: its thing (`n` of it), the rest (`more`), the 灵石 it paid, and the 修为 that landed

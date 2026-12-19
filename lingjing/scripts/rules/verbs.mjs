@@ -8,7 +8,7 @@ import { clone, judge, paysOf, refuse, resolve, setRiddleAside } from './core.mj
 import { choreGrant, kaifuList, kaifuReady } from './chores.mjs';
 import { publishMenu, shareRow } from './share.mjs';
 import { greet } from './daily.mjs';
-import { afterMet, layerMet, awayLine, BOOK_MAX, bookOf, chosenPath, complete, countsOf, forkAt, gearBrief, HANDED_KEEP, handedOne, itemOf, mootQuest, noticeAt, noticeOf, openPaths, questDoneBefore, questNow, questOf, questReady, settleErrands, withGiver } from './errands.mjs';
+import { afterMet, layerMet, awayLine, BOOK_MAX, bookOf, chosenPath, complete, countsOf, forkAt, gearBrief, givesOf, HANDED_KEEP, handedOne, mootQuest, noticeAt, noticeOf, openPaths, questDoneBefore, questNow, questOf, questReady, settleErrands, withGiver } from './errands.mjs';
 import { meet } from './road.mjs';
 import { wallLapsed, wallPosts } from './rotation.mjs';
 import { grantPass } from './world.mjs';
@@ -226,7 +226,7 @@ function questInfo(state, content, ctx, id) {
   return { ok: true, id, kind: 'errand', title: pick(q.title, lang), who: q.from.who ? pick(q.from.who, lang) : null, say: fill(pick(q.say, lang), state),
     from: placeName(content, state, placeOf(content, q.from.place)), grant: q.grant, pays: questPays(content, state, ctx.now, q), taken: Boolean(row),
     ...(row ? { need: row.need, where: row.where, ready: row.ready } : { need: q.need.map(n => ({ kind: n.kind, have: 0, n: n.n })) }),
-    ...(q.grant?.item ? { gives: pick(itemOf(content, q.grant.item)?.name, lang) } : {}),
+    ...givesOf(content, q.grant, lang),
     // `then` is the wrapper's word to Ling on every result; the next link is `next`.
     ...(next ? { next: pick(next.title, lang) } : {}) };
 }

@@ -371,7 +371,7 @@
     "zh": "捉虫 · 药园的架子底下",
     "en": "Grubs · Under the herb garden's trellises"
    },
-   "_about": "九节菖蒲's board (quests/guan.json guan-jiujie-2): 闵丹师's grubs under the calamus racks at the 药园, the 打地鼠 kit (games/rain.js), one level. Hanli 2026-12-15 (「没用上的接雨都删了吧」 · 「灵田里捉虫, 不要小游戏」): the other eleven rungs and the 捉虫 series went with the 灵田's bug round.",
+   "_about": "九节菖蒲's board until D-1 (its 捉虫 step, guan-jiujie-2, went when the chain became a story, 2026-12-19; the 药园 still hosts it, nothing asks it, the 游戏厅 plays it): 闵丹师's grubs under the calamus racks at the 药园, the 打地鼠 kit (games/rain.js), one level. Hanli 2026-12-15 (「没用上的接雨都删了吧」 · 「灵田里捉虫, 不要小游戏」): the other eleven rungs and the 捉虫 series went with the 灵田's bug round.",
    "levels": [
     {
      "id": "yaoyuan-5", "grade": "qi-da", "score": 0.16,

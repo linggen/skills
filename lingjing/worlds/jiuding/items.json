@@ -2238,6 +2238,27 @@
       "art_source": "The moon-bell picture until its own ink is painted; the small games show its comic icon (art/items-comic/yinyue-lingdang.webp)."
     },
     {
+      "id": "minshi-huangzhi", "only": "fork", "story": true,
+      "kind": "scroll",
+      "level": 7,
+      "name": {
+        "zh": "闵丹师的黄纸",
+        "en": "Pill-master Min's yellow paper"
+      },
+      "art": "art/items/sang-paper.webp",
+      "about": {
+        "zh": "九节聚气那一方，闵丹师亲手写的：君，十年黄精；臣，九节菖蒲；佐，茯苓；使，何首乌。纸边一行小字：首尾武，中间文。折痕磨得发白。",
+        "en": "The nine-node gathering recipe in Pill-master Min's own hand: sovereign, ten-year Solomon's seal; minister, nine-node calamus; aide, poria; envoy, fleeceflower root. A line in the margin: strong fire at both ends, gentle in the middle. The folds are worn white."
+      },
+      "hint": {
+        "zh": "抄一份留着。",
+        "en": "Copy it and keep it."
+      },
+      "sold": [],
+      "_about": "A thing only a 差事's fork gives (`only: fork`, content.mjs lintForkOnly): 九节菖蒲 · 十年黄精, the path that chased the macaque off (quests/guan.json guan-jiujie-3, D-1; Hanli 2026-12-17: the side not chosen is gone for that save). A story thing (`story`: kept, never sold, no slot) with a 图鉴 entry (codex.json, 信物). The recipe is story DESIGN § 九节聚气方; the margin line is 闵丹师's own (the 旁炉, qi-pill-2).",
+      "art_source": "The 桑皮纸 picture until its own ink is painted (D-1, 2026-12-19)."
+    },
+    {
       "id": "renyu-lin", "only": "fork", "slot": "pendant",
       "kind": "artifact",
       "level": 10,

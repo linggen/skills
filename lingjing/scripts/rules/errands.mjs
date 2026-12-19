@@ -4,7 +4,7 @@ import { offLadderTier } from '../content.mjs';
 import { costOf } from '../battle.js';
 import { dayKey, fill, itemName, lockedOf, periodKey, pick, peakName, stepName, staminaMax, staminaRest, threshold, tierOf, seedOf } from '../state.mjs';
 import { canPick, cardCatalog, fightDeck, gearFight, ownedCards, pickedCards, rootsOf, usable } from './cards.mjs';
-import { zhengCards, zhengRestSay } from './lingtian.mjs';
+import { seedName, zhengCards, zhengRestSay } from './lingtian.mjs';
 import { companionOf, hasCompanion, herCard, nearestPlace } from './companion.mjs';
 import { readingOf } from './scrolls.mjs';
 import { meets, pay, paysOf, paysOfAll } from './core.mjs';
@@ -58,8 +58,15 @@ export const forkAt = q => q?.fork ? q.fork.at ?? q.from?.place ?? null : null;
 export const chosenPath = (state, q) => (q?.fork?.paths ?? []).find(p => (state.marks ?? []).includes(p.mark)) ?? null;
 /* The paths he may take now: those with no `needs`, and one whose `needs` (a mark held, or not) he meets. */
 export const openPaths = (state, q, now) => (q?.fork?.paths ?? []).filter(p => !p.needs || meets(state, p.needs, now));
+/* A later beat of a story told by the path taken (D-1, 九节's 开炉): a quest's `variants` [{needs, done?, grant?}] — the first
+   whose `needs` (a mark held, or not) the save meets stands in for the quest's own last word and pay; none met, the quest's own.
+   Read here only, so the book, the pay and the hand-in agree. */
+const variantOf = (state, q) => (q?.variants ?? []).find(v => meets(state, v.needs)) ?? null;
 function errandNow(state, q) {
-  if (!q?.fork || q[NOW]) return q;
+  if (!q || q[NOW]) return q;
+  const v = variantOf(state, q);
+  if (v) q = { ...q, ...(v.done ? { done: v.done } : {}), ...(v.grant ? { grant: v.grant } : {}) };
+  if (!q.fork) return v ? { ...q, [NOW]: true } : q;
   const path = chosenPath(state, q);
   const choose = { kind: 'choose', n: 1, place: forkAt(q), ...(path ? { label: path.label } : {}) };
   return { ...q, [NOW]: true, need: [...(q.need ?? []), choose, ...(path?.need ?? [])], grant: path?.grant ?? null, work: path?.work ?? null, done: path?.done ?? null, path };
@@ -316,7 +323,8 @@ function offersOf(content, state, lang, now) {
       && (!q.pass || (!state.pass && !tooHard(content, state, placeOf(content, q.pass.to) ?? { tier: Infinity })))
       && (!q.opens?.tier || TIERS_ORDER(content).indexOf(state.tier) >= TIERS_ORDER(content).indexOf(q.opens.tier))
       && layerMet(content, state, q))
-    .map(q => ({ id: q.id, title: pick(q.title, lang), thread: threadColour(q), work: q.work ?? null, who: q.from.who ? pick(q.from.who, lang) : null, say: fill(pick(q.say, lang), state, content), need: errandNow(state, q).need.map(n => ({ kind: n.kind, n: n.n })), grant: q.grant ?? null, pays: questPays(content, state, now, q) }));
+    .map(q => ({ q, e: errandNow(state, q) }))
+    .map(({ q, e }) => ({ id: q.id, title: pick(q.title, lang), thread: threadColour(q), work: e.work ?? null, who: q.from.who ? pick(q.from.who, lang) : null, say: fill(pick(q.say, lang), state, content), need: e.need.map(n => ({ kind: n.kind, n: n.n })), grant: e.grant ?? null, pays: questPays(content, state, now, q) }));
 }
 
 const TIERS_ORDER = content => content.ladder.tiers.map(t => t.id);
@@ -458,11 +466,17 @@ function settleErrands(content, s, ctx) {
   return out.map(h => handedOne(content, s, h));
 }
 
+/* What a grant puts in his hands, named for the hand-in card and Quest info: its thing, else the seed it sows (lingtian.mjs). */
+export function givesOf(content, grant, lang) {
+  if (grant?.item) return { gives: `${pick(itemOf(content, grant.item)?.name, lang)}${grant.n > 1 ? ` ×${grant.n}` : ''}` };
+  return grant?.seed ? { gives: seedName(content, grant.seed, lang) } : {};
+}
+
 /* One errand handed in, as the stage and Ling tell it. */
 function handedOne(content, state, h) {
   const lang = state.lang, q = questNow(content, state, h.id), next = h.next ? questOf(content, h.next) : null;
   return { id: h.id, title: pick(q?.title, lang), who: q?.from?.who ? pick(q.from.who, lang) : null, paid: h.paid,
-    ...(q?.grant?.item ? { gives: pick(itemOf(content, q.grant.item)?.name, lang) } : {}),
+    ...givesOf(content, q?.grant, lang),
     // The giver's word at the hand-in, when the errand has one (quests `done`).
     ...(q?.done ? { done: fill(pick(q.done, lang), state, content) } : {}),
     ...(next ? { next: { id: next.id, title: pick(next.title, lang), took: h.took, at: placeName(content, state, placeOf(content, next.from.place)) } } : {}) };

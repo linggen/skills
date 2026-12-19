@@ -163,13 +163,14 @@
         "ls": 1.5
       },
       "chain": "jiujie",
-      "then": "guan-jiujie-2"
+      "then": "guan-jiujie-3"
     },
     {
-      "id": "guan-jiujie-2",
+      "_story": "D-1 (task ycdjfRtrv4; Hanli 2026-12-17: a 差事 is a small story with ONE real choice, the side not chosen gone for that save — proposal-D § 3 ①): 九节菖蒲 · 十年黄精 is five beats — 狼 (guan-jiujie-1) → 黄精, the fork (here) → 看炉前的印 (4a) → 看炉 (5) → 开炉 (6, its last word and pay by the path taken: `variants`). The old chain's 捉虫 (guan-jiujie-2; its ladder lives in the 灵田 now) and 秦雁问剑 (guan-jiujie-4; it goes to 秦雁's own story, D-4) are gone; a save holding either open has it stand for the beat after it (`was`, state.mjs fitQuests). 撵它走 is the first path: it keeps the old step's fight and pay, so the pacing model plays it (rules/errands.mjs modelErrand). Opens where 捉虫 did (七层 65%), so 七层 keeps its two beats.",
+      "id": "guan-jiujie-3",
       "title": {
-        "zh": "九节菖蒲 · 架子底下的虫",
-        "en": "Nine-node calamus · Grubs under the racks"
+        "zh": "九节菖蒲 · 十年黄精",
+        "en": "Nine-node calamus · Ten-year Solomon's seal"
       },
       "thread": "person",
       "from": {
@@ -187,124 +188,107 @@
           "share": 0.65
         }
       },
-      "say": {
-        "zh": "菖蒲要阴干，摊在药园的竹架上，见不得日头。闵丹师背着手绕架子走了一圈，弯腰看了看架子底下：「有虫。一夜工夫，九个节能叫它啃成三个。今夜你守着。」",
-        "en": "Calamus must dry in the shade, spread on the herb garden's bamboo racks, out of the sun. Pill-master Min walks once round the racks with his hands behind his back and stoops to look underneath. \"Grubs. In one night they'd chew nine nodes down to three. You keep watch tonight.\""
-      },
-      "done": {
-        "zh": "天亮的时候，竹篓里半篓虫，架上的菖蒲一根没少。闵丹师拈起一根闻了闻，没说好，也没说不好，只道：「再阴七天。」",
-        "en": "At daybreak the basket is half full of grubs and not one stalk is missing from the racks. Pill-master Min picks one up and sniffs it; he says neither good nor bad, only: \"Seven more days in the shade.\""
-      },
-      "need": [
-        {
-          "kind": "board",
-          "task": "yaoyuan-zhuochong",
-          "n": 1,
-          "at": "yaoyuan"
-        }
+      "was": [
+        "guan-jiujie-2"
       ],
-      "work": "labor",
-      "grant": {
-        "table": "labor",
-        "ls": 1.5
-      },
-      "chain": "jiujie",
-      "then": "guan-jiujie-3"
-    },
-    {
-      "id": "guan-jiujie-3",
-      "title": {
-        "zh": "九节菖蒲 · 十年黄精",
-        "en": "Nine-node calamus · Ten-year Solomon's seal"
-      },
-      "thread": "person",
-      "from": {
-        "place": "yaoyuan",
-        "who": {
-          "zh": "闵丹师",
-          "en": "Pill-master Min"
-        }
-      },
-      "opens": {
-        "after": "guan-jiujie-2",
-        "layer": {
-          "tier": "qi",
-          "step": 8,
-          "share": 0.3
-        }
-      },
       "say": {
         "zh": "年七开春，闵丹师又提起那一方：「臣齐了，君还差。上回那一截给了你，丹房里一截也没剩。十年的黄精，药园里种不出来，得是野的。后山北坡有一片老根，这两年叫猴子盯上了——猴子精，专刨老的。」他顿了一顿，「它刨它的，你别跟它比爬树。」",
         "en": "In the spring of the seventh year Pill-master Min brings up the recipe again. \"The ministers are here; the sovereign is still missing. The piece I gave you was the last; the pill house hasn't one left. Ten-year Solomon's seal won't grow in a garden; it has to be wild. On the north slope of the back hill there's a stand of old roots, and these two years a monkey has had its eye on them — a clever one, it digs only the old ones.\" He pauses. \"Let it dig. Don't race it up a tree.\""
       },
-      "done": {
-        "zh": "那只猕猴蹲在崖边，龇着牙跟他对看了半天，扔下半截黄精，翻过山梁走了。小满捡起来，黑得发亮，掂一掂，沉手。埋在土里的那半截，他连土刨出来，拿衣裳包好。",
-        "en": "The macaque crouches at the cliff edge, baring its teeth at him a long while, then drops half a root and goes over the ridge. Xiaoman picks it up — black and glossy, heavy in the hand. The other half is still in the ground; he digs it out, soil and all, and wraps it in his robe."
-      },
-      "need": [
-        {
-          "kind": "subdue",
-          "creature": "mihou",
-          "n": 1
-        }
-      ],
-      "work": "cultivation",
-      "grant": {
-        "table": "quest",
-        "units": 8,
-        "ls": 1.5
-      },
-      "chain": "jiujie",
-      "then": "guan-jiujie-4"
-    },
-    {
-      "id": "guan-jiujie-4",
-      "title": {
-        "zh": "九节菖蒲 · 秦雁问剑",
-        "en": "Nine-node calamus · Qin Yan asks after the sword"
-      },
-      "thread": "person",
-      "from": {
-        "place": "shanmen",
-        "who": {
-          "zh": "秦雁",
-          "en": "Qin Yan"
-        }
-      },
-      "opens": {
-        "after": "guan-jiujie-3",
-        "layer": {
-          "tier": "qi",
-          "step": 8,
-          "share": 0.65
-        }
-      },
-      "say": {
-        "zh": "秦雁在山门的石阶底下拦住他，抱着剑把他从头看到脚：「这一个月，你往北坡跑了七趟，崖顶一趟也没上。」小满道：「替丹房挖黄精。」秦雁道：「黄精不会跑，剑会荒。就在这儿，走三十招再去。」",
-        "en": "Qin Yan stops him at the foot of the mountain-gate steps, sword in her arms, and looks him over head to foot. \"This month you've run to the north slope seven times and not once up to the clifftop.\" Xiaoman says, \"Digging Solomon's seal for the pill house.\" Qin Yan says, \"The roots won't run off. A sword goes rusty. Right here — thirty moves, then go.\""
-      },
-      "done": {
-        "zh": "三十招走完，秦雁收了剑：「没荒。」走出两步，又回过头来：「下个月，崖顶见。」",
-        "en": "When the thirty moves are done, Qin Yan sheathes her sword. \"Not rusty.\" Two steps off she turns back: \"Next month, the clifftop.\""
-      },
-      "need": [
-        {
-          "kind": "board",
-          "task": "shanmen-qinyan",
-          "n": 1,
-          "at": "shanmen"
-        }
-      ],
-      "work": "labor",
-      "grant": {
-        "table": "labor",
-        "ls": 1.5
+      "need": [],
+      "fork": {
+        "at": "houshan",
+        "ask": {
+          "zh": "后山北坡，那一片老根叫刨得坑坑洼洼。崖边一块大石头上，猕猴怀里抱着半截黄精，龇着牙跟你对看。撵，它就绕着崖跟你兜圈子；不撵，它要的也不过是一口吃的。",
+          "en": "On the north slope of the back hill the stand of old roots is dug full of holes. On a big rock at the cliff edge the macaque hugs half a root to its chest and bares its teeth at you. Chase it, and it will lead you round and round the cliff; leave it, and all it wants is something to eat."
+        },
+        "paths": [
+          {
+            "id": "chase",
+            "label": {
+              "zh": "撵它走",
+              "en": "Chase it off"
+            },
+            "need": [
+              {
+                "kind": "subdue",
+                "creature": "mihou",
+                "n": 1
+              }
+            ],
+            "work": "cultivation",
+            "done": {
+              "zh": "那只猕猴蹲在崖边，龇着牙跟他对看了半天，扔下半截黄精，翻过山梁走了。小满捡起来，黑得发亮，掂一掂，沉手。埋在土里的那半截，他连土刨出来，拿衣裳包好。回到药园，闵丹师接过黄精翻看了一遍，从炉台上压着的那摞纸里抽出一张黄纸，折了两折塞给他：「抄一份留着。哪年我不在了，这一炉也有人开。」",
+              "en": "The macaque crouches at the cliff edge, baring its teeth at him a long while, then drops half a root and goes over the ridge. Xiaoman picks it up — black and glossy, heavy in the hand. The other half is still in the ground; he digs it out, soil and all, and wraps it in his robe. Back at the herb garden Pill-master Min turns the root over once, draws a sheet of yellow paper from the stack weighted on the furnace ledge, folds it twice and presses it on him. \"Copy it and keep it. Some year I won't be here, and someone will still have to open this furnace.\""
+            },
+            "mark": "jiujie-chased",
+            "ledger": [
+              {
+                "who": "mihou",
+                "kind": "仇",
+                "what": {
+                  "zh": "北坡那只猕猴，叫你撵过一回。",
+                  "en": "The macaque on the north slope: you chased it off once."
+                },
+                "said": true
+              }
+            ],
+            "grant": {
+              "table": "quest",
+              "units": 8,
+              "ls": 1.5,
+              "item": "minshi-huangzhi"
+            }
+          },
+          {
+            "id": "feed",
+            "label": {
+              "zh": "拿萝卜换",
+              "en": "Trade it radishes"
+            },
+            "need": [
+              {
+                "kind": "carry",
+                "item": "luobo",
+                "n": 2
+              }
+            ],
+            "done": {
+              "zh": "两根萝卜放在石头上，你退开十几步。猕猴抱着萝卜蹲在崖边啃，啃一口看你一眼。黄精整根留在土里，连芦头都没碰。闵丹师把芦头掰下来，递回给你：「芦头留着。种下去，十年以后又是一根。药是一炉一炉的事，根是十年的事。」",
+              "en": "Two radishes on the rock, and you step back a dozen paces. The macaque squats at the cliff edge with them, taking a bite and looking at you, a bite and a look. The root is left whole in the ground, the crown untouched. Pill-master Min snaps the crown off and hands it back to you. \"Keep the crown. Plant it, and in ten years there's another root. A pill is one furnace at a time; a root is ten years.\""
+            },
+            "mark": "jiujie-fed",
+            "ledger": [
+              {
+                "who": "mihou",
+                "kind": "恩",
+                "what": {
+                  "zh": "北坡那只猕猴，你拿两根萝卜换了它的黄精。",
+                  "en": "The macaque on the north slope: you traded it two radishes for its root."
+                },
+                "said": true
+              }
+            ],
+            "grant": {
+              "table": "quest",
+              "seed": {
+                "herb": "huangjing",
+                "age": 1,
+                "name": {
+                  "zh": "十年的黄精芦头",
+                  "en": "a ten-year Solomon's-seal crown"
+                }
+              }
+            }
+          }
+        ]
       },
       "chain": "jiujie",
       "then": "guan-jiujie-4a"
     },
     {
-      "_why": "师父传印 (Hanli 2026-11-10: 「结印是亮点」): the one step the chain gains, before 看炉 (guan-jiujie-5) — the board there, 守家, offers hand seals, and the master teaches him the ones it can use first (chuanyin.json `step.seals`: 飞剑 · 火弹). The board it asks for is chuanyin-step (tasks/world.json, a stall at the 讲堂 that only an errand asks for): a seal he has not learned is taught — the lesson counts as the week's, so the wait starts from it — else it is a drill of the seals he has. A small game paid as the chain's other labor steps; it sits between the 八层's 秦雁 and the 九层's 看炉, so no stretch of only small games grows (tests/pacing.test.mjs).",
+      "_why": "师父传印 (Hanli 2026-11-10: 「结印是亮点」): the one step the chain gains, before 看炉 (guan-jiujie-5) — the board there, 守家, offers hand seals, and the master teaches him the ones it can use first (chuanyin.json `step.seals`: 飞剑 · 火弹). The board it asks for is chuanyin-step (tasks/world.json, a stall at the 讲堂 that only an errand asks for): a seal he has not learned is taught — the lesson counts as the week's, so the wait starts from it — else it is a drill of the seals he has. A small game paid as the chain's other labor steps; it sits between the 七层's fork and the 九层's 看炉, so no stretch of only small games grows (tests/pacing.test.mjs).",
+      "_moved": "D-1: 秦雁问剑 (guan-jiujie-4, 八层 65%) left the chain for 秦雁's own story (D-4, not built — its text is in git, the commit before D-1). This beat opens after the fork in its place and stands for it in an old save (`was`). Opens at 八层 60% (was 70%, after 秦雁's 65%): 八层's one beat now, where it splits the layer's wait best (tools/balance.mjs, the typical player's longest stretch 1.48 days).",
       "id": "guan-jiujie-4a",
       "title": {
         "zh": "九节菖蒲 · 看炉前的印",
@@ -319,14 +303,17 @@
         }
       },
       "opens": {
-        "after": "guan-jiujie-4",
+        "after": "guan-jiujie-3",
         "unless": "guan-jiujie-5",
         "layer": {
           "tier": "qi",
           "step": 8,
-          "share": 0.7
+          "share": 0.6
         }
       },
+      "was": [
+        "guan-jiujie-4"
+      ],
       "say": {
         "zh": "年七将尽，闵丹师那头开了春就要开正炉。小满从讲堂门口过，叫褚先生拿戒尺横在门框上拦住：「听说你要去看炉。头三夜鬿雀来，你拿什么挡？」他把戒尺在掌心敲了一下，「手上的印，没学的我现教，学过的给我连着结一遍。炉子不等人，我也不多说。」",
         "en": "The seventh year is running out, and Pill-master Min means to light the main furnace come spring. Xiaoman passes the lecture hall door and Master Chu bars it with his ruler across the frame. \"I hear you're to watch the furnace. The first three nights the qique come: what will you stop them with?\" He raps the ruler once on his palm. \"The seals in your hands. One you lack, I teach now; the ones you have, you make for me in a chain. The furnace won't wait, and neither will I.\""
@@ -439,8 +426,28 @@
         "table": "quest",
         "units": 12,
         "ls": 3,
-        "item": "qi-pill"
+        "item": "qi-pill-2",
+        "n": 2
       },
+      "_variants": "D-1: the pills are the fork's (proposal-D § 3 ①). The quest's own `done` and `grant` are the chased path's — the old text, two 二转 — and also a save that did the old step 3 (it fought the monkey); a `variants` row whose `needs` the save meets stands instead (rules/errands.mjs errandNow, the one reader).",
+      "variants": [
+        {
+          "needs": {
+            "mark": "jiujie-fed"
+          },
+          "done": {
+            "zh": "后半夜，墙头上蹲着一只山狸，两点绿光冲着窗口一眨不眨。小满一剑把它撵下了墙。天亮开炉，九颗丹，颗颗一道纹，齐齐整整。闵丹师数了两遍，拣两颗推到他跟前：「少了芦头那一截，药力就差这一口。」他把炉盖合上，「不亏。根在你田里，十年以后再开一炉。」",
+            "en": "Past midnight a mountain cat crouches on the wall, two points of green fixed on the window, unblinking. Xiaoman drives it off the wall with one stroke. At dawn the furnace opens: nine pills, every one one-ringed, all alike. Pill-master Min counts twice and pushes two across to him. \"Short the crown, the pills are short just that much.\" He sets the lid back on the furnace. \"No loss. The root is in your field; in ten years we open another.\""
+          },
+          "grant": {
+            "table": "quest",
+            "units": 12,
+            "ls": 3,
+            "item": "qi-pill",
+            "n": 2
+          }
+        }
+      ],
       "chain": "jiujie"
     },
     {

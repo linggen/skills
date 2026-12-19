@@ -73,7 +73,11 @@ test('errands: the east wall offers the 观\'s chores and the tags below the mou
   assert.ok(!ids.includes('xu-lvliang-look'), '吕梁洪 is beyond 练气 — its tag waits');
   // chores pay 灵石, the night's work 修为 (the numbers are the economy's)
   const all = content.quests;
-  for (const q of all.filter((x) => x.id.startsWith('guan-'))) assert.ok(q.work === 'labor' ? (q.grant.ls ?? q.grant.wealth) > 0 : q.grant.units > 0, q.id);
+  // A fork's beat (九节's 黄精, D-1) pays by its path: the first is the one the pacing model plays; the other gives no 修为 by design.
+  for (const q of all.filter((x) => x.id.startsWith('guan-'))) {
+    const p = q.fork?.paths?.[0], work = p ? p.work : q.work, grant = p ? p.grant : q.grant;
+    assert.ok(work === 'labor' ? (grant.ls ?? grant.wealth) > 0 : grant.units > 0, q.id);
+  }
   // a chore is done in its own place, the 观's board there
   let c = must(quest, s, { action: 'take', id: 'guan-chaifang-wood' });
   c = fresh(must(move, c, { place: 'chaifang' }));

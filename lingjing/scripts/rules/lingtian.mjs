@@ -521,6 +521,25 @@ export function zhengTired(content, state, now, setup) {
 }
 
 
+/* A seed a story gives into the field (a quest grant's `seed` {herb, age?, n?} — rules/core.mjs pay; D-1, 九节's 拿萝卜换: a 十年
+   黄精 crown, the one way a seed with a 年份 is GIVEN rather than kept by 熟练). Writes the save given, as zhengTired does — this
+   module stays the only writer of the field. Returns what went in, or null before the field opens (nothing given). */
+export function giveSeed(content, state, seed) {
+  if (!seed?.herb || !lingtianOpen(content, state)) return null;
+  const field = clone(fieldOf(content, state)), age = seed.age ?? 0, n = seed.n ?? 1;
+  give(field.seeds, seedKey(seed.herb, age), n);
+  state.lingtian = field;
+  return { herb: seed.herb, age, n };
+}
+
+/* A given seed's name, as the hand-in says it: the grant's own (`name`), else the 年份 and the herb (「十年黄精」). */
+export function seedName(content, seed, lang) {
+  if (seed?.name) return pick(seed.name, lang);
+  const t = tableOf(content), age = (t?.ages?.[lang] ?? t?.ages?.zh ?? [])[seed?.age ?? 0] ?? '';
+  const name = pick(itemOf(content, seed?.herb)?.name, lang) ?? seed?.herb;
+  return lang === 'en' ? `${age} ${name} seed`.trim() : `${age}${name}`;
+}
+
 /* ── 昨夜灵田: what the night away did ── */
 
 /* The latest dawn (lingtian.json `night.dawn_hour`, local) at or before `now`. */

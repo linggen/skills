@@ -9,7 +9,11 @@ export function xinshiDue(state, content, now) {
     if (state.xinshi.done) return null;
     return (content.xinshi?.questions ?? []).find(q => q.id === state.xinshi.id) ?? null;
   }
-  const left = (content.xinshi?.questions ?? []).filter(q => !history.includes(q.id) && (!q.after || (state.done_scenes ?? []).includes(q.after)));
+  const unasked = (content.xinshi?.questions ?? []).filter(q => !history.includes(q.id));
+  // A choice's question (`after_mark`, D-1): the first new day after a 差事's fork set that mark, it is the day's one — never drawn.
+  const marks = state.marks ?? [], owed = unasked.find(q => q.after_mark && marks.includes(q.after_mark));
+  if (owed) return owed;
+  const left = unasked.filter(q => !q.after_mark && (!q.after || (state.done_scenes ?? []).includes(q.after)));
   return left.length ? left[hashOf(`${seedOf(state)}|${day}|xinshi`) % left.length] : null;
 }
 

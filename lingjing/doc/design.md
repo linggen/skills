@@ -1479,8 +1479,19 @@ chosen is gone for that save. The proposal is `~/.cache/linggen-tasks/game-revie
   only it gives; a person's story pays no labor table; a thing `only: fork` is given by one path and named nowhere else.
 - **Sample:** 柳湾's 夜里哭的鱼 (quests/ji.json): 赶它回深水 (the fight, the old errand's pay, 一网干鱼) or 顺着哭声找 (the
   choice is the play: 人鱼鳞, no 修为). The pacing model plays a fork's first path (errands.mjs modelErrand).
-- **Not built yet:** the six stories (D-1…D-6), xinshi `after_mark`, `opens.mark`/`no_mark`, the wall and 榜文 retired,
-  the new things' own pictures (they borrow one, `art_source`).
+- **D-1 已建 2026-12-19: 九节菖蒲 · 十年黄精** (闵丹师; quests/guan.json `chain: jiujie`; tests/jiujie-story.test.mjs). Five beats:
+  狼 (七层 30%) → 黄精, the fork at 后山 (七层 65%, where 捉虫 opened) → 看炉前的印 (八层 60%) → 看炉 → 开炉. 〔撵它走〕 fights
+  the 猕猴 (`jiujie-chased`, 仇, 闵丹师的黄纸 — an `only: fork` 信物 in the 图鉴); 〔拿萝卜换〕 hands over two 萝卜 from the bag
+  (`jiujie-fed`, 恩, a 十年 黄精 crown sown into the 灵田: a grant's `seed` {herb, age, name}, written by lingtian.mjs giveSeed).
+  开炉's last word and pills follow the path (a quest's `variants` [{needs, done?, grant?}], read in errandNow): two 二转 —
+  also for a save past the old step 3, which has no mark — or, fed, two 一纹. 捉虫 (guan-jiujie-2) left — the board stays hosted at
+  the 药园 and in the 游戏厅, nothing asks it; 秦雁问剑 (guan-jiujie-4) left for 秦雁's own story (D-4: its text is in git before
+  D-1, and her 「下个月，崖顶见」 is where D-4 starts). An old save's open retired step stands for the beat after it (a quest's
+  `was`, state.mjs fitQuests); a done one stays for the record. Not built: the macaque's later touches (a stone first on 后山
+  after chased, a wild fruit as 拾遗 after fed) — no encounter or find reads a mark yet; field-grown 萝卜 (the 灵田's basket) do
+  not count for the trade, only the bag's.
+- **Not built yet:** the other five stories (D-2…D-6), `opens.mark`/`no_mark`, the wall and 榜文 retired, the new things' own
+  pictures (they borrow one, `art_source`).
 
 ### 小游戏 in the story — the book's actions, played 【已建】
 
@@ -2722,6 +2733,8 @@ what only Linggen has (product-spec 准则 0).
 - **She brings it back.** The guide's `tell` may quote one 心 entry in a later scene or fight line
   (real moments only, one callback a chapter, as the ledger's rule); the words are hers, the
   `said` is his, verbatim.
+- **After a choice** (D-1, 2026-12-19): a question with `after_mark` (kind `choice`; the mark a 差事 fork's path sets) is the
+  first new day's question after that mark — never drawn from the pool, asked once; the one-a-day rule is unchanged.
 - **Mac and phone, one rule.** The rules decide whether today's question is due
   (`rules/xinshi.mjs`, Look `xinshi`); the Mac page and the phone's native screen both only show it.
 - **Not now:** folding 本王考考你 and 问签's 银月 line into this (the review's proposal) waits until
