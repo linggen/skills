@@ -119,17 +119,25 @@ test('an old save that handed the old errand in is done: no fork, never offered 
   assert.ok(!(look(at('fangshi', { quests: s.quests }), content, ctx).offers ?? []).some((o) => o.id === ID));
 });
 
-test('an old save mid-way (its count was 渡口\'s, at the old index 1 — now the choice\'s, which only a mark meets): back at 渡口 it hears him and meets the fork', () => {
-  const s = taken('fangshi', { quests: { [ID]: { took: '2026-09-29', have: { 1: 1 } } } });
-  const r = row(s);
-  assert.deepEqual(r.need.map((n) => [n.kind, n.have]), [['visit', 0], ['choose', 0]], 'the stale count stands for nothing');
-  assert.equal(quest(radishes(s), content, ctx, { action: 'turn', id: ID }).result.refused, 'not-done', 'no hand-in before the fork');
-  const there = must(move(s, content, ctx, { place: 'dukou' })).state;
-  assert.deepEqual(row(there).fork.paths.map((p) => p.id), ['told', 'spared']);
+test('an old save mid-way (its count was 渡口\'s, at the old index 1): carried to the 渡口\'s step on load (`was_have`), its next step is the fork', () => {
+  for (const place of ['fangshi', 'dukou']) {
+    const s = taken(place, { quests: { [ID]: { took: '2026-09-29', have: { 1: 1 } } } });
+    assert.deepEqual(s.quests[ID].have, { 0: 1 }, `${place}: the count moved, the choice's left unmet`);
+    const r = row(s);
+    assert.deepEqual(r.need.map((n) => [n.kind, n.have]), [['visit', 1], ['choose', 0]]);
+    if (place === 'dukou') assert.deepEqual(r.fork.paths.map((p) => p.id), ['told', 'spared'], 'standing there: the fork, his answer as its ask');
+    else assert.equal(r.go.place.id, 'dukou', 'elsewhere: one tap back to the fork');
+    assert.equal(quest(radishes(s), content, ctx, { action: 'turn', id: ID }).result.refused, 'not-done', 'no hand-in before the fork');
+  }
+  const twice = migrate(taken('dukou', { quests: { [ID]: { took: '2026-09-29', have: { 1: 1 } } } }), content);
+  assert.deepEqual(twice.quests[ID].have, { 0: 1 }, 'a second load moves nothing');
 });
 
 test('the old save mid-秘境 (mijing-kunzhen fixture: the errand open, its 令 held) still holds 渡口 on its 令', () => {
   const raw = JSON.parse(fs.readFileSync(new URL('./fixtures/saves/mijing-kunzhen.json', import.meta.url), 'utf8'));
   assert.ok(raw.quests[ID] && !raw.quests[ID].done_at);
   assert.ok(raw.pass.places.includes('dukou'), 'the way back to 渡口 is on its 令');
+  const s = migrate(raw, content);
+  assert.ok(s.pass.places.includes('dukou'), 'loaded, its 令 still covers 渡口');
+  assert.deepEqual(Object.keys(s.quests[ID].have ?? {}).filter((i) => i !== '0'), [], 'no count left at the choice');
 });

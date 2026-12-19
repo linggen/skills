@@ -1019,12 +1019,21 @@ function runLeft(state) {
 /* An errand step folded into a story's beat since (quests' `was`, D-1: 九节菖蒲's 捉虫 and 秦雁问剑 went): one held open stands for
    the beat that names it — that beat put in the book in its place, taken the same day, unless the save holds it already or is
    past it (its `opens.unless` held, as errands.mjs offersOf reads it: D-3, 刘船匠's old boat open beside the 人鱼 taken) — so an
-   old step never keeps a slot of the book with nothing to do. One done stays, for the record (it holds no slot). */
+   old step never keeps a slot of the book with nothing to do. One done stays, for the record (it holds no slot).
+   A count held open at a step that has moved (quests' `was_have`: old index → new; D-4, 阿禾's 渡口 was need 1 and is need 0, need 1
+   now the fork's choice) is carried to where that step stands, so what the save met stays met and nothing waits on a walk away. */
 function fitQuests(content, state) {
   const beatOf = new Map((content.quests ?? []).flatMap(q => (q.was ?? []).map(old => [old, q])));
   const open = Object.entries(state.quests ?? {}).filter(([id, h]) => beatOf.has(id) && !h?.done_at);
-  if (!open.length) return {};
+  const moved = (content.quests ?? []).filter(q => q.was_have && state.quests?.[q.id] && !state.quests[q.id].done_at
+    && Object.keys(q.was_have).some(i => state.quests[q.id].have?.[i]));
+  if (!open.length && !moved.length) return {};
   const quests = { ...state.quests };
+  for (const q of moved) {
+    const have = { ...quests[q.id].have };
+    for (const [from, to] of Object.entries(q.was_have)) if (have[from]) { have[to] = Math.max(have[to] ?? 0, have[from]); delete have[from]; }
+    quests[q.id] = { ...quests[q.id], have };
+  }
   for (const [id, h] of open) {
     delete quests[id];
     const beat = beatOf.get(id), past = beat.opens?.unless && quests[beat.opens.unless];

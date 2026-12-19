@@ -457,7 +457,7 @@ test('what is for a person is handed where that person is: 周衡 at 外门, 阿
   s = must(move, fresh(s), { place: 'fangshi' });
   s = must(quest, s, { action: 'turn', id: 'xu-ahe-lixi' });
   assert.ok(s.quests['xu-ahe-lixi'].done_at);
-  assert.ok(s.bag.talisman > 0, 'the 符 for the 大比');
+  assert.ok(s.bag.talisman > 0, '阿禾\'s 符 (「出门在外，带着。」)');
 });
 
 test('a person with no people.json row (邹青松; 卢方 until his bout was 格斗, 2026-10-31) is one by his own gender: the win card says 他退了下去, never 它退入雾中', async () => {

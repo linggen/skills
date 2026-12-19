@@ -447,7 +447,7 @@
       }
     },
     {
-      "_story": "D-4: 阿禾的利息 as a small story (proposal-D § 3, the line at its end: 渡叔托的那句话，要不要原样告诉阿禾). Three beats in one errand, the shape of D-2: 阿禾 at 坊市 sends two 萝卜's worth of running — her word to 渡叔 about the fare of 九月初七 (she left a day before 小满, alone, by another road: wm-ahe; story DESIGN 「阿禾早走一天」) → the fork at 渡口, where 渡叔 answers (his whole word in `ask`, so a save that reached the 渡口 under the old text hears it there) → handed back to 阿禾 at 坊市, each path's last word hers. 〔原话带到〕 first (the model plays it): 诺·渡叔, kept at the hand-in (`repays`), 阿禾的收条. 〔只说船钱不收〕: 恩·阿禾, 渡叔的卵石. The 符 both paths still give (the old errand's pay — a shop good, so not either path's own). No `opens.before`: 坊市 is on no map before 01-ji's (00-waimen and 00-zhuji keep it below the wall), so the errand is first taken after both 大比 — the words keep no date but 九月初七's. The 萝卜 are each path's (asked after the choice, so the 渡口 is never met empty-handed); old saves by the same id: their count was the 渡口's at index 1, now the choice's, which only a mark meets — so a save that walked there under the old text walks back to hear him (its 令 still covers 渡口). One handed in under the old text is done and never meets the fork.",
+      "_story": "D-4: 阿禾的利息 as a small story (proposal-D § 3, the line at its end: 渡叔托的那句话，要不要原样告诉阿禾). Three beats in one errand, the shape of D-2: 阿禾 at 坊市 sends two 萝卜's worth of running — her word to 渡叔 about the fare of 九月初七 (she left a day before 小满, alone, by another road: wm-ahe; story DESIGN 「阿禾早走一天」) → the fork at 渡口, where 渡叔 answers (his whole word in `ask`, so a save that reached the 渡口 under the old text hears it there) → handed back to 阿禾 at 坊市, each path's last word hers. 〔原话带到〕 first (the model plays it): 诺·渡叔, kept at the hand-in (`repays`), 阿禾的收条. 〔只说船钱不收〕: 恩·阿禾, 渡叔的卵石. The 符 both paths still give (the old errand's pay — a shop good, so not either path's own). No `opens.before`: 坊市 is on no map before 01-ji's (00-waimen and 00-zhuji keep it below the wall), so the errand is first taken after both 大比 — the words keep no date but 九月初七's. The 萝卜 are each path's (asked after the choice, so the 渡口 is never met empty-handed); old saves by the same id: their count was the 渡口's at index 1, carried to index 0 on load (`was_have`, state.mjs fitQuests) — so a save that reached the 渡口 under the old text has delivered the word, and its next step is the fork at 渡口, his answer as its ask. One handed in under the old text is done and never meets the fork.",
       "id": "xu-ahe-lixi",
       "title": {
         "zh": "阿禾的利息",
@@ -472,6 +472,7 @@
         "zh": "（翻开小本子）九月初一，{name}，下下之资。地图，利息两块。——拿跑腿抵：替我去渡口，给渡叔捎句话：「那年九月初七那一趟，船钱一文，我记着呢。利息另算。」他回什么，你原样带回来；回来的时候，带两根萝卜。利息，一笔一笔地还。",
         "en": "(opening the little notebook) First of the ninth month: {name}, bottom of the class. The map: two stones' interest. — Work it off: run down to the ferry with a word for Du Shu: \"That crossing on the seventh of the ninth month, the fare was one copper. I haven't forgotten. Interest charged separately.\" Whatever he says back, bring it to me the way he said it — and bring two radishes when you come back. Interest gets paid one entry at a time."
       },
+      "was_have": { "1": 0 },
       "need": [
         {
           "kind": "visit",

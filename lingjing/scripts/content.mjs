@@ -1286,6 +1286,8 @@ function lintQuests(content, ids, bad) {
     lintVariants(content, ids, q, bad);
     // The old steps a beat stands for in a save (state.mjs fitQuests, D-1): ids no quest has now, each named by one beat.
     for (const old of q.was ?? []) if (byId.has(old) || quests.filter(x => (x.was ?? []).includes(old)).length > 1) bad(where, `was ${old}: an id no quest has now, named by one beat`);
+    // A count moved to another step (state.mjs fitQuests, D-4): each from an index no longer counted, each to a step of the quest's own need.
+    for (const [from, to] of Object.entries(q.was_have ?? {})) if (!Number.isInteger(to) || to < 0 || to >= (q.need ?? []).length || Number(from) === to) bad(where, `was_have ${from}: carried to a step of its own need`);
   }
   lintForkOnly(content, bad);
 }

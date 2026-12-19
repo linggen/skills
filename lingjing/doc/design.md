@@ -1526,8 +1526,10 @@ chosen is gone for that save. The proposal is `~/.cache/linggen-tasks/game-revie
   利息两块。收讫。」, `only: fork`, story). 〔只说船钱不收〕: `ahe-spared`, 恩·阿禾, 渡叔的卵石 (「水知道」, `only: fork`, story). Both paths
   still give the old errand's 符 (a shop good, so neither path's own). No `opens.before` although proposal-D asks it: 坊市 is on no map
   before 01-ji's (00-waimen, 00-zhuji), so the errand is first taken after both 大比 — the words keep no date but 九月初七's, and the 符's
-  line lost its 大比. Old saves by the same id: one handed in under the old text is done, no fork; one open had its count at index 1
-  (渡口), now the choice's, which only a mark meets — it walks back to 渡口 to hear him (its 令 covers 渡口). Pacing: tools/balance.mjs
+  line lost its 大比 (by the rules: 坊市 is refused in 00-waimen, 「无令不得下山」, and 00-zhuji's 崖顶 holds him, so a new save meets
+  this story first in 古九, not before the 大比 as proposal-D assumed). Old saves by the same id: one handed in under the old text is
+  done, no fork; one open had its count at index 1 (渡口), now the choice's — carried to index 0 on load (`was_have`, state.mjs
+  fitQuests, checked in content.mjs), so it has delivered the word and its next step is the fork at 渡口. Pacing: tools/balance.mjs
   unchanged to the tenth of a day for all four players; numbers.json's row lost the 杂役 minutes' share (修为 13 → 0, 灵石 8 → 0 at
   练气7层). A 交差 tapped (the 萝卜 are a `carry`, so hers is) now answers with the giver's last word and the thing (rules/verbs.mjs
   turn: `done`, `gives`, as an arrival's hand-in has them), and the Mac's hand-in card shows them, paragraphs kept — before, only a
