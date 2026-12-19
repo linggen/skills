@@ -413,8 +413,11 @@ export function duel(state, content, ctx, args) {
   const needs = quest ? countsOf(content, state, quest) : [];
   const index = needs.findIndex(n => !n.done);
   const step = index >= 0 ? errandLine(content, state, quest, needs, state.lang, ctx.now).steps[index] : null;
-  const questGame = step?.at?.here && needs[index]?.kind === 'subdue' && creatureOf(content, needs[index].creature)
-    ? { id, kind: 'duel', creature: needs[index].creature, quest: qid } : null;
+  // An errand's fight may weigh its foe where the errand meets him (the need's `levels` band and `foe` {hp}, as a scene's exit
+  // game does — world.mjs foeOf): 孙二狗's 马小宝 at his level up to the 大比's, lighter than the 大比's (D-2).
+  const n0 = needs[index];
+  const questGame = step?.at?.here && n0?.kind === 'subdue' && creatureOf(content, n0.creature)
+    ? { id, kind: 'duel', creature: n0.creature, quest: qid, ...(n0.levels ? { levels: n0.levels } : {}), ...(n0.foe ? { foe: n0.foe } : {}) } : null;
   if (!exit && !(haunt && haunt.game.id === id) && !questGame) return refuse('not-here', null);
   if (haunt?.tamed) return refuse('tamed', null, { creature: haunt.creature });
   const game = exit ? gameOf(exit) : questGame ?? haunt.game, creature = creatureOf(content, game.creature);

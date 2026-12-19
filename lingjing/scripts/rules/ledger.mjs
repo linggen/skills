@@ -72,8 +72,12 @@ export function whoOf(content, s, raw) {
 export const ledgerName = (content, s, who, lang = s.lang) => pick(whoOf(content, s, who)?.name, lang) ?? who;
 
 /* A 诺 settled: the oldest open promise to `who`, kept or broken — or null. */
-export function settlePromise(s, who, kept, when) {
-  const i = (s.ledger ?? []).findIndex(e => e.who === who && e.kind === '诺' && e.kept == null);
+export const settlePromise = (s, who, kept, when) => settleLine(s, who, '诺', kept, when);
+
+/* The oldest open line of `kind` to `who` settled — a 诺 kept or broken (Remember, an authored `settles`), or an 恩 repaid
+   (`kept`: true; only an authored `settles` does that — 孙二狗's 〔两清〕 squares 二试's 恩 to the 马家, D-2) — or null. */
+function settleLine(s, who, kind, kept, when) {
+  const i = (s.ledger ?? []).findIndex(e => e.who === who && e.kind === kind && e.kept == null);
   if (i < 0) return null;
   const e = { ...s.ledger[i], kept: Boolean(kept), settled: when };
   s.ledger = s.ledger.map((x, j) => (j === i ? e : x));
@@ -109,7 +113,7 @@ export function writeChoice(content, s, choice, ctx = {}) {
    written as the person it stands for, and the same debt is never written
    twice. `said: true` keeps the player's last typed line with it when it fits
    (≤ QUOTE_MAX, and not the choice's own label — a tap is not their words).
-   An exit's `settles` marks a 诺 kept or broken. Called only by writeChoice. */
+   An exit's `settles` [{who, kind?, kept?}] marks a 诺 kept or broken, or (`kind: 恩`) an 恩 repaid. Called only by writeChoice. */
 function writeLedger(content, s, exit, ctx = {}) {
   const out = [];
   const now = ctx.now ?? new Date();
@@ -124,7 +128,7 @@ function writeLedger(content, s, exit, ctx = {}) {
   }
   for (const x of exit.settles ?? []) {
     const who = personOf(content, s, x.who)?.id ?? x.who;
-    const done = settlePromise(s, who, x.kept !== false, when);
+    const done = settleLine(s, who, x.kind === '恩' ? '恩' : '诺', x.kept !== false, when);
     if (done) out.push(done);
   }
   return out;

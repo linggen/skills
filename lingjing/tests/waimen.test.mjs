@@ -95,8 +95,11 @@ function playThrough() {
   s = on(won(s, 'yaoyuan-zheng'), 'tame');
   s = must(move, s, { place: 'chaifang' });
   s = must(quest, s, { action: 'take', id: 'xu-sun-charm' });
-  s = must(win, s, { id: 'chaifang-huangshulang' }); s = must(task, s, { action: 'done', id: 'chaifang-huangshulang' });
-  assert.ok(s.quests['xu-sun-charm'].done_at, 'the charm mended, the errand hands itself in');
+  // A story since D-2 (2026-12-19): the fork at 外门 with 马小宝 — 〔赔个不是〕 here, twenty stones — then back to 孙二狗 at the 柴房.
+  s = must(move, s, { place: 'waimen' });
+  s = must(quest, { ...s, wealth: Math.max(s.wealth ?? 0, 20) }, { action: 'choose', id: 'xu-sun-charm', path: 'pay' });
+  s = must(move, s, { place: 'chaifang' });
+  assert.ok(s.quests['xu-sun-charm'].done_at, 'back at the 柴房, the errand hands itself in');
   for (const exit of ['count', 'on', 'keep', 'save', 'morning', 'reckoning', 'realm', 'enter']) s = must(resolve, before(fresh(s), exit), { exit, ...(exit === 'keep' ? { said: '你这饭桶' } : {}) });
   s = throughJin(fresh(s), content, DAY1); // 今 · 二, between 古四 and 古五 (2026-10-05)
   s = must(move, fresh(s), { place: 'waimen' });

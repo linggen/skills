@@ -43,7 +43,7 @@ test('choose is refused untaken, elsewhere, or for a path that is not there', ()
   assert.equal(quest(at('liuwan'), content, ctx, { action: 'choose', id: ID, path: 'follow' }).result.refused, 'not-taken');
   assert.equal(quest({ ...taken(), place: 'ye' }, content, ctx, { action: 'choose', id: ID, path: 'follow' }).result.refused, 'not-here');
   assert.equal(quest(taken(), content, ctx, { action: 'choose', id: ID, path: 'both' }).result.refused, 'unknown-path');
-  assert.equal(quest(taken(), content, ctx, { action: 'choose', id: 'xu-sun-charm', path: 'x' }).result.refused, 'no-fork');
+  assert.equal(quest(taken(), content, ctx, { action: 'choose', id: 'guan-houshan-yezhu', path: 'x' }).result.refused, 'no-fork');
 });
 
 test('follow the crying: the mark and an 恩 written, handed in at once with its own thing and no 修为', () => {

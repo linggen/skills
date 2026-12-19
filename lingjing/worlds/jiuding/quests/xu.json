@@ -294,6 +294,7 @@
       }
     },
     {
+      "_story": "D-2 (task nI6emcdzho; Hanli 2026-12-17: a 差事 is a small story with ONE real choice, the side not chosen gone for that save — proposal-D § 3 ②): 孙二狗的护身符 in three beats — 孙二狗 at the 柴房 (here), the fork at 外门 with 马小宝, handed back to 孙二狗 at the 柴房. Its 拼图 (chaifang-huangshulang) left the errand; the 柴房 still hosts it, and 码柴 (guan-chaifang-wood) still asks it. 〔跟他打〕 is the first path: the fight, so the pacing model plays it (rules/errands.mjs modelErrand; balance.json errands_at h07, beside the 野猪's 外门 fight: modelled at h05 it moved the model's days by one and tests/lingtian-sim's first-field-day check failed). Offered only before the 大比 (`opens.before`): the 大比 is what he wants it for. An old save holding the old errand open stands before the fork (the same id: its old count was the board's, the fork is met by a mark only); one handed in stays done and never meets the fork.",
       "id": "xu-sun-charm",
       "title": {
         "zh": "孙二狗的护身符",
@@ -308,26 +309,141 @@
         },
         "person": "sunergou"
       },
+      "opens": {
+        "before": "wm-dabi"
+      },
       "say": {
-        "zh": "{兄姐}……我娘给我缝的护身符……缝了三个晚上……马小宝说它土，一把扔进柴房，叫黄鼠狼叼走了……你、你能帮我撵回来吗？我娘说，戴着它，大比能赢一场。一场就够了。",
-        "en": "Um… my mother sewed me this charm… three nights she sewed it… Ma Xiaobao said it was ugly and threw it into the woodshed, and a weasel ran off with it… could you… could you chase it down? My mother says with it on I'll win one round at the contest. One round is enough."
+        "zh": "{兄姐}……我娘给我缝的护身符……缝了三个晚上……马小宝说它土，一扯，扯、扯成了一堆碎布……我娘说，戴着它，大比能赢一场。一场就够了。",
+        "en": "Um… my mother sewed me this charm… three nights she sewed it… Ma Xiaobao said it was ugly and gave it one yank — it's, it's a heap of rags now… My mother says with it on I'll win one round at the contest. One round is enough."
       },
-      "done": {
-        "zh": "黄鼠狼撒腿跑了，护身符掉在柴堆边，沾了点土。孙二狗把它系回腰上，系了三道，又摸了三遍。「{兄姐}……你是好人。」",
-        "en": "The weasel bolts and drops the charm by the woodpile, a little dusty. Sun Ergou ties it at his waist, three knots, and touches it three times. \"You're… a good person.\""
-      },
-      "need": [
-        {
-          "kind": "board",
-          "task": "chaifang-huangshulang",
-          "n": 1,
-          "at": "chaifang"
-        }
-      ],
-      "work": "labor",
-      "grant": {
-        "table": "labor",
-        "ls": 0.9
+      "need": [],
+      "fork": {
+        "at": "waimen",
+        "ask": {
+          "zh": "外门的院子里，马小宝靠在井栏上，脚边还落着两根蓝布条子。孙二狗缩在你身后，攥着你的袖子。马小宝斜着眼睛看你：「哟，漏勺给结巴出头？」",
+          "en": "In the outer court Ma Xiaobao leans on the well curb, two strips of blue cloth still at his feet. Sun Ergou shrinks behind you, clutching your sleeve. Ma Xiaobao looks you over sidelong. \"Well, well — the leaky ladle sticking up for the stammerer?\""
+        },
+        "paths": [
+          {
+            "id": "stand",
+            "label": {
+              "zh": "跟他打",
+              "en": "Fight him"
+            },
+            "need": [
+              {
+                "kind": "subdue",
+                "creature": "foe-maxiaobao",
+                "n": 1,
+                "at": "waimen",
+                "levels": [
+                  1,
+                  4
+                ],
+                "foe": {
+                  "hp": 1.35
+                },
+                "do": {
+                  "zh": "在{place}跟马小宝打一场",
+                  "en": "fight Ma Xiaobao at {place}"
+                }
+              }
+            ],
+            "_need": "A 斗法 with the 大比's 马小宝 (its card foe until 2026-10-31, the 大比 a 格斗 since): at his own level, up to the 大比's 四层 (`levels`; rules/tasks.mjs duel → world.mjs foeOf, as a scene's fight is weighed), lighter than the 大比's (`foe.hp` 1.35 over 2.55) — 61% won at 练气一层 and 二层, 99% at 三层, 94% at 四层, by tools/story-fights.mjs's stops and its lookahead player, 200 seeds each (measured 2026-12-19, D-2; 1.3 gave 68%, 1.4 gave 54%).",
+            "work": "cultivation",
+            "done": {
+              "zh": "马小宝捂着胳膊走了，临走踢了一脚井栏。你把地上的布条子一根一根捡起来，回到柴房。孙二狗就着油灯，拿他娘留下的针线把碎布缝回去，缝到半夜。第二天一早，他塞给你一个一模一样的：「我、我照着缝的……针脚没我娘的密。{兄姐}戴着。」",
+              "en": "Ma Xiaobao goes off holding his arm, kicking the well curb on his way. You pick the strips of cloth off the ground one by one and go back to the woodshed. By the oil lamp Sun Ergou sews the rags back together with the thread his mother left him, until past midnight. Early the next morning he presses one just like it on you. \"I, I sewed it the same way… the stitches aren't as close as my mother's. You wear it, {兄姐}.\""
+            },
+            "mark": "sun-stood",
+            "ledger": [
+              {
+                "who": "maxiaobao",
+                "kind": "仇",
+                "what": {
+                  "zh": "外门井栏边，你为一个结巴，跟马小宝打了一场。",
+                  "en": "By the well in the outer court, you fought Ma Xiaobao over a stammerer."
+                },
+                "said": true
+              },
+              {
+                "who": "sunergou",
+                "kind": "恩",
+                "what": {
+                  "zh": "你替孙二狗出了头；他照着他娘的针脚，也给你缝了一个护身符。",
+                  "en": "You stood up for Sun Ergou; he sewed you a charm too, stitch for stitch as his mother did."
+                }
+              }
+            ],
+            "grant": {
+              "table": "quest",
+              "units": 8,
+              "ls": 1.5,
+              "item": "sun-hushenfu"
+            }
+          },
+          {
+            "id": "pay",
+            "label": {
+              "zh": "赔个不是 · 二十灵石",
+              "en": "Apologise · 20 spirit stones"
+            },
+            "take": {
+              "wealth": 20
+            },
+            "refuse": {
+              "zh": "马小宝嗤了一声：「二十块灵石都掏不出来？穷鬼。」",
+              "en": "Ma Xiaobao snorts. \"Can't even dig out twenty spirit stones? Pauper.\""
+            },
+            "done": {
+              "zh": "马小宝掂了掂那二十块灵石，揣进袖子里：「早这么懂事。」碎布他没还——早叫他扔进井里了。回到柴房，孙二狗从床底下拖出一个瓦罐，掏了满满一把萝卜干，拿油纸包好，塞到你手里：「我娘腌的……我说了，还、还你。」",
+              "en": "Ma Xiaobao weighs the twenty spirit stones in his hand and tucks them into his sleeve. \"Should've known your place sooner.\" The rags he doesn't give back — they went down the well long ago. Back at the woodshed Sun Ergou drags a clay jar from under his bed, scoops out a full handful of dried radish, wraps it in oiled paper and pushes it into your hands. \"My mother pickled it… I said I'd, I'd pay you back.\""
+            },
+            "mark": "sun-paid",
+            "ledger": [
+              {
+                "who": "sunergou",
+                "kind": "诺",
+                "what": {
+                  "zh": "你替孙二狗赔了马小宝二十块灵石。他说：「我、我还你。」",
+                  "en": "You paid Ma Xiaobao twenty spirit stones for Sun Ergou. He said: \"I, I'll pay you back.\""
+                }
+              }
+            ],
+            "repays": [
+              {
+                "who": "sunergou"
+              }
+            ],
+            "_repays": "The 诺 is kept at the hand-in, with the 萝卜干 (rules/errands.mjs complete). Proposal-D has 二狗 bring it the next time he walks into the 柴房; no visit or encounter reads a mark yet, so it comes at the hand-in — which is at the 柴房. A 狰 treat in the proposal; the 狰 eats only its 灵根's herbs and its one `favourite` from the field's basket (rules/lingtian.mjs feed), so for now it is a thing in the bag.",
+            "grant": {
+              "table": "quest",
+              "item": "luobo-gan"
+            }
+          },
+          {
+            "id": "clear",
+            "label": {
+              "zh": "两清 · 二试那个格子",
+              "en": "Call it square · the second trial's square"
+            },
+            "needs": {
+              "mark": "ma-gezi"
+            },
+            "done": {
+              "zh": "马小宝把布条子往井里一踢：「二试那天，你照葛六的手摆的格子——那是我们马家的手。欠着呢。今天你转身走，咱两清。」你转身走了。回到柴房，孙二狗什么也没问，把那几根布条子塞进了枕头底下。往后在外门碰见，他只低低叫一声：「……{兄姐}。」",
+              "en": "Ma Xiaobao kicks the strips of cloth down the well. \"On the second trial you laid your square by Ge Liu's fingers — those were the Ma family's hands. You owe us. Turn round and walk away today, and we're square.\" You turn round and walk away. Back at the woodshed Sun Ergou asks nothing; he pushes the strips of cloth under his pillow. After that, when you pass in the outer court, he only says it low: \"…{兄姐}.\""
+            },
+            "mark": "ma-cleared",
+            "settles": [
+              {
+                "who": "masan",
+                "kind": "恩"
+              }
+            ],
+            "_settles": "二试's 恩 to the 马家 (00-luoshu `copied`, mark ma-gezi; design.md 二试: 「a later line that calls the debt in」), settled here — the first place that calls it in (rules/ledger.mjs settleLine: an 恩 repaid). No 护身符 and no thing: the debt squared is this path's own. The greeting after (「……{兄姐}。」) lives in its last word only: no person's greeting reads a mark yet."
+          }
+        ]
       }
     },
     {

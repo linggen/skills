@@ -205,6 +205,11 @@ function chooseFork(content, s, ctx, id, q, pathId) {
   if (s.place !== forkAt(q)) return refuse('not-here', null, { at: placeName(content, s, placeOf(content, forkAt(q))) });
   const path = openPaths(s, q, ctx.now).find(p => p.id === pathId);
   if (!path) return refuse('unknown-path', null, { paths: openPaths(s, q, ctx.now).map(p => p.id) });
+  // A few stones handed over with the choice (`take.wealth`, as a scene exit's — core.mjs resolve): checked before the mark,
+  // which is never taken back — short of them, nothing is written and the fork stays (孙二狗's 〔赔个不是〕, D-2).
+  const price = path.take?.wealth ?? 0;
+  if (price && !((s.wealth ?? 0) >= price)) return refuse('needs-wealth', fill(pick(path.refuse, lang), s, content), { wealth: price });
+  if (price) s.wealth -= price;
   const wrote = writeChoice(content, s, path, ctx);
   const handed = settleErrands(content, s, ctx);
   return { state: s, result: { ok: true, chose: path.id, label: fill(pick(path.label, lang), s, content), ...(wrote.length ? { ledger: wrote } : {}), ...(handed.length ? { handed } : {}), book: bookOf(content, s, lang, ctx) } };

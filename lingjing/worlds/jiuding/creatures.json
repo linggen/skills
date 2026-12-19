@@ -1696,6 +1696,7 @@
     },
     {
       "id": "foe-maxiaobao", "levels": [4, 4],
+      "_errand": "Fought as a 斗法 again since D-2 (2026-12-19): 孙二狗的护身符's 〔跟他打〕 at 外门 (quests/xu.json xu-sun-charm), weighed there by its need (levels 1–4, 气血 1.3) — this row's own numbers stay the 大比's.",
       "name": {
         "zh": "马小宝",
         "en": "Ma Xiaobao"

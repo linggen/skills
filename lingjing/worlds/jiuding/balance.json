@@ -206,6 +206,9 @@
         "chapters.00-waimen.scenes.wm-mijing.exits.pay.needs": {
           "why": "The book tells the toll: 马小宝's 公中 takes 「两块」 at the 秘境's door (wm-mijing, its refusal 「怀里的灵石，不够两块」) — a price the story states, asked and taken as written."
         },
+        "quests.xu-sun-charm.fork.paths.pay.take": {
+          "why": "The story states the sum: proposal-D § 3 ② (Hanli's go 2026-12-17) has 小满 pay 马小宝 「20 灵石」 for 孙二狗's charm — 「他有的就是灵石，这样灵石也有个去处」 — handed over with the choice (verbs.mjs chooseFork), refused when short."
+        },
         "chapters.00-waimen.scenes.wm-mijing.exits.pay.take": {
           "why": "The book tells the toll: 马小宝's 公中 takes 「两块」 at the 秘境's door (wm-mijing, its refusal 「怀里的灵石，不够两块」) — a price the story states, asked and taken as written."
         },
@@ -607,6 +610,8 @@
     "baoge-ling": {"buy": 0, "sell": 0},
     "yinyue-lingdang": {"buy": 0, "sell": 0},
     "renyu-lin": {"buy": 0, "sell": 0},
+    "sun-hushenfu": {"buy": 0, "sell": 0},
+    "luobo-gan": {"buy": 0, "sell": 0},
     "gan-yu": {"buy": 0, "sell": 0},
     "minshi-huangzhi": {"buy": 0, "sell": 0},
     "qiuyu-ci": {"buy": 22, "sell": 7},
@@ -738,6 +743,7 @@
       "guan-houshan-yezhu": "h07",
       "xu-fuli-longzhi": "h10",
       "ji-liuwan-renyu": "h10",
+      "xu-sun-charm": "h07",
       "xu-yunlong-herbs": null,
       "guan-jiujie-1": "h09",
       "guan-jiujie-3": "h09",

@@ -2696,6 +2696,11 @@ async function goTo(place) {
   // tells no one).
   const found = (r.met ?? []).find((m) => m.seen);
   if (found) show({ handin: { place: look?.place?.id ?? null, title: found.title ?? '', seen: found.seen, paid: (r.handed ?? []).find((h) => h.id === found.id)?.paid ?? null } });
+  // …and an errand handed in on arrival with its giver's last word (quests `done`, a fork path's own — 孙二狗 at the 柴房,
+  // D-2; rules/errands.mjs handedOne): the word and the thing stand on the stage as at a tap (chooseFork below) — the
+  // 所得 row names only the pay, and goes in seven seconds.
+  const told = found ? null : (r.handed ?? []).find((h) => h.done);
+  if (told) show({ handin: { place: look?.place?.id ?? null, title: told.title ?? '', seen: told.done, paid: told.paid ?? null, gives: told.gives ?? null } });
   // Something veiled on the road (not a 抉择, Ling's to write): the page
   // reveals it after the mist and tells her then (liftVeil) — one beat, after.
   const veiled = r.place?.meet?.veiled && r.place.meet.kind !== 'trial';

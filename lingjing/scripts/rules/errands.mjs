@@ -9,6 +9,7 @@ import { companionOf, hasCompanion, herCard, nearestPlace } from './companion.mj
 import { readingOf } from './scrolls.mjs';
 import { meets, pay, paysOf, paysOfAll } from './core.mjs';
 import { workGrant } from './playpay.mjs';
+import { writeChoice } from './ledger.mjs';
 
 /* What an errand pays, as it will land: its grant, and an 外门 errand's minutes (rules/playpay.mjs, 2026-10-27). */
 export function questPays(content, state, now, q) {
@@ -47,7 +48,7 @@ const questOf = (content, id) => (content.quests ?? []).find(q => q.id === id) ?
 const questDoneBefore = (state, id) => Boolean(state.quests?.[id]?.done_at);
 
 /* ── A 差事 as a small story: one real choice (Hanli 2026-12-17, doc proposal-D § 4; design.md § 差事 · 一个选择) ──
-   A quest's `fork` {at?, ask, paths: [{id, label, need?, done, mark, ledger, grant?, work?, settles?, needs?}]}: after its own
+   A quest's `fork` {at?, ask, paths: [{id, label, need?, done, mark, ledger?, grant?, work?, settles?, repays?, take?, refuse?, needs?}]}: after its own
    `need`, the errand waits for `quest choose` at the fork's place (`at`, else the giver's); the path taken is the one whose
    `mark` the save holds — written by ledger.mjs writeChoice, the way a scene's exit writes its own — so a drop and a retake
    never open the fork again, and the side not chosen is gone for that save. Its steps, pay, work and last word are the
@@ -433,6 +434,9 @@ function complete(content, s, ctx, id, raw) {
     if (!s.bag[need.item]) delete s.bag[need.item]; // the bag lists nothing it does not hold
   }
   s.quests[id] = { ...s.quests[id], done_at: ctx.now.toISOString() };
+  // A fork's path whose word is kept at the hand-in (`repays`: the 诺 its choice wrote, settled now — 孙二狗's 萝卜干, D-2):
+  // written where every choice's lines are (ledger.mjs writeChoice; its `settles`, as a scene exit's).
+  if (q.path?.repays) writeChoice(content, s, { settles: q.path.repays }, ctx);
   // A fork's path that pays nothing but its own thing pays nothing more (proposal-D § 2: the choice gives no 修为).
   const paid = q.grant ? pay(content, s, ctx, q.grant) : { progress: 0, wealth: 0, levels: [] };
   // An 外门 errand (`work`) pays its share of the layer by its minutes too, a wall's tag its wall share (rules/playpay.mjs).

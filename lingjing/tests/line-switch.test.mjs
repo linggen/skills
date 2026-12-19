@@ -35,14 +35,14 @@ const sceneOf = (id) => Object.values(content.chapters).map((ch) => ch.scenes[id
 const jin = (id) => huiOf(content, sceneHui(content, id))?.line === 'jin';
 const fresh = (s) => ({ ...s, stamina: 100, stamina_at: NOW.toISOString() });
 
-/* 古四 over at 柴房 (wm-diyilu), 孙二狗's charm taken: its board (赶黄鼠狼) is open AT 柴房. */
+/* 古四 over at 柴房 (wm-diyilu), 码柴 taken: its board (赶黄鼠狼) is open AT 柴房 (孙二狗's charm asked it until D-2, 2026-12-19). */
 const WAIMEN = ['wm-ahe', 'wm-jiangtang', 'wm-zhoutian', 'wm-qingshi', 'wm-yaoyuan', 'wm-chaifang', 'wm-danlu', 'wm-diyilu'];
 function atChaifang(scene, passed = []) {
   const s = fixture('waimen');
   // fitWorld: as a save loads — the scene it stands in has its boards offered (j04-gym's 聊天, 2026-10-22)
   return fitWorld(fresh({ ...s, tell_owed: [], scene, place: 'chaifang', node: null,
     done_scenes: [...s.done_scenes.filter((x) => !WAIMEN.includes(x)), ...WAIMEN, ...passed],
-    quests: { ...(s.quests ?? {}), 'xu-sun-charm': { took: '2026-10-15', have: {} } } }), content);
+    quests: { ...(s.quests ?? {}), 'guan-chaifang-wood': { took: '2026-10-15', have: {} } } }), content);
 }
 const kinds = (cards) => cards.map((c) => `${c.card}${c.id ? `:${c.id}` : ''}`);
 const hosted = (cards) => cards.filter((c) => c.card === 'board' && c.id === 'chaifang-huangshulang' || ['next', 'offer', 'duel', 'creature', 'hexagram', 'goal', 'handed', 'road'].includes(c.card));
@@ -56,7 +56,7 @@ function assertJinNext(l, scene) {
   assert.ok(!/石门|秘境|找事做|货郎/.test(html), `${scene}: ${html}`);
 }
 
-test('the 柴房 holds a game of its own: 孙二狗\'s charm board, open there on the open map', () => {
+test('the 柴房 holds a game of its own: 码柴\'s board, open there on the open map', () => {
   const l = look(atChaifang(null, ['j04-gym', 'j04-trial', 'j04-line', 'j04-dog']), content, ctx);
   assert.ok(kinds(l.stage).includes('board:chaifang-huangshulang'), kinds(l.stage).join());
 });

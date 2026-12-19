@@ -129,13 +129,13 @@ test('every errand and 榜文 says what work it is: 修行 pays 修为 for a fig
 test('the errand is handed in for 灵石 and, since 2026-10-27, its minutes\' 修为 (rules/playpay.mjs); a haunt fight still pays 修为', () => {
   const s = { ...newState(content, 'zh', NOW), chapter: '00-waimen', scene: null, place: 'chaifang', ended: ['00-prologue'], done_scenes: ['wm-zhoutian'],
     tier: 'qi', step: 1, progress: 10, wealth: 0, traits: ROOTS, stamina: 100, stamina_at: NOW.toISOString(),
-    quests: { 'xu-sun-charm': { took: '2026-10-15', have: { 0: 1 } } } };
-  const turned = quest(s, content, ctx, { action: 'turn', id: 'xu-sun-charm' });
+    quests: { 'guan-chaifang-wood': { took: '2026-10-15', have: { 0: 1 } } } }; // 码柴: a 杂役 (孙二狗's charm until D-2 made it a story)
+  const turned = quest(s, content, ctx, { action: 'turn', id: 'guan-chaifang-wood' });
   assert.ok(turned.state, JSON.stringify(turned.result));
   const e = content.balance.play_pay.errand;
   // A fixed number (2026-11-02): its minutes as 体力-units × R at 练气一层 (play_pay.xiuwei.rate.base, 2).
   assert.equal(turned.result.paid.progress, Math.round(content.balance.play_pay.xiuwei.rate.base * e.minutes), 'an errand\'s minutes at 练气一层');
-  const own = content.quests.find((q) => q.id === 'xu-sun-charm').grant.ls;
+  const own = content.quests.find((q) => q.id === 'guan-chaifang-wood').grant.ls;
   assert.equal(turned.result.paid.wealth, Math.round(stonesAt(content, s, own)) + Math.round(stonesAt(content, s, e.ls)), 'the errand\'s own grant, and its work\'s (minutes of income × I where he stands)');
   const f = structuredClone(s);
   // A fight won: its 体力 × R at 练气一层 (2026-11-02) × a card fight's factor (play_pay.xiuwei.fight, 2026-11-10: 「打一场才几点」).

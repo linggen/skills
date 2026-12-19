@@ -609,7 +609,8 @@ export function resolve(state, content, ctx, args) {
   }
   if (game) delete s.wins[game.id];
   if (exit.take?.bag) takeOne(s, exit.take.bag);
-  // A few stones handed over (the outer court's 「公中」): a choice, never a price list.
+  // A few stones handed over (the outer court's 「公中」): a choice, never a price list. A 差事's fork path takes them the same
+  // way (verbs.mjs chooseFork, `take.wealth`).
   if (exit.take?.wealth) s.wealth = Math.max(0, s.wealth - exit.take.wealth);
   // What the choice leaves in the world — its mark (dated: a beat waits on the day, `needs.day_after`) and its 恩仇簿
   // lines, good and bad — written where every choice's are (ledger.mjs writeChoice: a 差事's fork the same way).

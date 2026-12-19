@@ -108,6 +108,7 @@ const MARKS_READ_ELSEWHERE = {
   'qiajue-loose': 'the same lesson, held loose',
   'dabi-eve': '外门\'s goal countdown (chapter.json goal.eve, rules/errands.mjs goalOf): words',
   'y-dabi': '09-dabi\'s retired save moved on (chapter.json `moved`), inside 筑基 where y-dabi is read anyway',
+  'ma-gezi': '孙二狗\'s 差事, its third path 〔两清〕 (quests/xu.json xu-sun-charm fork `needs`, D-2): an errand\'s path, never an exit or a scene',
 };
 
 test('the explore merge is locked: nothing but an exit\'s needs reads a mark or a grade on the road, each other reader named', async () => {
@@ -139,6 +140,10 @@ test('the explore merge is locked: nothing but an exit\'s needs reads a mark or 
   walkAll(content, '');
   assert.deepEqual([...elsewhere].sort(), Object.keys(MARKS_READ_ELSEWHERE).sort(),
     'a story-set mark is read outside an exit\'s needs: if that changes where a save can go, tools/explore.mjs readsOf must read it too; then name it in MARKS_READ_ELSEWHERE');
-  // 二试's fork in particular: copied sets ma-gezi, and nothing reads it yet — a scene that does must come through an exit's needs.
-  assert.ok(set.has('ma-gezi') && !elsewhere.has('ma-gezi'));
+  // 二试's fork in particular: copied sets ma-gezi, and only 孙二狗's 差事 reads it (a path of its fork, D-2) — a scene that reads it
+  // must come through an exit's needs, and nothing else may read it unnamed.
+  assert.ok(set.has('ma-gezi'));
+  const gezi = [];
+  for (const q of content.quests ?? []) for (const p of q.fork?.paths ?? []) if (Object.values(p.needs ?? {}).includes('ma-gezi')) gezi.push(`${q.id}/${p.id}`);
+  assert.deepEqual(gezi, ['xu-sun-charm/clear'], 'ma-gezi is read by 孙二狗\'s 〔两清〕 alone');
 });

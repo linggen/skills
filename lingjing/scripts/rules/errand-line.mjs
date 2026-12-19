@@ -6,7 +6,7 @@
 //   carry  「带一株灵芝」 + where to get it: 「已在囊中」, or the nearest open shop selling it and its price
 //   visit  「到藏经阁」, or the need's own words (`do`, a {place} in them): 「先到饭堂提一壶茶 · 再把茶送到讲堂」
 //   board  「在柴房玩一局华容道」 (its `at`, else the nearest place hosting it today)
-//   subdue · tame 「到上山路降服蠪侄」
+//   subdue · tame 「到上山路降服蠪侄」 (its `at`, else the beast's nearest open haunt)
 // then who it is handed to, where the errand has someone (`to`, or a person giver): 「交给彭城坊市的老丈」.
 // `go` is the one next act — the walk, or the buy, the board, the hand-in where he stands — with its label;
 // the Mac's 事 book, the 主页's 待办 and the phone all take it as it is (none builds its own need text).
@@ -86,10 +86,14 @@ function stepOf(content, state, need, now, w, lang) {
   if (need.kind === 'subdue' || need.kind === 'tame') {
     // An open haunt on his chapter's map first: a road opened past it (the way to the 秘境's door, world.mjs leaveOf) is a
     // way through, not where the errand sends him.
+    // A person met where the errand says (`at`, as a board's: 马小宝 at 外门, D-2) — he has no haunt to find him in.
     const haunts = hauntsOf(content, need.creature), onMap = new Set(content.chapters?.[state.chapter]?.map?.places ?? []);
-    const p = haunts.find(x => onMap.has(x.id) && placeOpen(content, state, x, now)) ?? haunts.find(x => placeOpen(content, state, x, now)) ?? haunts[0];
+    const p = need.at ? placeOf(content, need.at)
+      : haunts.find(x => onMap.has(x.id) && placeOpen(content, state, x, now)) ?? haunts.find(x => placeOpen(content, state, x, now)) ?? haunts[0];
     const at = placeRef(content, state, p), c = pick(creatureOf(content, need.creature)?.name, lang) ?? need.creature;
-    return { text: w[need.kind](bareName(at?.name), c), at };
+    // …in its own words where a person is fought, not 「降服」 (`do`, a {place} in them, as a visit's).
+    const where = bareName(at?.name);
+    return { text: need.do ? pick(need.do, lang).replace('{place}', lang === 'en' ? mid(where) : where) : w[need.kind](where, c), at };
   }
   return { text: need.kind };
 }

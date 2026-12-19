@@ -1327,13 +1327,19 @@ function lintNeeds(content, ids, places, where, needs, bad) {
     if (n?.item && !ids.items.has(n.item)) bad(where, `names unknown item ${n.item}`);
     if (n?.place && !places.has(n.place)) bad(where, `names unknown place ${n.place}`);
     if (n?.task && !content.tasks.tasks.some(t => t.id === n.task)) bad(where, `names unknown task ${n.task}`);
+    if (n?.at != null && !places.has(n.at)) bad(where, `met at unknown place ${n.at}`);
+    if (n?.do != null && !pair(n.do)) bad(where, 'a step\'s own words (do) need zh and en');
+    // A fight weighed where the errand meets its foe (rules/tasks.mjs duel → world.mjs foeOf): a band of levels, and its 气血.
+    if ((n?.levels != null || n?.foe != null) && n?.kind !== 'subdue') bad(where, 'only a fight (subdue) is weighed (levels, foe)');
+    if (n?.levels != null && !(Array.isArray(n.levels) && n.levels.length === 2 && n.levels.every(Number.isInteger) && n.levels[0] >= 1 && n.levels[0] <= n.levels[1])) bad(where, 'levels is a band [lo, hi] of whole levels');
+    if (n?.foe != null && !(Object.keys(n.foe).length && Object.keys(n.foe).every(k => k === 'hp') && n.foe.hp > 0)) bad(where, 'foe weighs its 气血 alone ({hp})');
   }
 }
 
 /* A 差事 as a small story (rules/errands.mjs errandNow; Hanli 2026-12-17, proposal-D § 4): ONE real choice. Two paths always
    open, a third only with a mark held (`needs`); each path writes a mark of its own (no exit, board or other path writes it —
-   the mark is how the save holds the choice), an 恩仇簿 line, its giver's last word, and a thing only it gives: a thing or a
-   card no other path of the fork gives, or a 诺 settled. The quest's pay is the paths' — none of its own — and a person's
+   the mark is how the save holds the choice), an 恩仇簿 line (or one settled), its giver's last word, and a thing only it
+   gives: a thing, a card or a seed no other path of the fork gives, or a 诺 or 恩 settled. The quest's pay is the paths' — none of its own — and a person's
    story never pays the labor table. */
 const FORK_NEEDS = new Set(['mark', 'no_mark']);
 function lintFork(content, ids, places, q, bad) {
@@ -1356,21 +1362,28 @@ function lintFork(content, ids, places, q, bad) {
     for (const k of ['label', 'done']) if (!pair(p?.[k])) bad(at, `${k} needs zh and en`);
     if (!ID.test(p?.mark ?? '')) bad(at, 'writes a mark (lowercase id): it is how the save holds the choice');
     else if (exitMarks.has(p.mark) || otherForks.includes(p.mark) || paths.filter(x => x.mark === p.mark).length > 1) bad(at, `mark ${p.mark} is written elsewhere too — a path's mark is its own`);
-    if (!(p?.ledger?.length >= 1)) bad(at, 'writes an 恩仇簿 line');
+    // An 恩仇簿 line written, or one settled (孙二狗's 〔两清〕 squares 二试's 恩 to the 马家, D-2).
+    if (!(p?.ledger?.length >= 1) && !(p?.settles?.length)) bad(at, 'writes an 恩仇簿 line, or settles one');
     for (const e of p?.ledger ?? []) {
       if (!persons.has(e?.who)) bad(at, `a ledger entry names ${e?.who}, no person or named creature`);
       if (!['恩', '仇', '诺'].includes(e?.kind)) bad(at, 'a ledger entry is 恩, 仇 or 诺');
       if (!pair(e?.what)) bad(at, 'a ledger entry needs what, zh and en');
       if (e?.said != null && e.said !== true) bad(at, 'a ledger entry\'s said is true');
     }
-    for (const x of p?.settles ?? []) if (!persons.has(x?.who)) bad(at, `settles names ${x?.who}, no person or named creature`);
+    // `settles` at the choice, `repays` at the hand-in (rules/errands.mjs complete): a 诺 (kept or broken) or an 恩 repaid.
+    for (const x of [...(p?.settles ?? []), ...(p?.repays ?? [])]) {
+      if (!persons.has(x?.who)) bad(at, `settles names ${x?.who}, no person or named creature`);
+      if (x?.kind != null && !['恩', '诺'].includes(x.kind)) bad(at, 'settles a 诺, or an 恩 (kind)');
+    }
+    // A few stones handed over with the choice (verbs.mjs chooseFork, as a scene exit's `take.wealth`), and the words when short.
+    if (p?.take != null && !(Object.keys(p.take).every(k => k === 'wealth') && Number.isInteger(p.take.wealth) && p.take.wealth > 0 && pair(p.refuse))) bad(at, 'take is {wealth: n} with a refuse line (zh and en) for when he is short');
     if (p?.grant != null) questGrant(content, ids, at, p.grant, bad);
     if (q.thread === 'person' && (p?.grant?.table === 'labor' || p?.work === 'labor')) bad(at, 'a person\'s story pays no labor table');
     if (p?.work != null && !['cultivation', 'labor'].includes(p.work)) bad(at, `work is cultivation or labor, not ${p.work}`);
     lintNeeds(content, ids, places, at, Array.isArray(p?.need) ? p.need : [], bad);
     if (p?.needs != null && !(Object.keys(p.needs).length && Object.keys(p.needs).every(k => FORK_NEEDS.has(k)) && Object.values(p.needs).every(m => markSet(content, null, m)))) bad(at, 'needs only a mark some exit, board or path sets (mark · no_mark)');
     const own = gives(p).filter(id => !paths.some(x => x !== p && gives(x).includes(id)));
-    if (!own.length && !(p?.settles?.length)) bad(at, 'gives a thing only it gives (a thing, a card, a seed, or a 诺 settled)');
+    if (!own.length && !(p?.settles?.length) && !(p?.repays?.length)) bad(at, 'gives a thing only it gives (a thing, a card, a seed, or a line settled)');
   }
 }
 

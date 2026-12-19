@@ -2259,6 +2259,53 @@
       "art_source": "The 桑皮纸 picture until its own ink is painted (D-1, 2026-12-19)."
     },
     {
+      "id": "sun-hushenfu", "only": "fork", "pin": 1, "wards": ["metal"],
+      "kind": "pendant",
+      "level": 1,
+      "name": {
+        "zh": "孙家的护身符",
+        "en": "The Sun family's charm"
+      },
+      "art": "art/items/talisman.webp",
+      "about": {
+        "zh": "蓝布缝的小袋子，针脚歪歪扭扭，里头塞着一撮香灰。孙二狗照着他娘那一个缝的，缝到半夜。挂着它，金行的法术近身先弱几分。",
+        "en": "A little bag of blue cloth, the stitches crooked, a pinch of incense ash inside. Sun Ergou sewed it after his mother's, until past midnight. Wear it, and a metal spell comes at you a little weaker."
+      },
+      "hint": {
+        "zh": "针脚没他娘的密。",
+        "en": "The stitches aren't as close as his mother's."
+      },
+      "sold": [],
+      "effect": {},
+      "_about": "A thing only a 差事's fork gives (`only: fork`, content.mjs lintForkOnly): 孙二狗的护身符, the path that fought 马小宝 (quests/xu.json xu-sun-charm, D-2; Hanli 2026-12-17: the side not chosen is gone for that save). A 佩 as an arm (`kind: pendant`, rules/wear.mjs armSlot): 小满 or 银月 may wear it. 抗 金 at the first 品 (`pin` 1, as 豺牙坠's 火) — 马小宝's root is 金.",
+      "art_source": "The 护身符 (talisman) picture until its own ink is painted (D-2, 2026-12-19)."
+    },
+    {
+      "id": "luobo-gan", "only": "fork",
+      "kind": "material",
+      "level": 1,
+      "name": {
+        "zh": "娘腌的萝卜干",
+        "en": "Mother's dried radish"
+      },
+      "unit": {
+        "zh": "包",
+        "en": "packet"
+      },
+      "art": "art/items/luobo.webp",
+      "about": {
+        "zh": "孙二狗他娘腌的萝卜干，油纸包着，咸里带一点甜。他从床底下的瓦罐里掏的，掏了满满一把。",
+        "en": "Dried radish Sun Ergou's mother pickled, wrapped in oiled paper, salty with a little sweet. He scooped it from the clay jar under his bed, a full handful."
+      },
+      "hint": {
+        "zh": "我娘腌的。",
+        "en": "My mother pickled it."
+      },
+      "sold": [],
+      "_about": "A thing only a 差事's fork gives (`only: fork`, content.mjs lintForkOnly): 孙二狗的护身符, the path that paid 马小宝 — 二狗's 诺 kept at the hand-in (quests/xu.json xu-sun-charm `repays`, D-2). Proposal-D makes it a 狰 treat (心情 and 亲近 a little); the 狰 eats only its 灵根's herbs and its `favourite` from the field's basket (rules/lingtian.mjs feed), so it is a thing in the bag until a feed takes it.",
+      "art_source": "The 萝卜 picture until its own ink is painted (D-2, 2026-12-19)."
+    },
+    {
       "id": "renyu-lin", "only": "fork", "slot": "pendant",
       "kind": "artifact",
       "level": 10,
