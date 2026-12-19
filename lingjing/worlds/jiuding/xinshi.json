@@ -37,6 +37,8 @@
     {"id":"choice-sun-paid","kind":"choice","after_mark":"sun-paid","question":{"zh":"拿灵石买太平——换了本王，一个子儿也不给。你为何给？","en":"Buying peace with spirit stones — this queen wouldn't have given a coin. Why did you?"}},
     {"id":"choice-ma-cleared","kind":"choice","after_mark":"ma-cleared","question":{"zh":"欠的还了，人也丢了一个。值不值？","en":"The debt is paid, and a friend is lost with it. Was it worth it?"}},
     {"id":"choice-renyu-freed","kind":"choice","after_mark":"renyu-freed","question":{"zh":"渔家一个谢字也没给你。下回，还放么？","en":"The fishermen never gave you one word of thanks. Next time — would you still let it go?"}},
-    {"id":"choice-renyu-driven","kind":"choice","after_mark":"renyu-driven","question":{"zh":"那东西哭得像个娃娃，你也下得去手？","en":"The thing cried like a baby — and you could still raise your hand to it?"}}
+    {"id":"choice-renyu-driven","kind":"choice","after_mark":"renyu-driven","question":{"zh":"那东西哭得像个娃娃，你也下得去手？","en":"The thing cried like a baby — and you could still raise your hand to it?"}},
+    {"id":"choice-ahe-told","kind":"choice","after_mark":"ahe-told","question":{"zh":"她哭了一路的事，你一个字不改，原样说给她听。就不怕她从此躲着你？","en":"That she cried the whole way across — you told her word for word. Weren't you afraid she'd keep out of your way after that?"}},
+    {"id":"choice-ahe-spared","kind":"choice","after_mark":"ahe-spared","question":{"zh":"那半句，你替她咽下了。本王问你：是怕她难过，还是怕她恼你？","en":"That half, you swallowed for her. This queen asks: were you afraid she'd be hurt — or that she'd be cross with you?"}}
   ]
 }

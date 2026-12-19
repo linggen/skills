@@ -3695,7 +3695,8 @@ async function doTap(action, id, inRow = false) {
   // A real-life chore that means something in the book (rules/gongke.mjs): she hears the facts and says it her way.
   if (r.ok && action === 'turn' && r.meaning) tellGongke(r);
   // An errand handed in: the book is put away and its payoff stands on the stage, with the way back to the story.
-  if (r.ok && action === 'turn' && r.turned) show({ bookOpen: false, handin: { place: look?.place?.id ?? null, title: r.title ?? '', seen: r.seen ?? null, paid: r.paid ?? null } });
+  // What it found (`seen`), then the giver's last word (`done`) and the thing given — as an arrival's hand-in shows them (below).
+  if (r.ok && action === 'turn' && r.turned) show({ bookOpen: false, handin: { place: look?.place?.id ?? null, title: r.title ?? '', seen: [r.seen, r.done].filter(Boolean).join('\n\n') || null, paid: r.paid ?? null, gives: r.gives ?? null } });
 }
 /* 拿个主意 — a 差事's fork, tapped (cards.js forkBtns): the rules write the path's mark and its 恩仇簿 line and, where the path
    asks nothing more, hand it in at once — its last word stands on the stage as any hand-in's. A tap, like 接下 and 交差:

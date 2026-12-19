@@ -390,6 +390,8 @@ button.pl:hover { background: var(--ling-soft); }
 }
 /* A 差事 offered where he stands: the giver speaks, and one button takes it. */
 .card.offer .say { margin: 6px 0 8px; line-height: 1.7; }
+/* An errand handed in: what it found and the giver's last word, their paragraphs kept (D-4: 阿禾's word is several). */
+.card.handin .say { margin: 6px 0 8px; line-height: 1.7; white-space: pre-line; }
 .card.offer { border-left: 3px solid var(--seal); }
 .gate { display: flex; gap: 12px; align-items: center; }
 .gate .ding { font-family: var(--serif); font-size: 38px; color: var(--ling); line-height: 1; }

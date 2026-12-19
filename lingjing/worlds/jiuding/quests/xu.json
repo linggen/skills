@@ -447,6 +447,7 @@
       }
     },
     {
+      "_story": "D-4: 阿禾的利息 as a small story (proposal-D § 3, the line at its end: 渡叔托的那句话，要不要原样告诉阿禾). Three beats in one errand, the shape of D-2: 阿禾 at 坊市 sends two 萝卜's worth of running — her word to 渡叔 about the fare of 九月初七 (she left a day before 小满, alone, by another road: wm-ahe; story DESIGN 「阿禾早走一天」) → the fork at 渡口, where 渡叔 answers (his whole word in `ask`, so a save that reached the 渡口 under the old text hears it there) → handed back to 阿禾 at 坊市, each path's last word hers. 〔原话带到〕 first (the model plays it): 诺·渡叔, kept at the hand-in (`repays`), 阿禾的收条. 〔只说船钱不收〕: 恩·阿禾, 渡叔的卵石. The 符 both paths still give (the old errand's pay — a shop good, so not either path's own). No `opens.before`: 坊市 is on no map before 01-ji's (00-waimen and 00-zhuji keep it below the wall), so the errand is first taken after both 大比 — the words keep no date but 九月初七's. The 萝卜 are each path's (asked after the choice, so the 渡口 is never met empty-handed); old saves by the same id: their count was the 渡口's at index 1, now the choice's, which only a mark meets — so a save that walked there under the old text walks back to hear him (its 令 still covers 渡口). One handed in under the old text is done and never meets the fork.",
       "id": "xu-ahe-lixi",
       "title": {
         "zh": "阿禾的利息",
@@ -468,19 +469,10 @@
         ]
       },
       "say": {
-        "zh": "（翻开小本子）九月初一，{name}，下下之资。地图，利息两块。——你没钱。那就跑腿抵：买两根萝卜，再替我去渡口，给渡叔捎句话。利息，一笔一笔地还。",
-        "en": "(opening the little notebook) First of the ninth month: {name}, bottom of the class. The map: two stones' interest. — You've no money. Then work it off: buy two radishes, and run down to the ferry with a word for Du Shu. Interest gets paid one entry at a time."
-      },
-      "done": {
-        "zh": "阿禾接过萝卜，在本子上划掉一行，又写了一行，没告诉你写的什么。临走，{伴·她}塞给你一张符，墨还没干：「大比那天带着。我押你。」",
-        "en": "Ahe takes the radishes, crosses out one line in the notebook and writes another — and doesn't tell you what. Leaving, Ahe presses a talisman on you, the ink still wet: \"Bring it to the contest. I'm betting on you.\""
+        "zh": "（翻开小本子）九月初一，{name}，下下之资。地图，利息两块。——拿跑腿抵：替我去渡口，给渡叔捎句话：「那年九月初七那一趟，船钱一文，我记着呢。利息另算。」他回什么，你原样带回来；回来的时候，带两根萝卜。利息，一笔一笔地还。",
+        "en": "(opening the little notebook) First of the ninth month: {name}, bottom of the class. The map: two stones' interest. — Work it off: run down to the ferry with a word for Du Shu: \"That crossing on the seventh of the ninth month, the fare was one copper. I haven't forgotten. Interest charged separately.\" Whatever he says back, bring it to me the way he said it — and bring two radishes when you come back. Interest gets paid one entry at a time."
       },
       "need": [
-        {
-          "kind": "carry",
-          "item": "luobo",
-          "n": 2
-        },
         {
           "kind": "visit",
           "place": "dukou",
@@ -491,11 +483,92 @@
           }
         }
       ],
-      "work": "labor",
-      "grant": {
-        "table": "labor",
-        "ls": 0,
-        "item": "talisman"
+      "fork": {
+        "at": "dukou",
+        "ask": {
+          "zh": "渡叔蹲在船头补网，听你把阿禾那句话说完，手里的梭子没停。\n\n「船钱？」他朝河上看了一眼。「那年九月初七，天擦黑，就她一个，背个包袱，坐在船尾，攥着辫梢，一声没出。靠了岸，脸是湿的。」\n\n梭子停了一停。\n\n「哭的人，我不收钱。」他低下头，又补了两个网眼。「……原话告诉她。」",
+          "en": "Du Shu squats in the bow mending a net. He hears Ahe's message out, and the shuttle never stops.\n\n\"The fare?\" He looks out over the river. \"Seventh of the ninth month, that year. Dusk. Just her, a bundle on her back, sitting in the stern holding the end of her braid. Not a sound out of her. When we touched the bank her face was wet.\"\n\nThe shuttle stops a moment.\n\n\"I don't take money from someone crying.\" He bends to the net and mends two more meshes. \"…Tell her that. The way I said it.\""
+        },
+        "paths": [
+          {
+            "id": "told",
+            "label": {
+              "zh": "原话带到",
+              "en": "Word for word"
+            },
+            "need": [
+              {
+                "kind": "carry",
+                "item": "luobo",
+                "n": 2
+              }
+            ],
+            "done": {
+              "zh": "你把两根萝卜递过去，一个字没改：「渡叔说，船钱不收。他说——哭的人，我不收钱。」\n\n阿禾的炭条停在纸上，炭尖压出一个小黑点，慢慢洇开了。她半天没抬头，鼻头一点一点红上去，红得跟那两根萝卜一个样。\n\n她低头记了一笔，这回没拿手挡。你看见了：「九月初七，渡叔，船钱一文。不收。」底下又是一行：「这一笔，还不上了。」\n\n然后她撕下那一页的一角，写了几个字，塞进你手里——「地图，利息两块。收讫。」她把本子合上：「渡口那件事，不许跟第二个人说。」临走，{伴·她}又塞给你一张符，墨还没干：「出门在外，带着。」",
+              "en": "You hand over the two radishes and don't change a word: \"Du Shu says he won't take the fare. He said — I don't take money from someone crying.\"\n\nAhe's charcoal stops on the paper; its tip presses a small black dot that slowly spreads. For a long while she doesn't look up, and her nose goes red, a little at a time, as red as the two radishes.\n\nShe writes something down, and this time she doesn't cover it with her hand. You see it: \"Seventh of the ninth month. Du Shu. Fare, one copper. Not taken.\" And a line under it: \"This one can't be paid back.\"\n\nThen she tears a corner off the page, writes a few words on it and presses it into your hand — \"Map, two stones' interest. Received in full.\" She shuts the notebook. \"What happened at the ferry — you tell no one else.\" As you go, she presses a talisman on you too, the ink still wet. \"For when you're out on the road.\""
+            },
+            "mark": "ahe-told",
+            "ledger": [
+              {
+                "who": "dushu",
+                "kind": "诺",
+                "what": {
+                  "zh": "渡叔托你带一句话给阿禾：「哭的人，我不收钱。」你应了：原话带到。",
+                  "en": "Du Shu gave you a word for Ahe: \"I don't take money from someone crying.\" You said you'd carry it as he said it."
+                }
+              }
+            ],
+            "repays": [
+              {
+                "who": "dushu"
+              }
+            ],
+            "_repays": "The 诺 is kept at the hand-in, when 阿禾 hears it (rules/errands.mjs complete), as 孙二狗's is (D-2).",
+            "grant": {
+              "table": "quest",
+              "item": "ahe-shoutiao",
+              "more": {
+                "talisman": 1
+              }
+            }
+          },
+          {
+            "id": "spared",
+            "label": {
+              "zh": "只说船钱不收",
+              "en": "Only that he won't take the fare"
+            },
+            "need": [
+              {
+                "kind": "carry",
+                "item": "luobo",
+                "n": 2
+              }
+            ],
+            "done": {
+              "zh": "你把两根萝卜递过去：「渡叔说，船钱不收。」\n\n阿禾抬起头来看你：「就这一句？」\n\n「就这一句。」\n\n她看了你好一会儿，看得你耳朵根发烫。「渡叔话少，」她说，「可他从来不只说一句。」她低下头记了一笔，拿手挡着，你什么也没瞥见。临走，{伴·她}塞给你一张符，墨还没干：「出门在外，带着。」\n\n怀里那块卵石还是凉的。你跟渡叔说「那半句，我替她收着」的时候，他从船底摸出这块石头，搁在你手心里，只说了三个字：「水知道。」",
+              "en": "You hand over the two radishes. \"Du Shu says he won't take the fare.\"\n\nAhe looks up at you. \"That's all?\"\n\n\"That's all.\"\n\nShe looks at you a good while, until your ears burn. \"Du Shu doesn't say much,\" she says. \"But he never says just one thing.\" She bends and writes something down, her hand over it; you don't catch a word. As you go, she presses a talisman on you, the ink still wet. \"For when you're out on the road.\"\n\nThe pebble inside your coat is still cool. When you told Du Shu \"that half, I'll keep for her,\" he felt in the bottom of the boat, put this stone in your palm, and said only three words: \"The water knows.\""
+            },
+            "mark": "ahe-spared",
+            "ledger": [
+              {
+                "who": "ahe",
+                "kind": "恩",
+                "what": {
+                  "zh": "渡叔看见阿禾哭了一路。那半句，你替她咽下了，只说船钱不收。",
+                  "en": "Du Shu saw Ahe cry the whole way across. That half you swallowed for her, and said only that he won't take the fare."
+                }
+              }
+            ],
+            "grant": {
+              "table": "quest",
+              "item": "dushu-luanshi",
+              "more": {
+                "talisman": 1
+              }
+            }
+          }
+        ]
       }
     }
   ]

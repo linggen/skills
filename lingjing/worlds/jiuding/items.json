@@ -2351,6 +2351,48 @@
       "art_source": "The 干粮 picture until its own ink is painted (D-0, 2026-12-19)."
     },
     {
+      "id": "ahe-shoutiao", "only": "fork", "story": true,
+      "kind": "scroll",
+      "level": 1,
+      "name": {
+        "zh": "阿禾的收条",
+        "en": "Ahe's receipt"
+      },
+      "art": "art/items/sang-paper.webp",
+      "about": {
+        "zh": "小本子上撕下来的一角，炭条写的：「地图，利息两块。收讫。」阿禾的账，向来只记不销。",
+        "en": "A corner torn from the little notebook, in charcoal: \"Map, two stones' interest. Received in full.\" Ahe's accounts are kept, and almost never closed."
+      },
+      "hint": {
+        "zh": "收讫。",
+        "en": "Paid in full."
+      },
+      "sold": [],
+      "_about": "A thing only a 差事's fork gives (`only: fork`, content.mjs lintForkOnly): 阿禾的利息, the path that carried 渡叔's word as he said it (quests/xu.json xu-ahe-lixi, D-4; Hanli 2026-12-17: the side not chosen is gone for that save). A story thing (`story`: kept, never sold, no slot). The map's interest is her own line (the errand's `say`).",
+      "art_source": "The 桑皮纸 picture until its own ink is painted (D-4, 2026-12-19)."
+    },
+    {
+      "id": "dushu-luanshi", "only": "fork", "story": true,
+      "kind": "treasure",
+      "level": 1,
+      "name": {
+        "zh": "渡叔的卵石",
+        "en": "Du Shu's pebble"
+      },
+      "art": "art/items/cishi.webp",
+      "about": {
+        "zh": "泗水河底的一块卵石，青灰色，水磨得溜圆，攥在手心里是凉的。渡叔从船底摸出来给你的，只说了三个字：水知道。",
+        "en": "A pebble from the bed of the Si, blue-grey, worn round by the water, cool in the hand. Du Shu felt it out of the bottom of his boat for you and said only three words: the water knows."
+      },
+      "hint": {
+        "zh": "水知道。",
+        "en": "The water knows."
+      },
+      "sold": [],
+      "_about": "A thing only a 差事's fork gives (`only: fork`, content.mjs lintForkOnly): 阿禾的利息, the path that kept the half of 渡叔's word about her crying to itself (quests/xu.json xu-ahe-lixi, D-4). A story thing (`story`: kept, never sold, no slot). 「水知道」 is 渡叔's own saying (people.json dushu voice).",
+      "art_source": "The 磁石 picture until its own ink is painted (D-4, 2026-12-19)."
+    },
+    {
       "id": "qiuyu-ci", "pin": 1,
       "kind": "weapon",
       "level": 3,

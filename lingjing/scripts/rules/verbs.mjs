@@ -186,9 +186,12 @@ export function quest(state, content, ctx, args) {
   const h = complete(content, s, ctx, id, q);
   s.handed = [...(s.handed ?? []), h].slice(-HANDED_KEEP);
   const told = handedOne(content, s, h);
-  // What the errand found (`seen`: the 香烛铺's ledger) comes back with the hand-in — the page shows it then.
+  // What the errand found (`seen`: the 香烛铺's ledger) comes back with the hand-in — the page shows it then — and, as a hand-in
+  // met on arrival does (errands.mjs handedOne), the giver's last word and the thing given: a fork's path's own (D-4, 阿禾's
+  // 萝卜 are carried, so her word is said at this tap).
   return { state: s, result: { ok: true, turned: id, title: told.title, paid: h.paid, book: bookOf(content, s, lang, ctx),
-    ...(q.seen ? { seen: fill(pick(q.seen, lang), s, content) } : {}), ...(told.next ? { then: told.next } : {}) } };
+    ...(q.seen ? { seen: fill(pick(q.seen, lang), s, content) } : {}), ...(told.done ? { done: told.done } : {}), ...(told.gives ? { gives: told.gives } : {}),
+    ...(told.next ? { then: told.next } : {}) } };
 }
 
 /* 拿个主意 — a 差事's fork (errands.mjs errandNow): one path, taken where the fork stands once the errand's own steps are

@@ -439,7 +439,7 @@ test('what is for a person is handed where that person is: 周衡 at 外门, 阿
   s = must(move, fresh(s), { place: 'waimen' });
   assert.ok(s.quests['xu-yaoyuan-shouye'].done_at, 'at 外门 it hands itself in');
   assert.ok(s.wealth >= wealth + 10);
-  // 阿禾's interest: a carry, handed by his tap — at 坊市 only. 坊市 is below the mountain (观内, 2026-10-15):
+  // 阿禾's interest: two 萝卜 carried, handed by his tap — at 坊市 only. 坊市 is below the mountain (观内, 2026-10-15):
   // an 外门 disciple is refused it, so this half is walked as a save past the wall (01-ji's map).
   assert.match(refused(move, s, { place: 'fangshi' }, 'road-closed').say, /无令不得下山/);
   s = { ...s, chapter: '01-ji', scene: '01-arrive', ended: [...(s.ended ?? []), '00-waimen', '00-zhuji'] };
@@ -447,6 +447,8 @@ test('what is for a person is handed where that person is: 周衡 at 外门, 阿
   s = must(quest, s, { action: 'take', id: 'xu-ahe-lixi' });
   s = { ...s, bag: { ...s.bag, luobo: 2 } };
   s = must(move, fresh(s), { place: 'dukou' });
+  // A small story since D-4: 渡叔's answer at 渡口 is a choice — what of it reaches 阿禾 (tests/ahe-story.test.mjs).
+  s = must(quest, s, { action: 'choose', id: 'xu-ahe-lixi', path: 'told' });
   const ahe = look(s, content, ctx()).book.find(b => b.id === 'xu-ahe-lixi');
   assert.equal(ahe.ready, true);
   assert.equal(ahe.away.who, '阿禾');

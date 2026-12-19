@@ -158,8 +158,9 @@ test('an errand already in hand below the mountain keeps its way (阿禾\'s inte
   assert.equal(l.place.id, 'fangshi', 'he stays where he stood');
   assert.equal(l.place.returned, undefined);
   assert.equal(l.place.pass.to.id, 'fangshi');
-  // the radishes bought, the word taken to 渡口, back to 阿禾 at 坊市
-  let t = { ...must(move, s, { place: 'dukou' }), bag: { luobo: 2 } };
+  // the word taken to 渡口 and 渡叔's answer chosen (D-4), the radishes bought, back to 阿禾 at 坊市
+  let t = must(quest, must(move, s, { place: 'dukou' }), { action: 'choose', id: 'xu-ahe-lixi', path: 'told' });
+  t = { ...t, bag: { luobo: 2 } };
   t = fresh(must(move, t, { place: 'fangshi' }));
   t = must(quest, t, { action: 'turn', id: 'xu-ahe-lixi' });
   assert.ok(t.quests['xu-ahe-lixi'].done_at);

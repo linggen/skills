@@ -1485,8 +1485,8 @@ chosen is gone for that save. The proposal is `~/.cache/linggen-tasks/game-revie
   (`jiujie-fed`, 恩, a 十年 黄精 crown sown into the 灵田: a grant's `seed` {herb, age, name}, written by lingtian.mjs giveSeed).
   开炉's last word and pills follow the path (a quest's `variants` [{needs, done?, grant?}], read in errandNow): two 二转 —
   also for a save past the old step 3, which has no mark — or, fed, two 一纹. 捉虫 (guan-jiujie-2) left — the board stays hosted at
-  the 药园 and in the 游戏厅, nothing asks it; 秦雁问剑 (guan-jiujie-4) left for 秦雁's own story (D-4: its text is in git before
-  D-1, and her 「下个月，崖顶见」 is where D-4 starts). An old save's open retired step stands for the beat after it (a quest's
+  the 药园 and in the 游戏厅, nothing asks it; 秦雁问剑 (guan-jiujie-4) left for 秦雁's own story (not built — D-4 became 阿禾's: its text is in git before
+  D-1, and her 「下个月，崖顶见」 is where her story starts). An old save's open retired step stands for the beat after it (a quest's
   `was`, state.mjs fitQuests); a done one stays for the record. Not built: the macaque's later touches (a stone first on 后山
   after chased, a wild fruit as 拾遗 after fed) — no encounter or find reads a mark yet; field-grown 萝卜 (the 灵田's basket) do
   not count for the trade, only the bag's.
@@ -1518,7 +1518,22 @@ chosen is gone for that save. The proposal is `~/.cache/linggen-tasks/game-revie
   a chosen path is the mark's, never reopened. Pacing: the 人鱼 beat now opens after the bowl (`opens.after`), so the model pays it
   when open, not at the 回's start — h10 light 5.2→5.4 days, frugal 3.4→3.5; typical and heavy unchanged. 刘船匠's 工账 line lives in the
   freed path's last word. Not built: the 图鉴 「人鱼」 line (no codex entry reads a save's mark — codex.js `marks` are a figure's drawn marks).
-- **Not built yet:** the other three stories (D-4…D-6), `opens.mark`/`no_mark`, the wall and 榜文 retired, the new things' own
+- **D-4 已建 2026-12-19: 阿禾的利息** (quests/xu.json `xu-ahe-lixi`; tests/ahe-story.test.mjs). Three beats in one errand, D-2's shape: 阿禾 at
+  坊市 sends a word to 渡叔 — the fare of 九月初七 (she left a day before 小满, alone, by another road: wm-ahe), 「利息另算」, and his
+  answer back 「原样」 → the fork at 渡口, his whole answer in its `ask` (「……就她一个……攥着辫梢，一声没出。靠了岸，脸是湿的。」
+  「哭的人，我不收钱。……原话告诉她。」) → back to 阿禾 at 坊市 with two 萝卜 (each path's `need`, after the choice, so 渡口 is never
+  met empty-handed). 〔原话带到〕 (first, so the model plays it): `ahe-told`, 诺·渡叔 kept at the hand-in (`repays`), 阿禾的收条 (「地图，
+  利息两块。收讫。」, `only: fork`, story). 〔只说船钱不收〕: `ahe-spared`, 恩·阿禾, 渡叔的卵石 (「水知道」, `only: fork`, story). Both paths
+  still give the old errand's 符 (a shop good, so neither path's own). No `opens.before` although proposal-D asks it: 坊市 is on no map
+  before 01-ji's (00-waimen, 00-zhuji), so the errand is first taken after both 大比 — the words keep no date but 九月初七's, and the 符's
+  line lost its 大比. Old saves by the same id: one handed in under the old text is done, no fork; one open had its count at index 1
+  (渡口), now the choice's, which only a mark meets — it walks back to 渡口 to hear him (its 令 covers 渡口). Pacing: tools/balance.mjs
+  unchanged to the tenth of a day for all four players; numbers.json's row lost the 杂役 minutes' share (修为 13 → 0, 灵石 8 → 0 at
+  练气7层). A 交差 tapped (the 萝卜 are a `carry`, so hers is) now answers with the giver's last word and the thing (rules/verbs.mjs
+  turn: `done`, `gives`, as an arrival's hand-in has them), and the Mac's hand-in card shows them, paragraphs kept — before, only a
+  hand-in met on arrival showed its `done`, and the old 阿禾 errand's word never reached the page. Not built: 阿禾's 「不许跟第二个人说」
+  as a 诺 of hers (it is in the last word only); the two things' own pictures; the phone's hand-in reading `done` from a tap.
+- **Not built yet:** the other stories (秦雁, 老铁头 — D-5 on), `opens.mark`/`no_mark`, the wall and 榜文 retired, the new things' own
   pictures (they borrow one, `art_source`).
 
 ### 小游戏 in the story — the book's actions, played 【已建】

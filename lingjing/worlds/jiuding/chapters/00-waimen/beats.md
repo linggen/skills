@@ -37,8 +37,8 @@ every other place refused with 「外门弟子，无令不得下山」. It ends 
   Then Tame with a 萝卜 (坊市, 1 灵石). Handed in: 灵石 ten.
   Then 药园残株 (`xu-yaoyuan-canzhu`): 小狰's nose, the 炼丹 board → 聚气丹.
 - silver 孙二狗 · 护身符 (`xu-sun-charm`, a story since D-2: the fork at 外门 with 马小宝 — 跟他打 · 赔个不是 · 两清 with 二试's debt; before the 大比 only): the charm he wears into the 大比 (its string snaps under 卢方's seven falls).
-- silver 阿禾 · 利息 (`xu-ahe-lixi`, 坊市): two 萝卜 and a word to 渡口 → a 符
-  for the 大比 (a card in the fight).
+- silver 阿禾 · 利息 (`xu-ahe-lixi`, 坊市; a story since D-4: a word to 渡叔 about her fare, the fork at 渡口 — his answer
+  「哭的人，我不收钱」 carried 原话 or only half — then two 萝卜 to her): 坊市 is below the wall, so it is first taken on 01-ji's map.
 - pressure 马小宝: the 公中 (prologue 00-waimen, 秘境门口) and the woodshed; paid back
   in the semi-final, the 公中 read out line by line.
 - grey: 藏经阁 (the top floor's lock; the token's 「……九鼎……神丹……」 on arrival),

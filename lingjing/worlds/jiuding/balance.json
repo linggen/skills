@@ -614,6 +614,8 @@
     "luobo-gan": {"buy": 0, "sell": 0},
     "gan-yu": {"buy": 0, "sell": 0},
     "minshi-huangzhi": {"buy": 0, "sell": 0},
+    "ahe-shoutiao": {"buy": 0, "sell": 0},
+    "dushu-luanshi": {"buy": 0, "sell": 0},
     "qiuyu-ci": {"buy": 22, "sell": 7},
     "heyu-dao": {"buy": 44, "sell": 14},
     "qingtong-jian": {"buy": 60, "sell": 20},
