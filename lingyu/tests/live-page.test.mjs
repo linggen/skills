@@ -389,3 +389,15 @@ test('LOCK: the wrap-up is armed from the aim Begin settled, the grant\'s limit 
   assert.ok(/door\.begin\(\{ \.\.\.settled, language, scene, talkSession, mode: 'live' \}\)/.test(live));
   assert.equal((live.match(/door\.begin\(/g) || []).length, 1);
 });
+
+// The listening step (live.js view().listening): while the recording plays its title and its credit are shown, always, with Stop; Play
+// only when the browser would not start it alone.
+test('a recording that plays shows its title and its VOA credit, with Stop; Play only when the browser refused to start it', () => {
+  const listening = { title: 'Lesson 11: The Big Snow', credit: 'Audio: Voice of America, Lesson 11: The Big Snow. Public domain.', blocked: false };
+  const html = renderPane(liveModel(talkView({ state: 'paused', code: 'listening', listening })), ctx);
+  assert.ok(html.includes('listen-card') && html.includes(listening.title) && html.includes(listening.credit), 'the credit is shown');
+  assert.ok(html.includes('data-act="listen-stop"') && !html.includes('data-act="listen-play"'));
+  const blocked = renderPane(liveModel(talkView({ state: 'paused', code: 'listening', listening: { ...listening, blocked: true } })), ctx);
+  assert.ok(blocked.includes('data-act="listen-play"'));
+  assert.ok(!renderPane(liveModel(talkView({})), ctx).includes('listen-card'), 'no recording, no card');
+});
