@@ -24,7 +24,7 @@
 // ends the talk: she says the answer is in the chat ("her text side", below).
 //
 // THE RECORD. Every finished line goes to the door with `heard` (door.js), in the order it was spoken: never through the
-// chat, never through a model. Not a tool's result, nor a line of hers that tells one (`told`): that is hers and theirs, no lesson. Her line is the service's text of what she said. The student's line is what THIS MAC
+// chat, never through a model. Every heard line of hers goes there, whatever she was told or called before it (the phone's live_talk.dart `_hand` is the other half of this rule). Her line is the service's text of what she said. The student's line is what THIS MAC
 // heard of the sound of that turn (`POST /api/stt`, language auto; the sound is kept in memory only and dropped once
 // heard), source `device`. Apple's on-device recognition repairs grammar, so neither this line nor the caption may show
 // a mistake: core/records.mjs isVerbatim is the one place that says so (D5), and this file only names where words came
@@ -407,10 +407,9 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
   //   ling     { text, started, done, voice, rate, spokenMs, allCame, heard, awaits }  voice: the samples of her reply as they came; heard: null, or
   //            what the student heard of it, when her voice was stopped before its end (then that is her line, never the whole text)
   //            allCame: nothing of it is being made now (it is done, or goes on when her tool is answered)
-  //            told: it tells what a tool of hers gave, so it is no line of the lesson
   //            awaits: the caption of the turn it answers has not come yet (a short reply is over before it: measured)
   //            question: it asks a question of her text side's (HER TEXT SIDE, below): asked only when it was heard whole
-  const noReply = started => ({ text: '', started, done: false, voice: [], rate: 0, spokenMs: 0, allCame: false, heard: null, awaits: false, told: false, question: null });
+  const noReply = started => ({ text: '', started, done: false, voice: [], rate: 0, spokenMs: 0, allCame: false, heard: null, awaits: false, question: null });
   let uncaptioned = false; // the service took the student's turn and its caption has not come yet
   let student = { text: '', sound: null };
   let answerAtCaption = false; // her call answers a card before their caption came: the caption closes their turn (keepTheirAnswer)
@@ -472,7 +471,7 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
     writing = writing.then(async () => {
       const line = await lineOrPromise;
       if (line && inChat) seat.say({ who: line.who === 'ling' ? 'ling' : 'person', text: line.text, asks: line.asks });
-      if (line && !line.told) await hand(line);
+      if (line) await hand(line); // every heard line: the phone's live_talk.dart `_hand` hands every line too (one rule, two pages)
       waiting--;
       emit();
     });
@@ -532,7 +531,7 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
 
   function closeLing() {
     const text = ling.heard === null ? tidy(ling.text) : ling.heard;
-    const { told, question } = ling;
+    const { question } = ling;
     // Heard whole: all of it came, it was not cut, and it said something (heardOf decided `heard` when her voice was stopped).
     const whole = ling.heard === null && ling.done && ling.allCame && Boolean(tidy(ling.text));
     const heardSome = ling.heard === null ? Boolean(tidy(ling.text)) : Boolean(ling.heard);
@@ -542,7 +541,7 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
     // this line (live-engine-cases.json asks_a_card), and it rides the same queue as theirs, so it is kept before them.
     // Marked here; whether the line asked the card is decided once, by the engine (rows.rs Line::asked_card: it puts a question).
     const asks = question && heardSome ? question.id : undefined;
-    if (text) queue({ who: 'ling', text, told, asks });
+    if (text) queue({ who: 'ling', text, asks });
   }
 
   function closeStudent() {
@@ -558,8 +557,6 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
     if (ling.started) closeLing(); // she speaks again with no student turn between
     ling = noReply(true);
     ling.awaits = uncaptioned;
-    ling.told = telling;
-    telling = false;
     ling.question = questionOut;
     questionOut = null;
     replyAsked = false;
@@ -798,7 +795,6 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
   let late = []; // what is to be told when nobody speaks: [{ name, state, result }]
   let lateTimer = null;
   let quietMsSoFar = 0;
-  let telling = false; // her next reply tells such a thing: it is no line of the lesson
   let speaks = false; // the service hears the student speak
   const DONE = '{"ok":true}';
   const NOT_DONE = '{"ok":false}';
@@ -838,7 +834,6 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
   function called(event) {
     if (PAGE_TOOLS.includes(event.name)) return { id: event.id, output: onThePage(event) };
     if (cardAnsweredBy(event.name, event.args)) keepTheirAnswer();
-    ling.told = true;
     const errand = { id: event.id, name: event.name, args: event.args, answer: null, late: false };
     errands.set(event.id, errand);
     errand.reply = seat.call(event).then(answer => {
@@ -942,7 +937,6 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
     quietMsSoFar = 0;
     const frames = noteFrames(provider, lateNote(things));
     if (!frames.length) return;
-    telling = true;
     owed = true;
     questionOut = question || null;
     replyAsked = true;

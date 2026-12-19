@@ -132,7 +132,7 @@ test('a tool of the lesson is answered by the page; any other name goes to the e
   assert.equal(t.socket().sent[t.socket().sent.length - 1].type, 'response.create', 'she goes on speaking');
 });
 
-test('a line that tells what a tool gave is in the chat and not in the lesson; what is said of the lesson is in both, in the same words', async () => {
+test('a line that tells what a tool gave is in the chat and in the lesson, in the same words; the tool\'s own output is in neither', async () => {
   const t = await talking();
   t.talks.state.run = () => ({ end: 'done', text: '2,310 dollars' });
   t.begins('r1', 'Tell me about your week.');
@@ -151,11 +151,41 @@ test('a line that tells what a tool gave is in the chat and not in the lesson; w
   await t.room.at(2000);
   await t.talk.end();
   await settle();
-  const lesson = ['ling: Tell me about your week.', 'student: How much did I spend this month?', 'student: Thanks. I goed to work.', 'ling: Oh, you went to work?', 'student: Yes I did go there.'];
+  const lesson = ['ling: Tell me about your week.', 'student: How much did I spend this month?', 'ling: Let me look. You spent 2,310 dollars.', 'student: Thanks. I goed to work.', 'ling: Oh, you went to work?', 'student: Yes I did go there.'];
   assert.deepEqual(t.record(), lesson);
-  assert.deepEqual(t.chat(), [lesson[0], 'person: How much did I spend this month?', 'ling: Let me look. You spent 2,310 dollars.', 'person: Thanks. I goed to work.', lesson[3], 'person: Yes I did go there.']);
-  assert.ok(!JSON.stringify(t.room.door.lines).includes('2,310'), 'the figure is nowhere in the lesson');
+  assert.deepEqual(t.chat(), lesson.map(l => l.replace(/^student:/, 'person:')));
   assert.deepEqual(t.talks.state.ends, ['live-1'], 'and the chat is let go');
+});
+
+// LOCK (task OzyHhSDfNO, fault 2): every heard line of hers reaches the door, the phone's `_hand` does the same. A reply her text side's tell
+// asked for, and a reply that called an engine tool (text_side), were once dropped: the drills and the close with the homework were lost.
+test('every line of hers reaches the record: one a tell asked for, and one that called an engine tool', async () => {
+  const t = await talking();
+  t.begins('r1', 'Repeat after me. I went there last year.');
+  t.done();
+  t.student('I went there last year.');
+  t.begins('r1b', 'Good.');
+  t.done();
+  t.talks.tells([item('c1', 'correction', 'tell', 'say the swap round now.')]);
+  await t.room.at(3000);
+  assert.equal(t.told().length, 1, 'the tell asked for her reply');
+  t.begins('r2', 'Now swap a word. Say, I have never tried skiing.');
+  t.done();
+  t.student('I have never tried skiing.');
+  t.begins('r3', 'Noted. Mia, seven.');
+  t.calls('k', 'text_side', { op: 'remember', what: 'Has a daughter, Mia, seven.', asked: 'a45' });
+  t.done();
+  await settle();
+  t.student('Thanks.');
+  await t.room.at(2000);
+  await t.talk.end();
+  await settle();
+  assert.deepEqual(t.talks.state.calls.map(c => c.name), ['text_side']);
+  assert.deepEqual(t.record(), [
+    'ling: Repeat after me. I went there last year.', 'student: I went there last year.',
+    'ling: Good.', 'ling: Now swap a word. Say, I have never tried skiing.', 'student: I have never tried skiing.',
+    'ling: Noted. Mia, seven.', 'student: Thanks.',
+  ]);
 });
 
 test('a late result: the call is answered at once with "working", and what it gave is told when nobody speaks', async () => {
@@ -194,7 +224,7 @@ test('a late result: the call is answered at once with "working", and what it ga
   await settle();
   assert.equal(t.notes().length, 1, 'told once');
   assert.ok(t.chat().includes('ling: By the way, your train leaves at nine.'));
-  assert.ok(!t.record().join().includes('train leaves'), 'and it is no line of the lesson');
+  assert.ok(t.record().includes('ling: By the way, your train leaves at nine.'), 'and it is a line of the lesson too');
 });
 
 test('spoken over while she waits for a result, she answers what was said, and the result is told after', async () => {
@@ -561,7 +591,7 @@ test('her text side: a quiet item goes into her context between her replies, wit
   await t.talk.end();
   await settle();
   assert.equal(t.told().length, 1, 'told once');
-  assert.ok(!t.record().join().includes('in May'), 'what her text side had her say is no line of the lesson');
+  assert.ok(t.record().includes('ling: Oh, I said March: your exam is in May.'), 'what her text side had her say is a line of the lesson');
 });
 
 test('a question of her text side is told alone, as a line of its own; cut off it is asked again, and heard whole it is asked no more', async () => {
