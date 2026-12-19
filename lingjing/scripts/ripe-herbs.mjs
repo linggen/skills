@@ -25,7 +25,15 @@ function newlyRipe(state, now) {
   return ripe.length ? { status: 'ripe', content, told, ripe } : { status: 'nothing' };
 }
 
-const daytime = now => now.getHours() >= 8 && now.getHours() < 22;
+const NIGHT_HOUR = 22;
+const daytime = now => now.getHours() >= 8 && now.getHours() < NIGHT_HOUR;
+// The crop stays ripe, so the word may wait for him until tonight — the engine
+// otherwise drops a moment nobody was there for, and the patch is stamped told.
+const untilNight = now => {
+  const night = new Date(now);
+  night.setHours(NIGHT_HOUR, 0, 0, 0);
+  return Math.max(0, Math.round((night - now) / 1000));
+};
 
 // The scheduler's gate is read-only: no lock, post or state write.
 export function checkRipe({ dir, now = new Date() }) {
@@ -52,7 +60,7 @@ export function offerRipe({ dir, now = new Date(), post }) {
       counts.set(name, (counts.get(name) ?? 0) + 1);
     }
     const text = `灵田可收获：${[...counts].map(([name, n]) => `${name} ${n} 块`).join('，')}。他还没看到。`;
-    if (!post({ app: 'lingjing', text })) return { status: 'post-failed' };
+    if (!post({ app: 'lingjing', text, keep: untilNight(now) })) return { status: 'post-failed' };
     state.lingtian.told_ripe = { ...told, ...Object.fromEntries(ripe.map(({ i, patch }) => [i, patch.planted_at])) };
     writeAtomic(file, stateText(state));
     return { status: 'offered', patches: ripe.length };

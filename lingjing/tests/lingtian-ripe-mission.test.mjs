@@ -79,6 +79,8 @@ test('ripe is offered once and survives a field move and migration', t => {
   assert.equal(f.run().status, 'offered');
   assert.equal(f.posts.length, 1);
   assert.equal(f.posts[0].app, 'lingjing');
+  // Posted at noon while he may be away: it keeps until 22:00, not 15 minutes.
+  assert.equal(f.posts[0].keep, 10 * 3600);
   const state = f.read();
   assert.equal(state.lingtian.told_ripe[0], state.lingtian.patches[0].planted_at);
   assert.deepEqual(migrate(state).lingtian.told_ripe, state.lingtian.told_ripe);
