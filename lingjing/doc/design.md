@@ -1511,13 +1511,13 @@ chosen is gone for that save. The proposal is `~/.cache/linggen-tasks/game-revie
   杂役 pay; on arrival what is seen is the 渔家's word, and `then` puts the fork's beat in the book) → D-0's 人鱼 fork at 柳湾
   (ji-liuwan-renyu, the same id, marks, lines and things; `fork.at` 柳湾, its giver now 刘船匠) → back to 刘船匠, each path's last word
   his (`from.person`: a hand-in where he stands; he has no people.json row, the flag only places the hand-in). 〔赶它回深水〕 the
-  人鱼 fight (renyu-driven, 仇·人鱼, 一网干鱼); 〔顺着哭声找〕 no small game (renyu-freed, 恩·人鱼, 人鱼鳞). 老胡 is dead by then (01-tower):
-  his daughter sends the bowl. Old saves by the same ids: the old 刘船匠 errand (ji-liu-boat, its 华容道 gone 12-16) held open stands
+  人鱼 fight (renyu-driven, 仇·人鱼, 一网干鱼); 〔顺着哭声找〕 no small game (renyu-freed, 恩·人鱼, 人鱼鳞). 老胡 is dead by then (01-tower; the map is held from
+  01-altar to 01-laojing, so the story is first walked at 01-end): his daughter sends the bowl. Old saves by the same ids: the old 刘船匠 errand (ji-liu-boat, its 华容道 gone 12-16) held open stands
   for the first beat (`was`) — unless the 人鱼 is already in the save (state.mjs fitQuests now reads the beat's `opens.unless`, as
   offersOf does); one handed in leaves the story to start at the bowl; a 人鱼 beat taken or done puts the bowl behind him (`unless`);
   a chosen path is the mark's, never reopened. Pacing: the 人鱼 beat now opens after the bowl (`opens.after`), so the model pays it
-  when open, not at the 回's start — h10 light 5.2→5.4 days, frugal 3.4→3.5; typical and heavy unchanged. Not built: the 图鉴
-  「人鱼」 line and 刘船匠's 工账 line as data (no codex entry or ledger reads a mark — both live in the freed path's last word).
+  when open, not at the 回's start — h10 light 5.2→5.4 days, frugal 3.4→3.5; typical and heavy unchanged. 刘船匠's 工账 line lives in the
+  freed path's last word. Not built: the 图鉴 「人鱼」 line (no codex entry reads a save's mark — codex.js `marks` are a figure's drawn marks).
 - **Not built yet:** the other three stories (D-4…D-6), `opens.mark`/`no_mark`, the wall and 榜文 retired, the new things' own
   pictures (they borrow one, `art_source`).
 

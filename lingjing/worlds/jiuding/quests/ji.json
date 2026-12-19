@@ -41,7 +41,7 @@
       "grant": { "table": "labor", "ls": 3 }
     },
     {
-      "_story": "D-3 (task Rbex1FXVIs; Hanli 2026-12-17: a 差事 is a small story with ONE real choice, the side not chosen gone for that save — proposal-D § 3 ③): 第二十六只船 is three beats — 刘船匠 at 漳水南岸 sends the new boat's first trip downstream with 老胡's bowl of 豆浆 — his daughter's since 01-tower; 老胡 is dead by the time the story opens (here, handed in on arrival at 柳湾: what is seen there is the 渔家's word) → the fork at 柳湾 (ji-liuwan-renyu, taken with this hand-in, `then`) → back to 刘船匠, each path's last word his. This beat keeps the old 老胡 errand's id, step and pay, so an old save holding it open walks on where it was and one handed in counts as this beat; the old 刘船匠 errand (ji-liu-boat, its 华容道 gone 2026-12-16) held open stands for it (`was`). A save that took the 人鱼 already is past this beat (`unless`).",
+      "_story": "D-3 (task Rbex1FXVIs; Hanli 2026-12-17: a 差事 is a small story with ONE real choice, the side not chosen gone for that save — proposal-D § 3 ③): 第二十六只船 is three beats — 刘船匠 at 漳水南岸 sends the new boat's first trip downstream with 老胡's bowl of 豆浆 — sent by his daughter: 老胡 dies in 01-tower, and the map is held from 01-altar to 01-laojing (the beat `hebo`), so the story is first walked at 01-end (here, handed in on arrival at 柳湾: what is seen there is the 渔家's word) → the fork at 柳湾 (ji-liuwan-renyu, taken with this hand-in, `then`) → back to 刘船匠, each path's last word his. This beat keeps the old 老胡 errand's id, step and pay, so an old save holding it open walks on where it was and one handed in counts as this beat; the old 刘船匠 errand (ji-liu-boat, its 华容道 gone 2026-12-16) held open stands for it (`was`). A save that took the 人鱼 already is past this beat (`unless`).",
       "id": "ji-doufu-liuwan",
       "title": {
         "zh": "第二十六只船 · 一碗豆浆",
@@ -63,8 +63,8 @@
         "ji-liu-boat"
       ],
       "say": {
-        "zh": "二十五年，二十五只船，底下都凿了七个洞。今年这一只，我一个洞也没凿——渡人过河用。（他拍了拍船帮）明天头一趟下水，顺水下柳湾。老胡家的闺女一早端来一碗豆浆，搁在船头。她说，那些年的船要是漂下去，是该漂到柳湾那棵老柳底下的。你搭这趟船，替她把豆浆送给柳湾的渔家——二十五年，那边的人，也一回没敢往上游看。",
-        "en": "Twenty-five years, twenty-five boats, every one with seven holes in its bottom. This one I didn't hole once — it's for ferrying people across. (He pats the gunwale.) Tomorrow she goes in the water for the first time, downstream to Willow Bend. Old Hu's daughter brought a bowl of soy milk this morning and set it in the bow. She says the boats of those years, had they floated off, would have come to rest under the old willow at Willow Bend. Ride down with it and take the soy milk to the fishermen there for her — for twenty-five years, they never dared look upstream either."
+        "zh": "二十五年，二十五只船，底下都凿了七个洞。今年这一只，我一个洞也没凿——渡人过河用。（他拍了拍船帮）明天头一趟下水，顺水下柳湾。老胡家的闺女一早端来一碗豆浆，搁在船头。那天她那只船要是漂下去，是该漂到柳湾那棵老柳底下的。你搭这趟船，替她把豆浆送给柳湾的渔家——二十五年，那边的人，也一回没敢往上游看。",
+        "en": "Twenty-five years, twenty-five boats, every one with seven holes in its bottom. This one I didn't hole once — it's for ferrying people across. (He pats the gunwale.) Tomorrow she goes in the water for the first time, downstream to Willow Bend. Old Hu's daughter brought a bowl of soy milk this morning and set it in the bow. Had her boat floated off that day, it would have come to rest under the old willow at Willow Bend. Ride down with it and take the soy milk to the fishermen there for her — for twenty-five years, they never dared look upstream either."
       },
       "seen": {
         "zh": "新船顺水走得稳当，一路没进一滴水。柳湾的老柳底下，渔家的老婆婆接过那碗豆浆，喝了一口，没说话，望着上游，望了很久。末了她道：「河里太平了，可一到夜里，浅滩上就有东西哭，跟婴儿似的。孩子们不敢下水。不用打死，赶回深水里去就成。」",
@@ -86,7 +86,7 @@
       "then": "ji-liuwan-renyu"
     },
     {
-      "_story": "D-3: the fork of 第二十六只船 (the beat before: ji-doufu-liuwan). D-0's sample, now inside the story: the same id, marks, 恩仇簿 lines (`who: renyu`, a named 妖 — the 渔家 are neither a person of people.json nor a named 妖) and things; the giver is 刘船匠 (`from.person`: handed back where he stands — 刘船匠 is in no people.json row, the flag only says the hand-in is his), the fork at 柳湾 (`at`). A save that holds it open meets the fork, or the path its mark holds; one handed in stays done. 赶它回深水 is the first path: the fight and the old errand's pay, so the pacing model plays it (rules/errands.mjs modelErrand); 顺着哭声找 has no small game — walking there and choosing is the play (proposal-D § 3 ③: 割绳子 has no ladder to deal). The 图鉴 「人鱼」 line and 刘船匠's 工账 line live in the path's last word: no codex entry or ledger reads a mark.",
+      "_story": "D-3: the fork of 第二十六只船 (the beat before: ji-doufu-liuwan). D-0's sample, now inside the story: the same id, marks, 恩仇簿 lines (`who: renyu`, a named 妖 — the 渔家 are neither a person of people.json nor a named 妖) and things; the giver is 刘船匠 (`from.person`: handed back where he stands — 刘船匠 is in no people.json row, the flag only says the hand-in is his), the fork at 柳湾 (`at`). A save that holds it open meets the fork, or the path its mark holds; one handed in stays done. 赶它回深水 is the first path: the fight and the old errand's pay, so the pacing model plays it (rules/errands.mjs modelErrand); 顺着哭声找 has no small game — walking there and choosing is the play (proposal-D § 3 ③: 割绳子 has no ladder to deal). 刘船匠's 工账 line lives in the freed path's last word; the 图鉴 「人鱼」 line proposal-D gives that path is not built — no codex entry reads a save's mark (codex.js `marks` are a figure's drawn marks).",
       "id": "ji-liuwan-renyu",
       "title": {
         "zh": "第二十六只船 · 夜里哭的鱼",
