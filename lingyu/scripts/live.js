@@ -98,7 +98,6 @@ const AGAIN_WITHIN_MS = 600000; // a Mac that slept longer than this does not op
 const BACK_WITHIN_MS = 30000; // an engine that is away (it restarts) is asked again for this long
 const BACK_EVERY_MS = 1500;
 const QUIET_MS = 600; // nobody has spoken for this long: what came late is told
-const ASKS_SOMETHING = /[?？]|吗/; // her line puts a question (a heard line keeps its question mark)
 const QUIET_EVERY_MS = 200;
 const RETRIES = ['offline', 'busy']; // a refusal of Heard worth one more try
 // The header a call names its wait in. The engine's channel decides it (shared/channel.js BUDGET_HEADER, which
@@ -537,14 +536,12 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
     // Heard whole: all of it came, it was not cut, and it said something (heardOf decided `heard` when her voice was stopped).
     const whole = ling.heard === null && ling.done && ling.allCame && Boolean(tidy(ling.text));
     const heardSome = ling.heard === null ? Boolean(tidy(ling.text)) : Boolean(ling.heard);
-    // Only a reply that puts a question asks the card: after "It's already done." their "yes" must never answer it (seen 2026-12-18,
-    // live-seat 「a reply with no question in it…」). Its whole text is read, so a question cut by their "yes" over it still asked.
-    const asked = heardSome && ASKS_SOMETHING.test(ling.text);
     ling = noReply(false);
-    if (question) questionEnded(question, whole && asked, asked);
+    if (question) questionEnded(question, whole, heardSome);
     // Her line that asked a question, heard at all, says so: the engine takes her spoken answer to its card only with their words after
     // this line (live-engine-cases.json asks_a_card), and it rides the same queue as theirs, so it is kept before them.
-    const asks = question && asked ? question.id : undefined;
+    // Marked here; whether the line asked the card is decided once, by the engine (rows.rs Line::asked_card: it puts a question).
+    const asks = question && heardSome ? question.id : undefined;
     if (text) queue({ who: 'ling', text, told, asks });
   }
 
