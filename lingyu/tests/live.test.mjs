@@ -544,9 +544,9 @@ test('the unit brief teaches one card in five parts and reviews only the last po
 
 test('a unit with a life tells its scene, dialogue and practice items, in the brief and in the next unit\'s card; a unit without one tells none of them', () => {
   const bands = shipped.ladders['en-general'].bands;
-  const [lived, plain] = [bands.find(b => b.band === 'B1').units[0], bands.find(b => b.band === 'B2').units[0]];
+  const [lived, plain] = [bands.find(b => b.band === 'B1').units[0], bands.find(b => b.band === 'C1').units[0]];
   assert.ok(lived.scene && lived.dialogue && lived.practice && lived.game && lived.source, 'the first B1 unit has a life');
-  assert.ok(!plain.scene && !plain.dialogue, 'a B2 unit is taught from its point alone');
+  assert.ok(!plain.scene && !plain.dialogue, 'a C1 unit is taught from its point alone');
   const review = { last_point: 'x', last_result: 'met' };
   const lesson = unit => instructionFor({ look: { ...LOOK, stage: 'lesson', course_lesson: { band: 'B1', number: 1, total: 12, done: 0, unit, review } }, persona, guide: stageGuide('lesson', shipped, { unit }), language: 'en' });
   const text = lesson(lived);
@@ -636,7 +636,7 @@ test('LOCK: however long the student\'s own texts are, every lesson\'s text is o
     for (const stage of STAGES) take(language + ' ' + stage, { ...LOOK, stage, course_lesson: undefined }, stage, language, []);
     for (const ladder of Object.values(shipped.ladders).filter(l => l.language === language)) for (const { band, units } of ladder.bands) units.forEach((unit, i) => {
       const review = { last_point: long(60), last_result: 'partly', weak_point: { label: long(160), said: long(4000), better: long(4000), asked: false } };
-      take(language + ' course', { ...LOOK, stage: 'lesson', course_lesson: { band, number: i + 1, total: units.length, done: i, unit, then: units[i + 1] ? { unit: units[i + 1], band, number: i + 2, total: units.length } : undefined, review } }, 'lesson', language, [unit.point.rule, unit.check, ...unit.phrases]);
+      take(language + ' course ' + unit.id, { ...LOOK, stage: 'lesson', course_lesson: { band, number: i + 1, total: units.length, done: i, unit, then: units[i + 1] ? { unit: units[i + 1], band, number: i + 2, total: units.length } : undefined, review } }, 'lesson', language, [unit.point.rule, unit.check, ...unit.phrases]);
     });
   }
   t.diagnostic('Longest lesson texts, the student\'s texts at their longest: ' + Object.entries(longest).map(([k, n]) => k + ' ' + n).join(', '));

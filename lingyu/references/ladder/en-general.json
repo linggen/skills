@@ -662,7 +662,26 @@
             "We need to talk",
             "I enjoy spending time outside"
           ],
-          "check": "Tell me what you enjoy doing, what you need to do, and why you last stopped on a journey."
+          "check": "Tell me what you enjoy doing, what you need to do, and why you last stopped on a journey.",
+          "scene": {"place": "a cafe before a road trip", "people": ["Maya", "Dan"], "task": "discuss trip habits"},
+          "dialogue": [
+            {"who": "Dan", "text": "I enjoy driving, but I need to check the route first."},
+            {"who": "Maya", "text": "I stopped driving long distances last year; my back gets sore."},
+            {"who": "Dan", "text": "Then I'll drive. We can stop to stretch halfway there."},
+            {"who": "Maya", "text": "Great. I also need to pick up my prescription before we leave."},
+            {"who": "Dan", "text": "Shall we stop to get coffee near the pharmacy?"},
+            {"who": "Maya", "text": "Yes, but I stopped drinking coffee at night, so I'll get tea."},
+            {"who": "Dan", "text": "Good plan. I enjoy trying the little cafes along the way."}
+          ],
+          "practice": {
+            "repeat": ["I enjoy driving on quiet roads.", "We can stop to stretch halfway there."],
+            "swap": ["I enjoy driving on quiet roads. Swap in: walking; cycling."],
+            "spot": [{"said": "I enjoy to drive on quiet roads.", "better": "I enjoy driving on quiet roads."}],
+            "translate": [{"zh": "我需要先查看路线。", "en": "I need to check the route first."}, {"zh": "我们可以停下来伸展一下。", "en": "We can stop to stretch."}],
+            "questions": ["What do you enjoy?", "Why stop on a trip?"]
+          },
+          "game": ["Journey: name a stop and why.", "Name a habit you stopped."],
+          "source": {"by": "Voice of America, Let's Learn English Level 1, Lesson 45: This Land is Your Land (topic: road trip)", "url": "https://learningenglish.voanews.com/a/lets-learn-english-lesson-45-this-land-is-your-land/3768953.html"}
         },
         {
           "id": "b2-02",
@@ -694,7 +713,26 @@
             "If it were up to me",
             "I wouldn't change much"
           ],
-          "check": "What would you do differently if you had an extra free day each week?"
+          "check": "What would you do differently if you had an extra free day each week?",
+          "scene": {"place": "an apartment viewing", "people": ["Ana", "Kevin"], "task": "imagine a different place to live"},
+          "dialogue": [
+            {"who": "Ana", "text": "I like this apartment, but the rent is too high."},
+            {"who": "Kevin", "text": "If I had your budget, I'd look farther from downtown."},
+            {"who": "Ana", "text": "If I lived farther out, I'd have a longer commute."},
+            {"who": "Kevin", "text": "Would you share with a roommate?"},
+            {"who": "Ana", "text": "Yes, if we both had room to work from home."},
+            {"who": "Kevin", "text": "A two-bedroom place might give you that space."},
+            {"who": "Ana", "text": "I'd take this one if it cost less; the location is perfect."}
+          ],
+          "practice": {
+            "repeat": ["If I lived farther out, I'd spend more time commuting.", "I'd take it if it cost less."],
+            "swap": ["If I had more space, I'd get a desk. Swap in: a sofa; a piano."],
+            "spot": [{"said": "If I would live closer, I'd walk.", "better": "If I lived closer, I'd walk."}],
+            "translate": [{"zh": "如果房租低一些，我会租下它。", "en": "If the rent were lower, I'd take it."}, {"zh": "如果我有室友，我会省钱。", "en": "If I had a roommate, I'd save money."}],
+            "questions": ["Where would you live?", "What would you change at home?"]
+          },
+          "game": ["Dream home: imagine a change.", "Roommate: what would you do?"],
+          "source": {"by": "Voice of America, Let's Learn English Level 1, Lesson 38: She's My Best Friend (topic: apartment and rent)", "url": "https://learningenglish.voanews.com/a/lets-learn-english-lesson-38-shes-my-best-friend/3591967.html"}
         },
         {
           "id": "b2-03",
@@ -726,7 +764,25 @@
             "I wouldn't have missed it",
             "If she'd called me"
           ],
-          "check": "Think of a missed opportunity and say what would have happened if you'd acted differently."
+          "check": "Think of a missed opportunity and say what would have happened if you'd acted differently.",
+          "scene": {"place": "a station cafe", "people": ["Priya", "Ben"], "task": "discuss a missed train"},
+          "dialogue": [
+            {"who": "Priya", "text": "We missed the train. I should have checked the traffic."},
+            {"who": "Ben", "text": "If we'd left earlier, we'd have caught it."},
+            {"who": "Priya", "text": "I thought the road would be clear today."},
+            {"who": "Ben", "text": "If I'd checked the schedule, I'd have seen the change."},
+            {"who": "Priya", "text": "There's another train this afternoon."},
+            {"who": "Ben", "text": "If tickets hadn't been refundable, we'd have lost the fare."},
+            {"who": "Priya", "text": "Next time, let's leave early."}
+          ],
+          "practice": {
+            "repeat": ["If we'd left earlier, we'd have caught it.", "If I'd checked, I'd have noticed."],
+            "swap": ["If I'd called, she'd have waited. Swap in: texted; emailed."],
+            "spot": [{"said": "If I'd checked, I would have saw it.", "better": "If I'd checked, I would have seen it."}],
+            "translate": [{"zh": "如果我们早点出门，就赶上火车了。", "en": "If we'd left earlier, we'd have caught the train."}, {"zh": "如果我查过，我就会注意到。", "en": "If I'd checked, I'd have noticed."}],
+            "questions": ["What if you'd left earlier?", "What if you'd known sooner?"]
+          },
+          "game": ["Change a past choice.", "Imagine another ending."]
         },
         {
           "id": "b2-04",
@@ -758,7 +814,25 @@
             "I wish I lived closer",
             "I wish I'd brought it"
           ],
-          "check": "Tell me one thing you wish were different now and one thing you regret from a recent day."
+          "check": "Tell me one thing you wish were different now and one thing you regret from a recent day.",
+          "scene": {"place": "a hotel lobby", "people": ["Carla", "Sam"], "task": "discuss a rainy trip"},
+          "dialogue": [
+            {"who": "Carla", "text": "It's still raining, and the trail is closed."},
+            {"who": "Sam", "text": "I wish the weather were better; the trail looks amazing."},
+            {"who": "Carla", "text": "Me too. If only we'd checked the forecast before packing."},
+            {"who": "Sam", "text": "I wish I'd brought waterproof shoes instead of these sneakers."},
+            {"who": "Carla", "text": "I wish we had a car today. The museum is a long walk away."},
+            {"who": "Sam", "text": "The desk can call a cab. The museum closes at six."},
+            {"who": "Carla", "text": "That works. We can save the hike for our next visit."}
+          ],
+          "practice": {
+            "repeat": ["I wish the weather were better.", "I wish I'd brought waterproof shoes."],
+            "swap": ["I wish I had a car. Swap in: an umbrella; a map."],
+            "spot": [{"said": "I wish I have a car today.", "better": "I wish I had a car today."}],
+            "translate": [{"zh": "我希望今天天气好一些。", "en": "I wish the weather were better today."}, {"zh": "我真希望我带了雨伞。", "en": "I wish I'd brought an umbrella."}],
+            "questions": ["What do you wish for now?", "What do you wish you'd packed?"]
+          },
+          "game": ["Rainy day: wish for a change.", "Packing regret: what did you forget?"]
         },
         {
           "id": "b2-05",
@@ -790,7 +864,25 @@
             "I might have forgotten",
             "He might be on his way"
           ],
-          "check": "Think of a recent delay and guess what might have happened and where the person might be now."
+          "check": "Think of a recent delay and guess what might have happened and where the person might be now.",
+          "scene": {"place": "a clinic waiting room", "people": ["Jo", "Ana"], "task": "discuss a delay"},
+          "dialogue": [
+            {"who": "Jo", "text": "My appointment was twenty minutes ago. I'm still waiting."},
+            {"who": "Ana", "text": "The doctor must be busy; the waiting room is full today."},
+            {"who": "Jo", "text": "She might be with a patient who needs extra time."},
+            {"who": "Ana", "text": "That can't be her office; her name is on the other door."},
+            {"who": "Jo", "text": "I might have written down the wrong time. I'll check."},
+            {"who": "Ana", "text": "It says ten thirty. They might have had an emergency this morning."},
+            {"who": "Jo", "text": "I'll ask the receptionist for an update."}
+          ],
+          "practice": {
+            "repeat": ["The doctor must be busy.", "They might have had an emergency."],
+            "swap": ["The doctor might be busy. Swap in: the nurse; the receptionist."],
+            "spot": [{"said": "She might have miss the appointment.", "better": "She might have missed the appointment."}],
+            "translate": [{"zh": "医生一定很忙。", "en": "The doctor must be busy."}, {"zh": "他们可能遇到了紧急情况。", "en": "They might have had an emergency."}],
+            "questions": ["Why might a doctor be late?", "Where might your friend be?"]
+          },
+          "game": ["Detective: guess what happened.", "Waiting room: make two guesses."]
         },
         {
           "id": "b2-06",
@@ -822,7 +914,25 @@
             "I'd forgotten my keys",
             "We'd planned it earlier"
           ],
-          "check": "Tell me about a journey or meeting and something that had happened before it began."
+          "check": "Tell me about a journey or meeting and something that had happened before it began.",
+          "scene": {"place": "an office", "people": ["Kevin", "Priya"], "task": "discuss a presentation"},
+          "dialogue": [
+            {"who": "Kevin", "text": "How did your presentation go when the projector broke?"},
+            {"who": "Priya", "text": "Fine. I'd saved the slides before I left home."},
+            {"who": "Kevin", "text": "Did that help when the screen went blank?"},
+            {"who": "Priya", "text": "No, I'd forgotten my adapter and couldn't connect my laptop."},
+            {"who": "Kevin", "text": "What did you do then?"},
+            {"who": "Priya", "text": "I used the notes I'd brought for the team."},
+            {"who": "Kevin", "text": "Good thinking. I hadn't realized you had a backup."}
+          ],
+          "practice": {
+            "repeat": ["I'd saved the slides before I left home.", "I'd forgotten my adapter."],
+            "swap": ["I'd saved the slides. Swap in: the notes; the report."],
+            "spot": [{"said": "I'd already save the slides when she called.", "better": "I'd already saved the slides when she called."}],
+            "translate": [{"zh": "出门前我已经保存了幻灯片。", "en": "I'd saved the slides before I left."}, {"zh": "屏幕变黑时，我忘带了转接头。", "en": "I'd forgotten my adapter when the screen went blank."}],
+            "questions": ["What had you done before the meeting?", "Had you prepared a backup?"]
+          },
+          "game": ["What happened first?", "What had you prepared?"]
         },
         {
           "id": "b2-07",
@@ -854,7 +964,25 @@
             "It took time to adjust",
             "I didn't use to cook"
           ],
-          "check": "Describe an old routine and something you've had to get used to in your life or work."
+          "check": "Describe an old routine and something you've had to get used to in your life or work.",
+          "scene": {"place": "a neighborhood cafe after a move", "people": ["Maya", "Jo"], "task": "compare an old routine with a new one"},
+          "dialogue": [
+            {"who": "Maya", "text": "How are you settling in after moving across town?"},
+            {"who": "Jo", "text": "I'm getting used to the bus, but I miss my old walk."},
+            {"who": "Maya", "text": "Did you live close to the office before?"},
+            {"who": "Jo", "text": "Yes, I used to live two blocks away. I'd walk to work every morning."},
+            {"who": "Maya", "text": "Are you used to the longer commute yet?"},
+            {"who": "Jo", "text": "Almost. Reading on the bus helps."},
+            {"who": "Maya", "text": "I used to hate the bus, but now I enjoy having that quiet time."}
+          ],
+          "practice": {
+            "repeat": ["I used to live two blocks away.", "I'm getting used to taking the bus."],
+            "swap": ["I used to walk to work. Swap in: cycle; drive."],
+            "spot": [{"said": "I'm getting used to take the bus.", "better": "I'm getting used to taking the bus."}],
+            "translate": [{"zh": "我以前住在办公室附近。", "en": "I used to live near the office."}, {"zh": "我正在习惯坐公共汽车。", "en": "I'm getting used to taking the bus."}],
+            "questions": ["What did you use to do?", "What are you getting used to?"]
+          },
+          "game": ["Then and now: compare habits.", "Guess what I'm getting used to."]
         },
         {
           "id": "b2-08",
@@ -886,7 +1014,25 @@
             "It was made by hand",
             "The bags were delivered"
           ],
-          "check": "Describe a recent change at home or work, focusing on what was changed."
+          "check": "Describe a recent change at home or work, focusing on what was changed.",
+          "scene": {"place": "a rental office", "people": ["Ana", "Dan"], "task": "ask about a repair"},
+          "dialogue": [
+            {"who": "Ana", "text": "The faucet was repaired yesterday, but it's leaking again."},
+            {"who": "Dan", "text": "I'm sorry. Was the leak reported today?"},
+            {"who": "Ana", "text": "Yes, a request was sent this morning."},
+            {"who": "Dan", "text": "I can check. The request has been received and marked urgent."},
+            {"who": "Ana", "text": "Can the faucet be replaced if a repair won't help?"},
+            {"who": "Dan", "text": "Yes. A new faucet can be ordered after the plumber checks it."},
+            {"who": "Ana", "text": "Please let me know when the visit is scheduled."}
+          ],
+          "practice": {
+            "repeat": ["The faucet was repaired yesterday.", "The request has been received."],
+            "swap": ["The faucet was repaired yesterday. Swap in: the heater; the door."],
+            "spot": [{"said": "The faucet was repair yesterday.", "better": "The faucet was repaired yesterday."}],
+            "translate": [{"zh": "水龙头昨天修好了。", "en": "The faucet was repaired yesterday."}, {"zh": "维修请求已经收到了。", "en": "The request has been received."}],
+            "questions": ["What was repaired at home?", "What has been changed at work?"]
+          },
+          "game": ["Repair report: what was fixed?", "Office update: what was changed?"]
         },
         {
           "id": "b2-09",
@@ -918,7 +1064,25 @@
             "the colleague who helped",
             "the cafe that's nearby"
           ],
-          "check": "Describe a person who helps you and add an extra detail about a place you visit often."
+          "check": "Describe a person who helps you and add an extra detail about a place you visit often.",
+          "scene": {"place": "a library", "people": ["Ben", "Carla"], "task": "find a conversation group"},
+          "dialogue": [
+            {"who": "Ben", "text": "Who runs the Saturday conversation group?"},
+            {"who": "Carla", "text": "Rosa, the volunteer who posted the notice."},
+            {"who": "Ben", "text": "Is it at the cafe that just opened?"},
+            {"who": "Carla", "text": "No, it's at the library, which has a quiet room."},
+            {"who": "Ben", "text": "I'd like to meet people who are new here."},
+            {"who": "Carla", "text": "My neighbor, who joined in May, likes it."},
+            {"who": "Ben", "text": "I'll ask Rosa if there's room for me."}
+          ],
+          "practice": {
+            "repeat": ["The person who called is here.", "The library, which is nearby, hosts it."],
+            "swap": ["The person who called is here. Swap in: emailed; texted."],
+            "spot": [{"said": "Rosa, that runs it, is nice.", "better": "Rosa, who runs it, is nice."}],
+            "translate": [{"zh": "打电话的人到了。", "en": "The person who called is here."}, {"zh": "图书馆就在附近，活动在那里举行。", "en": "The library, which is nearby, hosts it."}],
+            "questions": ["Who helps you?", "Describe a place you visit."]
+          },
+          "game": ["Identify a person.", "Add a which clause."]
         },
         {
           "id": "b2-10",
@@ -950,7 +1114,25 @@
             "He said he'd be late",
             "She offered to help"
           ],
-          "check": "Tell me what someone recently said to you and what they suggested doing."
+          "check": "Tell me what someone recently said to you and what they suggested doing.",
+          "scene": {"place": "an office kitchen", "people": ["Priya", "Kevin"], "task": "relay a meeting update"},
+          "dialogue": [
+            {"who": "Priya", "text": "I missed the meeting. What did Maya say about the deadline?"},
+            {"who": "Kevin", "text": "She said the client was still reviewing the draft."},
+            {"who": "Priya", "text": "Did she mention when we'd hear back?"},
+            {"who": "Kevin", "text": "She told me we'd get an update on Thursday, not Wednesday."},
+            {"who": "Priya", "text": "Did anyone suggest how to use the extra time?"},
+            {"who": "Kevin", "text": "Dan suggested testing the layout with customers."},
+            {"who": "Priya", "text": "I'll ask him what feedback he needs."}
+          ],
+          "practice": {
+            "repeat": ["She said the client was reviewing the draft.", "Dan suggested testing the layout."],
+            "swap": ["Dan suggested testing the layout. Swap in: the website; the form."],
+            "spot": [{"said": "Dan suggested to test the layout.", "better": "Dan suggested testing the layout."}],
+            "translate": [{"zh": "她说客户还在审阅草稿。", "en": "She said the client was still reviewing the draft."}, {"zh": "丹建议测试一下布局。", "en": "Dan suggested testing the layout."}],
+            "questions": ["What did a colleague say?", "What did someone suggest?"]
+          },
+          "game": ["Meeting relay: report my words.", "Report a suggestion."]
         },
         {
           "id": "b2-11",
@@ -982,7 +1164,25 @@
             "whereas I prefer walking",
             "even though we planned ahead"
           ],
-          "check": "Compare your preferences with someone else's and describe something you enjoyed despite a problem."
+          "check": "Compare your preferences with someone else's and describe something you enjoyed despite a problem.",
+          "scene": {"place": "a cafe", "people": ["Sam", "Jo"], "task": "discuss a weekend trip"},
+          "dialogue": [
+            {"who": "Sam", "text": "How was the coast? I heard the weather was terrible."},
+            {"who": "Jo", "text": "Although it rained Saturday, we enjoyed the trip."},
+            {"who": "Sam", "text": "I stay inside, whereas my sister loves rain."},
+            {"who": "Jo", "text": "Despite the rain, the market was busy. We found a bakery."},
+            {"who": "Sam", "text": "Did you get to see the beach at all?"},
+            {"who": "Jo", "text": "Yes, even though it was windy, we walked there Sunday."},
+            {"who": "Sam", "text": "I'll bring a raincoat if I go next month."}
+          ],
+          "practice": {
+            "repeat": ["Although it rained, we enjoyed the trip.", "Despite the rain, the market was busy."],
+            "swap": ["Despite the rain, we went out. Swap in: the wind; the cold."],
+            "spot": [{"said": "Despite it was raining, we went out.", "better": "Although it was raining, we went out."}],
+            "translate": [{"zh": "虽然下雨，我们还是玩得很开心。", "en": "Although it rained, we enjoyed the trip."}, {"zh": "尽管有风，我们还是去了海滩。", "en": "Despite the wind, we went to the beach."}],
+            "questions": ["What did you enjoy despite rain?", "How do your preferences differ?"]
+          },
+          "game": ["Despite a setback: finish the story.", "Compare tastes with whereas."]
         },
         {
           "id": "b2-12",
@@ -1014,7 +1214,25 @@
             "That's true, but",
             "I'd suggest another approach"
           ],
-          "check": "Recall a choice you disagreed with and explain your view politely."
+          "check": "Recall a choice you disagreed with and explain your view politely.",
+          "scene": {"place": "a neighborhood meeting", "people": ["Dan", "Maya"], "task": "discuss a bus stop"},
+          "dialogue": [
+            {"who": "Dan", "text": "The news says the city may remove the library bus stop."},
+            {"who": "Maya", "text": "I think moving it near the station could help commuters."},
+            {"who": "Dan", "text": "I see your point, but what about people going to the library?"},
+            {"who": "Maya", "text": "That's true. I think we need a stop serving both places."},
+            {"who": "Dan", "text": "I'm not sure one stop would be close enough."},
+            {"who": "Maya", "text": "Fair enough. Could we suggest keeping both stops?"},
+            {"who": "Dan", "text": "Yes. Let's ask what the extra stop would cost."}
+          ],
+          "practice": {
+            "repeat": ["I see your point, but I'm worried.", "I'm not sure one stop is enough."],
+            "swap": ["I'd keep the stop. Swap in: the route; the schedule."],
+            "spot": [{"said": "I'm not agree with that plan.", "better": "I don't agree with that plan."}],
+            "translate": [{"zh": "我明白你的意思，但我很担心。", "en": "I see your point, but I'm worried."}, {"zh": "我不确定一个站是否足够。", "en": "I'm not sure one stop would be enough."}],
+            "questions": ["How would you disagree politely?", "What local issue matters to you?"]
+          },
+          "game": ["Disagree politely.", "Soften your view."]
         }
       ]
     },

@@ -33,6 +33,18 @@ const POINT_MARKERS = {
   'b1-06': /\b(faster|cheaper|more comfortable|best)\b/,
   'b1-07': /\b(could you tell me|do you know)\b/i,
   'b1-08': /\b(a few|a little|much|many|enough)\b/,
+  'b2-01': /\b(enjoy \w+ing|need to|stopped? \w+ing|stop to)\b/i,
+  'b2-02': /\b(if I (had|lived)|I'd (take|spend|look))\b/i,
+  'b2-03': /\b(if (we'd|I'd)|we'd have|I'd have)\b/i,
+  'b2-04': /\b(I wish|if only)\b/i,
+  'b2-05': /\b(must be|might be|can't be|might have)\b/i,
+  'b2-06': /\b(I'd|hadn't) (saved|forgotten|brought|realized)\b/i,
+  'b2-07': /\b(used to|I'd walk)\b/i,
+  'b2-08': /\b(was repaired|was sent|has been received|can be (replaced|ordered))\b/i,
+  'b2-09': /\b(who|which|that)\b/i,
+  'b2-10': /\b(she said|she told me|suggested testing)\b/i,
+  'b2-11': /\b(although|whereas|despite|even though)\b/i,
+  'b2-12': /\b(I think|I see your point|it seems to me|I'm not sure)\b/i,
 };
 // The unit's own VOA lesson: our dialogue is written for the scene and topic of a "Let's Learn English" lesson (public domain); the
 // credit and the page are kept. Never another site (AP and others are copyrighted).
