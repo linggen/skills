@@ -103,7 +103,8 @@ test('audit: every errand\'s line names its thing or target and a place, in zh a
       const s = { ...base, quests: { [qid(id)]: { took: '2026-09-29', have: {} } } };
       const r = look(s, content, ctx()).book.find((b) => b.id === qid(id));
       assert.ok(r, `${id} in the book`);
-      const q = content.quests.find((x) => x.id === id) ?? (content.walls ?? []).flatMap((w) => w.pool).find((p) => p.id === id) ?? noticeOf(content, id);
+      // A fork's steps are its own need, the choice, then the path's (errands.mjs questNow).
+      const q = questNow(content, s, qid(id)) ?? content.quests.find((x) => x.id === id) ?? (content.walls ?? []).flatMap((w) => w.pool).find((p) => p.id === id) ?? noticeOf(content, id);
       if (process.env.SHOW_LINES) console.log(lang, id, '|', lines(r).join(' | '), '|', r.go?.label);
       r.steps.forEach((st, i) => {
         const n = q.need[i];
@@ -126,7 +127,7 @@ test('audit: every errand\'s line names its thing or target and a place, in zh a
 });
 
 import { trade as resolveTrade } from '../scripts/rules.mjs';
-import { noticeOf } from '../scripts/rules/errands.mjs';
+import { noticeOf, questNow } from '../scripts/rules/errands.mjs';
 import { allPlaces } from '../scripts/rules/world.mjs';
 
 /* ── 主页 · 待办 (Hanli 10-28: 「点dashboard的待办"彭城的药钱 · 执事堂" 也没反应」) ── */

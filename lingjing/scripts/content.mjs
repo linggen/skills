@@ -962,8 +962,10 @@ function lintJuan(content, bad) {
   const beasts = content.creatures.creatures, goods = content.items.items;
   for (const q of content.quests ?? []) {
     const j = q.juan ?? 1;
-    for (const n of q.need ?? []) if (n.creature && of(beasts, n.creature) > j) bad(`quest ${q.id}`, `asks for ${n.creature}, of a later 卷`);
-    if (q.grant?.item && of(goods, q.grant.item) > j) bad(`quest ${q.id}`, `pays ${q.grant.item}, of a later 卷`);
+    // A fork's paths are the quest's too (rules/errands.mjs errandNow).
+    const paths = q.fork?.paths ?? [];
+    for (const n of [...(q.need ?? []), ...paths.flatMap(p => p.need ?? [])]) if (n.creature && of(beasts, n.creature) > j) bad(`quest ${q.id}`, `asks for ${n.creature}, of a later 卷`);
+    for (const g of [q.grant, ...paths.map(p => p.grant)]) if (g?.item && of(goods, g.item) > j) bad(`quest ${q.id}`, `pays ${g.item}, of a later 卷`);
   }
 }
 
@@ -1257,9 +1259,8 @@ function lintQuests(content, ids, bad) {
     if (q.seen && !pair(q.seen)) bad(where, 'what is seen there needs zh and en');
     if (!places.has(q.from?.place)) bad(where, `taken at unknown place ${q.from?.place}`);
     if (q.from?.who && !pair(q.from.who)) bad(where, 'the giver needs a name in both languages');
-    if (!content.rewards.tables[q.grant?.table]) bad(where, `unknown reward table ${q.grant?.table}`);
-    if (q.grant?.item && !ids.items.has(q.grant.item)) bad(where, `gives unknown item ${q.grant.item}`);
-    if (q.grant?.card && !(content.cards?.cards ?? []).some(c => c.id === q.grant.card && !c._token)) bad(where, `gives unknown card ${q.grant.card}`);
+    // A fork's quest pays by its paths (lintFork); any other by its own grant.
+    if (!q.fork) questGrant(content, ids, where, q.grant, bad);
     if (q.then && !byId.has(q.then)) bad(where, `chains to unknown quest ${q.then}`);
     // A 执事堂 令 (world.mjs grantPass): the one place it opens the road to.
     if (q.pass && !places.has(q.pass.to)) bad(where, `a pass to unknown place ${q.pass?.to}`);
@@ -1275,15 +1276,92 @@ function lintQuests(content, ids, bad) {
     const sceneIds = new Set(Object.values(content.chapters).flatMap(ch => Object.keys(ch.scenes ?? {})));
     for (const k of ['done', 'before']) if (q.opens?.[k] != null && !sceneIds.has(q.opens[k])) bad(where, `opens ${k} unknown scene ${q.opens[k]}`);
     const needs = Array.isArray(q.need) ? q.need : [];
-    if (!needs.length) bad(where, 'needs at least one thing to do');
-    for (const n of needs) {
-      if (!NEED_KINDS.has(n?.kind)) bad(where, `unknown need ${n?.kind}`);
-      if (!(n?.n > 0)) bad(where, `${n?.kind} needs a count`);
-      if (n?.creature && !ids.creatures.has(n.creature)) bad(where, `names unknown creature ${n.creature}`);
-      if (n?.item && !ids.items.has(n.item)) bad(where, `names unknown item ${n.item}`);
-      if (n?.place && !places.has(n.place)) bad(where, `names unknown place ${n.place}`);
-      if (n?.task && !content.tasks.tasks.some(t => t.id === n.task)) bad(where, `names unknown task ${n.task}`);
+    // A fork's quest may ask nothing before its choice: the choice is the play (proposal-D § 3, 柳湾).
+    if (!needs.length && !q.fork) bad(where, 'needs at least one thing to do');
+    lintNeeds(content, ids, places, where, needs, bad);
+    if (q.fork != null) lintFork(content, ids, places, q, bad);
+  }
+  lintForkOnly(content, bad);
+}
+
+function questGrant(content, ids, where, grant, bad) {
+  if (!content.rewards.tables[grant?.table]) bad(where, `unknown reward table ${grant?.table}`);
+  if (grant?.item && !ids.items.has(grant.item)) bad(where, `gives unknown item ${grant.item}`);
+  for (const id of Object.keys(grant?.more ?? {})) if (!ids.items.has(id)) bad(where, `gives unknown item ${id}`);
+  if (grant?.card && !(content.cards?.cards ?? []).some(c => c.id === grant.card && !c._token)) bad(where, `gives unknown card ${grant.card}`);
+}
+
+function lintNeeds(content, ids, places, where, needs, bad) {
+  for (const n of needs) {
+    if (!NEED_KINDS.has(n?.kind)) bad(where, `unknown need ${n?.kind}`);
+    if (!(n?.n > 0)) bad(where, `${n?.kind} needs a count`);
+    if (n?.creature && !ids.creatures.has(n.creature)) bad(where, `names unknown creature ${n.creature}`);
+    if (n?.item && !ids.items.has(n.item)) bad(where, `names unknown item ${n.item}`);
+    if (n?.place && !places.has(n.place)) bad(where, `names unknown place ${n.place}`);
+    if (n?.task && !content.tasks.tasks.some(t => t.id === n.task)) bad(where, `names unknown task ${n.task}`);
+  }
+}
+
+/* A 差事 as a small story (rules/errands.mjs errandNow; Hanli 2026-12-17, proposal-D § 4): ONE real choice. Two paths always
+   open, a third only with a mark held (`needs`); each path writes a mark of its own (no exit, board or other path writes it —
+   the mark is how the save holds the choice), an 恩仇簿 line, its giver's last word, and a thing only it gives: a thing or a
+   card no other path of the fork gives, or a 诺 settled. The quest's pay is the paths' — none of its own — and a person's
+   story never pays the labor table. */
+const FORK_NEEDS = new Set(['mark', 'no_mark']);
+function lintFork(content, ids, places, q, bad) {
+  const where = `quest ${q.id} fork`, f = q.fork, paths = Array.isArray(f.paths) ? f.paths : [];
+  if (!pair(f.ask)) bad(where, 'the moment\'s words (ask) need zh and en');
+  if (f.at != null && !places.has(f.at)) bad(where, `taken at unknown place ${f.at}`);
+  for (const k of ['grant', 'work', 'done']) if (q[k] != null) bad(where, `the quest's ${k} is its paths' — not its own`);
+  if (paths.length < 2 || paths.length > 3) bad(where, `has ${paths.length} paths — a choice is 2, or 3 with a mark held`);
+  if (paths.filter(p => !p.needs).length < 2) bad(where, 'two paths are always open (no `needs`)');
+  const persons = new Set([...peopleIds(content), ...Object.keys(CAST), ...content.creatures.creatures.filter(c => c.name).map(c => c.id)]);
+  const gives = p => [p.grant?.item, ...Object.keys(p.grant?.more ?? {}), p.grant?.card].filter(Boolean);
+  const exitMarks = new Set(Object.values(content.chapters).flatMap(ch => Object.values(ch.scenes ?? {}).flatMap(sc => (sc.exits ?? []).map(e => e.mark)))
+    .concat(content.tasks.tasks.flatMap(t => Object.values(t.marks ?? {}))).filter(Boolean));
+  const otherForks = (content.quests ?? []).filter(x => x !== q).flatMap(x => (x.fork?.paths ?? []).map(p => p.mark));
+  const seen = new Set();
+  for (const p of paths) {
+    const at = `${where} ${p?.id}`;
+    if (!ID.test(p?.id ?? '') || seen.has(p.id)) bad(at, 'a path id: lowercase, once in its fork');
+    seen.add(p?.id);
+    for (const k of ['label', 'done']) if (!pair(p?.[k])) bad(at, `${k} needs zh and en`);
+    if (!ID.test(p?.mark ?? '')) bad(at, 'writes a mark (lowercase id): it is how the save holds the choice');
+    else if (exitMarks.has(p.mark) || otherForks.includes(p.mark) || paths.filter(x => x.mark === p.mark).length > 1) bad(at, `mark ${p.mark} is written elsewhere too — a path's mark is its own`);
+    if (!(p?.ledger?.length >= 1)) bad(at, 'writes an 恩仇簿 line');
+    for (const e of p?.ledger ?? []) {
+      if (!persons.has(e?.who)) bad(at, `a ledger entry names ${e?.who}, no person or named creature`);
+      if (!['恩', '仇', '诺'].includes(e?.kind)) bad(at, 'a ledger entry is 恩, 仇 or 诺');
+      if (!pair(e?.what)) bad(at, 'a ledger entry needs what, zh and en');
+      if (e?.said != null && e.said !== true) bad(at, 'a ledger entry\'s said is true');
     }
+    for (const x of p?.settles ?? []) if (!persons.has(x?.who)) bad(at, `settles names ${x?.who}, no person or named creature`);
+    if (p?.grant != null) questGrant(content, ids, at, p.grant, bad);
+    if (q.thread === 'person' && (p?.grant?.table === 'labor' || p?.work === 'labor')) bad(at, 'a person\'s story pays no labor table');
+    if (p?.work != null && !['cultivation', 'labor'].includes(p.work)) bad(at, `work is cultivation or labor, not ${p.work}`);
+    lintNeeds(content, ids, places, at, Array.isArray(p?.need) ? p.need : [], bad);
+    if (p?.needs != null && !(Object.keys(p.needs).length && Object.keys(p.needs).every(k => FORK_NEEDS.has(k)) && Object.values(p.needs).every(m => markSet(content, null, m)))) bad(at, 'needs only a mark some exit, board or path sets (mark · no_mark)');
+    const own = gives(p).filter(id => !paths.some(x => x !== p && gives(x).includes(id)));
+    if (!own.length && !(p?.settles?.length)) bad(at, 'gives a thing only it gives (a thing, a card, or a 诺 settled)');
+  }
+}
+
+/* A thing only a fork gives (items.json `only: 'fork'`): given by exactly one path of all the forks, and named nowhere else in
+   the world — no shelf, no drop, no 饭桶, no other errand or scene. */
+function lintForkOnly(content, bad) {
+  const only = content.items.items.filter(i => i.only === 'fork');
+  if (!only.length) return;
+  const paths = (content.quests ?? []).flatMap(q => (q.fork?.paths ?? []).map(p => ({ q, p })));
+  const count = (v, id) => (v === id ? 1 : Array.isArray(v) ? v.reduce((n, x) => n + count(x, id), 0) : v && typeof v === 'object' ? Object.entries(v).reduce((n, [k, x]) => n + (k === id ? 1 : 0) + count(x, id), 0) : 0);
+  // Left out: the items' own rows, their prices, and the 饭桶's facts of every thing (`item_info`: kind and worth — no giving).
+  const { items, balance, quests, dir, ...rest } = content, world = { ...rest, fantong: { ...rest.fantong, item_info: null } };
+  for (const i of only) {
+    const where = `item ${i.id}`;
+    const givers = paths.filter(({ p }) => p.grant?.item === i.id || p.grant?.more?.[i.id] != null);
+    if (givers.length !== 1) bad(where, `only: fork — given by ${givers.length} fork paths, not one`);
+    if (i.sold?.length) bad(where, 'only: fork — on no shelf');
+    const elsewhere = count(world, i.id) + count((quests ?? []).map(q => ({ ...q, fork: null })), i.id);
+    if (elsewhere) bad(where, `only: fork — named ${elsewhere} times outside its fork path`);
   }
 }
 
@@ -1630,7 +1708,9 @@ function lintRiddles(riddles, bad) {
 }
 
 const markSet = (content, chapter, m) => [chapter, ...Object.values(content.chapters)].some(ch => Object.values(ch.scenes).some(sc => sc.exits.some(e => e.mark === m)))
-  || content.tasks.tasks.some(t => Object.values(t.marks ?? {}).includes(m));
+  || content.tasks.tasks.some(t => Object.values(t.marks ?? {}).includes(m))
+  // …or a 差事's fork path (rules/errands.mjs errandNow): 柳湾's 人鱼, driven or freed, read by what comes after.
+  || (content.quests ?? []).some(q => (q.fork?.paths ?? []).some(p => p.mark === m));
 const doubled = list => [...new Set(list.filter((x, i) => list.indexOf(x) !== i))];
 
 /* The forms file (forms.json, rules/forms.mjs): the wave board of 妖兽出没 is a real task — a typo'd id would never deal and

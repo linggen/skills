@@ -13,7 +13,9 @@ import { workGrant } from './playpay.mjs';
 /* What an errand pays, as it will land: its grant, and an 外门 errand's minutes (rules/playpay.mjs, 2026-10-27). */
 export function questPays(content, state, now, q) {
   // Both as one: the cap tried on the whole (core.mjs paysOfAll, Hanli 2026-11-12 — what does not fit shows as 灵石).
-  return paysOfAll(content, state, now, [q.grant, workGrant(content, state, q)]);
+  // A fork's (below): its chosen path's — before the choice, nothing is promised.
+  const e = errandNow(state, q);
+  return paysOfAll(content, state, now, [e.grant, workGrant(content, state, e)].filter(Boolean));
 }
 import { nameOf, shopOf } from './look.mjs';
 import { buyBack, visitorHere } from './visiting.mjs';
@@ -44,6 +46,29 @@ export const BOOK_MAX = 3; // a chat game cannot show a log of twenty-five
 const questOf = (content, id) => (content.quests ?? []).find(q => q.id === id) ?? noticeOf(content, id) ?? wallOf(content, id);
 const questDoneBefore = (state, id) => Boolean(state.quests?.[id]?.done_at);
 
+/* ── A 差事 as a small story: one real choice (Hanli 2026-12-17, doc proposal-D § 4; design.md § 差事 · 一个选择) ──
+   A quest's `fork` {at?, ask, paths: [{id, label, need?, done, mark, ledger, grant?, work?, settles?, needs?}]}: after its own
+   `need`, the errand waits for `quest choose` at the fork's place (`at`, else the giver's); the path taken is the one whose
+   `mark` the save holds — written by ledger.mjs writeChoice, the way a scene's exit writes its own — so a drop and a retake
+   never open the fork again, and the side not chosen is gone for that save. Its steps, pay, work and last word are the
+   path's (a fork quest has no `grant`, `work` or `done` of its own: content.mjs lintFork). errandNow is the one reader of
+   them: every count, pay and hand-in goes through it. */
+const NOW = Symbol('errandNow');
+export const forkAt = q => q?.fork ? q.fork.at ?? q.from?.place ?? null : null;
+export const chosenPath = (state, q) => (q?.fork?.paths ?? []).find(p => (state.marks ?? []).includes(p.mark)) ?? null;
+/* The paths he may take now: those with no `needs`, and one whose `needs` (a mark held, or not) he meets. */
+export const openPaths = (state, q, now) => (q?.fork?.paths ?? []).filter(p => !p.needs || meets(state, p.needs, now));
+function errandNow(state, q) {
+  if (!q?.fork || q[NOW]) return q;
+  const path = chosenPath(state, q);
+  const choose = { kind: 'choose', n: 1, place: forkAt(q), ...(path ? { label: path.label } : {}) };
+  return { ...q, [NOW]: true, need: [...(q.need ?? []), choose, ...(path?.need ?? [])], grant: path?.grant ?? null, work: path?.work ?? null, done: path?.done ?? null, path };
+}
+const questNow = (content, state, id) => errandNow(state, questOf(content, id));
+/* The errand as the pacing model and the numbers report play it, with no save to read (tools/balance.mjs, tools/numbers.mjs): a
+   fork's FIRST path — the one that keeps the old errand's play and pay (content.mjs lintFork keeps two open paths). */
+export const modelErrand = q => (q?.fork ? errandNow({ marks: [q.fork.paths[0].mark] }, q) : q);
+
 /* An errand whose beast is already won over (降 or 驯 — it walks in the cast) before it was ever
    taken: the story did it (药园's scene tames 狰, then 「药园巡夜」 offered and read 驯 1/1 at once —
    live, 2026-10-15). It cannot be done, so it is never offered nor taken; whatever waits on it
@@ -54,9 +79,11 @@ const afterMet = (content, state, id) => questDoneBefore(state, id) || mootQuest
 
 /* The counts, as they stand. `carry` is not ticked by anything: what is in the
    bag now IS the count, so buying and using it again both show at once. */
-function countsOf(content, state, quest) {
-  const held = state.quests?.[quest.id];
+function countsOf(content, state, raw) {
+  const quest = errandNow(state, raw), held = state.quests?.[quest.id];
   return quest.need.map((need, i) => {
+    // A fork's choice is met by the path's mark, never by a count (above).
+    if (need.kind === 'choose') return { ...need, have: quest.path ? 1 : 0, done: Boolean(quest.path) };
     // 降 or 驯, the beast is won over either way (his, 2026-09-23: 喂人参和战斗
     // 都是收服的方式): one that walks with him meets a 降 as well as a 驯.
     const won = (need.kind === 'subdue' || need.kind === 'tame') && (state.cast ?? []).includes(need.creature);
@@ -120,7 +147,7 @@ function errandsOf(content, state, lang, now) {
   return Object.keys(state.quests ?? {})
     .filter(id => !questDoneBefore(state, id))
     .map(id => {
-      const q = questOf(content, id);
+      const q = questNow(content, state, id);
       if (!q) return null;
       const need = countsOf(content, state, q);
       // A board won while the pool was empty is kept, not yet counted (tasks.mjs
@@ -139,12 +166,20 @@ function errandsOf(content, state, lang, now) {
       return { id, title: pick(q.title, lang), thread: threadColour(q), who: q.from?.who ? pick(q.from.who, lang) : null, pays: questPays(content, state, now, q),
         need: need.map(n => ({ kind: n.kind, have: n.have, n: n.n, ...(kept(n) ? { kept: true } : {}) })), ready,
         steps: line.steps.map(s => ({ text: s.text, done: s.done, ...(s.at ? { at: s.at } : {}) })), ...(line.hand ? { hand: { text: line.hand.text, ...(line.hand.at ? { at: line.hand.at } : {}) } } : {}),
-        ...(go ? { go } : {}), say: fill(pick(q.say, lang), state, content),
+        ...(go ? { go } : {}), say: fill(pick(q.say, lang), state, content), ...forkRow(content, state, q, need, lang, now),
         // Done, but the person it is for is elsewhere: who, and the way there.
         ...(away ? { away: { who: pick(q.from.who, lang) } } : {}),
         where: away ? whereAt(content, state, placeOf(content, giverAt(q)), lang, now) : whereFor(content, state, q, need, lang, now, line) };
     })
     .filter(Boolean);
+}
+
+/* The fork on the row, when it is the next thing and he stands where it is taken: its words and the paths he may take now —
+   the Mac's 事 book and 主页 and the phone draw these as buttons, each `quest choose --id --path`; none decides a path. */
+function forkRow(content, state, q, need, lang, now) {
+  const at = need.findIndex(n => !n.done);
+  if (!q.fork || at < 0 || need[at].kind !== 'choose' || state.place !== forkAt(q)) return {};
+  return { fork: { ask: fill(pick(q.fork.ask, lang), state, content), paths: openPaths(state, q, now).map(p => ({ id: p.id, label: fill(pick(p.label, lang), state, content) })) } };
 }
 
 /* A beast's open haunt, on his chapter's map first (a road opened past one — the way to the 秘境's door — is a way through). */
@@ -281,7 +316,7 @@ function offersOf(content, state, lang, now) {
       && (!q.pass || (!state.pass && !tooHard(content, state, placeOf(content, q.pass.to) ?? { tier: Infinity })))
       && (!q.opens?.tier || TIERS_ORDER(content).indexOf(state.tier) >= TIERS_ORDER(content).indexOf(q.opens.tier))
       && layerMet(content, state, q))
-    .map(q => ({ id: q.id, title: pick(q.title, lang), thread: threadColour(q), work: q.work ?? null, who: q.from.who ? pick(q.from.who, lang) : null, say: fill(pick(q.say, lang), state, content), need: q.need.map(n => ({ kind: n.kind, n: n.n })), grant: q.grant, pays: questPays(content, state, now, q) }));
+    .map(q => ({ id: q.id, title: pick(q.title, lang), thread: threadColour(q), work: q.work ?? null, who: q.from.who ? pick(q.from.who, lang) : null, say: fill(pick(q.say, lang), state, content), need: errandNow(state, q).need.map(n => ({ kind: n.kind, n: n.n })), grant: q.grant ?? null, pays: questPays(content, state, now, q) }));
 }
 
 const TIERS_ORDER = content => content.ladder.tiers.map(t => t.id);
@@ -358,10 +393,10 @@ export function advance(content, state, event, ctx = null) {
   if (sealedOf(content, state)) return [];
   for (const id of Object.keys(state.quests ?? {})) {
     if (questDoneBefore(state, id)) continue;
-    const q = questOf(content, id);
+    const q = questNow(content, state, id);
     if (!q) continue;
     q.need.forEach((need, i) => {
-      if (need.kind !== event.kind) return;
+      if (need.kind !== event.kind || need.kind === 'choose') return;
       if (need.creature && need.creature !== event.creature) return;
       if (need.place && need.place !== event.place) return;
       if (need.task && need.task !== event.task) return;
@@ -382,14 +417,16 @@ export function advance(content, state, event, ctx = null) {
    to decide. With the book full the next step waits at its giver. */
 const HANDED_KEEP = 3;
 
-function complete(content, s, ctx, id, q) {
+function complete(content, s, ctx, id, raw) {
+  const q = errandNow(s, raw);
   for (const need of q.need) {
     if (need.kind !== 'carry') continue;
     s.bag[need.item] = Math.max(0, (s.bag[need.item] ?? 0) - need.n);
     if (!s.bag[need.item]) delete s.bag[need.item]; // the bag lists nothing it does not hold
   }
   s.quests[id] = { ...s.quests[id], done_at: ctx.now.toISOString() };
-  const paid = pay(content, s, ctx, q.grant);
+  // A fork's path that pays nothing but its own thing pays nothing more (proposal-D § 2: the choice gives no 修为).
+  const paid = q.grant ? pay(content, s, ctx, q.grant) : { progress: 0, wealth: 0, levels: [] };
   // An 外门 errand (`work`) pays its share of the layer by its minutes too, a wall's tag its wall share (rules/playpay.mjs).
   const more = workGrant(content, s, q);
   if (more) {
@@ -413,7 +450,7 @@ function settleErrands(content, s, ctx) {
   const out = [];
   for (const id of Object.keys(s.quests ?? {})) {
     if (questDoneBefore(s, id)) continue;
-    const q = questOf(content, id);
+    const q = questNow(content, s, id);
     if (!q || q.need.some(n => n.kind === 'carry') || !questReady(content, s, q) || !withGiver(s, q)) continue;
     out.push(complete(content, s, ctx, id, q));
   }
@@ -423,7 +460,7 @@ function settleErrands(content, s, ctx) {
 
 /* One errand handed in, as the stage and Ling tell it. */
 function handedOne(content, state, h) {
-  const lang = state.lang, q = questOf(content, h.id), next = h.next ? questOf(content, h.next) : null;
+  const lang = state.lang, q = questNow(content, state, h.id), next = h.next ? questOf(content, h.next) : null;
   return { id: h.id, title: pick(q?.title, lang), who: q?.from?.who ? pick(q.from.who, lang) : null, paid: h.paid,
     ...(q?.grant?.item ? { gives: pick(itemOf(content, q.grant.item)?.name, lang) } : {}),
     // The giver's word at the hand-in, when the errand has one (quests `done`).
@@ -799,4 +836,4 @@ function gearBrief(content, state, now = new Date()) {
   };
 }
 
-export { afterMet, layerMet, awayLine, bookOf, mootQuest, breakthroughOf, complete, countsOf, directorBrief, errandFor, filler, FILLERS, GEAR_SLOTS, gearBrief, HANDED_KEEP, handedHere, handedOne, itemBrief, itemOf, noticeAt, noticeOf, offersOf, questDoneBefore, questOf, questReady, settleErrands, withGiver, taskOf, threadOf, onStoryRoad, TIERS_ORDER, wayBack, waypointOf, workOf };
+export { questNow, afterMet, layerMet, awayLine, bookOf, mootQuest, breakthroughOf, complete, countsOf, directorBrief, errandFor, filler, FILLERS, GEAR_SLOTS, gearBrief, HANDED_KEEP, handedHere, handedOne, itemBrief, itemOf, noticeAt, noticeOf, offersOf, questDoneBefore, questOf, questReady, settleErrands, withGiver, taskOf, threadOf, onStoryRoad, TIERS_ORDER, wayBack, waypointOf, workOf };

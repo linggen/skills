@@ -8,11 +8,11 @@ import { clone, judge, paysOf, refuse, resolve, setRiddleAside } from './core.mj
 import { choreGrant, kaifuList, kaifuReady } from './chores.mjs';
 import { publishMenu, shareRow } from './share.mjs';
 import { greet } from './daily.mjs';
-import { afterMet, layerMet, awayLine, BOOK_MAX, bookOf, complete, countsOf, gearBrief, HANDED_KEEP, handedOne, itemOf, mootQuest, noticeAt, noticeOf, questDoneBefore, questOf, questReady, withGiver } from './errands.mjs';
+import { afterMet, layerMet, awayLine, BOOK_MAX, bookOf, chosenPath, complete, countsOf, forkAt, gearBrief, HANDED_KEEP, handedOne, itemOf, mootQuest, noticeAt, noticeOf, openPaths, questDoneBefore, questNow, questOf, questReady, settleErrands, withGiver } from './errands.mjs';
 import { meet } from './road.mjs';
 import { wallLapsed, wallPosts } from './rotation.mjs';
 import { grantPass } from './world.mjs';
-import { remember } from './ledger.mjs';
+import { remember, writeChoice } from './ledger.mjs';
 import { PAGE_OWNS, showable } from '../stage.mjs';
 import { bag } from './pouch.mjs';
 import { progress } from './did.mjs';
@@ -176,7 +176,8 @@ export function quest(state, content, ctx, args) {
     return { state: s, result: { ok: true, took: id, title: pick(q.title, lang), book: bookOf(content, s, lang, ctx) } };
   }
 
-  if (action !== 'turn') return refuse('unknown-action', null, { actions: ['take', 'turn', 'drop', 'info', 'kaifu'] });
+  if (action === 'choose') return chooseFork(content, s, ctx, id, q, String(args.path ?? ''));
+  if (action !== 'turn') return refuse('unknown-action', null, { actions: ['take', 'turn', 'drop', 'info', 'kaifu', 'choose'] });
   if (!s.quests[id]) return refuse('not-taken', null);
   if (questDoneBefore(s, id)) return refuse('already-done', null);
   if (!questReady(content, s, q)) return refuse('not-done', null, { need: countsOf(content, s, q).map(n => ({ kind: n.kind, have: n.have, n: n.n })) });
@@ -190,6 +191,25 @@ export function quest(state, content, ctx, args) {
     ...(q.seen ? { seen: fill(pick(q.seen, lang), s, content) } : {}), ...(told.next ? { then: told.next } : {}) } };
 }
 
+/* 拿个主意 — a 差事's fork (errands.mjs errandNow): one path, taken where the fork stands once the errand's own steps are
+   met, and never again — its mark is what holds it. What it leaves (the mark, its 恩仇簿 lines) is written where a scene's
+   exit writes its own (ledger.mjs writeChoice); a path that asks nothing more is handed in at once, as any errand met. */
+function chooseFork(content, s, ctx, id, q, pathId) {
+  const lang = s.lang;
+  if (!q.fork) return refuse('no-fork', null);
+  if (!s.quests[id] || questDoneBefore(s, id)) return refuse(s.quests[id] ? 'already-done' : 'not-taken', null);
+  const taken = chosenPath(s, q);
+  if (taken) return refuse('already-chosen', null, { path: taken.id });
+  const need = countsOf(content, s, q), at = need.findIndex(n => n.kind === 'choose');
+  if (need.slice(0, at).some(n => !n.done)) return refuse('not-yet', null, { need: need.slice(0, at).map(n => ({ kind: n.kind, have: n.have, n: n.n })) });
+  if (s.place !== forkAt(q)) return refuse('not-here', null, { at: placeName(content, s, placeOf(content, forkAt(q))) });
+  const path = openPaths(s, q, ctx.now).find(p => p.id === pathId);
+  if (!path) return refuse('unknown-path', null, { paths: openPaths(s, q, ctx.now).map(p => p.id) });
+  const wrote = writeChoice(content, s, path, ctx);
+  const handed = settleErrands(content, s, ctx);
+  return { state: s, result: { ok: true, chose: path.id, label: fill(pick(path.label, lang), s, content), ...(wrote.length ? { ledger: wrote } : {}), ...(handed.length ? { handed } : {}), book: bookOf(content, s, lang, ctx) } };
+}
+
 function questInfo(state, content, ctx, id) {
   const lang = state.lang, row = bookOf(content, state, lang, ctx).find(b => b.id === id);
   const chore = (ctx.quests ?? []).find(x => x.id === id);
@@ -200,7 +220,7 @@ function questInfo(state, content, ctx, id) {
     return { ok: true, id, kind: 'chore', title: pick(chore.title, lang), app: chore.app, period: chore.period, device: chore.device ?? null, grant,
       pays: { ...paysOf(content, state, ctx.now, { table, ...grant }), stamina: grant.stamina }, ...(row ? { need: row.need, ready: row.ready } : {}) };
   }
-  const q = questOf(content, id);
+  const q = questNow(content, state, id);
   if (!q) return { ok: false, refused: 'no-such-quest' };
   const next = q.then ? questOf(content, q.then) : null;
   return { ok: true, id, kind: 'errand', title: pick(q.title, lang), who: q.from.who ? pick(q.from.who, lang) : null, say: fill(pick(q.say, lang), state),

@@ -24,7 +24,7 @@ import { fileURLToPath } from 'node:url';
 import { authoredStones, authoredXiuwei, levelLint, loadContent, withBalance } from '../scripts/content.mjs';
 import { paysOf } from '../scripts/rules/core.mjs';
 import { chorePlay, errandGrant, incomeAt, levelOf, playGrant, rateOfLevel, stoneLevel, secludeHour, sizedUnits, storyPlay, unitsPay, wallGrant, workGrant } from '../scripts/rules/playpay.mjs';
-import { effectGrant } from '../scripts/rules/errands.mjs';
+import { effectGrant, modelErrand } from '../scripts/rules/errands.mjs';
 import { ownXiuwei } from '../scripts/rules/chores.mjs';
 import { wallOf } from '../scripts/rules/rotation.mjs';
 import { huiOrder, huiLabel, huiOf, chapterHuis } from '../scripts/rules/hui.mjs';
@@ -234,7 +234,7 @@ export function itemsMet(content) {
     add(e.grant?.item, sc.hui, 'story');
     for (const id of Object.keys(e.grant?.more ?? {})) add(id, sc.hui, 'story');
   }
-  for (const q of content.quests) add(q.grant?.item, content.balance.model.errands_at?.[q.id], 'errand');
+  for (const q of content.quests.map(modelErrand)) add(q.grant?.item, content.balance.model.errands_at?.[q.id], 'errand');
   for (const g of [...playedBoards(content), ...historyRows(content.games)]) for (const id of Object.keys(content.tasks.tasks.find(t => t.id === g.task)?.gives?.bag ?? {})) add(id, hui.get(boardScene(content, g)), 'board');
   for (const [id, h] of shopsMet(content)) add(id, h, 'shop');
   // The 饭桶's (开炉's) pools, from the scene that hands it over. (rewards.json `drop_tables` stay for the 秘境 roguelite to come,
@@ -390,7 +390,7 @@ function sources(ctx) {
   const yy = content.qian?.yingyan?.pay;
   if (yy?.units > 0) put('yingyan', 'yingyan', '应验', first, unitsPay(content, s1, yy.units), authored('mark', yy.units));
   for (const r of ctx.errands ?? []) if (r.xw > 0) {
-    const q = content.quests.find(x => x.id === r.id);
+    const q = modelErrand(content.quests.find(x => x.id === r.id));
     out.push({ kind: 'errand', id: r.id, name: r.name, layer: r.layer, xw: r.xw, game: null, x: null, ...(q?.grant?.units > 0 ? authored('errand', q.grant.units) : { class: 'errand', want: r.xw }), over: q?.grant?.units > 0 ? q.grant.units > (C.errand ?? Infinity) : false });
   }
   for (const l of ctx.layers.filter(x => !x.zero && x.need)) {
@@ -422,7 +422,7 @@ function errands(ctx) {
   // Its 回: the model's (`errands_at`), else the first 回 whose map holds the place it is given at — a wall's tag, the
   // wall's (quests/wall.json: posted daily, `posts` of its pool; its row's id the tag's, its pay one day's tag).
   const tags = wallTags(content).map(({ q }) => ({ ...q, id: q.id.replace(/^wall-\d{8}-/, 'wall:') }));
-  return [...content.quests, ...tags].map(q => {
+  return [...content.quests.map(modelErrand), ...tags].map(q => {
     const h = at0[q.id] ?? places.get(q.from?.place) ?? null, at = h ? layerAt(h) : null, s = at ? saveFor(at) : null;
     const own = s ? paysOf(content, s, NOW, q.grant) : null, more = s ? workGrant(content, s, q) : null;
     const pill = s ? pillAt(content, s, q.grant?.item) : 0;
@@ -619,7 +619,7 @@ const LOOSE = [/修为\s*[+＋]?\s*\d+/, /\d+\s*(修为|灵石)/, /[一二三四
 function texts(content) {
   const out = [], put = (where, id, field, v, item = null) => { for (const lang of ['zh', 'en']) { const t = typeof v === 'string' ? (lang === 'zh' ? v : '') : v?.[lang]; if (t) out.push({ where, id, field, lang, text: t, item }); } };
   for (const i of content.items.items) { put('item', i.id, 'about', i.about, i.id); put('item', i.id, 'hint', i.hint, i.id); }
-  for (const q of content.quests) { put('errand', q.id, 'say', q.say, q.grant?.item); put('errand', q.id, 'done', q.done, q.grant?.item); }
+  for (const q of content.quests.map(modelErrand)) { put('errand', q.id, 'say', q.say, q.grant?.item); put('errand', q.id, 'done', q.done, q.grant?.item); }
   for (const t of content.tasks.tasks) put('board', t.id, 'done_line', t.done_line);
   for (const [k, g] of Object.entries(content.gongke?.kinds ?? content.gongke ?? {})) if (g && typeof g === 'object') put('gongke', k, 'name', g.name);
   for (const ch of Object.values(content.chapters)) for (const sc of Object.values(ch.scenes)) {

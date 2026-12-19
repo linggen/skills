@@ -3692,6 +3692,18 @@ async function doTap(action, id, inRow = false) {
   // An errand handed in: the book is put away and its payoff stands on the stage, with the way back to the story.
   if (r.ok && action === 'turn' && r.turned) show({ bookOpen: false, handin: { place: look?.place?.id ?? null, title: r.title ?? '', seen: r.seen ?? null, paid: r.paid ?? null } });
 }
+/* 拿个主意 — a 差事's fork, tapped (cards.js forkBtns): the rules write the path's mark and its 恩仇簿 line and, where the path
+   asks nothing more, hand it in at once — its last word stands on the stage as any hand-in's. A tap, like 接下 and 交差:
+   nothing goes to the chat (银月 sleeps in the token while an errand runs — proposal-D § 2). */
+async function chooseFork(id, path) {
+  const r = await write('quest', { action: 'choose', id, path }).catch(failed);
+  keep({ doNote: r.ok ? null : refusal(r) });
+  await refresh();
+  const h = r.ok ? r.handed?.find((x) => x.id === id) : null;
+  if (!h) return;
+  showTurned(id, { title: h.title, paid: h.paid });
+  show({ bookOpen: false, handin: { place: look?.place?.id ?? null, title: h.title ?? '', seen: h.done ?? null, paid: h.paid ?? null } });
+}
 /* A story fight up whose difficulty was weighed with a thing he owns and does not wear (Look's door `gear_hint`,
    rules/gearhint.mjs; Hanli 2026-11-04: 「要加」): 银月 says it from the facts — once a fight a day, and once more after
    each loss while it is still not on him (hersay.js gearKey). Never while a fight is on the stage. */
@@ -4380,6 +4392,7 @@ const CLICKS = [
   ['#ltbook', (el, e) => field.tap(e)],
   // A door to one pane of the panel (the tray's 饭桶 opens on 饭桶, not the 储物袋 — Hanli 11-02).
   ['[data-gear-open]', (el) => run(`gear:${el.dataset.gearOpen}`, () => openGear(el.dataset.gearOpen || null))],
+  ['[data-choose]', (el) => run(`choose:${el.dataset.choose}:${el.dataset.path}`, () => chooseFork(el.dataset.choose, el.dataset.path))],
   ['[data-do]', (el) => { if (!el.matches(':disabled')) run(`do:${el.dataset.do}:${el.dataset.id}`, () => doTap(el.dataset.do, el.dataset.id, Boolean(el.closest('.shelf .item')))); }],
   ['[data-deck]', (el) => run(`deck:${el.dataset.deck}`, () => deckTap({ action: 'toggle', id: el.dataset.deck }))],
   ['[data-deck-auto]', busy('deck:auto', () => deckTap({ action: 'auto' }))],

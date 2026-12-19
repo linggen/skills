@@ -23,7 +23,7 @@ import { zhengTired } from './lingtian.mjs';
 import { leaveBoard, owePart, sceneBoards, skipBoard, storyBoard } from './skips.mjs';
 import { tallyBoard } from './cultivation.mjs';
 import { boardGrant, linePay } from './lines.mjs';
-import { writeLedger } from './ledger.mjs';
+import { addMark, writeChoice } from './ledger.mjs';
 import { creatureOf, encounterOf, foeOf, huntKey, meetBeast, placeOf, poolOf, poolTally, rememberAt, restAfter, sceneOf, sealedOf, spareAt } from './world.mjs';
 import { strengthen } from './strengthen.mjs';
 import { isTide, shouchaoDone, shouchaoFirst, shouchaoHere } from './shouchao.mjs';
@@ -266,7 +266,7 @@ function taskDone(state, content, ctx, id) {
   // pays no floor on top of it, and its 所得 shows it.
   if (here && !paid.line && sceneBoards(here).includes(id)) tallyBoard(s, here.id, paid);
   // A board's own 恩仇簿 line (`ledger`, as an exit writes it — 古六's 写信: 孙二狗's letter).
-  const wrote = t.ledger ? writeLedger(content, s, t, ctx) : [];
+  const wrote = t.ledger ? writeChoice(content, s, { ledger: t.ledger, settles: t.settles, label: t.label }, ctx) : [];
   const handed = advance(content, s, { kind: 'board', task: id }, ctx);
   return { state: s, result: { ok: true, done: id, paid, gives: t.gives ?? null, line: pick(t.done_line, s.lang), ...(wrote.length ? { ledger: wrote } : {}), ...(full ? { pouch_full: full } : {}), ...(handed.length ? { handed } : {}) } };
 }
@@ -337,7 +337,7 @@ export function win(state, content, ctx, args) {
   const graded = replayed ? null : gradeOf(content, id, args.grade);
   if (graded) {
     s.grades = { ...s.grades, [id]: graded.grade };
-    if (graded.mark) s.marks = [...new Set([...(s.marks ?? []), graded.mark])];
+    addMark(s, graded.mark);
   }
   // Stars (the new small games, 2026-10-16: 喂饼's corners caught): kept by the task that declares
   // how many it has, his best ever — a knob pay can scale on later (balance.json), paid on nothing yet.

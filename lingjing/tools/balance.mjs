@@ -46,6 +46,7 @@ import { loadContent, withBalance } from '../scripts/content.mjs';
 import { boardPlay, chorePlay, convertRate, fightPlay, playGrant, playedRow, rateOfLevel, secludeHour, stonesAt, storyPlay, unitsPay, wallGrant, workGrant } from '../scripts/rules/playpay.mjs';
 const NOW = new Date('2026-10-27T12:00:00Z');
 import { gatesOf, roomWorks } from '../scripts/rules/gates.mjs';
+import { modelErrand } from '../scripts/rules/errands.mjs';
 import { lockedOf, staminaCost } from '../scripts/state.mjs';
 import { huiOf } from '../scripts/rules/hui.mjs';
 
@@ -69,7 +70,7 @@ const pillOf = (content, id) => { const e = itemOf(content, id)?.effect; return 
 /* …and in 修为, where a levelled pill (batch 2) pays at R of its own level, wherever he eats it; else null (a size at R where he stands). */
 const pillXw = (content, id) => { const e = itemOf(content, id)?.effect; return pillOf(content, id) && e?.level ? e.units * rateOfLevel(content, e.level) : null; };
 /* What an errand pays toward 修为, in units: its grant's, and the pill it hands over. */
-export const errandPays = (content, q) => unitsOf(q.grant) + pillOf(content, q.grant?.item);
+export const errandPays = (content, raw) => { const q = modelErrand(raw); return unitsOf(q.grant) + pillOf(content, q.grant?.item); };
 const placeById = content => { const m = new Map(); for (const d of Object.values(content.places)) for (const p of d.places) m.set(p.id, p); return m; };
 
 /* A sealed instance's rooms, per 回 it is entered in: its first scene inside and what its rooms pay
@@ -397,9 +398,12 @@ export function play(content, player, { model = content.balance.model, ladder = 
     const a = rank(s.tier, s.step), b = rank(l.tier, l.step);
     return a > b || (a === b && (l.share == null || s.progress >= Math.floor(l.share * need())));
   };
+  /* A 差事's fork (rules/errands.mjs errandNow): the model takes its first path — the one that keeps the old errand's play and pay. */
+  const played = modelErrand;
   /* Its minutes: a fight won (its retries), a board, a walk — as the walk's own. */
-  const errandMinutes = q => (q.need ?? []).reduce((n, x) => n + x.n * (['subdue', 'tame'].includes(x.kind) ? T.fight / model.fight_win_rate : x.kind === 'board' ? T.board : T.scene), 0);
-  const payErrand = q => {
+  const errandMinutes = raw => (played(raw).need ?? []).reduce((n, x) => n + x.n * (['subdue', 'tame'].includes(x.kind) ? T.fight / model.fight_win_rate : x.kind === 'board' ? T.board : T.scene), 0);
+  const payErrand = raw => {
+    const q = played(raw);
     errandsPaid.add(q.id); errandsDue.delete(q.id);
     gain(U(unitsOf(q.grant)), false, null, 'errand'); gain(pillXw(content, q.grant?.item) ?? U(pillOf(content, q.grant?.item)), false, 'pill', 'errand');
     gain(workGrant(content, { ...s, need: need() }, q)?.progress ?? 0, false, 'play', 'errand'); earn(LS(wealthCap(content, q.grant)) + (q.grant?.wealth_told ? Math.max(1, Math.round(q.grant.wealth * (content.balance?.economy?.earn ?? 1))) : 0), 'errand');

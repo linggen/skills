@@ -13,6 +13,7 @@
 // to it. Never a word of a finding before it is found.
 import { fill, pick } from '../state.mjs';
 import { atScene, sceneOf } from './world.mjs';
+import { addMark } from './ledger.mjs';
 
 /* Looks without the key before the scene's hint is given. */
 export const STALL_LOOKS = 2;
@@ -50,7 +51,7 @@ export const lookHint = (content, state, scene) => (stalled(state, scene) && sce
 
 /* What a finding gives: a mark the story remembers. A table, so a new kind is one line. */
 export const GIVES = {
-  mark: (s, v) => { s.marks = [...new Set([...(s.marks ?? []), v])]; },
+  mark: (s, v) => addMark(s, v),
 };
 
 const refused = (why, extra = {}) => ({ state: null, result: { ok: false, refused: why, say: null, ...extra } });

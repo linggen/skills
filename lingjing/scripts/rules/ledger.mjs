@@ -83,13 +83,34 @@ export function settlePromise(s, who, kept, when) {
 /* The open promises, oldest first. */
 export const openPromises = s => (s.ledger ?? []).filter(e => e.kind === '诺' && e.kept == null);
 
+/* ── What a choice leaves in the world: its mark and its 恩仇簿 lines ──
+   The ONE writer of `state.marks` / `state.mark_days`, and the one caller of writeLedger (Hanli 2026-12-17, the story 差事:
+   a fork's path writes what a scene's exit writes, the same way). A scene's exit (core.mjs resolve), a 差事's fork
+   (verbs.mjs quest choose), a board's line (tasks.mjs) and a grade or a finding's mark (tasks.mjs win, examine.mjs) all
+   come here; tests/one-writer-marks.test.mjs fails when a second writer appears. */
+
+/* A mark set down. `now`: the day it was first set is kept too (`mark_days`, read by `needs.day_after`) — a story exit's
+   and a fork's; a snub's, a grade's and a finding's are undated, as they always were. */
+export function addMark(s, mark, now = null) {
+  if (!mark) return;
+  s.marks = [...new Set([...(s.marks ?? []), mark])];
+  if (now) s.mark_days = { [mark]: dayKey(now), ...(s.mark_days ?? {}) };
+}
+
+/* A choice taken (an exit, a fork's path, a board with a line): its `mark` (dated), its `ledger`, its `settles`.
+   Returns the 恩仇簿 entries written, for the result to show. */
+export function writeChoice(content, s, choice, ctx = {}) {
+  addMark(s, choice.mark, ctx.now ?? new Date());
+  return writeLedger(content, s, choice, ctx);
+}
+
 /* An authored exit's `ledger` (his ruling, prologue-v3: the hero repays every
    debt once strong, good or bad): who and what, once each; a slot (`ban`) is
    written as the person it stands for, and the same debt is never written
    twice. `said: true` keeps the player's last typed line with it when it fits
    (≤ QUOTE_MAX, and not the choice's own label — a tap is not their words).
-   An exit's `settles` marks a 诺 kept or broken. */
-export function writeLedger(content, s, exit, ctx = {}) {
+   An exit's `settles` marks a 诺 kept or broken. Called only by writeChoice. */
+function writeLedger(content, s, exit, ctx = {}) {
   const out = [];
   const now = ctx.now ?? new Date();
   const when = { chapter: s.chapter, day: dayKey(now) }, at = ledgerAt(content, s, now);

@@ -2238,6 +2238,51 @@
       "art_source": "The moon-bell picture until its own ink is painted; the small games show its comic icon (art/items-comic/yinyue-lingdang.webp)."
     },
     {
+      "id": "renyu-lin", "only": "fork", "slot": "pendant",
+      "kind": "artifact",
+      "level": 10,
+      "name": {
+        "zh": "人鱼鳞",
+        "en": "Renyu scale"
+      },
+      "art": "art/items/yumu.webp",
+      "about": {
+        "zh": "柳湾老柳下，旧船板缝里留下的一片鳞，指甲盖大，月光底下发青。穿一根红绳，正好挂在银月颈上。",
+        "en": "A scale left in a crack of the old boat under the willow at Willow Bend: the size of a fingernail, green under the moon. On a red cord it hangs just right at Yinyue's neck."
+      },
+      "hint": {
+        "zh": "沾过决决水。",
+        "en": "It has been in the Juejue."
+      },
+      "sold": [],
+      "effect": {
+        "wear": "yinyue"
+      },
+      "_about": "A thing only a 差事's fork gives (`only: fork`, content.mjs lintForkOnly): 柳湾's 人鱼, the path that followed the crying (quests/ji.json ji-liuwan-renyu, Hanli 2026-12-17: the side not chosen is gone for that save). Cosmetic for now, as 银月的小铃铛: she wears it (effect `wear: yinyue`); proposal-D's 水属 ward waits for its 品 and price (balance batch 3).",
+      "art_source": "The 鱼目 picture until its own ink is painted (D-0, 2026-12-19)."
+    },
+    {
+      "id": "gan-yu", "only": "fork",
+      "kind": "material",
+      "level": 10,
+      "name": {
+        "zh": "一网干鱼",
+        "en": "A net of dried fish"
+      },
+      "art": "art/items/ganliang.webp",
+      "about": {
+        "zh": "柳湾渔家晒的小鱼，一网兜，咸得齁人。人鱼回了深水，渔家拿这个谢你。",
+        "en": "Small fish the Willow Bend fishermen dried, a whole net of them, salty enough to sting. The renyu went back to deep water, and this is their thanks."
+      },
+      "hint": {
+        "zh": "咸。",
+        "en": "Salty."
+      },
+      "sold": [],
+      "_about": "A thing only a 差事's fork gives (`only: fork`, content.mjs lintForkOnly): 柳湾's 人鱼, the path that drove it back (quests/ji.json ji-liuwan-renyu).",
+      "art_source": "The 干粮 picture until its own ink is painted (D-0, 2026-12-19)."
+    },
+    {
       "id": "qiuyu-ci", "pin": 1,
       "kind": "weapon",
       "level": 3,

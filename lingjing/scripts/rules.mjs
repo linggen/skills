@@ -79,7 +79,7 @@ import { fitPresence } from './rules/companion.mjs';
 import { fitHeld, fitPouch } from './rules/pouch.mjs';
 import { pageWordBoard } from './rules/wordboard.mjs';
 export { judge, pageNames, pageThrows, resolve, riddleOf } from './rules/core.mjs';
-export { heardOf, openPromises, remember, settlePromise, writeLedger } from './rules/ledger.mjs';
+export { heardOf, openPromises, remember, settlePromise, writeChoice } from './rules/ledger.mjs';
 export { xinshi, xinshiDue, xinshiLook } from './rules/xinshi.mjs';
 export { oddsOf, rollOf } from './rules/breakthrough.mjs';
 export { greet } from './rules/daily.mjs';

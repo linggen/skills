@@ -10,7 +10,7 @@
 // then who it is handed to, where the errand has someone (`to`, or a person giver): 「交给彭城坊市的老丈」.
 // `go` is the one next act — the walk, or the buy, the board, the hand-in where he stands — with its label;
 // the Mac's 事 book, the 主页's 待办 and the phone all take it as it is (none builds its own need text).
-import { itemName, pick } from '../state.mjs';
+import { fill, itemName, pick } from '../state.mjs';
 import { shopsNear } from './shops.mjs';
 import { gamesAt } from './rotation.mjs';
 import { nearestPlace } from './companion.mjs';
@@ -27,6 +27,7 @@ const W = {
     held: '已在囊中', sold: (p, price) => `${p}有卖 · ${price}灵石`, soldHere: price => `这里有卖 · ${price}灵石`,
     first: '先', then: '再', give: (who, p) => (p ? `到${p}交给${who}` : `交给${who}`), sep: ' · ',
     go: p => `去${p}`, buy: (item, price) => `买${item} · ${price}灵石`, play: g => `开局 · ${g}`, turn: '交 差',
+    choose: p => `到${p}拿个主意`, decide: '拿个主意',
   },
   en: {
     carry: (n, unit, item) => (n === 1 ? `Bring ${item}` : `Bring ${n} × ${item}`),
@@ -34,6 +35,7 @@ const W = {
     held: 'in your bag', sold: (p, price) => `sold at ${mid(p)} · ${stones(price)}`, soldHere: price => `sold here · ${stones(price)}`,
     first: 'first ', then: 'then ', give: (who, p) => (p ? `hand it to ${who} at ${mid(p)}` : `hand it to ${who}`), sep: ' · ',
     go: p => `Go to ${mid(p)}`, buy: (item, price) => `Buy ${item} · ${stones(price)}`, play: g => `Play · ${g}`, turn: 'Hand it in',
+    choose: p => `make up your mind at ${mid(p)}`, decide: 'Make up your mind',
   },
 };
 const wordsOf = lang => W[lang] ?? W.zh;
@@ -76,6 +78,11 @@ function stepOf(content, state, need, now, w, lang) {
     const at = host ? placeRef(content, state, placeOf(content, host.id)) : null;
     return { text: at ? w.board(bareName(at.name), game) : cap(w.play(game), lang), at, task: need.task, game };
   }
+  // A 差事's fork (errands.mjs errandNow): where it is taken, and once taken the path's own label.
+  if (need.kind === 'choose') {
+    const at = placeRef(content, state, placeOf(content, need.place));
+    return { text: need.label ? fill(pick(need.label, lang), state, content) : w.choose(bareName(at?.name ?? need.place)), at, ...(need.done ? {} : { choose: true }) };
+  }
   if (need.kind === 'subdue' || need.kind === 'tame') {
     // An open haunt on his chapter's map first: a road opened past it (the way to the 秘境's door, world.mjs leaveOf) is a
     // way through, not where the errand sends him.
@@ -94,7 +101,7 @@ export function errandLine(content, state, q, need, lang, now) {
     const s = stepOf(content, state, n, now, w, lang);
     const lead = many ? (i === 0 ? w.first : w.then) : '';
     const count = n.n > 1 && !n.done ? ` ${n.have}/${n.n}` : '';
-    return { kind: n.kind, text: cap(lead + s.text, lang) + count + (s.get ? w.sep + s.get : ''), done: n.done, ...(s.at ? { at: s.at } : {}), ...(s.buy ? { buy: s.buy } : {}), ...(s.task ? { task: s.task, game: s.game } : {}) };
+    return { kind: n.kind, text: cap(lead + s.text, lang) + count + (s.get ? w.sep + s.get : ''), done: n.done, ...(s.at ? { at: s.at } : {}), ...(s.buy ? { buy: s.buy } : {}), ...(s.task ? { task: s.task, game: s.game } : {}), ...(s.choose ? { choose: true } : {}) };
   });
   const r = recipientOf(q), rp = r ? placeRef(content, state, placeOf(content, r.place)) : null;
   const who = r ? pick(r.who, lang) : null, where = rp ? bareName(rp.name) : null;
@@ -115,6 +122,8 @@ function nextAct(steps, hand, need, w) {
   if (!open.at) return null;
   if (open.at.here && open.buy) return { does: 'buy', place: open.at, item: open.buy.item, label: w.buy(open.buy.name, open.buy.price) };
   if (open.at.here && open.task) return { does: 'play', place: open.at, task: open.task, label: w.play(open.game) };
+  // The fork, where it is taken: the row's own paths are the act (errands.mjs forkRow).
+  if (open.at.here && open.choose) return { does: 'choose', place: open.at, label: w.decide };
   if (open.at.here) return null;
   return { does: 'move', place: open.at, label: w.go(bareName(open.at.name)) };
 }

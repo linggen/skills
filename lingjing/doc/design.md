@@ -1463,6 +1463,25 @@ of it there (world.mjs `weighed` no longer merges the creature row's — 冰夷�
   `stage.mjs`; while something holds, no chat question; a test fails any
   kind drawn without saying.
 
+### 差事 as a small story — one real choice 【D-0 已建 2026-12-19: the mechanism and one sample】
+
+Hanli 2026-12-17: a 差事 becomes a small story with ONE real choice; each path gives a thing only it gives, and the side not
+chosen is gone for that save. The proposal is `~/.cache/linggen-tasks/game-review-1214/proposal-D.md` (§ 4 the data and code).
+- **Data:** a quest's `fork` {`at`?, `ask`, `paths`: [{`id`, `label`, `need`?, `done`, `mark`, `ledger`, `grant`?, `work`?,
+  `settles`?, `needs`?}]}. The quest's own `need` comes first; its pay, work and last word are the paths' (none of its own).
+- **One reader, one writer.** `rules/errands.mjs errandNow` is the one reader of an errand's steps and pay (the choice is a
+  step, `choose`, met by the path's mark). `quest choose --id --path` writes the path's mark and its 恩仇簿 line through
+  `rules/ledger.mjs writeChoice`, the same call a scene's exit makes; tests/one-writer-marks.test.mjs fails on a second writer.
+  The path held is the one whose mark the save holds: a drop and a retake never reopen the fork.
+- **Shown:** Look's `book` line carries `fork` {ask, paths} where he stands at it; the Mac's 事 book draws one button a
+  path (cards.js forkBtns), the phone the same (lingjing_tasks.dart). Ling may `choose` in the player's words (guide `tasks`).
+- **Lint** (content.mjs lintFork): 2–3 paths, two always open; each its own mark, an 恩仇簿 line, its last word, and a thing
+  only it gives; a person's story pays no labor table; a thing `only: fork` is given by one path and named nowhere else.
+- **Sample:** 柳湾's 夜里哭的鱼 (quests/ji.json): 赶它回深水 (the fight, the old errand's pay, 一网干鱼) or 顺着哭声找 (the
+  choice is the play: 人鱼鳞, no 修为). The pacing model plays a fork's first path (errands.mjs modelErrand).
+- **Not built yet:** the six stories (D-1…D-6), xinshi `after_mark`, `opens.mark`/`no_mark`, the wall and 榜文 retired,
+  the new things' own pictures (they borrow one, `art_source`).
+
 ### 小游戏 in the story — the book's actions, played 【已建】
 
 From the 卷一 fun audit (2026-09-30) and Hanli 2026-10-14: 「每看一会儿剧情就要有游戏可以玩」 · 「小游戏，和剧情不要同时显示」 —

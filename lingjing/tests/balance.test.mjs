@@ -106,7 +106,11 @@ test('the book as the model reads it: every 回\'s scenes, a way on from each, m
 test('every errand and 榜文 says what work it is: 修行 pays 修为 for a fight, 杂役 pays 灵石 only; the model places each 修为 errand in its 回', () => {
   const all = [...content.quests, ...content.notices];
   assert.ok(all.length >= 18);
-  for (const q of all) {
+  // A 差事's fork (rules/errands.mjs errandNow): each path is the errand as it is played — its work, need and pay its own.
+  const played = q => (q.fork ? q.fork.paths.map(p => ({ ...p, id: `${q.id}/${p.id}`, need: [...(q.need ?? []), ...(p.need ?? [])] })) : [q]);
+  for (const q of all.flatMap(played)) {
+    // A path that is the choice alone (柳湾's 顺着哭声找): no play, so no work — and no 修为 (proposal-D § 2).
+    if (q.work == null && q.id.includes('/')) { assert.ok(!(q.grant?.units > 0) && !(q.grant?.progress > 0), `${q.id}: a path played by choice alone pays no 修为`); continue; }
     assert.ok(['cultivation', 'labor'].includes(q.work), `${q.id}: work is cultivation or labor`);
     const fights = (q.need ?? [{ kind: q.kind }]).some(n => ['subdue', 'tame'].includes(n.kind));
     if (q.work === 'labor') {

@@ -20,7 +20,7 @@ import { pick } from '../state.mjs';
 import { tierRank } from './arms.mjs';
 import { companionOf } from './companion.mjs';
 import { clone, refuse } from './core.mjs';
-import { itemOf, questDoneBefore, questOf } from './errands.mjs';
+import { itemOf, questDoneBefore, questNow } from './errands.mjs';
 import { keyInUse } from './travel.mjs';
 import { tierIndex } from './world.mjs';
 
@@ -56,7 +56,7 @@ function freeSlot(content, state, id) {
   if (companionOf(content)?.bell === id) return true;
   if (keyInUse(content, state, id)) return true;
   return Object.keys(state.quests ?? {}).some(q => !questDoneBefore(state, q)
-    && (questOf(content, q)?.need ?? []).some(n => n.kind === 'carry' && n.item === id));
+    && (questNow(content, state, q)?.need ?? []).some(n => n.kind === 'carry' && n.item === id));
 }
 
 /* What he wears is on him, not in the pouch (Hanli 11-03: 「已经佩戴或装备到身上的物品, 应该不占储物袋空间了」):

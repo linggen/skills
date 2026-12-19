@@ -12,7 +12,7 @@ import { spawnSync } from 'node:child_process';
 import { WORDS, ledgerChipHtml } from '../scripts/cards.js';
 import { loadContent } from '../scripts/content.mjs';
 import { fill, newState } from '../scripts/state.mjs';
-import { forLing, look, remember, resolve, writeLedger } from '../scripts/rules.mjs';
+import { forLing, look, remember, resolve, writeChoice } from '../scripts/rules.mjs';
 import { TO_WAIMEN, walk } from './prologue.mjs';
 import { huiLabel } from '../scripts/rules/hui.mjs';
 import { bookNo } from './book-num.mjs';
@@ -87,14 +87,14 @@ test('诺: kept or broken — by Remember or by an exit\'s `settles`; Look lists
   assert.equal(remember(kept.state, content, ctx(), { who: 'ahe', action: 'break' }).result.refused, 'no-promise', 'settled once');
   // an authored exit settles it too
   const t = structuredClone(s);
-  const wrote = writeLedger(content, t, { settles: [{ who: 'ban', kept: false }] }, ctx());
+  const wrote = writeChoice(content, t, { settles: [{ who: 'ban', kept: false }] }, ctx());
   assert.equal(wrote[0].kept, false);
   assert.equal(t.ledger.at(-1).kept, false);
 });
 
 test('an authored entry with `said: true` keeps the player\'s last typed line when it fits — never a tapped label', () => {
   const exit = { label: { zh: '收下鸡蛋', en: 'Take the egg' }, ledger: [{ who: 'ban', kind: '恩', what: { zh: '一个鸡蛋', en: 'An egg' }, said: true }] };
-  const with_ = words => { const s = atMasan(); writeLedger(content, s, exit, ctx(words)); return s.ledger.at(-1); };
+  const with_ = words => { const s = atMasan(); writeChoice(content, s, exit, ctx(words)); return s.ledger.at(-1); };
   assert.equal(with_(['谢谢你，阿禾']).said, '谢谢你，阿禾');
   assert.equal(with_(['收下鸡蛋']).said, undefined, 'the tap\'s own label');
   assert.equal(with_(['一'.repeat(31)]).said, undefined, 'too long: none rather than a cut');

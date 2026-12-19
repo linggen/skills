@@ -672,20 +672,24 @@ tools:
 
   - name: Quest
     description: >-
-      差事 — take, turn or drop an errand the world offers; never invent one
-      (guide `tasks`).
-    cmd: "bash $SKILL_DIR/scripts/run-js.sh $SKILL_DIR/scripts/rules.mjs quest --action={{action}} --id={{id}} --save={{session.save}} --for=ling"
+      差事 — take, turn or drop an errand the world offers, or choose its
+      fork's path in the player's words; never invent one (guide `tasks`).
+    cmd: "bash $SKILL_DIR/scripts/run-js.sh $SKILL_DIR/scripts/rules.mjs quest --action={{action}} --id={{id}} --path={{path}} --save={{session.save}} --for=ling"
     tier: edit
     reach: here
     args:
       action:
         type: string
         required: true
-        description: take, turn or drop.
+        description: take, turn, drop or choose.
       id:
         type: string
         required: true
         description: The errand's id, from `offers` or `book`.
+      path:
+        type: string
+        required: false
+        description: For choose — the fork's path id, from the book line's `fork.paths`.
 
   - name: Show
     description: >-

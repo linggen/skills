@@ -18,7 +18,7 @@ import { oweExit } from './tell.mjs';
 import { seenMet } from './examine.mjs';
 import { companionOf } from './companion.mjs';
 import { grantMemory } from './memories.mjs';
-import { writeLedger } from './ledger.mjs';
+import { addMark, writeChoice } from './ledger.mjs';
 import { comingOf, sideLine } from './hui.mjs';
 import { landProgress, overStones, pastCapSay, storyAllows, underCap } from './cap.mjs';
 import { entryGate, stageBrief, stageGate, stageSay } from './gates.mjs';
@@ -505,7 +505,7 @@ export function resolve(state, content, ctx, args) {
   // its line is said, nothing moves, and it is kept (`mark`) so the card
   // greys it out. Saved, like a riddle's miss.
   if (exit.snub) {
-    if (exit.mark) s.marks = [...new Set([...(s.marks ?? []), exit.mark])];
+    addMark(s, exit.mark);
     return { state: s, result: { ok: false, refused: 'snubbed', say: pick(exit.snub, lang), exit: exit.id } };
   }
   // A name the story gives (`names`: 饭桶) is taken only in words that hold
@@ -594,11 +594,6 @@ export function resolve(state, content, ctx, args) {
     const empty = spendStamina(content, s, ctx, 'toil', 1, exit.stamina);
     if (empty) return empty;
   }
-  if (exit.mark) {
-    s.marks = [...new Set([...(s.marks ?? []), exit.mark])];
-    // The day it was marked, once: a dated beat waits on it (`needs.day_after`).
-    s.mark_days = { [exit.mark]: dayKey(ctx.now), ...(s.mark_days ?? {}) };
-  }
   if (exit.next || exit.ends) {
     const empty = spendStamina(content, s, ctx, 'step', 1, staminaCost(content, 'step', 1, scene, exit));
     if (empty) return empty;
@@ -613,8 +608,9 @@ export function resolve(state, content, ctx, args) {
   if (exit.take?.bag) takeOne(s, exit.take.bag);
   // A few stones handed over (the outer court's 「公中」): a choice, never a price list.
   if (exit.take?.wealth) s.wealth = Math.max(0, s.wealth - exit.take.wealth);
-  // 恩仇簿 — the debts a choice writes down, good and bad (writeLedger).
-  const wrote = writeLedger(content, s, exit, ctx);
+  // What the choice leaves in the world — its mark (dated: a beat waits on the day, `needs.day_after`) and its 恩仇簿
+  // lines, good and bad — written where every choice's are (ledger.mjs writeChoice: a 差事's fork the same way).
+  const wrote = writeChoice(content, s, exit, ctx);
   // 银月 found in the story itself (prologue-v3 § 九): she walks with the player from here.
   const joined = exit.joins ? joinHer(content, s, ctx) : null;
   const rested = restHer(s, exit);

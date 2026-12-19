@@ -11,7 +11,7 @@
 // pays as the first (rules/playpay.mjs) — after today's undone 人间功课 is counted (it is worth ~7 boards).
 import { dayKey } from '../state.mjs';
 import { chorePlay, playGrant } from './playpay.mjs';
-import { questOf, taskOf } from './errands.mjs';
+import { questNow, taskOf } from './errands.mjs';
 import { gamesAt } from './rotation.mjs';
 import { strengthen } from './strengthen.mjs';
 import { allPlaces, sceneOf } from './world.mjs';
@@ -118,7 +118,7 @@ const NEXT = [
     const q = (k.book ?? []).find(b => !b.ready && !b.chore && b.where?.id === here(k));
     if (!q) return null;
     // A board it asks for, offered here: that board, one tap (修屋顶's 七巧).
-    const t = (questOf(c, q.id)?.need ?? []).map(n => n.task && (k.tasks ?? []).find(x => x.id === n.task && x.status === 'offered')).find(Boolean);
+    const t = (questNow(c, s, q.id)?.need ?? []).map(n => n.task && (k.tasks ?? []).find(x => x.id === n.task && x.status === 'offered')).find(Boolean);
     return t ? { kind: 'board', id: t.id, title: t.title, for: q.title } : { kind: 'errand', id: q.id, title: q.title };
   },
   // Standing in the gated scene (its ways held, at its own place): the gate's own errand to take before a practice board
