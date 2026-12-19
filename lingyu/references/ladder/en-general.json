@@ -355,7 +355,32 @@
             "If you're free",
             "I'll call you"
           ],
-          "check": "Tell me what you'll do this weekend if the weather is good and if it rains."
+          "check": "Tell me what you'll do this weekend if the weather is good and if it rains.",
+          "scene": {
+            "place": "a bus stop on Friday evening",
+            "people": ["Maya", "Kevin"],
+            "task": "make picnic plans for sun or rain"
+          },
+          "dialogue": [
+            {"who": "Maya", "text": "Are we still having a picnic tomorrow?"},
+            {"who": "Kevin", "text": "Yes! If it's sunny, we'll meet at the park."},
+            {"who": "Maya", "text": "What if it rains?"},
+            {"who": "Kevin", "text": "If it rains, we'll eat at my place."},
+            {"who": "Maya", "text": "Great. If I have time, I'll make sandwiches."},
+            {"who": "Kevin", "text": "I'll bring fruit if I find peaches."},
+            {"who": "Maya", "text": "I'll call you if the weather changes."}
+          ],
+          "practice": {
+            "repeat": ["If it's sunny, we'll meet at the park.", "I'll call you if it rains."],
+            "swap": ["If it rains, we'll stay home. Swap in: If it rains, we'll eat inside; watch a movie."],
+            "spot": [{"said": "If it will rain, we'll eat inside.", "better": "If it rains, we'll eat inside."}],
+            "translate": [
+              {"zh": "如果天气晴朗，我们就在公园见。", "en": "If it's sunny, we'll meet at the park."},
+              {"zh": "如果我有时间，我会做三明治。", "en": "If I have time, I'll make sandwiches."}
+            ],
+            "questions": ["What will you do if it rains this weekend?", "Who will you call if plans change?"]
+          },
+          "game": ["Plan B: name a problem; say what you'll do.", "Chain: If it's sunny, I'll...; add a result."]
         },
         {
           "id": "b1-05",
@@ -387,7 +412,36 @@
             "You should take a break",
             "I have to finish this"
           ],
-          "check": "Tell me what you have to do tomorrow and give a friend one piece of advice."
+          "check": "Tell me what you have to do tomorrow and give a friend one piece of advice.",
+          "scene": {
+            "place": "a supermarket after work",
+            "people": ["Ana", "Kevin"],
+            "task": "shop for dinner and give each other advice"
+          },
+          "dialogue": [
+            {"who": "Ana", "text": "I have to buy dinner, but I'm so tired."},
+            {"who": "Kevin", "text": "You should take a break before you cook."},
+            {"who": "Ana", "text": "Good idea. What should I make?"},
+            {"who": "Kevin", "text": "You should try the vegetable soup here."},
+            {"who": "Ana", "text": "That looks good. I have to get bread, too."},
+            {"who": "Kevin", "text": "I must remember to buy milk for breakfast."},
+            {"who": "Ana", "text": "It's over there, next to the yogurt."}
+          ],
+          "practice": {
+            "repeat": ["I have to buy dinner.", "You should take a break."],
+            "swap": ["I have to buy bread. Swap in: I have to buy milk; get vegetables."],
+            "spot": [{"said": "You should to take a break.", "better": "You should take a break."}],
+            "translate": [
+              {"zh": "我得买晚饭。", "en": "I have to buy dinner."},
+              {"zh": "你应该休息一下。", "en": "You should take a break."}
+            ],
+            "questions": ["What do you have to do tomorrow?", "What should a tired friend do?"]
+          },
+          "game": ["Advice desk: I have a problem; tell me what I should do.", "Busy day: name three things you have to do."],
+          "source": {
+            "by": "Voice of America, Let's Learn English Level 1, Lesson 44: Making Healthy Choices (scene and topic)",
+            "url": "https://learningenglish.voanews.com/a/lets-learn-english-lesson-44-making-healthy-choices/3688552.html"
+          }
         },
         {
           "id": "b1-06",
@@ -419,7 +473,36 @@
             "I like this one better",
             "It's the fastest way"
           ],
-          "check": "Compare two ways you travel and say which is the best for your daily life."
+          "check": "Compare two ways you travel and say which is the best for your daily life.",
+          "scene": {
+            "place": "an office break room",
+            "people": ["Dan", "Priya"],
+            "task": "compare ways to get to work"
+          },
+          "dialogue": [
+            {"who": "Dan", "text": "How do you get to work, Priya?"},
+            {"who": "Priya", "text": "I usually take the bus, but I'm trying the train."},
+            {"who": "Dan", "text": "Is the train faster than the bus?"},
+            {"who": "Priya", "text": "Yes, and it's more comfortable, but it costs more."},
+            {"who": "Dan", "text": "I ride my bike. It's cheaper than both."},
+            {"who": "Priya", "text": "Which is the best way to get here in winter?"},
+            {"who": "Dan", "text": "The train is best when it snows."}
+          ],
+          "practice": {
+            "repeat": ["The train is faster than the bus.", "The train is the best choice in winter."],
+            "swap": ["The train is faster. Swap in: The train is cheaper; more comfortable."],
+            "spot": [{"said": "The train is more faster than the bus.", "better": "The train is faster than the bus."}],
+            "translate": [
+              {"zh": "火车比公共汽车快。", "en": "The train is faster than the bus."},
+              {"zh": "冬天火车是最好的选择。", "en": "The train is the best choice in winter."}
+            ],
+            "questions": ["Is walking faster than the bus near you?", "What's the best way to get to work or school?"]
+          },
+          "game": ["Compare two ways to travel.", "Best of three: pick the best way across town."],
+          "source": {
+            "by": "Voice of America, Let's Learn English Level 1, Lesson 31: Take Me Out to the Ball Game (topic: comparing transport)",
+            "url": "https://learningenglish.voanews.com/a/lets-learn-english-lesson-31-take-me-out-to-the-ball-game/3535235.html"
+          }
         },
         {
           "id": "b1-07",
@@ -451,7 +534,36 @@
             "I wonder whether",
             "Do you know what time"
           ],
-          "check": "Ask politely about the opening time and location of a place you want to visit."
+          "check": "Ask politely about the opening time and location of a place you want to visit.",
+          "scene": {
+            "place": "a neighborhood library desk",
+            "people": ["Jo", "Ben"],
+            "task": "ask for directions and opening times"
+          },
+          "dialogue": [
+            {"who": "Jo", "text": "Excuse me, could you tell me where the community center is?"},
+            {"who": "Ben", "text": "Sure. It's across the street, next to the bank."},
+            {"who": "Jo", "text": "Thanks. Do you know what time it opens?"},
+            {"who": "Ben", "text": "It opens at nine on weekdays."},
+            {"who": "Jo", "text": "Do you know if it's open on Saturdays?"},
+            {"who": "Ben", "text": "Yes, it opens at ten on Saturdays."},
+            {"who": "Jo", "text": "Perfect. Thanks for your help!"}
+          ],
+          "practice": {
+            "repeat": ["Could you tell me where the center is?", "Do you know if it's open on Saturdays?"],
+            "swap": ["Do you know where the bank is? Swap in: the park; the station."],
+            "spot": [{"said": "Do you know what time does it open?", "better": "Do you know what time it opens?"}],
+            "translate": [
+              {"zh": "你能告诉我社区中心在哪里吗？", "en": "Could you tell me where the community center is?"},
+              {"zh": "你知道它星期六开门吗？", "en": "Do you know if it's open on Saturdays?"}
+            ],
+            "questions": ["Ask where the bank is.", "Ask if a store is open today."]
+          },
+          "game": ["Information desk: ask where a place is and when it opens.", "Make it polite: change my direct question."],
+          "source": {
+            "by": "Voice of America, Let's Learn English Level 1, Lesson 10 (topic: directions)",
+            "url": "https://learningenglish.voanews.com/a/lets-learn-english-level-1-lesson-10/5181810.html"
+          }
         },
         {
           "id": "b1-08",
@@ -483,7 +595,36 @@
             "enough money",
             "enough food"
           ],
-          "check": "Describe what you have enough of and what you need more of for a meal or trip."
+          "check": "Describe what you have enough of and what you need more of for a meal or trip.",
+          "scene": {
+            "place": "a kitchen before friends come for dinner",
+            "people": ["Carla", "Sam"],
+            "task": "check whether there is enough food for dinner"
+          },
+          "dialogue": [
+            {"who": "Carla", "text": "Do we have enough food for dinner?"},
+            {"who": "Sam", "text": "We have a few tomatoes and enough pasta."},
+            {"who": "Carla", "text": "How much cheese do we have?"},
+            {"who": "Sam", "text": "Just a little. We don't have much milk, either."},
+            {"who": "Carla", "text": "We need more cheese, then. How many guests are coming?"},
+            {"who": "Sam", "text": "Four. We have enough plates for everyone."},
+            {"who": "Carla", "text": "Great. I'll get the cheese on my way home."}
+          ],
+          "practice": {
+            "repeat": ["We have a few tomatoes.", "We don't have much milk."],
+            "swap": ["We have a few tomatoes. Swap in: We have a few carrots; onions."],
+            "spot": [{"said": "We don't have many milk.", "better": "We don't have much milk."}],
+            "translate": [
+              {"zh": "我们有几个西红柿。", "en": "We have a few tomatoes."},
+              {"zh": "我们有足够的盘子。", "en": "We have enough plates."}
+            ],
+            "questions": ["What do you have enough of for dinner?", "What do you need a little more of?"]
+          },
+          "game": ["Dinner check: name an ingredient; say if we have enough.", "Shopping list: name a few things and a little of something else."],
+          "source": {
+            "by": "Voice of America, Let's Learn English Level 1, Lesson 35: Let's Make Dinner! (scene and topic)",
+            "url": "https://learningenglish.voanews.com/a/lets-learn-english-lesson-35-lets-make-dinner/3571922.html"
+          }
         }
       ]
     },

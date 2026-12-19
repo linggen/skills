@@ -14,8 +14,8 @@ function text(value, max = Infinity) {
   assert.ok(value.trim() && value.length <= max, `${value} (maximum ${max} characters)`);
 }
 
-// A unit's life (scene, dialogue, practice, game, source) is optional, all of it or none: B2 and C1 units are taught from their point alone.
-const LIFE_KEYS = ' scene dialogue practice game source';
+// A unit's life is optional; its source is included only when a fitting VOA lesson has been checked.
+const LIFE_KEYS = ' scene dialogue practice game';
 const has = (unit, key) => Object.prototype.hasOwnProperty.call(unit, key);
 const strings = (list, from, to, max) => {
   assert.ok(Array.isArray(list) && list.length >= from && list.length <= to, `${from} to ${to} items: ${JSON.stringify(list)}`);
@@ -28,6 +28,11 @@ const POINT_MARKERS = {
   'b1-01': /\b(I've|You've|Have you|have you|has)\b|\b(saw|stayed|started)\b/,
   'b1-02': /\b(was|were|wasn't|weren't)\b\s+(\w+\s+)?\w+ing\b/,
   'b1-03': /\bgoing to\b|\b(I'll|we'll|you'll)\b/,
+  'b1-04': /\bif\b/i,
+  'b1-05': /\b(have to|must|should)\b/,
+  'b1-06': /\b(faster|cheaper|more comfortable|best)\b/,
+  'b1-07': /\b(could you tell me|do you know)\b/i,
+  'b1-08': /\b(a few|a little|much|many|enough)\b/,
 };
 // The unit's own VOA lesson: our dialogue is written for the scene and topic of a "Let's Learn English" lesson (public domain); the
 // credit and the page are kept. Never another site (AP and others are copyrighted).
@@ -59,11 +64,13 @@ function life(unit) {
   for (const item of practice.translate) { keys(item, 'zh en'); text(item.zh, 40); text(item.en, 70); assert.match(item.zh, CHINESE, 'a Chinese prompt'); assert.doesNotMatch(item.en, CHINESE); }
   strings(practice.questions, 2, 3, 80);
   strings(game, 2, 3, 80);
-  keys(source, 'by url');
-  assert.match(source.by, /Voice of America/);
-  const url = new URL(source.url);
-  assert.equal(url.protocol, 'https:');
-  assert.equal(url.hostname, VOA_HOST);
+  if (source) {
+    keys(source, 'by url');
+    assert.match(source.by, /Voice of America/);
+    const url = new URL(source.url);
+    assert.equal(url.protocol, 'https:');
+    assert.equal(url.hostname, VOA_HOST);
+  }
   assert.ok(lifeLines(unit).join('\n').length <= LIFE_CHARS, `${unit.id}: its life is told in ${LIFE_CHARS} characters at most (the lesson's text must fit the engine's limit; tests/live.test.mjs)`);
 }
 
@@ -130,7 +137,7 @@ for (const [name, ladder] of Object.entries(ladders)) test(`ladder shape: ${name
     text(band.can_do);
     assert.ok(Array.isArray(band.units) && band.units.length);
     for (const unit of band.units) {
-      keys(unit, 'id can_do point phrases check' + (has(unit, 'scene') ? LIFE_KEYS : '') + (has(unit, 'mock') ? ' mock' : ''));
+      keys(unit, 'id can_do point phrases check' + (has(unit, 'scene') ? LIFE_KEYS + (has(unit, 'source') ? ' source' : '') : '') + (has(unit, 'mock') ? ' mock' : ''));
       assert.ok(!(has(unit, 'scene') && has(unit, 'mock')), 'a unit is a scene or a mock test');
       assert.ok(!has(unit, 'mock') || has(ladder, 'lesson'), 'a mock unit is in a track with a lesson of its own');
       assert.match(unit.id, new RegExp(`^${band.band.toLowerCase()}-[0-9]+$`));
