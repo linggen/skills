@@ -86,10 +86,10 @@ test('a mark or a grade splits saves only while a chapter ahead reads it: a prol
 
 // Code: each file that reads a save's marks or grades (`state.marks`, `mark_days`, `s.grades`, the page's `look.marks`), and how often.
 const MARK_READERS = {
-  'rules/core.mjs': [11, 'THE check (needs.grade, needs.mark, needs.no_mark, needs.day_after) and the writes (exit.mark, its day)'],
-  'rules/errands.mjs': [1, 'the chapter goal\'s countdown words (goal.eve\'s day): words'],
-  'rules/tasks.mjs': [4, 'writes: a board\'s grade and the mark its task names for it'],
-  'rules/examine.mjs': [2, 'writes: a finding\'s mark'],
+  'rules/core.mjs': [5, 'THE check (needs.grade, needs.mark, needs.no_mark, needs.day_after); its writes go through ledger.mjs'],
+  'rules/errands.mjs': [2, 'the chapter goal\'s countdown words (goal.eve\'s day): words; a 差事 fork\'s chosen path (chosenPath): the errand\'s steps, never an exit'],
+  'rules/tasks.mjs': [2, 'writes: a board\'s grade (its mark goes through ledger.mjs)'],
+  'rules/ledger.mjs': [4, 'THE writer of marks and their days (addMark, writeChoice): exits, snubs, findings, task marks, fork paths'],
   'rules/look.mjs': [5, 'shows what core.mjs decides: an exit\'s once/snub mark, a button\'s needs, a level\'s hints (words), the page\'s copy'],
   'rules/health.mjs': [5, 'the health check: why core.mjs refuses an exit (a report, not a road)'],
   'rules/cards.mjs': [1, 'a fight\'s 望气 level from a held mark (game.sight): the fight, never which exit; the explorer plays fights by policy'],
