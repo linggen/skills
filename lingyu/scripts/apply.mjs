@@ -304,11 +304,26 @@ function tracksOf(ctx, log, language) {
   return own.length > 1 ? own.map(l => ({ track: l.track, title: l.title, title_zh: l.title_zh, chosen: l.track === chosen })) : [];
 }
 
-function courseLessonOf(ladder, position, openTalk, records, level, plan) {
-  const card = courseUnit(ladder, openTalk?.aim?.unit);
+// A unit's recording (its ladder's `listen`, scripts/ladder-files.mjs) when THIS device holds the file, else null: the one place that
+// decides whether a lesson has its listening step (live.mjs listeningOf). `held`: the files the device says it holds (env `held`: the
+// Mac's door asks the engine's store, store.mjs heldFiles; the phone its own). Not held yet: no step, and the lesson goes on without it.
+export function listenOf(ladder, unitId, held) {
+  const clip = ladder && ladder.listen ? ladder.listen[unitId] : null;
+  if (!clip || !held.includes(clip.file)) return null;
+  return { file: clip.file, title: clip.title, credit: clip.credit, seconds: clip.seconds };
+}
+
+// A unit as a card tells it, with its recording when held (listenOf).
+function heldCard(ladder, unitCard, held) {
+  const listen = unitCard && listenOf(ladder, unitCard.unit.id, held);
+  return listen ? { ...unitCard, listen } : unitCard;
+}
+
+function courseLessonOf(ladder, position, openTalk, records, level, plan, held) {
+  const card = heldCard(ladder, courseUnit(ladder, openTalk?.aim?.unit), held);
   if (!card) return null;
   const prior = courseUnit(ladder, position?.last);
-  const then = courseUnit(ladder, openTalk?.aim?.then);
+  const then = heldCard(ladder, courseUnit(ladder, openTalk?.aim?.then), held);
   const weak = reviewWeakPoint(records, ladder.language);
   const quote = weak?.quote;
   const band = ladder.bands.find(b => b.band === card.band);
@@ -399,7 +414,7 @@ function teacherPictureOf(w) {
   const { v, shared, ladder } = pictureOf(w);
   const opts = { utcOffsetMinutes: w.ctx.utcOffsetMinutes, position: shared.course };
   const free = isFree(w.openTalk);
-  const card = hasAim(shared.stage) && !free ? courseLessonOf(ladder, shared.course, w.openTalk, w.log, v.level[ladder?.language], v.plan) : null;
+  const card = hasAim(shared.stage) && !free ? courseLessonOf(ladder, shared.course, w.openTalk, w.log, v.level[ladder?.language], v.plan, w.ctx.held || []) : null;
   const weaknesses = v.weaknesses.map(x => ({ language: x.language, key: x.key, label: x.label, nature: x.nature, count: x.count, trend: x.trend, last_seen: x.last_seen, quotes: x.quotes.slice(-LOOK_QUOTES) }));
   // What the teacher may hold the student to: only in a lesson that has an aim (a first meeting or a first review has no record to hold anyone to).
   const record = hasAim(shared.stage) ? onRecord(w.log, w.ctx.now, opts) : null;

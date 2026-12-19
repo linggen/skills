@@ -637,7 +637,11 @@ test('LOCK: however long the student\'s own texts are, every lesson\'s text is o
     for (const stage of STAGES) take(language + ' ' + stage, { ...LOOK, stage, course_lesson: undefined }, stage, language, []);
     for (const ladder of Object.values(shipped.ladders).filter(l => l.language === language)) for (const { band, units } of ladder.bands) units.forEach((unit, i) => {
       const review = { last_point: long(60), last_result: 'partly', weak_point: { label: long(160), said: long(4000), better: long(4000), asked: false } };
-      take(language + ' course ' + unit.id, { ...LOOK, stage: 'lesson', course_lesson: { band, number: i + 1, total: units.length, done: i, unit, then: units[i + 1] ? { unit: units[i + 1], band, number: i + 2, total: units.length } : undefined, review } }, 'lesson', language, [unit.point.rule, unit.check, ...unit.phrases]);
+      // A unit with its recording held carries the listening step's line (apply.mjs listenOf puts it on the card): the longest case.
+      const next = units[i + 1];
+      const clip = id => (ladder.listen || {})[id];
+      const card = { band, number: i + 1, total: units.length, done: i, unit, ...(clip(unit.id) ? { listen: clip(unit.id) } : {}), then: next ? { unit: next, band, number: i + 2, total: units.length, ...(clip(next.id) ? { listen: clip(next.id) } : {}) } : undefined, review };
+      take(language + ' course ' + unit.id, { ...LOOK, stage: 'lesson', course_lesson: card }, 'lesson', language, [unit.point.rule, unit.check, ...unit.phrases, ...(clip(unit.id) ? ['After teaching, call play_recording.'] : [])]);
     });
   }
   t.diagnostic('Longest lesson texts, the student\'s texts at their longest: ' + Object.entries(longest).map(([k, n]) => k + ' ' + n).join(', '));

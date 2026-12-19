@@ -10,7 +10,9 @@
 //
 //   state    { lines, records, openTalk, tries, guided, sync }   `lines` are the log's lines (one verb's records
 //            each); `records` all of them in a row. openState and applyChanges keep the two in step.
-//   env      { now, device, utcOffsetMinutes, language, sessionId, tail, chats, hearing?, keepsNoTalk? }
+//   env      { now, device, utcOffsetMinutes, language, sessionId, tail, chats, hearing?, keepsNoTalk?, held? }
+//            held: the recordings this device holds, by skill path (audio/<ladder>/<unit>.mp3): a lesson has its listening step only
+//            when the unit's is among them (apply.mjs listenOf). Absent: none held
 //            keepsNoTalk: true on a device that keeps no rows of a spoken talk (the phone): a Resume hands it the talk so far
 //            hearing: what this device's own recogniser is, one of the core's LINE_SOURCES (the Mac's is `device`, the
 //            default; a phone says `phone`): the source of every chat row the engine marked `heard`
@@ -28,7 +30,7 @@
 // and store.mjs keep only files, the lock and the process's arguments. Only apply.mjs reaches the core.
 import { apply, chatsToRead, heardSrcOf, isChatId, isSaveName, recordProblem } from './apply.mjs';
 import { talkIsFound } from './transcript.mjs';
-import { instructionFor, voiceTools, nextUnit, talkSoFarText } from './live.mjs';
+import { instructionFor, voiceTools, nextUnit, talkSoFarText, listeningOf } from './live.mjs';
 
 const has = (object, key) => Object.prototype.hasOwnProperty.call(object, key);
 
@@ -182,9 +184,16 @@ function withGuides(verb, reply, shipped, keepsNoTalk) {
     reply.tools = voiceTools(look); // the voice model's, as the service takes them: a page or a phone passes them on unread
     const next = nextUnit(look);
     if (next) reply.next_unit = next; // what her call of next_unit is answered with, and the board's new heading
+    const listening = listeningOf(look);
+    if (listening) reply.listening = listening; // the clip a page or a phone plays when she calls play_recording, and what she is told
     return;
   }
   if (verb !== 'look' || !reply.ok) return;
+  // The listening step is a spoken lesson's (a page or a phone plays it): the typed teacher is not told of a recording she cannot play.
+  if (reply.course_lesson) {
+    delete reply.course_lesson.listen;
+    if (reply.course_lesson.then) delete reply.course_lesson.then.listen;
+  }
   if (reply.guide_due) reply.guide = personaOf(shipped) + '\n\n' + stageGuide(reply.stage, shipped, reply.course_lesson, reply.free_talk);
   else reply.guide_kept = true;
   delete reply.guide_due;
@@ -208,6 +217,7 @@ export function call(verb, flags, state, env, shipped) {
     sessionId: isChatId(env.sessionId) ? env.sessionId : null,
     chats: env.chats || {},
     heardSrc: heardSrcOf(env.hearing),
+    held: Array.isArray(env.held) ? env.held.filter(f => typeof f === 'string') : [],
   };
   const result = apply(verb, flags, state, ctx);
   withGuides(verb, result.reply, shipped, env.keepsNoTalk === true);

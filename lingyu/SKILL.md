@@ -18,7 +18,7 @@ queue: after-turn
 # A spoken lesson: the tools her voice keeps, answered at once by the page with no words around them (the board, the lesson's turns).
 # Everything else of hers goes to her text side. tests/live-seat.test.mjs holds the list equal to scripts/live.mjs PAGE_TOOLS.
 live:
-  instant: [write_board, start_lesson, lesson_over, next_unit]
+  instant: [write_board, start_lesson, lesson_over, next_unit, play_recording]
 session-params:
   save:
     pattern: "[a-z0-9][a-z0-9_-]{0,31}"
@@ -32,6 +32,8 @@ app:
   allow: [microphone]
   width: 1200
   height: 860
+  # The units' VOA recordings (tools/voa-audio.mjs): not in the app, fetched after install by content hash, one pack per unit.
+  assets: assets.json
 permission:
   paths:
     - { path: ~/.linggen/skills/lingyu, mode: edit }

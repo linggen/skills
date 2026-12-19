@@ -14,7 +14,7 @@
 // LINGYU_UTC_OFFSET (minutes east of UTC); LINGGEN_LANGUAGE and LINGGEN_SESSION_ID (the chat that made
 // the call) come from the engine.
 import { call, checkEntry, chatRequests, answered } from './lesson.mjs';
-import { filesOf, withLock, readState, readChat, readShipped, deviceOf, randomTail, commit } from './store.mjs';
+import { filesOf, withLock, readState, readChat, readShipped, deviceOf, randomTail, commit, heldFiles } from './store.mjs';
 
 const out = reply => process.stdout.write(JSON.stringify(reply) + '\n');
 const stop = (path, why) => out({ ok: false, refused: [{ path, why }] });
@@ -56,6 +56,7 @@ function run(verb, flags, env, files, shipped) {
     sessionId: env.LINGGEN_SESSION_ID,
     tail: randomTail,
     chats,
+    held: heldFiles(env),
   }, shipped);
   if (result.fault) process.stderr.write('lingyu door: ' + result.fault + '\n');
   commit(files, result.changes);

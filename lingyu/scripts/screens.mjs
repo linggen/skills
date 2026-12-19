@@ -260,8 +260,17 @@ function liveBar(model, ctx, lv) {
   const typing = model.typing && lv.state === 'live' ? '<form class="inbar typing" data-form="say" autocomplete="off"><input class="say-input" name="say" type="text" value="' + e(model.draft) + '" placeholder="' + e(ctx.t('talk.placeholder.type')) + '" aria-label="' + e(ctx.t('talk.placeholder.type')) + '">' +
     '<button type="submit" class="send" aria-label="' + e(ctx.t('talk.send')) + '">' + SEND_ICON + '</button></form>' : '';
   const lesson = toLesson(model, ctx);
-  return typing + '<div class="inbar live-bar">' + mark + mic + '<span class="spacer"></span>' + voice + fold('captions', CAPTIONS_ICON, 'room.captions', model.captions === true) + fold('typing', TYPE_ICON, 'room.typing', model.typing === true) + lesson + toggle +
+  return typing + listenCard(ctx, lv) + '<div class="inbar live-bar">' + mark + mic + '<span class="spacer"></span>' + voice + fold('captions', CAPTIONS_ICON, 'room.captions', model.captions === true) + fold('typing', TYPE_ICON, 'room.typing', model.typing === true) + lesson + toggle +
     K.button('end', K.L(ending ? 'talk.ending' : endKey(model)), { cls: 'end', disabled: ending }) + '</div>' + picking + liveNotes(model, ctx, lv);
+}
+
+// The listening step: the recording that plays, its credit (VOA's, always shown), and Stop; Play when the browser would not start it alone.
+function listenCard(ctx, lv) {
+  const K = kit(ctx);
+  const l = lv.listening;
+  if (!l) return '';
+  return '<div class="bar-note listen-card" role="group"><b>' + e(l.title) + '</b><span class="credit">' + e(l.credit) + '</span>' +
+    (l.blocked ? K.button('listen-play', K.L('live.listen.play'), { cls: 'primary' }) : '') + K.button('listen-stop', K.L('live.listen.stop')) + '</div>';
 }
 
 // The microphones this browser offers, by its own names; the one listening is marked. Picking one switches at once.

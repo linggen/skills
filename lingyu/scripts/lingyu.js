@@ -553,6 +553,8 @@ const actions = {
     if (liveTalk) void liveTalk.useMicrophone(el.dataset.id);
   },
   'live-resume': () => { if (liveTalk) liveTalk.resume(); },
+  'listen-play': () => { if (liveTalk) liveTalk.playRecording(); },
+  'listen-stop': () => { if (liveTalk) liveTalk.stopRecording(); },
   'live-again': () => { if (liveTalk) void liveTalk.again(); },
   end: () => endTalk(),
   retry: () => { state.notice = null; startReview('retry'); },

@@ -1,0 +1,48 @@
+{
+  "clips": {
+    "b1-01": {
+      "file": "audio/en-general/b1-01.mp3",
+      "title": "Let's Learn English Level 2, Lesson 11: The Big Snow",
+      "credit": "Audio: Voice of America, Let's Learn English Level 2, Lesson 11: The Big Snow. Public domain.",
+      "page": "https://learningenglish.voanews.com/a/lets-learn-english-level-2-lesson-11-the-big-snow/4102755.html",
+      "from": "https://voa-audio.voanews.eu/vle/2017/11/21/0117495a-4165-48c3-8972-61491413ad7a.mp3",
+      "seconds": 267
+    },
+    "b1-02": {
+      "file": "audio/en-general/b1-02.mp3",
+      "title": "Let's Learn English Level 2, Lesson 12: Run! Bees!",
+      "credit": "Audio: Voice of America, Let's Learn English Level 2, Lesson 12: Run! Bees! Public domain.",
+      "page": "https://learningenglish.voanews.com/a/lets-learn-english-level-2-lesson-12-run-bees/4139015.html",
+      "from": "https://voa-audio.voanews.eu/vle/2017/11/28/260c25bd-1773-42d0-8b8a-54924d27427c.mp3",
+      "seconds": 258
+    },
+    "b1-05": {
+      "file": "audio/en-general/b1-05.mp3",
+      "title": "Let's Learn English Level 1, Lesson 44: Making Healthy Choices",
+      "credit": "Audio: Voice of America, Let's Learn English Level 1, Lesson 44: Making Healthy Choices. Public domain.",
+      "page": "https://learningenglish.voanews.com/a/lets-learn-english-lesson-44-making-healthy-choices/3688552.html",
+      "from": "https://voa-audio.voanews.eu/vle/2017/01/30/e8edcdf8-a252-41eb-af50-d1337bbb614f.mp3",
+      "seconds": 214
+    },
+    "b1-06": {
+      "file": "audio/en-general/b1-06.mp3",
+      "title": "Let's Learn English Level 1, Lesson 31: Take Me Out to the Ball Game",
+      "credit": "Audio: Voice of America, Let's Learn English Level 1, Lesson 31: Take Me Out to the Ball Game. Public domain.",
+      "page": "https://learningenglish.voanews.com/a/lets-learn-english-lesson-31-take-me-out-to-the-ball-game/3535235.html",
+      "from": "https://voa-audio.voanews.eu/vle/2016/10/06/81890cf1-5a16-4426-87db-fdb240c750cc.mp3",
+      "seconds": 210
+    },
+    "b1-08": {
+      "file": "audio/en-general/b1-08.mp3",
+      "title": "Let's Learn English Level 1, Lesson 35: Let's Make Dinner!",
+      "credit": "Audio: Voice of America, Let's Learn English Level 1, Lesson 35: Let's Make Dinner! Public domain.",
+      "page": "https://learningenglish.voanews.com/a/lets-learn-english-lesson-35-lets-make-dinner/3571922.html",
+      "from": "https://voa-audio.voanews.eu/vle/2016/11/02/0c67a47c-b66d-4d36-85f5-41dca2d12bde.mp3",
+      "seconds": 167
+    }
+  },
+  "none": {
+    "b1-03": "the page links no MP3",
+    "b1-07": "the page links no MP3"
+  }
+}

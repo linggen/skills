@@ -42,6 +42,24 @@ const sessionsRoot = env => (env.LINGYU_HOME
   ? path.join(path.resolve(env.LINGYU_HOME), 'sessions')
   : path.join(env.LINGGEN_HOME || path.join(os.homedir(), '.linggen'), 'sessions'));
 
+// THE RECORDINGS THIS MAC HOLDS (lesson.mjs env `held`), by skill path: a file of assets.json the skill folder holds (an install from the
+// repo), or the engine's fetched copy of it. Where the engine keeps that is the engine's asset-pack-spec.md (engine repo, "Store path"):
+// <linggen home>/assets/sha256/<sha256>.<ext>, the extension as written when it is 1 to 8 letters or digits; a test's LINGYU_HOME stands
+// for the linggen home. Read only: the engine fetches, checks and keeps them; a file not held yet is simply not here.
+const objectName = file => {
+  const ext = path.extname(file.path).slice(1);
+  return /^[A-Za-z0-9]{1,8}$/.test(ext) ? file.sha256 + '.' + ext : file.sha256;
+};
+export function heldFiles(env) {
+  let manifest;
+  try { manifest = JSON.parse(fs.readFileSync(path.join(codeRoot, 'assets.json'), 'utf8')); } catch { return []; }
+  const home = env.LINGYU_HOME ? path.resolve(env.LINGYU_HOME) : env.LINGGEN_HOME || path.join(os.homedir(), '.linggen');
+  const store = path.join(home, 'assets', 'sha256');
+  return (Array.isArray(manifest.files) ? manifest.files : [])
+    .filter(f => fs.existsSync(path.join(codeRoot, f.path)) || fs.existsSync(path.join(store, objectName(f))))
+    .map(f => f.path);
+}
+
 // The files of one save. `save` is '' for the student's own, else a name apply.isSaveName accepted.
 const questPaths = new WeakMap();
 export function filesOf(env, save) {

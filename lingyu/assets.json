@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "base": "https://assets.linggen.dev/a/",
+  "files": [
+    {
+      "path": "audio/en-general/b1-01.mp3",
+      "sha256": "5448df87ed8f69da5e0161474bcaefedd747f8d00682ecde91fab93f5577cba7",
+      "size": 2137942,
+      "pack": "b1-01",
+      "order": 10
+    },
+    {
+      "path": "audio/en-general/b1-02.mp3",
+      "sha256": "b28d7a949a38f73daea8f896c99481c58de2d7e339c9c5b875faccc2a1d7e6c0",
+      "size": 2064799,
+      "pack": "b1-02",
+      "order": 20
+    },
+    {
+      "path": "audio/en-general/b1-05.mp3",
+      "sha256": "98cee757675f6dcaef2c421e097643a08e2e5a0877f429df31bf9771e5c4fefd",
+      "size": 1713561,
+      "pack": "b1-05",
+      "order": 50
+    },
+    {
+      "path": "audio/en-general/b1-06.mp3",
+      "sha256": "74ab8891d1e8c754b6fbff8d5b5e11003e668caa2b4d318949e1ae5167ae9e05",
+      "size": 1679404,
+      "pack": "b1-06",
+      "order": 60
+    },
+    {
+      "path": "audio/en-general/b1-08.mp3",
+      "sha256": "332514d5145ef9b3b79815921e3c671087b5aa886c32ca7069b06b91e1ce4b3a",
+      "size": 1333641,
+      "pack": "b1-08",
+      "order": 80
+    }
+  ]
+}

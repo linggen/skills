@@ -140,7 +140,7 @@ test('Mac and phone load the same declared ladders, including the English genera
 });
 
 for (const [name, ladder] of Object.entries(ladders)) test(`ladder shape: ${name}.json`, () => {
-  keys(ladder, 'language track title title_zh bands' + (has(ladder, 'lesson') ? ' lesson' : ''));
+  keys(ladder, 'language track title title_zh bands' + (has(ladder, 'lesson') ? ' lesson' : '') + (has(ladder, 'listen') ? ' listen' : ''));
   if (has(ladder, 'lesson')) lessonShape(ladder);
   for (const key of ['language', 'track']) assert.match(ladder[key], /^[a-z][a-z0-9-]*$/);
   assert.equal(name, `${ladder.language}-${ladder.track}`);
@@ -158,6 +158,8 @@ for (const [name, ladder] of Object.entries(ladders)) test(`ladder shape: ${name
     assert.ok(Array.isArray(band.units) && band.units.length);
     for (const unit of band.units) {
       keys(unit, 'id can_do point phrases check' + (has(unit, 'scene') ? LIFE_KEYS + (has(unit, 'source') ? ' source' : '') : '') + (has(unit, 'mock') ? ' mock' : ''));
+      // `listen`: the units' VOA recordings (references/listen/, tests/listen.test.mjs holds their shape), only beside a checked source.
+      assert.ok(!(ladder.listen && ladder.listen[unit.id]) || has(unit, 'source'), `${unit.id}: a recording only for a unit with a checked source`);
       assert.ok(!(has(unit, 'scene') && has(unit, 'mock')), 'a unit is a scene or a mock test');
       assert.ok(!has(unit, 'mock') || has(ladder, 'lesson'), 'a mock unit is in a track with a lesson of its own');
       assert.match(unit.id, new RegExp(`^${band.band.toLowerCase()}-[0-9]+$`));

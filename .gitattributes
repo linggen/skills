@@ -12,3 +12,7 @@ lingjing/worlds/jiuding/art/games/shouqiang export-ignore
 lingjing/worlds/jiuding/art/games/shoulu export-ignore
 lingjing/worlds/jiuding/art/games/sadoushou export-ignore
 lingjing/worlds/jiuding/art/games/zhazhai export-ignore
+
+# Lingyu: the units' VOA recordings (lingyu/tools/voa-audio.mjs). In the repository as 灵境's art is; not in any install: the engine
+# fetches them by content hash after install (lingyu/assets.json), and a lesson without its unit's recording yet has no listening step.
+lingyu/audio export-ignore

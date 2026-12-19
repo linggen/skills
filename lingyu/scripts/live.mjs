@@ -609,11 +609,36 @@ const nothing = Object.freeze({ type: 'object', properties: {}, required: [] });
 const START_TOOL = Object.freeze({ name: START_LESSON, description: 'Start the lesson now. Only when the student says they want to take the lesson now.', parameters: nothing });
 const OVER_TOOL = Object.freeze({ name: LESSON_OVER, description: 'The lesson is over before its time: call it once, when the student wants to stop and you have closed the lesson.', parameters: nothing });
 const NEXT_TOOL = Object.freeze({ name: NEXT_UNIT, description: "The student already has today's point: both sentences of their first try used it right, before you taught anything. Call it then, instead of teaching or practising that point. It gives you the next unit's card to teach.", parameters: nothing });
+// THE LISTENING STEP. A unit whose VOA lesson has a recording (tools/voa-audio.mjs) has one, on a device that holds the file (apply.mjs
+// listenOf decides, from what the device says it holds: the card's `listen`). The page or the phone plays it when she calls this, and
+// tells her when it is over (`listening.words`): she hears none of it. No recording held, no tool and no line: the step is not there.
+export const PLAY_RECORDING = 'play_recording';
+const LISTEN_TOOL = Object.freeze({ name: PLAY_RECORDING, description: "Play the unit's VOA recording to the student, once, right after you teach the point: say \"Now, let's listen\" and call it. You hear none of it; you are told when it is over.", parameters: nothing });
+const listensIn = card => Boolean(card && (card.listen || (card.then && card.then.listen)));
 /** The voice's tools for the talk as it stands (`look`: the teacher's picture), as the service takes them: a page or a phone passes them on unread. */
 export function voiceTools(look) {
   if (look.free_talk) return ['open', 'more'].includes(look.free_talk.lesson) ? [BOARD_TOOL, START_TOOL] : [BOARD_TOOL];
   if (!(look.open_talk && look.open_talk.aim)) return [BOARD_TOOL]; // a first meeting is ended by the student
-  return look.course_lesson && look.course_lesson.then ? [BOARD_TOOL, NEXT_TOOL, OVER_TOOL] : [BOARD_TOOL, OVER_TOOL];
+  const card = look.course_lesson;
+  return [BOARD_TOOL, ...(card && card.then ? [NEXT_TOOL] : []), ...(listensIn(card) ? [LISTEN_TOOL] : []), OVER_TOOL];
+}
+// Her line of the step, on the card (courseLines) and on the next unit's card (nextUnit); how to do it is the tool's description. This
+// short: the longest lesson's text was within PLACE_CHARS by 42 characters before it (tests/live.test.mjs measures it with this line in).
+const listenLine = () => 'After teaching, call play_recording.';
+/**
+ * What a page or a phone needs to play the step, or null when the lesson has none: the clip of today's unit (null when only the next unit
+ * has one), and the words her call and its end are answered with, so no device writes them. `heard` / `stopped`: the recording played to its
+ * end, or the student stopped it.
+ */
+export function listeningOf(look) {
+  const card = !look.free_talk && look.course_lesson;
+  if (!listensIn(card)) return null;
+  return { clip: card.listen || null, words: {
+    plays: 'It is playing now. Say nothing until you are told it is over.',
+    none: 'There is no recording here. Go on to the practice, with no word about listening.',
+    heard: 'The recording is over; they heard all of it. Ask one short question about it, then go on to the practice.',
+    stopped: 'They stopped the recording before its end. Ask in a few words how much they followed, then go on to the practice.',
+  } };
 }
 /**
  * The unit the lesson goes on to when the student already has today's point, or null: its place and point for the board's heading, and
@@ -623,8 +648,8 @@ export function voiceTools(look) {
 export function nextUnit(look) {
   const then = !look.free_talk && look.course_lesson && look.course_lesson.then;
   if (!then) return null;
-  const { unit, band, number, total } = then;
-  return { band, number, total, point: unit.point.name, card: [
+  const { unit, band, number, total, listen } = then;
+  return { band, number, total, point: unit.point.name, ...(listen ? { listen } : {}), card: [
     "They have today's point. Say so in a few words and go on: this unit is the lesson's now, to its end. Never ask for the old point again. Name the new point, write its pattern and an example on the blackboard, and teach it in this same turn: the rule, two examples, one question.",
     `Unit ${number} of ${total}: ${unit.can_do}`,
     `Point: ${unit.point.name}\nRule: ${unit.point.rule}`,
@@ -632,13 +657,14 @@ export function nextUnit(look) {
     'Phrases: ' + unit.phrases.slice(0, 4).join('; '),
     'Speaking check: ' + unit.check,
     ...lifeLines(unit),
-  ].join('\n') };
+    listen ? listenLine(listen) : '',
+  ].filter(Boolean).join('\n') };
 }
 // HER TOOLS IN A TALK THE ENGINE HOLDS: the lesson's own above, answered by the page, and every one the engine gives her, answered by the
 // engine. The app's six are the engine's to give at this place too, but they are for after class (NOT_HERE; Progress is Ling's read of the
 // lessons from outside, so in the lesson itself Look is hers): in the talk the record is written from what is said. A name of the page's own is never the engine's (tests/live-seat.test.mjs holds the two apart).
 export const AFTER_CLASS_TOOLS = Object.freeze(['Look', 'Fact', 'Analyse', 'Finding', 'Plan', 'Progress']);
-export const PAGE_TOOLS = Object.freeze([WRITE_BOARD, START_LESSON, LESSON_OVER, NEXT_UNIT]);
+export const PAGE_TOOLS = Object.freeze([WRITE_BOARD, START_LESSON, LESSON_OVER, NEXT_UNIT, PLAY_RECORDING]);
 export function toolsInTalk(own, engines) {
   const hers = (Array.isArray(engines) ? engines : []).filter(t => isObject(t) && !AFTER_CLASS_TOOLS.includes(t.name) && !PAGE_TOOLS.includes(t.name));
   return own.concat(hers.map(({ name, description, parameters }) => ({ name, description, parameters })));
@@ -657,6 +683,7 @@ export const callOutput = ({ state, result }) => JSON.stringify(has(NOT_OVER, st
 export const TYPED_IN_CHAT = 'They typed in the chat';
 export const QUESTION_SECTION = 'question';
 const lateLine = thing => {
+  if (isText(thing.told)) return thing.told; // words the lesson wrote for her already (the listening step's end: listeningOf)
   if (typeof thing.typed === 'string') return TYPED_IN_CHAT + (thing.typed ? ': "' + thing.typed + '"' : '') + '. Your text side answers it there, in writing. Say in a few words that the answer is in the chat.';
   if (isText(thing.section)) return isText(thing.text) ? thing.text : '';
   if (thing.state === 'waiting_for_yes') return 'Your call of ' + thing.name + ' needs their yes. ' + NOT_OVER.waiting_for_yes;
@@ -843,6 +870,7 @@ function courseLines(card) {
     'Phrases: ' + unit.phrases.join('; '),
     'Speaking check: ' + unit.check,
     ...lifeLines(unit),
+    card.listen ? listenLine(card.listen) : '',
     card.then ? 'There is a next unit: next_unit gives you its card (part 3 says when).' : '',
     ...(card.briefing ? [
       `Course briefing: judged ${card.briefing.level.low}–${card.briefing.level.high}; working towards ${card.briefing.band}, ${card.briefing.total} units, one a lesson when it goes well.`,

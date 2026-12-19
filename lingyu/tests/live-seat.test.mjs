@@ -933,3 +933,78 @@ test('the voice gone and asked for again: what of her text side never reached he
   assert.equal(t.told().length, 1);
   assert.ok(t.told()[0].startsWith(question.text), t.told()[0]);
 });
+
+// THE LISTENING STEP (live.mjs listeningOf): her call is answered without asking her to go on, the talk pauses with the microphone off, the
+// recording plays with its credit; over or stopped, the talk goes on and she is told which. Not to be had: she is told there is none.
+const LISTENING = { clip: { file: 'audio/en-general/b1-01.mp3', title: 'Lesson 11: The Big Snow', credit: 'Audio: Voice of America. Public domain.', seconds: 267 },
+  words: { plays: 'IT PLAYS', none: 'NO RECORDING', heard: 'HEARD IT ALL', stopped: 'THEY STOPPED IT' } };
+async function listeningTalk(openClip) {
+  const opened = [];
+  const t = await talking({ before: room => {
+    globalThis.__lingyuDoor.begin = async () => ({ ok: true, talk: { id: 't1' }, instruction: 'THE INSTRUCTION', tools: [], listening: LISTENING });
+    room.deps.openClip = async file => { opened.push(file); return openClip(); };
+  } });
+  t.opened = opened;
+  t.outputOf = id => t.sockets.flatMap(s => s.sent).filter(f => f.item && f.item.type === 'function_call_output' && f.item.call_id === id).map(f => f.item.output);
+  t.told = text => t.sockets.flatMap(s => s.sent).some(f => JSON.stringify(f).includes(text));
+  return t;
+}
+const fakeClip = (started = true) => { const c = { stops: 0, plays: 0, ended: () => undefined, play: async () => { c.plays++; return started; }, stop() { c.stops++; } }; return c; };
+
+test('the listening step: her call is answered and she waits; the talk pauses while the recording plays with its credit; at its end the talk goes on and she is told', async () => {
+  const clip = fakeClip();
+  const t = await listeningTalk(() => clip);
+  t.begins('r1', "Now, let's listen.");
+  t.calls('L', 'play_recording');
+  t.done();
+  await settle();
+  assert.deepEqual(t.outputOf('L'), ['IT PLAYS']);
+  assert.notEqual(t.socket().sent[t.socket().sent.length - 1].type, 'response.create', 'she is not asked to go on');
+  assert.deepEqual(t.opened, ['audio/en-general/b1-01.mp3']);
+  const v = t.talk.view();
+  assert.deepEqual([v.state, v.code], ['paused', 'listening']);
+  assert.deepEqual(v.listening, { title: LISTENING.clip.title, credit: LISTENING.clip.credit, blocked: false });
+  assert.equal(clip.plays, 1);
+  assert.ok(!t.told('HEARD IT ALL'));
+  clip.ended();
+  await settle();
+  assert.equal(t.talk.view().state, 'live');
+  assert.equal(t.talk.view().listening, null);
+  await t.room.at(3000);
+  assert.ok(t.told('HEARD IT ALL'), 'she is told it is over, at a quiet moment');
+});
+
+test('the listening step: Stop (or Resume) stops it and she is told; a refused autoplay waits for Play; bytes not to be had are no recording', async () => {
+  const stopped = fakeClip(false);
+  const t = await listeningTalk(() => stopped);
+  t.begins('r1', '');
+  t.calls('L', 'play_recording');
+  t.done();
+  await settle();
+  assert.equal(t.talk.view().listening.blocked, true, 'the browser would not start it alone: Play is shown');
+  t.talk.resume();
+  await settle();
+  assert.equal(stopped.stops, 1);
+  assert.equal(t.talk.view().state, 'live');
+  await t.room.at(3000);
+  assert.ok(t.told('THEY STOPPED IT'));
+
+  const gone = await listeningTalk(() => null);
+  gone.begins('r1', '');
+  gone.calls('L', 'play_recording');
+  gone.done();
+  await settle();
+  assert.equal(gone.talk.view().state, 'live');
+  await gone.room.at(3000);
+  assert.ok(gone.told('NO RECORDING'), 'the file is not here after all: she goes on to the practice');
+});
+
+test('with no listening step in the lesson, play_recording is refused like any page tool that cannot be done', async () => {
+  const t = await talking();
+  t.begins('r1', '');
+  t.calls('L', 'play_recording');
+  t.done();
+  await settle();
+  assert.deepEqual(t.answersTo('L'), [{ ok: false }]);
+  assert.equal(t.talk.view().state, 'live');
+});

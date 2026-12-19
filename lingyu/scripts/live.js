@@ -46,7 +46,7 @@
 // own End, so the after-class review starts). The clock starts at the first grant that connected and is not restarted by
 // a reconnect; it stops when the voice is gone or the talk ends. No cap named: no clock.
 // Every state and every failure is a CODE (STATES, and `code` below); the words are the page's labels.
-import { setupFrame, setupWaitsForGreeting, sessionAsk, openingFrames, micFrame, micEndFrames, nudgeFrames, cutFrames, forgetFrames, saysStart, heardOf, onlyListening, voiceStart, voiceOf, pageStopsHer, TURN_UNHEARD_MS, TURN_VERDICT_MS, cardAnsweredBy, SOUND_LATE_MS, wrapUpFrames, wrapUpAfterMs, meaningOf, hasDialect, noUsage, addUsage, grantOf, GRANT_REFUSALS, refusalCode, lessonClock, cloudOf, HEARING_CLOUD, toolFrames, typedFrames, stopFrames, changeFrames, canChange, toolsInTalk, callOutput, noteFrames, lateNote, asideFrames, stateText, QUESTION_SECTION, rowsText, languageOfCaption, AUTO_LANGUAGE, PAGE_TOOLS, NEXT_UNIT, WRITE_BOARD, START_LESSON, LESSON_OVER } from './live.mjs';
+import { setupFrame, setupWaitsForGreeting, sessionAsk, openingFrames, micFrame, micEndFrames, nudgeFrames, cutFrames, forgetFrames, saysStart, heardOf, onlyListening, voiceStart, voiceOf, pageStopsHer, TURN_UNHEARD_MS, TURN_VERDICT_MS, cardAnsweredBy, SOUND_LATE_MS, wrapUpFrames, wrapUpAfterMs, meaningOf, hasDialect, noUsage, addUsage, grantOf, GRANT_REFUSALS, refusalCode, lessonClock, cloudOf, HEARING_CLOUD, toolFrames, typedFrames, stopFrames, changeFrames, canChange, toolsInTalk, callOutput, noteFrames, lateNote, asideFrames, stateText, QUESTION_SECTION, rowsText, languageOfCaption, AUTO_LANGUAGE, PAGE_TOOLS, NEXT_UNIT, WRITE_BOARD, START_LESSON, LESSON_OVER, PLAY_RECORDING } from './live.mjs';
 import { createSeat, OPEN_CODES } from './live-seat.mjs';
 import * as boardRules from './board.mjs';
 import * as door from './door.js';
@@ -93,7 +93,8 @@ const ENDINGS = Object.freeze({
 });
 export const ENDED_REASONS = Object.freeze(Object.keys(ENDINGS));
 // A talk paused by something else than the student's own button says why.
-export const PAUSED_BY = Object.freeze(['stopped_in_chat', 'sound_here', 'was_away', 'talk_busy']);
+// `listening`: the unit's recording plays (the listening step): the microphone is off so the voice does not hear it.
+export const PAUSED_BY = Object.freeze(['stopped_in_chat', 'sound_here', 'was_away', 'talk_busy', 'listening']);
 const AGAIN_WITHIN_MS = 600000; // a Mac that slept longer than this does not open its microphone by itself
 const BACK_WITHIN_MS = 30000; // an engine that is away (it restarts) is asked again for this long
 const BACK_EVERY_MS = 1500;
@@ -149,14 +150,39 @@ function browserDeps() {
     clearTimer: id => window.clearTimeout(id),
     // The talk's one log line kind: facts of its sound and timing (never words, never the address), for the page's console.
     log: line => console.info('[lingyu live] ' + line),
+    openClip: file => openClip(file, (url, init) => window.fetch(url, init)),
   };
+}
+
+// THE UNIT'S RECORDING (the listening step), `file` a skill path (audio/<ladder>/<unit>.mp3) the engine serves beside this page, from the
+// skill's folder or its fetched copy (asset packs). Its bytes come through the page's fetch (the channel the page is served over) and play
+// from a blob, so no range request is needed. Null when the bytes cannot be had. `play()` answers false when the browser refused to start
+// it without a click (the page then shows Play); `ended` is called once, when it played to its end.
+async function openClip(file, fetchIn) {
+  const url = new URL('../' + file, document.baseURI).href;
+  const init = { cache: 'force-cache' };
+  let blob;
+  try {
+    const reply = await fetchIn(url, init);
+    if (!reply.ok) return null;
+    blob = await reply.blob();
+  } catch { return null; }
+  const src = URL.createObjectURL(blob);
+  const audio = new Audio(src);
+  const clip = {
+    ended: () => undefined,
+    play: () => audio.play().then(() => true, () => false),
+    stop() { audio.pause(); audio.removeAttribute('src'); URL.revokeObjectURL(src); },
+  };
+  audio.onended = () => clip.ended();
+  return clip;
 }
 
 // Every failure CODE this file itself can report in `code` or `notice` (a refusal of the door's Begin or End passes the
 // door's own code on; those are the page's `state.<code>` labels). `no_key` and `not_owner` are the engine's (GET
 // /api/live); the grant's refusals (live.mjs GRANT_REFUSALS) and the lesson clock's two notices come from the lesson's
 // terms (above). The page has a label for each (tests/live-page.test.mjs holds the list to this file's code).
-export const CODES = Object.freeze(['no_key', 'not_owner', 'no_provider', 'no_mic', 'mic_blocked', 'mic_off_in_system', 'error', 'grant_failed', 'no_connection', 'setup_refused', 'reconnect_failed', 'service_refused', 'mic_lost', 'no_answer', 'not_subscribed', 'trial_used', 'trial_lesson_used', 'lessons_used', 'daily_cap', 'slow_down', 'time_warning', 'time_up', 'engine_old', 'talk_busy', 'engine_away', 'talk_failed', 'opened_elsewhere', 'stopped_in_chat', 'sound_here', 'was_away']);
+export const CODES = Object.freeze(['no_key', 'not_owner', 'no_provider', 'no_mic', 'mic_blocked', 'mic_off_in_system', 'error', 'grant_failed', 'no_connection', 'setup_refused', 'reconnect_failed', 'service_refused', 'mic_lost', 'no_answer', 'not_subscribed', 'trial_used', 'trial_lesson_used', 'lessons_used', 'daily_cap', 'slow_down', 'time_warning', 'time_up', 'engine_old', 'talk_busy', 'engine_away', 'talk_failed', 'opened_elsewhere', 'stopped_in_chat', 'sound_here', 'was_away', 'listening']);
 
 // The one way to the engine's live addresses: `{ status, body }`, or null when it could not be reached.
 async function askEngine(deps, method, route, body, headers = {}) {
@@ -384,6 +410,9 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
   let part = null; // what the talk turned into, for the page to look again; null: as it began
   let turning = null; // she asked for the talk to go on as this (`lesson` | `free_talk`), done when her reply is over
   let lesson = null; // the lesson in words, from Begin, Resume or Part: the engine is given it as the text of its place
+  let listening = null; // the listening step, from Begin, Resume or Part (live.mjs listeningOf): today's clip and her words; null: none
+  let listenDue = null; // the clip her call asked for, played once her calls are answered
+  let playing = null; // the clip playing now: { clip, sound, blocked }
   let handle = null; // the newest handle the service gave
   let hearing = null; // 'device' when this Mac hears the student's turns, else 'vendor'
   let verbatimOn = verbatim; // whether the turns' sound is still sent to be written down word for word
@@ -431,7 +460,7 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
   let quietMs = 0;
 
   function view() {
-    return { state, code, notice, talk, captions: { ...captions }, speaking: player.playing(), hearing, model: voiceModel, lines: written, waiting, lost, reconnects, usage: { ...usage }, ended, board: board.slice(), onTo: onTo && { band: onTo.band, number: onTo.number, total: onTo.total, point: onTo.point }, part, asks: asking.size > 0, busy: busyNow(), voice: holdsTurn(), session: seat.session(), turns: provider !== null && canChange(provider), mic: { id: micId, label: micLabel, silent: micSilent }, maxMinutes: terms.maxMinutes };
+    return { state, code, notice, talk, listening: playing && { title: playing.clip.title, credit: playing.clip.credit, blocked: playing.blocked }, captions: { ...captions }, speaking: player.playing(), hearing, model: voiceModel, lines: written, waiting, lost, reconnects, usage: { ...usage }, ended, board: board.slice(), onTo: onTo && { band: onTo.band, number: onTo.number, total: onTo.total, point: onTo.point }, part, asks: asking.size > 0, busy: busyNow(), voice: holdsTurn(), session: seat.session(), turns: provider !== null && canChange(provider), mic: { id: micId, label: micLabel, silent: micSilent }, maxMinutes: terms.maxMinutes };
   }
   let shownBusy = null; // the `busy` the page was last shown
   const emit = () => {
@@ -448,6 +477,7 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
     lesson = reply.instruction;
     tools = reply.tools || [];
     next = reply.next_unit || null;
+    listening = reply.listening || null;
   }
 
   const ask = (method, route, body, headers) => askEngine(deps, method, route, body, headers);
@@ -827,6 +857,13 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
       board = boardRules.clean();
       return next.card;
     }
+    if (event.name === PLAY_RECORDING) {
+      if (!listening) return NOT_DONE;
+      const clip = onTo ? onTo.listen || null : listening.clip; // after next_unit, that unit's recording
+      if (!clip || playing) return listening.words.none;
+      listenDue = clip;
+      return listening.words.plays;
+    }
     turning = event.name === START_LESSON ? 'lesson' : 'free_talk';
     return DONE;
   }
@@ -860,9 +897,11 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
     calls = [];
     const give = () => {
       if (!socket || socket !== mine.socket) { for (const c of batch) if (errands.has(c.id)) c.late = true; return; }
-      const free = !cut && ling === mine.ling && !ling.done; // nobody spoke while it was waited for
+      // A recording to play: she is answered without being asked to go on; it plays, and she is told when it is over (listenOver).
+      const free = !listenDue && !cut && ling === mine.ling && !ling.done; // nobody spoke while it was waited for
       const frames = toolFrames(provider, batch.map(c => ({ id: c.id, output: c.output === undefined ? outputOf(c, free) : c.output })), free);
       if (free) askReply(frames); else sendAll(socket, frames);
+      if (listenDue) startListening();
     };
     if (batch.every(c => c.output !== undefined)) give();
     else void Promise.all(batch.map(c => c.reply)).then(give);
@@ -1173,7 +1212,7 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
         if (event.cut && ling.started && !ling.done) { breakOff(); cutWhileMaking(); }
         const cut = !ling.started || ling.done;
         if (turning) { void turnTo(turning); break; }
-        const goesOn = calls.length > 0 && !cut;
+        const goesOn = calls.length > 0 && !cut && !listenDue; // a recording to play: her reply is over (the listening step)
         if (calls.length) answerCalls(cut);
         if (goesOn) { // what she says after her tool is a new sentence of the same line
           ling.allCame = true;
@@ -1617,8 +1656,42 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
     become('paused', why);
   }
 
-  // The student's one tap. With the voice or the engine's talk gone meanwhile, they are opened again.
+  // ---- the listening step -------------------------------------------------------------------------------------------
+  // Her call is answered; the talk pauses (the microphone off, so the voice does not hear the recording) and the recording plays with its
+  // credit shown. Over, stopped, or its bytes not to be had: the talk goes on and she is told which (live.mjs listeningOf `words`).
+  function startListening() {
+    const clip = listenDue;
+    listenDue = null;
+    pause('listening');
+    if (state !== 'paused' || code !== 'listening') return; // the talk was not live: nothing plays
+    const now = { clip, sound: null, blocked: false };
+    playing = now;
+    emit();
+    void deps.openClip(clip.file).then(sound => {
+      if (playing !== now) { if (sound) sound.stop(); return; } // stopped meanwhile
+      if (!sound) { listenOver('none'); return; }
+      now.sound = sound;
+      sound.ended = () => { if (playing === now) listenOver('heard'); };
+      return sound.play().then(started => { if (!started && playing === now) { now.blocked = true; emit(); } });
+    });
+  }
+  // The student's Play, inside the click (the browser refused to start it alone).
+  function playRecording() {
+    if (!playing || !playing.sound) return;
+    void playing.sound.play().then(started => { if (playing) { playing.blocked = !started; emit(); } });
+  }
+  function listenOver(how) {
+    if (!playing) return;
+    if (playing.sound) playing.sound.stop();
+    playing = null;
+    if (state === 'paused' && code === 'listening') resume();
+    else emit();
+    tellLater({ told: listening.words[how] });
+  }
+
+  // The student's one tap. With the voice or the engine's talk gone meanwhile, they are opened again. While the recording plays, it stops it.
   function resume() {
+    if (playing) { listenOver('stopped'); return; }
     if (state !== 'paused') return;
     if (!socket || !seat.isOpen()) { void comeBack('live'); return; }
     if (microphone) microphone.mute(false);
@@ -1676,6 +1749,9 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
     closeAll();
     errands.clear();
     asking.clear();
+    if (playing && playing.sound) playing.sound.stop();
+    playing = null;
+    listenDue = null;
     await writing; // a line still being heard
     await seat.end(); // the chat is free again: the review after class is a turn of it
     ended = await endWithUsage();
@@ -1689,6 +1765,9 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
     resume,
     again,
     end,
+    playRecording,
+    // The student's Stop of the recording: the talk goes on.
+    stopRecording: () => listenOver('stopped'),
     // The student's own button: what she is saying stops.
     turnTo(to) {
       if (state !== 'live' || !socket || turning) return;
