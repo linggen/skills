@@ -36,6 +36,13 @@
       "size": 1333641,
       "pack": "b1-08",
       "order": 80
+    },
+    {
+      "path": "audio/en-general/b2-02.mp3",
+      "sha256": "db3c089894c24557f9cd8ed436cd6ec1d90be9885c102f6d38ace50f46a9df87",
+      "size": 1684469,
+      "pack": "b2-02",
+      "order": 100
     }
   ]
 }

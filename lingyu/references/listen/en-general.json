@@ -39,10 +39,19 @@
       "page": "https://learningenglish.voanews.com/a/lets-learn-english-lesson-35-lets-make-dinner/3571922.html",
       "from": "https://voa-audio.voanews.eu/vle/2016/11/02/0c67a47c-b66d-4d36-85f5-41dca2d12bde.mp3",
       "seconds": 167
+    },
+    "b2-02": {
+      "file": "audio/en-general/b2-02.mp3",
+      "title": "Let's Learn English Level 1, Lesson 38: She's My Best Friend",
+      "credit": "Audio: Voice of America, Let's Learn English Level 1, Lesson 38: She's My Best Friend. Public domain.",
+      "page": "https://learningenglish.voanews.com/a/lets-learn-english-lesson-38-shes-my-best-friend/3591967.html",
+      "from": "https://voa-audio.voanews.eu/vle/2016/12/01/7b357de6-9247-45fd-8e49-77197599f6d5.mp3",
+      "seconds": 211
     }
   },
   "none": {
     "b1-03": "the page links no MP3",
-    "b1-07": "the page links no MP3"
+    "b1-07": "the page links no MP3",
+    "b2-01": "the page links no MP3"
   }
 }
