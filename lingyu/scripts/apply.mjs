@@ -42,7 +42,7 @@ const MAX_HEARD_CHARS = 2000; // one finished line of a live talk; a turn is a f
 
 // The lists of a reply that grow with the log, and how many of each Look and View carry (budget.mjs cuts
 // them to this, and further when the reply is over the engine's cap; `omitted` says what was left out). A list in
-// time order keeps its newest; the weak points are most-quotes-first and the owed talks oldest-first, so those keep
+// time order keeps its newest; the weak points are most-quotes-first and the owed talks newest-first, so those keep
 // their first.
 const LOOK_CAPS = Object.freeze([
   { name: 'weaknesses', path: ['weaknesses'], cap: 40, newest: false },
@@ -226,11 +226,13 @@ const startedOrder = (x, y) => (x.started < y.started ? -1 : x.started > y.start
 const sessionsOf = log => log.filter(r => r.kind === 'session');
 const findingsOf = log => log.filter(r => r.kind === 'finding');
 
-// Sessions with no finding the view shows, oldest first: what the after-class review still owes. A finding with a
-// false quote (the view lists it as `unproven`) is no finding, so its talk is owed again.
+// Sessions with no finding the view shows, NEWEST first: what the after-class review still owes. [after-class] analyses the
+// first id (SKILL.md), so the talk just ended is reviewed at once and an older owed one waits its turn — oldest first, a
+// phone lesson never reviewed made the class just ended wait behind it, its review never shown (2026-12-16, seen on terra
+// 2026-12-18). A finding with a false quote (the view lists it as `unproven`) is no finding, so its talk is owed again.
 function unanalysedOf(log, v) {
   const analysed = new Set(v.analysed);
-  return sessionsOf(log).filter(s => !analysed.has(s.id)).sort(startedOrder).map(s => s.id);
+  return sessionsOf(log).filter(s => !analysed.has(s.id)).sort((x, y) => startedOrder(y, x)).map(s => s.id);
 }
 
 // The finding the page shows after class, with each word joined to the sentence it was heard in. The

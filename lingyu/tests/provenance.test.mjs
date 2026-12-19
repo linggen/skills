@@ -43,3 +43,11 @@ test('Analyse: any recorded talk can be analysed again (the [objection] turn nee
   assert.equal(world.call('analyse', { session }, { who: 'ling' }).ok, true, 'a judged talk can be analysed again');
   assert.deepEqual(world.call('analyse', { session: 'a-talk-nobody-had' }, { who: 'ling' }).refused, [{ path: 'session', why: 'unknown_session' }]);
 });
+
+test('the talk just ended is owed first: [after-class] reviews it, not an older talk never reviewed (2026-12-16 his class waited behind a phone lesson)', () => {
+  const world = makeWorld();
+  const f = byId('en-intro');
+  const older = playTalk(world, { ...f, started: '2026-12-17T14:00:00.000Z' }, { chat: 'chat-phone' }).session;
+  const now = playTalk(world, { ...f, started: '2026-12-18T22:00:00.000Z' }).session;
+  assert.deepEqual(world.call('look', {}, { who: 'ling' }).unanalysed, [now, older], 'newest first: the first id is the talk just ended');
+});

@@ -529,7 +529,7 @@ The page sends a tag as a hidden message. Each one is a trigger; what to say com
 | Tag | What to do |
 | --- | --- |
 | [start] | Look with guide=true. Speak first and open the talk the way the stage guide says. |
-| [after-class] | Look with guide=true, then Analyse the first id of `unanalysed`, then Finding. Look again and tell the student. |
+| [after-class] | Look with guide=true, then Analyse the first id of `unanalysed` (the talk just ended: newest first), then Finding. Look again and tell the student. |
 | [retry] | The same as [after-class]: the review did not finish; do it again. |
 | [week] | Look with week set and guide=true. Tell the week as week_guide says, then propose one change. |
 | [objection] | Look with guide=true. The student doubts part of your judgement; `open_objection` says which part and which talk. Talk it through, then Analyse that talk again. |
