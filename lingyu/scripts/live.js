@@ -1667,13 +1667,16 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
     const now = { clip, sound: null, blocked: false };
     playing = now;
     emit();
-    void deps.openClip(clip.file).then(sound => {
+    const open = () => void deps.openClip(clip.file).then(sound => {
       if (playing !== now) { if (sound) sound.stop(); return; } // stopped meanwhile
       if (!sound) { listenOver('none'); return; }
       now.sound = sound;
       sound.ended = () => { if (playing === now) listenOver('heard'); };
       return sound.play().then(started => { if (!started && playing === now) { now.blocked = true; emit(); } });
     });
+    // Her "let's listen" plays out first: the recording never starts over her voice.
+    const leftMs = player.leftMs();
+    if (leftMs > 0) deps.setTimer(open, leftMs); else open();
   }
   // The student's Play, inside the click (the browser refused to start it alone).
   function playRecording() {

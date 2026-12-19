@@ -955,11 +955,15 @@ test('the listening step: her call is answered and she waits; the talk pauses wh
   const clip = fakeClip();
   const t = await listeningTalk(() => clip);
   t.begins('r1', "Now, let's listen.");
+  t.sound(2);
   t.calls('L', 'play_recording');
   t.done();
   await settle();
   assert.deepEqual(t.outputOf('L'), ['IT PLAYS']);
   assert.notEqual(t.socket().sent[t.socket().sent.length - 1].type, 'response.create', 'she is not asked to go on');
+  assert.deepEqual(t.opened, [], 'her "let\'s listen" plays out first: the recording never starts over her voice');
+  await t.room.at(2500);
+  await settle();
   assert.deepEqual(t.opened, ['audio/en-general/b1-01.mp3']);
   const v = t.talk.view();
   assert.deepEqual([v.state, v.code], ['paused', 'listening']);
