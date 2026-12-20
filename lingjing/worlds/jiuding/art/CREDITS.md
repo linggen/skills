@@ -303,6 +303,8 @@ The same day, the field cub's ten frames were repainted in that wash and keyed o
 
 2026-12-20, the 成年 field frames (`zheng/cheng/walk1`–`walk4`, `sit1`, `sit2`, `eat`, `roll`, `sleep`, `bristle`), painted with this session's image tool in 水墨淡彩 from the cub frames and `card-cheng.webp`, keyed off magenta to 600×460 RGBA webp (cwebp q 76, alpha 70), every picture looked at on dark and light grounds. No outside source.
 
+2026-12-20, the 灵兽 field frames (`zheng/lingshou/walk1`–`walk4`, `sit1`, `sit2`, `eat`, `roll`, `sleep`, `bristle`), painted with this session's image tool in 水墨淡彩 from the 成年 frames and `card-lingshou.webp`, keyed off magenta to 600×460 RGBA webp (cwebp q 76, alpha 70), every picture looked at on dark and light grounds. No outside source.
+
 ## Sounds
 
 `worlds/jiuding/sound/deer/` — the old 射鹿 board's sound effects (CC0: Kenney, artisticdude, ezwa / qubodup, Jan Schupke)
