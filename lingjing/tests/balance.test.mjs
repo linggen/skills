@@ -103,8 +103,8 @@ test('the book as the model reads it: every 回\'s scenes, a way on from each, m
   assert.equal(walk.filter(w => w.gate).length, 15, 'the fifteen ways (2026-11-10: + six shares — 一层 at 点卯 and the 执事房, 五层 at the 丹房 and 这一年, 六层 at 鯥 and 碾药; before that the nine ways a stage quest holds on 卷一\'s line (古五\'s one since 2026-11-03 — the 石室\'s 三层; the 秘境\'s door and the 石室\'s 四层 went with the share holds —, 古七\'s three (09-year\'s 伏天 dropped 11-03), 古八\'s three since 2026-10-28, 入秋\'s at 09-qulao since 11-03)');
 });
 
-test('every errand and 榜文 says what work it is: 修行 pays 修为 for a fight, 杂役 pays 灵石 only; the model places each 修为 errand in its 回', () => {
-  const all = [...content.quests, ...content.notices];
+test('every errand says what work it is: 修行 pays 修为 for a fight, 杂役 pays 灵石 only; the model places each 修为 errand in its 回', () => {
+  const all = content.quests;
   assert.ok(all.length >= 18);
   // A 差事's fork (rules/errands.mjs errandNow): each path is the errand as it is played — its work, need and pay its own.
   const played = q => (q.fork ? q.fork.paths.map(p => ({ ...p, id: `${q.id}/${p.id}`, need: [...(q.need ?? []), ...(p.need ?? [])] })) : [q]);
@@ -130,13 +130,13 @@ test('every errand and 榜文 says what work it is: 修行 pays 修为 for a fig
 test('the errand is handed in for 灵石 and, since 2026-10-27, its minutes\' 修为 (rules/playpay.mjs); a haunt fight still pays 修为', () => {
   const s = { ...newState(content, 'zh', NOW), chapter: '00-waimen', scene: null, place: 'chaifang', ended: ['00-prologue'], done_scenes: ['wm-zhoutian'],
     tier: 'qi', step: 1, progress: 10, wealth: 0, traits: ROOTS, stamina: 100, stamina_at: NOW.toISOString(),
-    quests: { 'guan-chaifang-wood': { took: '2026-10-15', have: { 0: 1 } } } }; // 码柴: a 杂役 (孙二狗's charm until D-2 made it a story)
-  const turned = quest(s, content, ctx, { action: 'turn', id: 'guan-chaifang-wood' });
+    quests: { 'xu-lvliang-look': { took: '2026-10-15', have: { 0: 1 } } } }; // 吕梁洪的水声: a 杂役 (码柴 until D-7 retired it)
+  const turned = quest(s, content, ctx, { action: 'turn', id: 'xu-lvliang-look' });
   assert.ok(turned.state, JSON.stringify(turned.result));
   const e = content.balance.play_pay.errand;
   // A fixed number (2026-11-02): its minutes as 体力-units × R at 练气一层 (play_pay.xiuwei.rate.base, 2).
   assert.equal(turned.result.paid.progress, Math.round(content.balance.play_pay.xiuwei.rate.base * e.minutes), 'an errand\'s minutes at 练气一层');
-  const own = content.quests.find((q) => q.id === 'guan-chaifang-wood').grant.ls;
+  const own = content.quests.find((q) => q.id === 'xu-lvliang-look').grant.ls;
   assert.equal(turned.result.paid.wealth, Math.round(stonesAt(content, s, own)) + Math.round(stonesAt(content, s, e.ls)), 'the errand\'s own grant, and its work\'s (minutes of income × I where he stands)');
   const f = structuredClone(s);
   // A fight won: its 体力 × R at 练气一层 (2026-11-02) × a card fight's factor (play_pay.xiuwei.fight, 2026-11-10: 「打一场才几点」).

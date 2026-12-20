@@ -84,10 +84,10 @@ test('the page greys every walk while a beat runs: the map\'s dots, the 事 book
 });
 
 test('threads: every errand of the world declares one of three; the lint refuses a fourth', () => {
-  for (const q of [...content.quests, ...content.notices]) assert.ok(THREADS.includes(q.thread), `${q.id}: ${q.thread}`);
+  for (const q of content.quests) assert.ok(THREADS.includes(q.thread), `${q.id}: ${q.thread}`);
   const people = content.quests.filter(q => q.thread === 'person').map(q => q.id);
   assert.ok(people.includes('xu-ahe-lixi') && people.includes('xu-sun-charm'), '阿禾 and 孙二狗 are their own threads');
-  assert.equal(content.quests.find(q => q.id === 'guan-chaifang-wood').thread, 'chore', 'a wall tag is 杂务');
+  assert.equal(content.quests.find(q => q.id === 'xu-lvliang-look').thread, 'chore', 'an east-wall tag is 杂务');
   const bad = structuredClone(content);
   bad.quests[0].thread = 'side';
   assert.ok(lint(bad).some(e => /thread is one of/.test(e)));

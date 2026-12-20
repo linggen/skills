@@ -1,14 +1,12 @@
-// 观内 thickened (Hanli 2026-10-27: 「目前就只能战斗刷经验吗? 好像没什么任务能做, 感觉卡在了一个小地图」 → 「可以, 加吧」):
-// 执事堂's east wall posts three 杂役 a day from its pool — never a tag two days running, gone at day's end
-// (rules/rotation.mjs, quests/wall.json). The day's pool of boards at each place (`has.games_pool`) was deleted 2026-12-16.
+// 观内's boards (rules/rotation.mjs gamesAt): each place's fixed `has.games`. The day's pool of boards at each place
+// (`has.games_pool`) was deleted 2026-12-16; 执事堂's east-wall daily tags (2026-10-27) went 2026-12-19 (tests/errand-retire.test.mjs).
 import test from 'node:test';
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import { loadContent } from '../scripts/content.mjs';
-import { chorePlay, xiuweiOf } from '../scripts/rules/playpay.mjs';
-import { look, move, quest, task, win } from '../scripts/rules.mjs';
+import { look } from '../scripts/rules.mjs';
 import { placeOf } from '../scripts/rules/world.mjs';
-import { gamesAt, lapseWall, wallPosts, wallToday } from '../scripts/rules/rotation.mjs';
+import { gamesAt } from '../scripts/rules/rotation.mjs';
 
 process.env.LINGJING_STAMINA_LIMIT ??= '1';
 const content = loadContent();
@@ -19,14 +17,6 @@ const ctx = (now) => ({ now, quests: [] });
 /* An 外门 disciple at 练气一层, rested, standing at `place`. */
 const at = (place, now = day(0), extra = {}) => ({ ...SAVE, place, tier: 'qi', step: 1, progress: 100, stamina: 100, stamina_at: now.toISOString(), ...extra });
 const GUAN = ['waimen', 'jiangtang', 'cangjing', 'chaifang', 'fantang', 'zhishi'];
-const WALL = content.walls.find((w) => w.at === 'zhishi');
-/* Walked to `place`, a road at a time where the way stops on him (a scene's place on the way). */
-function walkTo(s, place, c) {
-  for (let i = 0; i < 6 && s.place !== place; i += 1) s = ok(move({ ...s, stamina: 100 }, content, c, { place }), `to ${place}`);
-  assert.equal(s.place, place);
-  return s;
-}
-const ok = (out, what) => { assert.equal(out.result.ok, true, `${what}: ${JSON.stringify(out.result).slice(0, 300)}`); return out.state; };
 
 test('no place keeps a daily pool of boards (the puzzle boards left, 2026-12-16): its boards are its `games`, the same every day; 洛书 stays at its one gate', () => {
   for (const doc of Object.values(content.places)) for (const p of doc.places) assert.equal(p.has?.games_pool, undefined, `${p.id}: no pool`);
@@ -40,79 +30,6 @@ test('no board stands on the plate by itself (2026-12-09): the pools say what a 
     assert.equal(l.boards, undefined, 'no 今日棋局 caption');
     assert.deepEqual(l.tasks.filter((t) => t.practice).map((t) => t.id), [], 'no practice board here outside a round');
   }
-});
-
-test('the east wall posts its day from its pool, all at once — never a tag two days running, another save another set', () => {
-  assert.ok(WALL.pool.length >= 3 * WALL.posts);
-  const POSTS = WALL.posts; // two since 2026-12-16: the puzzle boards' tags left, and the pool holds three days' posts
-  for (const seed of ['a', 'b', SAVE.seed ?? SAVE.created]) {
-    let prev = [];
-    for (let n = 0; n < 120; n += 1) {
-      const posts = wallToday(WALL, { seed }, day(n));
-      assert.equal(new Set(posts).size, POSTS);
-      assert.ok(!posts.some((p) => prev.includes(p)), `${seed} day ${n}: ${posts} after ${prev}`);
-      prev = posts;
-    }
-  }
-  const differs = Array.from({ length: 8 }, (_, n) => wallToday(WALL, { seed: 'a' }, day(n)).join() !== wallToday(WALL, { seed: 'b' }, day(n)).join());
-  assert.ok(differs.some(Boolean), 'two saves read two walls');
-  const offers = (look(at('zhishi'), content, ctx(day(0))).offers ?? []).filter((o) => o.id.startsWith('wall-'));
-  assert.deepEqual(offers.map((o) => o.id), wallToday(WALL, at('zhishi'), day(0)).map((e) => `wall-20261027-${e}`));
-  for (const o of offers) {
-    assert.match(o.say, /^东墙/, o.id);
-    assert.equal(o.who, '执事堂 · 东墙杂役', 'its own giver, apart from the authored errands of the same wall');
-    assert.ok(o.pays.progress > 0 && o.pays.wealth > 0, `${o.id} pays the wall share and 灵石: ${JSON.stringify(o.pays)}`);
-  }
-  // A day's three together pay the wall's day (master xiuwei.units.wall_day 5 体力-units; Hanli 10-27: the full errand rate was
-  // half a layer a day) — fixed numbers at R since 2026-11-02. Until 2026-11-10 that was about a day's 功课 (its 5 units too);
-  // the app-linked chores pay double since (Hanli 「…app联动的任务, 奖励都翻倍」), so the wall is half a day's 功课 now.
-  // Since 2026-11-12 (耗材's numbers: 功课 5 units a day, an errand's share 10%) the wall's day is about a day's 功课 again.
-  const s0 = at('zhishi'), day3 = offers.reduce((n, o) => n + o.pays.progress, 0), chore = chorePlay(content, s0, 'day');
-  assert.equal(offers.length, POSTS);
-  assert.ok(Math.abs(day3 - chore) <= 3, `a day's tags ${day3} against a day's 功课 ${chore}`);
-  assert.ok(offers.every((o) => o.pays.progress === Math.round(xiuweiOf(content, s0, content.balance.play_pay.wall.day / WALL.posts))), 'each tag its share of the day');
-  assert.equal((look(at('cangjing'), content, ctx(day(0))).offers ?? []).filter((o) => o.id.startsWith('wall-')).length, 0, 'only at the wall');
-});
-
-test('a board tag is taken at the wall and met where it names, whatever that place\'s set today; a walk tag on the walk', () => {
-  // Find a day whose wall has a board tag, and a walk tag.
-  let n = 0, board = null;
-  for (; n < 60 && !board; n += 1) board = wallPosts(content, at('zhishi', day(n)), day(n)).find((q) => q.need[0].kind === 'board');
-  assert.ok(board, 'some day the wall has a board tag');
-  const now = day(n - 1), c = ctx(now), need = board.need[0];
-  let s = ok(quest(at('zhishi', now), content, c, { action: 'take', id: board.id }), 'take');
-  s = walkTo(s, need.at, c);
-  const l = look(s, content, c), row = l.tasks.find((t) => t.id === need.task);
-  assert.ok(row && !row.practice, `${need.task} stands at ${need.at} for the tag`);
-  assert.ok(row.title.endsWith(board.title.zh), row.title);
-  const before = { progress: s.progress, wealth: s.wealth };
-  s = ok(win({ ...s, stamina: 100 }, content, c, { id: need.task, stars: 3 }), 'win');
-  s = ok(task({ ...s, stamina: 100 }, content, c, { action: 'done', id: need.task }), 'done');
-  assert.ok(s.quests[board.id].done_at, 'met, it hands itself in');
-  assert.ok(s.progress > before.progress && s.wealth > before.wealth);
-  // A tag not up today is refused.
-  const other = WALL.pool.find((e) => !wallToday(WALL, s, now).includes(e.id));
-  assert.equal(quest(at('zhishi', now), content, c, { action: 'take', id: `wall-20261027-${other.id}` }).result.refused, 'not-posted');
-  // A walk tag: fetch at one place, deliver at the other.
-  let m = 0, walk = null;
-  for (; m < 60 && !walk; m += 1) walk = wallPosts(content, at('zhishi', day(m)), day(m)).find((q) => q.need[0].kind === 'visit');
-  const wnow = day(m - 1), wc = ctx(wnow);
-  let w = ok(quest(at('zhishi', wnow), content, wc, { action: 'take', id: walk.id }), 'take walk');
-  for (const v of walk.need) w = walkTo(w, v.place, wc);
-  assert.ok(w.quests[walk.id].done_at, 'delivered, it hands itself in');
-});
-
-test('a tag lapses with its day: taken and undone, it is gone tomorrow, and the next day\'s wall stands', () => {
-  const now = day(0), c = ctx(now), id = wallPosts(content, at('zhishi', now), now)[0].id;
-  const s = ok(quest(at('zhishi', now), content, c, { action: 'take', id }), 'take');
-  assert.ok(s.quests[id]);
-  assert.equal(lapseWall(s, now), s, 'the same day, nothing moves');
-  const next = lapseWall(s, day(1));
-  assert.equal(next.quests[id], undefined);
-  assert.ok(Object.keys(next.quests).every((q) => s.quests[q]), 'only the wall\'s tag leaves');
-  const offers = look(next, content, ctx(day(1))).offers.filter((o) => o.id.startsWith('wall-'));
-  assert.equal(offers.length, WALL.posts);
-  assert.ok(!offers.some((o) => o.id.endsWith(id.replace(/^wall-\d+-/, ''))), 'never the same tag two days running');
 });
 
 test('the plate wears no board under its seal: no board stands at a place by itself', async () => {

@@ -17,16 +17,18 @@ import { WORDS, cardHtml } from '../scripts/cards.js';
 const content = loadContent();
 const NOW = new Date('2026-10-27T09:00:00-03:00');
 const ctx = { now: NOW };
-const Q = 'guan-chaifang-wood', BOARD = 'chaifang-huangshulang';
+// 九节菖蒲 · 看炉前的印 (褚先生's, at the 讲堂 where he stands; 码柴 at the 柴房 until D-7 retired it, 2026-12-19).
+const Q = 'guan-jiujie-4a', BOARD = 'chuanyin-step';
+const BEFORE = Object.fromEntries(['guan-jiujie-1', 'guan-jiujie-3'].map((id) => [id, { took: '2026-10-26', have: {}, done_at: '2026-10-26T12:00:00.000Z' }]));
 
-/* 码柴 held, standing at 柴房 (or `place`), 练气一层 with 体力 to spare. */
-function shai(place = 'chaifang', { held = true } = {}) {
+/* 看炉前的印 held, standing at 讲堂 (or `place`), 练气八层 with 体力 to spare. */
+function shai(place = 'jiangtang', { held = true } = {}) {
   let s = playTo(content, newState(content, 'zh', NOW), 'wm-chaifang', { now: NOW, policy: 'skip' }).state;
-  s = { ...s, tier: 'qi', step: 1, progress: 100, stamina: 100, stamina_at: NOW.toISOString() };
-  if (held) s.quests = { ...s.quests, [Q]: { took: '2026-10-27', have: {} } };
+  s = { ...s, tier: 'qi', step: 8, progress: 100, stamina: 100, stamina_at: NOW.toISOString() }; // its layer (练气八层)
+  s.quests = { ...s.quests, ...BEFORE, ...(held ? { [Q]: { took: '2026-10-27', have: {} } } : {}) };
   const m = move(s, content, ctx, { place });
   assert.equal(m.result.ok, true, JSON.stringify(m.result));
-  return { ...m.state, stamina: 100, stamina_at: NOW.toISOString() };
+  return { ...(m.state ?? s), stamina: 100, stamina_at: NOW.toISOString() }; // already there: the move is a look
 }
 const act = (s, action) => task(s, content, ctx, { action, id: BOARD });
 const lost = (s) => { const r = act(s, 'lost'); assert.equal(r.result.ok, true, JSON.stringify(r.result)); return r.state; };

@@ -68,43 +68,18 @@ test('彭城的药钱 names the old man, but 交差 is where he stands (his ruli
   assert.ok(s.quests['xu-elder-herb'].done_at);
 });
 
-test('帮厨: each step its own place, in order — 先到饭堂提一壶茶 · 再把茶送到讲堂', () => {
-  let s = must(move, roaming(), { place: 'zhishi' });
-  s = { ...s, quests: { ...s.quests, 'wall-20260929-fantang-bangchu': { took: '2026-09-29', have: {} } } };
-  let r = row(s, 'wall-20260929-fantang-bangchu');
-  assert.deepEqual(r.steps.map((x) => x.text), ['先到饭堂提一壶茶', '再把茶送到讲堂']);
-  assert.deepEqual([r.go.does, r.go.place.id], ['move', 'fantang']);
-  // the lecture hall first counts for nothing: the tea is fetched before it is brought
-  s = fresh(must(move, s, { place: 'jiangtang' }));
-  assert.equal(row(s, 'wall-20260929-fantang-bangchu').steps[1].done, false);
-  s = fresh(must(move, must(move, s, { place: 'waimen' }), { place: 'fantang' }));
-  r = row(s, 'wall-20260929-fantang-bangchu');
-  assert.equal(r.steps[0].done, true);
-  assert.deepEqual([r.go.does, r.go.place.id], ['move', 'jiangtang']);
-  s = fresh(must(move, must(move, s, { place: 'waimen' }), { place: 'jiangtang' }));
-  assert.ok(s.quests['wall-20260929-fantang-bangchu'].done_at, 'brought, it hands itself in');
-});
-
-const WALL = new Set((content.walls ?? []).flatMap((w) => w.pool.map((p) => p.id)));
-const qid = (id) => (WALL.has(id) ? `wall-20260929-${id}` : id);
-/* Every errand there is: the authored ones, the east wall's whole pool, a notice of each template. */
-function everyErrand() {
-  const wall = (content.walls ?? []).flatMap((w) => w.pool.map((p) => p.id));
-  // a market's 榜文: one of each template, at the first target it can name
-  const notices = (content.notices ?? []).map((t) => allPlaces(content).map((p) => `daily-20260929-${t.id}-${t.kind === 'visit' || t.kind === 'board' ? p.id : p.has?.creature}`).find((id) => noticeOf(content, id))).filter(Boolean);
-  assert.ok(notices.length >= (content.notices ?? []).length, 'a notice of every template');
-  return [...content.quests.map((q) => q.id), ...wall, ...notices];
-}
+/* Every errand there is: the authored ones (the east wall's daily tags and the 榜文 went 2026-12-19, D-7). */
+const everyErrand = () => content.quests.map((q) => q.id);
 
 test('audit: every errand\'s line names its thing or target and a place, in zh and en, with a way to act', () => {
   for (const lang of ['zh', 'en']) {
     const base = must(move, roaming(lang), { place: 'zhishi' });
     for (const id of everyErrand()) {
-      const s = { ...base, quests: { [qid(id)]: { took: '2026-09-29', have: {} } } };
-      const r = look(s, content, ctx()).book.find((b) => b.id === qid(id));
+      const s = { ...base, quests: { [id]: { took: '2026-09-29', have: {} } } };
+      const r = look(s, content, ctx()).book.find((b) => b.id === id);
       assert.ok(r, `${id} in the book`);
       // A fork's steps are its own need, the choice, then the path's (errands.mjs questNow).
-      const q = questNow(content, s, qid(id)) ?? content.quests.find((x) => x.id === id) ?? (content.walls ?? []).flatMap((w) => w.pool).find((p) => p.id === id) ?? noticeOf(content, id);
+      const q = questNow(content, s, id) ?? content.quests.find((x) => x.id === id);
       if (process.env.SHOW_LINES) console.log(lang, id, '|', lines(r).join(' | '), '|', r.go?.label);
       r.steps.forEach((st, i) => {
         const n = q.need[i];
@@ -118,7 +93,7 @@ test('audit: every errand\'s line names its thing or target and a place, in zh a
         if (lang === 'zh') assert.ok(st.text.length <= 24, `${id} step ${i} short: ${st.text}`);
       });
       assert.equal(new Set(r.steps.map((x) => x.text)).size, r.steps.length, `${lang} ${id}: no two steps alike`);
-      // a multi-step walk of visits says each step's own words — 帮厨's 「到 0/1 · 到 0/1」 never again
+      // a multi-step walk of visits says each step's own words — the wall's 帮厨 「到 0/1 · 到 0/1」 never again
       if (q.need.length > 1) for (const n of q.need.filter((m) => m.kind === 'visit')) assert.ok(n.do, `${id}: each step of a walk says what is fetched or brought`);
       assert.ok(r.go, `${lang} ${id} has a next act`);
       if (q.need.some((n) => n.kind === 'carry')) assert.ok(r.hand, `${id}: a thing carried is handed to someone`);
@@ -127,8 +102,7 @@ test('audit: every errand\'s line names its thing or target and a place, in zh a
 });
 
 import { trade as resolveTrade } from '../scripts/rules.mjs';
-import { noticeOf, questNow } from '../scripts/rules/errands.mjs';
-import { allPlaces } from '../scripts/rules/world.mjs';
+import { questNow } from '../scripts/rules/errands.mjs';
 
 /* ── 主页 · 待办 (Hanli 10-28: 「点dashboard的待办"彭城的药钱 · 执事堂" 也没反应」) ── */
 import { WORDS, cardHtml } from '../scripts/cards.js';

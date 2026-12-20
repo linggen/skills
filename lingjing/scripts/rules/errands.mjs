@@ -2,7 +2,7 @@
 // Part of the rules engine; rules.mjs is its one door.
 import { offLadderTier } from '../content.mjs';
 import { costOf } from '../battle.js';
-import { dayKey, fill, itemName, lockedOf, periodKey, pick, peakName, stepName, staminaMax, staminaRest, threshold, tierOf, seedOf } from '../state.mjs';
+import { dayKey, fill, itemName, lockedOf, periodKey, pick, peakName, stepName, staminaMax, staminaRest, threshold, tierOf } from '../state.mjs';
 import { canPick, cardCatalog, fightDeck, gearFight, ownedCards, pickedCards, rootsOf, usable } from './cards.mjs';
 import { seedName, zhengCards, zhengRestSay } from './lingtian.mjs';
 import { companionOf, hasCompanion, herCard, nearestPlace } from './companion.mjs';
@@ -21,10 +21,8 @@ export function questPays(content, state, now, q) {
 import { nameOf, shopOf } from './look.mjs';
 import { buyBack, visitorHere } from './visiting.mjs';
 import { choreGo, choreHow, choreOpen, choreTalk, isPool, questDone, todayChores } from './chores.mjs';
-import { hashOf } from './travel.mjs';
 import { tideBegun } from './shouchao.mjs';
-import { gamesAt, wallOf, wallPosts } from './rotation.mjs';
-import { seriesShut } from './series.mjs';
+import { gamesAt } from './rotation.mjs';
 import { coolingUntil, oddsOf } from './breakthrough.mjs';
 import { freeSlot, pouchBrief, roomWith } from './pouch.mjs';
 import { GEAR_SLOTS, armSlot, herKey, herSlot, wornCount } from './wear.mjs';
@@ -44,7 +42,7 @@ import { hiddenRoom, sealedOf, allPlaces, poolBeast, poolResting, atScene, creat
 
 export const BOOK_MAX = 3; // a chat game cannot show a log of twenty-five
 
-const questOf = (content, id) => (content.quests ?? []).find(q => q.id === id) ?? noticeOf(content, id) ?? wallOf(content, id);
+const questOf = (content, id) => (content.quests ?? []).find(q => q.id === id) ?? null;
 const questDoneBefore = (state, id) => Boolean(state.quests?.[id]?.done_at);
 
 /* ── A 差事 as a small story: one real choice (Hanli 2026-12-17, doc proposal-D § 4; design.md § 差事 · 一个选择) ──
@@ -164,7 +162,7 @@ function errandsOf(content, state, lang, now) {
       const kept = n => n.kind === 'board' && !n.done && Boolean(state.wins?.[n.task]);
       const ready = need.every(x => x.done), away = ready && !withGiver(state, q);
       // Who gives it and what it pays — the 事 book's row says both under the title (2026-10-15).
-      // Its thread (quests' `thread`): the colour the 事 book and the map draw it in; a wall tag's grey unless declared.
+      // Its thread (quests' `thread`): the colour the 事 book and the map draw it in; grey 杂务 unless declared.
       // What it asks, step by step, each with its place, who takes it, and the one next act (rules/errand-line.mjs):
       // the 事 book, the 主页's 待办 and the phone show these as they are (Hanli 10-28: 「彭城的药钱, 没有提示」).
       const line = errandLine(content, state, q, need, lang, now);
@@ -228,89 +226,11 @@ function whereAt(content, state, at, lang, now) {
   return way && way.length > 1 ? { ...named, via: placeName(content, state, way[0]).name, roads: way.length } : named;
 }
 
-/* 榜文 — templated 差事 (design.md § 差事 ⑤). A market posts one a day: a
-   template and a target of its own province. The id says it all —
-   `daily-<day>-<template>-<target>` — so the 差事 is rebuilt from its id and
-   the save holds nothing more than it does for an authored one. Taken, it
-   stays in the book until done or put down; only the posting turns with the day. */
-const swap = (pair, words) => Object.fromEntries(['zh', 'en'].map(l => [l, pair[l].replace(/\{(target|place|game)\}/g, (_, k) => words[k]?.[l] ?? '')]));
-
-function noticeOf(content, id) {
-  const [, day, tid, target] = /^daily-(\d{8})-([a-z]+)-([a-z0-9]+)$/.exec(id ?? '') ?? [];
-  const t = (content.notices ?? []).find(x => x.id === tid);
-  if (!t) return null;
-  const at = allPlaces(content).find(p => (t.kind === 'visit' || t.kind === 'board' ? p.id : p.has?.creature) === target);
-  const market = at && allPlaces(content).find(p => p.province === at.province && p.has?.shop);
-  if (!market) return null;
-  // A game notice: one of the place's own games (never the market's 炼丹),
-  // by the notice's id — so 稷下's 论道 is asked for as often as its 象棋.
-  // …of the notice's own day (rules/rotation.mjs), so the id rebuilds the same game whenever it is read.
-  const games = t.kind === 'board' ? gamesAt(at) : [];
-  const game = games.length ? games[hashOf(id) % games.length] : null;
-  if (t.kind === 'board' && !game) return null;
-  const name = t.kind === 'visit' || t.kind === 'board' ? at.name : creatureOf(content, target)?.name;
-  if (!name) return null;
-  const words = { target: name, place: at.name, game: game ? taskOf(content, game)?.title : null };
-  const worded = x => swap(x, { ...words, game: words.game ?? { zh: '', en: '' } });
-  return { id, day, notice: t.id, province: at.province, title: worded(t.title), thread: t.thread ?? 'chore', say: worded(t.say), from: { place: market.id, who: t.who },
-    need: [{ kind: t.kind, n: t.n, ...(t.kind === 'visit' ? { place: target } : t.kind === 'board' ? { task: game, at: target } : { creature: target }) }], grant: t.grant };
-}
-
-/* What a market's notice may name today: a haunt not yet fought today, or a
-   place to reach — of this province, a few walkable roads from the market. */
-const NOTICE_REACH = 3; // roads from the market: an errand, not a pilgrimage
-
-/* The places within so many walkable roads of one. */
-function withinRoads(content, state, from, now, max) {
-  const walkable = p => p && !tooHard(content, state, p) && placeOpen(content, state, p, now);
-  const seen = new Set([from.id]);
-  let edge = [from];
-  for (let i = 0; i < max; i += 1) {
-    edge = edge.flatMap(p => p.roads).filter(id => !seen.has(id)).map(id => placeOf(content, id)).filter(walkable);
-    edge = edge.filter(p => !seen.has(p.id) && seen.add(p.id));
-  }
-  seen.delete(from.id);
-  return seen;
-}
-
-function noticeTargets(content, state, market, t, now) {
-  const reach = withinRoads(content, state, market, now, NOTICE_REACH);
-  const near = allPlaces(content).filter(p => p.province === market.province && reach.has(p.id));
-  if (t.kind === 'visit') return near.map(p => p.id);
-  // A notice asking for a board that sits out for him (no level of its series fits his realm, rules/series.mjs seriesShut)
-  // could never be met: a place is asked of only when every game it may name today is dealt to him (noticeOf picks one by id).
-  const dealt = g => !seriesShut(content, state, taskOf(content, g), { now });
-  if (t.kind === 'board') return near.filter(p => { const gs = gamesAt(p); return gs.length > 0 && gs.every(dealt); }).map(p => p.id);
-  // A bounty that cannot be won is a lie: not a beast that walks with him, nor one already met today.
-  return near.filter(p => huntable(content, p, now) && !state.cast.includes(p.has.creature) && state.duels?.[p.has.creature]?.day !== dayKey(now)).map(p => p.has.creature);
-}
-
-const NOTICES_A_DAY = 3;
-const mixed = h => { const x = Math.imul(h ^ (h >>> 16), 0x45d9f3b); return (x ^ (x >>> 16)) >>> 0; };
-
-function noticeAt(content, state, now) {
-  const market = placeOf(content, state.place);
-  if (!market?.has?.shop || inMade(state)) return null;
-  const day = dayKey(now), stamp = day.replaceAll('-', '');
-  // Up to NOTICES_A_DAY at each market, one posted at a time: taking one puts
-  // up the next (his, 2026-09-23 — one a day left his book empty 484 修为 short
-  // of a cauldron; 体力 is the only limit on a day's play now).
-  const today = Object.keys(state.quests ?? {}).filter(id => noticeOf(content, id)?.from.place === market.id && id.startsWith(`daily-${stamp}-`));
-  if (today.length >= NOTICES_A_DAY) return null;
-  const pool = (content.notices ?? []).flatMap(t => noticeTargets(content, state, market, t, now).map(target => `daily-${stamp}-${t.id}-${target}`))
-    .filter(id => !state.quests?.[id]);
-  // hashOf multiplies by 31: a pool of 31 (or a multiple) took the same pick
-  // every day — the day's digits vanish mod 31. Mixed first (2026-09-29).
-  return pool.length ? noticeOf(content, pool[mixed(hashOf(`${day}|${seedOf(state)}|${market.id}|notice|${today.length}`)) % pool.length]) : null;
-}
-
 /* What may be taken where he stands: the giver is here, it is not in the book
    already, it has not been done, and its gate is open. */
 function offersOf(content, state, lang, now) {
   if (state.quests && Object.keys(state.quests).filter(id => !questDoneBefore(state, id)).length >= BOOK_MAX) return [];
-  const notice = noticeAt(content, state, now);
-  // A wall's tags of the day (rules/rotation.mjs: 执事堂's east wall), all up at once.
-  return [...(content.quests ?? []), ...(notice ? [notice] : []), ...wallPosts(content, state, now)]
+  return (content.quests ?? [])
     .filter(q => q.from?.place === state.place && !state.quests?.[q.id] && ofJuan(content, q, now) && !mootQuest(state, q)
       && (!q.opens?.after || afterMet(content, state, q.opens.after))
       // `unless`: a step a save already past it (a later step of its chain taken or done) never sees — 九节菖蒲's seal before 看炉.
@@ -440,7 +360,7 @@ function complete(content, s, ctx, id, raw) {
   if (q.path?.repays) writeChoice(content, s, { settles: q.path.repays }, ctx);
   // A fork's path that pays nothing but its own thing pays nothing more (proposal-D § 2: the choice gives no 修为).
   const paid = q.grant ? pay(content, s, ctx, q.grant) : { progress: 0, wealth: 0, levels: [] };
-  // An 外门 errand (`work`) pays its share of the layer by its minutes too, a wall's tag its wall share (rules/playpay.mjs).
+  // An 外门 errand (`work`) pays its share of the layer by its minutes too (rules/playpay.mjs).
   const more = workGrant(content, s, q);
   if (more) {
     const got = pay(content, s, ctx, more);
@@ -857,4 +777,4 @@ function gearBrief(content, state, now = new Date()) {
   };
 }
 
-export { questNow, afterMet, layerMet, awayLine, bookOf, mootQuest, breakthroughOf, complete, countsOf, directorBrief, errandFor, filler, FILLERS, GEAR_SLOTS, gearBrief, HANDED_KEEP, handedHere, handedOne, itemBrief, itemOf, noticeAt, noticeOf, offersOf, questDoneBefore, questOf, questReady, settleErrands, withGiver, taskOf, threadOf, onStoryRoad, TIERS_ORDER, wayBack, waypointOf, workOf };
+export { questNow, afterMet, layerMet, awayLine, bookOf, mootQuest, breakthroughOf, complete, countsOf, directorBrief, errandFor, filler, FILLERS, GEAR_SLOTS, gearBrief, HANDED_KEEP, handedHere, handedOne, itemBrief, itemOf, offersOf, questDoneBefore, questOf, questReady, settleErrands, withGiver, taskOf, threadOf, onStoryRoad, TIERS_ORDER, wayBack, waypointOf, workOf };

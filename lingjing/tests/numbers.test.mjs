@@ -88,7 +88,7 @@ test('开炉 with 灵石: weighed up to the cap, and never a farm', async () => 
 // 2026-11-10 (Hanli: 「所有和数值相关的都应该有公式推到, 不能手动定」): the book declares sizes, never a 修为 number — one written in
 // is a hard error (the master's one `told` aside). Each source is weighed against its own declared size (the same evening: the
 // rule 「one source over 3 small games」 was red on 95 designed rows — every night's 闭关, the pills from 三转 up): a designed one
-// (a night's 闭关, a 功课 period, a day's wall, the sized tables, a family pill by its 转) red only when the rules pay it more than
+// (a night's 闭关, a 功课 period, the sized tables, a family pill by its 转) red only when the rules pay it more than
 // its size; an authored one-off red only above its class's ceiling (balance.json master.xiuwei.classes). No list of ids.
 test('an authored 修为 number is a hard error; a source is red only above its own declared size — an authored one over its class', async () => {
   const c = loadContent();
@@ -99,7 +99,7 @@ test('an authored 修为 number is a hard error; a source is red only above its 
   const r = await measure(loadContent());
   assert.ok(r.sources.length > 0 && r.sources.every(x => x.game > 0), 'every source weighed against a small game where it is met (the reference)');
   // Designed: never red where the rules pay what the size says.
-  for (const x of r.sources.filter(y => ['闭关', '功课', 'wall', 'chance', 'meet'].includes(y.kind) || (y.kind === 'pill' && y.want != null))) {
+  for (const x of r.sources.filter(y => ['闭关', '功课', 'chance', 'meet'].includes(y.kind) || (y.kind === 'pill' && y.want != null))) {
     assert.ok(x.want != null && x.over === false, `${x.id}: ${x.xw} against its size ${x.want}`);
   }
   assert.ok(r.sources.some(x => x.kind === '闭关' && x.x > 0) && r.sources.filter(x => x.kind === '闭关').every(x => !r.red.some(y => y.src === 'sources' && y.id === x.id)), 'a night\'s 闭关 is never red');

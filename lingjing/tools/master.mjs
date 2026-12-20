@@ -328,8 +328,7 @@ export function derive(raw0, { ladder, items, fantong = null, cards = null, ling
   // (rules/playpay.mjs xiuweiOf). `board`: a small game's on top (Hanli, confirmed 2026-11-10: ×1.5).
   const X = M.xiuwei;
   pp.xiuwei = { rate: { ...X.rate }, difficulty: { ...X.difficulty }, gap: { ...X.gap }, ...(X.board != null ? { board: X.board } : {}), ...(X.fight != null ? { fight: X.fight } : {}) };
-  pp.wall = { day: X.units.wall_day };
-  // An errand's work (rules/playpay.mjs errandGrant; a wall tag's minutes too): its units, the master's (2026-11-12 — it was
+  // An errand's work (rules/playpay.mjs errandGrant): its units, the master's (2026-11-12 — it was
   // written once in play_pay by hand).
   if (X.units.errand != null) pp.errand = { ...pp.errand, minutes: X.units.errand };
   pp.chore = { ...X.units.chore };

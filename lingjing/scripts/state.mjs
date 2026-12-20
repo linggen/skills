@@ -16,7 +16,7 @@ export const heroOf = content => {
   return h ? { name: h.name?.zh ?? h.name?.en ?? null, gender: h.gender === 'female' ? 'female' : 'male' } : null;
 };
 
-/* What a save's daily draws are seeded by (deck order, riddles, notices,
+/* What a save's daily draws are seeded by (deck order, riddles,
    road meets, 论道 …). It was the save's name; with the hero fixed
    (2026-09-30) every save has the same name, so each save carries its own
    `seed`: a new save's creation time; an old save, once, the name it was
@@ -63,7 +63,7 @@ export const LOCKABLE = {
   chores: '人间功课: the apps\' real-life chores',
   kaifu: '开府: the Linggen setup milestones',
   divine: '问卦: the day\'s coins, their chip and card',
-  errands: '差事 and 榜文: the book and its 事 chip',
+  errands: '差事: the book and its 事 chip',
   road: '路上 and 机缘: what the road meets',
   seclusion: '闭关',
 };
@@ -1016,6 +1016,14 @@ function runLeft(state) {
   if (state.sealed?.run) fix.sealed = (({ run: _, ...rest }) => rest)(state.sealed);
   return { fix, drop };
 }
+/* Errands the world no longer gives (proposal-D § 4, D-7, 2026-12-19: 差事 are small stories now), let go on load, open or done,
+   with nothing paid and nothing taken back — as 今日传闻 went (RETIRED_KEYS): the east wall's daily tags (`wall-<day>-<tag>`,
+   quests/wall.json), the markets' 榜文 (`daily-<day>-<template>-<target>`, quests/templates.json), and the authored rows cut
+   with them. The rows retired before D-7 (12-16: 晒经 · 蒸屉 · 陪下一盘 · 收船 · 修屋顶) went with no fit and are let go here
+   too. An errand id the save holds and no file gives would keep a slot of the book (BOOK_MAX) with nothing to show. */
+export const RETIRED_QUESTS = ['guan-chaifang-wood', 'guan-cangjing-shai', 'guan-fantang-zhengti', 'guan-zhishi-ledger', 'xu-dushu-boat', 'xu-waimen-roof'];
+export const retiredQuest = id => /^(wall|daily)-\d{8}-/.test(id) || RETIRED_QUESTS.includes(id);
+
 /* An errand step folded into a story's beat since (quests' `was`, D-1: 九节菖蒲's 捉虫 and 秦雁问剑 went): one held open stands for
    the beat that names it — that beat put in the book in its place, taken the same day, unless the save holds it already or is
    past it (its `opens.unless` held, as errands.mjs offersOf reads it: D-3, 刘船匠's old boat open beside the 人鱼 taken) — so an
@@ -1027,8 +1035,10 @@ function fitQuests(content, state) {
   const open = Object.entries(state.quests ?? {}).filter(([id, h]) => beatOf.has(id) && !h?.done_at);
   const moved = (content.quests ?? []).filter(q => q.was_have && state.quests?.[q.id] && !state.quests[q.id].done_at
     && Object.keys(q.was_have).some(i => state.quests[q.id].have?.[i]));
-  if (!open.length && !moved.length) return {};
+  const retired = Object.keys(state.quests ?? {}).filter(retiredQuest);
+  if (!open.length && !moved.length && !retired.length) return {};
   const quests = { ...state.quests };
+  for (const id of retired) delete quests[id];
   for (const q of moved) {
     const have = { ...quests[q.id].have };
     for (const [from, to] of Object.entries(q.was_have)) if (have[from]) { have[to] = Math.max(have[to] ?? 0, have[from]); delete have[from]; }

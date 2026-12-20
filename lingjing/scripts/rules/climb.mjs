@@ -14,7 +14,7 @@
 // Nothing here names a game: the data declares it.
 import { dayNumber, seedOf } from '../state.mjs';
 
-/* FNV-1a and a final mix (rules/rotation.mjs's): the order a save walks its top layouts in. */
+/* FNV-1a and a final mix (the east wall's daily deal used it until 2026-12-19): the order a save walks its top layouts in. */
 function mix(text) {
   let h = 0x811c9dc5;
   for (const ch of String(text)) { h ^= ch.codePointAt(0); h = Math.imul(h, 0x01000193) >>> 0; }

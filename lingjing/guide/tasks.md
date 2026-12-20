@@ -40,9 +40,9 @@
   每日 · 每周) — one list (Look's `agenda`: 主线 · 目标 · 其他), the tray under
   the stage its head, its 「全部 ›」 the whole. Point him there; never read it out.
 - **差事** — the errands the world gives and the player takes, one kind:
-  a person's, or a market's 榜文 (`daily-…` — an errand the board gives, up
-  to three a day there). `offers` holds what may be taken here (each with the
-  giver's words and its `pays`); speak it as the giver's — read the notice,
+  a person's, or a tag on the 执事堂's walls — every one written in the world,
+  none posted by the day. `offers` holds what may be taken here (each with the
+  giver's words and its `pays`); speak it as the giver's — read the tag,
   never embellish. **You never invent one**: an errand not in
   `offers` does not exist. Only the rules move the
   counts. An errand met hands itself in (`handed`): say it once as the

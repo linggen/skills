@@ -23,10 +23,9 @@ import { execSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { authoredStones, authoredXiuwei, levelLint, loadContent, withBalance } from '../scripts/content.mjs';
 import { paysOf } from '../scripts/rules/core.mjs';
-import { chorePlay, errandGrant, incomeAt, levelOf, playGrant, rateOfLevel, stoneLevel, secludeHour, sizedUnits, storyPlay, unitsPay, wallGrant, workGrant } from '../scripts/rules/playpay.mjs';
+import { chorePlay, errandGrant, incomeAt, levelOf, playGrant, rateOfLevel, stoneLevel, secludeHour, sizedUnits, storyPlay, unitsPay, workGrant } from '../scripts/rules/playpay.mjs';
 import { effectGrant, modelErrand } from '../scripts/rules/errands.mjs';
 import { ownXiuwei } from '../scripts/rules/chores.mjs';
-import { wallOf } from '../scripts/rules/rotation.mjs';
 import { huiOrder, huiLabel, huiOf, chapterHuis } from '../scripts/rules/hui.mjs';
 import { chances, fuelCap, realmOf } from '../scripts/rules/fantong.mjs';
 import { odds } from '../scripts/rules/fantong-roll.mjs';
@@ -197,8 +196,6 @@ export function layersOf(content, base) {
       chore_day: chorePlay(content, s, 'day'), chore_week: chorePlay(content, s, 'week'), chore_month: chorePlay(content, s, 'month'),
       haunt: z ? 0 : paysOf(content, s, NOW, content.rewards.tables.haunt ? { table: 'haunt', progress: content.rewards.tables.haunt.progress } : null)?.progress ?? 0,
       errand: z ? 0 : errandGrant(content, s)?.progress ?? 0,
-      // A wall's posted tag (quests/wall.json), and the day's posts together — about a day's 功课.
-      wall_tag: z ? 0 : wallTag(content, s), wall_day: z ? 0 : wallDay(content, s),
       target_h: targetHours(content, at), curve_h: curveHours(content, at), rule_h: round(gamesHours, 1), chore_h: round(choreDays && (choreDays * day) / 60, 1), chore_days: round(choreDays, 1),
       model_days: Object.fromEntries(Object.entries(m).map(([w, r]) => [w, r.days])),
       model_h: ty ? round(ty.minutes / 60, 1) : null,
@@ -208,13 +205,6 @@ export function layersOf(content, base) {
   return out;
 }
 
-/* The walls' tags as quests (rules/rotation.mjs wallOf: rebuilt from an id of NOW's day), each with its wall. */
-const wallTags = content => (content.walls ?? []).flatMap(w => (w.pool ?? []).map(e => ({ wall: w, q: wallOf(content, `wall-${dayKey(NOW).replaceAll('-', '')}-${e.id}`) }))).filter(x => x.q);
-/* One wall tag's 修为 here (the first wall's), and a day's posts of every wall together. */
-function wallTag(content, s) { const t = wallTags(content)[0]; return t ? wallGrant(content, s, t.q)?.progress ?? 0 : 0; }
-function wallDay(content, s) {
-  return (content.walls ?? []).reduce((n, w) => { const t = wallTags(content).find(x => x.wall.id === w.id); return n + (t ? (wallGrant(content, s, t.q)?.progress ?? 0) * Math.min(w.posts ?? 3, (w.pool ?? []).length) : 0); }, 0);
-}
 
 /* ── where a thing is met ── */
 
@@ -347,7 +337,7 @@ function pillAt(content, s, id) {
 
 /* Every single 修为 source, each at the layer it is met on, weighed against its own declared size (Hanli 2026-11-10: a rule red
    on designed things is noise). Two kinds of row:
-   - designed — a night's 闭关, a day's · week's · month's 功课, a day's wall tags, the sized tables (a
+   - designed — a night's 闭关, a day's · week's · month's 功课, the sized tables (a
      奇遇, a 路遇), a family pill by its 转's nights: its size is the master table's, so it is weighed against that size as the
      rules pay it (`want`), red only when they pay more (`over`);
    - authored — a scene's way on, a board's own grant, an errand's, a thing's, a 人间功课 meaning, a trial win, an 对子 mark, the
@@ -397,7 +387,6 @@ function sources(ctx) {
     const at = { tier: l.tier, step: l.step }, s = saveFor(at), want = u => ({ want: unitsPay(content, s, u) });
     put('闭关', `night:${l.key}`, `a night's 闭关 · ${l.name}`, at, l.night, { class: '闭关', ...want(night) });
     for (const k of ['day', 'week', 'month']) put('功课', `chore_${k}:${l.key}`, `a ${k}'s 功课 · ${l.name}`, at, chorePlay(content, s, k), { class: '功课', ...want(content.balance?.play_pay?.chore?.[k] ?? 0) });
-    put('wall', `wall:${l.key}`, `a day's wall tags · ${l.name}`, at, l.wall_day, { class: 'wall', ...want(content.balance?.play_pay?.wall?.day ?? 0) });
     for (const [k, m] of Object.entries(content.gongke?.kinds ?? {})) if (m.units) put('gongke', `${k}:${l.key}`, `${k} · ${l.name}`, at, unitsPay(content, s, m.units), authored('gongke', m.units));
     // A chore's own pay (gongke.json `own`, 传音): in small games against its class (master.xiuwei.classes.share_games).
     for (const [k, m] of Object.entries(content.gongke?.kinds ?? {})) if (m.own) put('own', `${k}:${l.key}`, `${k} (own) · ${l.name}`, at, ownXiuwei(content, s, m.own), (m.own.xiuwei_games ?? m.own.games) != null ? authored('share_games', m.own.xiuwei_games ?? m.own.games) : authored('gongke', m.own.units));
@@ -419,14 +408,12 @@ function sources(ctx) {
 
 function errands(ctx) {
   const { content, layerAt, saveFor } = ctx, at0 = content.balance.model.errands_at ?? {}, places = placesMet(content);
-  // Its 回: the model's (`errands_at`), else the first 回 whose map holds the place it is given at — a wall's tag, the
-  // wall's (quests/wall.json: posted daily, `posts` of its pool; its row's id the tag's, its pay one day's tag).
-  const tags = wallTags(content).map(({ q }) => ({ ...q, id: q.id.replace(/^wall-\d{8}-/, 'wall:') }));
-  return [...content.quests.map(modelErrand), ...tags].map(q => {
+  // Its 回: the model's (`errands_at`), else the first 回 whose map holds the place it is given at.
+  return content.quests.map(modelErrand).map(q => {
     const h = at0[q.id] ?? places.get(q.from?.place) ?? null, at = h ? layerAt(h) : null, s = at ? saveFor(at) : null;
     const own = s ? paysOf(content, s, NOW, q.grant) : null, more = s ? workGrant(content, s, q) : null;
     const pill = s ? pillAt(content, s, q.grant?.item) : 0;
-    return inUnits({ id: q.id, name: zh(q.title), work: q.work, wall: q.wall ?? null, hui: h, item: q.grant?.item ?? null, xw: (own?.progress ?? 0) + (more?.progress ?? 0) + pill, pill, ls: (own?.wealth ?? 0) + (more?.wealth ?? 0) }, at ? ctx.layer(at) : null);
+    return inUnits({ id: q.id, name: zh(q.title), work: q.work, hui: h, item: q.grant?.item ?? null, xw: (own?.progress ?? 0) + (more?.progress ?? 0) + pill, pill, ls: (own?.wealth ?? 0) + (more?.wealth ?? 0) }, at ? ctx.layer(at) : null);
   });
 }
 
@@ -549,49 +536,35 @@ function kailuPots(ctx, s, h, layer, stones = [...KAILU_FUEL, fuelCap(ctx.conten
 function gates(ctx) {
   const { content } = ctx, M = content.balance.model, kinds = kindTasks(content);
   const typ = play(content, M.players.typical).gates, ses = M.session ? play(content, M.session).gates : [];
-  // Inside a sealed instance (古五's 石室) the map is its rooms, and nothing on a wall outside is reachable.
+  // Inside a sealed instance (古五's 石室) the map is its rooms, and nothing outside is reachable.
   const mapOf = sceneId => sealedBeat(content, sceneId)?.places ?? Object.values(content.chapters).find(c => c.scenes?.[sceneId])?.map?.places ?? [];
   const reach = sceneId => {
     const all = new Map(Object.values(content.places).flatMap(d => d.places).map(p => [p.id, p]));
-    // A day's boards at a place: its fixed and the day's of its pool (rules/rotation.mjs) — a fixed one that stands only after a
+    // A place's boards (rules/rotation.mjs gamesAt) — a fixed one that stands only after a
     // scene (`after`, rules/tasks.mjs hostedOpen: 山门's 主力 from 古八) once the walk has passed it.
     const order = bookWalk(content).map(w => w.id), here = order.indexOf(sceneId);
     const standing = id => { const a = content.tasks.tasks.find(t => t.id === id)?.after; return !a || (order.indexOf(a) >= 0 && order.indexOf(a) < here); };
     const nGames = p => (p.has?.games ?? []).filter(standing).length;
-    const posts = p => (content.walls ?? []).filter(w => w.at === p.id).reduce((n, w) => n + Math.min(w.posts ?? 3, (w.pool ?? []).length), 0);
-    return mapOf(sceneId).map(id => all.get(id)).filter(p => p && (p.has?.pool || nGames(p) || posts(p)))
-      .map(p => `${zh(p.name) || p.id}${p.has?.pool ? ' 斗法' : ''}${nGames(p) ? ` ${nGames(p)} 局` : ''}${posts(p) ? ` 墙上 ${posts(p)} 牌` : ''}`);
-  };
-  /* A day's wall tags his gate's map holds (quests/wall.json, rules/rotation.mjs): their minutes (an errand's each) — once a day. */
-  const wallsOn = sceneId => {
-    const on = new Set(sealedBeat(content, sceneId) ? [] : mapOf(sceneId));
-    return (content.walls ?? []).filter(w => on.has(w.at));
+    return mapOf(sceneId).map(id => all.get(id)).filter(p => p && (p.has?.pool || nGames(p)))
+      .map(p => `${zh(p.name) || p.id}${p.has?.pool ? ' 斗法' : ''}${nGames(p) ? ` ${nGames(p)} 局` : ''}`);
   };
   return typ.map(g => {
     const s2 = ses.find(x => x.scene === g.scene), at = g.layer, L = ctx.layer(at);
     // A minute of reachable play on a layer: the games' rate there (the median board's ★3 play), × the model's ★.
     const rate = l => playRate(content, ctx.saveFor(l), kinds) * (M.practice?.factor ?? 0.8);
     // The minutes from where he stands to the gate's layer full: what his layer still asks, then each layer between, whole.
-    // A day's wall tags on the gate's map pay their share once: the wait takes them where they are quicker than play.
-    const walls = wallsOn(g.scene), tagMin = content.balance.play_pay?.errand?.minutes ?? 5;
-    const wallMin = walls.reduce((n, w) => n + Math.min(w.posts ?? 3, (w.pool ?? []).length) * tagMin, 0);
-    // …less what the player took in the routine that day before he came (balance.json `walls`: the arrival holds it).
-    const wait = (x, P) => {
+    const wait = x => {
       if (!x?.from) return null;
       const f = x.from, rows = ctx.layers.filter(l => l.tier === at.tier && l.step >= f.step && l.step <= at.step && !l.zero);
       if (f.tier !== at.tier) return null;
       const owed = l => (l.step === f.step ? Math.max(0, f.need - f.progress) : l.need);
       const m = rows.reduce((n, l) => n + owed(l) / (rate(l) || Infinity), 0);
-      if (!walls.length || !rows.length || !Number.isFinite(m)) return Number.isFinite(m) ? round(m) : null;
-      // The wall's day, paid on the first layer he stands on: its 修为 off what that layer owes, its minutes on.
-      const left = 1 - Math.min(1, P?.walls ?? 0), first = rows[0], w = (first.wall_day ?? 0) * left, o = owed(first), r = rate(first) || Infinity;
-      const withWall = m - o / r + (o <= w ? (w ? wallMin * left * (o / w) : 0) : wallMin * left + (o - w) / r);
-      return round(Math.min(m, withWall));
+      return Number.isFinite(m) ? round(m) : null;
     };
     return { id: g.scene, scene: g.scene, hui: g.hui, label: huiLabel(content, g.hui, 'zh', 'short') ?? g.hui, layer: L?.name ?? null,
-      typical: { pct: round(g.pct, 2), below: g.below, wait: wait(g, M.players.typical), model_min: round(g.wait), days: round(g.days, 1), did: g.did },
-      session: s2 ? { pct: round(s2.pct, 2), below: s2.below, wait: wait(s2, M.session), model_min: round(s2.wait), did: s2.did } : null,
-      reach: reach(g.scene), wall: walls.length ? { minutes: wallMin, xw: L?.wall_day ?? null } : null };
+      typical: { pct: round(g.pct, 2), below: g.below, wait: wait(g), model_min: round(g.wait), days: round(g.days, 1), did: g.did },
+      session: s2 ? { pct: round(s2.pct, 2), below: s2.below, wait: wait(s2), model_min: round(s2.wait), did: s2.did } : null,
+      reach: reach(g.scene) };
   });
 }
 
@@ -851,7 +824,7 @@ export async function measure(content = loadContent(), { deals = 0, keep = null 
   const F = deals ? await fights(ctx, deals) : keep?.fights ?? [];
   const report = {
     stamp: { date: new Date().toISOString().slice(0, 10), commit: commit(), deals: deals || keep?.stamp?.deals || 0, target: { ...TARGET, games: gamesOf(content) }, limits: LIMITS },
-    defs: { night_h: content.rewards.seclusion.rest_hours, caveats: ['The model plays practice boards only while a stage quest holds him (balance.json model.practice): its days per 回 run long.', 'The model plays no 杂役 errands and no 开府: 灵石 earned is low, affordability pessimistic. It takes a share of the day\'s wall tags (balance.json `walls`), the rest while a gate holds him (a gate\'s wait counts them).', 'A 回 holds him on its stage quest\'s layer (else its cap); a 今 interlude takes the 古 before it.', 'A day of sitting = one night of 闭关 (rewards.json seclusion rest_hours) at the layer, as the rules pay it.'] },
+    defs: { night_h: content.rewards.seclusion.rest_hours, caveats: ['The model plays practice boards only while a stage quest holds him (balance.json model.practice): its days per 回 run long.', 'The model plays no 杂役 errands and no 开府: 灵石 earned is low, affordability pessimistic.', 'A 回 holds him on its stage quest\'s layer (else its cap); a 今 interlude takes the 古 before it.', 'A day of sitting = one night of 闭关 (rewards.json seclusion rest_hours) at the layer, as the rules pay it.'] },
     layers, huis: Object.entries(hl).map(([h, at]) => ({ hui: h, label: huiLabel(content, h, 'zh', 'short') ?? h, layer: ctx.layer(at)?.name ?? layerName(content, at.tier, at.step), earned: null })),
     paces: paces(content), gates: gates(ctx), kailu: kailu(ctx), pills: P, boards: boards(ctx), errands: E, sources: sources({ ...ctx, pills: P, errands: E }), shops: shops(ctx), gear: gear(ctx), cards: cards(ctx),
     fights: F, creatures: creatures(ctx, F), claims: claims(ctx), errors: hardErrors(content),

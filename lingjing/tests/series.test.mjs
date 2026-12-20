@@ -348,18 +348,6 @@ test('a board dealt nothing refuses to open (games/mount.js dealtNothing — ask
   assert.equal(nothingBoard(dash).meta.beat, 'mount', 'a refusal is hosted as a mount-only board (beat-host.js mountOnly)');
 });
 
-test('a market\'s notice never asks for a board that sits out for him (rules/errands.mjs noticeTargets): where a notice asks for a board at all, none sits out for him', async () => {
-  const { noticeAt } = await import('../scripts/rules/errands.mjs');
-  const markets = Object.values(content.places).flatMap(doc => doc.places).filter(p => p.has?.shop);
-  for (const tier of ['foundation', 'core']) for (const m of markets) for (let d = 0; d < 20; d += 1) {
-    const now = new Date(NOW.getTime() + d * 86400000), s = { ...newState(content, 'zh', now), scene: null, seed: `notice-${d}`, tier, step: 0, place: m.id, quests: {} };
-    const n = noticeAt(content, s, now), need = n?.need?.[0];
-    if (need?.kind !== 'board') continue;
-    assert.ok(!seriesShut(content, s, content.tasks.tasks.find(t => t.id === need.task), { now }), `${tier} ${m.id} day ${d}: ${need.task} sits out for him, yet asked`);
-  }
-  // (No market's notice asks for a board since the puzzle boards left, 2026-12-16: the places that dealt them hold none — so the loop may run empty.)
-});
-
 test('every host that deals a board asks dealtNothing first: the story page\'s place boards, the phone', async () => {
   const fs = await import('node:fs');
   const body = (file, head) => { const src = fs.readFileSync(new URL(`../scripts/${file}`, import.meta.url), 'utf8'), i = src.indexOf(head); assert.ok(i >= 0, `${file}: ${head}`); return src.slice(i, src.indexOf('\n}\n', i)); };

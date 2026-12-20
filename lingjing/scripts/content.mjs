@@ -179,9 +179,6 @@ export function loadContent(dir = worldDir(DEFAULT_WORLD)) {
     riddles: { zh: at('riddles/zh.json'), en: at('riddles/en.json') },
     tasks,
     quests: loadQuests(path.join(dir, 'quests')),
-    notices: loadNotices(path.join(dir, 'quests', 'templates.json')),
-    // A wall's daily tags (rules/rotation.mjs: 执事堂's east wall), each file's `walls`.
-    walls: loadWalls(path.join(dir, 'quests')),
     meets: fs.existsSync(path.join(dir, 'meets.json')) ? readJson(path.join(dir, 'meets.json')) : null,
     lundao: fs.existsSync(path.join(dir, 'lundao.json')) ? readJson(path.join(dir, 'lundao.json')) : null,
     // The small games' registry (games.json, 2026-10-16): each standalone module and its levels.
@@ -537,19 +534,6 @@ function loadQuests(root) {
     for (const q of doc.quests ?? []) out.push({ ...q, province: doc.province });
   }
   return out;
-}
-
-/* A wall's daily tags (rules/rotation.mjs): every quests file's `walls`, each with its file's province. */
-function loadWalls(root) {
-  if (!fs.existsSync(root)) return [];
-  return fs.readdirSync(root).filter(f => f.endsWith('.json')).sort()
-    .flatMap(file => { const doc = readJson(path.join(root, file)); return (doc.walls ?? []).map(w => ({ ...w, province: doc.province })); });
-}
-
-/* 榜文: the templates a market's daily 差事 is made from. A world without
-   the file posts none. */
-function loadNotices(file) {
-  return fs.existsSync(file) ? readJson(file).templates ?? [] : [];
 }
 
 /* The places of a province, one file each: { 徐: { province, start, places } }. */
@@ -930,8 +914,6 @@ export function lint(content) {
   for (const id of doubled(content.tasks.tasks.map(t => t.id))) bad(`task ${id}`, 'is defined twice (tasks/*.json ids are one namespace)');
   for (const chapter of Object.values(content.chapters)) lintChapter(chapter, content, ids, bad);
   lintQuests(content, ids, bad);
-  lintNotices(content, bad);
-  lintWalls(content, ids, bad);
   lintMeets(content, ids, bad);
   lintPlaces(content, ids, bad);
   for (const e of levelLint(content).errors) bad(e.where, e.say);
@@ -1235,8 +1217,6 @@ function bilingual(node, where, bad) {
   }
 }
 
-/* A seed names a kind the templates know, a province the terms know, and a
-   creature only when the creature has its card. */
 /* 差事: taken from a place that exists, needing something the rules can SEE
    tick (a counter nobody can verify is a lie), paying from a table that
    exists, and chaining only to a quest that is there. */
@@ -1406,56 +1386,6 @@ function lintForkOnly(content, bad) {
     if (i.sold?.length) bad(where, 'only: fork — on no shelf');
     const elsewhere = count(world, i.id) + count((quests ?? []).map(q => ({ ...q, fork: null })), i.id);
     if (elsewhere) bad(where, `only: fork — named ${elsewhere} times outside its fork path`);
-  }
-}
-
-/* 榜文: a template's id rides inside a 差事 id, so it is letters only; its
-   kind is one whose target the rules can choose from the map. */
-export const NOTICE_KINDS = new Set(['subdue', 'visit', 'board']);
-
-function lintNotices(content, bad) {
-  const seen = new Set();
-  for (const t of content.notices ?? []) {
-    const where = `notice ${t.id}`;
-    if (!/^[a-z]+$/.test(t.id ?? '')) bad(where, 'id must be lowercase letters only');
-    if (seen.has(t.id)) bad(where, 'duplicate id');
-    seen.add(t.id);
-    if (!NOTICE_KINDS.has(t.kind)) bad(where, `unknown kind ${t.kind}`);
-    if (!(t.n > 0)) bad(where, 'needs a count');
-    if (badThread(t.thread)) bad(where, `thread is one of ${THREADS.join(', ')}`);
-    for (const key of ['title', 'who', 'say']) if (!pair(t[key])) bad(where, `${key} needs zh and en`);
-    if (!content.rewards.tables[t.grant?.table]) bad(where, `unknown reward table ${t.grant?.table}`);
-  }
-}
-
-/* A wall's daily tags (rules/rotation.mjs): a place to hang on, a pool of at least three days' posts (so no tag
-   stands two days running), each tag a quest's words and needs — a board one its place hosts (`has.games`; rules/rotation.mjs gamesAt). */
-function lintWalls(content, ids, bad) {
-  const byPlace = Object.fromEntries(Object.values(content.places).flatMap(d => d.places.map(p => [p.id, p])));
-  const quests = new Set((content.quests ?? []).map(q => q.id)), seen = new Set();
-  for (const w of content.walls ?? []) {
-    const where = `wall ${w.id}`, pool = w.pool ?? [];
-    if (!/^[a-z0-9-]+$/.test(w.id ?? '')) bad(where, 'id must be lowercase letters, digits and dashes');
-    if (!byPlace[w.at]) bad(where, `hangs at unknown place ${w.at}`);
-    if (!(Number.isInteger(w.posts) && w.posts >= 1)) bad(where, 'posts is a whole number from 1');
-    if (pool.length < 3 * (w.posts ?? 1)) bad(where, `a pool of ${pool.length} cannot post ${w.posts} a day without a tag two days running (needs ${3 * (w.posts ?? 1)})`);
-    if (w.who && !pair(w.who)) bad(where, 'who needs zh and en');
-    for (const e of pool) {
-      const at = `${where} tag ${e.id}`, grant = e.grant ?? w.grant;
-      if (!/^[a-z0-9-]+$/.test(e.id ?? '')) bad(at, 'id must be lowercase letters, digits and dashes');
-      if (seen.has(e.id) || quests.has(e.id)) bad(at, 'duplicate id');
-      seen.add(e.id);
-      for (const k of ['title', 'say', 'done']) if (!pair(e[k])) bad(at, `${k} needs zh and en`);
-      if (badThread(e.thread ?? w.thread)) bad(at, `thread is one of ${THREADS.join(', ')}`);
-      if (!content.rewards.tables[grant?.table]) bad(at, `unknown reward table ${grant?.table}`);
-      if (!(e.need ?? []).length) bad(at, 'needs at least one thing to do');
-      for (const n of e.need ?? []) {
-        if (!['board', 'visit'].includes(n?.kind)) bad(at, `a wall tag asks a board or a walk, not ${n?.kind}`);
-        if (!(n?.n > 0)) bad(at, `${n?.kind} needs a count`);
-        if (n?.place && !byPlace[n.place]) bad(at, `names unknown place ${n.place}`);
-        if (n?.kind === 'board' && !(byPlace[n.at]?.has?.games ?? []).includes(n.task)) bad(at, `asks ${n.task} at ${n.at}, which does not host it`);
-      }
-    }
   }
 }
 

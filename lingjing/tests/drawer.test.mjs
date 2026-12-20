@@ -259,16 +259,18 @@ test('问签 is no small game (「问签不进抽屉」): never dealt, the tray\
 });
 
 test('an errand\'s board is still reached its own way (it is no drawer round, and pays the errand)', () => {
-  const Q = 'guan-chaifang-wood';
+  // 药园残株 at the 药园 (the night watch behind it; 码柴 at the 柴房 until D-7 retired it, 2026-12-19).
+  const Q = 'xu-yaoyuan-canzhu', BOARD = 'yunlong-nianyao';
   let s = playTo(content, newState(content, 'zh', NOW), 'wm-chaifang', { now: NOW, policy: 'skip' }).state;
-  s = { ...s, tier: 'qi', step: 1, progress: 100, stamina: 100, stamina_at: NOW.toISOString(), quests: { ...s.quests, [Q]: { took: '2026-10-20', have: {} } } };
-  s = ok(verb('move', s, { place: 'chaifang' }));
+  const watched = { took: '2026-10-19', have: {}, done_at: '2026-10-19T12:00:00.000Z' };
+  s = { ...s, tier: 'qi', step: 1, progress: 100, stamina: 100, stamina_at: NOW.toISOString(), quests: { ...s.quests, 'xu-yaoyuan-shouye': watched, [Q]: { took: '2026-10-20', have: {} } } };
+  if (s.place !== 'yaoyuan') s = ok(verb('move', s, { place: 'yaoyuan' }));
   s = { ...s, stamina: 100, stamina_at: NOW.toISOString() };
-  const row = look(s, content, ctx()).tasks.find(t => t.id === 'chaifang-huangshulang');
+  const row = look(s, content, ctx()).tasks.find(t => t.id === BOARD);
   assert.ok(row && row.status === 'offered' && !row.drawer, 'the errand\'s board stands, no round');
   assert.equal(row.practice, undefined, 'for the errand, not practice');
-  const w = ok(verb('win', s, { id: 'chaifang-huangshulang', stars: 3 }));
-  const d = verb('task', w, { action: 'done', id: 'chaifang-huangshulang' });
+  const w = ok(verb('win', s, { id: BOARD, stars: 3 }));
+  const d = verb('task', w, { action: 'done', id: BOARD });
   ok(d);
   assert.equal(d.result.for, 'errand', 'counted for the errand');
   assert.equal(d.result.drawer, undefined);

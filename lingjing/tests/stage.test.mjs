@@ -91,7 +91,7 @@ test('差事: an offer is what the stage is about — the book is behind the chi
   assert.ok(![...stageOwns(look, stageCards(look))].some(k => k.startsWith('quest:')), 'no key the question cannot carry');
   assert.deepEqual(stageCards({ ...AWAKE, place: { id: 'p' }, tasks: [] }).map(c => c.card), ['next']);
   // two errands at one place: ONE card, and both 接下 are on it (彭城, 2026-09-22)
-  const two = { ...look, offers: [...look.offers, { id: 'daily-20260922-patrol-sishui', title: '榜文' }] };
+  const two = { ...look, offers: [...look.offers, { id: 'xu-lvliang-look', title: '吕梁洪的水声' }] };
   assert.deepEqual(stageCards(two).map(c => c.card), ['offer']);
   // and every key it owns is one askMinusStage can match
   const owns = stageOwns(two, stageCards(two));

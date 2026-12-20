@@ -4,13 +4,13 @@
 //   R(content level) × its 体力 cost × difficulty × ★ × level gap  (× 灵根 · 签 · 宜, core.mjs amountsOf)
 // — and a small game's (a board, a 秘境 room's boards, a 兽潮 night, a 切磋 bout) × `board` on top (Hanli, confirmed
 // 2026-11-10: 「把小游戏奖励修为提高到1.5呗, 加快一点升级速度」; raised so the games carry the layer again, the same day:
-// 「打一场才几点, 感觉不太匹配」), a card fight against a beast × `fight`; 人间功课, an errand, a wall tag, 闭关, a pill and what
+// 「打一场才几点, 感觉不太匹配」), a card fight against a beast × `fight`; 人间功课, an errand, 闭关, a pill and what
 // the book authors never.
 // R(L) = 2 × 1.05^(L−1), × 1.2 a realm up (the 修为 a 体力 is worth at that level); 体力 ≈ minutes (1 体力 ≈ 1 分钟); difficulty
 // normal 1 · elite 1.5 · boss/副本 2; ★ 0.6 · 0.8 · 1.0; the gap −15% a level he stands above the content (to 20%), +10% a
 // level below it (to +30%). A won replay pays as the first win (Hanli 2026-12-09: 「没有重玩的限制了, 删掉吧」): no falling
 // share, no first-clear extra — 体力 is the one limit. What has no
-// 体力 of its own (人间功课, a wall tag, an errand's work, a night's 闭关) is priced in 体力-units the same way. A level: L =
+// 体力 of its own (人间功课, an errand's work, a night's 闭关) is priced in 体力-units the same way. A level: L =
 // realm × 9 + 层, each 层 one (Hanli 2026-11-10: 81 levels; 段 are display only). The content level is where he stands unless
 // the thing says its own (`level`). Every knob is balance.json `play_pay.xiuwei`, derived from `master.xiuwei`
 // (tools/master.mjs); % of the layer survives only as the reference tools/numbers.mjs prints. What the book sizes (a scene's,
@@ -163,21 +163,8 @@ export function errandGrant(content, state) {
   return progress || wealth ? { table: 'play', progress, wealth } : null;
 }
 
-/* A wall's posted tag (rules/rotation.mjs: 执事堂's east wall): a fixed share of the layer — a day's posts together pay
-   `play_pay.wall.day` (from the master table: about a day's 功课), so each tag is that over the wall's `posts`. Short
-   fetch-and-deliver chores, never the full errand rate (Hanli 10-27: three a day at the errand rate was half a layer). 灵石
-   as an errand's. Null where none. */
-export function wallGrant(content, state, q) {
-  const day = content.balance?.play_pay?.wall?.day, wall = (content.walls ?? []).find(w => w.id === q?.wall);
-  if (!day || !wall || !state) return null;
-  const progress = Math.round(xiuweiOf(content, state, day / Math.max(1, wall.posts ?? 3)));
-  const wealth = errandStones(content, state);
-  return progress || wealth ? { table: 'play', progress, wealth } : null;
-}
-
-/* What an errand's work pays on top of its grant: a wall tag its wall share, an 外门 errand (`work`) its minutes. */
+/* What an errand's work pays on top of its grant: an 外门 errand (`work`) its minutes. */
 export function workGrant(content, state, q) {
-  if (q?.wall) return wallGrant(content, state, q);
   return q?.work ? errandGrant(content, state) : null;
 }
 

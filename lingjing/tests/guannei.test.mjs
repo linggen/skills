@@ -66,10 +66,12 @@ test('gating: he roams every 观 place; below the mountain is refused with the r
   assert.ok(!(l.director.near ?? []).some((p) => !GUAN.includes(p.id)), JSON.stringify(l.director.near));
 });
 
-test('errands: the east wall offers the 观\'s chores and the tags below the mountain; nothing beyond his realm', () => {
+test('errands: the east wall offers its authored tags, the 观\'s and those below the mountain; nothing beyond his realm', () => {
   const s = must(move, roaming(), { place: 'zhishi' });
   const ids = look(s, content, ctx()).offers.map((o) => o.id);
-  for (const id of ['guan-chaifang-wood', 'guan-shouchao', 'xu-elder-herb', 'xu-yunlong-herbs']) assert.ok(ids.includes(id), `${id} in ${ids}`);
+  for (const id of ['guan-shouchao', 'xu-elder-herb', 'xu-yunlong-herbs']) assert.ok(ids.includes(id), `${id} in ${ids}`);
+  // The daily board of 杂役 (and 码柴, the last renamed small game) went 2026-12-19 (D-7): only authored rows are up.
+  assert.ok(ids.every((id) => content.quests.some((q) => q.id === id)), `${ids}`);
   assert.ok(!ids.includes('xu-lvliang-look'), '吕梁洪 is beyond 练气 — its tag waits');
   // chores pay 灵石, the night's work 修为 (the numbers are the economy's)
   const all = content.quests;
@@ -80,14 +82,16 @@ test('errands: the east wall offers the 观\'s chores and the tags below the mou
     if (p && work == null) { assert.ok(!(grant.units > 0), q.id); continue; }
     assert.ok(work === 'labor' ? (grant.ls ?? grant.wealth) > 0 : grant.units > 0, q.id);
   }
-  // a chore is done in its own place, the 观's board there
-  let c = must(quest, s, { action: 'take', id: 'guan-chaifang-wood' });
-  c = fresh(must(move, c, { place: 'chaifang' }));
-  // the board is titled by the errand it is opened for, not the task's own 「走出秘境」 (2026-10-15 play-test)
-  const board = task(c, content, ctx(), { action: 'list' }).result.tasks.find((t) => t.id === 'chaifang-huangshulang');
-  assert.match(board.title, /码柴/);
-  c = must(win, c, { id: 'chaifang-huangshulang' }); c = must(task, c, { action: 'done', id: 'chaifang-huangshulang' });
-  assert.ok(c.quests['guan-chaifang-wood'].done_at, 'stacked, it hands itself in');
+  // a chore is done in its own place, the 观's board there: 药园残株 (周衡's at 外门, the night watch behind it)
+  let c = must(move, { ...s, quests: { ...s.quests, 'xu-yaoyuan-shouye': { took: '2026-10-15', have: {}, done_at: '2026-10-15T12:00:00.000Z' } } }, { place: 'waimen' });
+  c = must(quest, c, { action: 'take', id: 'xu-yaoyuan-canzhu' });
+  c = fresh(must(move, c, { place: 'yaoyuan' }));
+  // the board is titled by the errand it is opened for, not the task's own (2026-10-15 play-test)
+  const board = task(c, content, ctx(), { action: 'list' }).result.tasks.find((t) => t.id === 'yunlong-nianyao');
+  assert.match(board.title, /药园残株/);
+  c = must(win, c, { id: 'yunlong-nianyao' }); c = must(task, c, { action: 'done', id: 'yunlong-nianyao' });
+  c = must(move, c, { place: 'waimen' });
+  assert.ok(c.quests['xu-yaoyuan-canzhu'].done_at, 'met, it is handed to 周衡 where he is');
 });
 
 test('the 令: taken at the 执事堂, the road to that one place opens; one at a time; spent once done and back inside', () => {

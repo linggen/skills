@@ -2,7 +2,7 @@
   "version": 1,
   "province": "徐",
   "_about": "徐州的差事 (design.md § 差事). 接下 at the giver; 交差 wherever the player stands, the moment the count is met — they never walk back.",
-  "_thread": "`thread` (design.md § 剧情 × 开放世界): the colour the 事 book and the map draw it in — `person` (silver, 人物线: an errand of someone's own life — 阿禾, 孙二狗, 周衡's game, 古九's people of 邺城), `chore` (grey, 杂务: a wall tag, a steward's job, a notice), `main` (gold, 主线: an errand the story itself waits on; none yet — the goal line and the 阶段任务 are gold without it).",
+  "_thread": "`thread` (design.md § 剧情 × 开放世界): the colour the 事 book and the map draw it in — `person` (silver, 人物线: an errand of someone's own life — 阿禾, 孙二狗, 周衡's game, 古九's people of 邺城), `chore` (grey, 杂务: a tag on the 执事堂's walls, a steward's job), `main` (gold, 主线: an errand the story itself waits on; none yet — the goal line and the 阶段任务 are gold without it).",
   "quests": [
     {
       "id": "xu-elder-herb",
@@ -294,7 +294,7 @@
       }
     },
     {
-      "_story": "D-2 (task nI6emcdzho; Hanli 2026-12-17: a 差事 is a small story with ONE real choice, the side not chosen gone for that save — proposal-D § 3 ②): 孙二狗的护身符 in three beats — 孙二狗 at the 柴房 (here), the fork at 外门 with 马小宝, handed back to 孙二狗 at the 柴房. Its 拼图 (chaifang-huangshulang) left the errand; the 柴房 still hosts it, and 码柴 (guan-chaifang-wood) still asks it. 〔跟他打〕 is the first path: the fight, so the pacing model plays it (rules/errands.mjs modelErrand; balance.json errands_at h07, beside the 野猪's 外门 fight: modelled at h05 it moved the model's days by one and tests/lingtian-sim's first-field-day check failed). Offered only before the 大比 (`opens.before`): the 大比 is what he wants it for. An old save holding the old errand open stands before the fork (the same id: its old count was the board's, the fork is met by a mark only); one handed in stays done and never meets the fork.",
+      "_story": "D-2 (task nI6emcdzho; Hanli 2026-12-17: a 差事 is a small story with ONE real choice, the side not chosen gone for that save — proposal-D § 3 ②): 孙二狗的护身符 in three beats — 孙二狗 at the 柴房 (here), the fork at 外门 with 马小宝, handed back to 孙二狗 at the 柴房. Its 拼图 (chaifang-huangshulang) left the errand; the 柴房 still hosts it (码柴, guan-chaifang-wood, asked it until D-7 retired that row). 〔跟他打〕 is the first path: the fight, so the pacing model plays it (rules/errands.mjs modelErrand; balance.json errands_at h07, beside the 野猪's 外门 fight: modelled at h05 it moved the model's days by one and tests/lingtian-sim's first-field-day check failed). Offered only before the 大比 (`opens.before`): the 大比 is what he wants it for. An old save holding the old errand open stands before the fork (the same id: its old count was the board's, the fork is met by a mark only); one handed in stays done and never meets the fork.",
       "id": "xu-sun-charm",
       "title": {
         "zh": "孙二狗的护身符",

@@ -14,21 +14,22 @@ const ctx = { now: NOW };
 const must = (fn, s, args) => { const r = fn(s, content, ctx, args); assert.ok(r.result.ok, JSON.stringify(r.result).slice(0, 200)); return r.state; };
 
 test('the errand board won: the errand is handed in, the stage holds 交差 and the next step — not the won board', () => {
-  // A save at 09-year standing in the 执事堂.
+  // A save at 09-year, its 九节菖蒲 come to 褚先生's step (码柴 at the 柴房 stood here until D-7 retired it, 2026-12-19).
   let s = JSON.parse(fs.readFileSync(new URL('./fixtures/saves/zhishi-09year.json', import.meta.url), 'utf8')).state;
-  assert.equal(s.place, 'zhishi');
-  s = must(quest, s, { id: 'guan-chaifang-wood', action: 'take' });
-  s = must(move, s, { place: 'chaifang' });
-  s = must(win, s, { id: 'chaifang-huangshulang' });
-  const done = task(s, content, ctx, { action: 'done', id: 'chaifang-huangshulang' });
+  const done1 = { took: '2026-10-26', have: {}, done_at: '2026-10-26T12:00:00.000Z' };
+  s = { ...s, step: 8, progress: 700, quests: { ...s.quests, 'guan-jiujie-1': done1, 'guan-jiujie-3': done1 } };
+  s = must(move, s, { place: 'jiangtang' });
+  s = must(quest, s, { id: 'guan-jiujie-4a', action: 'take' });
+  s = must(win, s, { id: 'chuanyin-step' });
+  const done = task(s, content, ctx, { action: 'done', id: 'chuanyin-step' });
   assert.ok(done.result.ok);
-  assert.equal(done.result.handed?.[0]?.id, 'guan-chaifang-wood', 'the errand handed in on the win, 周衡\'s line with it');
-  assert.match(done.result.handed[0].done, /账平了/);
+  assert.equal(done.result.handed?.[0]?.id, 'guan-jiujie-4a', 'the errand handed in on the win, 褚先生\'s line with it');
+  assert.equal(done.result.handed[0].done, content.quests.find((q) => q.id === 'guan-jiujie-4a').done.zh);
   const l = look(done.state, content, ctx);
   const cards = l.stage.map((c) => c.card);
-  assert.ok(cards.includes('handed'), '交差 · 码柴 on the stage');
+  assert.ok(cards.includes('handed'), '交差 on the stage');
   assert.ok(cards.includes('goal'), 'and what waits next');
-  assert.ok(!l.stage.some((c) => c.card === 'board' && c.id === 'chaifang-huangshulang'), 'the won board is not dealt again');
+  assert.ok(!l.stage.some((c) => c.card === 'board' && c.id === 'chuanyin-step'), 'the won board is not dealt again');
 });
 
 test('a board whose task has left Look keeps its own title, never 「炼丹」', () => {

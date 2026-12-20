@@ -307,7 +307,7 @@ is the curve in § Pay.
   never a layer (「入秋」, not 「入秋 · 九层圆满」).
 - **At 圆满, 修为 from fights and the 秘境 pays as 灵石** at `convert.rate`; it never spills into the
   next layer. The per-回 cap (§ 境界) still holds.
-- **Where 修为 comes from:** 功课, fights (haunts, pools, 降妖/驯 errands, 榜文 · 降妖), the
+- **Where 修为 comes from:** 功课, fights (haunts, pools, 降妖/驯 errands), the
   秘境, pills, 闭关, the road's riddle/机缘, the story's grants and rises. **Chores pay
   灵石:** an errand declares `work` — `cultivation` (its core is a fight) or `labor` (the `labor`
   table: 修为 0, ≤20 灵石, maybe an item); the day's real-life pick pays 灵石 (`life`, ≤10), a 开府
@@ -455,7 +455,7 @@ runtime; % of the layer and minutes of play stay only as the reference tools/num
   (balance.json model.bands._except). tests/drawer-story.test.mjs holds it (four wins of each kind in a day pay alike).
 - **Content level** is his own unless the thing declares `level` (a task, a grant): place `tier` (0–2) is too coarse to be a
   level and beasts carry none, so routine play stands at his level (gap 1); none is assigned by hand yet.
-- **No 体力 of its own**, priced in 体力-units at the same R (`master.xiuwei.units`): 人间功课 a day 10, a week 20, a month 30; a day's east-wall tags 5 together; a night's 闭关 10 (20 at 练气一层);
+- **No 体力 of its own**, priced in 体力-units at the same R (`master.xiuwei.units`): 人间功课 a day 10, a week 20, a month 30; a night's 闭关 10 (20 at 练气一层);
   an errand's work its 5 minutes. A pill is its 转's nights of 闭关 (× the night's units), so 「抵N日打坐」 holds at every
   layer; what the book authors is a size in `units` (the master's one `told` aside). 切磋 a bout's 体力 × R × ★ × `board`;
   修为 past the cap → 灵石 for every source (Hanli 2026-11-12: share × I ÷ (R × board), 0.25 a 修为; rules/cap.mjs landProgress).
@@ -699,12 +699,12 @@ the 内门 years): `00-waimen`'s and `00-zhuji`'s map is 沉鼎观 itself — �
 演武场, 正殿, 执事堂, 藏经阁, 药园, 后山崖顶, 山门 — with `home` (外门). Below the mountain is
 refused with `map.say` and greyed. Two ways past it, only the places on the way (world.mjs
 `leaveOf`): **the story** — the spine's scene standing off the map (石门 for the 秘境); and **a
-令** — an errand declaring `pass: {to, also?}` (the 执事堂's tags: 收船, 彭城的药钱, 云龙山的八味,
+令** — an errand declaring `pass: {to, also?}` (the 执事堂's tags: 彭城的药钱, 云龙山的八味,
 吕梁洪的水声, 林子里的蠪侄) hangs one in `state.pass`. One at a time; spent once the errand is
 done or dropped and he is back inside, so never stranded. A save standing off every way is set
 down at `home` with `map.back` (`back_story` when a scene left him there), said once. The 观's
-chores (quests/guan.json — 码柴, 蒸屉, 对账, 晒经) pay 灵石; the night watch and the beasts pay
-修为. 打妖的红牌五层以下不许揭 (古七): 林子里的蠪侄 asks `opens.layer` 练气五层. The 去往 list opens
+chores (`work: labor`: 兽潮's first night, 药园残株, the tags below the mountain) pay 灵石; the night watch and the beasts pay
+修为 (码柴 · 蒸屉 · 对账 · 晒经, each a small game renamed, went 2026-12-16 and 2026-12-19). 打妖的红牌五层以下不许揭 (古七): 林子里的蠪侄 asks `opens.layer` 练气五层. The 去往 list opens
 on the painted 观 (places' `plate`, art/map/guan.webp — paint-guan.py seed 47; scripts/plate.js).
 **货郎上山** (Hanli, 2026-10-15: 「按A做, 货郎上山摆摊」): the 坊市 being shut, a pedlar pays the
 观 its 摊钱 (古六's precedent: 外人上不得山, 钱掌柜 let up at 大比) and sets up at the 演武场 for a
@@ -713,13 +713,16 @@ only while a walled map (`home`) holds the place. A shop's shape (`name · keepe
 `odd` turning by visit), catalog prices; `buys {kinds, rate}` takes herbs and hides at 0.6 of
 钱掌柜's. No game. Look `visitors` feeds the 事 row, the 下一步 line and the plate seal's mark.
 Not 石坳村's 走南路的货郎 (古二). No 符: a made thing is sold nowhere.
-**The 观's practice boards · 东墙的杂役** (Hanli 2026-10-27: 「好像没什么任务能做, 感觉卡在了一个小地图」 → 「可以, 加吧」): each 观
+**The 观's practice boards** (Hanli 2026-10-27: 「好像没什么任务能做, 感觉卡在了一个小地图」 → 「可以, 加吧」): each 观
 place names the kit's practice boards it hosts (places' `has.games`; the day's pool of them, `has.games_pool`, was deleted
 2026-12-16 — no place kept one) — what the
 小游戏抽屉 may deal (§ 小游戏抽屉); no board stands at a place by itself, and a board an errand asks for is hosted where the
-errand puts it. 执事堂's east wall (quests/wall.json, 07-第七回's 乌木牌) posts three 杂役 a day from twelve —
-a board at a 观 place (the tag stands it there whatever the day's set) or a fetch-and-deliver walk — by the day and the
-save's seed, never a tag two days running; `work: labor` pay; one undone lapses at day's end (rules.mjs fits the save).
+errand puts it. **东墙的杂役 — retired 2026-12-19 (D-7, proposal-D § 4).** 执事堂's east wall (quests/wall.json, 07-第七回's
+乌木牌) posted three 杂役 a day from a pool (twelve, six after 2026-12-16), by the day and the save's seed — added 10-27 for
+「没事做」; the drawer and the stories answer that now. Gone with it: wall.json, rules/rotation.mjs's wall half
+(`wallToday` · `wallPosts` · `lapseWall`), playpay.mjs `wallGrant`, master `units.wall_day` and `play_pay.wall`, the model
+players' `walls` (tools/balance.mjs `playWalls`). The authored tags that hang on the same wall (兽潮, 彭城的药钱, 云龙山的八味,
+吕梁洪的水声) stay. An old save's open tag is let go on load (§ 差事 as a small story, D-7).
 Only boards that deal a new level a sitting — 象棋 only at 执事堂; 洛书 keeps its two story boards (no series, 2026-12-12).
 
 ### 秘境 mode — a sealed instance 【已建】 (2026-10-15)
@@ -779,7 +782,7 @@ tests/beat-lock.test.mjs walks every one.
 
 **Threads** (built 2026-10-21): every errand declares `thread` — `person`
 silver 人物线 (someone's own life: 阿禾, 孙二狗, 周衡's game, 古九's people of
-邺城), `chore` grey 杂务 (a wall tag, a steward's job, a 榜文), `main` gold 主线
+邺城), `chore` grey 杂务 (a tag on the 执事堂's walls, a steward's job), `main` gold 主线
 (an errand the story itself waits on; none yet). The goal line and the 阶段任务
 are gold without data. The 事 book draws a line down each row's left edge in
 its colour; the map and the 观's painted plate ring the place where a thread
@@ -1454,9 +1457,10 @@ of it there (world.mjs `weighed` no longer merges the creature row's — 冰夷�
 - **At most three open.** The 事 chip on the top bar (`事 3`, seal-red `可交 1`);
   the stage keeps one slim goal line; a row opens where it lies from `Quest
   info`, never Look. Arriving is an event (`met`, each with its `seen`).
-- **Three sources, one card:** authored; the market's daily 榜文 (a template +
-  a target within three roads, winnable, id = the whole errand); real-life
-  chores (below), which take no slot.
+- **Two sources, one card:** authored; real-life chores (below), which take no
+  slot. (A third, the market's daily 榜文 — a template + a target within three
+  roads, `daily-<day>-<template>-<target>`, quests/templates.json — was retired
+  2026-12-19, D-7.)
 - **Not copied:** grind, exclamation marks over the world, text nobody reads,
   invented errands.
 - **One thing to tap at a time:** each stage card kind declares `holds` in
@@ -1492,7 +1496,7 @@ chosen is gone for that save. The proposal is `~/.cache/linggen-tasks/game-revie
   not count for the trade, only the bag's.
 - **D-2 已建 2026-12-19: 孙二狗的护身符** (quests/xu.json `xu-sun-charm`; tests/sun-charm-story.test.mjs). Three beats: 孙二狗 at the 柴房
   → the fork at 外门, 马小宝 at the well → back to 孙二狗 at the 柴房 (a person's errand is handed where he is). Offered only before the
-  大比 (`opens.before: wm-dabi`). The 拼图 left the errand (码柴 still asks it). 〔跟他打〕 (first path, so the model plays it — balance.json
+  大比 (`opens.before: wm-dabi`). The 拼图 left the errand (码柴 asked it until D-7 retired that row). 〔跟他打〕 (first path, so the model plays it — balance.json
   errands_at h07, with the 野猪's 外门 fight — at h05 the model's days shifted by one and the 灵田's first day fell on a 4-灵石 day) is a 斗法 with the 大比's 马小宝: a subdue need may name where it is met (`at`; errand-line.mjs) and weigh its foe
   (`levels` — his own level, up to the 大比's 四层 — and `foe.hp` 1.35; tasks.mjs duel → world.mjs foeOf, as a scene's fight): 61% won
   at 练气一二层, 94–99% at 三四层, by story-fights' lookahead player. `sun-stood`, 仇·马小宝 + 恩·孙二狗, 孙家的护身符 (a 佩 as an arm, `kind: pendant`,
@@ -1555,8 +1559,20 @@ chosen is gone for that save. The proposal is `~/.cache/linggen-tasks/game-revie
   0 灵石) and its reach lines now count the 崖顶's board. Also fixed: qiecuo-qinyan-lei's lines were 卢方's (「卢方退开一步…我输了」), now 秦雁's.
   Not built: the 诺 kept (no story reads `qinyan-jian` yet — her coming back up after 筑基); the cards' own pictures (回雁 borrows 剑影's,
   先看风 鹿影's); the phone's 卡册 line for an `errand` 出处.
-- **Not built yet:** the other stories (老铁头 — D-6 on), `opens.mark`/`no_mark`, the wall and 榜文 retired, the new things' own
-  pictures (they borrow one, `art_source`).
+- **D-7 已建 2026-12-19: the old sources retired** (proposal-D § 4 「下架」; tests/errand-retire.test.mjs). Gone: the east wall's
+  daily board (quests/wall.json and its code, § 观内), the markets' 榜文 (quests/templates.json, errands.mjs `noticeOf` ·
+  `noticeAt`, the take's `not-posted`), and the 8 rows that only renamed a small game — 码柴 · 晒经 · 收船 · 一只不漏的船 · 饭堂的蒸屉 ·
+  修屋顶 · 孙二狗的护身符 · 陪下一盘: 码柴 now; five on 2026-12-16 with their games; 护身符 (D-2) and the boat (D-3, 第二十六只船) became
+  stories. **Old saves** (state.mjs fitQuests, `RETIRED_QUESTS` · `retiredQuest`): an errand of these kinds — `wall-<day>-…`,
+  `daily-<day>-…`, a retired row — is let go on load, open or done, nothing paid and nothing taken back (as 今日传闻 went); its 令,
+  if any, is spent once he is back inside (world.mjs). A test locks it: no authored row takes a retired id. 九节 half-done needs
+  nothing new: D-1's `was` already maps its old steps to the nearest beat. **Pacing** (tools/balance.mjs re-run; every band holds):
+  days per 回 fell where the wall was played — typical h05 5.9→5.5, h08 6.3→5.8, h11 8.6→7.2, h09 11.5→10; light h05 9.7→9.1,
+  h11 14.6→10.4, h09 20.5→14.6; heavy h07 2.4→2.0, h11 3.5→3.3, h09 5→4.6 (a wall tag paid less a minute than the practice
+  boards the time goes to now); h01–h04 and the gate waits unchanged. Whether a story beat could now drop `labor`: not changed here (the lint 「every errand is 修行 or 杂役」 does not
+  read the wall).
+- **Not built yet:** the other stories (老铁头 — D-6 on), `opens.mark`/`no_mark`, the new things' own pictures (they borrow one,
+  `art_source`).
 
 ### 小游戏 in the story — the book's actions, played 【已建】
 
@@ -3177,7 +3193,7 @@ person, no gender marks, and the game follows 原神 (story DESIGN § 四, § �
 - **Still open:** the prologue's scene passages still say 「这个少年，就是你」 and
   speak to 你 (the book is third person now); the book's 古二–古八 (renumbered 2026-10-02) still carry
   `{name}`/`{他|她}` marks and first person; every draw seeded by `state.name`
-  (the deck's order, the day's riddle, notices, road meets, 论道) is now the
+  (the deck's order, the day's riddle, road meets, 论道) is now the
   same for every player — seed them by the save's `created` if that matters.
 
 ## Open

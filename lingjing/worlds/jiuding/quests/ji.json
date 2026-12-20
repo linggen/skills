@@ -2,7 +2,7 @@
   "version": 1,
   "province": "冀",
   "_about": "冀州的差事 (design.md § 差事), all 古九's people (古八 before the 2026-10-07 split) (Hanli, 2026-10-05: 人物和货都从书里来). `opens.before` offers one only while the 漳水 (01-rise) is still ahead — the city that pays the 河伯钱 and does not look downstream; `opens.done` only once it is behind him — the city after. 交差 where he stands, the moment the count is met.",
-  "_thread": "`thread` (design.md § 剧情 × 开放世界): the colour the 事 book and the map draw it in — `person` (silver, 人物线: an errand of someone's own life — 阿禾, 孙二狗, 周衡's game, 古九's people of 邺城), `chore` (grey, 杂务: a wall tag, a steward's job, a notice), `main` (gold, 主线: an errand the story itself waits on; none yet — the goal line and the 阶段任务 are gold without it).",
+  "_thread": "`thread` (design.md § 剧情 × 开放世界): the colour the 事 book and the map draw it in — `person` (silver, 人物线: an errand of someone's own life — 阿禾, 孙二狗, 周衡's game, 古九's people of 邺城), `chore` (grey, 杂务: a tag on the 执事堂's walls, a steward's job), `main` (gold, 主线: an errand the story itself waits on; none yet — the goal line and the 阶段任务 are gold without it).",
   "quests": [
     {
       "id": "ji-kezhan-hebo",

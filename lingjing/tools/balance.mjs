@@ -29,7 +29,7 @@
 //     (ladder.json caps.hui gates) waits until the layer is full;
 //   - minutes left while it waits go to more pool fights, as the pool's rest allows;
 //   - inside a sealed instance (a key beat that declares `sealed`, world.mjs sealedOf: from the scene after its entry
-//     through its last) the world outside is frozen as the rules freeze it — no 功课, 闭关, 饭桶, wall tags or
+//     through its last) the world outside is frozen as the rules freeze it — no 功课, 闭关, 饭桶 or
 //     errands; what pays is the instance's own: its open rooms' pools (the old rest)
 //     and the practice boards its rooms host (hosted, not a stall), each won replay paying as the first;
 //   - 体力 ON, as players will have it: full after the night, refilled between sittings
@@ -37,13 +37,13 @@
 //     price — out of it, the sitting stops. (While we test the switch is off: rules.mjs.)
 // Days per 回: from the day its first scene is reached to the day its last is done (fractional,
 // by the minutes used). 修为 is the clock; 灵石 runs beside it (any 修为 past the cap at the convert
-// rate). The 杂役 errands' and 开府's 灵石 are not played; 执事堂's east-wall tags are (`walls`, 2026-10-27, playWalls).
+// rate). The 杂役 errands' and 开府's 灵石 are not played (执事堂's east-wall daily tags were, 2026-10-27 until the board went 2026-12-19).
 // Grinding stops where the 回's cap says — and, while a stage quest is ahead, at its layer.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadContent, withBalance } from '../scripts/content.mjs';
-import { boardPlay, chorePlay, convertRate, fightPlay, playGrant, playedRow, rateOfLevel, secludeHour, stonesAt, storyPlay, unitsPay, wallGrant, workGrant } from '../scripts/rules/playpay.mjs';
+import { boardPlay, chorePlay, convertRate, fightPlay, playGrant, playedRow, rateOfLevel, secludeHour, stonesAt, storyPlay, unitsPay, workGrant } from '../scripts/rules/playpay.mjs';
 const NOW = new Date('2026-10-27T12:00:00Z');
 import { gatesOf, roomWorks } from '../scripts/rules/gates.mjs';
 import { modelErrand } from '../scripts/rules/errands.mjs';
@@ -356,29 +356,6 @@ export function play(content, player, { model = content.balance.model, ladder = 
      full the layer stood on arrival, then the minutes of play and the days until it opened, and what he played meanwhile. */
   const gates = new Map();
   let before = 0; // minutes played on the days before this one
-  /* 执事堂's east wall (quests/wall.json; doc/gates-2026-10-27.md: the tool did not play it): a day's tags, where he can walk to
-     the wall — its place on his chapter's map, no key beat holding him (world.mjs beatOf), nothing sealed — each tag an
-     errand's minutes (`play_pay.errand.minutes`) and its 体力, paid as the rules pay it (playpay.mjs wallGrant). Once a day:
-     `walls` of a day's tags in the routine (a share under one, its expected worth), and the rest of them while a gate holds him. */
-  let wallsOn = -1, wallsTaken = 0;
-  const wallsLeft = () => (wallsOn === day ? 1 - wallsTaken : 1);
-  const wallsOpen = () => {
-    const w = walk[Math.min(i, walk.length - 1)], ch = content.chapters[w.chapter];
-    if (zero() || !ch?.map?.places || (ch.beats ?? []).some(b => b.scenes.indexOf(w.id) > 0)) return [];
-    return (content.walls ?? []).filter(x => ch.map.places.includes(x.at));
-  };
-  const playWalls = (left, share = 1) => {
-    const tagMin = content.balance.play_pay?.errand?.minutes ?? 5;
-    let used = 0;
-    for (const wall of wallsOpen()) for (let t = 0; t < Math.min(wall.posts ?? 3, (wall.pool ?? []).length); t++) {
-      if (left - used < tagMin * share || !spend(C.game * share)) return used;
-      const g = wallGrant(content, { ...s, need: need() }, { wall: wall.id });
-      used += tagMin * share;
-      gain((g?.progress ?? 0) * share, false, 'play', 'wall');
-      earn((g?.wealth ?? 0) * share, 'wall');
-    }
-    return used;
-  };
   /* The errands the model plays in a 回: those `errands_at` puts there, and every step of a 连环差事 (quests' `chain`) one of
      whose steps it puts there — a step that pays only its work (杂役) is played as the chain's. */
   const chainHui = new Map();
@@ -465,7 +442,6 @@ export function play(content, player, { model = content.balance.model, ladder = 
         if (k === 0 && !sealedNow && player.chores_long && day > 0) for (const [period, every] of [['week', 7], ['month', 30]]) if (day % every === 0) gain((chorePlay(content, { ...s, need: need() }, period) ?? 0) * player.gongke, false, 'gongke', 'gongke');
         for (let f = 0; f < Math.min(share(player.fights, k, n), poolCap) && left >= T.fight && spend(C.duel); f++) { left -= T.fight; fought += 1; poolFight(); const g = [...gates.values()].find(x => x.wait == null); if (g) g.did.fights += 1; }
         if (holdsFantong()) for (let f = 0; f < share(player.fantong, k, n) && left >= T.fantong; f++) { left -= T.fantong; gain(U(model.fantong_units), false, 'pill', 'fantong'); }
-        if (k === 0 && player.walls && wallsOpen().length) { left -= playWalls(left, Math.min(1, player.walls)); wallsOn = day; wallsTaken = Math.min(1, player.walls); }
       }
       let extra = 0;
       for (;;) {
@@ -481,7 +457,7 @@ export function play(content, player, { model = content.balance.model, ladder = 
           settle(); // standing here: a share hold this scene lets go gives its bank back (rules.mjs settleHeld, on every load)
           const late = Boolean(w.gate && (w.nboards || roomWorks(content, content.chapters[w.chapter]?.scenes?.[w.id]?.at)));
           const arrive = () => {
-            if (!gates.has(w.id)) gates.set(w.id, { scene: w.id, hui: w.hui ?? hui, layer: { tier: w.gate.tier, step: w.gate.step }, pct: Math.min(1, gateMet(w.gate) ? 1 : (rank(s.tier, s.step) < rank(w.gate.tier, w.gate.step) ? 0 : s.progress / need())), below: rank(s.tier, s.step) < rank(w.gate.tier, w.gate.step), from: { tier: s.tier, step: s.step, progress: s.progress, need: need() }, at: played(), day: at(), did: { fights: 0, boards: 0, walls: 0 } });
+            if (!gates.has(w.id)) gates.set(w.id, { scene: w.id, hui: w.hui ?? hui, layer: { tier: w.gate.tier, step: w.gate.step }, pct: Math.min(1, gateMet(w.gate) ? 1 : (rank(s.tier, s.step) < rank(w.gate.tier, w.gate.step) ? 0 : s.progress / need())), below: rank(s.tier, s.step) < rank(w.gate.tier, w.gate.step), from: { tier: s.tier, step: s.step, progress: s.progress, need: need() }, at: played(), day: at(), did: { fights: 0, boards: 0 } });
             if (!gateMet(w.gate)) return false;
             if (gates.get(w.id).wait == null) Object.assign(gates.get(w.id), { wait: played() - gates.get(w.id).at, days: at() - gates.get(w.id).day });
             return true;
@@ -556,11 +532,9 @@ export function play(content, player, { model = content.balance.model, ladder = 
         if (takeDue()) continue;
         const waiting = [...gates.values()].find(g => g.wait == null);
         // A 秘境 run first (the economy's players, `mijing`): what 体力 buys is the grind's first pick, before the pool's
-        // fights, the wall's tags and the free practice boards.
+        // fights and the free practice boards.
         { const m = playRun(left); if (m) { left -= m; if (waiting) waiting.did.runs = (waiting.did.runs ?? 0) + 1; continue; } }
         if (extra < player.gate_fights && fought + extra < poolCap && left >= T.fight && spend(C.duel)) { left -= T.fight; extra += 1; poolFight(); if (waiting) waiting.did.fights += 1; continue; }
-        // …then the day's wall tags he has not taken yet.
-        if (wallsLeft() > 0.01 && wallsOpen().length) { const share = wallsLeft(); wallsOn = day; wallsTaken = 1; const used = playWalls(left, share); if (used) { left -= used; if (waiting) waiting.did.walls += share; continue; } }
         // …then the practice boards (play_pay, 2026-10-27): a board's minutes at the layer's share, `model.practice.factor`
         // for its ★ (a won replay pays as the first, 2026-12-09).
         const P = model.practice;
@@ -670,7 +644,7 @@ export function wealthTable(content, opts = {}) {
 
 /* 修为 by where it came from (the day's ledger keys, play's `src`), in the economy's columns. */
 export const SOURCES = {
-  story: ['story'], games: ['boards', 'grind', 'pool'], errands: ['errand', 'wall'], chores: ['gongke'],
+  story: ['story'], games: ['boards', 'grind', 'pool'], errands: ['errand'], chores: ['gongke'],
   mijing: ['mijing'], bought: ['julin'], trickle: ['trickle', 'seclusion'],
 };
 const sourceOf = src => Object.keys(SOURCES).find(k => SOURCES[k].includes(src)) ?? 'other';

@@ -35,17 +35,19 @@ const sceneOf = (id) => Object.values(content.chapters).map((ch) => ch.scenes[id
 const jin = (id) => huiOf(content, sceneHui(content, id))?.line === 'jin';
 const fresh = (s) => ({ ...s, stamina: 100, stamina_at: NOW.toISOString() });
 
-/* 古四 over at 柴房 (wm-diyilu), 码柴 taken: its board (赶黄鼠狼) is open AT 柴房 (孙二狗's charm asked it until D-2, 2026-12-19). */
+/* 古四 over at 药园 (wm-diyilu), 药园残株 taken (the night watch behind it): its board (碾药) is open AT 药园. Until D-7
+   (2026-12-19) this was 码柴 at the 柴房 (and 孙二狗's charm before D-2): an errand that hosts its board at a 古 place. */
+const PLACE = 'yaoyuan', BOARD = 'yunlong-nianyao', HELD = 'xu-yaoyuan-canzhu';
 const WAIMEN = ['wm-ahe', 'wm-jiangtang', 'wm-zhoutian', 'wm-qingshi', 'wm-yaoyuan', 'wm-chaifang', 'wm-danlu', 'wm-diyilu'];
-function atChaifang(scene, passed = []) {
+function atPlace(scene, passed = []) {
   const s = fixture('waimen');
   // fitWorld: as a save loads — the scene it stands in has its boards offered (j04-gym's 聊天, 2026-10-22)
-  return fitWorld(fresh({ ...s, tell_owed: [], scene, place: 'chaifang', node: null,
+  return fitWorld(fresh({ ...s, tell_owed: [], scene, place: PLACE, node: null,
     done_scenes: [...s.done_scenes.filter((x) => !WAIMEN.includes(x)), ...WAIMEN, ...passed],
-    quests: { ...(s.quests ?? {}), 'guan-chaifang-wood': { took: '2026-10-15', have: {} } } }), content);
+    quests: { ...(s.quests ?? {}), 'xu-yaoyuan-shouye': { took: '2026-10-15', have: {}, done_at: '2026-10-15T12:00:00.000Z' }, [HELD]: { took: '2026-10-15', have: {} } } }), content);
 }
 const kinds = (cards) => cards.map((c) => `${c.card}${c.id ? `:${c.id}` : ''}`);
-const hosted = (cards) => cards.filter((c) => c.card === 'board' && c.id === 'chaifang-huangshulang' || ['next', 'offer', 'duel', 'creature', 'hexagram', 'goal', 'handed', 'road'].includes(c.card));
+const hosted = (cards) => cards.filter((c) => c.card === 'board' && c.id === BOARD || ['next', 'offer', 'duel', 'creature', 'hexagram', 'goal', 'handed', 'road'].includes(c.card));
 
 /* 下一步 on a 今 scene: the scene's own ways on — no 古 goal, road, errand, book or 货郎. */
 function assertJinNext(l, scene) {
@@ -56,17 +58,17 @@ function assertJinNext(l, scene) {
   assert.ok(!/石门|秘境|找事做|货郎/.test(html), `${scene}: ${html}`);
 }
 
-test('the 柴房 holds a game of its own: 码柴\'s board, open there on the open map', () => {
-  const l = look(atChaifang(null, ['j04-gym', 'j04-trial', 'j04-line', 'j04-dog']), content, ctx);
-  assert.ok(kinds(l.stage).includes('board:chaifang-huangshulang'), kinds(l.stage).join());
+test('the 药园 holds a game of its own: 药园残株\'s board, open there on the open map', () => {
+  const l = look(atPlace(null, ['j04-gym', 'j04-trial', 'j04-line', 'j04-dog']), content, ctx);
+  assert.ok(kinds(l.stage).includes(`board:${BOARD}`), kinds(l.stage).join());
 });
 
 test('a 今 interlude played with the 古 place holding a game: that game, its errands and its 下一步 never stand while 沈芒\'s scenes are on', () => {
-  let s = atChaifang('j04-gym');
+  let s = atPlace('j04-gym');
   const seen = [];
   for (let n = 0; n < 6 && jin(s.scene); n += 1) {
     const l = look(s, content, ctx);
-    assert.equal(l.place.id, 'chaifang', 'the 古 place stays under the save while the 今 runs (it moves nothing)');
+    assert.equal(l.place.id, PLACE, 'the 古 place stays under the save while the 今 runs (it moves nothing)');
     assert.deepEqual(kinds(hosted(l.stage)), [], `${s.scene}: ${kinds(l.stage).join()}`);
     // The page's own 下一步 (lingjing.js stageNow → withNext) never adds the 古's either — not even
     // with the scene's game played and its way on not yet taken (the moment after the 罚球): on an
@@ -88,15 +90,15 @@ test('a 今 interlude played with the 古 place holding a game: that game, its e
 });
 
 test('今 → 古: the interlude\'s last tap puts him at the 古 scene\'s place, where 「完」, the seal and the passage come before any game', () => {
-  const at = atChaifang('j04-dog', ['j04-gym', 'j04-trial', 'j04-line']);
+  const at = atPlace('j04-dog', ['j04-gym', 'j04-trial', 'j04-line']);
   const s = resolve({ ...at, tasks: { ...at.tasks, 'jin-xisi': { status: 'done' }, 'jin-jidan': { status: 'done' } } }, content, ctx, { exit: 'on' }).state; // 吸四吐六 played (2026-10-26); 鸡蛋 after it (2026-12-10)
-  assert.deepEqual([s.scene, s.place], ['wm-mijing', 'shimen'], 'carried to 石门, never left at 柴房');
+  assert.deepEqual([s.scene, s.place], ['wm-mijing', 'shimen'], 'carried to 石门, never left at 药园');
   const l = look(s, content, ctx);
   assert.equal(l.chapter.close?.id, 'j04', '「今 · 二 · 完」 stands');
   assert.equal(l.chapter.close.title, '今 · 二 · 完');
   assert.equal(l.chapter.hui, 'h07', 'and the 回 now beginning is 第五回');
   assert.ok((s.tell_owed ?? []).includes('scene/wm-mijing'), 'the scene\'s opening passage is owed');
-  assert.ok(!kinds(l.stage).includes('board:chaifang-huangshulang'), '柴房\'s board is not here');
+  assert.ok(!kinds(l.stage).includes(`board:${BOARD}`), '药园\'s board is not here');
   // The page at the turn: the 「完」 alone (queue.js atTurnCards), nothing queued behind it.
   const held = atTurnCards(l.stage, { turn: atTurn({ closeUp: true }), ahead: true });
   assert.deepEqual(stageSlots(l, held).main.map((c) => c.card), ['closed']);
@@ -104,7 +106,7 @@ test('今 → 古: the interlude\'s last tap puts him at the 古 scene\'s place,
   // 「完」 put away, the seal on its way: still the turn — the passage waits for the seal.
   assert.equal(atTurn({ closeUp: false, sealOwed: true }), true);
   // The seal played, the passage told: no game stands over it (queue.js afterBook), and only then the scene's own.
-  const withGame = [...l.stage.filter((c) => c.card !== 'closed'), { card: 'board', id: 'chaifang-huangshulang' }];
+  const withGame = [...l.stage.filter((c) => c.card !== 'closed'), { card: 'board', id: BOARD }];
   assert.ok(!afterBook(withGame, true).some((c) => c.card === 'board'), 'a board waits for the passage');
   // then the scene card and the scene's own board (老蔫, 全文后的小游戏 第二批 2026-10-26; 交 / 不交 wait on it)
   assert.deepEqual(stageSlots(l, afterBook(l.stage.filter((c) => c.card !== 'closed'), false)).main.map((c) => c.card), ['panel', 'board'], 'then the scene card and its board');
@@ -135,12 +137,12 @@ test('every interlude hands into its 古 scene\'s place — the turn ahead of Ha
 });
 
 test('古 → 今 keeps him where he stood: a 今 scene stands nowhere on the map', () => {
-  const before = atChaifang('wm-diyilu');
+  const before = atPlace('wm-diyilu');
   // set down here by hand: loaded as a save is, the scene offers its board (喂饭桶 · 一根牛骨头, 2026-10-21) as arriving would
   let s = fitWorld({ ...before, done_scenes: before.done_scenes.filter((x) => x !== 'wm-diyilu') }, content);
   // 第一路's way on, split 2026-10-26 (全文后的小游戏): the patrol, the hearing, the reckoning, the 饭桶's 保命 — each by its board
   for (const exit of ['save', 'morning', 'reckoning', 'realm', 'enter']) s = walk(s, [...boardsFor(s, content, exit), ['resolve', { exit }]], content, NOW);
-  assert.deepEqual([s.scene, s.place], ['j04-gym', 'chaifang']);
+  assert.deepEqual([s.scene, s.place], ['j04-gym', 'chaifang'], 'where 第一路 left him (its scene stands at 柴房)');
   const l = look(s, content, ctx);
   assert.equal(l.chapter.close?.id, 'h05', '第四回 · 完 first');
   assert.deepEqual(kinds(hosted(l.stage)), [], kinds(l.stage).join());

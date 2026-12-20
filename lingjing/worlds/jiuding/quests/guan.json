@@ -1,46 +1,10 @@
 {
   "version": 1,
   "province": "徐",
-  "_about": "沉鼎观里的差事 (Hanli, 2026-10-15: 外门在观内走动，下山凭执事堂的令). Chores — the 执事堂's east-wall tags (「杂役，外门也揭得」, 07-第七回) and 周衡's ledger — pay 灵石 (`work: labor`); the night watch and the beasts pay 修为 (`work: cultivation`). The numbers in `grant` are placeholders the economy owner sets (rewards.json's `labor` and `quest` tables). The tags for work below the mountain are in xu.json, each with its `pass`.",
-  "_thread": "`thread` (design.md § 剧情 × 开放世界): the colour the 事 book and the map draw it in — `person` (silver, 人物线: an errand of someone's own life — 阿禾, 孙二狗, 周衡's game, 古九's people of 邺城), `chore` (grey, 杂务: a wall tag, a steward's job, a notice), `main` (gold, 主线: an errand the story itself waits on; none yet — the goal line and the 阶段任务 are gold without it).",
+  "_about": "沉鼎观里的差事 (Hanli, 2026-10-15: 外门在观内走动，下山凭执事堂的令). Chores — the 执事堂's east-wall tags (「杂役，外门也揭得」, 07-第七回: authored ones; the daily board of them went 2026-12-19, proposal-D § 4) — pay 灵石 (`work: labor`); the night watch and the beasts pay 修为 (`work: cultivation`). The numbers in `grant` are placeholders the economy owner sets (rewards.json's `labor` and `quest` tables). The tags for work below the mountain are in xu.json, each with its `pass`.",
+  "_thread": "`thread` (design.md § 剧情 × 开放世界): the colour the 事 book and the map draw it in — `person` (silver, 人物线: an errand of someone's own life — 阿禾, 孙二狗, 周衡's game, 古九's people of 邺城), `chore` (grey, 杂务: a tag on the 执事堂's walls, a steward's job), `main` (gold, 主线: an errand the story itself waits on; none yet — the goal line and the 阶段任务 are gold without it).",
   "_chain": "`chain` (Hanli 2026-11-10: 「短剧情你要补的话, 放差事里吧, 可以设计一个连环多步骤差事, 给些奖励.」): a 连环差事's steps share its id; each step opens after the one before it (`opens.after`) at a share of its layer (`opens.layer.share`, errands.mjs layerMet), and is put in his book the moment the one before is handed in if its share is already reached (`then`, errands.mjs complete) — else its giver offers it when it is — 九节菖蒲 runs 闵丹师's 九节聚气 through 七 · 八 · 九层, two steps a layer, the story's own people and places, nothing of the plot changed. tools/balance.mjs plays each step the moment it opens and counts it a beat between the story's scenes (tests/pacing.test.mjs). The 西墙 red tags (`guan-xiqiang-*`) are 七 · 八 · 九层's 降妖, each opened by its layer as 古七's 凫丽山 tag is.",
   "quests": [
-    {
-      "id": "guan-chaifang-wood",
-      "title": {
-        "zh": "码柴",
-        "en": "Stacking the firewood"
-      },
-      "thread": "chore",
-      "from": {
-        "place": "zhishi",
-        "who": {
-          "zh": "执事堂 · 东墙的牌子",
-          "en": "a tag on the stewards' hall's east wall"
-        }
-      },
-      "say": {
-        "zh": "东墙一块乌木牌：「柴房的柴垛叫黄鼠狼掏空了半边，一窝就躲在里头。撵出去，柴好码。」杂役，外门可揭，工钱照牌。",
-        "en": "An ebony tag on the east wall: \"Weasels have hollowed out half the woodpile in the woodshed and a whole nest hides in it. Drive them out so the wood can be stacked.\" A chore, outer disciples may take it; paid as the tag says."
-      },
-      "done": {
-        "zh": "黄鼠狼撵走了，柴码齐了。周衡在牌子背面画了个圈：「账平了。」",
-        "en": "The weasels are gone and the wood is stacked. Zhou Heng draws a circle on the back of the tag: \"The books balance.\""
-      },
-      "need": [
-        {
-          "kind": "board",
-          "task": "chaifang-huangshulang",
-          "n": 1,
-          "at": "chaifang"
-        }
-      ],
-      "work": "labor",
-      "grant": {
-        "table": "labor",
-        "ls": 1.5
-      }
-    },
     {
       "id": "guan-houshan-yezhu",
       "title": {

@@ -8,7 +8,7 @@
     "clean_win": 1.1
   },
   "_about": "One model for every number (Hanli, 2026-10-15; design.md § Pacing and the economy). The rules read these through content.mjs (withBalance) — the 层 thresholds onto the ladder, the pay tables onto rewards, the pools' rest (cooldowns) onto the map — and tools/balance.mjs simulates a light, a typical and a heavy player on them, day by day, printing days per 回; tests/balance.test.mjs holds the bands. Change a number here, run `node tools/balance.mjs`, and hand-play it on the live page.",
-  "_master": "数值系统 phase 2 (Hanli 2026-10-27: 「数值系统继续做吧」; design.md § 数值系统): the knobs. Everything this table derives — `layers`, `play_pay`'s hours · games · errand · wall · chore · seclusion, `pills`, the `pill` and `seclusion` pay caps, `convert`, `economy` (I(L)), the pay tables' `ls`, `boards`, `play_pay.wealth`, the 圆满 share, `kailu.tier`, `breakthrough`, every pill's effect at its level (`pills.effects`) and every `buy` and `sell` (batch 2) — is written by `node tools/numbers.mjs --apply --write` (a dry-run diff without --write), never by hand; a number that must not follow its formula is an `overrides` row. tests/numbers.test.mjs holds the dry run empty. Every 修为 pay is a share of the layer (play_pay), so `need` is the numbers he reads, not the pace: the pace is `hours`, the shares, the model's minutes and the book's length. A line is a ladder of its own (Hanli 10-27: 古 · 今 · 未来 each their own 修为 and realms): `lines.gu` is built; 今 and 未来 get their rows, with their own pace, when their pay is.",
+  "_master": "数值系统 phase 2 (Hanli 2026-10-27: 「数值系统继续做吧」; design.md § 数值系统): the knobs. Everything this table derives — `layers`, `play_pay`'s hours · games · errand · chore · seclusion, `pills`, the `pill` and `seclusion` pay caps, `convert`, `economy` (I(L)), the pay tables' `ls`, `boards`, `play_pay.wealth`, the 圆满 share, `kailu.tier`, `breakthrough`, every pill's effect at its level (`pills.effects`) and every `buy` and `sell` (batch 2) — is written by `node tools/numbers.mjs --apply --write` (a dry-run diff without --write), never by hand; a number that must not follow its formula is an `overrides` row. tests/numbers.test.mjs holds the dry run empty. Every 修为 pay is a share of the layer (play_pay), so `need` is the numbers he reads, not the pace: the pace is `hours`, the shares, the model's minutes and the book's length. A line is a ladder of its own (Hanli 10-27: 古 · 今 · 未来 each their own 修为 and realms): `lines.gu` is built; 今 and 未来 get their rows, with their own pace, when their pay is.",
   "master": {
     "events": {
       "_about": "The events (rules/events.mjs; 2026-10-28, the coordinator for Hanli): what one round of an event pays, in plays of its table. `yaoshou.batch_plays`: a 小游戏抽屉 round of 妖兽出没 (one fight since 2026-12-09) pays that many fights (one 兽潮 night pays one fight's worth too, on the same haunt table) — `events.yaoshou.fight_scale` (tools/master.mjs derive; node tools/numbers.mjs --apply).",
@@ -24,13 +24,12 @@
       "_board": "`board` · `fight` (Hanli 2026-11-10: 「把小游戏奖励修为提高到1.5呗」, then the same evening 「打一场才几点, 感觉不太匹配」 — the games carry the layer again): a small game's play (a board, a 秘境 room, a 兽潮 night, a 切磋 bout, a story step) × `board`, a card fight's × `fight`, on R × 体力; nothing else rides them (闭关, 功课, errands, pills are their own units). Raised 1.5 → 5 (and the fight's 1 → 5, the same per minute as a board) with 闭关's night 23.5 → 10 units, so the typical player's small games and fights carry about 60% of a 练气 layer, errands about 15%, 闭关 + 功课 the rest (tools/balance.mjs ledger by layer; the 11-10 report). need(L) carries `board` through the mix, so the pace is T₁'s (re-solved).",
       "units": {
         "chore": {"day": 5, "week": 10, "month": 15},
-        "wall_day": 5,
         "errand": 5,
         "seclusion_night": 10,
         "story": 3,
         "tables": {"chance": 10, "meet": 10}
       },
-      "_classes": "The largest size an authored one-off of each class may declare (Hanli 2026-11-10: a rule red on designed things is noise — tools/numbers.mjs sources): `scene` a scene's way on (卷二–卷八's cauldrons' 30), `board` a board's own grant (炼丹's 10), `errand` an errand's (凫丽山's red tag, 30), `item` a thing's, `gongke` a 人间功课 meaning (练功's 6 since its doubling), `trial` a 抉择 win, `mark` an 对子 mark or the 签's 应验 — in units; `pill_nights` a pill outside the families (筑基丹 …) in nights of 闭关, the 九转's 3. `share_games` a chore's own pay in small games (传音's 3, Hanli 2026-11-10 「传音改成真正的3倍」: a deliberate source above the ordinary chore, outside per_day and shares_per_day). Red when one declares more. The designed sources (a night's 闭关, the 功课's periods, a day's wall, the sized tables, a family pill by its 转) are weighed against their own declared size instead: red only if the rules pay more.",
+      "_classes": "The largest size an authored one-off of each class may declare (Hanli 2026-11-10: a rule red on designed things is noise — tools/numbers.mjs sources): `scene` a scene's way on (卷二–卷八's cauldrons' 30), `board` a board's own grant (炼丹's 10), `errand` an errand's (凫丽山's red tag, 30), `item` a thing's, `gongke` a 人间功课 meaning (练功's 6 since its doubling), `trial` a 抉择 win, `mark` an 对子 mark or the 签's 应验 — in units; `pill_nights` a pill outside the families (筑基丹 …) in nights of 闭关, the 九转's 3. `share_games` a chore's own pay in small games (传音's 3, Hanli 2026-11-10 「传音改成真正的3倍」: a deliberate source above the ordinary chore, outside per_day and shares_per_day). Red when one declares more. The designed sources (a night's 闭关, the 功课's periods, the sized tables, a family pill by its 转) are weighed against their own declared size instead: red only if the rules pay more.",
       "classes": {
         "scene": 30,
         "board": 10,
@@ -169,7 +168,7 @@
         "探索": 3,
         "default": 1.5
       },
-      "_errand": "An errand's work and a wall tag (play_pay.errand.ls, rules/playpay.mjs errandGrant · wallGrant): minutes of income (15 灵石 until 2026-11-10).",
+      "_errand": "An errand's work (play_pay.errand.ls, rules/playpay.mjs errandGrant; a wall tag's too until the east wall's daily board went, 2026-12-19): minutes of income (15 灵石 until 2026-11-10).",
       "errand": 4.5,
       "_convert": "圆满 → 灵石 (rules/playpay.mjs convertRate): 修为 past the mark pays `convert_share` of a minute's income for each minute of small-game play it is worth — share × I(L) ÷ (R(L) × xiuwei.board); R and I share their shape, so 0.25 灵石 a 修为 at every level (0.333 until 2026-11-10).",
       "convert_share": 1,
@@ -727,7 +726,7 @@
     "cap": 30,
     "cure_per_hour": 4
   },
-  "_model": "The players tools/balance.mjs plays, day by day (design.md § Pacing: ~30 minutes a day, one 回 a week; 古一–古三 fast). `minutes`: what each thing takes (a scene's passages read at `chars_per_min`). `players`: minutes a day (the first day longer), sittings, and what each does daily — `gongke` the share of days the 功课 is handed in, `walls` the share of a day's 执事堂 east-wall tags taken in the routine (2026-10-27, doc/gates-2026-10-27.md: the typical player one of the three; every player takes the rest while a gate holds him), `fights` pool fights, `fantong` feeds, `gate_fights` more pool fights while a stage quest waits, `seclude` hours of 闭关 a night (focus 修为: rewards.json seclusion's rate, the seclusion table's cap). `fight_win_rate`: a fight won (the 斗法 band, played again when lost). `fantong_units`: a feed's 修为 on average, in units at R (a pill now and then: 3 at 练气一层). `errands_at`: the 回 each errand that pays 修为 or a pill is done in (null: on no 卷一 map; tests/balance.test.mjs makes a new one name its 回). `fit`: the player and the days --fit aims the stage quests at (the heavy player: the one they hold back); `bands`: what the test holds, for the 回s from `later` on. Guesses to be hand-played on the live page (Hanli). `waking_h`: the waking day the sittings spread over, for 体力 — the model plays it ON (rewards.json stamina), as players will have it (on in play since 2026-11-02, at testing numbers), and with these players it never binds.",
+  "_model": "The players tools/balance.mjs plays, day by day (design.md § Pacing: ~30 minutes a day, one 回 a week; 古一–古三 fast). `minutes`: what each thing takes (a scene's passages read at `chars_per_min`). `players`: minutes a day (the first day longer), sittings, and what each does daily — `gongke` the share of days the 功课 is handed in, (`walls`, the share of a day's 执事堂 east-wall tags, went with that board 2026-12-19: proposal-D § 4), `fights` pool fights, `fantong` feeds, `gate_fights` more pool fights while a stage quest waits, `seclude` hours of 闭关 a night (focus 修为: rewards.json seclusion's rate, the seclusion table's cap). `fight_win_rate`: a fight won (the 斗法 band, played again when lost). `fantong_units`: a feed's 修为 on average, in units at R (a pill now and then: 3 at 练气一层). `errands_at`: the 回 each errand that pays 修为 or a pill is done in (null: on no 卷一 map; tests/balance.test.mjs makes a new one name its 回). `fit`: the player and the days --fit aims the stage quests at (the heavy player: the one they hold back); `bands`: what the test holds, for the 回s from `later` on. Guesses to be hand-played on the live page (Hanli). `waking_h`: the waking day the sittings spread over, for 体力 — the model plays it ON (rewards.json stamina), as players will have it (on in play since 2026-11-02, at testing numbers), and with these players it never binds.",
   "model": {
     "_practice": "2026-10-27 (pay as a share of the layer): while a stage quest holds the way, the minutes left after the pool's fights go to practice boards — `minutes` a board, `factor` for its ★ (≈0.8); no replay share since 2026-12-09 (was × ≈0.75).",
     "practice": {"minutes": 3, "factor": 0.8},
@@ -760,7 +759,6 @@
         "first_minutes": 60,
         "sittings": 1,
         "gongke": 0.7,
-        "walls": 0,
         "fights": 1,
         "fantong": 1,
         "gate_fights": 1,
@@ -772,7 +770,6 @@
         "first_minutes": 120,
         "sittings": 1,
         "gongke": 1,
-        "walls": 0.34,
         "fights": 0,
         "fantong": 1,
         "gate_fights": 2,
@@ -784,7 +781,6 @@
         "first_minutes": 180,
         "sittings": 3,
         "gongke": 1,
-        "walls": 1,
         "fights": 3,
         "fantong": 3,
         "gate_fights": 3,
@@ -802,13 +798,12 @@
         "frugal": {"like": "typical", "mijing": 1, "lay": 0, "arrays": false, "pills": 0, "chores_long": true}
       }
     },
-    "_session": "2026-10-27 (Hanli at 古五's 渡口, 129/498: 「渡口前应该让玩家接近2层圆满」): the playtest player — the book straight through in long sittings, no nights between, no 功课, no 闭关, no wall tags but while a gate holds him (balance.mjs playWalls). The gate rule (master hours.fit `arrive`) holds the 修为 a one-layer gate asks to be about earned by the time he reaches it; never in the bands.",
+    "_session": "2026-10-27 (Hanli at 古五's 渡口, 129/498: 「渡口前应该让玩家接近2层圆满」): the playtest player — the book straight through in long sittings, no nights between, no 功课, no 闭关. The gate rule (master hours.fit `arrive`) holds the 修为 a one-layer gate asks to be about earned by the time he reaches it; never in the bands.",
     "session": {
       "minutes": 600,
       "first_minutes": 600,
       "sittings": 1,
       "gongke": 0,
-      "walls": 0,
       "fights": 0,
       "fantong": 1,
       "gate_fights": 3,
@@ -906,7 +901,6 @@
     "chore": {"day": 5, "week": 10, "month": 15},
     "seclusion": {"night": 10},
     "story": {"units": 3},
-    "wall": {"day": 5},
     "lines": {"jin": {"games": {"share": 1, "time": 0.5}}},
     "xiuwei": {
       "rate": {"base": 2, "growth": 1.05, "realm": 1.2},
