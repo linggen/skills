@@ -324,7 +324,8 @@ export const POOLS = {
 
 /* 昨夜灵田 (rules/lingtian.mjs Look `lingtian.night`) as facts for her: the night's `facts` (the card's own short says, and the 狰's
    性格 once found), in the player's language, joined — the rules wrote them; the words she answers with are hers. Null when there is
-   nothing to say or the card was shown today. The page and the phone say it from here. */
+   nothing to say or the card was shown today. The page says it from here; the phone joins the night itself (linggen-mobile
+   lingjing_lingtian_her.dart — it must read `facts`, not `says`, to carry the 性格). */
 export function lingtianNightWhat(night, zh = true) {
   if (!night?.any || night.told || !night.says?.length) return null;
   return night.facts.join(zh ? '' : ' ');
