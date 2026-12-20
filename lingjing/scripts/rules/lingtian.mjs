@@ -12,10 +12,11 @@
 //   { last_act, patches: [{ soil, herb, age, planted_at, speed, grown, since, wet_at, bug_at, cleared_at, bitten }],
 //     seeds: { "<id>:<age>": n }, basket: { "<id>:<age>": n }, mastery: { <id>: n }, spring: { fill, at },
 //     sown: [<herb id>], zheng: { exp, yaodan, tired_until, energy, energy_at, slept_at, body, mood, mood_at, bond, pet_n, pet_at,
-//     skills: { <skill id>: 熟练 points }, carry: [<skill id>] | null }, pets: { <beast id>: the same shape }, out, bag_told }
+//     skills: { <skill id>: 熟练 points }, carry: [<skill id>] | null, gear?: { <slot>: { id, at } } }, pets: { <beast id>: the same shape }, out, bag_told }
 //   (灵宠 P2: the skills are creatures.json's, `train` · `carry`; P3 part 3, design-lingchong § 11: every other beast he tamed is raised at
 //   `pets.<id>` — the 狰's record stays at `zheng`, recIn · putRec the one place that knows — `out` the one in the field (absent: the 狰),
-//   `bag_told` the 灵兽袋's line said. All absent on a save with only the 狰: it reads, and plays, as before.)
+//   `bag_told` the 灵兽袋's line said. All absent on a save with only the 狰: it reads, and plays, as before. P3 part 4, design-lingchong § 12:
+//   a beast's `gear`, present only while it wears something — a reference to a piece still counted in `state.bag`; wornAll reads it.)
 // `sown`: the kinds whose first seed the story has given (lingtian.json `story_seeds`; `withStorySeeds`, the one place) — a stamp, so it is given once.
 // `spring` and `zheng` are absent until the first watering banks it (springNow reads the table's `start` till then); an absent `zheng` is a new-hatched one
 // (blankZheng).
@@ -341,7 +342,13 @@ const blankZheng = () => ({ exp: 0, yaodan: 0, tired_until: null, energy: null, 
    `wx` — is not carried); a beast never raised yet reads blank. */
 const petRec = (t, field, id) => {
   const blank = blankZheng(), have = recIn(t, field, id) ?? {};
-  return Object.fromEntries(Object.keys(blank).map(k => [k, have[k] ?? blank[k]]));
+  // `gear` (§ 12) is carried only while the beast wears something: a record that never wore a piece is written as it always was.
+  return { ...Object.fromEntries(Object.keys(blank).map(k => [k, have[k] ?? blank[k]])), ...(have.gear && Object.keys(have.gear).length ? { gear: have.gear } : {}) };
+};
+/* A record with its `gear` set — the key left out when it wears nothing. */
+const withGearRec = (rec, gear) => {
+  const { gear: _old, ...rest } = rec;
+  return Object.keys(gear).length ? { ...rest, gear } : rest;
 };
 const topLevel = content => (content.ladder?.tiers?.length ?? 1) * LAYERS;
 
@@ -417,12 +424,73 @@ const TILTS = {
 };
 const tilt = (z, nat, verb, plain) => (nat?.verb === verb ? TILTS[verb](z.nature ?? {}, plain) : plain);
 /* Its full 精力 — what a sleep or a dawn gives back: the table's, or more for a beast that likes its sleep (懒). The one definition:
-   zhengAt's `energy.max`, which every verb reads as `before.energy.max`. */
-const fullOf = (z, nat) => tilt(z, nat, 'sleep', { energy: z.jingli?.max ?? 0 }).energy;
+   zhengAt's `energy.max`, which every verb reads as `before.energy.max`. `lift`: what it wears (liftOf) — the 铜铃's 精力. */
+const fullOf = (z, nat, lift) => tilt(z, nat, 'sleep', { energy: z.jingli?.max ?? 0 }).energy + (lift?.jingli ?? 0); // the bell's after 懒's (§ 12)
 /* He knows its nature: the liked verb done on `nature.found` sittings. */
 const natureKnown = (z, nat, rec) => Boolean(nat) && (rec.liked_n ?? 0) >= (z.nature?.found ?? 1);
 /* Its nature as Look gives it, once known (null before — nothing names it until he finds it out): words in his language, never a number. */
 const natureSaid = (z, nat, rec, lang) => (natureKnown(z, nat, rec) ? { id: nat.id, name: pick(nat.name, lang), about: pick(nat.about, lang), verb: nat.verb } : null);
+
+/* ── 灵宠 P3 part 4: what it wears (design-lingchong § 12, task Udzbn5Lpae) ──
+   lingtian.json `gear` is the one table: `slots` (饰 · 法宝, each open from a realm of the beast's own) and `pieces` keyed by item id (its slot
+   and the one number it lifts). A worn piece stays counted in the bag (`state.bag`, as his own gear does); the beast's record holds only a
+   reference, `gear: { <slot>: { id, at } }`, present while it wears something — so a rules build that drops the key loses no piece. */
+const gearSlots = t => t.gear?.slots ?? [];
+const pieceOf = (t, id) => (id ? t.gear?.pieces?.[id] ?? null : null);
+/* What a worn piece lifts, by the number its row names — a closed set (tests/lingtian-gear.test.mjs fails a row naming another): `bond` the
+   first stroke of a sitting's 亲近 (stroke reads `before.gear.lift`), `jingli` its 精力 max (fullOf). How much is every 灵宠's table, `zheng.gear`. */
+export const GEAR_LIFTS = ['bond', 'jingli'];
+/* THE ONE PLACE what every 灵宠 wears is decided: each beast's references (recIn), in petsOf order, kept while the piece is a row of the table,
+   goes in that slot, and the bag still holds a copy for it — a piece sold elsewhere simply comes off (the first beasts keep theirs). A read:
+   Map beast id → { <slot>: { id, at } }. */
+function wornAll(content, t, state, field) {
+  const left = {}, out = new Map();
+  for (const id of petsOf(content, state)) {
+    const kept = {};
+    for (const [slot, ref] of Object.entries(recIn(t, field, id)?.gear ?? {})) {
+      if (pieceOf(t, ref?.id)?.slot !== slot) continue;
+      left[ref.id] ??= state.bag?.[ref.id] ?? 0;
+      if (left[ref.id] < 1) continue;
+      left[ref.id] -= 1;
+      kept[slot] = { id: ref.id, at: ref.at ?? null };
+    }
+    out.set(id, kept);
+  }
+  return out;
+}
+/* The lift of what one beast wears (`worn`, wornAll's for it): each piece's number by the table's amounts. Called by petAt ALONE — the one
+   place a beast's numbers are read (tests/lingtian-gear.test.mjs counts the callers). */
+function liftOf(z, t, worn) {
+  const lift = Object.fromEntries(GEAR_LIFTS.map(k => [k, 0]));
+  for (const ref of Object.values(worn)) {
+    const k = pieceOf(t, ref.id)?.lift;
+    if (GEAR_LIFTS.includes(k)) lift[k] += z.gear?.[k] ?? 0;
+  }
+  return lift;
+}
+/* A piece as Look gives it: its name, picture, slot and what it lifts ({ <number>: n } — facts; the page words them). */
+function pieceBrief(content, state, t, z, id) {
+  const item = itemOf(content, id), row = pieceOf(t, id);
+  return { id, name: itemName(item, state, state.lang) ?? id, art: item?.art ?? null, slot: row?.slot ?? null, lift: row ? { [row.lift]: z.gear?.[row.lift] ?? 0 } : {} };
+}
+/* A beast's `gear` as Look gives it: each slot in the table's order — its name, open at the beast's realm or not (`shut`, its line, before),
+   the piece it wears — and the lift. */
+const gearRead = (content, state, t, z, worn, realm, lift) => ({
+  slots: gearSlots(t).map(s => {
+    const open = realm >= (s.realm ?? 0);
+    return { id: s.id, name: pick(s.name, state.lang), open, shut: open ? null : pick(s.shut, state.lang) ?? null, piece: worn[s.id] ? pieceBrief(content, state, t, z, worn[s.id].id) : null };
+  }),
+  lift,
+});
+/* The pieces he holds, for a sheet's 「戴上」: each with how many the bag holds, how many are free, and who wears the rest (beast id and name).
+   Absent from Look while he holds none (a save with no piece reads as before). */
+function piecesHeld(content, state, t, field) {
+  const all = wornAll(content, t, state, field), z = tableFor(content, t, firstBeast(t));
+  return Object.keys(t.gear?.pieces ?? {}).filter(id => (state.bag?.[id] ?? 0) > 0).map(id => {
+    const on = [...all].filter(([, worn]) => Object.values(worn).some(r => r.id === id)).map(([b]) => ({ id: b, name: pick(creatureOf(content, b)?.name, state.lang) ?? b }));
+    return { ...pieceBrief(content, state, t, z, id), held: state.bag[id], free: state.bag[id] - on.length, on };
+  });
+}
 
 /* ── 灵宠 P2: its skills (design-lingchong § 4, task HuBidtw2pe) ──
    The list is the beast's (creatures.json `<beast>.lingchong.skills`, lingtian.json `zheng.beast`): each learned at its 层 (`at`), its
@@ -520,10 +588,12 @@ export function zhengAtLayer(content, L, rec = {}) {
    2026-12-14), and never past the realm line it has not been given a 妖丹 for (`yaodan` of them spent: the line out of realm
    r waits at 层 9(r+1)). `ready`: its exp would take it a 层 up; `blocked` says which limit stops it (`cap` or `gate`).
    `gate` is set only while it stands at a closed realm line — the 妖丹 it asks for. `tired`: until `tired_until` (a lost fight: it sits
-   out fights). `realm`: its realm's index. The 灵宠's reads: `root`, `asleep`, `energy`, `mood`, `body`, `bond`, `pet_left` — facts, never a time to wait. A read:
+   out fights). `realm`: its realm's index. The 灵宠's reads: `root`, `asleep`, `energy`, `mood`, `body`, `bond`, `pet_left` — facts, never a time to wait;
+   `gear` what it wears (wornAll) and its lift, read here and nowhere else. A read:
    `field` is what fieldOf gave. */
 function petAt(content, state, field, now, id) {
-  const t = tableOf(content), z = tableFor(content, t, id), rec = petRec(t, field, id), lang = state.lang, nat = natureOf(content, t, z), full = fullOf(z, nat);
+  const t = tableOf(content), z = tableFor(content, t, id), rec = petRec(t, field, id), lang = state.lang, nat = natureOf(content, t, z);
+  const worn = wornAll(content, t, state, field).get(id) ?? {}, lift = liftOf(z, t, worn), full = fullOf(z, nat, lift);
   const top = topLevel(content), cap = Math.min(top, Math.max(1, levelNow(content, state) + (z.cap_over ?? 0)));
   const line = Math.min(top, (rec.yaodan + 1) * LAYERS);
   let byExp = 1;
@@ -553,6 +623,8 @@ function petAt(content, state, field, now, id) {
     skills: sk.list, slots: sk.slots, carry: sk.carry,
     // 灵宠 P3: its 性格 once he has found it out (null before), in words.
     nature: natureSaid(z, nat, rec, lang),
+    // 灵宠 P3 part 4 (§ 12): its slots and what it wears; `lift` what that gives (the 精力 above is already lifted).
+    gear: gearRead(content, state, t, z, worn, Math.floor((L - 1) / LAYERS), lift),
   };
 }
 
@@ -715,12 +787,20 @@ function nightBrief(content, state, t, rec, raw, w, now, quests) {
   const inBag = petsOf(content, state).filter(id => id !== out), names = inBag.map(id => pick(creatureOf(content, id)?.name, state.lang) ?? id);
   const bag = names.length ? fill(w.night_bag, { names: names.join(state.lang === 'en' ? ', ' : '、') }) : null;
   return {
-    facts: [...says, ...(nature ? [fill(w.night_zheng_nature, { ...named, name: nature.name, about: nature.about })] : []), ...(bag ? [bag] : [])],
+    facts: [...says, ...(nature ? [fill(w.night_zheng_nature, { ...named, name: nature.name, about: nature.about })] : []), ...gearNews(content, state, t, rec, w), ...(bag ? [bag] : [])],
     any: raw.any, nights: raw.nights, at: raw.dawn.toISOString(), who: raw.who, told: state.lingtian_told === dayKey(now),
     grew: raw.grew.map(i => ({ patch: i, herb: herb(i) })), bugs: raw.bugs, ate,
     tended: raw.tended ? { cleared: raw.tended.cleared, watered: raw.tended.watered } : null,
     zheng: raw.act ? { act: raw.act } : null, spring: { gain }, says,
   };
+}
+
+/* A piece put on since the dawn before his last move (§ 12): said once, in the night's facts — the move after the night moves `last_act` past that
+   dawn, so the same piece is never said again. Facts for her; never a night of its own (`any` is nightRaw's). */
+function gearNews(content, state, t, rec, w) {
+  const since = dawnOf(new Date(Date.parse(rec.last_act)), t.night?.dawn_hour ?? 0).getTime();
+  return [...wornAll(content, t, state, rec)].flatMap(([id, worn]) => Object.values(worn).filter(r => Date.parse(r.at ?? '') >= since)
+    .map(r => fill(w.night_gear, { ...namedVars(content, id, state.lang), name: itemName(itemOf(content, r.id), state, state.lang) ?? r.id })));
 }
 
 /* ── What Look shows ── */
@@ -829,6 +909,8 @@ export function lingtianBrief(content, state, now, quests = []) {
     night: raw ? nightBrief(content, state, t, rec, raw, w, now, quests) : null,
     // 灵兽袋 (design-lingchong § 11): only once there are two 灵宠 — a save with only the 狰 reads as it always did.
     ...bagOf(content, state, t, field, now, w),
+    // 装备 (§ 12): the pieces he holds, for 「戴上」 — only once he holds one.
+    ...((p => (p.length ? { pieces: p } : {}))(piecesHeld(content, state, t, field))),
   };
 }
 
@@ -853,7 +935,7 @@ function bagOf(content, state, t, field, now, w) {
 
 /* ── The verb ── */
 
-const ACTIONS = { look, told, plant, water, bugs, harvest, sell, buy, hasten, expand, feed, pet: stroke, walk: stroll, cultivate, sleep: lieDown, train, carry, out: goOut };
+const ACTIONS = { look, told, plant, water, bugs, harvest, sell, buy, hasten, expand, feed, pet: stroke, walk: stroll, cultivate, sleep: lieDown, train, carry, out: goOut, wear, unwear };
 /* A 灵宠's five verbs of care, in the order a sheet offers them (lingtian.js ZHENG_ACTS is the page's copy; bagOf offers them per beast). */
 const ZHENG_VERBS = ['feed', 'pet', 'walk', 'cultivate', 'sleep'];
 const READS = ['look', 'told']; // the actions that work no field: they act on the save as it is, the night not settled
@@ -861,7 +943,9 @@ const READS = ['look', 'told']; // the actions that work no field: they act on t
 /* Lingtian — `look`, `plant --patch=<i> --id=<herb> [--age=<n>]`, `water --patch=<i>`, `bugs --patch=<i>` (clears its
    bugs, one tap), `harvest --patch=<i>`, `sell --id=<herb> [--age=<n>] [--n=<n>|all]`, `buy --id=<herb> [--n=<n>]` (seeds of a kind at 当年, for 灵石), `hasten --patch=<i>` (a 催生丹 from the bag lifts the herb there one 年份), `expand` (open the next patch), `feed --id=<herb> [--age=<n>] [--n=<n>|all]` (herbs of its root, or its treat, from the basket to the 狰 — one 精力 each) or `feed --yaodan` (a 妖丹 from the bag at a realm line), `pet` (抚触), `walk` (散步), `cultivate` (修行: all its 精力, then it sleeps), `sleep`, `train --skill=<id>` (训练: one learned skill's 熟练, `train.jingli` 精力), `carry --skills=<id>,<id>` (the skills it carries into 斗法, up to its slots), `told` (the day's 昨夜 card was shown). Every 灵宠 verb (feed,
    pet, walk, cultivate, sleep, train, carry, feed --yaodan) takes `--beast=<id>`, a beast of the 灵兽袋 (default: the one in the field); `out
-   --beast=<id>` puts one with field frames in the field. Refused `not-yet`, with the table's line, before the field is his. */
+   --beast=<id>` puts one with field frames in the field. `wear --piece=<id> [--beast=<id>] [--from=<beast>]` puts a piece he holds on a beast (§ 12:
+   a free copy, else moved off the beast wearing one — `--from` names which), `unwear [--slot=shi] [--beast=<id>]` takes it off. Refused `not-yet`,
+   with the table's line, before the field is his. */
 export function lingtian(state, content, ctx, args = {}) {
   const t = tableOf(content);
   if (!t) return refuse('no-lingtian', null);
@@ -1158,9 +1242,10 @@ function stroke(state, content, ctx, args, t, w) {
   return withZheng(state, content, ctx, t, w, 'pet', (rec, z, before, _field, nat) => {
     if (before.pet_left < 1) return { refused: refuse('petted', w.pet_enough ?? null) };
     const fresh = before.pet_left >= (z.pet?.per_sitting ?? 0), iso = ctx.now.toISOString();
-    const g = tilt(z, nat, 'pet', { bond: fresh ? z.bond?.sitting ?? 0 : 0 });
-    const next = bondBy(z, moodBy(z, { ...rec, pet_n: fresh ? 1 : rec.pet_n + 1, pet_at: fresh ? iso : rec.pet_at }, ctx.now, z.mood?.pet ?? 0), g.bond);
-    return { rec: next, result: { petted: { bond: g.bond } }, say: w.petted };
+    // its 性格's tilt, then what it wears (the 灵兽环: more 亲近 on the sitting's first stroke — petAt's `gear.lift`, § 12)
+    const g = tilt(z, nat, 'pet', { bond: fresh ? z.bond?.sitting ?? 0 : 0 }), bond = g.bond + (fresh ? before.gear.lift.bond ?? 0 : 0);
+    const next = bondBy(z, moodBy(z, { ...rec, pet_n: fresh ? 1 : rec.pet_n + 1, pet_at: fresh ? iso : rec.pet_at }, ctx.now, z.mood?.pet ?? 0), bond);
+    return { rec: next, result: { petted: { bond } }, say: w.petted };
   }, args);
 }
 
@@ -1245,6 +1330,44 @@ function goOut(state, content, ctx, args, t, w) {
   if (id === outOf(content, t, state, field)) return refuse('already-out', fill(w.already_out, namedVars(content, id, state.lang)), { beast: id });
   if (id === firstBeast(t)) delete field.out; else field.out = id;
   return moved(state, content, ctx, field, { out: id, say: fill(w.went_out, namedVars(content, id, state.lang)) }, { free: true });
+}
+
+/* ── 装备 (design-lingchong § 12): `wear` · `unwear` — choices, as `carry` and `out` are: no 体力, no 精力, while it sleeps too; they count as his
+   coming. Neither touches the bag: a worn piece stays counted there, the record holds the reference (wornAll reads it). ── */
+
+/* `wear --piece=<id>`: on the beast named (default the one in the field), in the piece's slot once that slot is open at the beast's realm; the
+   piece in that slot comes off. A free copy in the bag goes on; with none free, the copy comes off the beast wearing one (`--from`, else the
+   first) — 「putting it on another beast moves it」. */
+function wear(state, content, ctx, args, t, w) {
+  const field = clone(fieldOf(content, state)), who = beastArg(content, t, state, field, args);
+  if (!who) return refuse('not-tamed', w.not_tamed ?? null, { beast: String(args.beast) });
+  const pid = String(args.piece ?? ''), piece = pieceOf(t, pid), named = namedVars(content, who, state.lang);
+  if (!piece) return refuse('not-gear', w.not_gear ?? null, { piece: pid });
+  const name = itemName(itemOf(content, pid), state, state.lang) ?? pid, all = wornAll(content, t, state, field), mine = all.get(who) ?? {};
+  if ((state.bag?.[pid] ?? 0) < 1) return refuse('no-piece', fill(w.no_piece, { name }), { piece: pid });
+  if (mine[piece.slot]?.id === pid) return refuse('already-worn', fill(w.already_worn, { ...named, name }), { piece: pid });
+  const slot = gearSlots(t).find(s => s.id === piece.slot);
+  if (!slot || petAt(content, state, field, ctx.now, who).realm < (slot.realm ?? 0)) return refuse('slot-shut', fill(w.slot_shut, named), { slot: piece.slot });
+  const on = [...all].filter(([b, worn]) => b !== who && Object.values(worn).some(r => r.id === pid)).map(([b]) => b);
+  const from = state.bag[pid] - on.length > 0 ? null : on.includes(String(args.from ?? '')) ? String(args.from) : on[0];
+  if (from) putRec(t, field, from, withGearRec(petRec(t, field, from), Object.fromEntries(Object.entries(all.get(from)).filter(([, r]) => r.id !== pid))));
+  const off = mine[piece.slot]?.id ?? null;
+  putRec(t, field, who, withGearRec(petRec(t, field, who), { ...mine, [piece.slot]: { id: pid, at: ctx.now.toISOString() } }));
+  const say = from ? fill(w.wore_moved, { ...named, name, from: namedVars(content, from, state.lang).beast }) : fill(w.wore, { ...named, name });
+  return moved(state, content, ctx, field, { wore: { beast: who, piece: pid, slot: piece.slot, from, off }, say }, { free: true });
+}
+
+/* `unwear [--slot=<id>]` (default the first slot, 饰): the piece there comes off; it stays in the bag. */
+function unwear(state, content, ctx, args, t, w) {
+  const field = clone(fieldOf(content, state)), who = beastArg(content, t, state, field, args);
+  if (!who) return refuse('not-tamed', w.not_tamed ?? null, { beast: String(args.beast) });
+  const slot = String(args.slot || gearSlots(t)[0]?.id || ''), named = namedVars(content, who, state.lang);
+  if (!gearSlots(t).some(s => s.id === slot)) return refuse('no-slot', w.no_slot ?? null, { slot });
+  const mine = wornAll(content, t, state, field).get(who) ?? {}, ref = mine[slot];
+  if (!ref) return refuse('not-worn', fill(w.not_worn, named), { slot });
+  putRec(t, field, who, withGearRec(petRec(t, field, who), Object.fromEntries(Object.entries(mine).filter(([k]) => k !== slot))));
+  const name = itemName(itemOf(content, ref.id), state, state.lang) ?? ref.id;
+  return moved(state, content, ctx, field, { unwore: { beast: who, piece: ref.id, slot }, say: fill(w.unwore, { name }) }, { free: true });
 }
 
 /* `feed --yaodan`: the 妖丹 the realm line asks for, from the bag, once the 狰 stands at that line (zhengAt `gate`). It

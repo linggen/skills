@@ -11,7 +11,7 @@ import { loadContent } from '../scripts/content.mjs';
 import { VERBS } from '../scripts/rules.mjs';
 import { lingtianBrief, petTable, petsOf, zhengDeal } from '../scripts/rules/lingtian.mjs';
 import { fieldHtml, ZHENG_FRAMES } from '../scripts/lingtian.js';
-import { golden } from './lingtian-golden.mjs';
+import { golden, withoutNew } from './lingtian-golden.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const content = loadContent();
@@ -43,7 +43,8 @@ function at(cast = ['zheng', 'fuzhu'], extra = {}) {
 const look = (s, now = START, c = content) => call(s, { action: 'look' }, now, c).result.lingtian;
 
 test('a save with only the 狰 plays exactly as before the 灵兽袋: every verb, a night and the deal, in both languages', () => {
-  assert.deepEqual(golden(content), GOLDEN);
+  // (the Look's keys added since — a beast's `gear`, § 12 — are GOLDEN_NEW's, left out; tests/lingtian-gear.test.mjs holds what they say)
+  assert.deepEqual(withoutNew(golden(content)), GOLDEN);
   // and it never grows a bag: no key in its Look, nothing stamped in its save
   for (const lang of ['zh', 'en']) {
     for (const step of GOLDEN[lang].steps) {

@@ -86,6 +86,17 @@
   },
   "field_beasts": ["zheng"],
   "_field_beasts": "The 灵宠 painted to walk the field (art/lingtian/<id>/, the frames lingtian.js ZHENG_FRAMES names; tests/lingtian-bag.test.mjs holds every one painted). One is in the field at a time (design-lingchong § 11): `out --beast=<id>` is offered only among these; the rest are raised from the 灵兽袋 by their card's picture.",
+  "gear": {
+    "_about": "灵宠 P3 part 4 装备 / 法宝 (design-lingchong § 12; task Udzbn5Lpae): THE one table of what a 灵宠 wears (rules/lingtian.mjs wornAll · petAt). `slots`: where a beast wears a thing, in the order its sheet shows them — open from its own realm `realm` (0 练气 · 2 结丹), with the line `shut` before. `pieces`: every thing a beast wears, keyed by its items.json id (kind `lingchong`, sold by the 货郎) — the slot it goes in and the one number it lifts (`lift`, closed: rules/lingtian.mjs GEAR_LIFTS — `bond` the first stroke of a sitting's 亲近, `jingli` its 精力 max). How much is every 灵宠's table (`zheng.gear`, derived from balance.json master.lingtian.pet.gear). No 法宝 exists yet: its slot stands empty from 结丹.",
+    "slots": [
+      { "id": "shi", "realm": 0, "name": { "zh": "饰", "en": "Charm" } },
+      { "id": "fabao", "realm": 2, "name": { "zh": "法宝", "en": "Treasure" }, "shut": { "zh": "结丹后可佩法宝", "en": "A treasure, from Core Formation" } }
+    ],
+    "pieces": {
+      "lingshou-huan": { "slot": "shi", "lift": "bond" },
+      "tongling": { "slot": "shi", "lift": "jingli" }
+    }
+  },
   "natures": {
     "_about": "灵宠 P3 性格 (design-lingchong § 10; task Udzbn5Lpae): the set a beast's nature is one of (its creatures.json `lingchong.nature`; fixed by its story, never changed, rerolled or bought). Each likes one of its verbs (`verb`, rules/lingtian.mjs ACTIONS), and that verb gives a little more — a lift only, never a minus (rules/lingtian.mjs TILTS decides what, the numbers are balance.json master.lingtian.pet.nature): 贪吃 a meal's 心情, 好动 a walk's 心情, 好斗 a drill without its 心情 cost, 黏人 more 亲近 from a stroke, 懒 more 精力 when it wakes. Found out, not told: nothing is said until its liked verb has been done on `nature.found` sittings; then the beast's own `found` line, once, and from then on its `name` and `about` on its sheet (Look's `zheng.nature`) and `liked` after the verb's say. Words, never a number.",
     "tanchi": { "verb": "feed", "name": { "zh": "贪吃", "en": "Greedy" }, "about": { "zh": "见了吃的就走不动。", "en": "Food in sight, and it will not budge." }, "liked": { "zh": "它吃得头都不抬。", "en": "It eats without once looking up." } },
@@ -178,7 +189,17 @@
       "already_out": "{beast}已经在田里了。",
       "went_out": "{beast}从灵兽袋里钻出来，到了田里。",
       "bag_open": "灵兽多了，腰间添了只灵兽袋，都装在里面。",
-      "night_bag": "灵兽袋里还有{names}。"
+      "night_bag": "灵兽袋里还有{names}。",
+      "not_gear": "这不是灵宠戴的东西。",
+      "no_piece": "你没有{name}。货郎的担子上有。",
+      "already_worn": "{beast}已经戴着{name}了。",
+      "slot_shut": "{beast}还没到结丹，佩不了法宝。",
+      "no_slot": "没有这个位置。",
+      "not_worn": "{beast}那儿没戴东西。",
+      "wore": "{beast}戴上了{name}。",
+      "wore_moved": "{name}从{from}身上取下，给{beast}戴上了。",
+      "unwore": "{name}取下了，收在储物袋里。",
+      "night_gear": "{beast}新戴了{name}。"
     },
     "en": {
       "name": "The spirit field",
@@ -257,7 +278,17 @@
       "already_out": "{Beast} is in the field already.",
       "went_out": "{Beast} wriggles out of the beast pouch into the field.",
       "bag_open": "More beasts tamed: a beast pouch now hangs at your belt, holding them all.",
-      "night_bag": "In the beast pouch: {names}."
+      "night_bag": "In the beast pouch: {names}.",
+      "not_gear": "That is not something a beast wears.",
+      "no_piece": "You have no {name}. The pedlar sells them.",
+      "already_worn": "{Beast} already wears the {name}.",
+      "slot_shut": "{Beast} wears a treasure only from Core Formation.",
+      "no_slot": "There is no such place to wear it.",
+      "not_worn": "{Beast} wears nothing there.",
+      "wore": "{Beast} now wears the {name}.",
+      "wore_moved": "The {name} moves from {from} to {beast}.",
+      "unwore": "The {name} is off, back in your pouch.",
+      "night_gear": "{Beast} wears a new {name}."
     }
   }
 }

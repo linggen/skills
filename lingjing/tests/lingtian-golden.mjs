@@ -4,6 +4,9 @@
 // only the 狰 plays exactly as it did. Re-make the fixture only for a change meant to touch the 狰's play:
 //   node lingjing/tests/lingtian-golden.mjs > lingjing/tests/fixtures/lingtian-zheng-golden.json
 // (The fixture was made by origin/main's rules at cae6b604b — this script copied into that tree — so it is the 狰's play before the bag.)
+// 装备 (灵宠 P3 part 4, design-lingchong § 12): `held` lays pieces in the bag that the steps never put on — the same play (the gear test).
+// Since then a Look's beast read carries `gear` (its slots, the 饰 empty, the 法宝 shut) and, while he holds a piece, Look carries `pieces`:
+// GOLDEN_NEW names them, the one list the comparison leaves out (tests/lingtian-bag.test.mjs, tests/lingtian-gear.test.mjs).
 import { loadContent } from '../scripts/content.mjs';
 import { newState } from '../scripts/state.mjs';
 import { playTo, VERBS } from '../scripts/rules.mjs';
@@ -42,20 +45,35 @@ const STEPS = [
   [31, { action: 'look' }],
 ];
 
-export function golden(content = loadContent()) {
+/* The keys a Look gained after the fixture was made, each where it stands: a beast read's `gear` (§ 12), Look's `pieces` (§ 12). */
+export const GOLDEN_NEW = { beast: ['gear'], look: ['pieces'] };
+/* The golden with GOLDEN_NEW taken out of every Look in it (the 狰's read, the bag's beasts) — what the fixture is compared with. */
+export function withoutNew(g) {
+  const beast = b => Object.fromEntries(Object.entries(b).filter(([k]) => !GOLDEN_NEW.beast.includes(k)));
+  const lookOf = l => {
+    const out = Object.fromEntries(Object.entries(l).filter(([k]) => !GOLDEN_NEW.look.includes(k)));
+    if (out.zheng) out.zheng = beast(out.zheng);
+    if (out.bag) out.bag = { ...out.bag, beasts: out.bag.beasts.map(beast) };
+    return out;
+  };
+  const steps = s => s.map(x => (x.result?.lingtian ? { ...x, result: { ...x.result, lingtian: lookOf(x.result.lingtian) } } : x));
+  return Object.fromEntries(Object.entries(g).map(([lang, v]) => [lang, { ...v, steps: steps(v.steps) }]));
+}
+
+export function golden(content = loadContent(), { held = {} } = {}) {
   // One clock zone, whatever the machine's (check.sh runs in UTC): the night's dawn is local, so the same steps must read one zone.
   const zone = process.env.TZ;
   process.env.TZ = 'UTC';
-  try { return played(content); } finally { if (zone === undefined) delete process.env.TZ; else process.env.TZ = zone; }
+  try { return played(content, held); } finally { if (zone === undefined) delete process.env.TZ; else process.env.TZ = zone; }
 }
-function played(content) {
+function played(content, held) {
   process.env.LINGJING_STAMINA_LIMIT = '0';
   let past;
   try { past = playTo(content, newState(content, 'zh', START), 'wm-chaifang', { now: START }).state; } finally { delete process.env.LINGJING_STAMINA_LIMIT; }
   const out = {};
   for (const lang of ['zh', 'en']) {
     let s = {
-      ...past, lang, tier: content.ladder.tiers[0].id, step: 9, stamina: 50, stamina_at: START.toISOString(), bag: { ...past.bag, 'yaodan-1': 1 },
+      ...past, lang, tier: content.ladder.tiers[0].id, step: 9, stamina: 50, stamina_at: START.toISOString(), bag: { ...past.bag, 'yaodan-1': 1, ...held },
       lingtian: { patches: [{ soil: '金', herb: null }, { soil: '火', herb: null }], seeds: { 'luobo:0': 2 }, basket: { 'luobo:0': 9, 'aicao:0': 6, 'bohe:0': 2 }, mastery: {},
         sown: storySources(content).map(r => r.herb), zheng: { exp: 2000, yaodan: 0, tired_until: null } },
     };

@@ -204,9 +204,11 @@ export async function walkField(c) {
     // (the field's record is written first by a stroke of the 狰 — through the rules, asked again while the page holds the save)
     const hasRecord = () => { try { return Boolean(JSON.parse(fs.readFileSync(path.join(data, 'saves', name, 'state.json'), 'utf8')).lingtian); } catch { return false; } };
     for (let k = 0; k < 20 && !hasRecord(); k += 1) { rules(name, 'lingtian', ['--action=pet']); if (!hasRecord()) await sleep(300); }
+    // (and a 铜铃 in the bag, as the 货郎 sells it — 装备, design-lingchong § 12)
     patchSave(name, (st) => {
       st.cast = [...new Set([...(st.cast ?? []), 'fuzhu'])];
       if (st.lingtian) st.lingtian.basket = { ...st.lingtian.basket, 'cheqiancao:0': 2 };
+      st.bag = { ...st.bag, tongling: 1 };
     });
     if (await reopen()) {
       await look('field-bag-card');
@@ -220,6 +222,18 @@ export async function walkField(c) {
         } else cannot('a bag beast\'s sheet', 'no 照看 for 夫诸 in the bag');
         await closeSheet();
       } else cannot('the 灵兽袋', 'a second beast tamed and no bag card');
+      // ── 装备: the bell on the 狰 from its sheet, then moved to 夫诸 from his (one beast at a time), then taken off
+      if (await press('[data-lt-sheet=zheng]', '狰 · 装备')) {
+        if (await press('.lt-sheet [data-lt-gear="shi"]', '狰 · 戴上') && await press('.lt-sheet [data-lt-wear="tongling"]', '狰 · 铜铃')) await look('field-gear-worn');
+        else cannot('wearing a piece', 'no 戴上 or no 铜铃 in the picker');
+        await closeSheet();
+      }
+      if (await press('[data-lt-sheet=bag]', '灵兽袋 · 装备') && await press('.lt-sheet [data-lt-beast="fuzhu"]', '照看 · 夫诸 · 装备')) {
+        if (await press('.lt-sheet [data-lt-gear="shi"]', '夫诸 · 戴上') && await press('.lt-sheet [data-lt-wear="tongling"][data-lt-from="zheng"]', '夫诸 · 铜铃 (from 狰)')) await look('field-gear-moved');
+        else cannot('moving a piece', 'the picker did not offer the 狰\'s 铜铃');
+        if (await press('.lt-sheet [data-lt-unwear="shi"]', '夫诸 · 取下')) await look('field-gear-off');
+        await closeSheet();
+      } else cannot('moving a piece', 'no bag card or no 照看 for 夫诸');
     } else cannot('the 灵兽袋', 'the page did not come back with the field open');
   } else cannot('the harvest', 'the page did not come back with the field open');
   await shiftBy(6);
@@ -230,5 +244,5 @@ export async function walkField(c) {
     await sleep(500);
     await shot('field-closed');
   }
-  played.push({ where, kind: '灵田 · 图标 · 种 · 种子铺 · 浇 · 除虫 · 收 · 饭桶 · 喂狰 · 卖 · 开垄 · 灵兽袋 · 昨夜', steps });
+  played.push({ where, kind: '灵田 · 图标 · 种 · 种子铺 · 浇 · 除虫 · 收 · 饭桶 · 喂狰 · 卖 · 开垄 · 灵兽袋 · 装备 · 昨夜', steps });
 }

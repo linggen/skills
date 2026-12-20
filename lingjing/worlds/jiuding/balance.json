@@ -174,7 +174,7 @@
       "convert_share": 1,
       "_kailu": "开炉 (rules/fantong-roll.mjs worthOf): a thing no shop buys back is worth its 品阶's `kailu_tier` minutes × I(its level) to the pot — 8 · 25 · 70 · 200 灵石 until 2026-11-10, × 0.3, the top 品阶 (九转筑基丹 · 仙丹, levels 9–10) at 45 so it stands where its 200 did there; the pot's 灵石 rows (fantong.json `ls`) are minutes × I at the pot's own level (its highest thing's), and a pot reaches no thing above the realm after its own (`reach_level`) — so a pot of low things never pays a high level's worth: no farm (tools/numbers.mjs kailu rows). A grade's floor (`kailu_floor`: 3 · 12 · 40 灵石 until 2026-11-10, re-expressed at 练气一层's I — a pot of 凡物 is 练气一层's) is minutes × I at the pot's level too.",
       "kailu_tier": {"0": 0, "1": 2.4, "2": 7.5, "3": 21, "4": 45},
-      "_prices": "Every shop price: minutes of income × I(the item's level), by its class (tools/master.mjs pricesOf). A 修为 pill (a family's) costs `pill_ratio` × the minutes of small-game play its 修为 is worth there (R(L) × xiuwei.board a minute) — buying 修为 is never cheaper than playing for it (tools/numbers.mjs holds the row), and a player who spends every 灵石 on 聚气丹 gains little (3, 2026-11-13: on the economy's typical player, who lays his 灵石 in the 聚灵阵 at 3 修为 a 灵石, 48.6 → 47.7 days, tools/balance.mjs --qi-buy; at 10 the pill paid 0.4 修为 a 灵石 and he was slower, 50.6; at 4 even; at 2 45.3); a pill a breakthrough reaches for (ladder breakthrough.pill.items) `breakthrough` minutes for each point it adds to the throw; a heal pill `heal` minutes a point of 气血, a mana pill `mana` a point of 灵力; gear `gear` minutes a point (攻 · 防 · 抗) by slot; a material its kind's (fantong.json kinds: herb · beast · ore · paper · else junk; a 天材 that binds an element `tiancai`) × `grade` by its 品阶 (fantong.json tiers, 0 凡物 … 4); a card's thing `card` by its kind (a treasure that carries it, a 玉简 that teaches it) × (its card's cost + 1), a 符 `charm` × its card's cost; a 功法卷 `scroll` × its 卷; a 储物袋 `pouch` a slot; a treasure, an artifact, a key their own. A shop buys back `sell_back` of its price (a third), where it buys back at all; 妖丹 `sell_back_of` — the beasts' trade goods (until 2026-11-10 three overrides at two thirds).",
+      "_prices": "Every shop price: minutes of income × I(the item's level), by its class (tools/master.mjs pricesOf). A 修为 pill (a family's) costs `pill_ratio` × the minutes of small-game play its 修为 is worth there (R(L) × xiuwei.board a minute) — buying 修为 is never cheaper than playing for it (tools/numbers.mjs holds the row), and a player who spends every 灵石 on 聚气丹 gains little (3, 2026-11-13: on the economy's typical player, who lays his 灵石 in the 聚灵阵 at 3 修为 a 灵石, 48.6 → 47.7 days, tools/balance.mjs --qi-buy; at 10 the pill paid 0.4 修为 a 灵石 and he was slower, 50.6; at 4 even; at 2 45.3); a pill a breakthrough reaches for (ladder breakthrough.pill.items) `breakthrough` minutes for each point it adds to the throw; a heal pill `heal` minutes a point of 气血, a mana pill `mana` a point of 灵力; gear `gear` minutes a point (攻 · 防 · 抗) by slot; a material its kind's (fantong.json kinds: herb · beast · ore · paper · else junk; a 天材 that binds an element `tiancai`) × `grade` by its 品阶 (fantong.json tiers, 0 凡物 … 4); a card's thing `card` by its kind (a treasure that carries it, a 玉简 that teaches it) × (its card's cost + 1), a 符 `charm` × its card's cost; a 功法卷 `scroll` × its 卷; a 储物袋 `pouch` a slot; a 灵宠's 饰 `lingchong` (灵兽环 · 铜铃, design-lingchong § 12: half a day of the typical player's play, about a 佩 of the first 品); a treasure, an artifact, a key their own. A shop buys back `sell_back` of its price (a third), where it buys back at all; 妖丹 `sell_back_of` — the beasts' trade goods (until 2026-11-10 three overrides at two thirds).",
       "prices": {
         "pill_ratio": 3,
         "breakthrough": 3.2,
@@ -186,6 +186,7 @@
         "card": {"treasure": 6, "scroll": 7.5},
         "charm": 6,
         "fuel": 4,
+        "lingchong": 15,
         "scroll": 40,
         "pouch": 5,
         "treasure": 45,
@@ -382,6 +383,11 @@
           "bond": 1,
           "found": 3,
           "_why": "性格 (design-lingchong § 10, task Udzbn5Lpae): the verb its nature likes gives a little more, never less — `lift` × that verb's 心情 (贪吃: the treat's 15 → 18; 好动: a walk's 10 → 12), 好斗's drill without its 心情 cost, 黏人's first stroke of a sitting `bond` more 亲近 (1 → 2: a fifth of one is no step), 懒's sleep wakes it with `lift` × its 精力 (6 → 7). None of it reaches the climb's derivation (修行 is derived at the top of 心情, which a lift does not raise; the 狰 is 贪吃, whose lift is the treat's 心情 alone). Found out on the `found`th sitting (`visit.hours`) its liked verb is done — the hourly player in his first few hours, the twice-a-day player on his second day; a count that only rises, never a streak."
+        },
+        "gear": {
+          "bond": 1,
+          "jingli": 1,
+          "_why": "装备 (design-lingchong § 12, task Udzbn5Lpae): a 饰 a beast wears is a small lift, never a fight number. The 灵兽环 gives `bond` more 亲近 on a sitting's first stroke (1 → 2, as 黏人: a fifth of one is no step); the 铜铃 lifts its 精力 max by `jingli` (6 → 7, added after 懒's lift: 7 → 8). The bell reaches the climb, which is derived without it: the hourly player's 精力 a day goes 24 → 28, so 修行 gets about 16 → 20 of it (+25%) and a belled 狰 climbs a line in about 8.5 days, not 10 — still held by his 层 + `cap_over` and the 妖丹 lines; the twice-a-day player gains 12 → 14. A small thing bought, a small step; nothing is lost without it. Their price: economy.prices.lingchong."
         }
       },
       "skill": {
@@ -679,7 +685,9 @@
     "anshen-xiang": {"buy": 0, "sell": 0},
     "jinglu-fu": {"buy": 0, "sell": 0},
     "hushan-qi": {"buy": 0, "sell": 0},
-    "lutan": {"buy": 10, "sell": 0}
+    "lutan": {"buy": 10, "sell": 0},
+    "lingshou-huan": {"buy": 38, "sell": 12},
+    "tongling": {"buy": 38, "sell": 12}
   },
   "_boards": "The small-game ranks plain · good · best, in minutes of income × I where he stands (master.economy.boards, batch 2): what a 兽潮 night pays in 灵石 by its stars (tasks/world.json `shouchao.pay[★].rank`, rules/shouchao.mjs), every night. Until 2026-12-09 a story board's first clear and 本王考考你's first clear of a word paid by them too; since Hanli's 「没有重玩的限制了, 删掉吧」 every board's win pays its play pay alone (play_pay.wealth by its kind, rules/playpay.mjs playGrant), the same each time.",
   "boards": {"plain": 1.5, "good": 3, "best": 4.5},
@@ -1033,6 +1041,7 @@
         "body": {"feed": 2, "walk": 5, "max": 100},
         "treat": {"exp_share": 0.5, "mood": 15, "bond": 2},
         "nature": {"lift": 1.2, "bond": 1, "found": 3},
+        "gear": {"bond": 1, "jingli": 1},
         "skill": {"levels": 5, "per_level": 0.25, "per_realm": 1},
         "train": {"jingli": 2, "mood": -5, "points": 10, "need": [0, 50, 100, 150, 200]},
         "tired_hours": 24,

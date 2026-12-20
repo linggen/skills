@@ -33,6 +33,7 @@ const WORDS = {
     skills: '技能', slots: (n, m) => `带入斗法 ${n}/${m}`, train: '训练', take: '带上', taken: '带着', lv: (l, m) => `熟练 ${l}/${m}`, learnAt: (l) => `${l}学会`,
     feedNone: (r, h) => `篓里没有${r}属灵草。${h ? `种子铺有${h}。` : ''}`, rise: '突破', riseName: (stage, layer) => `狰 · ${stage ? `${stage} · ` : ''}${layer}`,
     bag: '灵兽袋', tend: '照看', goOut: '放到田里', inField: '在田里', feedIt: '喂',
+    wear: '戴上', unwear: '取下', slotEmpty: '空着', onBeast: (b) => `${b}戴着`, gearShop: '货郎的担子上有', lifts: { bond: (n) => `抚触亲近 +${n}`, jingli: (n) => `精力 +${n}` },
   },
   en: {
     title: 'Field', close: 'Close', soil: (s) => `${s} bed`, empty: 'Empty. Neighbours feed each other; it grows faster.', plant: 'Plant', noSeed: 'No seeds',
@@ -48,6 +49,7 @@ const WORDS = {
     skills: 'Skills', slots: (n, m) => `Into fights ${n}/${m}`, train: 'Train', take: 'Take', taken: 'Taken', lv: (l, m) => `Practice ${l}/${m}`, learnAt: (l) => `Learned at ${l}`,
     feedNone: (r, h) => `No ${r} herbs in the basket.${h ? ` The seed shelf has ${h}.` : ''}`, rise: 'Breakthrough', riseName: (stage, layer) => `Zheng · ${stage ? `${stage} · ` : ''}${layer}`,
     bag: 'Beast pouch', tend: 'Tend', goOut: 'Into the field', inField: 'In the field', feedIt: 'Feed',
+    wear: 'Put on', unwear: 'Take off', slotEmpty: 'Empty', onBeast: (b) => `on ${b}`, gearShop: 'The pedlar sells them', lifts: { bond: (n) => `stroke bond +${n}`, jingli: (n) => `energy +${n}` },
   },
 };
 export const wordsOf = (lang) => WORDS[lang] ?? WORDS.zh;
@@ -291,6 +293,35 @@ function skillsHtml(ctx, w, z) {
   return `<h4 class="lt-skhead">${esc(w.skills)} <small>${esc(w.slots((z.carry ?? []).length, z.slots ?? 0))}</small></h4><ul class="lt-skills">${rows}</ul>`;
 }
 
+/* 装备 (灵宠 P3 part 4, design-lingchong § 12): its slots as Look's `gear` gives them — the 饰 with what it wears (its lift in words) and 取下,
+   else 戴上 when he holds a piece for it (Look's `pieces`) or where they are sold; a slot shut at its realm says its line (法宝: 结丹后可佩法宝).
+   戴上 opens the picker (`ui.sheet.gear`): each piece he holds for that slot — a free one, or one another beast wears (picking it moves it: the
+   rules' `wear --from`). The rules decide every refusal; the page offers only what Look says. `self`: the beast whose sheet this is. */
+const liftWords = (w, lift) => Object.entries(lift ?? {}).filter(([, n]) => n).map(([k, n]) => w.lifts[k]?.(n) ?? '').filter(Boolean).join(' · ');
+function gearHtml(ctx, lt, ui, z, self) {
+  const w = wordsOf(ctx.lang), slots = z.gear?.slots ?? [];
+  if (!slots.length) return '';
+  const held = (slot) => (lt.pieces ?? []).filter((p) => p.slot === slot);
+  const rows = slots.map((s) => {
+    const head = `<span class="lt-gname">${esc(s.name)}</span>`;
+    if (!s.open) return `<li class="lt-gslot is-shut">${head}<small>${esc(s.shut ?? '')}</small></li>`;
+    if (s.piece) return `<li class="lt-gslot">${head}<span class="lt-gpiece">${herbImg(ctx, s.piece)}<b>${esc(s.piece.name)}</b><small>${esc(liftWords(w, s.piece.lift))}</small></span><button type="button" data-lt-unwear="${esc(s.id)}">${esc(w.unwear)}</button></li>`;
+    const can = held(s.id).length > 0;
+    return `<li class="lt-gslot">${head}<em>${esc(w.slotEmpty)}</em>${can ? `<button type="button" data-lt-gear="${esc(s.id)}"${ui.sheet.gear === s.id ? ' class="is-on" aria-expanded="true"' : ''}>${esc(w.wear)}</button>` : `<small>${esc(w.gearShop)}</small>`}</li>`;
+  }).join('');
+  return `<ul class="lt-gear">${rows}</ul>${pickerHtml(ctx, lt, ui, z, self)}`;
+}
+/* The 戴上 list for one slot (`ui.sheet.gear`): free copies first, then each beast wearing one (not this one; not the piece it wears there). */
+function pickerHtml(ctx, lt, ui, z, self) {
+  const w = wordsOf(ctx.lang), slot = (z.gear?.slots ?? []).find((s) => s.id === ui.sheet.gear && s.open);
+  if (!slot) return '';
+  const rows = (lt.pieces ?? []).filter((p) => p.slot === slot.id && p.id !== slot.piece?.id).flatMap((p) => {
+    const btn = (from, note) => `<button type="button" class="lt-feedbtn" data-lt-wear="${esc(p.id)}"${from ? ` data-lt-from="${esc(from)}"` : ''}>${herbImg(ctx, p)}${esc(p.name)} <em>${esc(liftWords(w, p.lift))}</em><small>${esc(note)}</small></button>`;
+    return [...(p.free > 0 ? [btn(null, w.herbN(p.free))] : []), ...p.on.filter((o) => o.id !== self).map((o) => btn(o.id, w.onBeast(o.name)))];
+  }).join('');
+  return rows ? `<div class="lt-feeds lt-gpick">${rows}</div>` : '';
+}
+
 /* The 狰: its layer and stage, its 灵根, how far to the next, what it has now (zhengStats), and its five verbs; 喂食 opens the feed list
    (`ui.sheet.feed`). The card is drawn by the page's own card face when the rules name one (`zheng.card`, step 8); until then its
    painted cub stands in a frame. */
@@ -308,7 +339,9 @@ function zhengSheet(ctx, lt, ui) {
   return `${sheetHead(z.name ?? w.zheng, w)}<div class="lt-zsheet"><div class="lt-zcard">${face}</div><div class="lt-zinfo"><div class="lt-zlayer"><b>${esc(z.layer)}</b> ${esc(z.stage?.name ?? '')}${z.root ? ` ${wxDot(z.root.wx)}` : ''}</div>`
     + `<div class="lt-zexp">${esc(w.exp)} ${esc(z.exp)}${z.next?.exp ? `/${esc(z.next.exp)}` : ''}${statBar(z.exp, z.next?.exp ?? 1)}</div>`
     + `<div class="lt-zcap">${state}</div>${zhengStats(w, z)}${gate}</div></div>${note}`
-    + `<div class="lt-zacts">${acts}</div>${ui.sheet.feed ? `<h4>${esc(z.id ? `${w.feedIt}${ctx.lang === 'en' ? ' ' : ''}${z.name}` : w.feedZheng)}</h4>${feedList(ctx, lt, w, z)}` : ''}${skillsHtml(ctx, w, z)}`;
+    + `<div class="lt-zacts">${acts}</div>${ui.sheet.feed ? `<h4>${esc(z.id ? `${w.feedIt}${ctx.lang === 'en' ? ' ' : ''}${z.name}` : w.feedZheng)}</h4>${feedList(ctx, lt, w, z)}` : ''}`
+    // the 狰's sheet is the first 灵宠's (Look's `zheng`; the bag lists it first): its id for the picker
+    + `${gearHtml(ctx, lt, ui, z, z.id ?? lt.bag?.beasts?.[0]?.id ?? null)}${skillsHtml(ctx, w, z)}`;
 }
 
 /* Whose sheet is up: a beast of the 灵兽袋 (`ui.sheet.id`, its Look entry), else the 狰 (Look's `zheng`). */

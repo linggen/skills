@@ -195,6 +195,19 @@ export function createField(d) {
     if (ui.sheet) ui.sheetNote = r.ok ? r.say ?? null : d.refusal(r); // a breakthrough put the sheet away (risen)
     paint();
   }
+  /* 装备 (design-lingchong § 12): 戴上 opens the slot's picker on the sheet; a piece picked goes on through the rules (`wear`, `from` the beast
+     wearing it when it is moved); 取下 takes it off (`unwear`). The rules' answer is the sheet's note. */
+  function gearPick(el) { ui.sheet = { ...ui.sheet, gear: ui.sheet?.gear === el.dataset.ltGear ? null : el.dataset.ltGear }; ui.sheetNote = null; paint(); }
+  async function wearPiece(el) {
+    const r = await run('wear', { ...who(), piece: el.dataset.ltWear, ...(el.dataset.ltFrom ? { from: el.dataset.ltFrom } : {}) });
+    if (ui.sheet) { ui.sheetNote = r.ok ? r.say ?? null : d.refusal(r); if (r.ok) ui.sheet = { ...ui.sheet, gear: null }; }
+    paint();
+  }
+  async function unwearPiece(el) {
+    const r = await run('unwear', { ...who(), slot: el.dataset.ltUnwear });
+    if (ui.sheet) ui.sheetNote = r.ok ? r.say ?? null : d.refusal(r);
+    paint();
+  }
   /* 灵兽袋: a beast's sheet opens from the bag (its verbs then name it), and one with field frames goes into the field. */
   function openBeast(el) { ui.sheet = { kind: 'zheng', id: el.dataset.ltBeast }; ui.sheetNote = null; ui.sel = null; paint(); }
   async function goOut(el) {
@@ -247,6 +260,9 @@ export function createField(d) {
     ['[data-lt-carry]', carrySkill],
     ['[data-lt-beast]', openBeast],
     ['[data-lt-out]', goOut],
+    ['[data-lt-gear]', gearPick],
+    ['[data-lt-wear]', wearPiece],
+    ['[data-lt-unwear]', unwearPiece],
     ['.lt-z', tapZheng],
     ['[data-lt-scene]', () => { if (ui.sel != null) { ui.sel = null; paint(); } }],
   ];

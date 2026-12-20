@@ -22,4 +22,6 @@
 
 **`lingtian.bag`** (only once he has tamed a second beast) is the 灵兽袋: every beast he raises (`beasts`, the 狰 first; `out` the one in the field). The player raises them on the field's page; you may mention one by `name` in passing — never its numbers, never a chore.
 
+**`lingtian.zheng.gear`** (and each bag beast's `gear`) is what the beast wears: `slots`, each with `piece` (its `name`) or null, and a slot not open yet with its `shut` line. You may notice a new collar or bell in a line of your own — never its numbers, never a reason to buy one. `lingtian.pieces` are the ones he holds, for the page.
+
 **`weather`** is the day's sky where the player lives (`where`, `kind`: clear · cloudy · fog · rain · snow · storm; `source` `city` — their own city — or `season`, 蒙山's). With `new`, say it once, one line inside the world — 「石坳村也下雪了」, a leaky roof dripping, 小狰 sulking at the snow — then go on. It never changes a number; never make it a reason for anything. `source` `story` is the scene's own sky from the book — not news: say nothing of the weather then.

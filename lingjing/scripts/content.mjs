@@ -132,7 +132,7 @@ const GAME_KINDS = new Set(['duel', 'board']);
 /* An exit's game, one shape: `{id, kind, creature?}`; a bare string is a
    board known by its id. */
 export const gameOf = exit => (exit?.game == null ? null : typeof exit.game === 'string' ? { id: exit.game, kind: 'board' } : exit.game);
-export const ITEM_KINDS = new Set(['pill', 'weapon', 'robe', 'pendant', 'shoes', 'gear', 'artifact', 'treasure', 'key', 'material', 'charm', 'scroll', 'pouch']);
+export const ITEM_KINDS = new Set(['pill', 'weapon', 'robe', 'pendant', 'shoes', 'gear', 'artifact', 'treasure', 'key', 'material', 'charm', 'scroll', 'pouch', 'lingchong']); // `lingchong`: a 灵宠's 饰 (design-lingchong § 12) — worn by a beast in the 灵田, never by him or her
 /* What a player wears, each its own slot (items.json `slots`): a 法器 in hand, a 法衣, a 佩, the shoes. */
 import { ARM_SLOTS, declareSlots } from './rules/wear.mjs';
 export { ARM_SLOTS };
