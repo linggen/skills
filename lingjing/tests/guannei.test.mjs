@@ -76,6 +76,8 @@ test('errands: the east wall offers the 观\'s chores and the tags below the mou
   // A fork's beat (九节's 黄精, D-1) pays by its path: the first is the one the pacing model plays; the other gives no 修为 by design.
   for (const q of all.filter((x) => x.id.startsWith('guan-'))) {
     const p = q.fork?.paths?.[0], work = p ? p.work : q.work, grant = p ? p.grant : q.grant;
+    // A path with no work (秦雁's 〔拔剑〕, D-5: its bout pays as a board) adds no pay of its own (tests/balance.test.mjs).
+    if (p && work == null) { assert.ok(!(grant.units > 0), q.id); continue; }
     assert.ok(work === 'labor' ? (grant.ls ?? grant.wealth) > 0 : grant.units > 0, q.id);
   }
   // a chore is done in its own place, the 观's board there
