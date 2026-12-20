@@ -218,7 +218,7 @@ export function contentHealth(content, chapters = Object.keys(content.chapters))
     const n = e.needs ?? {}, at = `${sc.id}:${e.id}`;
     if (n.mark && !marks.has(n.mark)) out.push(problem('need-unprovided', 'error', `${at} needs mark ${n.mark}, which nothing sets`));
     if (n.bag && !items.has(n.bag) && !sold.has(n.bag) && !content.items.items.some(i => i.id === n.bag && i.buy)) out.push(problem('need-unprovided', 'error', `${at} needs item ${n.bag}, which nothing gives`));
-    if (n.quest && !quests.has(n.quest)) out.push(problem('need-unprovided', 'error', `${at} needs errand ${n.quest}, which no notice offers`));
+    if (n.quest && !quests.has(n.quest)) out.push(problem('need-unprovided', 'error', `${at} needs errand ${n.quest}, which nothing offers`));
     if (n.task && !content.tasks.tasks.some(t => t.id === n.task)) out.push(problem('need-unprovided', 'error', `${at} needs board ${n.task}, which is no task`));
     if (n.grade) {
       const keeps = Object.keys(content.tasks.tasks.find(t => t.id === n.task)?.marks ?? {});

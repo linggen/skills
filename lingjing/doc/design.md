@@ -1566,10 +1566,18 @@ chosen is gone for that save. The proposal is `~/.cache/linggen-tasks/game-revie
   stories. **Old saves** (state.mjs fitQuests, `RETIRED_QUESTS` · `retiredQuest`): an errand of these kinds — `wall-<day>-…`,
   `daily-<day>-…`, a retired row — is let go on load, open or done, nothing paid and nothing taken back (as 今日传闻 went); its 令,
   if any, is spent once he is back inside (world.mjs). A test locks it: no authored row takes a retired id. 九节 half-done needs
-  nothing new: D-1's `was` already maps its old steps to the nearest beat. **Pacing** (tools/balance.mjs re-run; every band holds):
+  nothing new: D-1's `was` already maps its old steps to the nearest beat. **Pacing** (tools/balance.mjs re-run; balance.json's
+bands hold — tests/balance.test.mjs; numbers.mjs --apply agrees):
   days per 回 fell where the wall was played — typical h05 5.9→5.5, h08 6.3→5.8, h11 8.6→7.2, h09 11.5→10; light h05 9.7→9.1,
   h11 14.6→10.4, h09 20.5→14.6; heavy h07 2.4→2.0, h11 3.5→3.3, h09 5→4.6 (a wall tag paid less a minute than the practice
-  boards the time goes to now); h01–h04 and the gate waits unchanged. Whether a story beat could now drop `labor`: not changed here (the lint 「every errand is 修行 or 杂役」 does not
+  boards the time goes to now); h01–h04 unchanged. Gate waits: three 09 gates a little longer for the typical player
+  (09-nianyao 40→42 min, 09-shenshi 43→45, 09-dingfeng 54→57), the rest unchanged. **灵石:** the wall was the typical player's
+  daily floor — 31→27 a day; spent 92%→72% of what came in, the month's-end wallet 112→332 (tools/balance.mjs econ, measured,
+  not explained). The 灵田's month (tests/lingtian-sim.mjs paceOf, the typical player from the day the field opens): 30 days'
+  income 1296→1068, opens on day 11 not 12, and its first day earns 0 (was 40). **Two 灵田 bands fail (left red for Hanli's
+  call, no pay retuned):** a 紫苏 seed (5 灵石) against that day's 0 income, and the hourly field's sales 457 of 1068 (0.43,
+  bound 0.40; was 450 of 1296). Candidates: the model's placement (as D-2 moved `errands_at`) — the zero day only; the test's
+  measure (a seed against a few days' mean; sales bound 0.45); or a 灵石 source / the 灵田's sell price — a pay decision. Whether a story beat could now drop `labor`: not changed here (the lint 「every errand is 修行 or 杂役」 does not
   read the wall).
 - **Not built yet:** the other stories (老铁头 — D-6 on), `opens.mark`/`no_mark`, the new things' own pictures (they borrow one,
   `art_source`).

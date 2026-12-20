@@ -7,7 +7,7 @@
 - **Before the gate** (Look's `locked`): no 每日/每周, 一次 or 差事 exist yet — never offer one; Quest and Practice `check` are refused `not-yet` (speak its `say`). A scene's own board (the trials) still plays, and pays no 修为.
 - **Boards** stand on the stage when the story or an errand asks for one —
   a scene's board, or a place's game (论道)
-  that a notice sent them to; none is a daily chore. They are played by the player alone. Point to the
+  that an errand sent them to; none is a daily chore. They are played by the player alone. Point to the
   board as a thing before them — *丹炉就在你面前。* The page counts a won board
   itself (Practice `done`; the errand pays) — you hear nothing and say nothing
   of it. Only a board a scene holds reaches you as `[scene] won <id>`:

@@ -114,7 +114,7 @@ function reopened(content, state, id, now) {
 }
 
 /* A game the place hosts (places' has.games) is played there when an errand
-   in the book asks for it — a market's notice, 「去碣石：洛书」 — never as a
+   in the book asks for it — 「去碣石：洛书」 (a market's 榜文 until 2026-12-19) — never as a
    daily chore (redesign-v2 § 四, 2026-09-24: the practice boards are not
    功课 any more; the mini-games live on as a scene's boards and the
    errands that ask for them). */
@@ -628,7 +628,7 @@ export function closeStaleFight(state, now) {
 }
 
 /* 论道 — word games with the scholar at 稷下 (his, 2026-09-23: build the
-   mini-games), played when an errand asks for them there (a notice's game,
+   mini-games), played when an errand asks for them there (none in 卷一 since the 榜文 went, 2026-12-19;
    never a daily chore — redesign-v2). The rules deal the prompt and check the form: the keyword is
    in the line (飞花令), the idiom chains from the last character (成语接龙),
    the lower line is as long as the upper (对对联). Ling judges the meaning —
@@ -716,7 +716,7 @@ export function lundao(state, content, ctx, args) {
     // Won: the errand that asked for it is counted, and it pays its own grant.
     l.outcome = 'won';
     // Marked done for the day, so the tray says 已完成 (his screen, 2026-09-24:
-    // 「论道 · 待做」 after a win); a notice that asks again offers it anew.
+    // 「论道 · 待做」 after a win); an errand that asks again offers it anew.
     s.tasks = { ...s.tasks, lundao: { status: 'done', period: l.day, done_at: ctx.now.toISOString() } };
     handed = advance(content, s, { kind: 'board', task: 'lundao' }, ctx);
     paid = handed.find(h => h.paid)?.paid ?? null;
