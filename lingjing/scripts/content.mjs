@@ -2239,13 +2239,14 @@ function lintArts(content, bad) {
 /* 出处 (cards.json `from`, cards.md): every card a player or a member can hold says where it comes
    from, and each source names a thing that exists — a scene, a board's task, a creature, an item,
    a party member. A card's `owner` is a member of party.json, or a creature (a foe's own art). */
-const FROM_KINDS = { story: 'scene', beat: 'task', beast: 'creature', shop: 'item', tame: 'creature', summon: 'item', member: 'member', foe: 'creature' };
+const FROM_KINDS = { story: 'scene', beat: 'task', beast: 'creature', shop: 'item', tame: 'creature', summon: 'item', member: 'member', foe: 'creature', errand: 'quest' };
 function lintFrom(content, bad) {
   const scenes = new Set(Object.values(content.chapters ?? {}).flatMap(ch => Object.keys(ch.scenes ?? {})));
   const has = {
     scene: id => scenes.has(id), task: id => content.tasks.tasks.some(t => t.id === id),
     creature: id => content.creatures.creatures.some(c => c.id === id), item: id => content.items.items.some(i => i.id === id),
     member: id => Boolean(content.party?.members?.[id]),
+    quest: id => (content.quests ?? []).some(q => q.id === id),
   };
   // 灵田 · 狰 (lingtian.json zheng.stages[].card): a later stage's row (cards.json `_stage`) is his pet's own face, never collected — no 出处 asked
   // of it — and the table must name it (and name only cards that exist).
@@ -2267,11 +2268,25 @@ function lintFrom(content, bad) {
       if (!['书', '游戏'].includes(f.src)) bad(where, `from ${f.kind} is neither 书 nor 游戏`);
       // A beast's gift is a card it fought him with (`_from`: 它拿这张牌打过你) — in its own deck.
       if (f.kind === 'beast' && !(content.creatures.creatures.find(k => k.id === f.creature)?.deck ?? []).includes(c.id)) bad(where, `from beast ${f.creature}, not in its deck`);
+      // A 差事 fork's path's card (D-5, 秦雁's 回雁 · 先看风): its giver named (`who`), and that path the ONE thing that grants it —
+      // no other path, quest, scene exit or shop (rules/core.mjs pay: a grant's `card`), so the side not chosen never holds it.
+      if (f.kind === 'errand') lintErrandCard(content, c, f, where, bad);
     }
   }
   for (const [id, m] of Object.entries(content.party?.members ?? {})) {
     for (const k of m.deck ?? []) if (!(content.cards?.cards ?? []).some(c => c.id === k && c.owner === id)) bad(`party ${id}`, `deals ${k}, not a card of theirs`);
   }
+}
+
+function lintErrandCard(content, c, f, where, bad) {
+  if (!pair(f.who)) bad(where, 'from errand names its giver (who), zh and en');
+  const path = (content.quests ?? []).find(q => q.id === f.quest)?.fork?.paths?.find(p => p.id === f.path);
+  if (path?.grant?.card !== c.id) bad(where, `from errand ${f.quest}: path ${f.path} does not grant it`);
+  // Every grant in the quests, the scenes and the boards that names it (`card`).
+  const count = v => (Array.isArray(v) ? v.reduce((n, x) => n + count(x), 0) : v && typeof v === 'object' ? (v.card === c.id ? 1 : 0) + Object.values(v).reduce((n, x) => n + count(x), 0) : 0);
+  const givers = count(content.quests) + count(content.chapters) + count(content.tasks);
+  if (givers !== 1) bad(where, `from errand — granted ${givers} times, not once`);
+  if ((c.from ?? []).some(x => x.kind !== 'errand')) bad(where, 'from errand — and from nowhere else');
 }
 
 /* 丹药 (design.md § 丹药): every pill says its 阶 (`tier`, a realm of the ladder) and its 转 (一至九); a family

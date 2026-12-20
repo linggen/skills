@@ -145,8 +145,12 @@ function laneLevels(content, game, spec, lane) {
   if (!spec.lanes) return all.map(x => x.level);
   const rows = spec.lanes[lane];
   if (!rows) throw new Error(`series ${game}: no lane for ${lane || '(none)'}`);
-  return all.filter(x => rows.includes(x.row?.task ?? x.level.lane)).map(x => x.level);
+  // A dealing task that meets ONE opponent (tasks `who`, a level's `who`: 秦雁 on the 崖顶, D-5's errand board) deals that
+  // opponent's rungs of its lane only.
+  const who = oneFoe(content, lane);
+  return all.filter(x => rows.includes(x.row?.task ?? x.level.lane) && (!who || x.level.who === who)).map(x => x.level);
 }
+const oneFoe = (content, lane) => (content.tasks?.tasks ?? []).find(t => t.id === lane)?.who ?? null;
 /* The dealer's floor, every series at once (Hanli 2026-12-13, 「华容道那几个都按你建议」 — row 9VUVBzQd9P; review huarong.md § 5 一期 ·
    § 6.3): once he has won a story board of the game, the window starts no lower than that board's phase — the highest such board's.
    The story never hands him back what it has already had him past (a 小成 player who won 口子 is no longer dealt 零's 10-move boards).

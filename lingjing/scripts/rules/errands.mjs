@@ -471,9 +471,11 @@ function settleErrands(content, s, ctx) {
   return out.map(h => handedOne(content, s, h));
 }
 
-/* What a grant puts in his hands, named for the hand-in card and Quest info: its thing, else the seed it sows (lingtian.mjs). */
+/* What a grant puts in his hands, named for the hand-in card and Quest info: its thing, else the seed it sows (lingtian.mjs),
+   else the card it names (a fork path's, D-5: 秦雁's 回雁 · 先看风). */
 export function givesOf(content, grant, lang) {
   if (grant?.item) return { gives: `${pick(itemOf(content, grant.item)?.name, lang)}${grant.n > 1 ? ` ×${grant.n}` : ''}` };
+  if (grant?.card && !grant.seed) return { gives: pick(cardCatalog(content)[grant.card]?.name, lang) ?? grant.card };
   return grant?.seed ? { gives: seedName(content, grant.seed, lang) } : {};
 }
 

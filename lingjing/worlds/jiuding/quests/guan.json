@@ -451,6 +451,111 @@
       "chain": "jiujie"
     },
     {
+      "_story": "D-5 (task 2qdNPdCgSf; Hanli 2026-12-17: a 差事 is a small story with ONE real choice, the side not chosen gone for that save — proposal-D § 3's last lines: 「秦雁崖顶比剑，用剑赢她，还是用两家都是猎户的那一手，给一张出处是秦雁的牌」). 秦雁's own story, where the old 九节 step 4 (秦雁问剑, retired by D-1) left her: 「下个月，崖顶见」. Two beats in one errand: she waits at 后山崖顶 at the month's end (the offer — 第七回's monthly bout on the cliff, 「秦雁照旧一月上来一回」, so it reads the same whether or not the old step was played) → the fork there, the ring scratched in the stone at sundown. 〔拔剑，赢她〕 (first, so the pacing model plays it) is a 格斗 with 秦雁 herself at the 崖顶 (tasks/h09.json houshan-qinyan: her rungs of the disciples' ladder, dealt by his realm): `qinyan-jian`, 诺·秦雁 (she will come back up for it once she has laid her foundation), the card 回雁. 〔不拔剑，等风掉头〕 is the choice alone, no small game: the hunter's rule both fathers taught (第七回: 日头落山那一下山里的风要掉头 · 先看风，后看鹿; 第六回: 「往油上领人——猎户的套子」): `qinyan-feng`, 恩·秦雁, the card 先看风, no 修为. Handed in where she stands (`from.person`): the 崖顶.",
+      "_old": "Old saves (D-5): the retired guan-jiujie-4 is guan-jiujie-4a's `was` (D-1: held open, it stands for the 九节 chain's next beat) and stays so. A save that played it (done) heard 「下个月，崖顶见」 at the 山门 and did its thirty moves there: it meets this story at the 崖顶 as a new save does — the offer is that next month — and plays no 山门 step again. tests/qinyan-story.test.mjs holds both on the zhuji-cliff fixture.",
+      "id": "guan-qinyan-yading",
+      "title": {
+        "zh": "秦雁 · 崖顶比剑",
+        "en": "Qin Yan · A match on the clifftop"
+      },
+      "thread": "person",
+      "from": {
+        "place": "houshan",
+        "who": {
+          "zh": "秦雁",
+          "en": "Qin Yan"
+        },
+        "person": "neimen-shijie"
+      },
+      "opens": {
+        "after": "guan-jiujie-3",
+        "layer": {
+          "tier": "qi",
+          "step": 8,
+          "share": 0.65
+        }
+      },
+      "say": {
+        "zh": "月底，崖顶。秦雁抱着剑靠在老松上，松身上刻着两行痕：她那一行密密麻麻，你那一行稀稀拉拉。她拿剑鞘尖在你那一行上点了点：「这一个月，你往北坡跑了七趟，崖顶一趟也没上。黄精不会跑，剑会荒。」她拿剑鞘在青石上划了一个圈，一丈见方，「今天，日头落山之前，不许滑出圈子。」",
+        "en": "Month's end, the clifftop. Qin Yan leans on the old pine with her sword in her arms. Two rows of notches run down its trunk: hers thick and close, yours few and far between. She taps your row with the tip of her scabbard. \"This month you've run to the north slope seven times and not once up here. The roots won't run off. A sword goes rusty.\" With the scabbard she scratches a ring in the stone, ten feet across. \"Today, before the sun goes down, you don't slide out of the ring.\""
+      },
+      "need": [],
+      "fork": {
+        "at": "houshan",
+        "ask": {
+          "zh": "秦雁站进了圈子，站在上风口，背后是那棵老松。白天的风往山上吹，吹得她的衣角往崖里飘。日头已经压到了西边的山梁上。她把剑抽了出来：「拔剑。」你忽然想起你爹头一回带你进山，教的就是这一条：日头落山那一下，山里的风要掉头；那一下之前，得先换地方。",
+          "en": "Qin Yan steps into the ring, upwind, the old pine at her back. The day wind blows uphill, and the hem of her robe streams in toward the cliff. The sun is already down on the western ridge. She draws her sword. \"Draw.\" And you remember the first thing your father taught you in the hills: the moment the sun drops, the mountain wind turns round; before that moment, change your ground."
+        },
+        "paths": [
+          {
+            "id": "sword",
+            "label": {
+              "zh": "拔剑，赢她",
+              "en": "Draw, and beat her"
+            },
+            "need": [
+              {
+                "kind": "board",
+                "task": "houshan-qinyan",
+                "n": 1,
+                "at": "houshan",
+                "do": {
+                  "zh": "在{place}跟秦雁比一场剑",
+                  "en": "cross swords with Qin Yan at {place}"
+                }
+              }
+            ],
+            "_need": "A 格斗 with 秦雁 herself (her frames are 第六回's and the cliff's): her rungs of the disciples' ladder (qiecuo-qinyan, qiecuo-qinyan-lei — the thunder charm she kept back at the 大比), dealt by his realm (rules/series.mjs levelFor, lane houshan-qinyan, `who`). It pays as a 格斗 board pays — its own play pay where he stands (tasks/h09.json houshan-qinyan's grant); the path itself adds no 修为 and no `work`: a board is neither 修行 (a 斗法 or 驯) nor, on a person's story, 杂役 (tests/balance.test.mjs, content.mjs lintFork), so the choice's pay is its card alone, as on the other path.",
+            "done": {
+              "zh": "这一回你没有滑。她的剑尖回回奔你心口来，你不拿胳膊换，也不往圈外退，贴着剑脊进去，一步一步，把她逼到了老松底下。日头落了山，风掉了个头，你们俩谁也没看它一眼。秦雁收了剑，看了你半天，拿剑鞘尖在你那一行上刻了一道，刻得很深：「这一道，是你拿剑赢的。」她把剑横过来，在你眼前慢慢走了一招，剑尖兜了半个圈，又回到原处——流云剑三十招里，没有这一招。「我爹说，雁是天上最难射的东西。这一招叫回雁，是我自己的。」走到崖口，她回过头来：「筑了基，我上崖来讨回去。」",
+              "en": "This time you don't slide. Her point comes for your heart every time, and you don't trade an arm for it or step back out of the ring; you go in along the flat of her blade, step by step, until she is backed against the old pine. The sun sets, the wind turns round, and neither of you spares it a glance. Qin Yan sheathes her sword and looks at you a long while, then cuts a notch in your row with the tip of her scabbard, deep. \"This one you won with the sword.\" She turns her blade flat and walks one move slowly before your eyes: the point swings half a circle and comes back where it began. It is not one of the Flowing-Cloud Sword's thirty. \"My father says the wild goose is the hardest thing in the sky to shoot. This move is called the Returning Goose. It's mine.\" At the head of the cliff path she looks back. \"Once I've laid my foundation, I'm coming up here to take it back.\""
+            },
+            "mark": "qinyan-jian",
+            "ledger": [
+              {
+                "who": "neimen-shijie",
+                "kind": "诺",
+                "what": {
+                  "zh": "崖顶上，你拿剑赢了秦雁一回。她说：筑了基，上崖来讨回去。",
+                  "en": "On the clifftop you beat Qin Yan with the sword. She said that once she has laid her foundation, she will come up and take it back."
+                }
+              }
+            ],
+            "grant": {
+              "table": "quest",
+              "card": "huiyan"
+            }
+          },
+          {
+            "id": "wind",
+            "label": {
+              "zh": "不拔剑，等风掉头",
+              "en": "Keep it sheathed — wait for the wind to turn"
+            },
+            "done": {
+              "zh": "你没有拔剑。你绕着圈子走，一步一步，从下风口挪到了老松底下；她转着身子跟着你，剑尖一直对着你的心口，一句也没问。日头落进山梁的那一下，崖顶的风掉了个头，往山下扑——松针和沙土一股脑儿迎着她的脸卷过去，她眯了一下眼。你的剑鞘已经点在了她的手腕上。秦雁愣了半天，忽然「噗」地笑了，露出那颗虎牙：「先看风，后看鹿。」她把剑收回鞘里，「你爹教你的时候，你七岁；我爹是拿一条腿换来的。这一场不算剑赢的——算你爹赢我爹。」她蹲下来，在你那一行上刻了一道，又在旁边刻了一个小小的「风」字。",
+              "en": "You don't draw. You walk the ring, step by step, from downwind round to the foot of the old pine; she turns to follow you, her point on your heart the whole way, and asks nothing. The moment the sun drops behind the ridge, the wind on the clifftop turns round and rushes downhill — pine needles and grit sweep straight into her face, and her eyes narrow for an instant. The tip of your scabbard is already resting on her wrist. Qin Yan stares a long while, then bursts out laughing, her little tiger tooth showing. \"Watch the wind first, then the deer.\" She sheathes her sword. \"Your father taught you at seven; mine paid a leg for it. This one wasn't won with the sword — call it your father beating mine.\" She crouches and cuts a notch in your row, and beside it, small, the character for wind."
+            },
+            "mark": "qinyan-feng",
+            "ledger": [
+              {
+                "who": "neimen-shijie",
+                "kind": "恩",
+                "what": {
+                  "zh": "日落那一下风掉了头，你用两家的爹都教过的那一手赢了秦雁。她说：算你爹赢我爹。",
+                  "en": "The wind turned as the sun went down, and you beat Qin Yan with the move both your fathers taught. She said: call it your father beating mine."
+                }
+              }
+            ],
+            "grant": {
+              "table": "quest",
+              "card": "xiankanfeng"
+            }
+          }
+        ]
+      }
+    },
+    {
       "id": "guan-xiqiang-xiegou",
       "title": {
         "zh": "崖下的絜钩",

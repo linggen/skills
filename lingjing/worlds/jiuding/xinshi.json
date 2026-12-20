@@ -39,6 +39,8 @@
     {"id":"choice-renyu-freed","kind":"choice","after_mark":"renyu-freed","question":{"zh":"渔家一个谢字也没给你。下回，还放么？","en":"The fishermen never gave you one word of thanks. Next time — would you still let it go?"}},
     {"id":"choice-renyu-driven","kind":"choice","after_mark":"renyu-driven","question":{"zh":"那东西哭得像个娃娃，你也下得去手？","en":"The thing cried like a baby — and you could still raise your hand to it?"}},
     {"id":"choice-ahe-told","kind":"choice","after_mark":"ahe-told","question":{"zh":"她哭了一路的事，你一个字不改，原样说给她听。就不怕她从此躲着你？","en":"That she cried the whole way across — you told her word for word. Weren't you afraid she'd keep out of your way after that?"}},
-    {"id":"choice-ahe-spared","kind":"choice","after_mark":"ahe-spared","question":{"zh":"那半句，你替她咽下了。本王问你：是怕她难过，还是怕她恼你？","en":"That half, you swallowed for her. This queen asks: were you afraid she'd be hurt — or that she'd be cross with you?"}}
+    {"id":"choice-ahe-spared","kind":"choice","after_mark":"ahe-spared","question":{"zh":"那半句，你替她咽下了。本王问你：是怕她难过，还是怕她恼你？","en":"That half, you swallowed for her. This queen asks: were you afraid she'd be hurt — or that she'd be cross with you?"}},
+    {"id":"choice-qinyan-jian","kind":"choice","after_mark":"qinyan-jian","question":{"zh":"你一向打不过就跑。这一回，为何不跑？","en":"You always run when you can't win. This time — why didn't you?"}},
+    {"id":"choice-qinyan-feng","kind":"choice","after_mark":"qinyan-feng","question":{"zh":"拿她爹一条腿换来的那一手赢她——你倒说说，这算不算赢？","en":"You beat her with the trick her father paid a leg for. Tell me, then — does that count as winning?"}}
   ]
 }

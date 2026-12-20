@@ -793,7 +793,7 @@
     0.8352,
     0.3925
    ],
-   "has": {"pool": "yaoyuan-wai"},
+   "has": {"pool": "yaoyuan-wai", "games": ["houshan-qinyan"], "_games": "D-5: 秦雁 on the 崖顶 (quests/guan.json guan-qinyan-yading) — played here only while that errand asks it."},
    "line": {
     "zh": "后山崖顶，一块比人还高的大青石。往下看是泗水，泗水再往北，是蒙山。",
     "en": "The cliff top behind the temple, a blue boulder taller than a person. Below runs the Si; north of the Si, Mount Meng."

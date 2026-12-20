@@ -76,7 +76,10 @@ function stepOf(content, state, need, now, w, lang) {
     const task = content.tasks.tasks.find(t => t.id === need.task), game = pick(task?.title, lang) ?? need.task;
     const host = need.at ? placeOf(content, need.at) : nearestPlace(content, state, now, p => gamesAt(p).includes(need.task));
     const at = host ? placeRef(content, state, placeOf(content, host.id)) : null;
-    return { text: at ? w.board(bareName(at.name), game) : cap(w.play(game), lang), at, task: need.task, game };
+    // …in its own words where a person is played against (`do`, a {place} in them, as a visit's or a fight's: 秦雁 on the 崖顶, D-5).
+    const where = bareName(at?.name);
+    const text = need.do && at ? pick(need.do, lang).replace('{place}', lang === 'en' ? mid(where) : where) : at ? w.board(where, game) : cap(w.play(game), lang);
+    return { text, at, task: need.task, game };
   }
   // A 差事's fork (errands.mjs errandNow): where it is taken, and once taken the path's own label.
   if (need.kind === 'choose') {

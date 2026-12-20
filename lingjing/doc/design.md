@@ -1485,7 +1485,7 @@ chosen is gone for that save. The proposal is `~/.cache/linggen-tasks/game-revie
   (`jiujie-fed`, 恩, a 十年 黄精 crown sown into the 灵田: a grant's `seed` {herb, age, name}, written by lingtian.mjs giveSeed).
   开炉's last word and pills follow the path (a quest's `variants` [{needs, done?, grant?}], read in errandNow): two 二转 —
   also for a save past the old step 3, which has no mark — or, fed, two 一纹. 捉虫 (guan-jiujie-2) left — the board stays hosted at
-  the 药园 and in the 游戏厅, nothing asks it; 秦雁问剑 (guan-jiujie-4) left for 秦雁's own story (not built — D-4 became 阿禾's: its text is in git before
+  the 药园 and in the 游戏厅, nothing asks it; 秦雁问剑 (guan-jiujie-4) left for 秦雁's own story (built as D-5: its text is in git before
   D-1, and her 「下个月，崖顶见」 is where her story starts). An old save's open retired step stands for the beat after it (a quest's
   `was`, state.mjs fitQuests); a done one stays for the record. Not built: the macaque's later touches (a stone first on 后山
   after chased, a wild fruit as 拾遗 after fed) — no encounter or find reads a mark yet; field-grown 萝卜 (the 灵田's basket) do
@@ -1535,7 +1535,27 @@ chosen is gone for that save. The proposal is `~/.cache/linggen-tasks/game-revie
   turn: `done`, `gives`, as an arrival's hand-in has them), and the Mac's hand-in card shows them, paragraphs kept — before, only a
   hand-in met on arrival showed its `done`, and the old 阿禾 errand's word never reached the page. Not built: 阿禾's 「不许跟第二个人说」
   as a 诺 of hers (it is in the last word only); the two things' own pictures; the phone's hand-in reading `done` from a tap.
-- **Not built yet:** the other stories (秦雁, 老铁头 — D-5 on), `opens.mark`/`no_mark`, the wall and 榜文 retired, the new things' own
+- **D-5 已建 2026-12-19: 秦雁 · 崖顶比剑** (quests/guan.json `guan-qinyan-yading`; tests/qinyan-story.test.mjs). Two beats in one errand, where
+  the old 九节 step 4 left her (「下个月，崖顶见」): 秦雁 waits at 后山崖顶 at the month's end, after the 黄精 fork, 八层 65% (第七回's monthly
+  bout, so the offer reads the same whether or not the old step was played) → the fork there, a ring scratched in the stone at sundown;
+  handed in where she stands. 〔拔剑，赢她〕 (first): a **格斗** with 秦雁 herself — she has frames (第六回, the cliff's bouts), and every 秦雁
+  bout has been 格斗 since 10-28 — on a new hosted board at the 崖顶 (tasks/h09.json `houshan-qinyan`) that deals the disciples' lane held to her
+  rungs (a dealing task's `who`, a level's `who`: rules/series.mjs laneLevels — qiecuo-qinyan · qiecuo-qinyan-lei, by his realm, the ladder's
+  window as it stands; from 筑基中 on none of hers fits and the board sits out, as every place's does — a save holding the sword path open
+  that long cannot finish it, not handled); `qinyan-jian`, 诺·秦雁 (「筑了基，我上崖来讨回去」), the card 回雁. 〔不拔剑，等风掉头〕: the choice
+  alone, no small game — the hunter's rule both fathers taught (第七回 日头落山那一下风要掉头 · 先看风，后看鹿); `qinyan-feng`, 恩·秦雁, the card
+  先看风. So the two paths play differently: a bout, or none. Pay: the bout pays as a 格斗 board does (its play pay); neither path adds 修为
+  or `work` — a board is not 修行 (balance.test: 修行 is a 斗法 or 驯) and a person's story pays no 杂役 (lintFork), so the choice pays its card
+  alone. The card's 出处 is a new kind, `errand` {quest, path, who} (content.mjs lintFrom → lintErrandCard: the path grants it and nothing
+  else does), 银 (rules/pin.mjs: one side of a choice), worded 「差事 · 得自秦雁」 in the 卡册 and 「得自秦雁」 as it is gained; the 卡册
+  shows the other side's card unheld. A board step may carry its own words (`do`, rules/errand-line.mjs, as a visit's or a fight's), and a
+  hand-in names a card it gives (errands.mjs givesOf). Old saves: guan-jiujie-4 stays 4a's `was` (held open, it is the 九节 chain's next
+  beat); one played (done) keeps its record and meets this story at the 崖顶 as its next month — no 山门 step again. Pacing: tools/balance.mjs
+  unchanged to the tenth of a day for all four players (the model plays only errands that pay 修为); numbers.json gained the row (0 修为,
+  0 灵石) and its reach lines now count the 崖顶's board. Also fixed: qiecuo-qinyan-lei's lines were 卢方's (「卢方退开一步…我输了」), now 秦雁's.
+  Not built: the 诺 kept (no story reads `qinyan-jian` yet — her coming back up after 筑基); the cards' own pictures (回雁 borrows 剑影's,
+  先看风 鹿影's); the phone's 卡册 line for an `errand` 出处.
+- **Not built yet:** the other stories (老铁头 — D-6 on), `opens.mark`/`no_mark`, the wall and 榜文 retired, the new things' own
   pictures (they borrow one, `art_source`).
 
 ### 小游戏 in the story — the book's actions, played 【已建】

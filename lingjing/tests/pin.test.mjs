@@ -22,10 +22,11 @@ const byPin = () => {
 // the beast ends a 重; 冰夷双龙's 双龙 is a person's (foe-*) and its three called bodies tokens: 78 → 100 collected.
 // Stage two (2026-12-11): seven beasts' skill cards (金) and 苍鹰 九格崖's 大妖 (its 俯冲 金 → 宝石); 天马, 收服 by the Si (钻石).
 // 2026-12-12: 当康, 收服 outside the herb garden (钻石) — the first 收服, at 气·中; 豆腐西施 (护人's body, a token) not collected.
-test('today\'s data gives the design\'s split: 凡 23 · 银 27 · 金 28 · 宝石 16 · 钻石 20 = 111 collected + the 狰\'s three later stage rows + the wild 狰\'s frame, 37 not', () => {
-  const g = byPin(), want = { fan: 23, yin: 27, jin: 28, baoshi: 16, zuanshi: 21, none: 37 };
+// 2026-12-19 (D-5): 秦雁's two fork cards (回雁 · 先看风, an errand's 出处 — one of a choice's two sides) are 银: 113 collected.
+test('today\'s data gives the design\'s split: 凡 23 · 银 29 · 金 28 · 宝石 16 · 钻石 20 = 113 collected + the 狰\'s three later stage rows + the wild 狰\'s frame, 37 not', () => {
+  const g = byPin(), want = { fan: 23, yin: 29, jin: 28, baoshi: 16, zuanshi: 21, none: 37 };
   for (const [pin, n] of Object.entries(want)) assert.equal(g[pin].length, n, `${pin}: ${g[pin].join(' ')}`);
-  assert.equal(Object.keys(pinsOf(content)).length, 115); // 111 collected + the 狰's three later stage rows (a frame by stage, rules/pin.mjs STAGE_PINS) + the wild 狰's old frame (WILD_PINS)
+  assert.equal(Object.keys(pinsOf(content)).length, 117); // 113 collected + the 狰's three later stage rows (a frame by stage, rules/pin.mjs STAGE_PINS) + the wild 狰's old frame (WILD_PINS)
 });
 
 test('no card carries its grade: cards.json holds no pin or rarity key on any card', () => {
@@ -43,6 +44,7 @@ test('each source kind sets its grade: story · beat · shop 凡, beast 银, a b
   assert.equal(pinOf(content, card('huilang')), 'jin', 'the wolf\'s own');
   assert.equal(pinOf(content, card('jingwei')), 'zuanshi', 'tame');
   assert.equal(pinOf(content, card('gui')), 'zuanshi', 'summon');
+  assert.equal(pinOf(content, card('huiyan')), 'yin', 'errand: a fork path\'s card (D-5)');
 });
 
 test('a 大妖\'s own card is 宝石: its beast ends a 重 (mijing.json); the same kind of card from a beast that ends none is 金', () => {

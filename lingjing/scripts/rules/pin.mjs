@@ -33,6 +33,8 @@ const BY_KIND = {
   beast: () => 'yin',
   foe: (f, content) => (isPerson(f.creature) ? null : bossesOf(content).has(f.creature) ? 'baoshi' : 'jin'),
   tame: () => 'zuanshi', summon: () => 'zuanshi',
+  // A 差事 fork's path's card (D-5): one of a choice's two sides, the other never held in that save — 银.
+  errand: () => 'yin',
 };
 export const rowPin = (content, f) => BY_KIND[f?.kind]?.(f, content) ?? null;
 

@@ -33,9 +33,10 @@ const rungs = laneOf('qiecuo');
 
 test('who deals: 心魔 from the shadows, 切磋 and the 山门 from the disciples — at every phase, never the other lane', () => {
   // 心魔二重 · 四重's story pages are branch slots of the shadows lane (step 4, 2026-12-12; tests/fighter-slots.test.mjs)
-  assert.deepEqual(Object.keys(spec.lanes).sort(), ['mijing-xinmo', 'mingpai-xinmo', 'qiecuo', 'qulao-xinmo', 'shanmen-qinyan']);
+  // 后山崖顶's 秦雁 (D-5's errand board): the disciples' lane held to her rungs by the task's `who`
+  assert.deepEqual(Object.keys(spec.lanes).sort(), ['houshan-qinyan', 'mijing-xinmo', 'mingpai-xinmo', 'qiecuo', 'qulao-xinmo', 'shanmen-qinyan']);
   assert.equal(dealerOf(content, taskOf('mijing-xinmo')), 'mijing');
-  for (const id of ['qiecuo', 'shanmen-qinyan']) assert.equal(dealerOf(content, taskOf(id)), 'place', id);
+  for (const id of ['qiecuo', 'shanmen-qinyan', 'houshan-qinyan']) assert.equal(dealerOf(content, taskOf(id)), 'place', id);
   for (let P = at('qi-zero'); P <= at('foundation-da'); P += 1) {
     const s = saveAt(P);
     for (const lane of Object.keys(spec.lanes)) {
@@ -46,6 +47,10 @@ test('who deals: 心魔 from the shadows, 切磋 and the 山门 from the discipl
     }
   }
   assert.throws(() => levelFor(content, saveAt(at('qi-da')), 'fighter', { place: 'x', now: NOW }), /no lane/, 'no lane: a fault');
+  // one opponent's board deals her rungs alone: 秦雁 at 练气中 and 大 (and 筑基小, one phase up); none from 筑基中 on — it sits out
+  const hers = (P) => levelFor(content, saveAt(P), 'fighter', { place: 'houshan-qinyan', now: NOW, lane: 'houshan-qinyan' });
+  for (const P of [at('qi-zhong'), at('qi-da'), at('foundation-xiao')]) assert.equal(hers(P)?.who, 'qinyan', scale[P].id);
+  assert.equal(hers(at('foundation-zhong')), null, '筑基中: none of hers in his window');
   // 切磋 opens at 练气中 (after the 大比) and deals through 筑基中; the 山门 the same
   for (const P of [at('qi-zhong'), at('qi-da'), at('foundation-xiao'), at('foundation-zhong')]) assert.ok(levelFor(content, saveAt(P), 'fighter', { place: 'qiecuo', now: NOW, lane: 'qiecuo' }), scale[P].id);
 });

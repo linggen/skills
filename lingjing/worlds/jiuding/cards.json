@@ -502,6 +502,71 @@
       "mortal": true
     },
     {
+      "id": "huiyan",
+      "kind": "spell",
+      "name": {
+        "zh": "回雁",
+        "en": "The Returning Goose"
+      },
+      "cost": 3,
+      "element": "metal",
+      "effect": {
+        "damage": 4
+      },
+      "_about": "D-5 (秦雁 · 崖顶比剑, quests/guan.json guan-qinyan-yading): the card only 〔拔剑〕 gives — he beat her with the sword, and she shows him the move she kept back from the Flowing-Cloud Sword's thirty. Her name's 雁 (第六回: 「雁是天上最难射的东西」). A card the other path's save never holds (content.mjs lintFrom: `errand` — the one path that grants it). Numbers of a 3-cost strike beside 寒潭指 and 雷鸣.",
+      "art": "art/cards/jianying.webp",
+      "art_source": "剑影's old picture (art/cards/jianying.webp, Codex), borrowed until its own is painted (D-5, 2026-12-19).",
+      "from": [
+        {
+          "kind": "errand",
+          "quest": "guan-qinyan-yading",
+          "path": "sword",
+          "who": {
+            "zh": "秦雁",
+            "en": "Qin Yan"
+          },
+          "line": {
+            "zh": "秦雁：「流云剑只有三十招。这一招，是我自己的。」",
+            "en": "Qin Yan: \"The Flowing-Cloud Sword has thirty moves. This one is mine.\""
+          },
+          "src": "游戏"
+        }
+      ]
+    },
+    {
+      "id": "xiankanfeng",
+      "kind": "spell",
+      "name": {
+        "zh": "先看风",
+        "en": "Watch the Wind First"
+      },
+      "cost": 1,
+      "element": null,
+      "effect": {
+        "dodge": 1,
+        "draw": 1
+      },
+      "_about": "D-5 (秦雁 · 崖顶比剑): the card only 〔等风掉头〕 gives — the hunter's rule both fathers taught (第七回: 「先看风，后看鹿」; 日头落山那一下山里的风要掉头), the one her father paid a leg for. The next blow at him turned aside (一滚's verb), and one card drawn. No 五行: a mortal's craft, as 一箭 · 偏左半寸 is.",
+      "art": "art/cards/luying.webp",
+      "art_source": "鹿影's picture (art/cards/luying.webp — 秦雁's own beast card), borrowed until its own is painted (D-5, 2026-12-19).",
+      "from": [
+        {
+          "kind": "errand",
+          "quest": "guan-qinyan-yading",
+          "path": "wind",
+          "who": {
+            "zh": "秦雁",
+            "en": "Qin Yan"
+          },
+          "line": {
+            "zh": "秦雁：「先看风，后看鹿。」",
+            "en": "Qin Yan: \"Watch the wind first, then the deer.\""
+          },
+          "src": "游戏"
+        }
+      ]
+    },
+    {
       "id": "hantan",
       "kind": "spell",
       "name": {

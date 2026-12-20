@@ -767,10 +767,10 @@ const PIN_WORDS = {
 const WHERE = {
   zh: { story: '{hui}得自{who}', storyBare: '{hui}剧情所得', beat: '赢下一局所得', shop: '{who}处可买',
     beast: '降服{name}所得', bout: '胜{name}所得', jin: '{name}手中的牌', baoshi: '{tier} · 大妖{name}手中的牌',
-    tame: '{at}收服{name}', summon: '{item}召来', juan: '卷{n} · ', hui: '{hui} · ' },
+    tame: '{at}收服{name}', summon: '{item}召来', errand: '差事 · 得自{who}', juan: '卷{n} · ', hui: '{hui} · ' },
   en: { story: '{hui}from {who}', storyBare: '{hui}from the story', beat: 'Won in a game', shop: 'Sold by {who}',
     beast: 'Won by subduing {name}', bout: 'Won from {name}', jin: "{name}'s own card", baoshi: "{tier} · the great beast {name}'s own card",
-    tame: '{at}tame {name}', summon: 'Called by {item}', juan: 'Book {n} · ', hui: '{hui} · ' },
+    tame: '{at}tame {name}', summon: 'Called by {item}', errand: 'An errand · from {who}', juan: 'Book {n} · ', hui: '{hui} · ' },
 };
 const fillIn = (tpl, v) => tpl.replace(/\{(\w+)\}/g, (_, k) => v[k] ?? '');
 const huiAt = (content, scene, lang, t) => { const h = scene ? huiLabel(content, sceneHui(content, scene), lang, 'short') : null; return h ? fillIn(t.hui, { hui: h }) : ''; };
@@ -790,6 +790,7 @@ const WHERE_OF = {
     const at = pool ? `${pool} · ` : f.scene ? huiAt(content, f.scene, lang, t) : juan > 1 ? fillIn(t.juan, { n: lang === 'en' ? juan : zhNumber(juan) }) : '';
     return fillIn(t.tame, { at, name: creatureName(content, f.creature, lang) });
   },
+  errand: (content, f, lang, t) => fillIn(t.errand, { who: pick(f.who, lang) ?? '' }),
   summon: (content, f, lang, t) => fillIn(t.summon, { item: pick(content.items?.items?.find(i => i.id === f.item)?.name, lang) ?? pick(cardCatalog(content)[f.item]?.name, lang) ?? f.item }),
 };
 /// One line of where a card is found, or null for a card not collected.
