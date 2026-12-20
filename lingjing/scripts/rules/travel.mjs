@@ -18,6 +18,7 @@ import { comingOf } from './hui.mjs';
 import { enter } from './worlds.mjs';
 import { bagFull, pouchBrief, roomFor, storyKeep, wearPouch, wornPouch } from './pouch.mjs';
 import { GEAR_SLOTS, armSlot, fitWear, herKey, herSlot, wornCount } from './wear.mjs';
+import { fitPetGear } from './lingtian.mjs';
 import { findFragment } from './memories.mjs';
 import { danduBrief, eatPill } from './dandu.mjs';
 
@@ -262,6 +263,7 @@ export function trade(state, content, ctx, args) {
     s.bag[item.id] = held - 1;
     if (s.bag[item.id] <= 0) delete s.bag[item.id];
     fitWear(s); // the last copy sold comes off the slot that wore it (hers first)
+    fitPetGear(content, s); // …and off the 灵宠 that wore it (rules/lingtian.mjs wornAll decides which)
     s.wealth += price;
     return { state: s, result: { ok: true, sold: item.id, item: itemBrief(content, s, item), paid: { wealth: price }, wealth: s.wealth } };
   }

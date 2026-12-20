@@ -458,6 +458,20 @@ function wornAll(content, t, state, field) {
   }
   return out;
 }
+/* A copy has left the bag (sold — rules/travel.mjs trade, beside fitWear, his own gear's same rule): every reference wornAll no longer keeps
+   is dropped from its record, so a copy bought later is a free one, never worn again unasked. Writes wornAll's verdict, decides nothing of its
+   own. Mutates `s` (a clone); a record whose references all hold is not touched. */
+export function fitPetGear(content, s) {
+  const t = tableOf(content), field = t ? fieldOf(content, s) : null;
+  if (!field || !s.lingtian) return s;
+  const kept = wornAll(content, t, s, field), out = { ...s.lingtian };
+  for (const [id, worn] of kept) {
+    const rec = recIn(t, out, id), fit = rec ? withGearRec(rec, worn) : null;
+    if (fit && JSON.stringify(fit) !== JSON.stringify(rec)) putRec(t, out, id, fit);
+  }
+  s.lingtian = out;
+  return s;
+}
 /* How many copies of a piece his beasts wear now (wornAll) — rules/pouch.mjs takes them off its stack's count, so a worn piece takes no slot of
    the 储物袋, as his own gear does (Hanli 2026-11-03 「已经佩戴或装备到身上的物品, 应该不占储物袋空间了」). 0 for any other thing, or before the
    field opens. */

@@ -191,7 +191,8 @@ const tossRefused = (content, s, id) => {
   if (!(s.bag[id] > 0)) return refuse('not-in-bag', null);
   const keep = storyKeep(content, s, id);
   if (keep) return keep;
-  if (Object.values(s.wear ?? {}).includes(id)) return refuse('worn', pick({ zh: '先卸下再丢。', en: 'Take it off first.' }, s.lang));
+  // …and a piece a 灵宠 wears (rules/lingtian.mjs petsWear): 丢 drops every copy, so it would leave the beast a reference to nothing
+  if (Object.values(s.wear ?? {}).includes(id) || petsWear(content, s, id) > 0) return refuse('worn', pick({ zh: '先卸下再丢。', en: 'Take it off first.' }, s.lang));
   return null;
 };
 const notOffered = () => refuse('not-offered', null);

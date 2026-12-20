@@ -218,6 +218,25 @@ test('a worn piece is on the beast, not in the 储物袋 (as his own gear, Hanli
   assert.equal(petsWear(content, s2, 'qi-pill'), 0, 'any other thing: 0');
 });
 
+test('sold while worn, the piece is off for good: a bell bought later is a free one, never worn again unasked; 丢 is refused while worn', () => {
+  process.env.LINGJING_STAMINA_LIMIT ??= '1';
+  const HIS = new Date('2026-10-16T10:00:00'), on = { now: HIS, quests: [] }; // the 货郎's day (tests/visiting.test.mjs)
+  const base = walk(newState(content, 'zh', START), TO_OPEN, content, START);
+  const s = { ...at({}, ['zheng']), ...base, place: 'yanwu', wealth: 500, stamina: 100, stamina_at: HIS.toISOString(), done_scenes: [...(base.done_scenes ?? []), T.after], cast: ['zheng'], lingtian: at().lingtian };
+  const worn = must(trade(s, content, on, { action: 'buy', id: BELL }).state, { action: 'wear', piece: BELL }, HIS).state;
+  assert.equal(look(worn, HIS).zheng.gear.slots[0].piece.id, BELL);
+  assert.equal(VERBS.bag(worn, content, on, { action: 'toss', id: BELL }).result.refused, 'worn', '丢: take it off first');
+  const sold = trade({ ...worn, place: 'zhishi' }, content, on, { action: 'sell', id: BELL });
+  assert.equal(sold.result.ok, true, JSON.stringify(sold.result));
+  assert.equal(sold.state.lingtian.zheng.gear, undefined, 'the reference is dropped with the copy');
+  const again = trade({ ...sold.state, place: 'yanwu' }, content, on, { action: 'buy', id: BELL });
+  assert.equal(again.result.ok, true, JSON.stringify(again.result));
+  const lt = look(again.state, HIS);
+  assert.equal(lt.zheng.gear.slots[0].piece, null, 'the 狰 wears nothing');
+  assert.equal(lt.zheng.energy.max, look(s, HIS).zheng.energy.max, 'no lift');
+  assert.deepEqual(lt.pieces.map(p => [p.id, p.free, p.on.length]), [[BELL, 1, 0]], 'the new bell is free in the picker');
+});
+
 test('the 法宝 slot: shut with its line below the beast\'s 结丹; open and empty from it', () => {
   const lt = look(at());
   assert.deepEqual(lt.zheng.gear.slots.map(s => [s.id, s.name, s.open, s.shut]), [['shi', '饰', true, null], ['fabao', '法宝', false, '结丹后可佩法宝']]);
