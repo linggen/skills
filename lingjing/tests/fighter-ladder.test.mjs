@@ -12,7 +12,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadContent } from '../scripts/content.mjs';
 import { newState, phaseAt, phaseScale } from '../scripts/state.mjs';
-import { dealerOf, levelFor, seriesLevels, seriesOf } from '../scripts/rules/series.mjs';
+import { dealerOf, levelFor, seriesDeal, seriesLevels, seriesOf } from '../scripts/rules/series.mjs';
 import { artsOf } from '../tools/series-grade.mjs';
 import { playOnce } from '../tools/board-bots.mjs';
 import * as F from '../scripts/games/fighter.js';
@@ -47,10 +47,12 @@ test('who deals: 心魔 from the shadows, 切磋 and the 山门 from the discipl
     }
   }
   assert.throws(() => levelFor(content, saveAt(at('qi-da')), 'fighter', { place: 'x', now: NOW }), /no lane/, 'no lane: a fault');
-  // one opponent's board deals her rungs alone: 秦雁 at 练气中 and 大 (and 筑基小, one phase up); none from 筑基中 on — it sits out
+  // one opponent's board deals her rungs alone: 秦雁 at 练气中 and 大 (and 筑基小, one phase up); from 筑基中 on none in the ladder's
+  // window — the deal replays her top (rules/series.mjs placeLevel, tests/series.test.mjs (a′)), the ladder itself unmoved
   const hers = (P) => levelFor(content, saveAt(P), 'fighter', { place: 'houshan-qinyan', now: NOW, lane: 'houshan-qinyan' });
   for (const P of [at('qi-zhong'), at('qi-da'), at('foundation-xiao')]) assert.equal(hers(P)?.who, 'qinyan', scale[P].id);
-  assert.equal(hers(at('foundation-zhong')), null, '筑基中: none of hers in his window');
+  assert.equal(hers(at('foundation-zhong')), null, '筑基中: none of hers in the ladder\'s window');
+  assert.equal(seriesDeal(content, saveAt(at('foundation-zhong')), taskOf('houshan-qinyan'), NOW).lv, 'qiecuo-qinyan-lei', '筑基中: her top, replayed');
   // 切磋 opens at 练气中 (after the 大比) and deals through 筑基中; the 山门 the same
   for (const P of [at('qi-zhong'), at('qi-da'), at('foundation-xiao'), at('foundation-zhong')]) assert.ok(levelFor(content, saveAt(P), 'fighter', { place: 'qiecuo', now: NOW, lane: 'qiecuo' }), scale[P].id);
 });

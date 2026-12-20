@@ -212,7 +212,7 @@ export function seriesDeal(content, state, task, now = new Date()) {
   const who = dealerOf(content, task);
   if (who === 'branch') { const level = branchLevel(content, state, task.game, { place: task.id, now }); return level ? { lv: pageLv(state, task, level, now), levels: [level] } : null; } // its own name and lead
   if (who !== 'place') return null;
-  const level = levelFor(content, state, task.game, { place: task.id, now, lane: task.id });
+  const level = placeLevel(content, state, task, { now });
   if (!level) return { lv: null, levels: [] };
   const row = seriesLevels(content, task.game).find(x => x.level === level)?.row;
   const lv = pageLv(state, task, level, now);
@@ -225,7 +225,26 @@ export function seriesDeal(content, state, task, now = new Date()) {
 export function seriesShut(content, state, task, { now = new Date(), floor = -1 } = {}) {
   const who = dealerOf(content, task);
   if (who !== 'place' && who !== 'mijing') return false;
-  return !levelFor(content, state, task.game, { place: task.id, now, floor, lane: task.id });
+  return !(who === 'place' ? placeLevel(content, state, task, { now, floor }) : levelFor(content, state, task.game, { place: task.id, now, floor, lane: task.id }));
+}
+/* A place's level (seriesDeal, seriesShut — the two that deal a place's board): levelFor's, the ladder's — or, on a lane held to
+   ONE opponent (a dealing task's `who`: 秦雁 on the 崖顶, D-5's 〔拔剑〕) where he has climbed past every rung of hers, her
+   highest, as a replay: an errand that sends him to her is never a dead end. Ordinary lanes sit out as before (tests/series.test.mjs
+   (a)), and a lane of hers below his window's floor only. The replay moves nothing: seriesWon records levelFor's level alone, so
+   `seen` and the window stay where the ladder put them (tests/qinyan-story.test.mjs). */
+function placeLevel(content, state, task, { now = new Date(), floor = -1 } = {}) {
+  return levelFor(content, state, task.game, { place: task.id, now, floor, lane: task.id }) ?? pastOneFoe(content, state, task.game, task.id, floor);
+}
+/** Her highest rung, when every rung of the one opponent's lane is under his window (null for an ordinary lane, or where a rung of
+    hers is in it or above him — levelFor's case). */
+export function pastOneFoe(content, state, game, lane, floor = -1) {
+  if (!oneFoe(content, lane)) return null;
+  const spec = seriesOf(content, game), { P, lo } = windowOf(content, state, game, floor, lane);
+  if (!spec || P < 0) return null;
+  const g = l => phaseIndex(content, l.grade);
+  const hers = laneLevels(content, game, spec, lane).filter(l => taught(content, state, game, spec, l) && shown(content, state, game, spec, l));
+  if (!hers.length || hers.some(l => g(l) >= lo)) return null;
+  return [...hers].sort((a, b) => g(b) - g(a) || b.score - a.score || a.id.localeCompare(b.id))[0];
 }
 /* Won (in place on `s`, from the save `state` it was dealt on): the level the place dealt — or the 秘境 room's, kept on
    the run (rules/mijing.mjs boardFor), or the 小游戏抽屉's round's (`lv`, rules/ladder.mjs) — is played. A story board's is

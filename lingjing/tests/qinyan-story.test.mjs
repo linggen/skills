@@ -96,6 +96,21 @@ test('拔剑: the mark and a 诺; 秦雁 herself dealt at the 崖顶 by his real
   assert.equal(choose(s, 'wind').result.refused, 'already-done');
 });
 
+test('拔剑 held open past her rungs (筑基中, 筑基后): her highest rung, replayed — the bout is won, 回雁 handed in, the ladder untouched', () => {
+  for (const step of [4, 7]) {
+    let s = must(choose(taken(), 'sword')).state;
+    s = { ...s, tier: 'foundation', step, progress: 0, series: { fighter: { seen: ['qiecuo-qinyan', 'qiecuo-qinyan-lei'] } } };
+    const deal = seriesDeal(content, s, content.tasks.tasks.find((t) => t.id === BOARD), NOW);
+    assert.equal(deal.lv, 'qiecuo-qinyan-lei', `筑基 ${step}: her top rung, never nothing`);
+    const won = must(win(s, content, ctx, { id: BOARD, stars: 3 }));
+    const fin = must(task(won.state, content, ctx, { action: 'done', id: BOARD }));
+    assert.ok(fin.state.quests[ID].done_at, `筑基 ${step}: ${JSON.stringify(fin.result)}`);
+    assert.equal(fin.result.handed.find((x) => x.id === ID).gives, '回雁');
+    assert.ok(fin.state.cards.includes('huiyan'));
+    assert.deepEqual(fin.state.series, s.series, 'a replay writes no new mark in the series');
+  }
+});
+
 test('等风掉头: handed in at once, no small game — the 恩, the card 先看风, no 修为; the sword is gone for this save', () => {
   const r = must(choose(taken(), 'wind'));
   const s = r.state;

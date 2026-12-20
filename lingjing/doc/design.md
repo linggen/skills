@@ -1541,8 +1541,8 @@ chosen is gone for that save. The proposal is `~/.cache/linggen-tasks/game-revie
   handed in where she stands. 〔拔剑，赢她〕 (first): a **格斗** with 秦雁 herself — she has frames (第六回, the cliff's bouts), and every 秦雁
   bout has been 格斗 since 10-28 — on a new hosted board at the 崖顶 (tasks/h09.json `houshan-qinyan`) that deals the disciples' lane held to her
   rungs (a dealing task's `who`, a level's `who`: rules/series.mjs laneLevels — qiecuo-qinyan · qiecuo-qinyan-lei, by his realm, the ladder's
-  window as it stands; from 筑基中 on none of hers fits and the board sits out, as every place's does — a save holding the sword path open
-  that long cannot finish it, not handled); `qinyan-jian`, 诺·秦雁 (「筑了基，我上崖来讨回去」), the card 回雁. 〔不拔剑，等风掉头〕: the choice
+  window as it stands; from 筑基中 on, none of hers in his window, the board replays her highest rung — series.mjs placeLevel ·
+  pastOneFoe, for a one-opponent lane only, writing no mark in the series: a save holding the sword path open never dead-ends); `qinyan-jian`, 诺·秦雁 (「筑了基，我上崖来讨回去」), the card 回雁. 〔不拔剑，等风掉头〕: the choice
   alone, no small game — the hunter's rule both fathers taught (第七回 日头落山那一下风要掉头 · 先看风，后看鹿); `qinyan-feng`, 恩·秦雁, the card
   先看风. So the two paths play differently: a bout, or none. Pay: the bout pays as a 格斗 board does (its play pay); neither path adds 修为
   or `work` — a board is not 修行 (balance.test: 修行 is a 斗法 or 驯) and a person's story pays no 杂役 (lintFork), so the choice pays its card

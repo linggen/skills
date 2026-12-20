@@ -17,7 +17,7 @@ import { fitWorld, newState, phaseAt, phaseScale } from '../scripts/state.mjs';
 import { look, playTo } from '../scripts/rules.mjs';
 import { VERBS } from '../scripts/rules/verbs.mjs';
 import { dealOf } from '../scripts/rules/look.mjs';
-import { dealerOf, elementsOf, levelFor, scenePhase, seriesLevels, seriesOf, seriesShut, seriesWon, storyBoards, taughtAt, teachingBoards, tierFloor, windowOf } from '../scripts/rules/series.mjs';
+import { dealerOf, elementsOf, levelFor, pastOneFoe, scenePhase, seriesLevels, seriesOf, seriesShut, seriesWon, storyBoards, taughtAt, teachingBoards, tierFloor, windowOf } from '../scripts/rules/series.mjs';
 import { bundleLevel, gradesOf, patched } from '../tools/series-grade.mjs';
 import { kitOf } from '../scripts/rules/reveal.mjs';
 import { storyCellOf } from '../scripts/story-cell.mjs';
@@ -56,6 +56,34 @@ function saveAt(P, seasoned = false) {
   return s;
 }
 const reached = [...new Set(spine.map(s => s.phase))].sort((a, b) => a - b);
+
+/* ── An empty window, past the book's realms too: an ordinary lane deals nothing; a lane held to one opponent (a dealing task's
+   `who`: 秦雁 on the 崖顶, D-5) deals her highest rung as a replay once he has climbed past all of hers (rules/series.mjs
+   placeLevel · pastOneFoe), and nothing below them. The replay moves nothing: seriesWon records no level for it. ── */
+test('(a′) every place × every phase of the scale: an empty window deals nothing — but a one-opponent lane past her rungs replays her top', () => {
+  const top = saveAt(reached.at(-1));
+  let replays = 0, empties = 0;
+  for (const g of PLACED) for (const t of content.tasks.tasks.filter(x => x.game === g && dealerOf(content, x) === 'place')) {
+    for (let P = 0; P < scale.length; P++) for (const seasoned of [false, true]) {
+      const s = { ...structuredClone(top), ...stepOf(P), ...(seasoned ? { series: saveAt(reached.at(-1), true).series } : {}) };
+      const where = `${g} ${scale[P].id} ${seasoned ? 'seasoned' : 'fresh'} ${t.id}`;
+      if (windowOf(content, s, g, -1, t.id).levels.length) continue;
+      const deal = dealOf(content, t, s, NOW).deal, past = pastOneFoe(content, s, g, t.id);
+      if (!t.who) { empties += 1; assert.equal(past, null, where); assert.equal(deal.lv ?? null, null, `${where}: an ordinary lane with an empty window deals nothing`); assert.ok(seriesShut(content, s, t, { now: NOW }), where); continue; }
+      const hers = seriesLevels(content, g).map(x => x.level).filter(l => l.who === t.who), at = l => scale.findIndex(x => x.id === l.grade);
+      if (P < Math.max(...hers.map(at))) { assert.equal(deal.lv ?? null, null, `${where}: below her rungs, nothing`); continue; }
+      const best = [...hers].sort((a, b) => at(b) - at(a) || b.score - a.score)[0];
+      assert.equal(deal.lv, best.id, `${where}: past her rungs, her highest replayed`);
+      assert.ok(!seriesShut(content, s, t, { now: NOW }), where);
+      const won = structuredClone(s); seriesWon(won, content, s, t, NOW);
+      assert.deepEqual(won.series ?? null, s.series ?? null, `${where}: the replay writes no mark in the series`);
+      replays += 1;
+    }
+  }
+  assert.ok(replays >= 2, `the 崖顶 replays at 筑基中 on (${replays})`);
+  assert.ok(empties > 0, `ordinary lanes with an empty window were met (${empties})`);
+  assert.deepEqual(content.tasks.tasks.filter(t => t.who && dealerOf(content, t) === 'place').map(t => t.id), ['houshan-qinyan'], 'the one-opponent lanes, today');
+});
 
 /* ── 气走经脉 is no series (Hanli 2026-12-09: 「先只保留2个把」): the two levels the story plays, each its board's own ── */
 test('气走经脉 declares no series; its two story boards each deal their own level, and the bot clears it', async () => {
