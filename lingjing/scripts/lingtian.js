@@ -28,7 +28,7 @@ const WORDS = {
     potHint: '点灵草放进饭桶，放满三味才能开炉。', plantTitle: (s) => `种 · ${s}田`, exp: '经验', cap: (l) => `最多到${l}`, tired: '累了，歇着', gate: (n) => `要一颗${n}`, passGate: '给它妖丹',
     next: '下一层', root: (r) => `${r}灵根`, nightTitle: '昨夜灵田', nightGo: '去灵田', nightHer: '银月', spring2: (n) => `灵泉 +${n}`, grew: '长', stone: '灵石',
     herbN: (n) => `×${n}`, shelf: '种子铺', buy: '买', price: (p) => `${p} 灵石`, have: (n) => `有 ${n}`, pill: (n) => `催生丹 ×${n}`, her: '银月', icon: '灵田', iconWork: '灵田有活', mark: '田', here: '灵田',
-    energy: '精力', mood: '心情', body: '体魄', bond: '亲近', moods: ['低落', '平静', '欢喜'], asleep: '睡着了',
+    energy: '精力', mood: '心情', body: '体魄', bond: '亲近', moods: ['低落', '平静', '欢喜'], asleep: '睡着了', nature: '性格',
     zacts: { feed: '喂食', pet: '抚触', walk: '散步', cultivate: '修行', sleep: '睡觉' },
     skills: '技能', slots: (n, m) => `带入斗法 ${n}/${m}`, train: '训练', take: '带上', taken: '带着', lv: (l, m) => `熟练 ${l}/${m}`, learnAt: (l) => `${l}学会`,
     feedNone: (r, h) => `篓里没有${r}属灵草。${h ? `种子铺有${h}。` : ''}`, rise: '突破', riseName: (stage, layer) => `狰 · ${stage ? `${stage} · ` : ''}${layer}`,
@@ -42,7 +42,7 @@ const WORDS = {
     potHint: 'Tap herbs into the pot; it takes three to fire.', plantTitle: (s) => `Plant · ${s} bed`, exp: 'Exp', cap: (l) => `Up to ${l}`, tired: 'Tired, resting', gate: (n) => `Needs a ${n}`, passGate: 'Give the core',
     next: 'Next layer', root: (r) => `${r} root`, nightTitle: 'The field last night', nightGo: 'To the field', nightHer: 'Yinyue', spring2: (n) => `Spring +${n}`, grew: 'Grew', stone: 'stones',
     herbN: (n) => `×${n}`, shelf: 'Seed shelf', buy: 'Buy', price: (p) => `${p} stones`, have: (n) => `Have ${n}`, pill: (n) => `Growth pill ×${n}`, her: 'Yinyue', icon: 'Field', iconWork: 'The field has work', mark: 'F', here: 'Field',
-    energy: 'Energy', mood: 'Mood', body: 'Body', bond: 'Bond', moods: ['low', 'calm', 'glad'], asleep: 'Asleep',
+    energy: 'Energy', mood: 'Mood', body: 'Body', bond: 'Bond', moods: ['low', 'calm', 'glad'], asleep: 'Asleep', nature: 'Nature',
     zacts: { feed: 'Feed', pet: 'Stroke', walk: 'Walk', cultivate: 'Cultivate', sleep: 'Sleep' },
     skills: 'Skills', slots: (n, m) => `Into fights ${n}/${m}`, train: 'Train', take: 'Take', taken: 'Taken', lv: (l, m) => `Practice ${l}/${m}`, learnAt: (l) => `Learned at ${l}`,
     feedNone: (r, h) => `No ${r} herbs in the basket.${h ? ` The seed shelf has ${h}.` : ''}`, rise: 'Breakthrough', riseName: (stage, layer) => `Zheng · ${stage ? `${stage} · ` : ''}${layer}`,
@@ -233,15 +233,19 @@ export const ZHENG_ACTS = ['feed', 'pet', 'walk', 'cultivate', 'sleep'];
 const moodWord = (w, m) => w.moods[m.n < m.calm - 15 ? 0 : m.n > m.calm + 15 ? 2 : 1];
 const statBar = (n, max) => `<span class="lt-bar"><i style="width:${Math.min(100, Math.round(100 * (n ?? 0) / Math.max(1, max ?? 1)))}%"></i></span>`;
 
-/* What it has now, as facts (Look's `zheng` read): 精力 as pips, 心情 and 体魄 as bars (心情 with its word), 亲近 as its count — never a time. */
+/* What it has now, as facts (Look's `zheng` read): 精力 as pips, 心情 and 体魄 as bars (心情 with its word), 亲近 as its count, its 性格 once
+   found (natureRow) — never a time. */
 function zhengStats(w, z) {
   const e = z.energy ?? { n: 0, max: 0 }, m = z.mood ?? { n: 0, calm: 0, max: 0 }, b = z.body ?? { n: 0, max: 0 };
   const pips = Array.from({ length: e.max }, (_, k) => `<i${k < e.n ? ' class="is-on"' : ''}></i>`).join('');
   return `<div class="lt-zstats"><span>${esc(w.energy)}</span><span class="lt-pips" role="img" aria-label="${esc(`${w.energy} ${e.n}/${e.max}`)}">${pips}</span>`
     + `<span>${esc(w.mood)}</span><span class="lt-zstat">${statBar(m.n, m.max)}<em>${esc(moodWord(w, m))}</em></span>`
     + `<span>${esc(w.body)}</span><span class="lt-zstat">${statBar(b.n, b.max)}</span>`
-    + `<span>${esc(w.bond)}</span><span class="lt-zstat"><em>${esc(z.bond ?? 0)}</em></span></div>`;
+    + `<span>${esc(w.bond)}</span><span class="lt-zstat"><em>${esc(z.bond ?? 0)}</em></span>${natureRow(w, z)}</div>`;
 }
+/* Its 性格 once he has found it out (Look's `zheng.nature`, rules/lingtian.mjs decides when) — its name and what it is like, in words;
+   nothing before. */
+const natureRow = (w, z) => (z.nature ? `<span>${esc(w.nature)}</span><span class="lt-znature"><em>${esc(z.nature.name)}</em> <small>${esc(z.nature.about)}</small></span>` : '');
 
 /* The feed list (喂食): only the basket's herbs it eats (`eats`: its root and its treat; rules/lingtian.mjs decides). None: one line
    pointing at the shelf's first herb of its root (艾草 for the 火 狰, 层 1). */

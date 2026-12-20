@@ -23,6 +23,8 @@ const FRAMES = {
 const FX_MS = { rise: 3200, layer: 1500 };
 /* 修行's sitting before it lies down to sleep (ms). */
 const CULTIVATE_MS = 6000;
+/* Its glad roll after its 性格's liked verb (the rules' `liked`, design-lingchong § 10) — ms it rolls. */
+const GLAD_MS = 1100;
 
 /* `src(name)` → the frame's url; `flySrc`: the butterfly it chases; `ripe()` → { x, y, face, herb } where a ripe herb waits (or null); `still`: no walking (reduced motion). */
 export function createZheng({ src, flySrc, ripe, still = false, doc = document }) {
@@ -107,13 +109,15 @@ export function createZheng({ src, flySrc, ripe, still = false, doc = document }
     if (still) return;
     L.resumeT = setTimeout(() => dayPlan(gen).catch(() => { /* stopped by a newer plan */ }), delay);
   }
-  /* A verb's motion: played once over whatever it was doing, then it settles — asleep or on with its day. */
-  function play(steps, { sleepsAfter = false } = {}) {
+  /* A verb's motion: played once over whatever it was doing, then it settles — asleep or on with its day. `liked`: the verb its 性格
+     likes (the rules said so) — a glad roll follows its motion, THE one pose a nature adds. */
+  function play(steps, { sleepsAfter = false, liked = false } = {}) {
     halt();
     const gen = L.gen;
     Object.assign(L, { seq: true, held: false });
     if (sleepsAfter) Object.assign(L, { asleep: true, owed: true });
-    steps(gen).then(() => { if (gen === L.gen) start(); }).catch(() => { /* stopped by a newer motion */ });
+    const glad = async () => { if (!liked) return; setPose('roll'); await wait(still ? 0 : GLAD_MS, gen); };
+    steps(gen).then(glad).then(() => { if (gen === L.gen) start(); }).catch(() => { /* stopped by a newer motion */ });
   }
   /* 银月 spoke: it bristles, then hides behind the big stone until she is quiet. Asleep, it sleeps on. */
   function bristle(quietMs) {
@@ -126,27 +130,27 @@ export function createZheng({ src, flySrc, ripe, still = false, doc = document }
       .then(() => { setPose('hide', AT.behindStone, { face: -1 }); start(quietMs); }).catch(() => { /* stopped */ });
   }
   /* A stroke the rules took (抚触): it turns and rubs, then goes on with its day. */
-  function rub() {
+  function rub(liked = false) {
     if (L.held) return;
-    play(async (gen) => { setPose('rub', L.pos, { face: -(L.face || 1) }); await wait(still ? 0 : 7000, gen); });
+    play(async (gen) => { setPose('rub', L.pos, { face: -(L.face || 1) }); await wait(still ? 0 : 7000, gen); }, { liked });
   }
   /* 喂食: it crouches to eat, then sits again — or lies down, when that meal was its last 精力. */
-  function eat(sleepsAfter = false) {
-    play(async (gen) => { setPose('crouch'); await wait(1600, gen); }, { sleepsAfter });
+  function eat(sleepsAfter = false, liked = false) {
+    play(async (gen) => { setPose('crouch'); await wait(1600, gen); }, { sleepsAfter, liked });
   }
   /* 散步: a short turn of the path and home again. */
-  function stroll(sleepsAfter = false) {
+  function stroll(sleepsAfter = false, liked = false) {
     play(async (gen) => {
       await walk(AT.path1, 2400, gen); await walk(AT.path2, 2600, gen);
       await walk(AT.path1, 2200, gen); await walk(AT.home, 2400, gen);
-    }, { sleepsAfter });
+    }, { sleepsAfter, liked });
   }
   /* 训练: a short drill — crouch and pounce, twice (the eat and bristle frames; no drill painting yet) — then on with its day, or asleep
      when that drill was its last 精力. */
-  function drill(sleepsAfter = false) {
+  function drill(sleepsAfter = false, liked = false) {
     play(async (gen) => {
       for (let k = 0; k < 2; k += 1) { setPose('crouch'); await wait(450, gen); setPose('bristle'); await wait(550, gen); }
-    }, { sleepsAfter });
+    }, { sleepsAfter, liked });
   }
   /* 修行: it goes to the 灵泉 and sits with a breathing glow, then lies down there (修行 spends all its 精力; it always sleeps after). */
   function cultivate() {
@@ -155,8 +159,11 @@ export function createZheng({ src, flySrc, ripe, still = false, doc = document }
       setPose('cultivate', AT.spring, { face: -1 }); await wait(CULTIVATE_MS, gen);
     }, { sleepsAfter: true });
   }
-  /* 睡觉: it lies down now. */
-  function sleep() { Object.assign(L, { asleep: true, owed: true }); lieDown(); }
+  /* 睡觉: it lies down now — after its glad roll when sleep is what its 性格 likes (懒). */
+  function sleep(liked = false) {
+    if (liked) return play(async () => {}, { sleepsAfter: true, liked });
+    Object.assign(L, { asleep: true, owed: true }); lieDown();
+  }
   /* The rules' read, on every Look: asleep lays it down (unless a verb's motion is playing — that settles into it), awake gets it up. */
   function rest(asleep) {
     // A verb that lays it down is ahead of the reads: the page repaints with the read from before the move (lingtian-page.js run), and

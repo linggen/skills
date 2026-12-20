@@ -1611,7 +1611,10 @@
           { "id": "jishi", "name": { "zh": "击石之音", "en": "Struck-Stone Cry" }, "at": 4, "effect": { "hold": 1 }, "keywords": ["battlecry"], "grow": "damage", "by_realm": false },
           { "id": "jiaoci", "name": { "zh": "一角", "en": "One Horn" }, "at": 7, "effect": { "pierce": 1 }, "grow": "pierce" },
           { "id": "liaoyuan", "name": { "zh": "五尾燎原", "en": "Five Tails Ablaze" }, "at": 10, "stage": "lingshou", "effect": { "sweep": 1 }, "keywords": ["battlecry"], "grow": "sweep" }
-        ]
+        ],
+        "nature": "tanchi",
+        "found": { "zh": "它见了萝卜，尾巴摇得比见你还欢——是个贪吃的。", "en": "At a radish its tail wags harder than for you — a glutton." },
+        "_nature": "灵宠 P3 性格 (design-lingchong § 10; task Udzbn5Lpae, Claude 2026-12-19 on Hanli's 「都按你建议来」): fixed by its story — it was tamed with a 萝卜 (第四回), so 贪吃 — never changed, rerolled or bought. One of lingtian.json `natures`; the save holds none (rules/lingtian.mjs natureOf reads it here, so an old save has it). `found` is the line the field says once, the visit he finds it out — this beast's own words, its story's 萝卜."
       },
       "signature": {
         "id": "wuwei",

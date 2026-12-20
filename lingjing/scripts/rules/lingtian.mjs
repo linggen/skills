@@ -41,6 +41,8 @@
 // (the 萝卜 that tamed it) is a treat any root eats. It has 精力 (what it can do before it sleeps), 体魄, 心情 and 亲近; the verbs
 // `feed` · `pet` · `walk` · `cultivate` · `sleep` move them. Every derived read — asleep or awake, 精力 back after a sleep or a night,
 // 心情 drifting back to calm — is `zhengAt`'s, from stored stamps: no timer, no countdown, nothing lost by being away.
+// 性格 (design-lingchong § 10, task Udzbn5Lpae): one nature a beast, fixed by its story (creatures.json `lingchong.nature`, one of
+// lingtian.json `natures`) — its liked verb gives a little more (TILTS, a lift only), found out over his first sittings (`withZheng`).
 // A lost fight it was dealt into tires it a day (`zhengTired`, called where a card fight's loss is settled); it is never hurt, never starves.
 // In 斗法 (build step 8) it is always one card of his ten (`zhengDeal`: the stage's own row, its lift, its face's `pet`), unless tired.
 // 昨夜灵田 (build step 5): `nightRaw` is the one place that decides what the night away did — what ripened, what bugs came, whether
@@ -288,8 +290,10 @@ const zhengTable = t => t.zheng ?? {};
 /* The 狰's record, the one shape (design.md § Player state). `energy` null = full; `mood` null = calm; `slept_at` the last time it lay
    down (asleep for `jingli.sleep_hours` after); `pet_n` strokes in the sitting that began at `pet_at`. `skills` { <skill id>: 熟练 points }
    (训练 writes them; a level is read off `train.need`); `carry` the skills he chose to carry into 斗法 — null until he picks (the first
-   learned fill the slots). A P1 save has neither: it reads as no points and no pick, with no migration. */
-const blankZheng = () => ({ exp: 0, yaodan: 0, tired_until: null, energy: null, energy_at: null, slept_at: null, body: 0, mood: null, mood_at: null, bond: 0, pet_n: 0, pet_at: null, skills: {}, carry: null });
+   learned fill the slots). A P1 save has neither: it reads as no points and no pick, with no migration. `liked_n`: the sittings its
+   性格's liked verb was done on, the last at `liked_at` (P3; it finds the nature out — the nature itself is never stored, so an old save
+   has its beast's and starts the count at none). */
+const blankZheng = () => ({ exp: 0, yaodan: 0, tired_until: null, energy: null, energy_at: null, slept_at: null, body: 0, mood: null, mood_at: null, bond: 0, pet_n: 0, pet_at: null, skills: {}, carry: null, liked_n: 0, liked_at: null });
 /* The record as the rules know it: only the shape's keys (a key the rules no longer know — the old 五行 tallies, `wx` — is not carried). */
 const zhengRec = field => {
   const blank = blankZheng(), have = field.zheng ?? {};
@@ -329,9 +333,9 @@ const hoursSince = (iso, now) => { const at = Date.parse(iso ?? ''); return Numb
 /* Asleep: it lay down (`slept_at`) less than `jingli.sleep_hours` ago. */
 const asleepAt = (z, rec, now) => hoursSince(rec.slept_at, now) < (z.jingli?.sleep_hours ?? 0);
 /* 精力 now: full when never spent; full again once a night's dawn (`night.dawn_hour`) has passed since it last spent some — it slept the
-   night; else what the last move left (a sleep writes it full: it wakes refilled). */
-function energyAt(t, z, rec, now) {
-  const max = z.jingli?.max ?? 0, at = Date.parse(rec.energy_at ?? '');
+   night; else what the last move left (a sleep writes it full: it wakes refilled). `max`: its full, `fullOf`'s. */
+function energyAt(t, max, rec, now) {
+  const at = Date.parse(rec.energy_at ?? '');
   if (rec.energy == null || !Number.isFinite(at)) return max;
   return t.night && dawnOf(now, t.night.dawn_hour).getTime() > at ? max : clampTo(rec.energy, 0, max);
 }
@@ -348,12 +352,40 @@ const moodMult = (z, mood) => { const m = z.mood ?? {}; return 1 + (m.bonus ?? 0
 /* Strokes left in this sitting: a sitting is `pet.sitting_hours` from its first stroke; `pet.per_sitting` a sitting. */
 const petLeft = (z, rec, now) => Math.max(0, (z.pet?.per_sitting ?? 0) - (hoursSince(rec.pet_at, now) < (z.pet?.sitting_hours ?? 0) ? rec.pet_n : 0));
 
+/* ── 灵宠 P3: its 性格 (design-lingchong § 10, task Udzbn5Lpae) ──
+   One nature a beast, fixed by its story: its creatures.json row's `lingchong.nature`, one of lingtian.json `natures` — read here, never
+   stored in the save (an old save has its beast's). It likes one verb (`verb`), and that verb gives a little more (TILTS). He finds it
+   out: nothing is said until the liked verb has been done on `nature.found` sittings (`liked_n`, counted in `withZheng`); then the beast's
+   own `found` line, once, and from then on its name on its sheet (zhengAt `nature`) and its `liked` line after the verb. */
+const beastOf = (content, z) => (content.creatures?.creatures ?? []).find(c => c.id === z.beast)?.lingchong ?? null;
+function natureOf(content, t, z) {
+  const beast = beastOf(content, z), row = beast?.nature ? t.natures?.[beast.nature] : null;
+  return row && TILTS[row.verb] ? { id: beast.nature, verb: row.verb, name: row.name, about: row.about, liked: row.liked, line: beast.found ?? null } : null;
+}
+/* What its liked verb gains over the plain verb — THE one place a nature tilts a verb: each verb hands its plain gains through `tilt`.
+   A lift only, never a minus (tests/lingtian-nature.test.mjs runs every row); the numbers are lingtian.json `zheng.nature` (derived). */
+const TILTS = {
+  feed: (n, g) => ({ ...g, mood: Math.round(g.mood * (n.lift ?? 1)) }), //     贪吃: a meal's 心情 (the treat's — a root herb gives none)
+  walk: (n, g) => ({ ...g, mood: Math.round(g.mood * (n.lift ?? 1)) }), //     好动: a walk's 心情
+  train: (n, g) => ({ ...g, mood: Math.max(0, g.mood) }), //                   好斗: the drill's 心情 cost waived
+  pet: (n, g) => ({ ...g, bond: g.bond > 0 ? g.bond + (n.bond ?? 0) : 0 }), // 黏人: a sitting's first stroke, more 亲近
+  sleep: (n, g) => ({ ...g, energy: Math.round(g.energy * (n.lift ?? 1)) }), // 懒: it wakes with more 精力
+};
+const tilt = (z, nat, verb, plain) => (nat?.verb === verb ? TILTS[verb](z.nature ?? {}, plain) : plain);
+/* Its full 精力 — what a sleep or a dawn gives back: the table's, or more for a beast that likes its sleep (懒). The one definition:
+   zhengAt's `energy.max`, which every verb reads as `before.energy.max`. */
+const fullOf = (z, nat) => tilt(z, nat, 'sleep', { energy: z.jingli?.max ?? 0 }).energy;
+/* He knows its nature: the liked verb done on `nature.found` sittings. */
+const natureKnown = (z, nat, rec) => Boolean(nat) && (rec.liked_n ?? 0) >= (z.nature?.found ?? 1);
+/* Its nature as Look gives it, once known (null before — nothing names it until he finds it out): words in his language, never a number. */
+const natureSaid = (z, nat, rec, lang) => (natureKnown(z, nat, rec) ? { id: nat.id, name: pick(nat.name, lang), about: pick(nat.about, lang), verb: nat.verb } : null);
+
 /* ── 灵宠 P2: its skills (design-lingchong § 4, task HuBidtw2pe) ──
    The list is the beast's (creatures.json `<beast>.lingchong.skills`, lingtian.json `zheng.beast`): each learned at its 层 (`at`), its
    number rising by 熟练 and by the realm of its 层 (`skillEffect`). He carries a chosen set into 斗法 — `slots` by its realm; until he
    picks, the first learned. `zhengAt` reads all of it (`skills`, `slots`, `carry`, and the carried set as the card's `lift.skills`);
    battle.js reads that lift in place of the card's printed row (ownEffect) — the ONE reader in the fight. */
-const skillList = (content, z) => (content.creatures?.creatures ?? []).find(c => c.id === z.beast)?.lingchong?.skills ?? [];
+const skillList = (content, z) => beastOf(content, z)?.skills ?? [];
 const levelsOf = z => z.skill?.levels ?? 1;
 /* A skill's 熟练 (1 – levels) from its points: the last step of `train.need` (cumulative, [0, …]) the points reach. */
 function skillLevel(z, pts) {
@@ -446,7 +478,7 @@ export function zhengAtLayer(content, L, rec = {}) {
    out fights). `realm`: its realm's index. The 灵宠's reads: `root`, `asleep`, `energy`, `mood`, `body`, `bond`, `pet_left` — facts, never a time to wait. A read:
    `field` is what fieldOf gave. */
 export function zhengAt(content, state, field, now) {
-  const t = tableOf(content), z = zhengTable(t), rec = zhengRec(field), lang = state.lang;
+  const t = tableOf(content), z = zhengTable(t), rec = zhengRec(field), lang = state.lang, nat = natureOf(content, t, z), full = fullOf(z, nat);
   const top = topLevel(content), cap = Math.min(top, Math.max(1, levelNow(content, state) + (z.cap_over ?? 0)));
   const line = Math.min(top, (rec.yaodan + 1) * LAYERS);
   let byExp = 1;
@@ -468,12 +500,14 @@ export function zhengAt(content, state, field, now) {
     tired: now.getTime() < until, tired_until: Number.isFinite(until) ? rec.tired_until : null,
     root: rootOf(z) ? { wx: rootOf(z), el: ELEMENT[rootOf(z)] ?? null } : null,
     asleep: asleepAt(z, rec, now),
-    energy: { n: energyAt(t, z, rec, now), max: z.jingli?.max ?? 0 },
+    energy: { n: energyAt(t, full, rec, now), max: full },
     mood: { n: Math.round(mood), calm: z.mood?.calm ?? 0, max: z.mood?.max ?? 0 },
     body: { n: rec.body, max: z.body?.max ?? 0 },
     bond: rec.bond, pet_left: petLeft(z, rec, now),
     // 灵宠 P2: every skill of its list (learned or not), how many it carries at its realm, and which (ids, in his order).
     skills: sk.list, slots: sk.slots, carry: sk.carry,
+    // 灵宠 P3: its 性格 once he has found it out (null before), in words.
+    nature: natureSaid(z, nat, rec, lang),
   };
 }
 
@@ -610,7 +644,8 @@ function fieldAt(content, state, t, now) {
 }
 
 /* The night as Look gives it, for the card and for 银月's moment (hersay.js lingtianNightWhat): facts and the card's short
-   says (lingtian.json words) — her own line is hers. `told`: the card was shown today (`lingtian_told`). */
+   says (lingtian.json words) — her own line is hers. `told`: the card was shown today (`lingtian_told`). `facts`: what she is handed —
+   the says, and last the 狰's 性格 once he has found it out (so she may tease it; the card does not print it). */
 function nightBrief(content, state, t, rec, raw, w, now, quests) {
   const herb = i => herbBrief(content, state, t, rec.patches[i].herb, rec.patches[i].age ?? 0);
   const sp = springNow(content, t, rec, { now, quests }), gain = Math.max(0, sp.fill - (rec.spring?.fill ?? t.spring?.start ?? 0));
@@ -625,7 +660,9 @@ function nightBrief(content, state, t, rec, raw, w, now, quests) {
     gain > 0 ? fill(w.night_spring, { n: gain }) : null,
     raw.act ? w[`night_zheng_${raw.act}`] : null,
   ].filter(Boolean);
+  const z = zhengTable(t), nature = natureSaid(z, natureOf(content, t, z), zhengRec(rec), state.lang);
   return {
+    facts: [...says, ...(nature ? [fill(w.night_zheng_nature, { name: nature.name, about: nature.about })] : [])],
     any: raw.any, nights: raw.nights, at: raw.dawn.toISOString(), who: raw.who, told: state.lingtian_told === dayKey(now),
     grew: raw.grew.map(i => ({ patch: i, herb: herb(i) })), bugs: raw.bugs, ate,
     tended: raw.tended ? { cleared: raw.tended.cleared, watered: raw.tended.watered } : null,
@@ -951,22 +988,37 @@ function expand(state, content, ctx, args, t, w) {
 
 /* ── The 狰's verbs (灵宠): feed · pet · walk · cultivate · sleep ── */
 
-/* A verb done with the 狰: refused while it sleeps (with a word, never a time); else `act(rec, z)` returns the record after, the result
-   and its say — or a refusal. `field` is the copy written (a feed takes its herbs out of it). What spends 精力 lays it down when it runs out (`spent`). Through `moved` free of 体力: his 体力 is
-   his work in the field; the 狰's verbs spend its 精力 (one pool for each of them), and they count as his coming (`last_act`). */
-function withZheng(state, content, ctx, t, w, act) {
-  const field = clone(fieldOf(content, state)), z = zhengTable(t), rec = zhengRec(field);
+/* A verb done with the 狰: refused while it sleeps (with a word, never a time); else `act(rec, z, before, field, nat)` returns the record
+   after, the result and its say — or a refusal. `field` is the copy written (a feed takes its herbs out of it); `nat` its 性格, which the
+   verb's gains pass through (`tilt`). What spends 精力 lays it down when it runs out (`spent`). Through `moved` free of 体力: his 体力 is
+   his work in the field; the 狰's verbs spend its 精力 (one pool for each of them), and they count as his coming (`last_act`).
+   THE door its 性格 is found out at (`likedAfter`): the liked verb counted, its found line said once, its liked line after. */
+function withZheng(state, content, ctx, t, w, verb, act) {
+  const field = clone(fieldOf(content, state)), z = zhengTable(t), rec = zhengRec(field), nat = natureOf(content, t, z);
   if (asleepAt(z, rec, ctx.now)) return refuse('asleep', w.zheng_asleep ?? null);
-  const out = act(rec, z, zhengAt(content, state, field, ctx.now), field);
+  const out = act(rec, z, zhengAt(content, state, field, ctx.now), field, nat);
   if (out.refused) return out.refused;
-  field.zheng = out.rec;
   const slept = out.rec.slept_at === ctx.now.toISOString() && rec.slept_at !== out.rec.slept_at;
-  return moved(state, content, ctx, field, { ...out.result, ...(slept ? { slept: true } : {}), say: slept && out.sleepy ? `${out.say}${w.fell_asleep ?? ''}` : out.say }, { free: true });
+  const liked = likedAfter(z, nat, rec, out.rec, verb === nat?.verb || (nat?.verb === 'sleep' && slept), ctx.now);
+  field.zheng = liked.rec;
+  const sep = state.lang === 'en' ? ' ' : '';
+  const said = [out.say, liked.found ? pick(nat.line, state.lang) : liked.liked ? pick(nat.liked, state.lang) : null].filter(Boolean).join(sep);
+  const result = { ...out.result, ...(slept ? { slept: true } : {}), ...(liked.liked ? { liked: true } : {}), ...(liked.found ? { found: { id: nat.id, name: pick(nat.name, state.lang) } } : {}) };
+  return moved(state, content, ctx, field, { ...result, say: slept && out.sleepy ? `${said}${w.fell_asleep ?? ''}` : said }, { free: true });
 }
-/* `n` 精力 spent now; at none left it lies down (`slept_at` now) and is written full — it wakes refilled. */
-function spent(z, rec, before, n, now) {
+/* Its liked verb was done (`did`): counted once a sitting (`pet.sitting_hours` from `liked_at`) — a count that only rises, never a
+   streak. `found`: this move found its nature out (the count reached `nature.found` now); `liked`: done and known (found now or before). */
+function likedAfter(z, nat, before, rec, did, now) {
+  if (!nat || !did) return { rec, liked: false, found: false };
+  const fresh = hoursSince(rec.liked_at, now) >= (z.pet?.sitting_hours ?? 0);
+  const next = fresh ? { ...rec, liked_n: (rec.liked_n ?? 0) + 1, liked_at: now.toISOString() } : rec;
+  const found = !natureKnown(z, nat, before) && natureKnown(z, nat, next);
+  return { rec: next, liked: natureKnown(z, nat, next), found };
+}
+/* `n` 精力 spent now; at none left it lies down (`slept_at` now) and is written full (`full`, zhengAt's `energy.max`) — it wakes refilled. */
+function spent(full, rec, before, n, now) {
   const left = before - n, iso = now.toISOString();
-  return left > 0 ? { ...rec, energy: left, energy_at: iso } : { ...rec, energy: z.jingli?.max ?? 0, energy_at: iso, slept_at: iso };
+  return left > 0 ? { ...rec, energy: left, energy_at: iso } : { ...rec, energy: full, energy_at: iso, slept_at: iso };
 }
 /* 心情 moved by `d` from where it stands now, kept within 0 – max. */
 const moodBy = (z, rec, now, d) => ({ ...rec, mood: clampTo(moodAt(z, rec, now) + d, 0, z.mood?.max ?? 0), mood_at: now.toISOString() });
@@ -984,12 +1036,12 @@ function feed(state, content, ctx, args, t, w) {
   const have = held(fieldOf(content, state).basket, key), item = itemOf(content, id), z = zhengTable(t);
   if (!item?.field || !(have > 0)) return refuse('none', w.none ?? null, { id, age });
   if (!eats(content, z, id)) return refuse('not-root', fill(w.zheng_root, { root: rootName(z, state.lang) }), { id, root: rootOf(z) });
-  return withZheng(state, content, ctx, t, w, (rec, _z, before, field) => {
+  return withZheng(state, content, ctx, t, w, 'feed', (rec, _z, before, field, nat) => {
     const asked = args.n === 'all' ? have : Math.floor(Number(args.n ?? 1));
     const n = Math.min(have, before.energy.n, Number.isFinite(asked) && asked >= 1 ? asked : 1), treat = isTreat(z, id);
-    const gain = herbExp(content, z, id, age) * n;
-    let next = spent(z, { ...rec, exp: rec.exp + gain }, before.energy.n, n, ctx.now);
-    next = treat ? bondBy(z, moodBy(z, next, ctx.now, (z.treat?.mood ?? 0) * n), (z.treat?.bond ?? 0) * n) : bodyBy(z, next, (z.body?.feed ?? 0) * n);
+    const gain = herbExp(content, z, id, age) * n, g = tilt(z, nat, 'feed', { mood: treat ? (z.treat?.mood ?? 0) * n : 0 });
+    let next = spent(before.energy.max, { ...rec, exp: rec.exp + gain }, before.energy.n, n, ctx.now);
+    next = treat ? bondBy(z, moodBy(z, next, ctx.now, g.mood), (z.treat?.bond ?? 0) * n) : bodyBy(z, next, (z.body?.feed ?? 0) * n);
     take(field.basket, key, n);
     const after = zhengAt(content, state, { ...field, zheng: next }, ctx.now), name = itemName(item, state, state.lang) ?? id;
     return {
@@ -1005,19 +1057,20 @@ const rootName = (z, lang) => (lang === 'zh' ? rootOf(z) : ELEMENT[rootOf(z)] ??
 /* 抚触: a stroke — 心情 up, and 亲近 for the first stroke of a sitting; no 精力. `pet.per_sitting` strokes a sitting, then it runs off
    to play (refused with a word; a new sitting begins `pet.sitting_hours` after the first stroke). */
 function stroke(state, content, ctx, args, t, w) {
-  return withZheng(state, content, ctx, t, w, (rec, z, before) => {
+  return withZheng(state, content, ctx, t, w, 'pet', (rec, z, before, _field, nat) => {
     if (before.pet_left < 1) return { refused: refuse('petted', w.pet_enough ?? null) };
     const fresh = before.pet_left >= (z.pet?.per_sitting ?? 0), iso = ctx.now.toISOString();
-    let next = moodBy(z, { ...rec, pet_n: fresh ? 1 : rec.pet_n + 1, pet_at: fresh ? iso : rec.pet_at }, ctx.now, z.mood?.pet ?? 0);
-    if (fresh) next = bondBy(z, next, z.bond?.sitting ?? 0);
-    return { rec: next, result: { petted: { bond: fresh ? z.bond?.sitting ?? 0 : 0 } }, say: w.petted };
+    const g = tilt(z, nat, 'pet', { bond: fresh ? z.bond?.sitting ?? 0 : 0 });
+    const next = bondBy(z, moodBy(z, { ...rec, pet_n: fresh ? 1 : rec.pet_n + 1, pet_at: fresh ? iso : rec.pet_at }, ctx.now, z.mood?.pet ?? 0), g.bond);
+    return { rec: next, result: { petted: { bond: g.bond } }, say: w.petted };
   });
 }
 
 /* 散步: one 精力 — 体魄 and 心情 up. */
 function stroll(state, content, ctx, args, t, w) {
-  return withZheng(state, content, ctx, t, w, (rec, z, before) => {
-    const next = moodBy(z, bodyBy(z, spent(z, rec, before.energy.n, 1, ctx.now), z.body?.walk ?? 0), ctx.now, z.mood?.walk ?? 0);
+  return withZheng(state, content, ctx, t, w, 'walk', (rec, z, before, _field, nat) => {
+    const g = tilt(z, nat, 'walk', { mood: z.mood?.walk ?? 0 });
+    const next = moodBy(z, bodyBy(z, spent(before.energy.max, rec, before.energy.n, 1, ctx.now), z.body?.walk ?? 0), ctx.now, g.mood);
     return { rec: next, sleepy: true, result: { walked: { body: z.body?.walk ?? 0 } }, say: w.walked };
   });
 }
@@ -1025,11 +1078,11 @@ function stroll(state, content, ctx, args, t, w) {
 /* 修行: all its 精力, into 修为 — `cultivate.per_jingli` a point, × what 心情 does (moodMult); then it sleeps (and wakes refilled). The exp
    is held at a limit as a herb's is. */
 function cultivate(state, content, ctx, args, t, w) {
-  return withZheng(state, content, ctx, t, w, (rec, z, before) => {
+  return withZheng(state, content, ctx, t, w, 'cultivate', (rec, z, before) => {
     const e = before.energy.n;
     if (e < 1) return { refused: refuse('no-energy', w.zheng_asleep ?? null) };
     const gain = Math.max(1, Math.round(e * (z.cultivate?.per_jingli ?? 0) * moodMult(z, before.mood.n)));
-    const next = spent(z, { ...rec, exp: rec.exp + gain }, e, e, ctx.now);
+    const next = spent(before.energy.max, { ...rec, exp: rec.exp + gain }, e, e, ctx.now);
     const after = zhengAt(content, state, { ...fieldOf(content, state), zheng: next }, ctx.now);
     return { rec: next, result: { cultivated: { exp: gain, jingli: e, from: before.L, to: after.L } }, say: grewSay(w, before, after, fill(w.cultivated, { exp: gain })) };
   });
@@ -1037,10 +1090,10 @@ function cultivate(state, content, ctx, args, t, w) {
 
 /* 睡觉: it lies down now and wakes refilled. Refused when its 精力 is full (it is not sleepy). */
 function lieDown(state, content, ctx, args, t, w) {
-  return withZheng(state, content, ctx, t, w, (rec, z, before) => {
+  return withZheng(state, content, ctx, t, w, 'sleep', (rec, z, before) => {
     if (before.energy.n >= before.energy.max) return { refused: refuse('not-sleepy', w.not_sleepy ?? null) };
     const iso = ctx.now.toISOString();
-    return { rec: { ...rec, energy: z.jingli?.max ?? 0, energy_at: iso, slept_at: iso }, result: { slept: true }, say: w.slept };
+    return { rec: { ...rec, energy: before.energy.max, energy_at: iso, slept_at: iso }, result: { slept: true }, say: w.slept };
   });
 }
 
@@ -1049,7 +1102,7 @@ function lieDown(state, content, ctx, args, t, w) {
    at its top, or too little 精力 (it is never laid down by a drill it could not do). */
 function train(state, content, ctx, args, t, w) {
   const id = String(args.skill ?? '');
-  return withZheng(state, content, ctx, t, w, (rec, z, before) => {
+  return withZheng(state, content, ctx, t, w, 'train', (rec, z, before, _field, nat) => {
     const s = before.skills.find(x => x.id === id);
     if (!s) return { refused: refuse('no-skill', w.no_skill ?? null, { skill: id }) };
     if (!s.learned) return { refused: refuse('not-learned', fill(w.not_learned, { name: s.name, layer: s.layer }), { skill: id, at: s.at }) };
@@ -1058,7 +1111,7 @@ function train(state, content, ctx, args, t, w) {
     if (before.energy.n < cost) return { refused: refuse('no-energy', w.train_tired ?? null, { need: cost, energy: before.energy.n }) };
     const gain = Math.max(1, Math.round((z.train?.points ?? 1) * moodMult(z, before.mood.n)));
     let next = { ...rec, skills: { ...rec.skills, [id]: (rec.skills?.[id] ?? 0) + gain } };
-    next = moodBy(z, spent(z, next, before.energy.n, cost, ctx.now), ctx.now, z.train?.mood ?? 0);
+    next = moodBy(z, spent(before.energy.max, next, before.energy.n, cost, ctx.now), ctx.now, tilt(z, nat, 'train', { mood: z.train?.mood ?? 0 }).mood);
     const lv = skillLevel(z, next.skills[id]);
     return {
       rec: next, sleepy: true,

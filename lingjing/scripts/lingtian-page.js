@@ -136,17 +136,18 @@ export function createField(d) {
     paint();
   }
   async function feed(el) {
-    const { id, age } = keyOf(el.dataset.ltFeed), r = await run('feed', { id, age, n: 1 }, (x) => zheng.eat(Boolean(x.slept)));
+    const { id, age } = keyOf(el.dataset.ltFeed), r = await run('feed', { id, age, n: 1 }, (x) => zheng.eat(Boolean(x.slept), Boolean(x.liked)));
     if (ui.sheet) ui.sheetNote = r.ok ? r.say ?? null : d.refusal(r);
     paint();
   }
   /* The 狰's verbs from its sheet (lingtian.js ZHENG_ACTS) and the stroke of a tap on it: one path each, through the rules; the motion
-     plays only on a move taken. 散步 · 修行 · 睡觉 put the sheet away so it is seen doing it (the say stands as the toast). */
+     plays only on a move taken. 散步 · 修行 · 睡觉 put the sheet away so it is seen doing it (the say stands as the toast). `liked`: the
+     rules' word that this was its 性格's liked verb (rules/lingtian.mjs withZheng) — its glad pose follows; the page decides nothing. */
   const MOTION = {
-    pet: () => zheng.rub(),
-    walk: (r) => zheng.stroll(Boolean(r.slept)),
+    pet: (r) => zheng.rub(Boolean(r.liked)),
+    walk: (r) => zheng.stroll(Boolean(r.slept), Boolean(r.liked)),
     cultivate: () => zheng.cultivate(),
-    sleep: () => zheng.sleep(),
+    sleep: (r) => zheng.sleep(Boolean(r.liked)),
   };
   const AWAY = new Set(['walk', 'cultivate', 'sleep']);
   async function zhengAct(verb) {
@@ -164,7 +165,7 @@ export function createField(d) {
   }
   /* 训练 · 带上 (灵宠 P2): a skill drilled (its motion only on a drill taken), or the carried set changed — the rules' answer is the note. */
   async function trainSkill(el) {
-    const r = await run('train', { skill: el.dataset.ltTrain }, (x) => zheng.drill(Boolean(x.slept)));
+    const r = await run('train', { skill: el.dataset.ltTrain }, (x) => zheng.drill(Boolean(x.slept), Boolean(x.liked)));
     if (ui.sheet) ui.sheetNote = r.ok ? r.say ?? null : d.refusal(r);
     paint();
   }

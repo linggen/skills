@@ -3035,7 +3035,7 @@ Each 卷's 大场面 comes with its 卷 (§ 规矩).
 rules/lingtian.mjs and only by a move in the field — or by `zhengTired` when a card fight is lost (the 狰's mark): `{patches: [{soil, herb,
 age, planted_at, speed, grown, since, wet_at, bug_at, cleared_at, bonus}], seeds: {"<id>:<age>": n},
 basket: {"<id>:<age>": n}, mastery: {<id>: n}, spring: {fill, at}, zheng: {exp, yaodan, tired_until, energy, energy_at, slept_at, body,
-mood, mood_at, bond, pet_n, pet_at, skills: {<skill id>: 熟练 points}, carry: [<skill id>] | null}}` (§ 灵宠); absent until that first
+mood, mood_at, bond, pet_n, pet_at, skills: {<skill id>: 熟练 points}, carry: [<skill id>] | null, liked_n, liked_at}}` (§ 灵宠); absent until that first
 move — open from wm-yaoyuan (lingtian.json `after`), every read before it
 takes the starting record from lingtian.json `first`, so an older save
 needs no migration and a read never writes) … `log.jsonl` records every change
@@ -3070,6 +3070,15 @@ Hanli 2026-12-16: 「灵兽和人一样, 有灵根, 一般是单一灵根. 不�
   blow by 熟练 only, `by_realm: false`, the gate's call). `train --skill` (训练: 精力, a little 心情, points × 心情) raises 熟练; `carry
   --skills` picks the set it brings to 斗法 — `zheng.slots` 2 · 3 at 筑基 · 4 at 结丹, by its realm; no pick: the first learned. Record:
   `zheng.skills` (points), `zheng.carry` (his pick); a P1 save has neither and reads as 熟练 1, the first learned.
+- **性格** 【P3 已建 2026-12-19, task Udzbn5Lpae】 (design-lingchong § 10). One nature a beast, fixed by its story: creatures.json
+  `zheng.lingchong.nature` (贪吃 — tamed with a 萝卜), one of lingtian.json `natures` (贪吃 喂食 · 好动 散步 · 好斗 训练 · 黏人 抚触 · 懒 睡觉);
+  never stored in the save, never changed, rerolled or bought. Its liked verb gives a little more — a lift only (rules/lingtian.mjs
+  `TILTS`, the one place; numbers balance.json master.lingtian.pet.nature: 心情 × 1.2, 好斗's drill free of its 心情 cost, 黏人 +1 亲近
+  on a sitting's first stroke, 懒 wakes with 精力 × 1.2). Found out, not told: `withZheng` counts the sittings its liked verb is done on
+  (`zheng.liked_n`, `liked_at`; only rises); on the 3rd the beast's own `found` line follows the verb's say, once; from then on Look's
+  `zheng.nature` (name, about — words, never a number; null before) shows on its sheet, reaches Ling through Look and 银月 through the
+  night's `facts` (hersay.js lingtianNightWhat; the card's `says` do not print it), and the liked verb's say ends with its `liked` line
+  and the 狰 rolls gladly (`liked` on the result). The 心事 is a fixed question list and takes no facts. tests/lingtian-nature.test.mjs.
 - **In the fight** the carried set rides on the card's lift (`lifts[id].skills`, rules/lingtian.mjs `standingAt`; `fightSetup` freezes it
   at the door) and stands in place of the printed row's effect and keywords — battle.js `ownEffect` · `keywordsOf`, the one reader
   (tests/lingchong-skills.test.mjs locks it). The printed rows stay 舔伤 alone at each stage's first 层, so every path without a lift (a

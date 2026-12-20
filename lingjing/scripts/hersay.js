@@ -322,12 +322,12 @@ export const POOLS = {
   },
 };
 
-/* 昨夜灵田 (rules/lingtian.mjs Look `lingtian.night`) as facts for her: the card's own short says, in the player's language,
-   joined — the rules wrote them; the words she answers with are hers. Null when there is nothing to say or the card was
-   shown today. The page and the phone say it from here. */
+/* 昨夜灵田 (rules/lingtian.mjs Look `lingtian.night`) as facts for her: the night's `facts` (the card's own short says, and the 狰's
+   性格 once found), in the player's language, joined — the rules wrote them; the words she answers with are hers. Null when there is
+   nothing to say or the card was shown today. The page and the phone say it from here. */
 export function lingtianNightWhat(night, zh = true) {
   if (!night?.any || night.told || !night.says?.length) return null;
-  return night.says.join(zh ? '' : ' ');
+  return night.facts.join(zh ? '' : ' ');
 }
 /* The story gave him seeds (the story's seed table in rules/lingtian.mjs; Look's `lingtian.sown`, each kind with where it came from) — read across two
    Looks, as lingjing.js stageQuestDone reads the stage quest: only the kinds that are in `now` and were not in `was`, so a save opened

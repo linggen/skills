@@ -95,7 +95,7 @@ test('feed: a herb of its root gives exp by its 层 and 年份 and 体魄; the t
   assert.equal(lb.state.stamina, s.stamina, 'no 体力');
   assert.equal(lb.state.lingtian.basket['luobo:0'], 2);
   assert.equal(lb.state.lingtian.zheng.exp, lb.result.fed.exp);
-  assert.deepEqual([lb.result.lingtian.zheng.mood.n, lb.result.lingtian.zheng.bond, lb.result.lingtian.zheng.body.n], [Z.mood.calm + Z.treat.mood, Z.treat.bond, 0], 'the treat: 心情 and 亲近');
+  assert.deepEqual([lb.result.lingtian.zheng.mood.n, lb.result.lingtian.zheng.bond, lb.result.lingtian.zheng.body.n], [Z.mood.calm + Math.round(Z.treat.mood * Z.nature.lift), Z.treat.bond, 0], 'the treat: 心情 (lifted: the 狰 is 贪吃, tests/lingtian-nature.test.mjs) and 亲近');
   assert.equal(lb.result.lingtian.zheng.energy.n, Z.jingli.max - 1, 'one 精力');
   const yz = must(s, { action: 'feed', id: 'yuanzhi' });
   assert.equal(yz.result.fed.exp, lvl('yuanzhi') * e.per_ceng, 'a herb of its root: its 层');

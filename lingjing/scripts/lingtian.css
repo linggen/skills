@@ -194,11 +194,13 @@
 .lt-zinfo { flex: 1; min-width: 0; display: grid; gap: 6px; }
 .lt-zlayer b { font-family: var(--serif); font-size: 17px; }
 .lt-zexp { font-size: 12.5px; } .lt-zcap { font-size: 12px; color: var(--dim); }
-/* What it has now (精力 pips, 心情 / 体魄 bars, 亲近's count) and its five verbs. */
+/* What it has now (精力 pips, 心情 / 体魄 bars, 亲近's count, its 性格) and its five verbs. */
 .lt-zstats { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 8px; align-items: center; font-size: 12px; color: var(--dim); }
 .lt-zstat { display: flex; align-items: center; gap: 6px; min-width: 0; }
 .lt-zstat .lt-bar { flex: 1; flex-basis: auto; }
 .lt-zstat em { font-style: normal; color: var(--text); white-space: nowrap; }
+/* Its 性格 once found: the name, then what it is like (wraps). */
+.lt-znature em { font-style: normal; color: var(--text); } .lt-znature small { font-size: 11.5px; }
 .lt-pips { display: flex; flex-wrap: wrap; gap: 3px; }
 .lt-pips i { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--fire); }
 .lt-pips i.is-on { background: var(--fire); }

@@ -272,6 +272,7 @@ export function lingtianOf(K, raw, { lingtian: T, fantong: F, cards, items }) {
       bond: { sitting: P.bond.sitting, max: P.bond.max },
       body: { feed: P.body.feed, walk: P.body.walk, max: P.body.max },
       treat: { exp_share: P.treat.exp_share, mood: P.treat.mood, bond: P.treat.bond },
+      nature: { lift: P.nature.lift, bond: P.nature.bond, found: P.nature.found }, // 性格 (design-lingchong § 10): its liked verb's lift, and the sittings to find it out
       skill: { levels: S.levels, per_level: S.per_level, per_realm: S.per_realm },
       train: { jingli: S.train.jingli, mood: S.train.mood, points: S.train.points, need: Array.from({ length: S.levels }, (_, k) => k * step) },
       tired_hours: K.zheng.tired_hours,
