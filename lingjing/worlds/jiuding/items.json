@@ -3615,7 +3615,7 @@
         "zh": "灵兽环",
         "en": "Beast collar"
       },
-      "art": "art/items/jade-ring.webp",
+      "art": "art/items/lingshou-huan.webp",
       "about": {
         "zh": "套在灵宠颈上的一只环。戴着它，摸一摸更亲。在灵田给灵宠戴上。",
         "en": "A ring for a spirit beast's neck. Wearing it, a stroke bonds you closer. Put it on in the field."
@@ -3625,8 +3625,7 @@
         "en": "Worn at the neck."
       },
       "sold": [],
-      "_about": "灵宠 P3 part 4 (design-lingchong § 12, task Udzbn5Lpae): a 饰 for a 灵宠, worn from its sheet in the 灵田 (rules/lingtian.mjs `wear`). What it lifts is lingtian.json `gear.pieces` (the one table, keyed by this id); its price is a class of its own (master.economy.prices.lingchong). Sold by the 货郎 (places/xu.json).",
-      "art_source": "The 玉珏 picture until its own ink is painted."
+      "_about": "灵宠 P3 part 4 (design-lingchong § 12, task Udzbn5Lpae): a 饰 for a 灵宠, worn from its sheet in the 灵田 (rules/lingtian.mjs `wear`). What it lifts is lingtian.json `gear.pieces` (the one table, keyed by this id); its price is a class of its own (master.economy.prices.lingchong). Sold by the 货郎 (places/xu.json)."
     },
     {
       "id": "tongling",
@@ -3636,7 +3635,7 @@
         "zh": "铜铃",
         "en": "Bronze bell"
       },
-      "art": "art/items/moon-bell.webp",
+      "art": "art/items/tongling.webp",
       "about": {
         "zh": "系在灵宠颈下的小铜铃。戴着它，精力多一分。在灵田给灵宠戴上。",
         "en": "A little bronze bell for a spirit beast's neck. Wearing it, it has a little more energy. Put it on in the field."
@@ -3646,8 +3645,7 @@
         "en": "Ting-a-ling."
       },
       "sold": [],
-      "_about": "灵宠 P3 part 4 (design-lingchong § 12, task Udzbn5Lpae): a 饰 for a 灵宠, worn from its sheet in the 灵田 (rules/lingtian.mjs `wear`). What it lifts is lingtian.json `gear.pieces` (the one table, keyed by this id); its price is a class of its own (master.economy.prices.lingchong). Sold by the 货郎 (places/xu.json).",
-      "art_source": "The 银月铃 picture until its own ink is painted."
+      "_about": "灵宠 P3 part 4 (design-lingchong § 12, task Udzbn5Lpae): a 饰 for a 灵宠, worn from its sheet in the 灵田 (rules/lingtian.mjs `wear`). What it lifts is lingtian.json `gear.pieces` (the one table, keyed by this id); its price is a class of its own (master.economy.prices.lingchong). Sold by the 货郎 (places/xu.json)."
     },
     {
       "id": "jiucai",

@@ -97,6 +97,8 @@ klein 4B), 2026-09-15 (齐盐, 齐纨 and 符 2026-09-16; the five 天材地宝,
 橘柚 (juyou), 丹砂 (dansha), 蜀锦 (shujin) and 琅玕 (langgan) were painted the same way, 2026-09-24.
 鼎苔 (dingtai) was repainted by the local picture model (FLUX.2 klein 4B), 2026-10-05, when Codex was out of credits (第五回: one square footing pit sunk in the stone chamber floor, straight walls, flat bottom, a ring of blackish-green moss on its rim, a faint glow; a corner of a second pit). The Codex picture of 2026-10-02 had drawn a round stone slab. Seed 15 of the second round of six; every picture looked at.
 
+2026-12-20, `items/lingshou-huan` (灵兽环) and `items/tongling` (铜铃), the two 饰 a 灵宠 wears, painted with this session's image tool from `items/jade-ring.webp` and `items/lingzhi.webp` as the style, every picture looked at, no outside source.
+
 ## Scenes — painted for Lingjing
 
 `dongfu-gate.webp` — the closed 洞府 stone gate the running 闭关 card wears
