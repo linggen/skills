@@ -235,7 +235,8 @@
 .lt-gslot em { font-style: normal; color: var(--dim); }
 .lt-gslot small { color: var(--dim); font-size: 12px; }
 .lt-gpiece { display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1; }
-.lt-gpiece img { width: 28px; height: 28px; object-fit: contain; flex: none; }
+/* A piece's picture is a whole item painting (a wide sheet, the thing in its middle): cropped to the middle so the thing is seen. */
+.lt-gpiece img, .lt-gpick img { width: 34px; height: 34px; object-fit: cover; border-radius: 6px; flex: none; }
 .lt-gslot button { margin-left: auto; border: 1px solid var(--ling); background: var(--surface); color: var(--ling); border-radius: 99px; padding: 3px 10px; font-size: 12.5px; white-space: nowrap; }
 .lt-gslot button.is-on { background: var(--ling); color: #fff; }
 .lt-gpick { margin-top: 6px; }

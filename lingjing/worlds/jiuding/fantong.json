@@ -5,11 +5,12 @@
   "max_in": 3,
   "never": {
     "_about": "What never goes IN, whatever the bag holds: these kinds (a key, a scroll — 《吐纳经》 is hers — an artifact of hers) and these things (爷爷的弓, 爹's). Story things, a key the chapter or an errand still needs, and what he wears are refused by the rules anyway (pouch.mjs freeSlot). What the story still reads from the bag goes here too (2026-10-15): the 筑基丹's 主药 (古五 → 古八; 鼎苔 is held back by count instead, `keep`); every realm's breakthrough pill (ladder.json breakthrough.pill.items — the breakthrough reaches for it in the bag); the five 天材地宝 a 本命法宝 is refined with (items.json effect.core). This list is inputs only: realm pills may still come OUT (Hanli 10-20: 「破镜, 筑基丹都可以出, 不用限制」). Ordinary gear (灰袍) stays feedable.",
-    "kinds": ["key", "scroll", "artifact"],
+    "kinds": ["key", "scroll", "artifact", "lingchong"],
+    "_kinds": "`lingchong`: a 灵宠's 饰 (灵兽环 · 铜铃, design-lingchong § 12) — bought from the 货郎 for a beast, never fed, never given (`out.kinds`).",
     "items": ["old-bow", "foundation-pill", "foundation-pill-9", "firm-pill", "pojing-pill", "jingjin", "leijimu", "hanyu", "huojing", "xirang"],
     "out": {
       "_about": "What never comes OUT (2026-11-12, the pool is the item book — `book`): a key or a scroll (the story alone gives them), her bell (the companion's `bell`), the book's first feed (wm-diyilu: 踏马符, 牛脂甘露, 含笑半步颠, 止笑丸, 九转回春丹 — the story hands each over on its own beat), 炉炭 (bought, never given); with them every thing the story flags `story` unless `book.gates` lets the bucket give it from a 回 on, and the book's two fixed pots (`recipes.story`, in and out). `items` above stay INPUT rules only: realm pills may still come out (Hanli 10-20: 「破境丹, 筑基丹都可以出, 不用限制」).",
-      "kinds": ["key", "scroll"],
+      "kinds": ["key", "scroll", "lingchong"],
       "items": ["lutan", "moon-bell", "tama-fu", "niuzhi-ganlu", "hanxiao-bandian", "zhixiao-wan", "mend-pill-9", "hushen-fu", "dingshen-fu", "jinglei-fu"],
       "_items": "护身符 · 定身符 · 惊雷符 (2026-12-11, design.md § 牌的种类 2, § 耗材): bought from 钱掌柜 and spent when they go off — the bucket never gives one, as it gives no 炉炭."
     }
@@ -27,7 +28,7 @@
     "ore": { "tint": "#5aa9e6", "family": "gear", "items": ["tongkuang", "tie-sha", "yunmu", "cishi", "chishizhi", "langgan", "qi-salt", "shujin"] },
     "gear": { "tint": "#c9a26b", "family": "gear", "weight": 2, "item_kinds": ["weapon", "robe", "pendant", "shoes", "pouch"] },
     "paper": { "tint": "#e0564a", "family": "fu", "weight": 2, "items": ["sang-paper", "dansha", "xionghuang", "tama-defu", "penti-fu", "chenlian-fu", "jinglu-fu"], "item_kinds": ["charm"] },
-    "trinket": { "tint": "#b48ad9", "item_kinds": ["treasure", "artifact"] }
+    "trinket": { "tint": "#b48ad9", "item_kinds": ["treasure", "artifact", "lingchong"] }
   },
   "families": {
     "_about": "What comes out follows what goes in (Hanli 2026-10-27): the family most of the pot's things lead to — one ahead of every other; a tie, or junk ahead, is a mixed handful — draws from the item book's rows of the families it `draw`s on (a row's family is its kind's, `kinds`; rules/fantong-roll.mjs rowsFor); when none of them holds a thing within reach of what the grade asks, its `then`. `lean`: the one line the board shows before 开炉, so he can steer the pot.",

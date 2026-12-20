@@ -387,7 +387,7 @@
         "gear": {
           "bond": 1,
           "jingli": 1,
-          "_why": "装备 (design-lingchong § 12, task Udzbn5Lpae): a 饰 a beast wears is a small lift, never a fight number. The 灵兽环 gives `bond` more 亲近 on a sitting's first stroke (1 → 2, as 黏人: a fifth of one is no step); the 铜铃 lifts its 精力 max by `jingli` (6 → 7, added after 懒's lift: 7 → 8). The bell reaches the climb, which is derived without it: the hourly player's 精力 a day goes 24 → 28, so 修行 gets about 16 → 20 of it (+25%) and a belled 狰 climbs a line in about 8.5 days, not 10 — still held by his 层 + `cap_over` and the 妖丹 lines; the twice-a-day player gains 12 → 14. A small thing bought, a small step; nothing is lost without it. Their price: economy.prices.lingchong."
+          "_why": "装备 (design-lingchong § 12, task Udzbn5Lpae): a 饰 a beast wears is a small lift, never a fight number. The 灵兽环 gives `bond` more 亲近 on a sitting's first stroke (1 → 2, as 黏人: a fifth of one is no step); the 铜铃 lifts its 精力 max by `jingli` (6 → 7, added after 懒's lift: 7 → 8). The bell reaches the climb, which is derived without it (the hourly player's 精力 a day 24 → 28). Measured by tests/lingtian-sim.mjs over 20 days (2026-12-20): at the typical pace the hourly hand's belled 狰 reaches 层 9 on day 15 as the plain one does (his 层 + `cap_over` holds both); with his 层 never in the way, day 12 → 10; the twice-a-day hand's 修行 exp +28% (303 → 389), 层 9 by day 18 where the plain one has not reached it in 20. A small thing bought, a small step; nothing is lost without it. Their price: economy.prices.lingchong."
         }
       },
       "skill": {
