@@ -21,6 +21,7 @@ import { tierRank } from './arms.mjs';
 import { companionOf } from './companion.mjs';
 import { clone, refuse } from './core.mjs';
 import { itemOf, questDoneBefore, questNow } from './errands.mjs';
+import { petsWear } from './lingtian.mjs';
 import { keyInUse } from './travel.mjs';
 import { tierIndex } from './world.mjs';
 
@@ -60,13 +61,14 @@ function freeSlot(content, state, id) {
 }
 
 /* What he wears is on him, not in the pouch (Hanli 11-03: 「已经佩戴或装备到身上的物品, 应该不占储物袋空间了」):
-   a stack takes a slot only for the ones left over after every slot that wears it (`state.wear`). */
+   a stack takes a slot only for the ones left over after every slot that wears it (`state.wear`) — and every 灵宠 wearing one (the 灵兽环,
+   the 铜铃: rules/lingtian.mjs petsWear, the field's one reader of what a beast wears; design-lingchong § 12). */
 const wornOf = (state, id) => Object.values(state.wear ?? {}).filter(w => w === id).length;
-const spare = (state, id) => (state.bag?.[id] ?? 0) - wornOf(state, id);
-const slotsUsed = (content, state) => Object.keys(state.bag ?? {}).filter(id => spare(state, id) > 0 && !freeSlot(content, state, id)).length;
+const spare = (content, state, id) => (state.bag?.[id] ?? 0) - wornOf(state, id) - petsWear(content, state, id);
+const slotsUsed = (content, state) => Object.keys(state.bag ?? {}).filter(id => spare(content, state, id) > 0 && !freeSlot(content, state, id)).length;
 
 /* Room for one more of this: a spare stack he holds, a free thing, or a slot open. */
-const roomFor = (content, state, id) => spare(state, id) > 0 || freeSlot(content, state, id) || slotsUsed(content, state) < pouchCap(content, state);
+const roomFor = (content, state, id) => spare(content, state, id) > 0 || freeSlot(content, state, id) || slotsUsed(content, state) < pouchCap(content, state);
 
 /* Into the pouch, or — full — to the door: one more on the offer queue (merged by id). What it did, named. */
 function stow(content, state, id, n = 1, from = null) {

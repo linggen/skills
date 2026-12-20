@@ -458,6 +458,13 @@ function wornAll(content, t, state, field) {
   }
   return out;
 }
+/* How many copies of a piece his beasts wear now (wornAll) — rules/pouch.mjs takes them off its stack's count, so a worn piece takes no slot of
+   the 储物袋, as his own gear does (Hanli 2026-11-03 「已经佩戴或装备到身上的物品, 应该不占储物袋空间了」). 0 for any other thing, or before the
+   field opens. */
+export function petsWear(content, state, id) {
+  const t = tableOf(content), field = t && pieceOf(t, id) ? fieldOf(content, state) : null;
+  return field ? [...wornAll(content, t, state, field).values()].filter(worn => Object.values(worn).some(r => r.id === id)).length : 0;
+}
 /* The lift of what one beast wears (`worn`, wornAll's for it): each piece's number by the table's amounts. Called by petAt ALONE — the one
    place a beast's numbers are read (tests/lingtian-gear.test.mjs counts the callers). */
 function liftOf(z, t, worn) {
@@ -787,7 +794,7 @@ function nightBrief(content, state, t, rec, raw, w, now, quests) {
   const inBag = petsOf(content, state).filter(id => id !== out), names = inBag.map(id => pick(creatureOf(content, id)?.name, state.lang) ?? id);
   const bag = names.length ? fill(w.night_bag, { names: names.join(state.lang === 'en' ? ', ' : '、') }) : null;
   return {
-    facts: [...says, ...(nature ? [fill(w.night_zheng_nature, { ...named, name: nature.name, about: nature.about })] : []), ...gearNews(content, state, t, rec, w), ...(bag ? [bag] : [])],
+    facts: [...says, ...(nature ? [fill(w.night_zheng_nature, { ...named, name: nature.name, about: nature.about })] : []), ...gearNews(content, state, t, rec, w, raw.dawn), ...(bag ? [bag] : [])],
     any: raw.any, nights: raw.nights, at: raw.dawn.toISOString(), who: raw.who, told: state.lingtian_told === dayKey(now),
     grew: raw.grew.map(i => ({ patch: i, herb: herb(i) })), bugs: raw.bugs, ate,
     tended: raw.tended ? { cleared: raw.tended.cleared, watered: raw.tended.watered } : null,
@@ -795,11 +802,12 @@ function nightBrief(content, state, t, rec, raw, w, now, quests) {
   };
 }
 
-/* A piece put on since the dawn before his last move (§ 12): said once, in the night's facts — the move after the night moves `last_act` past that
-   dawn, so the same piece is never said again. Facts for her; never a night of its own (`any` is nightRaw's). */
-function gearNews(content, state, t, rec, w) {
-  const since = dawnOf(new Date(Date.parse(rec.last_act)), t.night?.dawn_hour ?? 0).getTime();
-  return [...wornAll(content, t, state, rec)].flatMap(([id, worn]) => Object.values(worn).filter(r => Date.parse(r.at ?? '') >= since)
+/* A piece put on is said once (§ 12): only on the card of the first dawn after it went on (`dawn`, the night's) — a later night's card, read
+   with no move between, says nothing of it; a night he skipped, it is not said at all (it can only say too little, never twice). Facts for
+   her; never a night of its own (`any` is nightRaw's). */
+function gearNews(content, state, t, rec, w, dawn) {
+  const to = dawn.getTime(), since = dawnOf(new Date(to - 1), t.night?.dawn_hour ?? 0).getTime(), new_ = r => { const at = Date.parse(r.at ?? ''); return at >= since && at < to; };
+  return [...wornAll(content, t, state, rec)].flatMap(([id, worn]) => Object.values(worn).filter(new_)
     .map(r => fill(w.night_gear, { ...namedVars(content, id, state.lang), name: itemName(itemOf(content, r.id), state, state.lang) ?? r.id })));
 }
 
@@ -1336,8 +1344,8 @@ function goOut(state, content, ctx, args, t, w) {
    coming. Neither touches the bag: a worn piece stays counted there, the record holds the reference (wornAll reads it). ── */
 
 /* `wear --piece=<id>`: on the beast named (default the one in the field), in the piece's slot once that slot is open at the beast's realm; the
-   piece in that slot comes off. A free copy in the bag goes on; with none free, the copy comes off the beast wearing one (`--from`, else the
-   first) — 「putting it on another beast moves it」. */
+   piece in that slot comes off. `--from` a beast wearing one moves it off that beast; else a free copy in the bag goes on; with none free,
+   the copy comes off the first beast wearing one — 「putting it on another beast moves it」. */
 function wear(state, content, ctx, args, t, w) {
   const field = clone(fieldOf(content, state)), who = beastArg(content, t, state, field, args);
   if (!who) return refuse('not-tamed', w.not_tamed ?? null, { beast: String(args.beast) });
@@ -1349,7 +1357,8 @@ function wear(state, content, ctx, args, t, w) {
   const slot = gearSlots(t).find(s => s.id === piece.slot);
   if (!slot || petAt(content, state, field, ctx.now, who).realm < (slot.realm ?? 0)) return refuse('slot-shut', fill(w.slot_shut, named), { slot: piece.slot });
   const on = [...all].filter(([b, worn]) => b !== who && Object.values(worn).some(r => r.id === pid)).map(([b]) => b);
-  const from = state.bag[pid] - on.length > 0 ? null : on.includes(String(args.from ?? '')) ? String(args.from) : on[0];
+  // `--from` a beast wearing one: moved off it (the picker's 「X戴着」 row), even with a free copy; else a free copy, else the first wearing one
+  const from = on.includes(String(args.from ?? '')) ? String(args.from) : state.bag[pid] - on.length > 0 ? null : on[0];
   if (from) putRec(t, field, from, withGearRec(petRec(t, field, from), Object.fromEntries(Object.entries(all.get(from)).filter(([, r]) => r.id !== pid))));
   const off = mine[piece.slot]?.id ?? null;
   putRec(t, field, who, withGearRec(petRec(t, field, who), { ...mine, [piece.slot]: { id: pid, at: ctx.now.toISOString() } }));

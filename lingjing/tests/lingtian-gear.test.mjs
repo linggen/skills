@@ -9,7 +9,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { loadContent } from '../scripts/content.mjs';
 import { look as lookAll, trade, VERBS } from '../scripts/rules.mjs';
-import { GEAR_LIFTS, lingtianBrief } from '../scripts/rules/lingtian.mjs';
+import { GEAR_LIFTS, lingtianBrief, petsWear } from '../scripts/rules/lingtian.mjs';
+import { slotsUsed } from '../scripts/rules/pouch.mjs';
 import { fieldHtml } from '../scripts/lingtian.js';
 import { newState } from '../scripts/state.mjs';
 import { TO_OPEN, walk } from './prologue.mjs';
@@ -154,6 +155,16 @@ test('one beast at a time: putting the only collar on another moves it; two coll
   assert.deepEqual(swap.state.bag, { [COLLAR]: 1, [BELL]: 1 });
 });
 
+test('`--from` (the picker\'s 「X戴着」 row) moves the piece off that beast, even while a free copy waits in the bag', () => {
+  const s1 = must(at({ [COLLAR]: 2 }), { action: 'wear', piece: COLLAR, beast: 'zheng' }).state;
+  const out = must(s1, { action: 'wear', piece: COLLAR, beast: 'fuzhu', from: 'zheng' });
+  assert.equal(out.result.wore.from, 'zheng');
+  const lt = look(out.state);
+  assert.equal(lt.zheng.gear.slots.find(x => x.id === 'shi').piece, null, 'off the 狰');
+  assert.equal(lt.pieces.find(p => p.id === COLLAR).free, 1, 'the free copy still waits');
+  assert.equal(must(s1, { action: 'wear', piece: COLLAR, beast: 'fuzhu' }).result.wore.from, null, 'no --from: the free copy goes on');
+});
+
 test('a choice, not work: no 体力, no 精力, while it sleeps too; it counts as his coming', () => {
   const asleep = must(at({ [BELL]: 1 }), { action: 'cultivate' }).state; // all its 精力, then it sleeps
   assert.equal(look(asleep).zheng.asleep, true);
@@ -195,6 +206,18 @@ test('a reference counts only while the bag holds the piece: sold elsewhere, it 
   assert.equal(odd.zheng.energy.max, T.zheng.jingli.max);
 });
 
+test('a worn piece is on the beast, not in the 储物袋 (as his own gear, Hanli 11-03): it takes no slot; a spare copy does', () => {
+  const s0 = at({ [BELL]: 2, 'qi-pill': 3 });
+  assert.equal(slotsUsed(content, s0), 2, 'two bells held, none worn: a slot');
+  const s1 = must(s0, { action: 'wear', piece: BELL, beast: 'zheng' }).state;
+  assert.equal(petsWear(content, s1, BELL), 1);
+  assert.equal(slotsUsed(content, s1), 2, 'one worn, one spare: still a slot');
+  const s2 = must(s1, { action: 'wear', piece: BELL, beast: 'fuzhu' }).state;
+  assert.equal(petsWear(content, s2, BELL), 2);
+  assert.equal(slotsUsed(content, s2), 1, 'both worn: only the pills');
+  assert.equal(petsWear(content, s2, 'qi-pill'), 0, 'any other thing: 0');
+});
+
 test('the 法宝 slot: shut with its line below the beast\'s 结丹; open and empty from it', () => {
   const lt = look(at());
   assert.deepEqual(lt.zheng.gear.slots.map(s => [s.id, s.name, s.open, s.shut]), [['shi', '饰', true, null], ['fabao', '法宝', false, '结丹后可佩法宝']]);
@@ -215,9 +238,11 @@ test('the night: a piece put on is said once in her facts (before the bag\'s lin
   assert.deepEqual(night.facts.slice(-2), ['夫诸新戴了灵兽环。', '灵兽袋里还有夫诸。']);
   assert.equal(night.says.some(x => x.includes('灵兽环')), false, 'a fact for her, not the card\'s');
   assert.equal(look({ ...s, lang: 'en' }, hours(24)).night.facts.at(-2), 'The fuzhu wears a new Beast collar.');
-  // his next move moves `last_act` past that dawn: the next night says nothing of it
+  // only the first dawn after it went on says it: the next night's card says nothing of it, with a move between or none (`told`/`look` move nothing)
   const next = must(s, { action: 'pet' }, hours(25)).state;
   assert.equal(look(next, hours(48)).night.facts.some(x => x.includes('灵兽环')), false);
+  const told = must(s, { action: 'told' }, hours(24)).state;
+  assert.equal(look(told, hours(48)).night?.facts?.some(x => x.includes('灵兽环')) ?? false, false, 'never said twice');
   // a night with nothing else is still no night: the gear line never makes `any`
   assert.equal(look(s, hours(24)).night.any, night.any);
 });
