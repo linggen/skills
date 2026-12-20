@@ -1,0 +1,75 @@
+// lingtian-golden.mjs — a save with only the 狰 played through every verb of the field and of the 狰, in both languages, with a night
+// and the fight's deal: the saves and the results, step by step. tests/lingtian-bag.test.mjs holds what this makes now equal to
+// tests/fixtures/lingtian-zheng-golden.json, made by the rules before the 灵兽袋 (灵宠 P3 part 3, task Udzbn5Lpae) — so a save with
+// only the 狰 plays exactly as it did. Re-make the fixture only for a change meant to touch the 狰's play:
+//   node lingjing/tests/lingtian-golden.mjs > lingjing/tests/fixtures/lingtian-zheng-golden.json
+// (The fixture was made by origin/main's rules at cae6b604b — this script copied into that tree — so it is the 狰's play before the bag.)
+import { loadContent } from '../scripts/content.mjs';
+import { newState } from '../scripts/state.mjs';
+import { playTo, VERBS } from '../scripts/rules.mjs';
+import { storySources, zhengDeal } from '../scripts/rules/lingtian.mjs';
+
+const START = new Date(Date.UTC(2026, 9, 25, 9, 0)); // 9 in the run's zone (UTC): past the night's dawn
+const HOUR = 3_600_000;
+const hours = n => new Date(START.getTime() + n * HOUR);
+
+/* The steps, in order: [hours after START, args]. Each runs on the save the last one that was taken left. */
+const STEPS = [
+  [0, { action: 'look' }],
+  [0, { action: 'plant', patch: 0, id: 'luobo', age: 0 }],
+  [0, { action: 'water', patch: 0 }],
+  [0, { action: 'feed', yaodan: 'true' }],
+  [0, { action: 'feed', id: 'aicao', age: 0, n: 2 }],
+  [0, { action: 'feed', id: 'luobo', age: 0, n: 1 }],
+  [0, { action: 'feed', id: 'bohe', age: 0, n: 1 }], // not its root: refused
+  [0, { action: 'pet' }],
+  [0, { action: 'pet' }],
+  [0, { action: 'walk' }],
+  [0, { action: 'carry', skills: 'tianshang,huoxi' }],
+  [0, { action: 'train', skill: 'jiaoci' }], // not learned yet: refused
+  [0, { action: 'train', skill: 'tianshang' }], // its last 精力: it lies down
+  [2, { action: 'pet' }], // asleep: refused
+  [5, { action: 'look' }],
+  [5, { action: 'cultivate' }],
+  [10, { action: 'sleep' }], // awake and full: refused
+  [10, { action: 'feed', id: 'luobo', age: 0, n: 3 }],
+  [10, { action: 'sleep' }],
+  [30, { action: 'look' }], // a night has passed
+  [30, { action: 'told' }],
+  [30, { action: 'harvest', patch: 0 }],
+  [31, { action: 'feed', id: 'luobo', age: 0, n: 1 }],
+  [31, { action: 'pet' }],
+  [31, { action: 'look' }],
+];
+
+export function golden(content = loadContent()) {
+  // One clock zone, whatever the machine's (check.sh runs in UTC): the night's dawn is local, so the same steps must read one zone.
+  const zone = process.env.TZ;
+  process.env.TZ = 'UTC';
+  try { return played(content); } finally { if (zone === undefined) delete process.env.TZ; else process.env.TZ = zone; }
+}
+function played(content) {
+  process.env.LINGJING_STAMINA_LIMIT = '0';
+  let past;
+  try { past = playTo(content, newState(content, 'zh', START), 'wm-chaifang', { now: START }).state; } finally { delete process.env.LINGJING_STAMINA_LIMIT; }
+  const out = {};
+  for (const lang of ['zh', 'en']) {
+    let s = {
+      ...past, lang, tier: content.ladder.tiers[0].id, step: 9, stamina: 50, stamina_at: START.toISOString(), bag: { ...past.bag, 'yaodan-1': 1 },
+      lingtian: { patches: [{ soil: '金', herb: null }, { soil: '火', herb: null }], seeds: { 'luobo:0': 2 }, basket: { 'luobo:0': 9, 'aicao:0': 6, 'bohe:0': 2 }, mastery: {},
+        sown: storySources(content).map(r => r.herb), zheng: { exp: 2000, yaodan: 0, tired_until: null } },
+    };
+    const steps = [];
+    for (const [h, args] of STEPS) {
+      const r = VERBS.lingtian(s, content, { now: hours(h), quests: [] }, args);
+      // The field's Look only where the step is a read (a move's result carries the same brief again).
+      const { lingtian: _brief, ...rest } = r.result;
+      steps.push({ h, args, result: args.action === 'look' ? r.result : rest, lingtian: r.state?.lingtian ?? null });
+      if (r.state) s = r.state;
+    }
+    out[lang] = { steps, deal: zhengDeal(content, s, hours(31)), end: s.lingtian };
+  }
+  return JSON.parse(JSON.stringify(out));
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) process.stdout.write(`${JSON.stringify(golden())}\n`);

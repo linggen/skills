@@ -199,6 +199,27 @@ export async function walkField(c) {
       if (await act('plant', '种', { soft: true })) { await press('[data-lt-seed^="luobo:"]', '种 luobo', { soft: true }); await closeSheet(); }
     }
     await look('field-replanted');
+    // ── the 灵兽袋 (design-lingchong § 11): a second beast tamed (夫诸, the save patched as a tame writes `cast`) and a 水 herb in the
+    // basket — the bag's card, its sheet, 夫诸's own sheet, fed and stroked from there
+    // (the field's record is written first by a stroke of the 狰 — through the rules, asked again while the page holds the save)
+    const hasRecord = () => { try { return Boolean(JSON.parse(fs.readFileSync(path.join(data, 'saves', name, 'state.json'), 'utf8')).lingtian); } catch { return false; } };
+    for (let k = 0; k < 20 && !hasRecord(); k += 1) { rules(name, 'lingtian', ['--action=pet']); if (!hasRecord()) await sleep(300); }
+    patchSave(name, (st) => {
+      st.cast = [...new Set([...(st.cast ?? []), 'fuzhu'])];
+      if (st.lingtian) st.lingtian.basket = { ...st.lingtian.basket, 'cheqiancao:0': 2 };
+    });
+    if (await reopen()) {
+      if (await press('[data-lt-sheet=bag]', '灵兽袋')) {
+        await look('field-bag');
+        if (await press('.lt-sheet [data-lt-beast="fuzhu"]', '照看 · 夫诸')) {
+          await look('field-bag-fuzhu');
+          await press('.lt-sheet [data-lt-zact="feed"]', '夫诸 · 喂食', { soft: true });
+          if (await press('.lt-sheet [data-lt-feed]', '喂夫诸')) await look('field-bag-fed'); else cannot('feeding a bag beast', 'no 水 herb in its feed list');
+          if (await press('.lt-sheet [data-lt-zact="pet"]', '夫诸 · 抚触')) await look('field-bag-petted');
+        } else cannot('a bag beast\'s sheet', 'no 照看 for 夫诸 in the bag');
+        await closeSheet();
+      } else cannot('the 灵兽袋', 'a second beast tamed and no bag card');
+    } else cannot('the 灵兽袋', 'the page did not come back with the field open');
   } else cannot('the harvest', 'the page did not come back with the field open');
   await shiftBy(6);
   if (await reopen()) {
@@ -208,5 +229,5 @@ export async function walkField(c) {
     await sleep(500);
     await shot('field-closed');
   }
-  played.push({ where, kind: '灵田 · 图标 · 种 · 种子铺 · 浇 · 除虫 · 收 · 饭桶 · 喂狰 · 卖 · 开垄 · 昨夜', steps });
+  played.push({ where, kind: '灵田 · 图标 · 种 · 种子铺 · 浇 · 除虫 · 收 · 饭桶 · 喂狰 · 卖 · 开垄 · 灵兽袋 · 昨夜', steps });
 }

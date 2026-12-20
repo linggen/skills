@@ -12,7 +12,10 @@
 //   { last_act, patches: [{ soil, herb, age, planted_at, speed, grown, since, wet_at, bug_at, cleared_at, bitten }],
 //     seeds: { "<id>:<age>": n }, basket: { "<id>:<age>": n }, mastery: { <id>: n }, spring: { fill, at },
 //     sown: [<herb id>], zheng: { exp, yaodan, tired_until, energy, energy_at, slept_at, body, mood, mood_at, bond, pet_n, pet_at,
-//     skills: { <skill id>: 熟练 points }, carry: [<skill id>] | null } }  (灵宠 P2: the skills are creatures.json's, `train` · `carry`)
+//     skills: { <skill id>: 熟练 points }, carry: [<skill id>] | null }, pets: { <beast id>: the same shape }, out, bag_told }
+//   (灵宠 P2: the skills are creatures.json's, `train` · `carry`; P3 part 3, design-lingchong § 11: every other beast he tamed is raised at
+//   `pets.<id>` — the 狰's record stays at `zheng`, recIn · putRec the one place that knows — `out` the one in the field (absent: the 狰),
+//   `bag_told` the 灵兽袋's line said. All absent on a save with only the 狰: it reads, and plays, as before.)
 // `sown`: the kinds whose first seed the story has given (lingtian.json `story_seeds`; `withStorySeeds`, the one place) — a stamp, so it is given once.
 // `spring` and `zheng` are absent until the first watering banks it (springNow reads the table's `start` till then); an absent `zheng` is a new-hatched one
 // (blankZheng).
@@ -286,17 +289,58 @@ function masteryAfter(content, state, t, field, id, age) {
 /* ── The 狰: his pet, on his own ladder ── */
 
 const LAYERS = 9; // a realm of nine 层, one level a 层 (playpay.mjs levelOf)
-const zhengTable = t => t.zheng ?? {};
-/* The 狰's record, the one shape (design.md § Player state). `energy` null = full; `mood` null = calm; `slept_at` the last time it lay
+
+/* ── 灵宠 P3 part 3: every beast he tamed is a 灵宠 (design-lingchong § 11, task Udzbn5Lpae) ──
+   THE ONE PLACE a beast's table is made, keyed by its id: the field's numbers (lingtian.json `zheng`, derived — one set for every 灵宠, no
+   second copy for "other beasts"), and what is the beast's own from its creatures.json row: its 灵根 (`root`, spelled as wuxing.js spells
+   it), its treat (`likes`, when that is a field herb — the 狰's 萝卜, the thing that tamed it), its 性格 and skills (`lingchong`, read by
+   natureOf / skillList through `beast`). The stages and their cards are the first beast's (`zheng.beast`, the 狰) alone. */
+const ROOT_OF = Object.fromEntries(Object.entries(ELEMENT).map(([wx, el]) => [el, wx])); // 'fire' → 火
+const creatureOf = (content, id) => (content.creatures?.creatures ?? []).find(c => c.id === id) ?? null;
+const firstBeast = t => t.zheng?.beast ?? null;
+function tableFor(content, t, id) {
+  const z = t.zheng ?? {}, row = creatureOf(content, id), likes = row?.likes && itemOf(content, row.likes)?.field ? row.likes : null;
+  return { ...z, beast: id, root: ROOT_OF[row?.root] ?? null, favourite: likes, stages: id === firstBeast(t) ? z.stages ?? [] : [] };
+}
+/* A beast's table, for the balance tools and the tests (tests/lingtian-bag.test.mjs: every 灵宠's numbers are the 狰's). */
+export const petTable = (content, id) => tableFor(content, tableOf(content), id);
+/* A beast he can raise: a creatures.json row with a 灵根, not a person. */
+const isBeast = (content, id) => { const row = creatureOf(content, id); return Boolean(row?.root && !row.person); };
+/* His 灵宠, in order: the 狰 first (the field opens with it), then every beast he tamed (`cast`, the order he tamed them). */
+export function petsOf(content, state) {
+  const first = firstBeast(tableOf(content));
+  return [...(first ? [first] : []), ...(state.cast ?? []).filter((id, i, a) => id !== first && a.indexOf(id) === i && isBeast(content, id))];
+}
+/* The beasts painted to walk the field (lingtian.json `field_beasts`; art/lingtian/<id>/ holds their frames — tests/lingtian-bag.test.mjs). */
+const walksField = (t, id) => (t.field_beasts ?? []).includes(id);
+/* The one in the field: the record's `out` while it is still his and has field frames, else the first. */
+const outOf = (content, t, state, field) => (field.out && field.out !== firstBeast(t) && walksField(t, field.out) && petsOf(content, state).includes(field.out) ? field.out : firstBeast(t));
+/* A beast's record — THE ONE PLACE that knows where it is kept: the first's at `zheng` (where it always was: an old save and an old phone
+   read it unchanged), every other's at `pets.<id>`. `putRec` writes it on a field copy. */
+const recIn = (t, field, id) => (id === firstBeast(t) ? field.zheng : field.pets?.[id]);
+function putRec(t, field, id, rec) {
+  if (id === firstBeast(t)) field.zheng = rec;
+  else field.pets = { ...field.pets, [id]: rec };
+}
+/* A beast's name in a line: zh its name; en "the <name>" and, to start a sentence, "The <name>" (the words' `{beast}` · `{Beast}`). */
+function namedVars(content, id, lang) {
+  const name = creatureOf(content, id)?.name;
+  if (lang !== 'en') return { beast: pick(name, 'zh') ?? id, Beast: pick(name, 'zh') ?? id };
+  const en = String(name?.en ?? id).toLowerCase(), noun = en.startsWith('the ') ? en : `the ${en}`;
+  return { beast: noun, Beast: noun[0].toUpperCase() + noun.slice(1) };
+}
+
+/* A beast's record, the one shape (design.md § Player state). `energy` null = full; `mood` null = calm; `slept_at` the last time it lay
    down (asleep for `jingli.sleep_hours` after); `pet_n` strokes in the sitting that began at `pet_at`. `skills` { <skill id>: 熟练 points }
    (训练 writes them; a level is read off `train.need`); `carry` the skills he chose to carry into 斗法 — null until he picks (the first
    learned fill the slots). A P1 save has neither: it reads as no points and no pick, with no migration. `liked_n`: the sittings its
    性格's liked verb was done on, the last at `liked_at` (P3; it finds the nature out — the nature itself is never stored, so an old save
    has its beast's and starts the count at none). */
 const blankZheng = () => ({ exp: 0, yaodan: 0, tired_until: null, energy: null, energy_at: null, slept_at: null, body: 0, mood: null, mood_at: null, bond: 0, pet_n: 0, pet_at: null, skills: {}, carry: null, liked_n: 0, liked_at: null });
-/* The record as the rules know it: only the shape's keys (a key the rules no longer know — the old 五行 tallies, `wx` — is not carried). */
-const zhengRec = field => {
-  const blank = blankZheng(), have = field.zheng ?? {};
+/* A beast's record as the rules know it (`recIn` finds it): only the shape's keys (a key the rules no longer know — the old 五行 tallies,
+   `wx` — is not carried); a beast never raised yet reads blank. */
+const petRec = (t, field, id) => {
+  const blank = blankZheng(), have = recIn(t, field, id) ?? {};
   return Object.fromEntries(Object.keys(blank).map(k => [k, have[k] ?? blank[k]]));
 };
 const topLevel = content => (content.ladder?.tiers?.length ?? 1) * LAYERS;
@@ -311,8 +355,8 @@ function expFor(z, L) {
 
 /* ── 灵根: what it eats ── */
 
-/* Its root (lingtian.json `zheng.root`, a 五行) and what it eats: a herb of that root, or its favourite — the treat any root eats
-   (the 萝卜 that tamed it). The ONE test feeding refuses on, and the one Look marks the basket by. */
+/* Its root (its creatures.json `root`, as tableFor spells it — a 五行) and what it eats: a herb of that root, or its favourite — the treat
+   any root eats (its `likes`: the 萝卜 that tamed the 狰). The ONE test feeding refuses on, and the one Look marks the basket by. */
 const rootOf = z => z.root ?? null;
 const isTreat = (z, id) => Boolean(z.favourite) && id === z.favourite;
 const eats = (content, z, id) => isTreat(z, id) || (Boolean(rootOf(z)) && itemOf(content, id)?.field?.wx === rootOf(z));
@@ -357,7 +401,7 @@ const petLeft = (z, rec, now) => Math.max(0, (z.pet?.per_sitting ?? 0) - (hoursS
    stored in the save (an old save has its beast's). It likes one verb (`verb`), and that verb gives a little more (TILTS). He finds it
    out: nothing is said until the liked verb has been done on `nature.found` sittings (`liked_n`, counted in `withZheng`); then the beast's
    own `found` line, once, and from then on its name on its sheet (zhengAt `nature`) and its `liked` line after the verb. */
-const beastOf = (content, z) => (content.creatures?.creatures ?? []).find(c => c.id === z.beast)?.lingchong ?? null;
+const beastOf = (content, z) => creatureOf(content, z.beast)?.lingchong ?? null;
 function natureOf(content, t, z) {
   const beast = beastOf(content, z), row = beast?.nature ? t.natures?.[beast.nature] : null;
   return row && TILTS[row.verb] ? { id: beast.nature, verb: row.verb, name: row.name, about: row.about, liked: row.liked, line: beast.found ?? null } : null;
@@ -466,19 +510,20 @@ function standingAt(content, z, rec, L, lang) {
 /* The 狰 at 层 L with a record of skills ({ skills: {id: points}, carry }) — for tools/battle-sim.mjs --pet, which weighs a full set at
    each stage: the card id and the lift the fight would be handed, the skills and slots. Pure; the same `standingAt` zhengAt reads. */
 export function zhengAtLayer(content, L, rec = {}) {
-  const z = zhengTable(tableOf(content)), { card, sk } = standingAt(content, z, { ...blankZheng(), ...rec }, L, 'zh');
+  const t = tableOf(content), z = tableFor(content, t, firstBeast(t)), { card, sk } = standingAt(content, z, { ...blankZheng(), ...rec }, L, 'zh');
   return { card: card.card ?? null, lift: card.lift ?? null, skills: sk.list, slots: sk.slots, carry: sk.carry };
 }
 
-/* The 狰 as it stands — THE ONE PLACE its 层 is decided (every view, the card and the fight read it; nothing else sets one).
+/* A 灵宠 as it stands (`id`, its table tableFor's, its record petRec's) — THE ONE PLACE its 层 is decided (every view, the card and the
+   fight read it; nothing else sets one). The same read for the 狰 and every beast of the 灵兽袋; only the 狰 has stages, so only it a card.
    Its exp (held, never lost) gives a 层; that 层 is held down by two limits: never above his own 层 + `cap_over` (Hanli
    2026-12-14), and never past the realm line it has not been given a 妖丹 for (`yaodan` of them spent: the line out of realm
    r waits at 层 9(r+1)). `ready`: its exp would take it a 层 up; `blocked` says which limit stops it (`cap` or `gate`).
    `gate` is set only while it stands at a closed realm line — the 妖丹 it asks for. `tired`: until `tired_until` (a lost fight: it sits
    out fights). `realm`: its realm's index. The 灵宠's reads: `root`, `asleep`, `energy`, `mood`, `body`, `bond`, `pet_left` — facts, never a time to wait. A read:
    `field` is what fieldOf gave. */
-export function zhengAt(content, state, field, now) {
-  const t = tableOf(content), z = zhengTable(t), rec = zhengRec(field), lang = state.lang, nat = natureOf(content, t, z), full = fullOf(z, nat);
+function petAt(content, state, field, now, id) {
+  const t = tableOf(content), z = tableFor(content, t, id), rec = petRec(t, field, id), lang = state.lang, nat = natureOf(content, t, z), full = fullOf(z, nat);
   const top = topLevel(content), cap = Math.min(top, Math.max(1, levelNow(content, state) + (z.cap_over ?? 0)));
   const line = Math.min(top, (rec.yaodan + 1) * LAYERS);
   let byExp = 1;
@@ -511,6 +556,9 @@ export function zhengAt(content, state, field, now) {
   };
 }
 
+/* The 狰 (the first 灵宠, `zheng.beast`) as it stands: petAt's read of it. Look's `zheng`, the card and the fight read it here. */
+export const zhengAt = (content, state, field, now) => petAt(content, state, field, now, firstBeast(tableOf(content)));
+
 /* His 狰 on this save, now; null before the field opens. The card, the fight and the page read it here. */
 export const zhengNow = (content, state, now) => {
   const field = fieldOf(content, state);
@@ -520,7 +568,7 @@ export const zhengNow = (content, state, now) => {
 /* ── The 狰 in 斗法 (build step 8) ── */
 
 /* The rows of cards.json that are the 狰 at some stage (lingtian.json `zheng.stages[].card`). */
-export const zhengCards = content => (zhengTable(tableOf(content)).stages ?? []).map(s => s.card);
+export const zhengCards = content => (tableOf(content)?.zheng?.stages ?? []).map(s => s.card);
 
 /* What a fight deals of the 狰: its stage's card, the `pet` the card's face draws (its 层 — battle-card.js ctx.pet), and its
    lift (zhengAt) — or null: the field is not open, or it is tired and sits this one out (feeding still works; asleep is not tired —
@@ -548,9 +596,9 @@ export function zhengRestSay(content, state, now) {
    does) — this module stays the only writer of the field. Nothing before the field opens. */
 export function zhengTired(content, state, now, setup) {
   if (!lingtianOpen(content, state) || !setup?.you?.pet) return;
-  const field = clone(fieldOf(content, state)), rec = zhengRec(field);
-  const until = new Date(now.getTime() + (zhengTable(tableOf(content)).tired_hours ?? 0) * HOUR);
-  field.zheng = { ...rec, tired_until: Date.parse(rec.tired_until ?? '') > until.getTime() ? rec.tired_until : until.toISOString() };
+  const t = tableOf(content), first = firstBeast(t), field = clone(fieldOf(content, state)), rec = petRec(t, field, first);
+  const until = new Date(now.getTime() + (t.zheng?.tired_hours ?? 0) * HOUR);
+  putRec(t, field, first, { ...rec, tired_until: Date.parse(rec.tired_until ?? '') > until.getTime() ? rec.tired_until : until.toISOString() });
   state.lingtian = field;
 }
 
@@ -645,8 +693,11 @@ function fieldAt(content, state, t, now) {
 
 /* The night as Look gives it, for the card and for 银月's moment (hersay.js lingtianNightWhat): facts and the card's short
    says (lingtian.json words) — her own line is hers. `told`: the card was shown today (`lingtian_told`). `facts`: what she is handed —
-   the says, and last the 狰's 性格 once he has found it out (so she may tease it; the card does not print it). */
+   the says, then the 性格 of the one in the field once he has found it out (so she may tease it; the card does not print it), last the
+   灵兽袋's beasts by name (design-lingchong § 11: briefly — she words them; cut first under her cap). The beast's lines name the one in the
+   field (`{beast}` · `{Beast}`, namedVars: the 狰's read as they always did). */
 function nightBrief(content, state, t, rec, raw, w, now, quests) {
+  const out = outOf(content, t, state, rec), named = namedVars(content, out, state.lang);
   const herb = i => herbBrief(content, state, t, rec.patches[i].herb, rec.patches[i].age ?? 0);
   const sp = springNow(content, t, rec, { now, quests }), gain = Math.max(0, sp.fill - (rec.spring?.fill ?? t.spring?.start ?? 0));
   const ate = raw.ate != null ? { patch: raw.ate, herb: herb(raw.ate) } : null;
@@ -658,11 +709,13 @@ function nightBrief(content, state, t, rec, raw, w, now, quests) {
     raw.grew.length ? fill(w.night_grew, { n: raw.grew.length }) : null,
     raw.bugs.length ? fill(w.night_bugs, { n: raw.bugs.length }) : null,
     gain > 0 ? fill(w.night_spring, { n: gain }) : null,
-    raw.act ? w[`night_zheng_${raw.act}`] : null,
+    raw.act ? fill(w[`night_zheng_${raw.act}`], named) : null,
   ].filter(Boolean);
-  const z = zhengTable(t), nature = natureSaid(z, natureOf(content, t, z), zhengRec(rec), state.lang);
+  const z = tableFor(content, t, out), nature = natureSaid(z, natureOf(content, t, z), petRec(t, rec, out), state.lang);
+  const inBag = petsOf(content, state).filter(id => id !== out), names = inBag.map(id => pick(creatureOf(content, id)?.name, state.lang) ?? id);
+  const bag = names.length ? fill(w.night_bag, { names: names.join(state.lang === 'en' ? ', ' : '、') }) : null;
   return {
-    facts: [...says, ...(nature ? [fill(w.night_zheng_nature, { name: nature.name, about: nature.about })] : [])],
+    facts: [...says, ...(nature ? [fill(w.night_zheng_nature, { ...named, name: nature.name, about: nature.about })] : []), ...(bag ? [bag] : [])],
     any: raw.any, nights: raw.nights, at: raw.dawn.toISOString(), who: raw.who, told: state.lingtian_told === dayKey(now),
     grew: raw.grew.map(i => ({ patch: i, herb: herb(i) })), bugs: raw.bugs, ate,
     tended: raw.tended ? { cleared: raw.tended.cleared, watered: raw.tended.watered } : null,
@@ -761,9 +814,10 @@ export function lingtianBrief(content, state, now, quests = []) {
     seeds: heldList(content, state, t, field.seeds),
     sown: sownList(content, state, t, field),
     shelf: shelfOf(content, state, t, field), pill: pillOf(content, state),
-    // `eats`: the 狰 eats it (its root, or the treat) — the page's feed lists show only these; `exp` only for those.
+    // `eats`: the 狰 eats it (its root, or the treat) — the page's feed lists show only these; `exp` only for those. (A bag beast's are its
+    // own `feeds`, bagBrief.)
     basket: heldList(content, state, t, field.basket).map(h => {
-      const z = zhengTable(t), ok = eats(content, z, h.id);
+      const z = tableFor(content, t, firstBeast(t)), ok = eats(content, z, h.id);
       return { ...h, eats: ok, ...(isTreat(z, h.id) ? { treat: true } : {}), exp: ok ? herbExp(content, z, h.id, h.age) : null, price: priceOf(content, state, t, h.id, h.age) };
     }),
     mastery: masteryList(content, state, t, field),
@@ -773,17 +827,41 @@ export function lingtianBrief(content, state, now, quests = []) {
     next_patch: row ? { soil: row.soil, ceng: row.level, layer: layerName(content, row.level, state.lang), price: landPrice(content, state, row) } : null,
     work: workOf(content, state, t, field, now, spring),
     night: raw ? nightBrief(content, state, t, rec, raw, w, now, quests) : null,
+    // 灵兽袋 (design-lingchong § 11): only once there are two 灵宠 — a save with only the 狰 reads as it always did.
+    ...bagOf(content, state, t, field, now, w),
   };
+}
+
+/* The 灵兽袋 as Look gives it, from the second 灵宠 on ({} before: no key): `news` the line that says he has it, until a move in the field
+   stamps `bag_told`; `out` the one in the field; each beast its petAt read and, beside it, its name, its card's picture (its creatures.json
+   `art`), whether it is in the field or could go out (`walks`: it has field frames), the verbs it is offered (`acts` — 散步 only in the
+   field; the page offers these and no other), and `feeds`: the basket's herbs it eats, each with what it gives (`exp`, `treat`). Facts. */
+function bagOf(content, state, t, field, now, w) {
+  const pets = petsOf(content, state);
+  if (pets.length < 2) return {};
+  const out = outOf(content, t, state, field), basket = heldList(content, state, t, field.basket);
+  const beasts = pets.map(id => {
+    const z = tableFor(content, t, id), row = creatureOf(content, id), here = id === out;
+    const feeds = basket.filter(h => eats(content, z, h.id)).map(h => ({ ...h, exp: herbExp(content, z, h.id, h.age), ...(isTreat(z, h.id) ? { treat: true } : {}) }));
+    return {
+      id, name: pick(row?.name, state.lang) ?? id, art: row?.art ?? null, out: here, walks: walksField(t, id),
+      acts: ZHENG_VERBS.filter(v => v !== 'walk' || here), feeds, ...petAt(content, state, field, now, id),
+    };
+  });
+  return { bag: { told: Boolean(field.bag_told), news: field.bag_told ? null : w.bag_open ?? null, out, beasts } };
 }
 
 /* ── The verb ── */
 
-const ACTIONS = { look, told, plant, water, bugs, harvest, sell, buy, hasten, expand, feed, pet: stroke, walk: stroll, cultivate, sleep: lieDown, train, carry };
+const ACTIONS = { look, told, plant, water, bugs, harvest, sell, buy, hasten, expand, feed, pet: stroke, walk: stroll, cultivate, sleep: lieDown, train, carry, out: goOut };
+/* A 灵宠's five verbs of care, in the order a sheet offers them (lingtian.js ZHENG_ACTS is the page's copy; bagOf offers them per beast). */
+const ZHENG_VERBS = ['feed', 'pet', 'walk', 'cultivate', 'sleep'];
 const READS = ['look', 'told']; // the actions that work no field: they act on the save as it is, the night not settled
 
 /* Lingtian — `look`, `plant --patch=<i> --id=<herb> [--age=<n>]`, `water --patch=<i>`, `bugs --patch=<i>` (clears its
-   bugs, one tap), `harvest --patch=<i>`, `sell --id=<herb> [--age=<n>] [--n=<n>|all]`, `buy --id=<herb> [--n=<n>]` (seeds of a kind at 当年, for 灵石), `hasten --patch=<i>` (a 催生丹 from the bag lifts the herb there one 年份), `expand` (open the next patch), `feed --id=<herb> [--age=<n>] [--n=<n>|all]` (herbs of its root, or its treat, from the basket to the 狰 — one 精力 each) or `feed --yaodan` (a 妖丹 from the bag at a realm line), `pet` (抚触), `walk` (散步), `cultivate` (修行: all its 精力, then it sleeps), `sleep`, `train --skill=<id>` (训练: one learned skill's 熟练, `train.jingli` 精力), `carry --skills=<id>,<id>` (the skills it carries into 斗法, up to its slots), `told` (the day's 昨夜 card was shown). Refused `not-yet`, with the table's line, before
-   the field is his. */
+   bugs, one tap), `harvest --patch=<i>`, `sell --id=<herb> [--age=<n>] [--n=<n>|all]`, `buy --id=<herb> [--n=<n>]` (seeds of a kind at 当年, for 灵石), `hasten --patch=<i>` (a 催生丹 from the bag lifts the herb there one 年份), `expand` (open the next patch), `feed --id=<herb> [--age=<n>] [--n=<n>|all]` (herbs of its root, or its treat, from the basket to the 狰 — one 精力 each) or `feed --yaodan` (a 妖丹 from the bag at a realm line), `pet` (抚触), `walk` (散步), `cultivate` (修行: all its 精力, then it sleeps), `sleep`, `train --skill=<id>` (训练: one learned skill's 熟练, `train.jingli` 精力), `carry --skills=<id>,<id>` (the skills it carries into 斗法, up to its slots), `told` (the day's 昨夜 card was shown). Every 灵宠 verb (feed,
+   pet, walk, cultivate, sleep, train, carry, feed --yaodan) takes `--beast=<id>`, a beast of the 灵兽袋 (default: the one in the field); `out
+   --beast=<id>` puts one with field frames in the field. Refused `not-yet`, with the table's line, before the field is his. */
 export function lingtian(state, content, ctx, args = {}) {
   const t = tableOf(content);
   if (!t) return refuse('no-lingtian', null);
@@ -819,9 +897,12 @@ function moved(state, content, ctx, field, result, { free = false } = {}) {
     const empty = spendStamina(content, s, ctx, 'lingtian');
     if (empty) return empty;
   }
-  s.lingtian = { ...field, last_act: ctx.now.toISOString() };
+  s.lingtian = { ...field, last_act: ctx.now.toISOString(), ...bagTold(content, s, field) };
   return { state: s, result: { ok: true, ...result, lingtian: lingtianBrief(content, s, ctx.now, ctx.quests) } };
 }
+
+/* A move with the 灵兽袋 open stamps that its line was said (`bag_told`, Look's `bag.news` until then) — nothing before it opens. */
+const bagTold = (content, state, field) => (!field.bag_told && petsOf(content, state).length >= 2 ? { bag_told: true } : {});
 
 /* The patch an action names: [field copy, patch, index], or a refusal. */
 function patchOf(state, content, args, w) {
@@ -993,18 +1074,27 @@ function expand(state, content, ctx, args, t, w) {
    verb's gains pass through (`tilt`). What spends 精力 lays it down when it runs out (`spent`). Through `moved` free of 体力: his 体力 is
    his work in the field; the 狰's verbs spend its 精力 (one pool for each of them), and they count as his coming (`last_act`).
    THE door its 性格 is found out at (`likedAfter`): the liked verb counted, its found line said once, its liked line after. */
-function withZheng(state, content, ctx, t, w, verb, act) {
-  const field = clone(fieldOf(content, state)), z = zhengTable(t), rec = zhengRec(field), nat = natureOf(content, t, z);
+function withZheng(state, content, ctx, t, w, verb, act, args = {}) {
+  const field = clone(fieldOf(content, state)), id = beastArg(content, t, state, field, args);
+  if (!id) return refuse('not-tamed', w.not_tamed ?? null, { beast: String(args.beast) });
+  if (verb === 'walk' && id !== outOf(content, t, state, field)) return refuse('not-out', w.not_out ?? null, { beast: id });
+  const z = tableFor(content, t, id), rec = petRec(t, field, id), nat = natureOf(content, t, z);
   if (asleepAt(z, rec, ctx.now)) return refuse('asleep', w.zheng_asleep ?? null);
-  const out = act(rec, z, zhengAt(content, state, field, ctx.now), field, nat);
+  const out = act(rec, z, petAt(content, state, field, ctx.now, id), field, nat, id);
   if (out.refused) return out.refused;
   const slept = out.rec.slept_at === ctx.now.toISOString() && rec.slept_at !== out.rec.slept_at;
   const liked = likedAfter(z, nat, rec, out.rec, verb === nat?.verb || (nat?.verb === 'sleep' && slept), ctx.now);
-  field.zheng = liked.rec;
+  putRec(t, field, id, liked.rec);
   const sep = state.lang === 'en' ? ' ' : '';
   const said = [out.say, liked.found ? pick(nat.line, state.lang) : liked.liked ? pick(nat.liked, state.lang) : null].filter(Boolean).join(sep);
   const result = { ...out.result, ...(slept ? { slept: true } : {}), ...(liked.liked ? { liked: true } : {}), ...(liked.found ? { found: { id: nat.id, name: pick(nat.name, state.lang) } } : {}) };
-  return moved(state, content, ctx, field, { ...result, say: slept && out.sleepy ? `${said}${w.fell_asleep ?? ''}` : said }, { free: true });
+  return moved(state, content, ctx, field, { ...result, ...(args.beast ? { beast: id } : {}), say: slept && out.sleepy ? `${said}${w.fell_asleep ?? ''}` : said }, { free: true });
+}
+/* The beast a verb names (`--beast=<id>`): one of his 灵宠 (petsOf), else null; none named: the one in the field. */
+function beastArg(content, t, state, field, args) {
+  if (args.beast == null || args.beast === '') return outOf(content, t, state, field);
+  const id = String(args.beast);
+  return petsOf(content, state).includes(id) ? id : null;
 }
 /* Its liked verb was done (`did`): counted once a sitting (`pet.sitting_hours` from `liked_at`) — a count that only rises, never a
    streak. `found`: this move found its nature out (the count reached `nature.found` now); `liked`: done and known (found now or before). */
@@ -1024,32 +1114,40 @@ function spent(full, rec, before, n, now) {
 const moodBy = (z, rec, now, d) => ({ ...rec, mood: clampTo(moodAt(z, rec, now) + d, 0, z.mood?.max ?? 0), mood_at: now.toISOString() });
 const bodyBy = (z, rec, d) => ({ ...rec, body: clampTo(rec.body + d, 0, z.body?.max ?? 0) });
 const bondBy = (z, rec, d) => ({ ...rec, bond: clampTo(rec.bond + d, 0, z.bond?.max ?? 0) });
-/* The 层 said after exp came in (feed, cultivate): grown, held by a limit, or `plain`. */
-const grewSay = (w, before, after, plain) => (after.L > before.L ? fill(w.fed_up, { layer: after.layer }) : after.next?.blocked ? w[`fed_${after.next.blocked}`] : plain);
+/* The 层 said after exp came in (feed, cultivate): grown, held by a limit, or `plain`. `named`: the beast's name in the line (namedVars). */
+const grewSay = (w, before, after, plain, named) => (after.L > before.L ? fill(w.fed_up, { ...named, layer: after.layer }) : after.next?.blocked ? fill(w[`fed_${after.next.blocked}`], named) : plain);
 
 /* Feed the 狰 from the basket: herbs of its root only (its 灵根; refused with the table's word, nothing written), or its treat. One 精力 a
    herb — `n` is cut to what it has. A root herb gives exp (held when its limit stops it, never lost) and 体魄; the treat gives 心情 and
    亲近 and a little exp. Works while it is tired (a lost fight), not while it sleeps. */
 function feed(state, content, ctx, args, t, w) {
-  if (args.yaodan && args.yaodan !== 'false') return crossLine(state, content, ctx, t, w);
+  if (args.yaodan && args.yaodan !== 'false') return crossLine(state, content, ctx, t, w, args);
   const id = String(args.id ?? ''), age = Number(args.age ?? 0), key = seedKey(id, age);
-  const have = held(fieldOf(content, state).basket, key), item = itemOf(content, id), z = zhengTable(t);
+  const field0 = fieldOf(content, state), have = held(field0.basket, key), item = itemOf(content, id), who = beastArg(content, t, state, field0, args);
+  if (!who) return refuse('not-tamed', w.not_tamed ?? null, { beast: String(args.beast) });
+  const z = tableFor(content, t, who);
   if (!item?.field || !(have > 0)) return refuse('none', w.none ?? null, { id, age });
   if (!eats(content, z, id)) return refuse('not-root', fill(w.zheng_root, { root: rootName(z, state.lang) }), { id, root: rootOf(z) });
-  return withZheng(state, content, ctx, t, w, 'feed', (rec, _z, before, field, nat) => {
+  return withZheng(state, content, ctx, t, w, 'feed', (rec, _z, before, field, nat, beast) => {
     const asked = args.n === 'all' ? have : Math.floor(Number(args.n ?? 1));
     const n = Math.min(have, before.energy.n, Number.isFinite(asked) && asked >= 1 ? asked : 1), treat = isTreat(z, id);
     const gain = herbExp(content, z, id, age) * n, g = tilt(z, nat, 'feed', { mood: treat ? (z.treat?.mood ?? 0) * n : 0 });
     let next = spent(before.energy.max, { ...rec, exp: rec.exp + gain }, before.energy.n, n, ctx.now);
     next = treat ? bondBy(z, moodBy(z, next, ctx.now, g.mood), (z.treat?.bond ?? 0) * n) : bodyBy(z, next, (z.body?.feed ?? 0) * n);
     take(field.basket, key, n);
-    const after = zhengAt(content, state, { ...field, zheng: next }, ctx.now), name = itemName(item, state, state.lang) ?? id;
+    const after = afterRec(content, state, t, field, beast, next, ctx.now), name = itemName(item, state, state.lang) ?? id, named = namedVars(content, beast, state.lang);
     return {
       rec: next, sleepy: true,
       result: { fed: { id, name, age, n, exp: gain, from: before.L, to: after.L, ...(treat ? { treat: true } : {}) } },
-      say: grewSay(w, before, after, fill(treat ? w.fed_treat : w.fed, { name, n })),
+      say: grewSay(w, before, after, fill(treat ? w.fed_treat : w.fed, { ...named, name, n }), named),
     };
-  });
+  }, args);
+}
+/* A beast's read with `rec` as its record (a verb's "after"): the field copy is not written. */
+function afterRec(content, state, t, field, id, rec, now) {
+  const f = { ...field };
+  putRec(t, f, id, rec);
+  return petAt(content, state, f, now, id);
 }
 /* Its root as the table names it in his language (zh 火; en from wuxing.js's spelling). */
 const rootName = (z, lang) => (lang === 'zh' ? rootOf(z) : ELEMENT[rootOf(z)] ?? rootOf(z));
@@ -1063,7 +1161,7 @@ function stroke(state, content, ctx, args, t, w) {
     const g = tilt(z, nat, 'pet', { bond: fresh ? z.bond?.sitting ?? 0 : 0 });
     const next = bondBy(z, moodBy(z, { ...rec, pet_n: fresh ? 1 : rec.pet_n + 1, pet_at: fresh ? iso : rec.pet_at }, ctx.now, z.mood?.pet ?? 0), g.bond);
     return { rec: next, result: { petted: { bond: g.bond } }, say: w.petted };
-  });
+  }, args);
 }
 
 /* 散步: one 精力 — 体魄 and 心情 up. */
@@ -1072,20 +1170,20 @@ function stroll(state, content, ctx, args, t, w) {
     const g = tilt(z, nat, 'walk', { mood: z.mood?.walk ?? 0 });
     const next = moodBy(z, bodyBy(z, spent(before.energy.max, rec, before.energy.n, 1, ctx.now), z.body?.walk ?? 0), ctx.now, g.mood);
     return { rec: next, sleepy: true, result: { walked: { body: z.body?.walk ?? 0 } }, say: w.walked };
-  });
+  }, args);
 }
 
 /* 修行: all its 精力, into 修为 — `cultivate.per_jingli` a point, × what 心情 does (moodMult); then it sleeps (and wakes refilled). The exp
    is held at a limit as a herb's is. */
 function cultivate(state, content, ctx, args, t, w) {
-  return withZheng(state, content, ctx, t, w, 'cultivate', (rec, z, before) => {
+  return withZheng(state, content, ctx, t, w, 'cultivate', (rec, z, before, field, _nat, beast) => {
     const e = before.energy.n;
     if (e < 1) return { refused: refuse('no-energy', w.zheng_asleep ?? null) };
     const gain = Math.max(1, Math.round(e * (z.cultivate?.per_jingli ?? 0) * moodMult(z, before.mood.n)));
     const next = spent(before.energy.max, { ...rec, exp: rec.exp + gain }, e, e, ctx.now);
-    const after = zhengAt(content, state, { ...fieldOf(content, state), zheng: next }, ctx.now);
-    return { rec: next, result: { cultivated: { exp: gain, jingli: e, from: before.L, to: after.L } }, say: grewSay(w, before, after, fill(w.cultivated, { exp: gain })) };
-  });
+    const after = afterRec(content, state, t, field, beast, next, ctx.now), named = namedVars(content, beast, state.lang);
+    return { rec: next, result: { cultivated: { exp: gain, jingli: e, from: before.L, to: after.L } }, say: grewSay(w, before, after, fill(w.cultivated, { ...named, exp: gain }), named) };
+  }, args);
 }
 
 /* 睡觉: it lies down now and wakes refilled. Refused when its 精力 is full (it is not sleepy). */
@@ -1094,7 +1192,7 @@ function lieDown(state, content, ctx, args, t, w) {
     if (before.energy.n >= before.energy.max) return { refused: refuse('not-sleepy', w.not_sleepy ?? null) };
     const iso = ctx.now.toISOString();
     return { rec: { ...rec, energy: before.energy.max, energy_at: iso, slept_at: iso }, result: { slept: true }, say: w.slept };
-  });
+  }, args);
 }
 
 /* 训练: one skill it has learned drills — `train.points` × what 心情 does (moodMult, as 修行) into its 熟练, `train.jingli` 精力 spent and
@@ -1118,33 +1216,50 @@ function train(state, content, ctx, args, t, w) {
       result: { trained: { skill: id, name: s.name, pts: gain, from: s.lv, to: lv } },
       say: lv > s.lv ? fill(w.trained_up, { name: s.name, lv }) : fill(w.trained, { name: s.name, n: gain }),
     };
-  });
+  }, args);
 }
 
 /* The skills it carries into 斗法 (`--skills=a,b`, his order): learned ones only, no more than its slots, at least one. A choice, not a
    drill: no 精力, and it may be made while it sleeps. The next fight's door locks it (zhengDeal → the card's lift). */
 function carry(state, content, ctx, args, t, w) {
-  const field = clone(fieldOf(content, state)), z = zhengAt(content, state, field, ctx.now);
+  const field = clone(fieldOf(content, state)), who = beastArg(content, t, state, field, args);
+  if (!who) return refuse('not-tamed', w.not_tamed ?? null, { beast: String(args.beast) });
+  const z = petAt(content, state, field, ctx.now, who);
   const ids = String(args.skills ?? '').split(',').map(x => x.trim()).filter(Boolean).filter((x, i, a) => a.indexOf(x) === i);
   if (!ids.length) return refuse('carry-none', w.carry_none ?? null);
   const bad = ids.find(id => !z.skills.some(s => s.id === id && s.learned));
   if (bad) return refuse('not-learned', w.no_skill ?? null, { skill: bad });
   if (ids.length > z.slots) return refuse('carry-many', fill(w.carry_many, { n: z.slots }), { slots: z.slots });
-  field.zheng = { ...zhengRec(field), carry: ids };
+  putRec(t, field, who, { ...petRec(t, field, who), carry: ids });
   const names = ids.map(id => z.skills.find(s => s.id === id).name).join(state.lang === 'en' ? ', ' : '、');
   return moved(state, content, ctx, field, { carried: ids, say: fill(w.carried, { names }) }, { free: true });
+}
+
+/* `out --beast=<id>`: that 灵宠 goes into the field, the one there back into the 灵兽袋 (design-lingchong § 11: one in the field at a time).
+   Only a beast with painted field frames (lingtian.json `field_beasts`) — today only the 狰, so the bag offers it to none other. A choice,
+   not a move of work: no 体力, no 精力, and it may be made while either sleeps; it counts as his coming. */
+function goOut(state, content, ctx, args, t, w) {
+  const field = clone(fieldOf(content, state)), id = String(args.beast ?? '');
+  if (!petsOf(content, state).includes(id)) return refuse('not-tamed', w.not_tamed ?? null, { beast: id });
+  if (!walksField(t, id)) return refuse('no-field-art', fill(w.no_field_art, namedVars(content, id, state.lang)), { beast: id });
+  if (id === outOf(content, t, state, field)) return refuse('already-out', fill(w.already_out, namedVars(content, id, state.lang)), { beast: id });
+  if (id === firstBeast(t)) delete field.out; else field.out = id;
+  return moved(state, content, ctx, field, { out: id, say: fill(w.went_out, namedVars(content, id, state.lang)) }, { free: true });
 }
 
 /* `feed --yaodan`: the 妖丹 the realm line asks for, from the bag, once the 狰 stands at that line (zhengAt `gate`). It
    opens the line out of the realm — the next 层 are then limited by exp and his own 层 only. Like every verb with it, it waits while it
    sleeps; it spends no 精力 (a 妖丹 is no meal). */
-function crossLine(state, content, ctx, t, w) {
-  const field = clone(fieldOf(content, state)), z = zhengAt(content, state, field, ctx.now), gate = z.gate;
+function crossLine(state, content, ctx, t, w, args = {}) {
+  const field = clone(fieldOf(content, state)), who = beastArg(content, t, state, field, args);
+  if (!who) return refuse('not-tamed', w.not_tamed ?? null, { beast: String(args.beast) });
+  const z = petAt(content, state, field, ctx.now, who), gate = z.gate, named = namedVars(content, who, state.lang);
   if (z.asleep) return refuse('asleep', w.zheng_asleep ?? null);
-  if (!gate) return refuse('no-line', w.no_line ?? null);
+  if (!gate) return refuse('no-line', fill(w.no_line, named));
   if (!((state.bag ?? {})[gate.item] > 0)) return refuse('no-yaodan', fill(w.no_yaodan, { name: gate.name }), { item: gate.item });
-  field.zheng = { ...zhengRec(field), yaodan: zhengRec(field).yaodan + 1 };
-  const out = moved(state, content, ctx, field, { passed: { item: gate.item, name: gate.name }, say: fill(w.passed, { name: gate.name }) }, { free: true });
+  const rec = petRec(t, field, who);
+  putRec(t, field, who, { ...rec, yaodan: rec.yaodan + 1 });
+  const out = moved(state, content, ctx, field, { passed: { item: gate.item, name: gate.name }, ...(args.beast ? { beast: who } : {}), say: fill(w.passed, { ...named, name: gate.name }) }, { free: true });
   take(out.state.bag, gate.item);
   return out;
 }

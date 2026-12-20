@@ -55,8 +55,10 @@ const HUGE = 1e9;
 test('the table: favourite and 妖丹 are items, stages ascend from layer 1, cap rule is +3, numbers derived', () => {
   assert.deepEqual(lint(content), []);
   const items = new Map(content.items.items.map(i => [i.id, i]));
-  assert.ok(items.get(Z.favourite)?.field, 'the favourite is a field herb');
-  assert.equal(Z.favourite, T.first.seeds[0].id, 'the 萝卜 that tamed it');
+  const likes = content.creatures.creatures.find(c => c.id === Z.beast).likes; // its treat: what tamed it (rules/lingtian.mjs tableFor)
+  assert.ok(items.get(likes)?.field, 'the favourite is a field herb');
+  assert.equal(likes, T.first.seeds[0].id, 'the 萝卜 that tamed it');
+  assert.equal(Z.favourite, undefined, 'the treat is the beast row\'s `likes`, written once');
   for (const id of Z.gate.items) assert.ok(items.get(id), `${id} is an item`);
   assert.equal(Z.cap_over, 3, 'Hanli 2026-12-14: never more than three 层 above the player');
   assert.equal(Z.stages[0].from, 1);
@@ -158,7 +160,7 @@ test('the cap: never above his 层 + 3, however much it has eaten; the exp is he
   // feeding at the cap still works: the exp goes in, and the say tells it is kept
   const full = at(3, HUGE, { lingtian: { ...held.lingtian, basket: { 'luobo:0': 1 } } });
   const out = must(full, { action: 'feed', id: 'luobo' });
-  assert.equal(out.result.say, Z && T.words.zh.fed_cap);
+  assert.equal(out.result.say, T.words.zh.fed_cap.replace('{beast}', '狰'));
   assert.equal(out.result.lingtian.zheng.L, 6);
   assert.equal(out.state.lingtian.zheng.exp, HUGE + out.result.fed.exp, 'nothing lost');
   // it follows his own ladder: the realm too (筑基 is level 10)

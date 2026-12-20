@@ -20,4 +20,6 @@
 
 **`lingtian.zheng.nature`** is the 狰's 性格 once the player has found it out in the field (null before — never name it then): `name` and `about` in words. It may colour a line when the 狰 comes up, in your own words — never a number, never a reason for anything.
 
+**`lingtian.bag`** (only once he has tamed a second beast) is the 灵兽袋: every beast he raises (`beasts`, the 狰 first; `out` the one in the field). The player raises them on the field's page; you may mention one by `name` in passing — never its numbers, never a chore.
+
 **`weather`** is the day's sky where the player lives (`where`, `kind`: clear · cloudy · fog · rain · snow · storm; `source` `city` — their own city — or `season`, 蒙山's). With `new`, say it once, one line inside the world — 「石坳村也下雪了」, a leaky roof dripping, 小狰 sulking at the snow — then go on. It never changes a number; never make it a reason for anything. `source` `story` is the scene's own sky from the book — not news: say nothing of the weather then.

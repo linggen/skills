@@ -81,7 +81,10 @@ test('the 狰: it eats its root\'s herbs only — a fifth of the field\'s kinds 
   assert.equal(Z.exp.age_mult, K.age.mult);
   assert.equal(Z.exp.favourite_mult, undefined, 'the favourite is a treat now: `treat.exp_share`, not a multiplier on the climb');
   const need = L => Array.from({ length: L - 1 }, (_, k) => Z.need.base + Z.need.per_layer * k).reduce((a, b) => a + b, 0);
-  const field = content.items.items.filter(i => i.field), share = field.filter(i => i.field.wx === Z.root).length / field.length;
+  // Every 灵宠's climb (design-lingchong § 11: one table): the field holds as many kinds of each root, so the share is one for every root.
+  const field = content.items.items.filter(i => i.field), shares = ['金', '木', '水', '火', '土'].map(r => field.filter(i => i.field.wx === r).length / field.length);
+  assert.ok(shares.every(x => x === shares[0]), `every root holds as many of the field's kinds: ${shares}`);
+  const share = shares[0];
   assert.ok(Math.abs(share - 0.2) < 0.01, `the root's share of the field's kinds: ${share}`);
   const cycles = 24 / (D.hours[0] + K.visit.hours), herbsDay = K.zheng.ref_patches * cycles * share;
   const herbDay = herbsDay * Z.exp.per_ceng * Z.exp.age_mult ** T.ages.cap_by_realm[0];

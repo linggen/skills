@@ -48,13 +48,15 @@ const sown = (c, s, at = START, patches = [0, 1, 2]) => patches.reduce((x, i) =>
 const slowField = (c, who) => ['0', '1'].reduce((x, i) => move(c, x, START, { action: 'plant', patch: Number(i), id: 'jinxianlian' }),
   save(who, { step: 9, lingtian: { ...firstField(T), seeds: { 'jinxianlian:0': 2, 'luobo:0': 3 } } }));
 const DAWN1 = hours(21), DAWN2 = hours(45), DAWN3 = hours(69);
+/* A line of the table as said of the 狰 (the field's beast: `{beast}` · `{Beast}`, rules/lingtian.mjs namedVars). */
+const named = (lang, k) => T.words[lang][k]?.replace('{beast}', lang === 'en' ? 'the zheng' : '狰').replace('{Beast}', 'The zheng');
 
 test('the table: night knobs are derived numbers; every night say is in both languages, ≤ 20 words, and none speaks as 银月', () => {
   for (const k of ['dawn_hour', 'tend_after', 'eat_max_age']) assert.ok(Number.isFinite(N[k]), `${k} is derived (master.lingtian)`);
   assert.ok(N.zheng_acts.length >= 2);
   const keys = ['harvested_bitten', 'night_grew', 'night_bugs', 'night_ate', 'night_tended', 'night_spring', ...N.zheng_acts.map(a => `night_zheng_${a}`), 'night_zheng_bristle'];
   for (const lang of ['zh', 'en']) for (const k of keys) {
-    const say = T.words[lang][k];
+    const say = named(lang, k);
     assert.ok(say, `${lang}.${k}`);
     const n = lang === 'en' ? say.split(/\s+/).length : [...say].length;
     assert.ok(n <= 20, `${lang}.${k}: ${say}`);
@@ -243,12 +245,12 @@ test('a bitten patch gives one herb fewer at its next harvest — the seed still
 test('the 狰: it bristles when she came, otherwise does one of the table\'s acts — a fact, with the card\'s say', () => {
   const came = look(NOBUGS, sown(NOBUGS, save(ASLEEP)), hours(22)).night;
   assert.equal(came.zheng.act, 'bristle');
-  assert.ok(came.says.includes(T.words.zh.night_zheng_bristle));
+  assert.ok(came.says.includes(named('zh', 'night_zheng_bristle')));
   const alone = look(NOBUGS, sown(NOBUGS, save(NOHER)), hours(22)).night;
   assert.ok(N.zheng_acts.includes(alone.zheng.act));
-  assert.ok(alone.says.includes(T.words.zh[`night_zheng_${alone.zheng.act}`]));
+  assert.ok(alone.says.includes(named('zh', `night_zheng_${alone.zheng.act}`)));
   const en = look(NOBUGS, { ...sown(NOBUGS, save(ASLEEP)), lang: 'en' }, hours(22)).night;
-  assert.ok(en.says.every(x => /^[\x20-\x7e’]+$/.test(x) || true) && en.says.includes(T.words.en.night_zheng_bristle));
+  assert.ok(en.says.every(x => /^[\x20-\x7e’]+$/.test(x) || true) && en.says.includes(named('en', 'night_zheng_bristle')));
 });
 
 test('she is not here when she has not joined him, or is on a line she does not live on: only what the field did', () => {

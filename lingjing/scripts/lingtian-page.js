@@ -3,7 +3,7 @@
 // 昨夜 card (step 12's page half). lingjing.js makes one with its own helpers (`createField`) and routes to it in three places: the
 // draw, the icon's tap and 银月's line (`herSaid`). The drawing is lingtian.js; the 狰's walking is lingtian-zheng.js.
 // The field's countdowns are not here: nothing in this file reads `left_min`, `ripe_at` or `work.next_at`.
-import { fieldHtml, fieldArt, herbSrc, patchNeed, riseSealHtml, spotsOf, zhengArt } from './lingtian.js';
+import { fieldHtml, fieldArt, herbSrc, patchNeed, riseSealHtml, sheetBeast, spotsOf, zhengArt } from './lingtian.js';
 import { createZheng } from './lingtian-zheng.js';
 
 const TOAST_MS = 3200;
@@ -116,6 +116,11 @@ export function createField(d) {
     setTimeout(() => { el.remove(); if (seal === el) seal = null; }, SEAL_MS);
   }
   const keyOf = (k) => { const [id, age] = String(k).split(':'); return { id, age: Number(age) }; };
+  /* The beast a sheet's verbs are for (灵兽袋, design-lingchong § 11): the bag beast whose sheet is up — `{ beast }` for the rules — or
+     none (the 狰's sheet, the field's tap: the rules take the one in the field). `here`: that beast is the one walking the field, so its
+     motion plays on the scene; a beast in the bag has none. */
+  const who = () => (ui.sheet?.id ? { beast: ui.sheet.id } : {});
+  const here = () => !ui.sheet?.id || ui.sheet.id === lt()?.bag?.out;
 
   async function act(kind, i) {
     ui.sel = null;
@@ -136,7 +141,7 @@ export function createField(d) {
     paint();
   }
   async function feed(el) {
-    const { id, age } = keyOf(el.dataset.ltFeed), r = await run('feed', { id, age, n: 1 }, (x) => zheng.eat(Boolean(x.slept), Boolean(x.liked)));
+    const { id, age } = keyOf(el.dataset.ltFeed), r = await run('feed', { ...who(), id, age, n: 1 }, here() ? (x) => zheng.eat(Boolean(x.slept), Boolean(x.liked)) : null);
     if (ui.sheet) ui.sheetNote = r.ok ? r.say ?? null : d.refusal(r);
     paint();
   }
@@ -151,9 +156,9 @@ export function createField(d) {
   };
   const AWAY = new Set(['walk', 'cultivate', 'sleep']);
   async function zhengAct(verb) {
-    if (verb === 'feed') { ui.sheet = { kind: 'zheng', feed: !ui.sheet?.feed }; ui.sheetNote = null; return paint(); }
-    const r = await run(verb, {}, MOTION[verb]);
-    if (r.ok && AWAY.has(verb)) { ui.sheet = null; ui.sheetNote = null; }
+    if (verb === 'feed') { ui.sheet = { ...ui.sheet, kind: 'zheng', feed: !ui.sheet?.feed }; ui.sheetNote = null; return paint(); }
+    const field = here(), r = await run(verb, who(), field ? MOTION[verb] : null);
+    if (r.ok && field && AWAY.has(verb)) { ui.sheet = null; ui.sheetNote = null; }
     else if (ui.sheet) ui.sheetNote = r.ok ? r.say ?? null : d.refusal(r);
     paint();
   }
@@ -165,14 +170,14 @@ export function createField(d) {
   }
   /* 训练 · 带上 (灵宠 P2): a skill drilled (its motion only on a drill taken), or the carried set changed — the rules' answer is the note. */
   async function trainSkill(el) {
-    const r = await run('train', { skill: el.dataset.ltTrain }, (x) => zheng.drill(Boolean(x.slept), Boolean(x.liked)));
+    const r = await run('train', { ...who(), skill: el.dataset.ltTrain }, here() ? (x) => zheng.drill(Boolean(x.slept), Boolean(x.liked)) : null);
     if (ui.sheet) ui.sheetNote = r.ok ? r.say ?? null : d.refusal(r);
     paint();
   }
   async function carrySkill(el) {
-    const id = el.dataset.ltCarry, now = lt()?.zheng?.carry ?? [];
+    const id = el.dataset.ltCarry, now = sheetBeast(lt(), ui)?.carry ?? [];
     const next = now.includes(id) ? now.filter((x) => x !== id) : [...now, id];
-    const r = await run('carry', { skills: next.join(',') });
+    const r = await run('carry', { ...who(), skills: next.join(',') });
     if (ui.sheet) ui.sheetNote = r.ok ? r.say ?? null : d.refusal(r);
     paint();
   }
@@ -182,8 +187,15 @@ export function createField(d) {
     paint();
   }
   async function yaodan() {
-    const r = await run('feed', { yaodan: 'true' });
+    const r = await run('feed', { ...who(), yaodan: 'true' });
     if (ui.sheet) ui.sheetNote = r.ok ? r.say ?? null : d.refusal(r); // a breakthrough put the sheet away (risen)
+    paint();
+  }
+  /* 灵兽袋: a beast's sheet opens from the bag (its verbs then name it), and one with field frames goes into the field. */
+  function openBeast(el) { ui.sheet = { kind: 'zheng', id: el.dataset.ltBeast }; ui.sheetNote = null; ui.sel = null; paint(); }
+  async function goOut(el) {
+    const r = await run('out', { beast: el.dataset.ltOut });
+    ui.sheetNote = r.ok ? r.say ?? null : d.refusal(r);
     paint();
   }
   /* The 饭桶's field pot: herbs of the basket, exactly three (fantong.json max_in, 三味入炉), fired through the 饭桶's own verb (`fantong feed --from=field`). */
@@ -229,6 +241,8 @@ export function createField(d) {
     ['[data-lt-zact]', (el) => zhengAct(el.dataset.ltZact)],
     ['[data-lt-train]', trainSkill],
     ['[data-lt-carry]', carrySkill],
+    ['[data-lt-beast]', openBeast],
+    ['[data-lt-out]', goOut],
     ['.lt-z', tapZheng],
     ['[data-lt-scene]', () => { if (ui.sel != null) { ui.sel = null; paint(); } }],
   ];

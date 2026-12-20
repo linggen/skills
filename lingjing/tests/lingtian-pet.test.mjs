@@ -42,14 +42,18 @@ const at = (zheng = {}, basket = {}, lang = 'zh') => ({
 });
 const zOf = (s, now = START) => zhengNow(content, s, now);
 const wx = id => content.items.items.find(i => i.id === id)?.field?.wx;
+/* The 狰's 灵根 and treat: its creatures.json row's `root` (as the 五行 is written) and `likes`. */
+const ZROW = content.creatures.creatures.find(c => c.id === Z.beast);
+const ZROOT = { metal: '金', wood: '木', water: '水', fire: '火', earth: '土' }[ZROW.root], FAV = ZROW.likes;
 
 test('its 灵根 is data, one 五行, the same as its card\'s element; the treat is the 萝卜 that tamed it', () => {
   const card = content.cards.cards.find(c => c.id === 'zheng'), EL = { 金: 'metal', 木: 'wood', 水: 'water', 火: 'fire', 土: 'earth' };
-  assert.equal(Z.root, '火');
-  assert.equal(EL[Z.root], card.element, 'lingtian.json zheng.root and cards.json zheng.element agree');
+  assert.equal(ZROOT, '火');
+  assert.equal(EL[ZROOT], card.element, 'creatures.json zheng.root and cards.json zheng.element agree');
+  assert.equal(Z.root, undefined, 'its root is its creatures.json row\'s, written once (rules/lingtian.mjs tableFor)');
   for (const st of Z.stages) assert.equal(content.cards.cards.find(c => c.id === st.card).element, card.element, `${st.card}: one root at every stage`);
-  assert.equal(Z.favourite, 'luobo');
-  assert.notEqual(wx('luobo'), Z.root, 'the treat is not of its root — the exception is the treat\'s, nowhere else');
+  assert.equal(FAV, 'luobo');
+  assert.notEqual(wx('luobo'), ZROOT, 'the treat is not of its root — the exception is the treat\'s, nowhere else');
   assert.deepEqual(zOf(at()).root, { wx: '火', el: 'fire' });
 });
 
@@ -60,7 +64,7 @@ test('feeding refuses a herb of another root, with the table\'s word, and takes 
   assert.equal(no.refused, 'not-root');
   assert.equal(no.say, '它只认火属性的灵草。');
   assert.equal(refused({ ...s, lang: 'en' }, { action: 'feed', id: 'jiucai' }).say, 'It eats only fire herbs.');
-  for (const other of content.items.items.filter(i => i.field && i.field.wx !== Z.root && i.id !== Z.favourite)) {
+  for (const other of content.items.items.filter(i => i.field && i.field.wx !== ZROOT && i.id !== FAV)) {
     assert.equal(refused(at({}, { [`${other.id}:0`]: 1 }), { action: 'feed', id: other.id }).refused, 'not-root', other.id);
   }
   const treat = must(s, { action: 'feed', id: 'luobo' });
@@ -187,7 +191,7 @@ test('asleep is not tired: a sleeping 狰 is still dealt into a fight', () => {
 test('every new say is one glanceable line (≤ 20 words), in both languages', () => {
   for (const lang of ['zh', 'en']) {
     for (const key of ['zheng_root', 'zheng_asleep', 'fell_asleep', 'fed_treat', 'petted', 'pet_enough', 'walked', 'cultivated', 'slept', 'not_sleepy']) {
-      const text = T.words[lang][key];
+      const text = T.words[lang][key]?.replace('{beast}', '狰').replace('{Beast}', 'The zheng'); // said of the 狰
       assert.ok(text, `${lang}.${key}`);
       assert.ok((lang === 'en' ? text.trim().split(/\s+/).length : [...text].length) <= 20, `${lang}.${key}: ${text}`);
     }

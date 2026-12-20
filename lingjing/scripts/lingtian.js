@@ -32,6 +32,7 @@ const WORDS = {
     zacts: { feed: '喂食', pet: '抚触', walk: '散步', cultivate: '修行', sleep: '睡觉' },
     skills: '技能', slots: (n, m) => `带入斗法 ${n}/${m}`, train: '训练', take: '带上', taken: '带着', lv: (l, m) => `熟练 ${l}/${m}`, learnAt: (l) => `${l}学会`,
     feedNone: (r, h) => `篓里没有${r}属灵草。${h ? `种子铺有${h}。` : ''}`, rise: '突破', riseName: (stage, layer) => `狰 · ${stage ? `${stage} · ` : ''}${layer}`,
+    bag: '灵兽袋', tend: '照看', goOut: '放到田里', inField: '在田里', feedIt: '喂',
   },
   en: {
     title: 'Field', close: 'Close', soil: (s) => `${s} bed`, empty: 'Empty. Neighbours feed each other; it grows faster.', plant: 'Plant', noSeed: 'No seeds',
@@ -46,6 +47,7 @@ const WORDS = {
     zacts: { feed: 'Feed', pet: 'Stroke', walk: 'Walk', cultivate: 'Cultivate', sleep: 'Sleep' },
     skills: 'Skills', slots: (n, m) => `Into fights ${n}/${m}`, train: 'Train', take: 'Take', taken: 'Taken', lv: (l, m) => `Practice ${l}/${m}`, learnAt: (l) => `Learned at ${l}`,
     feedNone: (r, h) => `No ${r} herbs in the basket.${h ? ` The seed shelf has ${h}.` : ''}`, rise: 'Breakthrough', riseName: (stage, layer) => `Zheng · ${stage ? `${stage} · ` : ''}${layer}`,
+    bag: 'Beast pouch', tend: 'Tend', goOut: 'Into the field', inField: 'In the field', feedIt: 'Feed',
   },
 };
 export const wordsOf = (lang) => WORDS[lang] ?? WORDS.zh;
@@ -189,9 +191,20 @@ function sideHtml(ctx, lt) {
   return `<ul class="lt-todo">${todo}</ul>`
     + `<button type="button" class="lt-card lt-c-zheng" data-lt-sheet="zheng"><img src="${esc(zhengArt(ctx, 'sit1'))}" alt=""><span><b>${esc(w.zheng)}</b> ${esc(z.stage?.name ?? '')} · ${esc(z.layer)}</span>`
     + `<span class="lt-bar"><i style="width:${Math.min(100, Math.round(100 * z.exp / Math.max(1, z.next?.exp ?? 1)))}%"></i></span></button>`
+    + bagCardHtml(ctx, lt)
     + `<button type="button" class="lt-card lt-c-basket" data-lt-sheet="basket"><b>${esc(w.basket)}</b> ${held}<span class="lt-minis">${lt.basket.map((b) => miniHtml(ctx, b)).join('')}</span></button>`
     + `<div class="lt-card lt-c-seeds"><b>${esc(w.seeds)}</b> ${lt.seeds.reduce((n, s) => n + s.n, 0)}<span class="lt-minis">${lt.seeds.map((s) => miniHtml(ctx, s)).join('')}</span></div>`
     + bedsHtml(ctx, lt);
+}
+
+/* The 灵兽袋's card (Look's `bag`, from the second 灵宠 on — none before): each beast's card picture, and the rules' line that he has it
+   (`news`) until a move stamps it said. */
+const beastSrc = (ctx, b) => `${ctx.artBase}${b.art ?? ''}`;
+function bagCardHtml(ctx, lt) {
+  const bag = lt.bag, w = wordsOf(ctx.lang);
+  if (!bag) return '';
+  const minis = bag.beasts.map((b) => `<img src="${esc(beastSrc(ctx, b))}" alt="${esc(b.name)}" title="${esc(b.name)}">`).join('');
+  return `<button type="button" class="lt-card lt-c-bag" data-lt-sheet="bag"><b>${esc(w.bag)}</b> ${bag.beasts.length}<span class="lt-bagminis">${minis}</span>${bag.news ? `<small class="lt-bagnews">${esc(bag.news)}</small>` : ''}</button>`;
 }
 
 const sheetHead = (title, w) => `<div class="lt-sh-head"><h3>${esc(title)}</h3>${closeX('zh', 'data-lt-sheet-close', w.close)}</div>`;
@@ -250,7 +263,7 @@ const natureRow = (w, z) => (z.nature ? `<span>${esc(w.nature)}</span><span clas
 /* The feed list (喂食): only the basket's herbs it eats (`eats`: its root and its treat; rules/lingtian.mjs decides). None: one line
    pointing at the shelf's first herb of its root (艾草 for the 火 狰, 层 1). */
 function feedList(ctx, lt, w, z) {
-  const feeds = lt.basket.filter((b) => b.eats).map((b) => `<button type="button" class="lt-feedbtn" data-lt-feed="${esc(stackKey(b))}">${herbImg(ctx, b)}${esc(b.name)} <em>${esc(b.age_name ?? '')}</em> ${esc(w.herbN(b.n))}<small>+${esc(b.exp)}</small></button>`).join('');
+  const feeds = (z.feeds ?? lt.basket.filter((b) => b.eats)).map((b) => `<button type="button" class="lt-feedbtn" data-lt-feed="${esc(stackKey(b))}">${herbImg(ctx, b)}${esc(b.name)} <em>${esc(b.age_name ?? '')}</em> ${esc(w.herbN(b.n))}<small>+${esc(b.exp)}</small></button>`).join('');
   if (feeds) return `<div class="lt-feeds">${feeds}</div>`;
   const root = ctx.lang === 'en' ? z.root?.el ?? '' : z.root?.wx ?? '', shelf = (lt.shelf ?? []).find((h) => h.wx === z.root?.wx);
   return `<p class="lt-empty">${esc(w.feedNone(root, shelf?.name ?? ''))}</p>`;
@@ -282,17 +295,34 @@ function skillsHtml(ctx, w, z) {
    (`ui.sheet.feed`). The card is drawn by the page's own card face when the rules name one (`zheng.card`, step 8); until then its
    painted cub stands in a frame. */
 function zhengSheet(ctx, lt, ui) {
-  const w = wordsOf(ctx.lang), z = lt.zheng;
+  const w = wordsOf(ctx.lang), z = sheetBeast(lt, ui);
+  if (!z) return '';
   // The face as a fight would deal it: its 层 lift and the skills it carries (Look's `zheng.lift`, battle-card.js reads it as the fight does).
-  const id = z.card?.card ?? z.card, face = (z.card && ctx.cardFace?.(id, z.lift ? { [id]: z.lift } : null)) || `<div class="lt-cardfb"><img src="${esc(zhengArt(ctx, 'card-you'))}" alt=""><b>${esc(z.stage?.name ?? '')}</b></div>`;
+  // A beast of the 灵兽袋 has no field card: its own card picture (its creatures.json `art`, Look's `bag.beasts[].art`).
+  const id = z.card?.card ?? z.card, own = z.art ? `<img src="${esc(beastSrc(ctx, z))}" alt="">` : `<img src="${esc(zhengArt(ctx, 'card-you'))}" alt="">`;
+  const face = (z.card && ctx.cardFace?.(id, z.lift ? { [id]: z.lift } : null)) || `<div class="lt-cardfb">${own}<b>${esc(z.stage?.name ?? z.name ?? '')}</b></div>`;
   const gate = z.gate ? `<button type="button" class="is-gold" data-lt-yaodan>${esc(w.passGate)} · ${esc(w.gate(z.gate.name))}</button>` : '';
   const note = ui.sheetNote ? `<p class="lt-note" role="status">${esc(ui.sheetNote)}</p>` : '';
-  const acts = ZHENG_ACTS.map((a) => `<button type="button" data-lt-zact="${a}"${a === 'feed' && ui.sheet.feed ? ' class="is-on" aria-expanded="true"' : ''}>${esc(w.zacts[a])}</button>`).join('');
+  const acts = (z.acts ?? ZHENG_ACTS).map((a) => `<button type="button" data-lt-zact="${a}"${a === 'feed' && ui.sheet.feed ? ' class="is-on" aria-expanded="true"' : ''}>${esc(w.zacts[a])}</button>`).join('');
   const state = [w.cap(z.cap?.layer ?? ''), z.tired && w.tired, z.asleep && w.asleep].filter(Boolean).map(esc).join(' · ');
-  return `${sheetHead(w.zheng, w)}<div class="lt-zsheet"><div class="lt-zcard">${face}</div><div class="lt-zinfo"><div class="lt-zlayer"><b>${esc(z.layer)}</b> ${esc(z.stage?.name ?? '')}${z.root ? ` ${wxDot(z.root.wx)}` : ''}</div>`
+  return `${sheetHead(z.name ?? w.zheng, w)}<div class="lt-zsheet"><div class="lt-zcard">${face}</div><div class="lt-zinfo"><div class="lt-zlayer"><b>${esc(z.layer)}</b> ${esc(z.stage?.name ?? '')}${z.root ? ` ${wxDot(z.root.wx)}` : ''}</div>`
     + `<div class="lt-zexp">${esc(w.exp)} ${esc(z.exp)}${z.next?.exp ? `/${esc(z.next.exp)}` : ''}${statBar(z.exp, z.next?.exp ?? 1)}</div>`
     + `<div class="lt-zcap">${state}</div>${zhengStats(w, z)}${gate}</div></div>${note}`
-    + `<div class="lt-zacts">${acts}</div>${ui.sheet.feed ? `<h4>${esc(w.feedZheng)}</h4>${feedList(ctx, lt, w, z)}` : ''}${skillsHtml(ctx, w, z)}`;
+    + `<div class="lt-zacts">${acts}</div>${ui.sheet.feed ? `<h4>${esc(z.id ? `${w.feedIt}${ctx.lang === 'en' ? ' ' : ''}${z.name}` : w.feedZheng)}</h4>${feedList(ctx, lt, w, z)}` : ''}${skillsHtml(ctx, w, z)}`;
+}
+
+/* Whose sheet is up: a beast of the 灵兽袋 (`ui.sheet.id`, its Look entry), else the 狰 (Look's `zheng`). */
+export const sheetBeast = (lt, ui) => (ui.sheet?.id ? lt.bag?.beasts?.find((b) => b.id === ui.sheet.id) ?? null : lt.zheng);
+
+/* The 灵兽袋 (Look's `bag`): every 灵宠, its card picture, 层 and 灵根, whether it is in the field; 照看 opens its sheet, and 放到田里 is
+   offered only where the rules say it walks the field and is not there (`walks`, `out`). Facts and labels only. */
+function bagSheet(ctx, lt, ui) {
+  const w = wordsOf(ctx.lang), bag = lt.bag;
+  if (!bag) return '';
+  const note = ui.sheetNote ? `<p class="lt-note" role="status">${esc(ui.sheetNote)}</p>` : '';
+  const rows = bag.beasts.map((b) => `<div class="lt-row lt-beast"><img class="lt-bpic" src="${esc(beastSrc(ctx, b))}" alt=""><span class="lt-rn"><b>${esc(b.name)}</b> ${b.root ? wxDot(b.root.wx) : ''} <em>${esc(b.layer)}</em>${b.out ? ` <small>${esc(w.inField)}</small>` : ''}${b.asleep ? ` <small>${esc(w.asleep)}</small>` : ''}</span>`
+    + `<span class="lt-rb"><button type="button" data-lt-beast="${esc(b.id)}">${esc(w.tend)}</button>${b.walks && !b.out ? `<button type="button" data-lt-out="${esc(b.id)}">${esc(w.goOut)}</button>` : ''}</span></div>`).join('');
+  return `${sheetHead(w.bag, w)}${note}${bag.news ? `<p class="lt-note">${esc(bag.news)}</p>` : ''}<div class="lt-rows">${rows}</div>`;
 }
 
 /* The breakthrough seal (design-lingchong § 5): the gold seal of his own 大成就 (lingjing.css `.feat`, the markup lingjing.js featNow
@@ -302,7 +332,7 @@ export function riseSealHtml(lang, z, stageNew) {
   return `<i class="rays"></i><div class="featbox"><b>${esc(w.rise)}</b><span>${esc(w.riseName(stageNew ? z.stage?.name : '', z.layer))}</span></div>`;
 }
 
-const SHEETS = { plant: plantSheet, basket: basketSheet, zheng: zhengSheet };
+const SHEETS = { plant: plantSheet, basket: basketSheet, zheng: zhengSheet, bag: bagSheet };
 function sheetHtml(ctx, lt, ui) {
   if (!ui.sheet || !SHEETS[ui.sheet.kind]) return '';
   return `<div class="lt-veil" data-lt-sheet-close></div><section class="lt-sheet" role="dialog" aria-modal="true">${SHEETS[ui.sheet.kind](ctx, lt, ui)}</section>`;

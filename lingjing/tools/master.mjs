@@ -231,11 +231,12 @@ export function lingtianOf(K, raw, { lingtian: T, fantong: F, cards, items }) {
   const mastery = Array.from({ length: K.mastery.steps }, (_, a) => Math.round(K.mastery.first * K.mastery.growth ** a));
   const land = Array.from({ length: T.land.more.length }, (_, k) => ({ level: K.land.from_level + k, minutes: Math.round(K.land.first_days * K.land.growth ** k * typical) }));
   const dayWaters = (T.first?.patches?.length ?? 0) * Math.round(DAY / (2 * hours[0])); // what the first patches ask of the 灵泉 a day for the player who comes twice
-  // The 狰's climb (灵宠, design-lingchong § 1–3): it eats only herbs of its 灵根 — the share of the field's kinds that are of that root
-  // (items.json, a fifth for one 五行 of five) — and 修行 gives the rest. The hourly player's day: `ref_patches` × cycles herbs harvested, the
-  // root's share of them fed (a 层-1 herb of the realm's oldest 年份 each); `herb_share` of the climb is theirs, so the climb is what
-  // `line_days` of them are worth over that share.
-  const fieldHerbs = (items ?? []).filter(i => i.field), rootShare = fieldHerbs.filter(i => i.field.wx === T.zheng.root).length / Math.max(1, fieldHerbs.length);
+  // The 狰's climb (灵宠, design-lingchong § 1–3) — every 灵宠's (§ 11: one table for all): it eats only herbs of its 灵根 — the share of
+  // the field's kinds that are of one root, the scarcest root's (items.json: ten of each 五行, a fifth) so no root climbs slower than this —
+  // and 修行 gives the rest. The hourly player's day: `ref_patches` × cycles herbs harvested, the root's share of them fed (a 层-1 herb of
+  // the realm's oldest 年份 each); `herb_share` of the climb is theirs, so the climb is what `line_days` of them are worth over that share.
+  const fieldHerbs = (items ?? []).filter(i => i.field), roots = [...new Set(fieldHerbs.map(i => i.field.wx))];
+  const rootShare = Math.min(...roots.map(r => fieldHerbs.filter(i => i.field.wx === r).length)) / Math.max(1, fieldHerbs.length);
   const herbsDay = K.zheng.ref_patches * cycles * rootShare, herb = K.zheng.exp_unit * A ** capAge;
   const toLine = K.zheng.line_days * herbsDay * herb / K.zheng.herb_share; // exp to climb 层 1 → 9 in `line_days`
   const ramp = K.zheng.ramp, base = Math.round(toLine / (LAYERS - 1 + ramp * ((LAYERS - 1) * (LAYERS - 2)) / 2));
