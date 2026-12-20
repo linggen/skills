@@ -43,8 +43,10 @@ const chores = [{ id: 'shifu-scan', app: 'apple-shifu', period: 'week', due: tru
 const ctx = (extra = {}) => ({ now: NOW, quests: [], ...extra });
 
 const SITUATIONS = {
-  'an errand offered at a beast\'s haunt': [{ ...open, place: 'sibei' }, ctx()],
-  'a market: the shelf, an authored errand, the day\'s notice': [{ ...open, place: 'pengcheng' }, ctx()],
+  // A beast's haunt and a market offered the day's 榜文 until D-7 retired it (2026-12-19); the 执事堂's walls offer the authored ones.
+  'a beast\'s haunt: its fight': [{ ...open, place: 'sibei' }, ctx()],
+  'a market: the shelf': [{ ...open, place: 'pengcheng' }, ctx()],
+  'errands offered on the 执事堂\'s walls': [{ ...open, place: 'zhishi' }, ctx()],
   'the cauldron waiting on cultivation, the 功课 in the book': [{ ...open, chapter: '03-qing', scene: '03-cauldron', place: 'penglai', ended: ['00-prologue', '01-ji', '02-yan'] }, ctx({ quests: chores })],
   'the search for her: the bell not bought': [{ ...open, place: 'sishui', companion: { called: true } }, ctx()],
   '丹田 empty': [{ ...open, place: 'sishui', stamina: 0, stamina_at: NOW.toISOString() }, ctx()],

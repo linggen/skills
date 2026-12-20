@@ -3,7 +3,9 @@
 // not reachable: 论道 is a `word` task, and a word task is hosted only while an errand in the book asks for it
 // (tasks.mjs hostedHere; design.md § 小游戏: "never a daily chore"). With no errand the door is shut at every step — `open`,
 // `turn`, and the page's `win` — so a 论道 win with no errand asking cannot happen, and no pay branch is added for it.
-// These tests pin that, and the pay the notice that asked for it makes today, so a change to either shows.
+// These tests pin that, and the pay the errand that asked for it makes today, so a change to either shows.
+// The errand was a market's 榜文 (`daily-…-trial-jixia`) until D-7 retired the 榜文 (2026-12-19); since then no errand of the
+// world asks for 论道 (稷下 is beyond 卷一's walls), so this file writes its own on the 榜文's terms: its `grant` (`labor` ls 6) and no `work`, as noticeOf built it.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadContent } from '../scripts/content.mjs';
@@ -16,7 +18,10 @@ process.env.TZ = 'America/Sao_Paulo';
 const content = beforeChapterOne(loadContent());
 const NOW = new Date('2026-09-11T12:00:00');
 const ctx = () => ({ now: NOW, quests: [] });
-const NOTICE = 'daily-20260911-trial-jixia';
+const NOTICE = 'ask-jixia';
+content.quests.push({ id: NOTICE, title: { zh: '去稷下：论道', en: 'At Jixia: a debate' }, thread: 'chore',
+  from: { place: 'linzi', who: { zh: '坊市', en: 'the market' } }, say: { zh: '稷下有人等着论道。', en: 'Someone at Jixia waits to debate.' },
+  done: { zh: '论过了。', en: 'Debated.' }, need: [{ kind: 'board', task: 'lundao', n: 1, at: 'jixia' }], grant: { table: 'labor', ls: 6 } });
 
 function must(fn, state, args) {
   const out = fn(state, content, ctx(), args);
