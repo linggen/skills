@@ -209,6 +209,7 @@ export async function walkField(c) {
       if (st.lingtian) st.lingtian.basket = { ...st.lingtian.basket, 'cheqiancao:0': 2 };
     });
     if (await reopen()) {
+      await look('field-bag-card');
       if (await press('[data-lt-sheet=bag]', '灵兽袋')) {
         await look('field-bag');
         if (await press('.lt-sheet [data-lt-beast="fuzhu"]', '照看 · 夫诸')) {

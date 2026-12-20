@@ -26,8 +26,8 @@ const STEPS = [
   [0, { action: 'pet' }],
   [0, { action: 'walk' }],
   [0, { action: 'carry', skills: 'tianshang,huoxi' }],
-  [0, { action: 'train', skill: 'jiaoci' }], // not learned yet: refused
-  [0, { action: 'train', skill: 'tianshang' }], // its last 精力: it lies down
+  [0, { action: 'train', skill: 'jiaoci' }], // its last 精力: it lies down
+  [0, { action: 'train', skill: 'tianshang' }], // asleep: refused
   [2, { action: 'pet' }], // asleep: refused
   [5, { action: 'look' }],
   [5, { action: 'cultivate' }],

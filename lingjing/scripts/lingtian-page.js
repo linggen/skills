@@ -46,7 +46,11 @@ export function createField(d) {
     host.hidden = !open;
     if (!open) { if (wasOpen) closed(); return; }
     mountParts(host);
-    if (!wasOpen) { wasOpen = true; zheng.start(1200); }
+    if (!wasOpen) {
+      wasOpen = true; zheng.start(1200);
+      // 灵兽袋's line (Look's `bag.news`, until a move stamps it said): a toast as the field opens — the phone's strip has no room for it.
+      if (lt()?.bag?.news) say(lt().bag.news);
+    }
     nightCheck();
     paint();
   }

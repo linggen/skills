@@ -140,9 +140,9 @@
 .lt-bar { display: block; flex-basis: 100%; height: 5px; border-radius: 3px; background: var(--raised); overflow: hidden; }
 .lt-bar i { display: block; height: 100%; background: var(--ling); }
 /* 灵兽袋 (design-lingchong § 11): its card shows each beast's card picture; its sheet, a row a beast. */
-.lt-bagminis { display: flex; gap: 3px; }
+.lt-bagminis { display: flex; flex-wrap: wrap; gap: 3px; min-width: 0; }
 .lt-bagminis img { width: 26px; height: 26px; object-fit: cover; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); }
-.lt-bagnews { flex-basis: 100%; color: var(--ling); }
+.lt-bagnews { display: none; flex-basis: 100%; color: var(--ling); } /* the phone strip has no room: the toast on opening says it (lingtian-page.js draw) */
 .lt-row.lt-beast > img.lt-bpic { width: 44px; height: 44px; object-fit: cover; border-radius: 8px; }
 .lt-c-beds { display: none; }
 .lt-c-beds ul { flex-basis: 100%; list-style: none; margin: 4px 0 0; padding: 0; }
@@ -162,6 +162,7 @@
   .lt-minis { display: flex; }
   .lt-c-beds { display: flex; }
   .lt-c-zheng img { width: 56px; }
+  .lt-bagnews { display: block; }
 }
 
 /* Sheets: a bottom sheet on a phone, the side column's own on a Mac. */
