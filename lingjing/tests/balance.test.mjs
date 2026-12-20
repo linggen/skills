@@ -109,7 +109,8 @@ test('every errand and 榜文 says what work it is: 修行 pays 修为 for a fig
   // A 差事's fork (rules/errands.mjs errandNow): each path is the errand as it is played — its work, need and pay its own.
   const played = q => (q.fork ? q.fork.paths.map(p => ({ ...p, id: `${q.id}/${p.id}`, need: [...(q.need ?? []), ...(p.need ?? [])] })) : [q]);
   for (const q of all.flatMap(played)) {
-    // A path that is the choice alone (柳湾's 顺着哭声找): no play, so no work — and no 修为 (proposal-D § 2).
+    // A path with no work of its own: the choice alone (柳湾's 顺着哭声找), or a board that pays as a board does (秦雁's 〔拔剑〕, D-5:
+    // its 格斗 pays its play pay) — the path itself adds no 修为 (proposal-D § 2).
     if (q.work == null && q.id.includes('/')) { assert.ok(!(q.grant?.units > 0) && !(q.grant?.progress > 0), `${q.id}: a path played by choice alone pays no 修为`); continue; }
     assert.ok(['cultivation', 'labor'].includes(q.work), `${q.id}: work is cultivation or labor`);
     const fights = (q.need ?? [{ kind: q.kind }]).some(n => ['subdue', 'tame'].includes(n.kind));

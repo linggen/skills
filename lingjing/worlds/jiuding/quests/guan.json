@@ -516,15 +516,16 @@
                 "who": "neimen-shijie",
                 "kind": "诺",
                 "what": {
-                  "zh": "崖顶上，你拿剑赢了秦雁一回。她说：筑了基，上崖来讨回去。",
-                  "en": "On the clifftop you beat Qin Yan with the sword. She said that once she has laid her foundation, she will come up and take it back."
+                  "zh": "崖顶日落之前，你拔剑应了秦雁的比剑。她说：拿剑赢了她，筑了基，她上崖来讨回去。",
+                  "en": "Before sundown on the clifftop you drew your sword to meet Qin Yan. She said: beat her with the sword, and once there is a foundation laid she will come up and take it back."
                 }
               }
             ],
             "grant": {
               "table": "quest",
               "card": "huiyan"
-            }
+            },
+            "_ledger": "Written at the choice (ledger.mjs writeChoice), before the bout: the promise of the match, never its outcome — the 诺 stays open (kept: undefined) until a later story reads `qinyan-jian`."
           },
           {
             "id": "wind",
