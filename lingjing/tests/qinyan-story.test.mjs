@@ -82,7 +82,7 @@ test('拔剑: the mark and a 诺; 秦雁 herself dealt at the 崖顶 by his real
   const deal = seriesDeal(content, s, content.tasks.tasks.find((t) => t.id === BOARD), NOW);
   const L = content.games.games.find((g) => g.task === 'qiecuo').levels.find((l) => l.id === deal.lv);
   assert.equal(L.who, 'qinyan', deal.lv);
-  assert.equal(deal.levels[0].title.zh, '崖顶 · 秦雁', 'titled by its task');
+  assert.equal(deal.levels[0].title.zh, '过招 · 崖顶', 'titled by its task');
   const won = must(win(s, content, ctx, { id: BOARD, stars: 3 }));
   const fin = must(task(won.state, content, ctx, { action: 'done', id: BOARD }));
   s = fin.state;

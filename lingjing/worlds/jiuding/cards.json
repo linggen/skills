@@ -542,6 +542,7 @@
       },
       "cost": 1,
       "element": null,
+      "mortal": true,
       "effect": {
         "dodge": 1,
         "draw": 1
