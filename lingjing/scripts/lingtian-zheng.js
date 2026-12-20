@@ -41,9 +41,17 @@ export function createZheng({ src, flySrc, ripe, still = false, doc = document }
     clearInterval(L.frameT);
     const { f, ms } = FRAMES[pose];
     let k = 0;
-    img.src = src(f[0]);
+    L.first = src(f[0]);
+    img.src = L.first;
     if (f.length > 1 && !still) L.frameT = setInterval(() => { k = (k + 1) % f.length; img.src = src(f[k]); }, ms);
   };
+  /* The frames' set can change under it (a new stage, lingtian.js zhengArt): lay in the pose's frames again from the new set, once, and
+     warm it. A pose whose first frame is the same url is left playing. */
+  function refresh() {
+    if (src(FRAMES[L.pose].f[0]) === L.first) return;
+    for (const n of ZHENG_FRAMES) { const p = new Image(); p.src = src(n); }
+    playFrames(L.pose);
+  }
   /* Place it: where, which way it faces, what it is doing, how long the move takes. */
   function setPose(pose, at, { ms = 0, face } = {}) {
     const pos = at || L.pos, f = face ?? (pos.x < L.pos.x - 0.5 ? -1 : pos.x > L.pos.x + 0.5 ? 1 : L.face || 1);
@@ -189,7 +197,7 @@ export function createZheng({ src, flySrc, ripe, still = false, doc = document }
   /* The panel closed: its day stops (it starts again with the next open). */
   function stop() { halt(); Object.assign(L, { on: false, seq: false, held: false, owed: false }); }
   setPose('idle', AT.home, { face: 1 });
-  return { el, setPose, start, stop, bristle, rub, eat, stroll, drill, cultivate, sleep, rest, flash, pose: () => L.pose,
+  return { el, setPose, start, stop, bristle, rub, eat, stroll, drill, cultivate, sleep, rest, flash, refresh, pose: () => L.pose,
     /* Lay the figure into the scene's slot (a repaint made a new one): its place, frames and light are kept. */
     attach(slot) {
       if (!slot || el.parentNode === slot) return;

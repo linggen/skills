@@ -39,6 +39,7 @@ export function createField(d) {
     if (html !== drawn) { page.innerHTML = html; drawn = html; }
     ui.herNew = false; // her bubble pops in once, as it is first drawn; a later repaint keeps it still
     zheng.attach(page.querySelector('[data-lt-zslot]'));
+    zheng.refresh(); // a new stage brings its own frames (lingtian.js zhengArt)
     zheng.rest(lt().zheng?.asleep); // each read: asleep holds it lying down, awake lets it up — no timer
   }
   function draw() {

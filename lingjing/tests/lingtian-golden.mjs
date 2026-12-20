@@ -5,7 +5,7 @@
 //   node lingjing/tests/lingtian-golden.mjs > lingjing/tests/fixtures/lingtian-zheng-golden.json
 // (The fixture was made by origin/main's rules at cae6b604b — this script copied into that tree — so it is the 狰's play before the bag.)
 // 装备 (灵宠 P3 part 4, design-lingchong § 12): `held` lays pieces in the bag that the steps never put on — the same play (the gear test).
-// Since then a Look's beast read carries `gear` (its slots, the 饰 empty, the 法宝 shut) and, while he holds a piece, Look carries `pieces`:
+// Since then a Look's beast read carries `stage.frames` and `gear` (its slots, the 饰 empty, the 法宝 shut) and, while he holds a piece, Look carries `pieces`:
 // GOLDEN_NEW names them, the one list the comparison leaves out (tests/lingtian-bag.test.mjs, tests/lingtian-gear.test.mjs).
 import { loadContent } from '../scripts/content.mjs';
 import { newState } from '../scripts/state.mjs';
@@ -45,11 +45,16 @@ const STEPS = [
   [31, { action: 'look' }],
 ];
 
-/* The keys a Look gained after the fixture was made, each where it stands: a beast read's `gear` (§ 12), Look's `pieces` (§ 12). */
-export const GOLDEN_NEW = { beast: ['gear'], look: ['pieces'] };
+/* The keys a Look gained after the fixture was made, each where it stands: a beast read's `gear` (§ 12), Look's `pieces` (§ 12), the 狰's
+   `stage.frames` (the field frames it shows — tests/lingtian-stage-frames.test.mjs). */
+export const GOLDEN_NEW = { beast: ['gear'], look: ['pieces'], stage: ['frames'] };
 /* The golden with GOLDEN_NEW taken out of every Look in it (the 狰's read, the bag's beasts) — what the fixture is compared with. */
 export function withoutNew(g) {
-  const beast = b => Object.fromEntries(Object.entries(b).filter(([k]) => !GOLDEN_NEW.beast.includes(k)));
+  const stage = st => (st ? Object.fromEntries(Object.entries(st).filter(([k]) => !GOLDEN_NEW.stage.includes(k))) : st);
+  const beast = b => {
+    const out = Object.fromEntries(Object.entries(b).filter(([k]) => !GOLDEN_NEW.beast.includes(k)));
+    return 'stage' in out ? { ...out, stage: stage(out.stage) } : out;
+  };
   const lookOf = l => {
     const out = Object.fromEntries(Object.entries(l).filter(([k]) => !GOLDEN_NEW.look.includes(k)));
     if (out.zheng) out.zheng = beast(out.zheng);

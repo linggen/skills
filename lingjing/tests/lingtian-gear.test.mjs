@@ -279,7 +279,7 @@ test('Look for 银月: the 狰\'s and each bag beast\'s `gear` say what it wears
 
 test('a save with no gear plays exactly as before: the golden, its saves equal and its Looks equal but for GOLDEN_NEW — and the same with pieces held, never worn', () => {
   const GOLDEN = JSON.parse(fs.readFileSync(path.join(ROOT, 'tests/fixtures/lingtian-zheng-golden.json'), 'utf8'));
-  assert.deepEqual(GOLDEN_NEW, { beast: ['gear'], look: ['pieces'] });
+  assert.deepEqual(GOLDEN_NEW, { beast: ['gear'], look: ['pieces'], stage: ['frames'] });
   const plain = golden(content);
   assert.deepEqual(withoutNew(plain), GOLDEN);
   const held = golden(content, { held: { [COLLAR]: 1, [BELL]: 1 } });

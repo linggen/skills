@@ -77,9 +77,10 @@
     "card": {
       "_about": "The 狰 in 斗法 (build step 8). Each stage is a row of cards.json (`card`, with its own base 攻/血 and 灵力); inside a stage each 层 past its first adds `per_ceng` (rounded) as a lift — absolute card numbers, scaled afterwards by his level like every card; a stage's base is at least the last 层 of the one before (test-locked: 攻 and 血 never fall as it grows). The fight deals the stage's row, always, unless it is tired."
     },
+    "_stages": "Its look from layer `from` upward: `card` the row of cards.json it fights as, `name` what its sheet says. `frames`: the stage has its own field frames (every name of scripts/lingtian.js ZHENG_FRAMES) in art/lingtian/zheng/<id>/; the cub's are the folder's root. A stage with no `frames` shows the frames of the nearest earlier stage that has them (the cub's when none does) — rules/lingtian.mjs framesAt decides, Look's `zheng.stage.frames` says it (the folder's name, null for the cub's root set), and both pages read that one fact. tests/lingtian-stage-frames.test.mjs holds every marked stage painted.",
     "stages": [
       { "id": "you", "from": 1, "card": "zheng", "name": { "zh": "幼崽", "en": "cub" } },
-      { "id": "cheng", "from": 4, "card": "zheng-cheng", "name": { "zh": "成年", "en": "grown" } },
+      { "id": "cheng", "from": 4, "card": "zheng-cheng", "frames": true, "name": { "zh": "成年", "en": "grown" } },
       { "id": "lingshou", "from": 10, "card": "zheng-lingshou", "name": { "zh": "灵兽", "en": "spirit beast" } },
       { "id": "guang", "from": 13, "card": "zheng-guang", "name": { "zh": "独角生光", "en": "horn alight" } }
     ]

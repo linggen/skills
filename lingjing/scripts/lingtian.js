@@ -56,7 +56,12 @@ export const wordsOf = (lang) => WORDS[lang] ?? WORDS.zh;
 
 const art = (ctx, rel) => `${ctx.artBase}art/lingtian/${rel}.webp`;
 export const fieldArt = (ctx, name) => art(ctx, `field/${name}`);
-export const zhengArt = (ctx, name) => art(ctx, `zheng/${name}`);
+/* A pose frame comes from the folder Look names (`zheng.stage.frames`, rules/lingtian.mjs framesAt decides; none is the cub's root set);
+   a card picture (card-you …) is the root's whatever its stage. */
+export const zhengArt = (ctx, name) => {
+  const set = ZHENG_FRAMES.includes(name) ? ctx.look?.lingtian?.zheng?.stage?.frames : null;
+  return art(ctx, set ? `zheng/${set}/${name}` : `zheng/${name}`);
+};
 export const herbSrc = (ctx, h) => (HERB_SPRITES.includes(h.id) ? art(ctx, `herbs/${h.id}`) : `${ctx.artBase}${h.art ?? `art/items/${h.id}.webp`}`);
 const herbImg = (ctx, h, cls = '') => `<img class="${cls}" src="${esc(herbSrc(ctx, h))}" alt="">`;
 const wxDot = (wx) => `<span class="lt-wx wx-${esc(wx)}">${esc(wx)}</span>`;

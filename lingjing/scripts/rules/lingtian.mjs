@@ -588,6 +588,14 @@ function cardAt(content, z, stage, L) {
   return { card: row.id, frame: STAGE_PINS[row.id] ?? null, atk: row.atk + (lift.atk ?? 0), hp: row.hp + (lift.hp ?? 0), lift };
 }
 
+/* Which field-frame set a stage shows (art/lingtian/zheng/<id>/, scripts/lingtian.js ZHENG_FRAMES): the stage's own when lingtian.json marks it
+   `frames`, else the nearest earlier stage's that has them; null is the cub's set, the folder's root. THE one place that decides it — Look
+   carries it as `zheng.stage.frames` and both pages (scripts/lingtian.js zhengArt, the phone's lingjing_lingtian_zheng.dart) read that. */
+function framesAt(z, stage) {
+  const stages = z.stages ?? [], at = stage ? stages.findIndex(s => s.id === stage.id) : -1;
+  return stages.slice(0, at + 1).reverse().find(s => s.frames)?.id ?? null;
+}
+
 /* At 层 L with this record: its stage, its card (the row, its frame, 攻/血 and the lift) and its skills — the carried set riding on the
    card's lift (what `fightSetup` hands the fight; battle.js takes it in place of the printed row). zhengAt's, and the balance gate's. */
 function standingAt(content, z, rec, L, lang) {
@@ -628,7 +636,7 @@ function petAt(content, state, field, now, id) {
   return {
     L, layer: layerName(content, L, lang), exp: rec.exp,
     realm: Math.floor((L - 1) / LAYERS), // which realm its 层 stands in (0 练气, 1 筑基 …): the page's breakthrough seal compares it
-    stage: stage ? { id: stage.id, name: pick(stage.name, lang) } : null,
+    stage: stage ? { id: stage.id, name: pick(stage.name, lang), frames: framesAt(z, stage) } : null,
     ...card,
     cap: { L: cap, layer: layerName(content, cap, lang) },
     next: L < top ? { exp: Math.max(0, expFor(z, L + 1) - rec.exp), ready, blocked } : null,
@@ -673,7 +681,7 @@ export function zhengDeal(content, state, now) {
   if (!field) return null;
   const z = zhengAt(content, state, field, now ?? new Date(0));
   if (!z.card || (now && z.tired)) return null;
-  const pet = { id: z.card, L: z.L, ceng: ((z.L - 1) % LAYERS) + 1, layer: z.layer, stage: z.stage };
+  const pet = { id: z.card, L: z.L, ceng: ((z.L - 1) % LAYERS) + 1, layer: z.layer, stage: z.stage && { id: z.stage.id, name: z.stage.name } }; // the fight has no use for the field frames (`stage.frames`)
   return { id: z.card, pet, lift: Object.keys(z.lift).length ? z.lift : null };
 }
 
