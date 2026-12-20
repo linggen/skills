@@ -301,9 +301,11 @@ portrait, the Q版 picture Hanli chose in the prototype's second round, kept exa
 
 The same day, the field cub's ten frames were repainted in that wash and keyed off magenta (`zheng/walk1`–`walk4`, `sit1`, `sit2`, `eat`, `roll`, `sleep`, `bristle`): one short horn, five tails, sit2 a turned pose rather than a flip of sit1, the four walks different strides. Item pictures for the pills that had been borrowing a one-turn face: `items/cuisheng-pill.webp` (green-gold, one ring), `qi-pill-2.webp` and `qi-pill-3.webp` (pale, two and three rings), `mend-pill-2.webp` and `mend-pill-3.webp` (green, two and three), `huiqi-pill-2.webp` and `huiqi-pill-3.webp` (pale, two and three). No written characters. The one-turn faces, and 九转聚气丹, 九转回春丹 and 仙丹, are unchanged.
 
-2026-12-20, the 成年 field frames (`zheng/cheng/walk1`–`walk4`, `sit1`, `sit2`, `eat`, `roll`, `sleep`, `bristle`), painted with this session's image tool in 水墨淡彩 from the cub frames and `card-cheng.webp`, keyed off magenta to 600×460 RGBA webp (cwebp q 76, alpha 70), every picture looked at on dark and light grounds. No outside source.
+2026-12-20, the 成年 field frames (`zheng/cheng/walk1`–`walk4`, `sit1`, `sit2`, `eat`, `roll`, `sleep`, `bristle`), painted with this session's image tool in 水墨淡彩 from the cub frames and `card-cheng.webp`, keyed off magenta to 600×460 RGBA webp (cwebp q 76, alpha 70), edges cleaned 2026-12-20, every picture looked at on dark and light grounds. No outside source.
 
 2026-12-20, the 灵兽 field frames (`zheng/lingshou/walk1`–`walk4`, `sit1`, `sit2`, `eat`, `roll`, `sleep`, `bristle`), painted with this session's image tool in 水墨淡彩 from the 成年 frames and `card-lingshou.webp`, keyed off magenta to 600×460 RGBA webp (cwebp q 76, alpha 70), every picture looked at on dark and light grounds. No outside source.
+
+2026-12-20, the 独角生光 field frames (`zheng/guang/walk1`–`walk4`, `sit1`, `sit2`, `eat`, `roll`, `sleep`, `bristle`), painted with this session's image tool in 水墨淡彩 from the 灵兽 frames and `card-guang.webp`, keyed off magenta to 600×460 RGBA webp (cwebp q 76, alpha 70), every picture looked at on dark and light grounds. No outside source.
 
 ## Sounds
 

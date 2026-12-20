@@ -47,11 +47,11 @@ test('every stage marked `frames` has all ten frames in art/lingtian/zheng/<id>/
   assert.deepEqual(dirs.sort(), painted.map(s => s.id).sort(), 'a folder per marked stage');
 });
 
-test('Look\'s zheng.stage.frames: the cub is the root set (null); 成年 and 灵兽 their own; 独角生光 keeps 灵兽\'s until it is painted', () => {
+test('Look\'s zheng.stage.frames: the cub is the root set (null); 成年, 灵兽 and 独角生光 each their own', () => {
   assert.equal(framesOf(content, SAVES.you), null);
   assert.equal(framesOf(content, SAVES.cheng), 'cheng');
   assert.equal(framesOf(content, SAVES.lingshou), 'lingshou');
-  assert.equal(framesOf(content, SAVES.guang), 'lingshou', 'no 独角生光 frames yet: the nearest earlier set');
+  assert.equal(framesOf(content, SAVES.guang), 'guang');
   const lk = look(SAVES.cheng, content, { now: START, quests: [] });
   assert.equal(lk.lingtian.zheng.stage.frames, 'cheng', 'Look carries it');
   assert.equal(lk.lingtian.zheng.stage.id, 'cheng');
@@ -71,7 +71,7 @@ test('the Mac page: a pose frame comes from the stage\'s folder Look names, a ca
   for (const f of ZHENG_FRAMES) {
     assert.equal(zhengArt(lk(SAVES.you), f), `../worlds/jiuding/art/lingtian/zheng/${f}.webp`);
     assert.equal(zhengArt(lk(SAVES.cheng), f), `../worlds/jiuding/art/lingtian/zheng/cheng/${f}.webp`);
-    assert.equal(zhengArt(lk(SAVES.guang), f), `../worlds/jiuding/art/lingtian/zheng/lingshou/${f}.webp`);
+    assert.equal(zhengArt(lk(SAVES.guang), f), `../worlds/jiuding/art/lingtian/zheng/guang/${f}.webp`);
   }
   assert.equal(zhengArt(lk(SAVES.cheng), 'card-you'), '../worlds/jiuding/art/lingtian/zheng/card-you.webp');
   assert.equal(zhengArt({ look: null, artBase: 'x/' }, 'sit1'), 'x/art/lingtian/zheng/sit1.webp', 'no read yet: the cub\'s');

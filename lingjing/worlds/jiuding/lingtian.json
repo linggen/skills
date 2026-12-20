@@ -82,7 +82,7 @@
       { "id": "you", "from": 1, "card": "zheng", "name": { "zh": "幼崽", "en": "cub" } },
       { "id": "cheng", "from": 4, "card": "zheng-cheng", "frames": true, "name": { "zh": "成年", "en": "grown" } },
       { "id": "lingshou", "from": 10, "card": "zheng-lingshou", "frames": true, "name": { "zh": "灵兽", "en": "spirit beast" } },
-      { "id": "guang", "from": 13, "card": "zheng-guang", "name": { "zh": "独角生光", "en": "horn alight" } }
+      { "id": "guang", "from": 13, "card": "zheng-guang", "frames": true, "name": { "zh": "独角生光", "en": "horn alight" } }
     ]
   },
   "field_beasts": ["zheng"],
