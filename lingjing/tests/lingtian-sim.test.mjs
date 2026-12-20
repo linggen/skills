@@ -78,6 +78,7 @@ test('patch prices against 灵石 income: every patch is bought within a few day
   }
 });
 
+const weekIncome = d => { const w = pace.income.slice(d, d + 7); return w.reduce((a, b) => a + b, 0) / Math.max(1, w.length); };
 test('seeds against 灵石 income: the field grows more than the 萝卜 — new kinds bought at 当年 at the 层 their herb asks, each a fraction of a day\'s play, the lot a few percent of the month\'s income', () => {
   for (const [name, r] of [['hourly', hourly], ['twice', twice], ['mac', mac]]) {
     const kinds = Object.keys(r.log.kinds);
@@ -86,8 +87,9 @@ test('seeds against 灵石 income: the field grows more than the 萝卜 — new 
     assert.ok(r.log.bought >= 1 && r.log.bought === r.log.seedAt.length, `${name}: bought ${r.log.bought}`);
     for (const x of r.log.seedAt) {
       assert.ok(x.ceng <= x.level, `${name} day ${x.day}: ${x.id} at 层 ${x.ceng}, he stood at ${x.level}`);
-      const days = x.price / Math.max(1, pace.income[x.day]);
-      assert.ok(days > 0 && days <= 1, `${name} day ${x.day}: ${x.id} ${x.price} 灵石 is ${days.toFixed(2)} days of that day's play`);
+      // against that week's mean play, not that one day's: since the east wall went (D-7, 2026-12-19) a single day can earn 0
+      const days = x.price / Math.max(1, weekIncome(x.day));
+      assert.ok(days > 0 && days <= 1, `${name} day ${x.day}: ${x.id} ${x.price} 灵石 is ${days.toFixed(2)} days of that week's play`);
     }
     assert.ok(r.log.spent > 0 && r.log.spent <= 0.1 * income, `${name}: seeds ${r.log.spent} of ${Math.round(income)} 灵石`);
     assert.ok(r.log.spent + sum(r.log.patchAt, p => p.price) <= 0.45 * income, `${name}: land and seeds together stay under half of a month's play`);
@@ -98,9 +100,10 @@ test('seeds against 灵石 income: the field grows more than the 萝卜 — new 
 // Since the 灵根 (design-lingchong § 1, 2026-12-16) the 狰 eats only its root's herbs — a fifth of the kinds — so most of a harvest is sold:
 // the field now pays about what its sale was derived at (balance.json master.lingtian.sell: a full field's day ≈ a quarter of a day's play),
 // lifted a little by the price floor. The bounds were 0.35 (hourly) and 0.1 (twice a day, when it ate nearly all); measured on the switch:
-// 0.36 and 0.20 of the month's play.
+// 0.36 and 0.20 of the month's play. D-7 (2026-12-19) retired the east wall: play income fell ~13% (31→27 灵石 a day) while the field
+// did not change, so the hourly share rose to 0.43 — bound 0.45 (Claude's call: the field's price is left as it is).
 test('sales against 灵石 income: a month of selling is a fraction of what play earns (a 萝卜 is the price floor, so a full field\'s sales are its herb count)', () => {
-  assert.ok(hourly.log.earned <= 0.4 * income, `hourly sold ${Math.round(hourly.log.earned)} of ${Math.round(income)}`);
+  assert.ok(hourly.log.earned <= 0.45 * income, `hourly sold ${Math.round(hourly.log.earned)} of ${Math.round(income)}`);
   assert.ok(twice.log.earned <= 0.25 * income && mac.log.earned <= 0.25 * income, `twice a day sells less: ${Math.round(twice.log.earned)} of ${Math.round(income)}`);
   assert.ok(twice.log.earned < hourly.log.earned, 'coming less often sells less');
   assert.ok(hourly.log.earned > 0, 'once the 狰 cannot grow, the herbs are worth something');
