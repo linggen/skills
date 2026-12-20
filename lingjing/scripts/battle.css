@@ -550,8 +550,10 @@
 @keyframes landed { 0% { transform: translateY(-6px) scale(1.06); box-shadow: 0 14px 26px rgba(31, 28, 24, 0.3); } 100% { transform: none; } }
 .dropover:not(.bcard) { outline: 2px dashed var(--ink-2); outline-offset: 3px; }
 
+/* The sheets over the room (.bover, .bhelp, .bpeek) lie over the 丹囊 too (.bpouch.open 60, danang.css .dn-tray 30) and under the 杀招's ink
+   (.bsplash 70): 12-20 a raised card left the bag bright on the dim room. tests/phone-fight-room.test.mjs holds the order. */
 /* ── The end: the story view's 完 card, the cinnabar seal stamped on it ── */
-.bover { position: absolute; inset: 0; z-index: 10; display: grid; place-items: center; padding: 16px; background: rgba(31, 28, 24, 0.42); animation: fadein .4s ease-out both; }
+.bover { position: absolute; inset: 0; z-index: 61; display: grid; place-items: center; padding: 16px; background: rgba(31, 28, 24, 0.42); animation: fadein .4s ease-out both; }
 .battle .bclose { position: relative; max-width: 440px; width: 100%; text-align: center; font-family: var(--serif); color: var(--ink); background: var(--paper); border: 1px solid var(--ink-line); }
 .bclose .closetitle { color: var(--ink); }
 .bclose .closedid { color: var(--ink-2); }
@@ -571,8 +573,8 @@
 .battle.over .bdock, .battle.over .bacts { opacity: .45; pointer-events: none; }
 
 /* ── 怎么玩, behind one mark ── */
-.bhelp { position: absolute; inset: 0; z-index: 11; display: grid; place-items: center; padding: 16px; background: rgba(31, 28, 24, 0.4); animation: fadein .18s ease-out; }
-.bpeek { position: absolute; inset: 0; z-index: 12; display: grid; place-items: center; padding: 12px; background: rgba(31, 28, 24, 0.45); animation: fadein .15s ease-out; }
+.bhelp { position: absolute; inset: 0; z-index: 62; display: grid; place-items: center; padding: 16px; background: rgba(31, 28, 24, 0.4); animation: fadein .18s ease-out; }
+.bpeek { position: absolute; inset: 0; z-index: 63; display: grid; place-items: center; padding: 12px; background: rgba(31, 28, 24, 0.45); animation: fadein .15s ease-out; }
 .bpeekbox { display: grid; justify-items: center; gap: 14px; max-height: 100%; }
 .bsheet { max-width: 540px; max-height: 100%; overflow-y: auto; display: grid; gap: 9px; padding: 20px 22px; border: 1px solid var(--ink-line); border-radius: 10px; background: var(--paper); box-shadow: 0 20px 60px rgba(31, 28, 24, 0.35); }
 .bsheet h3 { margin: 0 0 2px; font-size: 20px; letter-spacing: .25em; font-weight: 600; text-align: center; }

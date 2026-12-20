@@ -20,6 +20,18 @@ test('the 杀招\'s ink covers the whole room: over the 丹囊 (its tray, the op
   }
 });
 
+test('the sheets over the room (the end, 怎么玩, a raised card) cover the 丹囊 and lie under the 杀招\'s ink', () => {
+  const ink = zOf(css, '.bsplash');
+  for (const sheet of ['.bover', '.bhelp', '.bpeek']) {
+    const z = zOf(css, sheet);
+    assert.ok(Number.isFinite(z), sheet);
+    assert.ok(z < ink, `${sheet} (${z}) under the ink (${ink})`);
+    for (const [s, sel] of [[danang, '.dn-tray'], [css, '.bpouch.open'], [css, '.bcard.held'], [css, '.bdock']]) {
+      assert.ok(z > zOf(s, sel), `${sheet} (${z}) over ${sel} (${zOf(s, sel)})`);
+    }
+  }
+});
+
 /* WCAG relative luminance of #rrggbb. */
 const lum = (hex) => { const c = [0, 2, 4].map((i) => parseInt(hex.slice(i + 1, i + 3), 16) / 255).map((x) => (x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4)); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
 const ratio = (a, b) => (Math.max(lum(a), lum(b)) + 0.05) / (Math.min(lum(a), lum(b)) + 0.05);
