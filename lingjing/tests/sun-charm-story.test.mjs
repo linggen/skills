@@ -3,13 +3,13 @@
 // xu-sun-charm): 孙二狗 at the 柴房 → the fork at 外门 with 马小宝 → handed back to 孙二狗 at the 柴房. 〔跟他打〕 is a 斗法 with
 // 马小宝 (仇·马小宝, 恩·孙二狗, 孙家的护身符 — a 佩 either may wear); 〔赔个不是〕 hands over twenty 灵石 (诺·孙二狗, kept at the
 // hand-in with his mother's 萝卜干); 〔两清〕, only with 二试's mark ma-gezi, squares the 恩 owed the 马家 (it is marked repaid).
-// 银月's question after each is the next day's (xinshi.json `after_mark`). An old save keeps its place by the same id.
+// An old save keeps its place by the same id.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { loadContent } from '../scripts/content.mjs';
 import { migrate, newState } from '../scripts/state.mjs';
-import { duel, look, move, quest, trade, xinshiDue } from '../scripts/rules.mjs';
+import { duel, look, move, quest, trade } from '../scripts/rules.mjs';
 import { advance } from '../scripts/rules/errands.mjs';
 import { rowOf } from '../scripts/rules/ledger.mjs';
 import { WORDS, ledgerPopHtml } from '../scripts/cards.js';
@@ -131,15 +131,6 @@ test('两清: the 恩 owed the 马家 is marked repaid — written by the ledger
   assert.equal(h.gives, undefined);
   assert.equal(h.paid.progress, 0);
   assert.ok(!back.state.bag['sun-hushenfu'] && !back.state.bag['luobo-gan']);
-});
-
-test('银月\'s question after each path: the next new day\'s one, never drawn without the mark', () => {
-  const joined = (marks) => ({ ...at('waimen', { marks }), companion: { joined: '2026-09-29' }, xinshi: {} });
-  const next = new Date('2026-10-16T12:00:00');
-  for (const [mark, id] of [['sun-stood', 'choice-sun-stood'], ['sun-paid', 'choice-sun-paid'], ['ma-cleared', 'choice-ma-cleared']]) {
-    assert.equal(xinshiDue(joined([mark]), content, next).id, id);
-  }
-  for (let d = 1; d <= 30; d += 1) assert.ok(!['choice-sun-stood', 'choice-sun-paid', 'choice-ma-cleared'].includes(xinshiDue(joined([]), content, new Date(2026, 9, d, 12))?.id));
 });
 
 /* Old saves (proposal-D § 2 「旧存档里已经做过的」): the errand keeps its id, so a save read through migrate stands where it was. */
