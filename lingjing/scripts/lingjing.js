@@ -5796,7 +5796,8 @@ let kaipianOn = null, kaipianFor = null;
 const kaipianWaits = [];
 function watchKaipian() {
   const k = look?.kaipian, run = look?.run ?? 'save';
-  if (!k || kaipianFor === run) return;
+  // 试玩 (`&board=`) stands its game alone: no title over it.
+  if (!k || kaipianFor === run || ARCADE_GAME) return;
   kaipianFor = run;
   const src = k.art ? worldPath(look.world?.dir ?? 'worlds/jiuding', k.art) : null;
   kaipianOn = playKaipian(document, k, { lang: lang(), src, still: stillMotion(), onEnd: () => {

@@ -29,7 +29,7 @@
 .kaipian .kpvol { font-family: var(--serif, "Songti SC", serif); font-size: clamp(16px, 3.2vw, 24px); letter-spacing: .42em; text-indent: .42em; color: #4e4233;
   padding-top: clamp(8px, 1.6vh, 14px); border-top: 1px solid rgba(78, 66, 51, .35); animation: kpRise 1.1s ease-out 2.9s both; }
 .kaipian.en .kpvol { letter-spacing: .14em; text-indent: 0; font-style: italic; }
-.kaipian .kpskip { position: absolute; left: 0; right: 0; text-align: center; bottom: max(16px, env(safe-area-inset-bottom)); z-index: 1; font-size: 12px; letter-spacing: .12em; color: #4e4233; opacity: 0;
+.kaipian .kpskip { position: absolute; left: 0; right: 0; text-align: center; bottom: max(16px, env(safe-area-inset-bottom)); z-index: 1; font-size: 12.5px; letter-spacing: .12em; color: #3d3327; opacity: 0; text-shadow: 0 0 6px #f4eee0, 0 0 2px #f4eee0;
   animation: kpHint .8s ease-out 1.2s both; }
 
 @keyframes kpBleed {
@@ -42,13 +42,13 @@
   to { -webkit-mask-position: 0 0; mask-position: 0 0; filter: blur(0); }
 }
 @keyframes kpRise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-@keyframes kpHint { from { opacity: 0; } to { opacity: .45; } }
+@keyframes kpHint { from { opacity: 0; } to { opacity: .7; } }
 
 /* Reduced motion (kaipian.js `still`): the finished title, standing still. */
 .kaipian.still, .kaipian.still .kpart, .kaipian.still .kptitle, .kaipian.still .kpvol, .kaipian.still .kpskip { animation: none; transition: none; }
 .kaipian.still .kpart { opacity: .92; filter: grayscale(.82) sepia(.22) contrast(1.06); }
 .kaipian.still .kptitle { -webkit-mask-position: 0 0; mask-position: 0 0; }
-.kaipian.still .kpskip { opacity: .45; }
+.kaipian.still .kpskip { opacity: .7; }
 @media (prefers-reduced-motion: reduce) {
   .kaipian, .kaipian .kpart, .kaipian .kptitle, .kaipian .kpvol, .kaipian .kpskip { animation: none; transition: none; }
   .kaipian .kpart { opacity: .92; }

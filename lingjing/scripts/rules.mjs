@@ -275,7 +275,8 @@ function runLocked(verb, args, stateFile, reader) {
   if (verb === 'init' || !saved) writeAtomic(stateFile, stateText(state));
   if (verb === 'init') {
     if (saved) appendLog(logFile, { at: now.toISOString(), verb, args, before: unconfirmed(saved) });
-    return { ...look(state, content, { now, quests: readQuests() }), restarted: !!saved };
+    // Read for whoever asked: Ling's own Restart gets her Look (no 开篇, no 替人求签's friends), the page its own.
+    return { ...look(state, content, { now, quests: readQuests(), reader }), restarted: !!saved };
   }
 
   // The passages owed, drawn by the page to play on the stage (rules/tell.mjs)

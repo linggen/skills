@@ -97,6 +97,8 @@ test('rules, through the door: the mark is written, never logged — Undo takes 
   try {
     assert.ok(run('look').kaipian, 'a fresh save\'s first Look asks for it');
     assert.equal(run('look', '--for=ling').kaipian, undefined, 'never on Ling\'s');
+    assert.equal(run('init', '--for=ling').kaipian, undefined, 'nor on the Look her own Restart answers with');
+    assert.ok(run('look').kaipian, '…and the new save owes its own');
     assert.equal(run('kaipian').ok, true);
     assert.equal(run('look').kaipian, undefined, 'seen: never again');
     assert.equal(logged().includes('kaipian'), false, 'never logged');
@@ -197,7 +199,7 @@ const fnOf = (name) => PAGE.match(new RegExp(`function ${name}\\([^)]*\\) \\{[\\
 test('page wiring: up only on Look\'s word, in the draw, as a moment; marked seen as it goes up; her words wait for it', () => {
   const watch = fnOf('watchKaipian');
   assert.match(watch, /const k = look\?\.kaipian/, 'Look decides');
-  assert.match(watch, /if \(!k \|\| kaipianFor === run\) return;/, 'once per run in this page');
+  assert.match(watch, /if \(!k \|\| kaipianFor === run \|\| ARCADE_GAME\) return;/, 'once per run in this page; never over 试玩');
   assert.match(watch, /write\('kaipian', \{\}\)/, 'the rules mark it seen as it goes up');
   assert.match(watch, /still: stillMotion\(\)/);
   assert.equal(PAGE.match(/playKaipian\(/g).length, 1, 'one place puts it up');
