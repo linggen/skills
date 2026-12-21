@@ -43,7 +43,8 @@ function liangxiang(e, lang) {
   if (!para) return null;
   const m = [...para.matchAll(GLOSS)].find((x) => x[2] === e.id);
   const head = norm(para.slice(0, m.index)).slice(-8);
-  return { para, words: m[1], anchor: head + norm(m[1] + para.slice(m.index + m[0].length)).slice(0, 12), off: head.length };
+  const tail = norm(m[1] + para.slice(m.index + m[0].length)).slice(0, 12);
+  return { para, words: m[1], anchor: head + tail, tail, off: head.length };
 }
 
 // Every passage the box can play, in every scene of the world.
@@ -57,15 +58,24 @@ function markedIn(e, lang, lx) {
   const out = [];
   for (const { key, pair } of passages) {
     const raw = pair[lang] ?? '';
-    const at = lx ? norm(raw).indexOf(lx.anchor) : -1;
+    const at = placeOf(lx, raw);
     for (const m of raw.matchAll(GLOSS)) {
       if (m[2] !== e.id) continue;
-      out.push({ key, here: at >= 0 && norm(raw.slice(0, m.index)).length === at + lx.off && m[1] === lx.words });
+      out.push({ key, here: at !== null && norm(raw.slice(0, m.index)).length === at + lx.off && m[1] === lx.words });
     }
   }
   return out;
 }
-const quotes = (lx, lang) => passages.some(({ pair }) => lx && norm(pair[lang] ?? '').includes(lx.anchor));
+// Where the anchor's head would start in a passage: found whole, or the passage begins at the marked words (a scene
+// that breaks the book's paragraph right before the 亮相, as 00-shiao does before 娘), or null.
+function placeOf(lx, raw) {
+  if (!lx) return null;
+  const t = norm(raw);
+  const at = t.indexOf(lx.anchor);
+  if (at >= 0) return at;
+  return t.startsWith(lx.tail) ? -lx.off : null;
+}
+const quotes = (lx, lang) => passages.some(({ pair }) => placeOf(lx, pair[lang] ?? '') !== null);
 
 test('every face of 卷一 with a picture has its 亮相 in the book, zh and en', () => {
   assert.ok(faces.length >= 30, `faces found: ${faces.length}`);
