@@ -1,11 +1,10 @@
 // tools/card-fit.mjs — every card fits its face: each card of the catalog (worlds/jiuding/cards.json, 银月's lent cards
 // too) × every 品 (凡 银 金 宝石 钻石) × every place a card is drawn (hand-row — the phone's row card at the width its row gives it, the desk's middle leaf —,
-// hand-narrow — the row card at its 54 px floor, the desk's first leaf —, hand-peek — the phone's raised card, 出牌 under it —,
+// hand-narrow — the row card at its 54 px floor, the desk's first leaf —,
 // hand-small — the desk's hand under a full board —, board-ours, board-foe, board-short (compressed rank), board-name (desktop only), reveal — 得牌 —, kace — 卡册) × 430x932, 375x812, 1280x820, drawn
 // by the page's own markup (battle-card.js cardFaceHtml / minionHtml, card-reveal.js revealHtml, kace.js's face) on the
 // live page of a scratch save, with its CSS, and measured: no badge (cost, 五行 seal, 攻, 血, 借 / 新, the board's status)
-// lies on a text (name, effect line, status) or on another badge by more than 1 px; no text is clipped by its box (a name the small hand card
-// shortens with … on purpose, -webkit-line-clamp, is not: its whole name is the hand-peek cell's), or out
+// lies on a text (name, effect line, status) or on another badge by more than 1 px; no text is clipped by its box, or out
 // of its card's face (inside the 品 frame's band); every text is ≥ 10 px as drawn, and on a hand card its cost, 攻 and 血 are ≥ 12 px. The field seal is also sampled for
 // paint-order occlusion (25 interior points; the reported count is samples, not pixels). At desktop width a field card's NAME
 // (board-name: a name of 2 to 5 characters, the status 「可出手」 and 「护主 · 可出手」, every 品, the card from its short-row
@@ -31,7 +30,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const flag = (k, d = null) => process.argv.find((a) => a.startsWith(`--${k}=`))?.split('=').slice(1).join('=') ?? d;
 const SKILL = path.resolve(flag('skill', path.join(HERE, '..')));
 const SIZES = flag('sizes', '430x932,375x812,1280x820').split(',');
-const PLACES = flag('places', 'hand-row,hand-narrow,hand-peek,hand-small,board-ours,board-foe,board-short,board-name,reveal,kace').split(',');
+const PLACES = flag('places', 'hand-row,hand-narrow,hand-small,board-ours,board-foe,board-short,board-name,reveal,kace').split(',');
 const PINS = flag('pins', 'fan,yin,jin,baoshi,zuanshi').split(',');
 const ONLY = flag('cards', null)?.split(',') ?? null;
 const SHOTS = flag('shots', null);
@@ -91,9 +90,7 @@ const PAGE = String.raw`
     const inset = band ? parseFloat(getComputedStyle(band).borderTopWidth) * (fr.height / (face.offsetHeight || fr.height)) : 0;
     const inner = { left: fr.left + inset - 1, right: fr.right - inset + 1, top: fr.top + inset - 1, bottom: fr.bottom - inset + 1 };
     const badges = [...host.querySelectorAll(BADGES)].filter(shown).map((el) => ({ el, r: el.getBoundingClientRect(), round: round(getComputedStyle(el)), name: label(el) }));
-    // a name shortened with … (-webkit-line-clamp) draws only the lines its box holds: the rest is not on the face
-    const drawn = (el) => { const box = el.getBoundingClientRect(); return parseInt(getComputedStyle(el).webkitLineClamp) > 0 ? lines(el).filter((r) => r.bottom <= box.bottom + 1) : lines(el); };
-    const texts = [...host.querySelectorAll(TEXTS)].filter(shown).map((el) => ({ el, rs: drawn(el), name: label(el) }));
+    const texts = [...host.querySelectorAll(TEXTS)].filter(shown).map((el) => ({ el, rs: lines(el), name: label(el) }));
     // Geometry alone misses a seal painted underneath a later grid item. Sample its interior in
     // the browser's hit-test paint order; the badge (or its descendant) must be on top. The same
     // for a field card's status line: raising the picture to free the seal once hid it.
@@ -116,9 +113,8 @@ const PAGE = String.raw`
     for (const t of texts) {
       const cs = getComputedStyle(t.el), px = parseFloat(cs.fontSize) * scale;
       if (px < 9.95) fails.push({ kind: 'small-text', what: t.name, px: Math.round(px * 10) / 10 });
-      const ellipsed = parseInt(cs.webkitLineClamp) > 0; // a name shortened on purpose (the small hand card's); its whole is the raised card's
       if (cs.overflowX !== 'visible' && t.el.scrollWidth > t.el.clientWidth + 1) fails.push({ kind: 'clipped', what: t.name, px: t.el.scrollWidth - t.el.clientWidth });
-      if (!ellipsed && cs.overflowY !== 'visible' && t.el.scrollHeight > t.el.clientHeight + 1) fails.push({ kind: 'clipped', what: t.name, px: t.el.scrollHeight - t.el.clientHeight });
+      if (cs.overflowY !== 'visible' && t.el.scrollHeight > t.el.clientHeight + 1) fails.push({ kind: 'clipped', what: t.name, px: t.el.scrollHeight - t.el.clientHeight });
       for (const r of t.rs) {
         const out = Math.max(inner.left - r.left, r.right - inner.right, inner.top - r.top, r.bottom - inner.bottom);
         if (out > 1) { fails.push({ kind: 'off-face', what: t.name, px: Math.round(out) }); break; }
@@ -231,18 +227,9 @@ for (const size of SIZES) {
     el.insertAdjacentHTML('beforeend', '<i class="bfresh">新</i>' + (c.lent ? '<span class="blent-mark">借</span>' : ''));
     return { host: el, face: el.querySelector('.bleaf'), scale: el };
   }`;
-  // the phone's raised card: the face as peekHtml sets it, in its sheet over the room (battle-card.js peekHtml)
-  const peekDraw = `async (c, ctx) => {
-    document.querySelector('.fit-peek')?.remove();
-    const room = document.querySelector('.battle');
-    room.insertAdjacentHTML('beforeend', '<div class="bpeek fit-peek" style="animation:none"><div class="bpeekbox"><div class="bcard el-' + (c.element ?? 'none') + (c.lent ? ' lent' : '') + '" data-spot="peek-keep">' + __fit.bc.cardFaceHtml(c.id, ctx) + '<i class="bfresh">新</i>' + (c.lent ? '<span class="blent-mark">借</span>' : '') + '</div></div></div>');
-    const host = room.querySelector('.fit-peek .bcard');
-    return { host, face: host.querySelector('.bleaf') };
-  }`;
   const restoreRanks = `async () => {}`;
   if (PLACES.includes('hand-row')) await cells('hand-row', restoreRanks, handDraw('row'));
   if (PLACES.includes('hand-narrow')) await cells('hand-narrow', restoreRanks, handDraw('narrow'));
-  if (phone && PLACES.includes('hand-peek')) { await cells('hand-peek', restoreRanks, peekDraw); await page.evaluate(() => document.querySelector('.fit-peek')?.remove()); }
   // the ranks: minionHtml's own card in the first slot of each (ours ready and 护主, theirs 护主 and 锁: the longest status)
   const boardDraw = (side) => `async (c, ctx) => {
     if (c.kind !== 'minion') return null;

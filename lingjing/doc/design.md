@@ -1112,13 +1112,14 @@ is the pure core; the page draws it on the stage beside the chat.
   are 【远景】 — the table (§ Playing together) comes first.
 - **Cards are pictured** (7 山海经 plates, 45 FLUX); the art never pushes the
   rule text off a small card.
-- **The phone's hand is one row of cards a field card's size** 【已建 2026-12-17】 (Hanli: 「手里的牌和桌面上的大小可以一样吗, 不要差这么多」;
+- **The phone's hand is one row of cards a field card's size** 【已建 2026-12-17, words on the face 2026-12-21】 (Hanli: 「手里的牌和桌面上的大小可以一样吗, 不要差这么多」;
   it was a turning wheel, one card at ~45% of the room, from 2026-11-05). Each card is as wide as the row gives it — 80 px (a field card's) at
-  most, 54 at least — in ONE line (two rows were unreadable on his iPhone, 11-05); past what the row holds (seven at 375, eight at 430) it
-  scrolls sideways. A small card shows the name, cost and 攻/血 (≥ 12 px, never scaled) and no rule text; a tap raises it big with its words
-  and 出牌 (`battle-card.js` `peekHtml`, `games/kapai.js` onTap), so a first tap never plays a card whose words are unseen. The face is read
-  once (`handCardOf`), for the row and the raised card. The desk keeps its fan. Tests: tests/duel-phone-hand.test.mjs; tools/card-fit.mjs
-  (hand-row · hand-narrow · hand-peek).
+  most, 54 at least — in ONE line (two rows were unreadable on his iPhone, 11-05); past what the row holds (seven at 375) it scrolls sideways.
+  Each card shows its name, cost and 攻/血 (≥ 12 px, never scaled) **and its effect line (10.5 px)**, the picture giving room to the words; it is
+  at least 1 : 1.75 and as tall as its words need; a card he cannot play says why on its face. A tap on it does what the desk's does — plays it,
+  or lifts it for a target — with no step between (Hanli 2026-12-21, on build 78: 「手机上还要再点一下出牌, 麻烦, 把牌的效果显示在牌面, 点击直接出,
+  和mac一致」; this replaces 11-05's raised card with 出牌 / 合上, "never a first tap that plays a card whose words are unseen"). The face is read
+  once (`handCardOf`). The desk keeps its fan. Tests: tests/duel-phone-hand.test.mjs; tools/card-fit.mjs (hand-row · hand-narrow).
 
 ## 斗法 v4 — fair sheets, one pool, cards to collect 【设计 2026-11-12】
 
