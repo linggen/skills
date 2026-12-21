@@ -37,7 +37,8 @@ export async function walkField(c) {
     steps.push({ step: `clock +${more} days`, ok: false });
     return false;
   }
-  /* The 昨夜 card: it pops by itself a moment after 问签 is put away, or at the icon's tap; waited for, then asked for. */
+  /* The 昨夜 card: on a load with a night owed it comes up by itself over the scene he is on — it never opens the field (#ltNightPop;
+     met there in `reopen`, its 去灵田 the way in) — or, with the field open by hand, in the panel. Waited for, then asked for. */
   async function nightCard() {
     const there = () => page.waitForSelector('.lt-night', { state: 'visible', timeout: 3500 }).then(() => true, () => false);
     if (await there()) return true;
@@ -73,10 +74,31 @@ export async function walkField(c) {
     if (await page.locator('.slotfoot > .yysay').count().catch(() => 0)) findings.push({ kind: 'field-her-twice', hard: true, size, where, tag, found: '.slotfoot > .yysay over the open field', shot: c.rel(file) });
     return text;
   }
+  let nightMet = false; // the card came over the scene on a load and was met there (meetNightPop), so the panel carries none
+  const popUp = () => page.locator('#ltNightPop .lt-night').isVisible().catch(() => false);
+  async function meetNightPop() {
+    if (!(await popUp())) return false;
+    await look('field-night-pop', '#ltNightPop .lt-night');
+    await page.waitForSelector('#ltNightPop .lt-nher', { timeout: 9000 }).then(() => look('field-night-pop-said', '#ltNightPop .lt-night'), () => steps.push({ step: 'her word on the night (over the scene)', ok: false, why: 'none came in 9 s' }));
+    await press('#ltNightPop [data-lt-night-field]', '去灵田 (the card over the scene)');
+    nightMet = true;
+    return page.waitForSelector('.lt-page', { state: 'visible', timeout: 4000 }).then(() => true, () => false);
+  }
+  /* The card met once, wherever it came: over the scene (already met in `reopen`) or in the panel. `said`: wait for her word on it. */
+  async function meetNight(shot, { said = false } = {}) {
+    if (nightMet) { nightMet = false; return true; }
+    if (!(await nightCard())) return false;
+    await look(shot, '.lt-night');
+    // her word on the night comes after the pool's wait (hersay.js WAIT_MS): the card holds it, the footer and the chat do not repeat it
+    if (said) await page.waitForSelector('.lt-nher', { timeout: 9000 }).then(() => look(`${shot}-said`, '.lt-night'), () => steps.push({ step: 'her word on the night', ok: false, why: 'none came in 9 s' }));
+    await press('[data-lt-night-field]', '去灵田');
+    return true;
+  }
   const open_ = async () => (await press('[data-lt-open]', '灵田的图标', { soft: true })) && (await page.waitForSelector('.lt-page', { state: 'visible', timeout: 4000 }).then(() => true, () => false));
   /* The page loaded again from the save (what the clock or a patched record changed), the field open on it. */
   async function reopen() {
     await open(name); await clear();
+    if (await meetNightPop()) return true;
     if (await page.locator('.lt-page').isVisible().catch(() => false)) return true;
     return open_();
   }
@@ -161,12 +183,7 @@ export async function walkField(c) {
   await shiftBy(3);
   if (await reopen()) {
     if (!(await pageShowsRipe())) cannot('the ripe field', 'after two days the page still draws fewer ripe beds than Look counts');
-    if (await nightCard()) {
-      await look('field-night', '.lt-night');
-      // her word on the night comes after the pool's wait (hersay.js WAIT_MS): the card holds it, the footer and the chat do not repeat it
-      await page.waitForSelector('.lt-nher', { timeout: 9000 }).then(() => look('field-night-said', '.lt-night'), () => steps.push({ step: 'her word on the night', ok: false, why: 'none came in 9 s' }));
-      await press('[data-lt-night-go]', '去灵田');
-    } else cannot('the 昨夜 card', 'two days away and no card came up on opening the field');
+    if (!(await meetNight('field-night', { said: true }))) cannot('the 昨夜 card', 'two days away and no card came up on opening the field');
     await look('field-ripe');
     for (let i = 0; i < 3; i += 1) {
       if (!(await patch(i, `田 ${i} (收)`))) continue;
@@ -238,7 +255,7 @@ export async function walkField(c) {
   } else cannot('the harvest', 'the page did not come back with the field open');
   await shiftBy(6);
   if (await reopen()) {
-    if (await nightCard()) { await look('field-night-2', '.lt-night'); await press('[data-lt-night-go]', '去灵田'); } else cannot('the second 昨夜 card', 'six days away and no card');
+    if (!(await meetNight('field-night-2'))) cannot('the second 昨夜 card', 'six days away and no card');
     await look('field-ripe-2');
     await press('[data-lt-close]', '关灵田', { soft: true });
     await sleep(500);

@@ -1,9 +1,9 @@
 // lingtian-page.js — 灵田's page side: the panel over the stage, the taps, the verbs (rules/lingtian.mjs is the one writer; every
 // number and every refusal is the rules'; bugs go by one tap, `bugs --patch=i`, like any move), the 饭桶's field pot (step 7) and the
-// 昨夜 card (step 12's page half). lingjing.js makes one with its own helpers (`createField`) and routes to it in three places: the
-// draw, the icon's tap and 银月's line (`herSaid`). The drawing is lingtian.js; the 狰's walking is lingtian-zheng.js.
+// 昨夜 card (step 12's page half). lingjing.js makes one with its own helpers (`createField`) and routes to it in a few places: the
+// draw, the icon's tap, 银月's line (`herSaid`) and the card over the scene (`nightPop`, `popTap`). The drawing is lingtian.js; the 狰's walking is lingtian-zheng.js.
 // The field's countdowns are not here: nothing in this file reads `left_min`, `ripe_at` or `work.next_at`.
-import { fieldHtml, fieldArt, herbSrc, patchNeed, riseSealHtml, sheetBeast, spotsOf, zhengArt } from './lingtian.js';
+import { fieldHtml, fieldArt, herbSrc, nightPopHtml, patchNeed, riseSealHtml, sheetBeast, spotsOf, zhengArt } from './lingtian.js';
 import { createZheng } from './lingtian-zheng.js';
 
 const TOAST_MS = 3200;
@@ -11,7 +11,7 @@ const HER_MS = 6500;
 const SEAL_MS = 4200; // lingjing.css `.feat`'s 4 s, and a breath
 
 export function createField(d) {
-  const ui = { sel: null, sheet: null, pot: [], toast: null, sheetNote: null, her: null, herNew: false, night: false, nightKey: null };
+  const ui = { sel: null, sheet: null, pot: [], toast: null, sheetNote: null, her: null, herNew: false, night: false, nightKey: null, pop: false };
   let page = null, drawn = null, zheng = null, wasOpen = false, busy = false, toastT = 0, herT = 0, seal = null;
 
   const ctx = () => ({ look: d.look(), lang: d.lang(), artBase: d.artBase(), cardFace: d.cardFace });
@@ -43,6 +43,7 @@ export function createField(d) {
     zheng.rest(lt().zheng?.asleep); // each read: asleep holds it lying down, awake lets it up — no timer
   }
   function draw() {
+    drawPop();
     const host = d.host(), open = d.isOpen();
     host.hidden = !open;
     if (!open) { if (wasOpen) closed(); return; }
@@ -68,9 +69,42 @@ export function createField(d) {
   function nightCheck() {
     const n = lt()?.night;
     if (ui.night || !nightDue() || ui.nightKey === n.at) return;
-    Object.assign(ui, { night: true, nightKey: n.at, her: null });
+    ui.night = true;
+    tellNight(n);
+  }
+  /* The night is told once, the moment its card first shows (in the panel or over the scene): written, and 银月 asked for her word. */
+  function tellNight(n) {
+    Object.assign(ui, { nightKey: n.at, her: null });
     d.write('lingtian', { action: 'told' }).then(() => d.refresh()).catch(() => {});
     d.herNight(n);
+  }
+
+  /* The same card over the scene he is on, without opening the field (Hanli 2026-12-21: 「我关闭求签页后, 自动跳转到了灵田」).
+     Called by lingjing.js fieldNightPop, which holds the gate; the card is nightHtml's, on a veil of its own (nightPopHtml). Its ✕, Esc and
+     backdrop leave him where he was; its 「去灵田」 opens the field without the card again. Either way the night was told at show. */
+  function nightPop() {
+    const n = lt()?.night;
+    if (ui.pop || d.isOpen() || !d.popHost || !nightDue() || ui.nightKey === n.at) return false;
+    ui.pop = true;
+    tellNight(n);
+    drawPop();
+    return true;
+  }
+  let popDrawn = '';
+  function drawPop() {
+    const host = d.popHost?.();
+    if (!host) return;
+    if (ui.pop && !lt()) Object.assign(ui, { pop: false, her: null }); // nothing to draw: nothing covers the stage, nothing takes the taps
+    const html = ui.pop ? nightPopHtml(ctx(), lt(), ui) : '';
+    if (html === popDrawn) return;
+    host.innerHTML = html; popDrawn = html;
+  }
+  function endPop() { ui.pop = false; ui.her = null; drawPop(); d.holdNow?.(); } // a board held under the card is let go (the 签's close goes through show)
+  /* A tap on the veil: the ✕ and the backdrop leave; the button goes to the field. */
+  function popTap(e) {
+    if (e.target.closest?.('[data-lt-night-field]')) { endPop(); d.setOpen(true); return true; }
+    if (e.target.closest?.('[data-lt-night-go]') || e.target.classList?.contains('lt-night')) { endPop(); return true; }
+    return false;
   }
 
   /* The night card goes: her word under it was said there, so it does not stand again on the scene (her timer skips while the card is up). */
@@ -268,6 +302,7 @@ export function createField(d) {
     ['[data-lt-scene]', () => { if (ui.sel != null) { ui.sel = null; paint(); } }],
   ];
   function tap(e) {
+    if (ui.pop) return popTap(e);
     for (const [sel, fn] of TAPS) {
       const el = e.target.closest?.(sel);
       if (el && d.host().contains(el)) { fn(el); return true; }
@@ -278,7 +313,11 @@ export function createField(d) {
   return {
     draw, tap, paint,
     /* The icon's tap, a chip's, the 图谱's link: the panel opens (the night card first, when the night is due). */
-    open() { d.setOpen(true); },
+    open() {
+      // Opened by something else while the card is up over the scene (the 图谱's link): the card goes on in the panel, as a field opened by hand.
+      if (ui.pop) { endPop(); ui.night = true; }
+      d.setOpen(true);
+    },
     close() { d.close(); },
     /* The panel's Esc: a sheet first, then the card, then the panel. */
     esc() {
@@ -289,16 +328,21 @@ export function createField(d) {
     /* 银月 spoke while the panel was open: her line stands on the scene and the card; the 狰 bristles, as at the proto. True when the
        panel took it — then the page does not say it again in the footer bubble (it lies over the sheets) or the chat. */
     herSaid(text) {
-      if (!d.isOpen() || !text) return false;
+      if (!(d.isOpen() || ui.pop) || !text) return false;
       ui.her = text; ui.herNew = true;
       clearTimeout(herT);
-      herT = setTimeout(() => { if (!ui.night) { ui.her = null; paint(); } }, HER_MS);
+      herT = setTimeout(() => { if (!ui.night && !ui.pop) { ui.her = null; paint(); } }, HER_MS);
       zheng?.bristle(HER_MS);
       paint();
+      drawPop();
       return true;
     },
     /* Whether her word stands in the panel now (so nowhere else on the page). */
-    holdsHer: () => d.isOpen(),
+    holdsHer: () => d.isOpen() || ui.pop,
     nightDue,
+    nightPop,
+    /* The card over the scene is up now; Esc leaves it (the page's Esc resolver, one press a close). */
+    popUp: () => Boolean(popDrawn), // what is drawn (as the 签's `qianDrawn`), not what was asked
+    escPop() { if (!ui.pop) return false; endPop(); return true; },
   };
 }

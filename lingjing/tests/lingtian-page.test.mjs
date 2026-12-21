@@ -206,7 +206,7 @@ test('the icon carries its word 灵田 like the footer\'s other chips, and is a 
 
 test('银月\'s word stands once while the field is open: the panel takes it, and the page says it in neither the footer bubble nor the chat copy', () => {
   const src = read('scripts/lingjing.js'), page = read('scripts/lingtian-page.js');
-  assert.match(page, /herSaid\(text\) \{\s*if \(!d\.isOpen\(\) \|\| !text\) return false;[\s\S]*?return true;/, 'the panel says whether it took her line');
+  assert.match(page, /herSaid\(text\) \{\s*if \(!\(d\.isOpen\(\) \|\| ui\.pop\) \|\| !text\) return false;[\s\S]*?return true;/, 'the panel says whether it took her line');
   const onLine = src.slice(src.indexOf('const herSay = createHerSay'), src.indexOf('function showHerBub'));
   assert.ok(onLine.indexOf('field.herSaid(line.text)') > 0 && onLine.indexOf('field.herSaid(line.text)') < onLine.indexOf('quietCopy('), 'the panel is asked before the chat copy');
   assert.ok(onLine.indexOf('field.herSaid(line.text)') < onLine.indexOf('showHerBub(line.text'), 'and before the footer bubble');

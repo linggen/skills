@@ -11,7 +11,7 @@
 .lt-head h2 { margin: 0; font-family: var(--serif); font-size: 17px; letter-spacing: .12em; color: var(--ling); }
 .lt-line { flex: 1; min-width: 0; font-size: 12px; line-height: 1.35; color: var(--dim); } /* wraps, never cut (Hanli 2026-11-08) */
 .lt-page .cardx.gshell-btn.gshell-close { position: static; flex: none; }
-.lt-page .lt-ncard > .cardx.gshell-btn.gshell-close { position: absolute; top: 8px; right: 8px; }
+.lt-page .lt-ncard > .cardx.gshell-btn.gshell-close, .lt-npop .lt-ncard > .cardx.gshell-btn.gshell-close { position: absolute; top: 8px; right: 8px; }
 .lt-x { flex: none; width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); color: var(--dim); font-size: 14px; line-height: 1; display: grid; place-content: center; padding: 0; }
 
 /* The field: a box that holds the scene as large as it can stand at the painted ground's own proportions; beside or under it,
@@ -241,7 +241,7 @@
 .lt-gslot button.is-on { background: var(--ling); color: #fff; }
 .lt-gpick { margin-top: 6px; }
 
-/* 昨夜: the card the first open of a day carries — over the field in its night colours. */
+/* 昨夜: the card the first open of a day carries — over the field in its night colours, or over the scene he is on (.lt-npop). */
 .lt-night { position: absolute; inset: 0; z-index: 12; display: grid; place-items: center; background: #0007; padding: 14px; }
 .lt-ncard { position: relative; width: min(100%, 380px); max-height: 100%; overflow-y: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px; display: grid; gap: 10px; box-shadow: 0 10px 30px #0005; }
 .lt-ngrew { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; } .lt-ngrew b { font-family: var(--serif); margin-right: 4px; }
@@ -251,6 +251,8 @@
 .lt-nher img { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; border: 1.5px solid var(--yinyue); flex: none; }
 .lt-nher p { margin: 0; flex: 1; background: var(--yinyue-soft); color: var(--yinyue); border-radius: 4px 12px 12px 12px; padding: 6px 10px; font-family: var(--serif); font-size: 14px; }
 .lt-go { flex: none; width: 100%; }
+/* The same card over the scene he is on (lingtian.js nightPopHtml): a veil of its own, as the 签's modal. */
+.lt-npop { position: fixed; inset: 0; z-index: 60; }
 
 /* The bug round: the 接雨 kit in the shell's frame, over the field. */
 .lt-zthink[hidden], .lt-fly[hidden] { display: none; }

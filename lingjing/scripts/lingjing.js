@@ -1572,7 +1572,7 @@ function stageNow() {
 const popOpen = () => Boolean(view.bookOpen || view.gearOpen || view.shelfOpen || view.wxOpen || view.roadsOpen || view.ledgerOpen || view.luOpen || view.logOpen || view.fieldOpen);
 /* Something over the stage: a popover, the 签's modal as it is drawn, one of the page's moments (a seal, a set piece,
    her memory, 鼎归, the doors, the map unfolding), a beast's 初见 (watchAppear) or a card's reveal (playReveals). */
-const overStage = () => Boolean(qianDrawn) || momentUp() || Boolean(view.appearing) || revealing || Boolean(window.LinggenUI?.isCovered());
+const overStage = () => Boolean(qianDrawn) || field.popUp() || momentUp() || Boolean(view.appearing) || revealing || Boolean(window.LinggenUI?.isCovered());
 const stageCovered = () => popOpen() || overStage();
 /* A board in time runs only while he sees it (2026-12-14: 巽四's tune ran on under 筑基's map card, its board off the page,
    seven notes lost). THE one place that holds it: after every draw, each board in play (a mounted game, beat-host.js
@@ -3861,12 +3861,18 @@ async function offerTap(action, args) {
    The footer's icon, the 药园's mark and chip, the 图谱's link and the night card open the panel over the stage, as the 储物袋's.
    The page shows facts; 银月's word on the night is hers (hersay.js `lingtian_night`), said through the one moment door. */
 const field = createField({
-  host: () => $('ltbook'), look: () => look, lang, artBase, write, verb, refresh: () => refresh(), refusal, failed,
+  host: () => $('ltbook'), popHost: nightPopHost, look: () => look, lang, artBase, write, verb, refresh: () => refresh(), refusal, failed,
   isOpen: () => Boolean(view.fieldOpen && look?.lingtian && !bout), setOpen: (on) => show(on ? { fieldOpen: true, luOpen: false, codexOpen: null, ...othersShut('fieldOpen') } : { fieldOpen: false }),
   close: () => closeField(), holdNow: () => holdUnseen(), still: () => stillMotion() || (SCRATCH && new URLSearchParams(location.search).has('still')),
   cardFace: (id, lifts = null) => cardFaceHtml(id, { catalog: cardCatalog(), pins: cardPins(), artBase: artBase(), lang: lang(), ...(lifts ? { lifts } : {}) }),
   herNight: (n) => document.dispatchEvent(new CustomEvent('lingjing:her', { detail: { kind: 'lingtian_night', what: lingtianNightWhat(n, lang() !== 'en'), variant: lingtianNightVariant(n), key: `lingtian|${n.at}` } })),
 });
+/* The 昨夜 card's veil over the scene he is on (lingtian-page.js nightPop): a div of its own on the body, as the 签's modal. */
+function nightPopHost() {
+  let host = document.getElementById('ltNightPop');
+  if (!host) { host = document.createElement('div'); host.id = 'ltNightPop'; document.body.appendChild(host); }
+  return host;
+}
 const openField = () => field.open();
 function closeField() { show({ fieldOpen: false }); }
 function drawField() {
@@ -3874,12 +3880,13 @@ function drawField() {
   if (view.fieldOpen && look?.lingtian && !bout) document.body.classList.add('reading');
 }
 /* The 昨夜 card: the first open of a day with a night to tell comes up once, AFTER the sitting's opening (her greeting, the recap)
-   and the 问签 — and never over a board in time, a fight, a moment or a modal. The panel itself shows the card first, so a field
+   and the 问签 — and never over a board in time, a fight, a moment or a modal. It comes over the scene he is on and never opens the
+   field (Hanli 2026-12-21: 「我关闭求签页后, 自动跳转到了灵田」): its 「去灵田」 does. The panel itself shows the card first, so a field
    opened by hand before it also meets the night before any move (the move would rewrite it). */
 function fieldNightPop(slots) {
   if (!view.sat || view.fieldOpen || bout || view.qianOpen || popOpen() || momentUp() || view.appearing || revealing) return;
   if (!field.nightDue() || timedIn(slots?.main) || window.LinggenUI?.isCovered()) return;
-  field.open();
+  field.nightPop();
 }
 
 /* The panel in the stage's place while open, like the 录 book: redrawn only
@@ -4046,6 +4053,7 @@ const ESC_LAYERS = [
   () => { const b = document.querySelector('.codexbox'); if (!b) return false; b.remove(); return true; },
   () => { const k = document.querySelector('.kj-veil [data-talk-tool="close"]'); if (!k) return false; k.click(); return true; },
   () => (view.qianOpen && look?.qian ? (closeQian(), true) : false),
+  () => field.escPop(),
   () => (view.logOpen ? (show({ logOpen: false }), lines.hold(false), true) : false),
   () => (view.ask ? (closeAsk(), true) : false),
   () => (view.pouchToss ? (show({ pouchToss: null }), true) : false),
@@ -4396,6 +4404,7 @@ const CLICKS = [
   // 灵田: the icon, the 药园's chip and the 图谱's link open it; inside the panel its own taps (lingtian-page.js).
   ['[data-lt-open]', () => { openField(); return true; }],
   ['#ltbook', (el, e) => field.tap(e)],
+  ['#ltNightPop', (el, e) => field.tap(e)], // the 昨夜 card over the scene (lingtian-page.js nightPop)
   // A door to one pane of the panel (the tray's 饭桶 opens on 饭桶, not the 储物袋 — Hanli 11-02).
   ['[data-gear-open]', (el) => run(`gear:${el.dataset.gearOpen}`, () => openGear(el.dataset.gearOpen || null))],
   ['[data-choose]', (el) => run(`choose:${el.dataset.choose}:${el.dataset.path}`, () => chooseFork(el.dataset.choose, el.dataset.path))],
