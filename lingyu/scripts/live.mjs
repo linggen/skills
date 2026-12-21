@@ -15,6 +15,8 @@
 //   micFrame(provider, base64Pcm16k)           one piece of the microphone: one frame
 //   heardOf / isListening / cutFrames / forgetFrames      she is cut off: what was heard, whether the student only listens, what she is told
 //   voiceOf(was, level, herSound) / pageStopsHer(provider) they speak over her: a microphone piece by piece, and whether the page stops her
+//   voiceUnsettle(was, pieces) / isHerEcho(theirs, hers)  her own voice come back: the bar while the echo canceller learns her, and
+//                                              whether the turn that stopped her was her own words
 //   micEndFrames(provider) / textFrames(provider, text) / openingFrames(provider) / nudgeFrames(provider)
 //                                              what the page sends for an act (the nudge: "answer the turn you took"): a
 //                                              LIST of frames, since one act may be several frames for one service and
@@ -417,8 +419,9 @@ export const cutText = (heard, unheard) => CUT_TAG + ' Your voice stopped here. 
 // costs an unneeded answer, never an ignored student.
 const FOLLOWS = /^(?:(?:(?:yes|yeah|yep|yup|uh huh|uh|um|huh|aha|ah+|oh+|m+h+m+|m+|h+m+|okay|ok|right|all right|alright|sure|good|very good|great|nice|cool|fine|wow|true|exactly|absolutely|definitely|of course|really|interesting|i see|i know|i understand|i agree|i think so too|i think so|understood|got it|makes sense|go on|please|that s (?:right|true|good|nice|great|interesting))\b|嗯|哦|噢|喔|啊|呃|唔|哈|对的|对|是的|是啊|是吗|是|好的|好吧|好|行|可以|没错|明白了|明白|懂了|知道了|我知道|我明白|了解|原来如此|继续|接着说|真的吗|真的|当然|有道理|同意|うん|ん)\s*)+$/;
 const ONE_NO = /^(?:no|nope|nah|不是|不|没有)$/;
+const MARKS = /[\s!-/:-@[-`{-~\u00a1-\u00bf\u2010-\u2027\u3000-\u303f\uff00-\uff20]+/g; // what is no word (isHerEcho too)
 export function isListening(text) {
-  const words = String(text || '').toLowerCase().replace(/[\s!-/:-@[-`{-~\u00a1-\u00bf\u2010-\u2027\u3000-\u303f\uff00-\uff20]+/g, ' ').trim();
+  const words = String(text || '').toLowerCase().replace(MARKS, ' ').trim();
   return FOLLOWS.test(words) || ONE_NO.test(words);
 }
 // WHILE A QUESTION ON THEIR SCREEN WAS ASKED ALOUD and is still open, no word is only listening: "yes", "可以", "好", "对", "okay" may be
@@ -438,12 +441,23 @@ export const onlyListening = (text, cardAsked) => !cardAsked && isListening(text
 //       pieces ("uh huh" up to 6); 我没听懂, 再说一遍, 等一下, 慢一点, "again please", "sorry, I didn't understand" 6 to 19. So 500 ms: a
 //       short word does not stop her; a longer "okay" or "mm hmm" (5 to 11) may, and then the turn is decided as for any cut ("she is
 //       cut off": she goes on). A lone "what?" (3 or 4 pieces) does not: the service's own cut is left for it.
+//   while the ECHO CANCELLER LEARNS HER, a piece counts toward stopping her only from UNSETTLED_LEAST: for her first UNSETTLED_OPENING
+//       pieces of sound (counted only while her sound plays: that is when it learns), again for UNSETTLED_AFTER_CHANGE after the sound's
+//       way out changed (the phone's volume or route; the page's microphone), and for UNSETTLED_OPENING after a turn that was her own
+//       words (isHerEcho, below). Hanli 2026-12-21: 「ling先开口了. 但好像被我调音量给打断了」. Measured on his phone (phone log,
+//       2026-12-20/21, speaker, voice processing on): her own voice stopped her at 0.037, 0.034, 0.020 and 0.010 over floors of
+//       0.003, each within her first 2 s of sound in a talk, and the service then took a turn of "theirs" in her own words; he stopped
+//       her in the same seconds at 0.093, 0.071 and 0.067 (at once still). His quieter voice later in a talk (0.021, 0.022) waits, in
+//       those seconds, for the service's own cut (1 to 2.4 s later). A raised bar, never a mute.
 // What it decides is only that she stops now. Whether what they said was a turn stays the service's and the caption's.
 export const FLOOR_LEAST = 0.0025;
 export const VOICE_OVER_FLOOR = 4;
 export const FLOOR_RISE = 1.05;
 export const SPEAKS_OVER_PIECES = 5;
 export const VOICE_GAP_PIECES = 2;
+export const UNSETTLED_LEAST = 0.05;
+export const UNSETTLED_OPENING = 30;
+export const UNSETTLED_AFTER_CHANGE = 10;
 // After she was stopped so, the page waits for the service's word on the turn. Until it says the student began, the wait is
 // TURN_UNHEARD_MS from their last voice: its start comes 1 to 4 s after the first word (above, student_starts), so at most 3.5 s after the
 // last of a voice that stopped her (500 ms or more), and a short word it drops says nothing at all (tsmart1*.log). Once it said they
@@ -453,15 +467,56 @@ export const VOICE_GAP_PIECES = 2;
 // long "okay") cuts her once, never in a loop.
 export const TURN_UNHEARD_MS = 4000;
 export const TURN_VERDICT_MS = 10000;
-export const voiceStart = () => ({ floor: FLOOR_LEAST, count: 0, gap: 0, voiced: false, over: false });
-// The next piece: its `level`, and whether her sound plays now. `over`: they speak over her, said once a run.
+export const voiceStart = () => ({ floor: FLOOR_LEAST, count: 0, gap: 0, voiced: false, over: false, unsettled: UNSETTLED_OPENING });
+// The next piece: its `level`, and whether her sound plays now. `over`: they speak over her, said once a run. `unsettled`: pieces of
+// her sound left while the echo canceller learns her.
 export function voiceOf(was, level, herSound) {
   const voiced = level >= was.floor * VOICE_OVER_FLOOR;
+  const counts = voiced && (was.unsettled === 0 || level >= UNSETTLED_LEAST);
   const floor = Math.max(FLOOR_LEAST, Math.min(level, was.floor * FLOOR_RISE));
   let count = was.count;
   let gap = was.gap;
-  if (!herSound) { count = 0; gap = 0; } else if (voiced) { count++; gap = 0; } else if (++gap > VOICE_GAP_PIECES) { count = 0; gap = 0; }
-  return { floor, count, gap, voiced, over: herSound && voiced && count === SPEAKS_OVER_PIECES };
+  if (!herSound) { count = 0; gap = 0; } else if (counts) { count++; gap = 0; } else if (++gap > VOICE_GAP_PIECES) { count = 0; gap = 0; }
+  const unsettled = herSound && was.unsettled > 0 ? was.unsettled - 1 : was.unsettled;
+  return { floor, count, gap, voiced, over: herSound && counts && count === SPEAKS_OVER_PIECES, unsettled };
+}
+// The echo canceller must learn her again for at least `pieces` of her sound (UNSETTLED_AFTER_CHANGE, UNSETTLED_OPENING).
+export const voiceUnsettle = (was, pieces) => ({ ...was, over: false, unsettled: Math.max(was.unsettled, pieces) });
+
+// ---- her own echo -----------------------------------------------------------------------------------------------
+// THE ONE RULE of whether the turn that stopped her was her own voice come back (the phone's copy is live_wire.dart isHerEcho; both run
+// tests/live-frames/alibaba.json `echo`). On a speaker, before the echo canceller learnt her, her voice reaches the microphone: it may
+// stop her (above), and the service then takes it for a turn of theirs and captions her own words (his phone, 2026-12-20/21: her line
+// "Hi! Let's practice small…", "their" turn "Let's practice some."; "Yes, I can hear…" / "Yes, I can hear you."; "Yes, I can…" / "Yes, I
+// can."). Such a turn is no turn: she goes on, as after only listening ("she is cut off").
+//   `theirs` (the caption of the turn that stopped her) has at least ECHO_LEAST words, and ECHO_SHARE of them are in `hers` (what of her
+//   line had played). A script with no spaces (Chinese, Japanese) counts each pair of characters as a word. And their voice stopped with
+//   hers: `afterMs`, how long the microphone heard it go on once her sound stopped, is ECHO_AFTER_MS at most (an echo ends with her: 0,
+//   0, 200 ms measured; his turns that stopped her went on 2.7 and 9.7 s). So a student saying her line along with her, who goes on
+//   once she stopped, is answered. Only the turn that stopped her is asked, and only against what she had said: a student repeating
+//   her line after she finished is a turn as ever, and one with words of their own around hers ("Yes, I can hear you" to her "Can you
+//   hear me") is too. Shorter turns are never echo: "听得见" over her "听得见" is answered (a word missing here costs an answer to her
+//   own words, never an ignored student).
+export const ECHO_LEAST = 3;
+export const ECHO_SHARE = 2 / 3;
+export const ECHO_AFTER_MS = 500;
+function echoWords(text) {
+  const out = [];
+  for (const match of String(text || '').toLowerCase().replace(MARKS, ' ').matchAll(/[\u2e80-\uffff]+|[^\u2e80-\uffff]+/g)) {
+    const run = match[0].trim();
+    if (!run) continue;
+    if (run.charCodeAt(0) < 0x2e80) { out.push(...run.split(' ')); continue; }
+    if (run.length === 1) out.push(run);
+    for (let i = 0; i + 1 < run.length; i++) out.push(run.slice(i, i + 2));
+  }
+  return out;
+}
+export function isHerEcho(theirs, hers, afterMs) {
+  if (afterMs > ECHO_AFTER_MS) return false;
+  const words = echoWords(theirs);
+  if (words.length < ECHO_LEAST) return false;
+  const own = new Set(echoWords(hers));
+  return words.filter(w => own.has(w)).length >= words.length * ECHO_SHARE;
 }
 
 // The bytes of UTF-8 text -> the text (a frame may arrive as a binary message). No TextDecoder: not every runtime has one.

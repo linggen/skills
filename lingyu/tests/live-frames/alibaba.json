@@ -5,7 +5,8 @@
   "A frame may arrive as JSON text or as a binary message of UTF-8 JSON; tests/live.test.mjs sends each frame all four ways.",
   "setup and sent: the frames the page sends. The page connects directly; its first frame is the whole session setup (sent after session.created). There is no handle, so reopening sends the same setup.",
   "Added 2026-12-04, from the real service with its own end-of-turn (smart_turn). `cut`: what she is told when her voice was stopped, and how parts of a reply are taken out. `heard` (what was heard of a reply) and `listening` (which turns are only listening) are the cases of live.mjs heardOf and isListening; the phone runs them on its copy.",
-  "speaks_over (added 2026-12-15): the levels (RMS, 0..1) of microphone pieces of 100 ms, her sound playing from `her_from` (missing: 0; null: never), and the pieces at which scripts/live.mjs voiceOf says they speak over her. The phone runs the same (live_wire.dart VoiceCheck)."
+  "speaks_over (added 2026-12-15): the levels (RMS, 0..1) of microphone pieces of 100 ms, her sound playing from `her_from` (missing: 0; null: never), and the pieces at which scripts/live.mjs voiceOf says they speak over her. The phone runs the same (live_wire.dart VoiceCheck).",
+  "Added 2026-12-21: while the echo canceller learns her voice (her first 3 s of sound, a second after `changed_at` the sound's way out changed) a piece stops her only from 0.05 (speaks_over). `echo`: [their turn's caption, what of her line had played, ms their voice went on after hers]: whether the turn that stopped her was her own voice come back (scripts/live.mjs isHerEcho; the phone: live_wire.dart isHerEcho)."
  ],
  "provider": "alibaba",
  "model": "qwen-audio-3.1-realtime-flash",
@@ -871,6 +872,50 @@
    "levels": [0.08, 0.08, 0.08, 0.08, 0.08, 0.08, 0.08, 0.08, 0.08],
    "her_from": 4,
    "over": [8]
+  },
+  {
+   "name": "her own first line, back through the speaker before the echo canceller learnt it (his phone 2026-12-21: 0.037 over a floor of 0.0029, 2 s into her line): it does not stop her",
+   "levels": [0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.037, 0.037, 0.037, 0.037, 0.037, 0.037, 0.037, 0.037, 0.037, 0.037],
+   "over": []
+  },
+  {
+   "name": "the same echo once the canceller heard her 3 s: the bar is the room's again (then whose turn it was is decided by the service and her own words)",
+   "levels": [0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.037, 0.037, 0.037, 0.037, 0.037],
+   "over": [34]
+  },
+  {
+   "name": "he speaks over her opening line (0.067, measured 2026-12-20): she stops at once",
+   "levels": [0.003, 0.003, 0.003, 0.003, 0.003, 0.067, 0.067, 0.067, 0.067, 0.067],
+   "over": [9]
+  },
+  {
+   "name": "a quiet voice over her opening line (0.022, as his was measured later in a talk, 2026-12-20) is left to the service's own cut",
+   "levels": [0.003, 0.003, 0.003, 0.003, 0.003, 0.022, 0.022, 0.022, 0.022, 0.022, 0.022, 0.022, 0.022, 0.022, 0.022],
+   "over": []
+  },
+  {
+   "name": "the volume changed: for a second of her sound the bar is raised again, then it is the room's",
+   "levels": [0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.037, 0.037, 0.037, 0.037, 0.037, 0.037, 0.037, 0.037, 0.037, 0.037, 0.037, 0.037, 0.037, 0.037, 0.037],
+   "changed_at": [40],
+   "over": [54]
   }
- ]
+ ],
+ "echo": {
+  "yes": [
+   ["Let's practice some.", "Hi! Let's practice small", 0],
+   ["Yes, I can hear you.", "Yes, I can hear", 200],
+   ["Yes, I can.", "Yes, I can", 0],
+   ["我们今天练习点餐。", "好，我们今天来练习点餐", 0]
+  ],
+  "no": [
+   ["Wait, what is yeast?", "Bread needs flour and water. Then it needs salt", 0],
+   ["Yes, I can hear you.", "Can you hear me", 0],
+   ["Small talk?", "Hi! Let's practice small talk", 0],
+   ["听得见。", "听得见。", 0],
+   ["我们练习什么？", "我们今天来练习点餐", 0],
+   ["Let's practice ordering food, please.", "Hi! Let's practice small talk", 0],
+   ["", "Hi! Let's practice small", 0],
+   ["Let's practice small talk.", "Hi! Let's practice small", 2700]
+  ]
+ }
 }

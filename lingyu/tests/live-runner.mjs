@@ -1,7 +1,7 @@
 // live-runner.mjs — the checks of scripts/live.mjs that must hold in every runtime: every recorded frame (as an object,
 // as JSON text and as UTF-8 bytes) means what tests/live-frames/<provider>.json says, and the setup frame and the frames
 // the page sends have the measured shape (`model`: the model the engine names for that provider). Portable: no `node:` import, so node (live.test.mjs) and JavaScriptCore (jsc-live-harness.mjs) run it.
-import { meaningOf, setupFrame, micFrame, micEndFrames, textFrames, asideFrames, cutFrames, forgetFrames, heardOf, isListening, voiceStart, voiceOf, EVENTS } from '../scripts/live.mjs';
+import { meaningOf, setupFrame, micFrame, micEndFrames, textFrames, asideFrames, cutFrames, forgetFrames, heardOf, isListening, isHerEcho, voiceStart, voiceOf, voiceUnsettle, UNSETTLED_AFTER_CHANGE, EVENTS } from '../scripts/live.mjs';
 
 function canonical(x) {
   if (Array.isArray(x)) return '[' + x.map(canonical).join(',') + ']';
@@ -56,10 +56,16 @@ export function runLive(file) {
     let voice = voiceStart();
     const over = [];
     c.levels.forEach((level, i) => {
+      if ((c.changed_at || []).includes(i)) voice = voiceUnsettle(voice, UNSETTLED_AFTER_CHANGE);
       voice = voiceOf(voice, level, c.her_from !== null && i >= (c.her_from || 0));
       if (voice.over) over.push(i);
     });
     check('speaks over her: ' + c.name, canonical(over) === canonical(c.over), canonical(over));
+  }
+  // Her own voice come back: [their turn's caption, what of her line had played] (the phone runs the same on its copy).
+  if (file.echo) {
+    for (const [theirs, hers, afterMs] of file.echo.yes) check('her own voice: ' + theirs + ' / ' + hers + ' / ' + afterMs + ' ms', isHerEcho(theirs, hers, afterMs), 'taken for their turn');
+    for (const [theirs, hers, afterMs] of file.echo.no) check('their turn: ' + theirs + ' / ' + hers + ' / ' + afterMs + ' ms', !isHerEcho(theirs, hers, afterMs), 'taken for her echo');
   }
   return results;
 }
