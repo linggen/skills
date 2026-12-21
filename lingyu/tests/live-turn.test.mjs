@@ -472,6 +472,61 @@ test('a service that says so in time stops her itself: the page never does', () 
   assert.equal(pageStopsHer('google'), false);
 });
 
+// ---- her own voice come back (Hanli 2026-12-21, on the phone: 「ling先开口了. 但好像被我调音量给打断了」) -----------------------------
+// Measured on his phone: her echo at 0.037 over a floor of 0.003 stopped her opening line; the service then took it for his turn,
+// captioned in her own words. The phone runs the same cases in test/lingyu_live_turn_test.dart.
+const QUIET = 0.003;
+const ECHO = 0.037;
+
+test('her own voice over her opening line, the echo canceller still learning her: she is not stopped; he, loud, still is at once', async () => {
+  const t = await talking();
+  t.reply('hers', WORDS, 12, 1000);
+  await t.room.mic(QUIET, 1000);
+  await t.room.mic(ECHO, 1500);
+  assert.ok(t.heardFromNow().length > 0, 'her echo does not stop her');
+  assert.deepEqual(t.room.logs.filter(l => l.startsWith('they spoke over her')), []);
+  await t.room.mic(HIS, 500);
+  assert.deepEqual(t.heardFromNow(), [], 'his voice does, at once');
+});
+
+test('a turn in her own words stops her: she goes on from where she stopped, it is no line, and her echo over the rest does not stop her again', async () => {
+  const t = await talking();
+  t.reply('hers', WORDS, 12, 1000);
+  await t.room.mic(QUIET, 3100); // the canceller heard her 3 s
+  await t.room.mic(ECHO, 500);
+  assert.deepEqual(t.heardFromNow(), [], 'her echo stopped her');
+  await t.room.mic(QUIET, 300);
+  t.starts(3000);
+  t.taken('hers');
+  t.reply('stray', 'Yes, flour and water.', 2, 5000);
+  t.caption('Flour and water.');
+  assert.equal(t.room.logs.filter(l => l.startsWith('their turn was her own voice come back')).length, 1);
+  const on = t.heardFromNow();
+  assert.ok(on[0] >= 1020 && on[0] <= 1036, 'from a few tenths before where it stopped: ' + on[0]);
+  assert.ok(on.every(n => n < 1120) && on[on.length - 1] >= 1116, 'to the end of it, and nothing of the stray reply');
+  assert.deepEqual(t.sent(), ['response.cancel', 'delete stray'], 'nobody is told of anything: nothing happened');
+  assert.equal(t.talk.view().captions.ling, WORDS);
+  await t.room.mic(ECHO, 2000);
+  assert.ok(t.heardFromNow().length > 0, 'the canceller is given time to learn her again');
+  await t.room.at(9000);
+  await t.talk.end();
+  assert.deepEqual(await t.lines(), ['ling: ' + WORDS]);
+});
+
+test('the same words after her line was over are his turn: answered', async () => {
+  const t = await talking();
+  t.reply('hers', 'Say it after me: I would like a coffee, please.', 3, 1000);
+  await t.room.mic(QUIET, 3500);
+  t.starts(3500);
+  t.taken('hers');
+  t.caption('I would like a coffee, please.');
+  t.reply('answer', 'Good.', 1, 5000);
+  assert.equal(t.heardFromNow()[0], 5000);
+  await t.room.at(1500);
+  await t.talk.end();
+  assert.deepEqual(await t.lines(), ['ling: Say it after me: I would like a coffee, please.', 'student: I would like a coffee, please.', 'ling: Good.']);
+});
+
 test('one log line per reply to his spoken turn: from his last voice, when the service took it, to her first sound', async () => {
   const t = await talking();
   await t.room.mic(HIS, 1000);
