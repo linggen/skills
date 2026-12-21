@@ -445,10 +445,10 @@ export const onlyListening = (text, cardAsked) => !cardAsked && isListening(text
 //       pieces of sound (counted only while her sound plays: that is when it learns), again for UNSETTLED_AFTER_CHANGE after the sound's
 //       way out changed (the phone's volume or route; the page's microphone), and for UNSETTLED_OPENING after a turn that was her own
 //       words (isHerEcho, below). Hanli 2026-12-21: 「ling先开口了. 但好像被我调音量给打断了」. Measured on his phone (phone log,
-//       2026-12-20/21, speaker, voice processing on): her own voice stopped her at 0.037, 0.034 and 0.010 over floors of 0.003, each
-//       within her first 2 s of sound in a talk, and the service then took a turn of "theirs" in her own words; he stopped her in the
-//       same seconds at 0.093, 0.071, 0.067 (at once still) and 0.020 (left to the service's own cut, 1 to 2.4 s later). A raised
-//       bar, never a mute.
+//       2026-12-20/21, speaker, voice processing on): her own voice stopped her at 0.037, 0.034, 0.020 and 0.010 over floors of
+//       0.003, each within her first 2 s of sound in a talk, and the service then took a turn of "theirs" in her own words; he stopped
+//       her in the same seconds at 0.093, 0.071 and 0.067 (at once still). His quieter voice later in a talk (0.021, 0.022) waits, in
+//       those seconds, for the service's own cut (1 to 2.4 s later). A raised bar, never a mute.
 // What it decides is only that she stops now. Whether what they said was a turn stays the service's and the caption's.
 export const FLOOR_LEAST = 0.0025;
 export const VOICE_OVER_FLOOR = 4;
@@ -490,12 +490,16 @@ export const voiceUnsettle = (was, pieces) => ({ ...was, over: false, unsettled:
 // "Hi! Let's practice small…", "their" turn "Let's practice some."; "Yes, I can hear…" / "Yes, I can hear you."; "Yes, I can…" / "Yes, I
 // can."). Such a turn is no turn: she goes on, as after only listening ("she is cut off").
 //   `theirs` (the caption of the turn that stopped her) has at least ECHO_LEAST words, and ECHO_SHARE of them are in `hers` (what of her
-//   line had played). A script with no spaces (Chinese, Japanese) counts each pair of characters as a word. Only the turn that stopped
-//   her is asked, and only against what she had said: a student repeating her line after she finished is a turn as ever, and one with
-//   words of their own around hers ("Yes, I can hear you" to her "Can you hear me") is too. Shorter turns are never echo: "听得见" over
-//   her "听得见" is answered (a word missing here costs an answer to her own words, never an ignored student).
+//   line had played). A script with no spaces (Chinese, Japanese) counts each pair of characters as a word. And their voice stopped with
+//   hers: `afterMs`, how long the microphone heard it go on once her sound stopped, is ECHO_AFTER_MS at most (an echo ends with her: 0,
+//   0, 200 ms measured; his turns that stopped her went on 2.7 and 9.7 s). So a student saying her line along with her, who goes on
+//   once she stopped, is answered. Only the turn that stopped her is asked, and only against what she had said: a student repeating
+//   her line after she finished is a turn as ever, and one with words of their own around hers ("Yes, I can hear you" to her "Can you
+//   hear me") is too. Shorter turns are never echo: "听得见" over her "听得见" is answered (a word missing here costs an answer to her
+//   own words, never an ignored student).
 export const ECHO_LEAST = 3;
 export const ECHO_SHARE = 2 / 3;
+export const ECHO_AFTER_MS = 500;
 function echoWords(text) {
   const out = [];
   for (const match of String(text || '').toLowerCase().replace(MARKS, ' ').matchAll(/[\u2e80-\uffff]+|[^\u2e80-\uffff]+/g)) {
@@ -507,7 +511,8 @@ function echoWords(text) {
   }
   return out;
 }
-export function isHerEcho(theirs, hers) {
+export function isHerEcho(theirs, hers, afterMs) {
+  if (afterMs > ECHO_AFTER_MS) return false;
   const words = echoWords(theirs);
   if (words.length < ECHO_LEAST) return false;
   const own = new Set(echoWords(hers));

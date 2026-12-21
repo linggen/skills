@@ -513,6 +513,50 @@ test('a turn in her own words stops her: she goes on from where she stopped, it 
   assert.deepEqual(await t.lines(), ['ling: ' + WORDS]);
 });
 
+test('he says her line along with her and goes on once she stopped: his turn, answered', async () => {
+  const t = await talking();
+  t.reply('hers', WORDS, 12, 1000);
+  await t.room.mic(QUIET, 3100);
+  await t.room.mic(HIS, 500);
+  assert.deepEqual(t.heardFromNow(), [], 'his voice stopped her');
+  await t.room.mic(HIS, 1000); // he goes on
+  await t.room.mic(QUIET, 300);
+  t.starts(3000);
+  t.taken('hers');
+  t.reply('answer', 'Yes, flour and water.', 2, 5000);
+  t.caption('Bread needs flour and water.');
+  assert.deepEqual(t.room.logs.filter(l => l.startsWith('their turn was her own voice come back')), []);
+  assert.deepEqual(t.sent(), ['told after hers']);
+  assert.equal(t.heardFromNow()[0], 5000);  await t.room.at(2500);
+  await t.talk.end();
+  assert.deepEqual(await t.lines(), ['ling: Bread needs flour and water. Then…', 'student: clip 1', 'ling: Yes, flour and water.']);
+});
+
+test('the service cuts her for her own voice (the bar held on this Mac): she goes on, each time', async () => {
+  const t = await talking();
+  t.reply('hers', WORDS, 12, 1000);
+  await t.room.mic(QUIET, 1000);
+  await t.room.mic(ECHO, 1000);
+  assert.ok(t.heardFromNow().length > 0);
+  t.starts(1000);
+  assert.deepEqual(t.heardFromNow(), [], 'its own cut');
+  t.taken('hers');
+  t.reply('stray', 'Flour?', 1, 5000);
+  t.caption('Bread needs flour.');
+  assert.ok(t.heardFromNow().length > 0, 'she goes on');
+  await t.room.mic(ECHO, 1000);
+  t.starts(3000);
+  t.taken('hers');
+  t.reply('stray2', 'And?', 1, 6000);
+  t.caption('needs flour and');
+  assert.ok(t.heardFromNow().length > 0, 'she goes on again');
+  assert.equal(t.room.logs.filter(l => l.startsWith('their turn was her own voice come back')).length, 2);
+  assert.deepEqual(t.sent(), ['response.cancel', 'delete stray', 'response.cancel', 'delete stray2']);
+  await t.room.at(12000);
+  await t.talk.end();
+  assert.deepEqual(await t.lines(), ['ling: ' + WORDS]);
+});
+
 test('the same words after her line was over are his turn: answered', async () => {
   const t = await talking();
   t.reply('hers', 'Say it after me: I would like a coffee, please.', 3, 1000);

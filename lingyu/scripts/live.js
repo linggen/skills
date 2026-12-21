@@ -649,7 +649,7 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
     ling.heard = part.heard && part.heard + '…';
     captions.ling = ling.heard;
     if (!cutFrames(provider, null, part).length) return; // a service that keeps track of this itself
-    broken = { ...part, rest: ling.done ? newest(ling.voice, leftMs + SOUND_LATE_MS, ling.rate) : null, rate: ling.rate, taken: false, after: null, hers: [], timer: null };
+    broken = { ...part, rest: ling.done ? newest(ling.voice, leftMs + SOUND_LATE_MS, ling.rate) : null, rate: ling.rate, taken: false, after: null, hers: [], timer: null, at: deps.now(), theyWentOnMs: 0 };
   }
 
   // The cut is decided or past: nothing waits any more. What it was.
@@ -679,9 +679,11 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
   }
 
   // The service took the turn that stopped her.
-  function cutByTurn(after) {
+  // `voiceEnd`: when their voice was last heard (how long it went on after hers decides whether it may be her echo: live.mjs isHerEcho).
+  function cutByTurn(after, voiceEnd) {
     broken.taken = true;
     broken.after = after;
+    if (voiceEnd !== null && voiceEnd > broken.at) broken.theyWentOnMs = voiceEnd - broken.at;
     if (broken.rest) broken.timer = deps.setTimer(() => { answerIt(); emit(); }, CAPTION_WAIT_MS);
     else answerIt();
   }
@@ -1153,7 +1155,7 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
         uncaptioned = true;
         if (ling.awaits) { ling.awaits = false; closeStudent(); } // that caption never came
         dropping = null; // whatever was let go is long over
-        if (broken) cutByTurn(event.after);
+        if (broken) cutByTurn(event.after, turnClock.voiceEnd);
         busyMayHaveChanged(); // only whether she is waited for
         return;
       case 'turn_withdrawn':
@@ -1174,7 +1176,7 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
         uncaptioned = false;
         ling.awaits = false;
         if (cut && onlyListening(student.text + event.text, cardAsked())) { goOn(); break; }
-        if (cut && isHerEcho(student.text + event.text, broken.heard)) { herEcho(); break; }
+        if (cut && isHerEcho(student.text + event.text, broken.heard, broken.theyWentOnMs)) { herEcho(); break; }
         if (ling.done && !late) closeLing(); // the student's next turn begins: her reply is whole
         if (!student.text) captions.student = '';
         student.text += event.text;

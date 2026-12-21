@@ -64,8 +64,8 @@ export function runLive(file) {
   }
   // Her own voice come back: [their turn's caption, what of her line had played] (the phone runs the same on its copy).
   if (file.echo) {
-    for (const [theirs, hers] of file.echo.yes) check('her own voice: ' + theirs + ' / ' + hers, isHerEcho(theirs, hers), 'taken for their turn');
-    for (const [theirs, hers] of file.echo.no) check('their turn: ' + theirs + ' / ' + hers, !isHerEcho(theirs, hers), 'taken for her echo');
+    for (const [theirs, hers, afterMs] of file.echo.yes) check('her own voice: ' + theirs + ' / ' + hers + ' / ' + afterMs + ' ms', isHerEcho(theirs, hers, afterMs), 'taken for their turn');
+    for (const [theirs, hers, afterMs] of file.echo.no) check('their turn: ' + theirs + ' / ' + hers + ' / ' + afterMs + ' ms', !isHerEcho(theirs, hers, afterMs), 'taken for her echo');
   }
   return results;
 }
