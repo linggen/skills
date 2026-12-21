@@ -193,3 +193,11 @@ test('the bot presses only what he has: nothing of 火 · 绝 · 符 · 技 · �
   const late = played('xinmo-3');
   for (const g of ['skill', 'fuwen']) assert.ok(late.has(g), `${g} in 古六 (xinmo-3)`);
 });
+
+test('every earth wall on the boards is the painting: the 绝\'s, his 土墙 and hers all go through earthWall (2026-12-21: 「有时是旧的几何图形」)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const src = readFileSync(new URL('../scripts/games/fighter/draw.js', import.meta.url), 'utf8');
+  for (const k of ['wall', 'earth', 'foeWall']) assert.match(src, new RegExp(`if \\(s\\.${k}\\) earthWall\\(`), k);
+  const body = src.slice(src.indexOf('groundOver(ctx, s, calm);'), src.indexOf('for (const r of s.runes'));
+  assert.doesNotMatch(body, /lineTo/, 'no wall drawn as a polygon beside earthWall');
+});
