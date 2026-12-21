@@ -154,6 +154,7 @@
 .lt-mini { display: inline-flex; align-items: center; gap: 3px; font-size: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 99px; padding: 1px 8px 1px 2px; }
 .lt-mini img { width: 20px; height: 20px; object-fit: contain; }
 .lt-mini em { font-style: normal; color: var(--ling); }
+.lt-c-seeds .lt-minis { display: flex; } /* the seeds are one tap each (sowHtml): there at every width, not only in the Mac's column */
 button.lt-sow { font: inherit; font-size: 12px; color: var(--text); cursor: pointer; }
 button.lt-sow:hover { border-color: var(--ling); }
 @container ltp (min-width: 720px) {

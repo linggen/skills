@@ -69,6 +69,8 @@ test('the page: each seed in the 种子 card is one tap that sends `plant` with 
   const card = html.slice(html.indexOf('lt-c-seeds'), html.indexOf('lt-c-beds'));
   assert.match(card, /data-lt-sow="luobo:0"/);
   assert.match(card, /data-lt-sow="shanyao:0"/);
+  // the seeds stand at every width (a narrow panel too): the card's list is never hidden
+  assert.match(fs.readFileSync(path.join(ROOT, 'scripts/lingtian.css'), 'utf8'), /^\.lt-c-seeds \.lt-minis \{ display: flex; \}/m);
   // the controller: the tap writes the rules' verb as it is — the rules pick the patch
   const { createField } = await import('../scripts/lingtian-page.js');
   const node = () => ({ className: '', innerHTML: '', hidden: false, style: { setProperty() {} }, dataset: {}, append() {}, appendChild() {}, replaceWith() {}, remove() {}, contains: () => true, querySelector: () => node(), querySelectorAll: () => [], addEventListener() {}, setAttribute() {}, classList: { add() {}, remove() {}, toggle() {}, contains: () => false } });
@@ -113,6 +115,10 @@ test('no patch has a 五行 anywhere: Look of an old save names none, the page d
   assert.equal(planted.lingtian.patches[0].soil, undefined, 'a planting writes no soil');
   assert.equal(planted.lingtian.patches[1].soil, '木', 'an untouched old patch is left as it was (read past, never migrated)');
   assert.equal(planted.lingtian.patches[0].speed, 1 + T.speed.base, 'and its soil is no share of the speed (the 萝卜 is 金, on an old 金 patch)');
+  // …even with a table that still names a soil share (an old world file): no code reads it
+  const oldTable = { ...content, lingtian: { ...T, speed: { ...T.speed, soil: 0.1 } } };
+  const onOld = VERBS.lingtian({ ...old, stamina: 90, stamina_at: START.toISOString() }, oldTable, { now: START, quests: [] }, { action: 'plant', patch: 0, id: 'luobo' });
+  assert.equal(onOld.state.lingtian.patches[0].speed, 1 + T.speed.base, 'a soil share is never read');
   // the table: no soil key anywhere, no {soil} in its words; the derived speed has no soil share
   const raw = JSON.parse(fs.readFileSync(path.join(ROOT, 'worlds/jiuding/lingtian.json'), 'utf8'));
   assert.ok(!keysOf(raw).includes('soil'), 'lingtian.json');
