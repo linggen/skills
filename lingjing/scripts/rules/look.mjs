@@ -1,5 +1,6 @@
 // rules/look.mjs — The reading: the shelf, the briefs, Look, and what is on the stage.
 // Part of the rules engine; rules.mjs is its one door.
+import { kaipianLook } from './kaipian.mjs';
 import { afterParts, boardStaged, readThrough, sceneBoards } from './parts.mjs';
 import { gearHint } from './gearhint.mjs';
 import { boardGrant, linesLook, linesOf } from './lines.mjs';
@@ -690,6 +691,8 @@ export function look(state, content, ctx) {
   const capped = cap && { ...cap, ...(story ? { story } : {}) };
   const brief = {
     ok: true, lang, name: state.name, gender: genderOf(state), seed: seedOf(state), sealsAllowed: sealsAllowed(content, state), ...(state.run ? { run: state.run, ...(state.run_by ? { run_by: state.run_by } : {}) } : {}),
+    // 开篇 (rules/kaipian.mjs): a new save's ink title, owed until the page plays it — the page's Look alone, never a reader's.
+    ...((k => (k ? { kaipian: k } : {}))(ctx.reader ? null : kaipianLook(content, state, lang))),
     // What the story has marked (a choice it will remember), and the beasts whose first sight has played.
     ...(state.marks?.length ? { marks: state.marks } : {}),
     ...(state.appeared?.length ? { appeared: state.appeared } : {}),

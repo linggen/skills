@@ -39,6 +39,7 @@ import { panglu, pangluOpen } from './panglu.mjs';
 import { lingtian } from './lingtian.mjs';
 import { seals, sealsShown } from './seals.mjs';
 import { joinConverted } from './cap.mjs';
+import { kaipian } from './kaipian.mjs';
 
 /* Every verb kept to the story gates (rules/locks.mjs): a shut system's verb is refused `not-yet`. */
 export const VERBS = gated({
@@ -96,6 +97,8 @@ export const VERBS = gated({
     return ink ? { ...out, result: { ...out.result, ink: { ...ink, shapes: c.world.atlas.shapes ?? {}, ...(c.world.atlas.paint ? { paint: c.world.atlas.paint } : {}) } } } : out;
   },
   fly, unrolled, unfolded,
+  // 开篇 (rules/kaipian.mjs): the page played a new save's ink title — never again on it.
+  kaipian,
   // 先放一放 · 接着读 (rules/aside.mjs): the book set aside mid-passage, and taken up at the same beat.
   aside: setAside, resume,
 });

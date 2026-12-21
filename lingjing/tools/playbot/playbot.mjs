@@ -94,7 +94,8 @@ const KEPT_BACK = /^\s*(回到这一战|Back to (this|the) fight)/;
 // The unfolding map is put away by its title, never by its middle: the places on it are live while it unfolds, and
 // at 375 and 430 the card's centre is 上山路's dot — the tap walked him off the story's scene, its fight left behind
 // («the story fight was called and its 开局 never came», the gate's runs of 11-13 and 11-14).
-const CLEARERS = ['[data-unfold] .cardtitle', '[data-qian-close]', '[data-fate=decline]', '[data-board-close]', '[data-reveal]', '[data-titlecard]', '.feat', '.wonseal',
+// A new save's 开篇 (kaipian.js) first: it covers the whole page until a tap.
+const CLEARERS = ['[data-kaipian]', '[data-unfold] .cardtitle', '[data-qian-close]', '[data-fate=decline]', '[data-board-close]', '[data-reveal]', '[data-titlecard]', '.feat', '.wonseal',
   '[data-dlg-speed="skip"]:not(.on)', '[data-dlg-next]', '[data-emerged-close]', '[data-close-chapter]',
   '[data-appear-done]', '[data-toast-close]', '[data-handin-close]'];
 

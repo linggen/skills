@@ -2908,6 +2908,26 @@ His ruling (2026-09-29): 「不用小人书的方式了，图片作为图鉴，�
 - **Choices are one question:** the chat owns the question; while an AskUser
   is open the stage hides every button of the same name.
 
+## 开篇 — a new save's ink title 【已建 2026-12-21】 (Hanli 2026-12-21: 「第一次打开lingjing, 是否也应该有个动画?」 → 「开场动画也做吧」)
+
+rules/kaipian.mjs · scripts/kaipian.js + kaipian.css · linggen-mobile lingjing_kaipian.dart · tests/kaipian.test.mjs.
+
+- **What:** the first open of a new save, before 第一回's first page: paper, then the mountain (world.json `kaipian.art`, a
+  `places` painting, so the phone ships it) bleeding in like ink, the book's title brushed in (《九鼎录》 / *The Nine
+  Cauldrons*, story/<id>/book.json `title` — not world.json's 九鼎), then the first scene's 卷 (卷一 · 沉鼎 / Volume One ·
+  The Sunken Cauldron, book.json `volumes[].name`), fading into the first page. ≈5.2 s, no sound, one language. A tap or a
+  key ends it; reduced motion: the still title for 1.5 s. Ends on its own clock, never on an animation's end.
+- **Once per save, decided in one place:** `newState` stamps `kaipian: true` (a world declaring `kaipian` only); Look carries
+  `kaipian: { title, volume, art }` to the page alone (never Ling, never 银月) while the stamp is on and the save is
+  unplayed (first chapter's first scene, nothing done or ended); the page's verb `kaipian` takes the stamp off as it goes
+  up — written, never logged, so Undo cannot bring it back. The stamp rides the save: seen on the Mac, never on the phone,
+  and the other way. A save from before it has no stamp and never plays it; nor does a fixture or a save played forward
+  (`seed --at`). A 重玩一遍 (`init`) is a new save and owes its own.
+- **Order:** it is a moment (lingjing.js momentUp): the dialogue box and its voice, the 签, the 昨夜 card and the other
+  moments wait; her first words and Ling's opening wait on it (enter → kaipianOver). Then 第一回's title card, then the page.
+  On the phone the play's `_popFirstOpenCards` waits on it the same way.
+- **The bots** tap it away first (`[data-kaipian]` in playbot CLEARERS, page-crawl CLEAR, playtest's moments).
+
 ## 哇时刻 — wow moments (his, 2026-09-29) 【已建】 (7 【远景】)
 
 His order of value: **5 > 3 > 1 > 7 > 6 > 2 > 4**.

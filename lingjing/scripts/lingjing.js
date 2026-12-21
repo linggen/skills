@@ -70,6 +70,7 @@ import { liveWeather } from './fx-weather.js';
 import { huiTurn } from './fx-hui.js';
 import { doorsHtml } from './doors.js';
 import { HOMING_MS, freshHome, homingCardHtml, inkMapSvg, shapesOf, unrollHtml } from './inkmap.js';
+import { KAIPIAN_MS, playKaipian } from './kaipian.js';
 import { frameOf } from './atlas.js';
 import { fxTimes, glOK, playHoming as playHomingFx } from './fx.js';
 import { atmosClasses, atmosOf, indoorOf, particlesHtml, stagePick, windVars } from './atmos.js';
@@ -2128,6 +2129,8 @@ function restoreFocus(key) {
 function draw() {
   paintBeta(document, lang());
   if (!look || !authored) return;
+  // 开篇 first: up in the same draw as the first page, so nothing of that page is seen or heard before it.
+  watchKaipian();
   trackReading();
   const had = focusKey(document.activeElement);
   const w = words();
@@ -3028,7 +3031,7 @@ function lastLook() {
 }
 /* A held header's own cards (the people, the goal) from the look it stands on. */
 const headOf = (lk) => stageSlots(lk, lk.stage ?? []).header;
-const momentUp = () => Boolean(pieceOn || featOn || view.memory || view.homing || view.doors || view.unfold || document.querySelector('.feat'));
+const momentUp = () => Boolean(pieceOn || kaipianOn || featOn || view.memory || view.homing || view.doors || view.unfold || document.querySelector('.feat'));
 /* A game to play on the stage now (a board in main, its task still open): the box steps
    aside for it, wholly (queue.js boxGivesWay `game`; his 「小游戏，和剧情不要同时显示」). */
 const boardOpenNow = (id) => (look?.tasks ?? []).some((t) => t.id === id && t.status !== 'done' && !t.won) || Boolean(boards.get(id)?.state && !boards.get(id).sent);
@@ -5783,6 +5786,34 @@ async function flyTo(province) {
   await refresh();
 }
 
+/* 开篇 — a new save's ink title (rules/kaipian.mjs decides; kaipian.js draws it; design.md § 开篇). Look's `kaipian`
+   asks for it while the save owes it: it goes up in the first draw that carries it, over the whole page, and the rules
+   mark it seen as it goes up — a reload, or the phone, never plays it again. While it stands nothing else comes: it is
+   a moment (momentUp), so the box and its voice, the 签, the 昨夜 card and the other moments wait, and enter() holds
+   her first words on kaipianOver. A tap, a key or its own clock ends it. Once per run in this page (a 重玩一遍 is a new
+   save, and owes its own). */
+let kaipianOn = null, kaipianFor = null;
+const kaipianWaits = [];
+function watchKaipian() {
+  const k = look?.kaipian, run = look?.run ?? 'save';
+  // 试玩 (`&board=`) stands its game alone: no title over it.
+  if (!k || kaipianFor === run || ARCADE_GAME) return;
+  kaipianFor = run;
+  const src = k.art ? worldPath(look.world?.dir ?? 'worlds/jiuding', k.art) : null;
+  kaipianOn = playKaipian(document, k, { lang: lang(), src, still: stillMotion(), onEnd: () => {
+    kaipianOn = null;
+    for (const go of kaipianWaits.splice(0)) go();
+    render();
+  } });
+  write('kaipian', {}).catch(failed);
+}
+/* Resolved once no 开篇 is owed or up — at once when none is; never later than its own length and a margin (a tab whose
+   frames are parked never draws it, and must not hold her words for ever). */
+function kaipianOver() {
+  if (!kaipianOn && !(look?.kaipian && kaipianFor !== (look?.run ?? 'save'))) return Promise.resolve();
+  return new Promise((go) => { kaipianWaits.push(go); setTimeout(go, KAIPIAN_MS.full + 3000); });
+}
+
 /* 卷轴 — the whole 九州 unrolled (第三章 · 下山): Look's `jiuding.unroll` asks
    for it once (chapter.json `unroll`), and the page marks it played. A
    scratch save may preview it (?save=test&unroll=1). */
@@ -5947,6 +5978,8 @@ async function enter() {
   await verb('quest', { action: 'menu' }).catch(() => null);
   await refresh();
   const fresh = await mountChat();
+  // A new save's 开篇 stands first: her first words, Ling's opening and what pops by itself wait for it to go.
+  await kaipianOver();
   // The 图谱's 「去灵田」 (tupu.js): the game with `?field=1` opens the field once the sitting is told.
   const toField = takeFieldParam();
   // In 闭关: 出关 is the first thing on the stage, and the opening waits for

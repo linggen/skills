@@ -1,0 +1,56 @@
+/* 开篇 — the ink title a new save opens on (kaipian.js; design.md § 开篇). The times are kaipian.js KAIPIAN_MS:
+   the art bleeds in from 0.2 s, the title is brushed from 1.5 s, the 卷 comes at 2.9 s, the whole fades from 4.4 s, gone at
+   5.2 s. Over the whole page, the chat too: nothing under it is seen or heard until it goes. */
+.kaipian { position: fixed; inset: 0; z-index: 10000; overflow: hidden; cursor: pointer; display: flex; flex-direction: column; align-items: center;
+  background: radial-gradient(ellipse at 50% 40%, #f6f0e2 0%, #efe6d2 70%, #e6dbc3 100%); color: #1c1915;
+  transition: opacity .8s ease-in; -webkit-tap-highlight-color: transparent; user-select: none; }
+.kaipian.going { opacity: 0; }
+.kaipian:focus { outline: none; }
+
+/* The mountain, as ink on 宣纸: it bleeds out from below the middle, soft at its edge, then settles. */
+.kaipian .kpart { position: absolute; inset: 0; background-size: cover; background-position: 50% 62%; opacity: 0;
+  filter: grayscale(.82) sepia(.22) contrast(1.06) brightness(1.02);
+  -webkit-mask-image: radial-gradient(closest-side, #000 55%, transparent 100%); mask-image: radial-gradient(closest-side, #000 55%, transparent 100%);
+  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: 50% 66%; mask-position: 50% 66%;
+  -webkit-mask-size: 260% 260%; mask-size: 260% 260%;
+  animation: kpBleed 2.4s cubic-bezier(.25, .6, .3, 1) .2s both; }
+/* The sky stays paper under the words: a wash over the art's top. */
+.kaipian::after { content: ''; position: absolute; inset: 0 0 auto; height: 58%; pointer-events: none;
+  background: linear-gradient(to bottom, rgba(244, 238, 224, .92) 0%, rgba(244, 238, 224, .6) 55%, rgba(244, 238, 224, 0) 100%); }
+
+.kaipian .kpwords { position: relative; z-index: 1; margin-top: clamp(64px, 17vh, 180px); display: flex; flex-direction: column; align-items: center; gap: clamp(10px, 2.4vh, 22px); padding: 0 16px; text-align: center; }
+/* The title, brushed in from the left: a soft-edged mask drawn across it, the ink a little blurred as it lands. */
+.kaipian .kptitle { margin: 0; font-family: var(--serif, "Songti SC", serif); font-weight: 700; font-size: clamp(40px, 9vw, 92px); line-height: 1.1;
+  letter-spacing: .22em; text-indent: .22em; color: #1c1915; text-shadow: 0 0 1px rgba(28, 25, 21, .55), 0 1px 6px rgba(28, 25, 21, .12);
+  -webkit-mask-image: linear-gradient(90deg, #000 42%, transparent 58%); mask-image: linear-gradient(90deg, #000 42%, transparent 58%);
+  -webkit-mask-size: 260% 100%; mask-size: 260% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+  animation: kpBrush 1.5s cubic-bezier(.45, .1, .35, 1) 1.5s both; }
+.kaipian.en .kptitle { font-style: italic; font-weight: 600; letter-spacing: .06em; text-indent: 0; font-size: clamp(34px, 7vw, 76px); }
+.kaipian .kpvol { font-family: var(--serif, "Songti SC", serif); font-size: clamp(16px, 3.2vw, 24px); letter-spacing: .42em; text-indent: .42em; color: #4e4233;
+  padding-top: clamp(8px, 1.6vh, 14px); border-top: 1px solid rgba(78, 66, 51, .35); animation: kpRise 1.1s ease-out 2.9s both; }
+.kaipian.en .kpvol { letter-spacing: .14em; text-indent: 0; font-style: italic; }
+.kaipian .kpskip { position: absolute; left: 0; right: 0; text-align: center; bottom: max(16px, env(safe-area-inset-bottom)); z-index: 1; font-size: 12.5px; letter-spacing: .12em; color: #3d3327; opacity: 0; text-shadow: 0 0 6px #f4eee0, 0 0 2px #f4eee0;
+  animation: kpHint .8s ease-out 1.2s both; }
+
+@keyframes kpBleed {
+  from { opacity: 0; filter: grayscale(.82) sepia(.22) contrast(1.06) blur(9px); -webkit-mask-size: 18% 18%; mask-size: 18% 18%; }
+  45% { opacity: .75; }
+  to { opacity: .92; filter: grayscale(.82) sepia(.22) contrast(1.06) blur(0); -webkit-mask-size: 260% 260%; mask-size: 260% 260%; }
+}
+@keyframes kpBrush {
+  from { -webkit-mask-position: 100% 0; mask-position: 100% 0; filter: blur(2.5px); }
+  to { -webkit-mask-position: 0 0; mask-position: 0 0; filter: blur(0); }
+}
+@keyframes kpRise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes kpHint { from { opacity: 0; } to { opacity: .7; } }
+
+/* Reduced motion (kaipian.js `still`): the finished title, standing still. */
+.kaipian.still, .kaipian.still .kpart, .kaipian.still .kptitle, .kaipian.still .kpvol, .kaipian.still .kpskip { animation: none; transition: none; }
+.kaipian.still .kpart { opacity: .92; filter: grayscale(.82) sepia(.22) contrast(1.06); }
+.kaipian.still .kptitle { -webkit-mask-position: 0 0; mask-position: 0 0; }
+.kaipian.still .kpskip { opacity: .7; }
+@media (prefers-reduced-motion: reduce) {
+  .kaipian, .kaipian .kpart, .kaipian .kptitle, .kaipian .kpvol, .kaipian .kpskip { animation: none; transition: none; }
+  .kaipian .kpart { opacity: .92; }
+  .kaipian .kptitle { -webkit-mask-position: 0 0; mask-position: 0 0; }
+}
