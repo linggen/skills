@@ -155,7 +155,7 @@ export const WORDS = {
     // A story fight weighed with a thing he owns and does not wear (Look's door `gear_hint`, rules/gearhint.mjs).
     gearHint: '这一场按戴着{name}调的。', gearHintWear: '给{who}戴上 · {name}',
     lean: { hide: '厚皮', ward: '避法', quick: '迅捷', fierce: '凶猛' },
-    ready: '可出手', nothing: '这一回合没别的可做了 —— 点「结束回合」', how: '怎么玩', close: '知道了', play: '出牌', peekShut: '合上',
+    ready: '可出手', nothing: '这一回合没别的可做了 —— 点「结束回合」', how: '怎么玩', close: '知道了',
     armor: '护体', ward: '抗{el} {n}', absorbed: '护体挡 {n}',
     help: [
       ['目标', '把妖的气血打到 0。'],
@@ -205,7 +205,7 @@ export const WORDS = {
     stale: 'The cards did not load — refresh, then begin.',
     gearHint: 'This fight was weighed with the {name} worn.', gearHintWear: 'Put the {name} on {who}',
     lean: { hide: 'thick-hided', ward: 'warded', quick: 'quick', fierce: 'fierce' },
-    ready: 'ready', nothing: 'nothing else this turn — press End turn', how: 'How to play', close: 'Got it', play: 'Play', peekShut: 'Close',
+    ready: 'ready', nothing: 'nothing else this turn — press End turn', how: 'How to play', close: 'Got it',
     armor: 'Shield', ward: '{el} −{n}', absorbed: 'shield took {n}',
     help: [
       ['The point', "Take the beast's Life to zero."],
@@ -585,8 +585,8 @@ function emptyHandHtml(st, w) {
 }
 
 /* One card of his hand, as the room draws it: its classes, the title that says why it is greyed, and its face (the leaf with
-   the 五行 seal, 新 and 借 chips). The row's small card (handHtml) and the enlarged one (peekHtml) both come from here, so the
-   two can never read a card differently — the words, the cost, the numbers and 狰's skill names are decided once. */
+   the 五行 seal, 新 and 借 chips). The words, the cost, the numbers and 狰's skill names of a card in his hand are decided here, once;
+   on the phone they stand on the card's face as they do on the desk (battle.css § The phone's hand). */
 function handCardOf(st, ctx, picked, index) {
   const id = st.you.hand[index], c = ctx.catalog[id], w = ctx.words;
   if (!c) return null;
@@ -615,20 +615,6 @@ function handHtml(st, ctx, picked) {
       ${h.face}
     </button>`;
   }).join('');
-}
-
-/* The phone's hand is a row of cards about a field card's size, with no rule text on them (battle.css § The phone's hand):
-   a tap on one raises it here, big, with its words, and 出牌 plays it as a tap on the desk's card does (pickOf). `index`: the
-   card in his hand; a card that has left it (played, or the hand redrawn) raises nothing. A card he cannot play now says
-   why on its face and has 出牌 greyed. */
-function peekHtml(st, ctx, picked, index) {
-  const h = index != null ? handCardOf(st, ctx, picked, index) : null;
-  if (!h) return '';
-  const w = ctx.words;
-  return `<div class="bpeek" data-spot="peek-bg"><div class="bpeekbox">
-      <div class="${h.cls}" data-spot="peek-keep" data-id="${esc(h.id)}">${h.face}</div>
-      <div class="bpeekacts"><button class="bact bpeekgo" data-spot="peek-play"${h.why ? ' disabled' : ''}>${esc(w.play)}</button><button class="bact" data-spot="peek-close">${esc(w.peekShut)}</button></div>
-    </div></div>`;
 }
 
 /* 所得 — what a won fight left, on the stage after the room closes: the card
@@ -1156,7 +1142,7 @@ function trialStake(st, ctx) {
   return text ? `<small class="bstake bsurvive">${esc(text)}</small>` : '';
 }
 
-export function battleHtml(st, offers, ctx, picked = null, openLog = false, note = null, help = false, peek = null) {
+export function battleHtml(st, offers, ctx, picked = null, openLog = false, note = null, help = false) {
   const w = ctx.words;
   ctx.reasons = reasons(st, offers);
   const aim = aimable(offers, picked, st);
@@ -1241,7 +1227,7 @@ export function battleHtml(st, offers, ctx, picked = null, openLog = false, note
 
     <div class="bdock">${pillTrayHtml(st, ctx, picked)}<div class="bhand">${handHtml(st, ctx, picked)}</div></div>
 
-    ${peekHtml(st, ctx, picked, peek)}${help ? `<div class="bhelp" data-spot="help-bg"><div class="bsheet">
+    ${help ? `<div class="bhelp" data-spot="help-bg"><div class="bsheet">
       <h3>${esc(w.how)}</h3>
       ${w.help.map(([k, v]) => `<p><b>${esc(k)}</b>${esc(v)}</p>`).join('')}
       <button class="bact" data-spot="help">${esc(w.close)}</button>

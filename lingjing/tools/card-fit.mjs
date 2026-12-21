@@ -1,11 +1,11 @@
 // tools/card-fit.mjs — every card fits its face: each card of the catalog (worlds/jiuding/cards.json, 银月's lent cards
 // too) × every 品 (凡 银 金 宝石 钻石) × every place a card is drawn (hand-row — the phone's row card at the width its row gives it, the desk's middle leaf —,
-// hand-narrow — the row card at its 54 px floor, the desk's first leaf —, hand-peek — the phone's raised card, 出牌 under it —,
+// hand-narrow — the row card at its 60 px floor, the desk's first leaf —,
 // hand-small — the desk's hand under a full board —, board-ours, board-foe, board-short (compressed rank), board-name (desktop only), reveal — 得牌 —, kace — 卡册) × 430x932, 375x812, 1280x820, drawn
 // by the page's own markup (battle-card.js cardFaceHtml / minionHtml, card-reveal.js revealHtml, kace.js's face) on the
 // live page of a scratch save, with its CSS, and measured: no badge (cost, 五行 seal, 攻, 血, 借 / 新, the board's status)
 // lies on a text (name, effect line, status) or on another badge by more than 1 px; no text is clipped by its box (a name the small hand card
-// shortens with … on purpose, -webkit-line-clamp, is not: its whole name is the hand-peek cell's), or out
+// shortens with … on purpose, -webkit-line-clamp, is not), or out
 // of its card's face (inside the 品 frame's band); every text is ≥ 10 px as drawn, and on a hand card its cost, 攻 and 血 are ≥ 12 px. The field seal is also sampled for
 // paint-order occlusion (25 interior points; the reported count is samples, not pixels). At desktop width a field card's NAME
 // (board-name: a name of 2 to 5 characters, the status 「可出手」 and 「护主 · 可出手」, every 品, the card from its short-row
@@ -31,7 +31,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const flag = (k, d = null) => process.argv.find((a) => a.startsWith(`--${k}=`))?.split('=').slice(1).join('=') ?? d;
 const SKILL = path.resolve(flag('skill', path.join(HERE, '..')));
 const SIZES = flag('sizes', '430x932,375x812,1280x820').split(',');
-const PLACES = flag('places', 'hand-row,hand-narrow,hand-peek,hand-small,board-ours,board-foe,board-short,board-name,reveal,kace').split(',');
+const PLACES = flag('places', 'hand-row,hand-narrow,hand-small,board-ours,board-foe,board-short,board-name,reveal,kace').split(',');
 const PINS = flag('pins', 'fan,yin,jin,baoshi,zuanshi').split(',');
 const ONLY = flag('cards', null)?.split(',') ?? null;
 const SHOTS = flag('shots', null);
@@ -217,32 +217,23 @@ for (const size of SIZES) {
   for (let i = 0; i < 8 && !(await page.$('.battle .bhand > .bcard')); i += 1) { await page.evaluate(() => document.querySelector('[data-duel-start]')?.click()); await tap(['回到斗法', '回到这一战', '还有', '✕']); await sleep(1500); }
   if (!(await page.$('.battle .bhand > .bcard'))) { console.error(`card-fit: the fight did not open at ${size}`); process.exit(2); }
   await setup();
-  // the hand: a card's face swapped into a card of the row (phone: the first, at the width its row gives it — or at its 54 px floor,
+  // the hand: a card's face swapped into a card of the row (phone: the first, at the width its row gives it — or at its 60 px floor,
   // `narrow` —; desk: the middle leaf of the fan, or its first), with its 新 chip, and 借 when the card is lent
   const handDraw = (which) => `async (c, ctx) => {
     const cards = [...document.querySelectorAll('.battle .bhand > .bcard')];
     const phone = matchMedia('(max-width: 700px)').matches;
     const el = phone ? cards[0] : '${which}' === 'narrow' ? cards[0] : cards[Math.floor(cards.length / 2)];
     if (!el) return null;
-    if (phone) { el.style.flex = '${which}' === 'narrow' ? 'none' : ''; el.style.width = '${which}' === 'narrow' ? '54px' : ''; }
+    if (phone) { el.style.flex = '${which}' === 'narrow' ? 'none' : ''; el.style.width = '${which}' === 'narrow' ? '60px' : ''; }
     el.querySelectorAll(':scope > .bfresh, :scope > .blent-mark').forEach((e) => e.remove());
     el.classList.toggle('lent', Boolean(c.lent)); el.classList.remove('dim');
     el.querySelector('.bleaf').outerHTML = __fit.bc.cardFaceHtml(c.id, ctx);
     el.insertAdjacentHTML('beforeend', '<i class="bfresh">新</i>' + (c.lent ? '<span class="blent-mark">借</span>' : ''));
     return { host: el, face: el.querySelector('.bleaf'), scale: el };
   }`;
-  // the phone's raised card: the face as peekHtml sets it, in its sheet over the room (battle-card.js peekHtml)
-  const peekDraw = `async (c, ctx) => {
-    document.querySelector('.fit-peek')?.remove();
-    const room = document.querySelector('.battle');
-    room.insertAdjacentHTML('beforeend', '<div class="bpeek fit-peek" style="animation:none"><div class="bpeekbox"><div class="bcard el-' + (c.element ?? 'none') + (c.lent ? ' lent' : '') + '" data-spot="peek-keep">' + __fit.bc.cardFaceHtml(c.id, ctx) + '<i class="bfresh">新</i>' + (c.lent ? '<span class="blent-mark">借</span>' : '') + '</div></div></div>');
-    const host = room.querySelector('.fit-peek .bcard');
-    return { host, face: host.querySelector('.bleaf') };
-  }`;
   const restoreRanks = `async () => {}`;
   if (PLACES.includes('hand-row')) await cells('hand-row', restoreRanks, handDraw('row'));
   if (PLACES.includes('hand-narrow')) await cells('hand-narrow', restoreRanks, handDraw('narrow'));
-  if (phone && PLACES.includes('hand-peek')) { await cells('hand-peek', restoreRanks, peekDraw); await page.evaluate(() => document.querySelector('.fit-peek')?.remove()); }
   // the ranks: minionHtml's own card in the first slot of each (ours ready and 护主, theirs 护主 and 锁: the longest status)
   const boardDraw = (side) => `async (c, ctx) => {
     if (c.kind !== 'minion') return null;

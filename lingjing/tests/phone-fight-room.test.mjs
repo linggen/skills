@@ -20,9 +20,9 @@ test('the 杀招\'s ink covers the whole room: over the 丹囊 (its tray, the op
   }
 });
 
-test('the sheets over the room (the end, 怎么玩, a raised card) cover the 丹囊 and lie under the 杀招\'s ink', () => {
+test('the sheets over the room (the end, 怎么玩) cover the 丹囊 and lie under the 杀招\'s ink', () => {
   const ink = zOf(css, '.bsplash');
-  for (const sheet of ['.bover', '.bhelp', '.bpeek']) {
+  for (const sheet of ['.bover', '.bhelp']) {
     const z = zOf(css, sheet);
     assert.ok(Number.isFinite(z), sheet);
     assert.ok(z < ink, `${sheet} (${z}) under the ink (${ink})`);

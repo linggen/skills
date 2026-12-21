@@ -2,8 +2,9 @@
 // 大小可以一样吗, 不要差这么多」 — it had been a turning wheel since 2026-11-05, its centre card ~45% of the room, three times a field card;
 // the 11-05 lesson stands: a two-row hand of small cards was unreadable on his iPhone, so ONE row, and name, cost and 攻/血 never under
 // 12 px). In the phone's room (battle.css @container scene ≤ 640px) each card is as wide as the row gives it — 80 px (a field card's
-// --mw) at most, 54 at least — in one line; past what the row holds at 54 px it scrolls sideways. A small card shows no rule text;
-// a tap raises it (battle-card.js peekHtml, kapai.js onTap) big, with its words and 出牌, and 出牌 is the desk's tap on that card.
+// --mw) at most, 60 at least — in one line; past what the row holds at 60 px it scrolls sideways. Each card carries its words on its
+// face, and a tap on it does what the desk's does — plays it, or picks it for a target (Hanli 2026-12-21, on build 78: 「手机上还要再点一下
+// 出牌, 麻烦, 把牌的效果显示在牌面, 点击直接出, 和mac一致」: the raised card with 出牌 / 合上 is gone).
 // Checked headless (touch, DPR 3) at 430×932 and 375×812 with hands of 5 · 6 · 7 · 10 (tools/card-fit.mjs measures every card's face).
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -22,26 +23,29 @@ const CARDS = {
   cub: { id: 'cub', kind: 'minion', name: '小妖', cost: 1, element: 'wood', atk: 1, hp: 2 },
   ember: { id: 'ember', kind: 'spell', name: '火星', cost: 1, element: 'fire', effect: { draw: 1 } },
   boulder: { id: 'boulder', kind: 'minion', name: '巨石', cost: 9, element: 'earth', atk: 5, hp: 5 },
+  bolt: { id: 'bolt', kind: 'spell', name: '雷击', cost: 1, element: 'fire', effect: { damage: 2 } },
 };
 const SETUP = {
-  mode: 'pve', seed: 'peek|1',
+  mode: 'pve', seed: 'face|1',
   you: { tier: 'qi', step: 0, root: 'wood', deck: ['cub', 'ember', 'boulder', 'cub', 'ember', 'cub', 'cub', 'ember', 'cub', 'cub'] },
   foe: { tier: 'qi', root: 'earth', deck: Array(12).fill('cub') },
 };
-const roomOf = (handIds, peek = null, picked = null) => {
+const roomOf = (handIds, picked = null) => {
   const st = begin(SETUP, CARDS);
   st.you.hand = [...handIds]; st.you.mana = 3; st.you.manaMax = 3;
   const ctx = { lang: 'zh', words: WORDS.zh, catalog: CARDS, board: st.mode.board, pins: {}, artBase: '' };
-  return battleHtml(view(st), offers(st), ctx, picked, false, null, false, peek);
+  return battleHtml(view(st), offers(st), ctx, picked);
 };
 
 test('the phone\'s hand is one row of cards a field card\'s size; the room\'s CSS says so, the desk keeps its fan', () => {
-  assert.match(phone, /\.battle \.bdock > \.bhand \{\s*--small-hand: 1; display: flex; flex: none; align-items: flex-start;[^}]*overflow-x: auto;/, 'one line, sideways when it must');
+  assert.match(phone, /\.battle \.bdock > \.bhand \{\s*--small-hand: 1; display: flex; flex: none; align-items: stretch;[^}]*overflow-x: auto;/, 'one line, sideways when it must');
   assert.doesNotMatch(phone.match(/\.battle \.bdock > \.bhand \{[^}]*\}/)[0], /flex-wrap: wrap/, 'never two rows (11-05)');
-  assert.match(phone, /\.battle \.bhand > \.bcard \{ flex: 1 1 0; min-width: 54px; max-width: var\(--mw\); height: auto; aspect-ratio: 1 \/ 1\.45;/, 'as wide as the row gives, 54 to a field card\'s 80');
+  assert.match(phone, /\.battle \.bhand > \.bcard \{ flex: 1 1 0; min-width: 60px; max-width: var\(--mw\); height: auto;/, 'as wide as the row gives, 60 to a field card\'s 80');
+  assert.match(phone, /\.battle \.bhand > \.bcard::before \{ content: ''; grid-area: 1 \/ 1; aspect-ratio: 1 \/ 1\.75; \}/, 'at least 1 : 1.75, taller when its words need it');
   assert.doesNotMatch(css.slice(0, css.indexOf('@container scene (max-width: 640px) {')), /--small-hand/, 'never on the desk');
   assert.doesNotMatch(phone, /scale\(var\(--ws/, 'no scale() on a row card: scaled words are how 10 px slipped through before');
-  assert.match(phone, /\.battle \.bhand > \.bcard :is\(\.btext, \.bwhy\) \{ display: none; \}/, 'its words are on the raised card');
+  assert.doesNotMatch(phone, /\.bhand > \.bcard[^{]*:is\(\.btext, \.bwhy\)[^{]*\{[^}]*display: none/, 'its words and its why stay on the face');
+  assert.match(phone, /\.battle \.bhand > \.bcard \.btext \{ font-size: 10\.5px;/, 'its words at a size a thumb-held phone reads');
   assert.match(phone, /\.battle \.bhand > \.bcard \.bname \{ font-size: 12\.5px;/, 'name, cost and 攻/血 at a field card\'s sizes');
   assert.match(phone, /\.bleaf \.bcost \{ width: 22px; height: 24px; font-size: 13px;/);
   assert.match(phone, /\.bleaf \.batk, \.bleaf \.bhp \{ --gem: 20px;/);
@@ -49,65 +53,55 @@ test('the phone\'s hand is one row of cards a field card\'s size; the room\'s CS
   assert.doesNotMatch(css, /--wheel|bwheeldots|data-wheel/, 'the wheel is gone');
 });
 
-test('a card of the hand has its whole face in the markup (the CSS hides its words on the phone); the raised card is the same face, with 出牌', () => {
-  const small = roomOf(['ember', 'cub']);
-  assert.match(small, /data-spot="hand" data-index="0" data-id="ember"[^>]*>[\s\S]*?<small class="btext">抽 1 张<\/small>/);
-  assert.doesNotMatch(small, /bpeek/, 'nothing raised until a tap');
-  const up = roomOf(['ember', 'cub'], 0);
-  assert.match(up, /<div class="bpeek" data-spot="peek-bg"><div class="bpeekbox">\s*<div class="bcard el-fire" data-spot="peek-keep" data-id="ember">[\s\S]*?<small class="btext">抽 1 张<\/small>/, 'the same words from the same reader');
-  assert.match(up, /<button class="bact bpeekgo" data-spot="peek-play">出牌<\/button><button class="bact" data-spot="peek-close">合上<\/button>/);
-  assert.match(roomOf(['ember'], 0), /data-spot="peek-play">/);
-  // a card he cannot pay for: raised, its why on its face, 出牌 greyed (a disabled button takes no tap)
-  const dear = roomOf(['boulder', 'ember'], 0);
-  assert.match(dear, /class="bcard el-earth dim" data-spot="peek-keep"/);
-  assert.match(dear, /<button class="bact bpeekgo" data-spot="peek-play" disabled>出牌<\/button>/);
-  assert.match(dear, /class="bwhy"/, 'it says why on the raised face');
-  // a card that has left the hand raises nothing
-  assert.doesNotMatch(roomOf(['ember'], 3), /bpeek/);
-  assert.match(card, /function handCardOf\(st, ctx, picked, index\)/, 'one reader of a card\'s face for the row and the raised card');
+test('a card of the hand carries its effect words on its face; one that cannot be played says why there; nothing is raised', () => {
+  const room = roomOf(['ember', 'cub', 'boulder']);
+  assert.match(room, /data-spot="hand" data-index="0" data-id="ember"[^>]*>[\s\S]*?<small class="btext">抽 1 张<\/small>/, 'the words are on the card of the row');
+  // a card he cannot pay for: its why on its face, the card dim (a title too), still the same one button
+  assert.match(room, /class="bcard el-earth dim" data-spot="hand" data-index="2" data-id="boulder"[^>]*title="灵力不够">[\s\S]*?<small class="bwhy">灵力不够<\/small>/);
+  assert.match(phone, /\.battle \.bhand > \.bcard \.bwhy \{[^}]*position: relative;[^}]*grid-row: 1;/, 'the why lies at the foot of the picture, over neither name nor words');
+  assert.doesNotMatch(room, /bpeek|peek-/, 'no raised card, no 出牌 / 合上 step');
+  for (const src of [card, kapai, css]) assert.doesNotMatch(src, /peekHtml|bpeek|peek-play|peek-close|peekShut/, 'the raised card is gone from the page\'s code and CSS');
+  assert.match(card, /function handCardOf\(st, ctx, picked, index\)/, 'one reader of a card\'s face');
   assert.equal((card.match(/faceWords\(st\.you/g) ?? []).length, 1, 'the face\'s words are read in one place');
 });
 
-test('a tap on the phone\'s hand raises the card; 出牌 plays it as the desk\'s tap does; 合上 or a tap beside puts it back', async () => {
+test('a tap on a card of the phone\'s hand plays it (or picks it for a target) at once, as on the desk — no raised card between', async () => {
   globalThis.fetch = async (url) => ({ ok: false, status: 404, json: async () => ({}) });
   globalThis.document ??= { addEventListener() {}, removeEventListener() {} };
   const { mount } = await import('../scripts/games/kapai.js');
   const el = () => ({ className: '', innerHTML: '', listeners: {}, addEventListener(t, f) { this.listeners[t] = f; }, removeEventListener(t) { delete this.listeners[t]; }, querySelector: () => null, contains: () => true });
   const container = { ownerDocument: { createElement: el }, kids: [], replaceChildren(h) { this.kids = [h]; } };
   const st = begin(SETUP, CARDS);
-  st.you.hand = ['ember', 'cub', 'boulder']; st.you.mana = 3; st.you.manaMax = 3; st.you.hp = 10;
+  st.you.hand = ['ember', 'cub', 'boulder', 'bolt']; st.you.mana = 3; st.you.manaMax = 3; st.you.hp = 10;
+  st.foe.board.push({ id: 'cub', uid: 91, hp: 2, hpMax: 2, atk: 1 }, { id: 'cub', uid: 92, hp: 2, hpMax: 2, atk: 1 }); // two bodies and the beast: a target to choose
   mount(container, { data: { setup: SETUP, brief: { creature: { name: '试妖' }, says: {} }, st, catalog: CARDS }, lang: 'zh', shell: { paused: () => false, say() {}, onPause: () => () => {} }, story: { holdMs: () => 0 } });
   let host = null;
   for (let i = 0; i < 50 && !host?.kapai; i++) { await new Promise((r) => setTimeout(r, 5)); host = container.kids[0]; }
   assert.ok(host?.kapai, 'the room is up');
   const k = host.kapai, settled = async () => { for (let i = 0; i < 200 && (k.busy() || k.room().queue.length); i++) await new Promise((r) => setTimeout(r, 2)); };
-  // a desk: the tap plays at once (unchanged)
-  assert.equal(k.hand.compact(), false);
-  // the phone: the same room, its CSS flag on
-  k.hand.compact = () => true;
-  k.tap({ kind: 'hand', index: 1 });
-  assert.equal(k.room().peek, 1, 'raised, not played');
-  assert.deepEqual(st.you.hand, ['ember', 'cub', 'boulder'], 'nothing left the hand');
-  k.tap({ kind: 'peek-keep' });
-  assert.equal(k.room().peek, 1, 'the card itself is no button');
-  k.tap({ kind: 'hand', index: 0 });
-  assert.equal(k.room().peek, 0, 'another card swaps in');
-  k.tap({ kind: 'peek-bg' });
-  assert.equal(k.room().peek, null, 'a tap beside puts it back');
-  k.tap({ kind: 'hand', index: 0 }); k.tap({ kind: 'peek-close' });
-  assert.equal(k.room().peek, null);
-  k.tap({ kind: 'hand', index: 1 }); k.tap({ kind: 'peek-play' }); await settled();
-  assert.equal(k.room().peek, null);
-  assert.deepEqual(st.you.hand, ['ember', 'boulder'], '出牌 played the card he had raised');
-  // one he cannot pay for: 出牌 on it is the rules' refusal, said on the seam, the card kept
-  k.tap({ kind: 'hand', index: 1 }); k.tap({ kind: 'peek-play' }); await settled();
+  assert.equal(k.hand.compact, undefined, 'the room does not ask whether it is a phone\'s: one tap for every room');
+  assert.equal('peek' in k.room(), false, 'nothing is ever raised');
+  const beastHp = st.foe.hp;
+  // a card that asks nothing: the first tap plays it
+  k.tap({ kind: 'hand', index: 1 }); await settled();
+  assert.deepEqual(st.you.hand, ['ember', 'boulder', 'bolt'], 'the first tap played the minion');
+  assert.equal(st.you.board.length, 1);
+  // one that wants a target: the tap picks it (lifted), a tap on the beast plays it
+  k.tap({ kind: 'hand', index: 2 }); await settled();
+  assert.deepEqual(st.you.hand, ['ember', 'boulder', 'bolt'], 'a spell that wants a target is picked, not yet played');
+  assert.deepEqual(k.picked(), { from: 'hand', index: 2 });
+  k.tap({ kind: 'theirs', index: 0 }); await settled();
+  assert.deepEqual(st.you.hand, ['ember', 'boulder'], 'the tap on its target played it');
+  assert.deepEqual(st.foe.board.map((m) => m.uid), [92], 'the spell fell on the body he named (the first), not the beast');
+  assert.equal(st.foe.hp, beastHp, 'the beast\'s own 气血 untouched');
+  // one he cannot pay for: the rules' refusal, said on the seam, the card kept
+  k.tap({ kind: 'hand', index: 1 }); await settled();
   assert.deepEqual(st.you.hand, ['ember', 'boulder']);
   assert.ok(k.room().note, 'and the room says why');
-  // a first tap never plays: even a card that asks nothing is raised first
-  k.tap({ kind: 'hand', index: 0 });
-  assert.deepEqual(st.you.hand, ['ember', 'boulder']);
-  assert.equal(k.room().peek, 0);
-  assert.match(kapai, /if \(done \|\| room\.busy \|\| room\.picked \|\| room\.peek != null \|\| room\.help/, 'a turn never ends itself under a raised card');
+  // a card with no target: played by the first tap
+  k.tap({ kind: 'hand', index: 0 }); await settled();
+  assert.deepEqual(st.you.hand, ['boulder', 'ember'], '火星 played at the first tap and drew a card (a 火星 again)');
+  assert.doesNotMatch(kapai, /room\.peek/, 'no raised card to wait under: a turn ends itself as it always did');
 });
 
 test('the 丹囊 in the action row, folding to 「丹 ×N」; the party\'s chips slim; his row in order', () => {

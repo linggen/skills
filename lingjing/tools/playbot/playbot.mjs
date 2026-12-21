@@ -548,12 +548,6 @@ export async function run(opts) {
         waits = 0;
         if (!(await tap(move, `${move.spot}:${move.id ?? ''}`))) continue;
         await sleep(450);
-        // The phone's hand raises a card first (battle-card.js peekHtml): the tap on its small card shows it big, and 出牌 plays it.
-        if (move.spot === 'hand') {
-          const go = (await page.evaluate(VISIBLE, '.battle .bpeekgo'))[0];
-          if (go && (await tap(go, `peek-play:${move.id ?? ''}`))) await sleep(450);
-          else if ((await page.evaluate(VISIBLE, '.battle .bpeek')).length) { const shut = (await page.evaluate(VISIBLE, '.battle [data-spot=peek-close]'))[0]; if (shut) await tap(shut, 'peek-close'); await sleep(300); }
-        }
         // A lifted thing waits for its target: tap one of the lit ones.
         const aims = await page.evaluate(VISIBLE, '.battle .aimed, .battle .bside.foe.aimed, .battle [data-spot=hero].aimed');
         if (aims.length) {
@@ -576,9 +570,6 @@ export async function run(opts) {
           if (!aims.length) duds.add(dudKey(s0, move)); // one that lit targets and was put back may be played again
           if (!aims.length && !why && s1.whole === s0.whole) await fail('no-feedback', { control: `${move.spot}:${move.id ?? ''}`, field: s0.field.slice(0, 200) });
           await tapAt(move.x, move.y); await sleep(300); // put back whatever is still lifted
-          // (on the phone that tap raises the card again: 合上 puts it away)
-          const shut = (await page.evaluate(VISIBLE, '.battle [data-spot=peek-close]'))[0];
-          if (shut) { await tap(shut, 'peek-close'); await sleep(300); }
         }
         if (steps % 12 === 5) await shot(`${label}-step${steps}`, { scope: '.battle' });
       }
