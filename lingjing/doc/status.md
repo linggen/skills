@@ -123,7 +123,7 @@ The master's weekly seal, the 印谱, mastery (doc/games.md § 师父传印): ru
 
 - `(cd lingjing/tools && npm ci)` once (playwright, pixelmatch, pngjs). From the engine repo: `just playbot [--ref <sha> | --install <lingjing dir>] [--sizes 430x932,375x812,1280x820] [--fights N]`; here: `lingjing/tools/playbot/run.sh …` (needs `../linggen/shared` or `LINGGEN_SHARED`).
 - A scratch install (serve.mjs: the checkout served as the engine serves it, the Verb door as `node rules.mjs` on a scratch data folder) and scratch saves seeded by `rules.mjs seed --at`; headless, muted, its own profile. Never ~/.linggen, never his Chrome.
-- Report: `lingjing/report/<run-id>/` — findings.json (hard checks + layout lint, each with its screenshot), refusals.json, played.json, verbs.jsonl, shots/, contact.png, checklist.md, review.json ("pending" until reviewed for that run id; the release gate waits on it). The reviewer is the `playtest` Claude Code skill (linggen/.claude/skills/playtest).
+- Report: `lingjing/report/<run-id>/` — findings.json (hard checks + layout lint, each with its screenshot), refusals.json, played.json, verbs.jsonl, shots/, contact.png, checklist.md, review.json ("pending" until reviewed for that run id; the release gate waits on it). The reviewer is the `release-test` Claude Code skill (linggen/.claude/skills/release-test; `playtest` until 2026-12-21).
 - `run.sh --selftest`: the seeded bugs (seeded-bugs.json) must each be caught, else the bot is broken. Baselines: `--update-baselines` on main writes tools/playbot/baselines/.
 
 ## Done lately
