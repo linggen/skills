@@ -1,0 +1,29 @@
+{
+  "part": "lingyu",
+  "_about": "This app's release tests, run by the engine's scripts/gate/parts.sh (`just release-test --part lingyu`); the shape is read there. logic = scripts/check.sh --skill lingyu: tests/*.test.mjs, every tests/run-*.mjs and run-*.pl, tests/test_*.py.",
+  "tests": [
+    {
+      "id": "logic",
+      "kind": "logic",
+      "run": "bash ../scripts/check.sh --skill \"$PART\"",
+      "where": "host",
+      "timeout_s": 1200
+    },
+    {
+      "id": "flow-e2e",
+      "kind": "journey",
+      "run": null,
+      "where": "host",
+      "timeout_s": 1800,
+      "gap": "tests/flow-e2e.mjs walks the page on a scratch engine with a scripted teacher, but that engine and mock are started by hand — no launcher yet (alone it exits 0 doing nothing)"
+    },
+    {
+      "id": "phone-screens",
+      "kind": "journey",
+      "run": null,
+      "where": "sim",
+      "timeout_s": 1800,
+      "gap": "no simulator journey yet: the phone's 灵语 lesson screens"
+    }
+  ]
+}

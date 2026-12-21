@@ -1,0 +1,37 @@
+{
+  "part": "lingjing",
+  "_about": "This app's release tests, run by the engine's scripts/gate/parts.sh (`just release-test --part lingjing`); the shape is read there. logic = scripts/check.sh --skill lingjing: tests/*.test.mjs, every tests/run-*.mjs and run-*.pl, tests/test_*.py. SLOW=1 (the bot sweeps) except under --quick. playbot is the gate's play-bot lane; alone it plays this checkout's HEAD and its review waits as REVIEW (the release-test skill).",
+  "tests": [
+    {
+      "id": "logic",
+      "kind": "logic",
+      "run": "bash ../scripts/check.sh --skill \"$PART\"",
+      "where": "host",
+      "timeout_s": 3600
+    },
+    {
+      "id": "playbot",
+      "kind": "journey",
+      "run": "bash tools/playbot/run.sh --ref HEAD --run-id \"$RUN_ID\"",
+      "where": "host",
+      "timeout_s": 3600,
+      "lane": "playbot",
+      "report": "report/$RUN_ID"
+    },
+    {
+      "id": "playbot-selftest",
+      "kind": "journey",
+      "run": "bash tools/playbot/run.sh --selftest",
+      "where": "host",
+      "timeout_s": 7200
+    },
+    {
+      "id": "phone-screens",
+      "kind": "journey",
+      "run": null,
+      "where": "sim",
+      "timeout_s": 1800,
+      "gap": "no simulator journey yet: the phone's native 灵境 screens (所得 sheet, 储物袋, board host)"
+    }
+  ]
+}
