@@ -53,6 +53,17 @@ export const sourceOf = line => (isObject(line) && isLineSource(line.src) ? line
 const NOT_VERBATIM = Object.freeze([LINE_SOURCES.vendor, LINE_SOURCES.phone, LINE_SOURCES.device]);
 export const isVerbatim = line => !NOT_VERBATIM.includes(sourceOf(line));
 
+// A LINE NOBODY SAID: Linggen Cloud's recogniser, asked with the fixed context of a mixed Chinese-English lesson
+// (linggensite functions/api/_lib/cloudHear.ts LESSON_HINT_SENTENCES, whose check is echoesLessonHint there), gave that
+// context back as the transcript of a clip with little or no speech in it. The site answers such a clip as silence since
+// 2026-12-20; a line written before that is still in a log. It stays where it is (findings, words and homework name a line by
+// its number) and is no one's words: the request shows no text for it and the gate lets nothing quote it (analysis.mjs; as with
+// drillFault, a finding already kept is not judged again by it where it is read). THE ONE PLACE that says so. Case, spacing and punctuation are ignored; a line that holds a whole sentence of the context is one.
+const HEARING_CONTEXT = Object.freeze(['中英双语口语课', 'The student speaks English, Mandarin Chinese, or both in one sentence']);
+const lettersOf = text => String(text).toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+export const isHeardNothing = line => isObject(line) && line.who === 'student' && sourceOf(line) === LINE_SOURCES.cloud_verbatim
+  && HEARING_CONTEXT.some(sentence => lettersOf(line.text).includes(lettersOf(sentence)));
+
 // WHAT A LIVE TALK USED, as its session record keeps it: ONE optional field `usage`, decided here and nowhere else.
 // The page adds up what the voice service said after each reply and hands the sum over with End; it is the page's word,
 // so nothing reads it to decide anything (no gate, no judgement). Numbers only, plus the model string the engine

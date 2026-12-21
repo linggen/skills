@@ -51,7 +51,7 @@ the language they read easily, and only when it matters to them. Format of each 
 - criterion_level_not_given: not_assessed is written by the code, never by you. That one was left out.
 - criterion_duplicate: one level to a criterion. The second was left out.
 - weakness_not_in_this_talk: every quote of that weak point is from an earlier talk. Add at least one quote from the talk you are judging, or drop the weak point.
-- say_quote_not_said: your paragraph puts in quotation marks a sentence the student never said and that is not one of the corrections in your answer (the refusal names it in `span`). Quote only what they said, or a better you gave; for anything else, write it without quotation marks.
+- say_quote_not_said: your paragraph puts in quotation marks a sentence the student never said and that is not a better of a part this answer KEPT (the refusal names it in `span`; a part listed beside it was dropped, so its better is gone too). Quote only what they said, or a better of a kept part; for anything else, write it without quotation marks.
 - quote_duplicate: that line or sentence is already used. Inside one weak point a line counts once, and a habit's quotes must be different sentences; a sentence that is a weak point's quote is not also a tip (another sentence of the same line may be), and a tip is given once. Remove the repeat.
 - word_bad_shape: a word needs text, meaning and a line number, and must be short. Fix it or drop it.
 - word_not_in_line: that word is not in that line as written. Copy it exactly as spoken, with the right line number.

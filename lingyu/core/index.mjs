@@ -1,4 +1,4 @@
-export { kinds, make, merge, problem, heldReason, canonical, isKey, hasCorrection, showsCorrection, MIN_QUOTES, LINE_SOURCES, sourceOf, isVerbatim, USAGE_TOKENS, MAX_USAGE_MODEL, isUsage, AIM_RESULTS, HOMEWORK_MARKS, WEAK_POINT_ANSWERS, CRITERION_LEVELS, MAX_AIM_FOCUS, MAX_HOMEWORK_ITEMS, MAX_SHORT_TEXT } from './records.mjs';
+export { kinds, make, merge, problem, heldReason, canonical, isKey, hasCorrection, showsCorrection, MIN_QUOTES, LINE_SOURCES, sourceOf, isVerbatim, isHeardNothing, USAGE_TOKENS, MAX_USAGE_MODEL, isUsage, AIM_RESULTS, HOMEWORK_MARKS, WEAK_POINT_ANSWERS, CRITERION_LEVELS, MAX_AIM_FOCUS, MAX_HOMEWORK_ITEMS, MAX_SHORT_TEXT } from './records.mjs';
 export { wordRound, ROUND_WORDS } from './round.mjs';
 export { scales, scripts, isWrittenIn, MAX_LEVEL_SPAN } from './scales.mjs';
 export { quotedSpans, unsaidSpans, MIN_QUOTED_CHARS } from './say.mjs';
