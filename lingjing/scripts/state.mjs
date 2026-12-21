@@ -2,6 +2,7 @@
 // the caller passes `now`.
 import { afterParts, parseAfter, readThrough, sceneBoards } from './rules/parts.mjs';
 import { herSlotsCarry, slotsCarry } from './rules/wear.mjs';
+import { kaipianStamp } from './rules/kaipian.mjs';
 
 export const FIRST_WORLD = 'jiuding'; // the world every save before worlds was playing
 
@@ -44,6 +45,8 @@ export function newState(content, lang, now) {
     day: { key: dayKey(now), progress: 0, wealth: 0 },
     stamina: content.rewards.stamina.max, stamina_at: at,
     created: at, updated: at, seed: at,
+    // 开篇: born owing the ink title, once (rules/kaipian.mjs decides when it is due and takes it off).
+    ...kaipianStamp(content),
   };
 }
 

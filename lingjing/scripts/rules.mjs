@@ -107,6 +107,8 @@ const logged = ({ birth, name, ...rest }, verb) => (verb === 'divine' || name ==
 /* Answers handed over as they are — no question, no stage: Progress is for
    a pet that only wants to know how the game stands; Story is a book to read. */
 const PLAIN = new Set(['progress', 'story']);
+/* The page's bookkeeping verbs: their writes are kept, never logged (runLocked). */
+const UNLOGGED = new Set(['seals', 'kaipian']);
 /* The verbs that are story when they land: a scene step, something met on the road, a made scene entered. */
 const STORY_VERBS = new Set(['resolve', 'meet', 'enter']);
 /* The verbs whose answer to Ling says what the stage is playing (rules/tell.mjs `staged`). */
@@ -353,8 +355,9 @@ function runLocked(verb, args, stateFile, reader) {
     // The last player verb (state.mjs awayFit reads the gap from it).
     if (player) next.last_seen = now.toISOString();
     writeAtomic(stateFile, stateText(next));
-    // 师父传印's writes (rules/seals.mjs) are the page's bookkeeping, like `reading`: written, never logged — Undo takes back moves.
-    if (!(standOnly && !out.state) && verb !== 'seals') appendLog(logFile, { at: now.toISOString(), verb, args: logged(args, verb), before: unconfirmed(raw ?? state) });
+    // 师父传印's writes (rules/seals.mjs) and 开篇's mark (rules/kaipian.mjs) are the page's bookkeeping, like `reading`: written,
+    // never logged — Undo takes back moves (an undone 开篇 would play the title again).
+    if (!(standOnly && !out.state) && !UNLOGGED.has(verb)) appendLog(logFile, { at: now.toISOString(), verb, args: logged(args, verb), before: unconfirmed(raw ?? state) });
     trackPay(verb, args, out.result, raw ?? state, next, content, now);
   }
   // …a read or a refusal is the player here too: stamped, never logged.

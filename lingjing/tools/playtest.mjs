@@ -148,7 +148,7 @@ export function choose(snap, ctx) {
   }
   if (boxHeld) { const open = allExits.find((t) => t.where === 'box'); if (open) return { kind: 'way', tap: open, why: 'a way in the box the stage quest does not hold' }; }
   // Moments the page plays: a tap puts them on.
-  for (const key of ['reveal', 'spoils-close', 'emerged-close', 'mem-next', 'mem-close', 'doors', 'homing', 'unfold', 'unroll', 'close-chapter', 'appear-done', 'appear'])
+  for (const key of ['kaipian', 'reveal', 'spoils-close', 'emerged-close', 'mem-next', 'mem-close', 'doors', 'homing', 'unfold', 'unroll', 'close-chapter', 'appear-done', 'appear'])
     { const t = first((x) => isA(x, key)); if (t) return { kind: key, tap: t, why: key }; }
   // A game on the stage: the page's 「算了，往下走」 under it, or (games=play) its own buttons. The skip
   // stands only once the player is stuck (scripts/stuck.js, 2026-10-15) — the crawler opens that gate
