@@ -367,24 +367,26 @@ test('a short sound over her (a 嗯, 300 ms; a "yes", 400 ms) or a voice under t
   assert.deepEqual(t.room.logs.filter(l => l.startsWith('they spoke over her')), []);
 });
 
-test('spoken over while her reply is still being made: it is stopped at the service, and what still comes of it is never heard', async () => {
+test('spoken over while her reply is still being made: she only pauses; a line typed then stops it at the service once, before the line', async () => {
   const t = await talking();
   t.begins('hers', WORDS);
   t.sound(4, 1000);
   await t.room.mic(ROOM, 1000);
   await t.room.mic(HIS, 500);
+  assert.equal(t.talk.view().speaking, false, 'her sound stops at once');
+  assert.deepEqual(t.sent(), [], 'nothing is stopped at the service on a level alone');
+  assert.ok(t.room.logs.filter(l => l.startsWith('they spoke over her'))[0].includes('her reply still being made: held'));
+  t.sound(8, 1000, 4); // her reply goes on coming: held
   assert.deepEqual(t.heardFromNow(), []);
-  assert.deepEqual(t.sent(), ['response.cancel']);
-  t.sound(8, 1000, 4); // on its way when she was stopped
-  t.done('cancelled');
-  assert.deepEqual(t.heardFromNow(), [], 'the rest of that reply does not play');
-  await t.room.mic(HIS, 500);
-  t.starts(1000);
-  t.taken('hers');
-  t.caption('Wait, what is yeast?');
-  t.reply('answer', 'Yeast makes bread rise.', 2, 5000);
-  assert.deepEqual(t.sent(), ['told after hers'], 'she is told; the answer is not let go');
+  assert.equal(t.talk.typeIn('What is yeast?'), true);
+  assert.deepEqual(t.sent(), ['response.cancel', 'told', 'text What is yeast?', 'response.create']);
+  t.done('cancelled'); // the end of the held reply: let go
+  t.reply('answer', 'It makes bread rise.', 2, 5000);
+  assert.deepEqual(t.sent(), []);
   assert.equal(t.heardFromNow()[0], 5000);
+  await t.room.at(2500);
+  await t.talk.end();
+  assert.deepEqual(await t.lines(), ['ling: Bread…', 'student: What is yeast?', 'ling: It makes bread rise.']);
 });
 
 test('the service says nothing of a turn (it drops a short word): 4 s after his last voice she goes on from where she stopped', async () => {
@@ -399,18 +401,6 @@ test('the service says nothing of a turn (it drops a short word): 4 s after his 
   assert.ok(on[on.length - 1] >= 1116, 'to its end');
   assert.deepEqual(t.sent(), [], 'nobody is told of anything: nothing happened');
   assert.equal(t.talk.view().captions.ling, WORDS);
-});
-
-test('the service says nothing after a reply stopped while being made: she is told where it stopped and asked to go on', async () => {
-  const t = await talking();
-  t.begins('hers', WORDS);
-  t.sound(4, 1000);
-  await t.room.mic(ROOM, 1000);
-  await t.room.mic(HIS, 500);
-  t.done('cancelled');
-  assert.deepEqual(t.sent(), ['response.cancel']);
-  await t.room.mic(ROOM, 4000);
-  assert.deepEqual(t.sent(), ['told', 'response.create']);
 });
 
 test('once the service said he began, its verdict is waited for (a pause inside his turn is no end), at most 10 s', async () => {
@@ -585,6 +575,57 @@ test('one log line per reply to his spoken turn: from his last voice, when the s
   t.sound(1, 6000);
   t.done();
   assert.deepEqual(t.room.logs.filter(l => l.startsWith('turn:')), ['turn: their voice ended, taken +800 ms, first sound +1200 ms']);
+});
+
+// ---- recorded and shared: tests/live-frames/alibaba.json `held` (the phone runs the same, test/lingyu_live_turn_test.dart) ----------
+// The page's own ear stopped her while her reply was still being made: a pause, and what was said decides (scripts/live.js, "they speak
+// over her" and "she is cut off").
+const HELD = JSON.parse(readFileSync(new URL('./live-frames/alibaba.json', import.meta.url), 'utf8')).held;
+async function step(t, [what, ...a]) {
+  const why = JSON.stringify([what, ...a]);
+  switch (what) {
+    case 'begins': return t.begins(a[0], a[1]);
+    case 'sound': return t.sound(a[0], a[1], a[2] ?? 0);
+    case 'done': return t.done(a[0]);
+    case 'reply': return t.reply(a[0], a[1], a[2], a[3]);
+    case 'mic': return t.room.mic(a[0], a[1]);
+    case 'starts': return t.starts(a[0]);
+    case 'taken': return t.taken(a[0]);
+    case 'took_back': return t.say({ type: 'input_audio_buffer.speech_stopped', audio_end_ms: 1, reason: 'turn_invalid' });
+    case 'caption': return t.caption(a[0]);
+    case 'at': return t.room.at(a[0]);
+    case 'end': return t.talk.end();
+    case 'speaking': return assert.equal(t.talk.view().speaking, a[0], why);
+    case 'sent': return assert.deepEqual(t.sent(), a[0], why);
+    case 'plays': {
+      const on = t.heardFromNow();
+      assert.ok(on[0] >= a[0] && on[0] <= a[1], why + ': ' + on[0]);
+      return assert.ok(on[on.length - 1] >= a[2], why + ': ' + on[on.length - 1]);
+    }
+    case 'told': return assert.equal(t.told(), cutText(a[0], a[1]), why);
+    case 'lines': return assert.deepEqual(await t.lines(), a[0], why);
+    case 'her_lines': return assert.deepEqual((await t.lines()).filter(l => l.startsWith('ling: ')).map(l => l.slice(6)), a[0], why);
+    default: throw new Error('a step this runner does not know: ' + why);
+  }
+}
+for (const c of HELD) {
+  test('held: ' + c.name, async () => {
+    const t = await talking();
+    for (const s of c.steps) await step(t, s);
+  });
+}
+
+test('LOCK: her reply is stopped at the service in one place, never by the page\'s own ear: only after a verdict, the student\'s act, or a reply let go', () => {
+  // scripts/live.js stopAtService holds the one send of live.mjs stopFrames; it is called by letHeldGo (her held reply ends: a verdict or
+  // the student's act), turnTo (the student's act) and letGo (a reply let go). The pause (spokeOver) and the service's own cut send
+  // nothing. (stopHer reads stopFrames(provider).length only to know whether the service can be stopped.) A second sender, or a stop on
+  // a level alone, fails here.
+  const source = readFileSync(new URL('../scripts/live.js', import.meta.url), 'utf8');
+  assert.equal((source.match(/sendAll\(socket, stopFrames\(provider\)\)/g) || []).length, 1, 'stopFrames is sent only inside stopAtService');
+  const callers = [...source.matchAll(/\n {2,4}(?:function |async function )?(\w+)\([^\n]*\{\n(?:(?!\n {2,4}\}\n)[\s\S])*?stopAtService\(\)/g)].map(m => m[1]);
+  assert.deepEqual(callers.sort(), ['letGo', 'letHeldGo', 'turnTo']);
+  const pause = source.match(/function spokeOver\([\s\S]*?\n {2}\}/)[0];
+  assert.ok(!pause.includes('sendAll'), 'the pause sends nothing');
 });
 
 test('LOCK: her player is cut in one place, so what was not heard is always known', () => {
