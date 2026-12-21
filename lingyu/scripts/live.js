@@ -46,7 +46,7 @@
 // own End, so the after-class review starts). The clock starts at the first grant that connected and is not restarted by
 // a reconnect; it stops when the voice is gone or the talk ends. No cap named: no clock.
 // Every state and every failure is a CODE (STATES, and `code` below); the words are the page's labels.
-import { setupFrame, setupWaitsForGreeting, sessionAsk, openingFrames, micFrame, micEndFrames, nudgeFrames, cutFrames, forgetFrames, saysStart, heardOf, onlyListening, isHerEcho, voiceStart, voiceOf, voiceUnsettle, UNSETTLED_OPENING, UNSETTLED_AFTER_CHANGE, pageStopsHer, TURN_UNHEARD_MS, TURN_VERDICT_MS, cardAnsweredBy, SOUND_LATE_MS, wrapUpFrames, wrapUpAfterMs, meaningOf, hasDialect, noUsage, addUsage, grantOf, GRANT_REFUSALS, refusalCode, lessonClock, cloudOf, HEARING_CLOUD, toolFrames, typedFrames, stopFrames, changeFrames, canChange, toolsInTalk, callOutput, noteFrames, lateNote, asideFrames, stateText, QUESTION_SECTION, rowsText, languageOfCaption, AUTO_LANGUAGE, PAGE_TOOLS, NEXT_UNIT, WRITE_BOARD, START_LESSON, LESSON_OVER, PLAY_RECORDING } from './live.mjs';
+import { setupFrame, setupWaitsForGreeting, sessionAsk, openingFrames, micFrame, micEndFrames, nudgeFrames, cutFrames, forgetFrames, saysStart, heardOf, onlyListening, isHerEcho, voiceStart, voiceOf, voiceUnsettle, UNSETTLED_OPENING, UNSETTLED_AFTER_CHANGE, pageStopsHer, TURN_UNHEARD_MS, TURN_VERDICT_MS, cardAnsweredBy, SOUND_LATE_MS, wrapUpFrames, wrapUpAfterMs, meaningOf, hasDialect, noUsage, addUsage, grantOf, GRANT_REFUSALS, refusalCode, lessonClock, cloudOf, HEARING_CLOUD, toolFrames, typedFrames, stopFrames, changeFrames, canChange, toolsInTalk, callOutput, noteFrames, lateNote, asideFrames, stateText, QUESTION_SECTION, rowsText, languageOfCaption, AUTO_LANGUAGE, PAGE_TOOLS, NEXT_UNIT, WRITE_BOARD, START_LESSON, LESSON_OVER, PLAY_RECORDING, unplayedNote } from './live.mjs';
 import { createSeat, OPEN_CODES } from './live-seat.mjs';
 import * as boardRules from './board.mjs';
 import * as door from './door.js';
@@ -419,6 +419,7 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
   let listening = null; // the listening step, from Begin, Resume or Part (live.mjs listeningOf): today's clip and her words; null: none
   let listenDue = null; // the clip her call asked for, played once her calls are answered
   let playing = null; // the clip playing now: { clip, sound, blocked }
+  let playAsked = false; // her reply being made called play_recording (unplayedNote: a cue with no call is answered)
   let handle = null; // the newest handle the service gave
   let hearing = null; // 'device' when this Mac hears the student's turns, else 'vendor'
   let verbatimOn = verbatim; // whether the turns' sound is still sent to be written down word for word
@@ -596,6 +597,7 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
     ling.question = questionOut;
     questionOut = null;
     replyAsked = false;
+    playAsked = false;
     if (closing === 'asked') closing = 'now';
     student.sound = sound.take();
     captions.ling = '';
@@ -949,6 +951,7 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
       return next.card;
     }
     if (event.name === PLAY_RECORDING) {
+      playAsked = true;
       if (!listening) return NOT_DONE;
       const clip = onTo ? onTo.listen || null : listening.clip; // after next_unit, that unit's recording
       if (!clip || playing) return listening.words.none;
@@ -1316,6 +1319,8 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
           return emit();
         }
         if (closing === 'now' && canChange(provider)) { void turnTo('free_talk'); break; } // the lesson is closed
+        const unplayed = unplayedNote(listening, ling.text, playAsked || playing !== null);
+        if (unplayed) tellLater({ told: unplayed }); // she said the cue and called nothing: nothing plays, and she is told so
         lingOver(true);
         break;
       }

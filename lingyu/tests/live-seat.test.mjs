@@ -953,7 +953,7 @@ test('the voice gone and asked for again: what of her text side never reached he
 // THE LISTENING STEP (live.mjs listeningOf): her call is answered without asking her to go on, the talk pauses with the microphone off, the
 // recording plays with its credit; over or stopped, the talk goes on and she is told which. Not to be had: she is told there is none.
 const LISTENING = { clip: { file: 'audio/en-general/b1-01.mp3', title: 'Lesson 11: The Big Snow', credit: 'Audio: Voice of America. Public domain.', seconds: 267 },
-  words: { plays: 'IT PLAYS', none: 'NO RECORDING', heard: 'HEARD IT ALL', stopped: 'THEY STOPPED IT' } };
+  cue: "let's listen", words: { plays: 'IT PLAYS', none: 'NO RECORDING', heard: 'HEARD IT ALL', stopped: 'THEY STOPPED IT', unplayed: 'YOU CALLED NOTHING' } };
 async function listeningTalk(openClip) {
   const opened = [];
   const t = await talking({ before: room => {
@@ -1017,6 +1017,27 @@ test('the listening step: Stop (or Resume) stops it and she is told; a refused a
   assert.equal(gone.talk.view().state, 'live');
   await gone.room.at(3000);
   assert.ok(gone.told('NO RECORDING'), 'the file is not here after all: she goes on to the practice');
+});
+
+test('the listening step: her reply says the cue and calls nothing (build 77): nothing plays, and she is told to call it', async () => {
+  const clip = fakeClip();
+  const t = await listeningTalk(() => clip);
+  t.begins('r1', "And yes, I have a recording for you. Now, let's listen.");
+  t.sound(2);
+  t.done();
+  await settle();
+  await t.room.at(3000);
+  assert.deepEqual(t.opened, [], 'no call, nothing plays');
+  assert.ok(t.told('YOU CALLED NOTHING'), 'she is told nothing plays and to call it');
+
+  const called = await listeningTalk(() => fakeClip());
+  called.begins('r1', "Now, let's listen.");
+  called.sound(2);
+  called.calls('L', 'play_recording');
+  called.done();
+  await settle();
+  await called.room.at(3000);
+  assert.ok(!called.told('YOU CALLED NOTHING'), 'she called it: no such note');
 });
 
 test('with no listening step in the lesson, play_recording is refused like any page tool that cannot be done', async () => {

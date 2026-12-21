@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { make } from '../core/index.mjs';
 import { call, tailsFrom } from '../scripts/lesson.mjs';
 import { readShipped, heldFiles } from '../scripts/store.mjs';
-import { voiceTools, listeningOf, nextUnit, PLAY_RECORDING, PAGE_TOOLS } from '../scripts/live.mjs';
+import { voiceTools, listeningOf, nextUnit, unplayedNote, PLAY_RECORDING, PAGE_TOOLS } from '../scripts/live.mjs';
 import { recordingOf, packsOf, sourcedUnits, creditOf, SKILL } from '../tools/voa-audio.mjs';
 import { buildManifest, manifestText, readPacks } from '../../scripts/build-assets-manifest.mjs';
 
@@ -93,7 +93,8 @@ test('a held recording gives the lesson its listening step: the line, the tool, 
   assert.match(reply.instruction, /After teaching, call play_recording\./);
   assert.ok(reply.tools.some(t => t.name === PLAY_RECORDING));
   assert.deepEqual(reply.listening.clip, { file: unit.listen.file, title: unit.listen.title, credit: unit.listen.credit, seconds: unit.listen.seconds });
-  for (const key of ['plays', 'none', 'heard', 'stopped']) assert.equal(typeof reply.listening.words[key], 'string');
+  for (const key of ['plays', 'none', 'heard', 'stopped', 'unplayed']) assert.equal(typeof reply.listening.words[key], 'string');
+  assert.equal(typeof reply.listening.cue, 'string');
   assert.ok(PAGE_TOOLS.includes(PLAY_RECORDING), 'the page answers it');
 });
 
@@ -122,4 +123,33 @@ test('next_unit carries the next unit\'s recording when held; the typed teacher\
   const seen = call('look', { for: 'ling' }, { ...state, openTalk: begun.changes.openTalk }, env, shipped).reply;
   assert.ok(seen.course_lesson, 'the typed lesson has its card');
   assert.doesNotMatch(JSON.stringify(seen), /voa-audio|"listen"|play_recording/);
+});
+
+// Build 77, 2026-12-21: in a spoken lesson with the step, the voice said the tool's own words ("Now, let's listen") and never called it;
+// nothing played, and a minute later she said "I played the lesson's recording". The tool's description puts the call first, and a reply
+// that says the cue with no call is answered with `unplayed` (the device knows whether it was called).
+test('the cue said with no call is caught: her line of build 77 gets `unplayed`; a call, or no step, or a teaching sentence does not', () => {
+  const step = begin(withClip.map(u => u.listen.file)).listening;
+  const tool = begin(withClip.map(u => u.listen.file)).tools.find(t => t.name === PLAY_RECORDING);
+  assert.match(tool.description, /Only calling it plays it/);
+  assert.match(tool.description, new RegExp(step.cue, 'i'), 'the cue she is told to say is the one the device listens for');
+  const said = 'Yes, this is B1 content. And yes, I have a recording for you. Now, let\u2019s listen.';
+  assert.equal(unplayedNote(step, said, false), step.words.unplayed);
+  assert.match(step.words.unplayed, /call play_recording|call it now/i);
+  assert.equal(unplayedNote(step, said, true), null, 'she called it: it plays');
+  assert.equal(unplayedNote(null, said, false), null, 'no step: nothing to call');
+  assert.equal(unplayedNote(step, 'I played football last year. I have played tennis since May.', false), null, 'a teaching example is not a cue');
+});
+
+// What Ling's text side is told of 灵语 (Progress, the phone's lingyu_progress): the next unit's recording when this device holds it, so it
+// never looks for one elsewhere (on build 77 it searched the music library and told her there was none).
+test('Progress says the next unit\'s recording when this device holds it, and null when it does not', () => {
+  const state = { lines: log.map(r => [r]), records: log, openTalk: null, tries: {}, guided: {}, sync: null };
+  const env = held => ({ now: '2026-11-27T10:00:00.000Z', device: 'mac', utcOffsetMinutes: 0, language: 'en', sessionId: '', tail: tailsFrom('ef'), chats: {}, ...(held ? { held } : {}) });
+  const reply = call('progress', { for: 'ling' }, state, env(withClip.map(u => u.listen.file)), shipped).reply;
+  assert.equal(reply.ok, true, JSON.stringify(reply));
+  const unit = units.find(u => u.id === reply.recording.unit);
+  assert.ok(unit && unit.listen);
+  assert.deepEqual(reply.recording, { unit: unit.id, point: unit.point.name, title: unit.listen.title, seconds: unit.listen.seconds, credit: unit.listen.credit });
+  for (const held of [null, []]) assert.equal(call('progress', { for: 'ling' }, state, env(held), shipped).reply.recording, null);
 });

@@ -450,7 +450,7 @@ function look(w) {
 // chat) — the facts a friend would know, from the same view Look and View read. No stage guide, no teaching instructions, and it
 // writes nothing. Look is the lesson's own read; this is the one read of the lessons that is Ling's from anywhere.
 function progress(w) {
-  const { v, shared } = pictureOf(w);
+  const { v, shared, ladder } = pictureOf(w);
   const opts = { utcOffsetMinutes: w.ctx.utcOffsetMinutes, position: shared.course };
   const weakPoints = v.weaknesses.slice(0, PROGRESS_WEAK_POINTS).map(x => {
     const quote = last(x.quotes);
@@ -465,7 +465,17 @@ function progress(w) {
     last_lesson: v.last_lesson,
     plan,
     next_lesson: reminders(w.log, w.ctx.now, opts)[0] || null,
+    recording: nextRecordingOf(ladder, shared.course, w.ctx.held || []),
   });
+}
+
+// The next lesson's unit recording (its VOA lesson) when THIS device holds it (listenOf, the one judge), else null: Ling's text side is
+// told what 灵语 has, so it never looks for the recording elsewhere (on build 77 it searched the music library, found nothing and told her
+// "no VOA on this phone"). Only the lesson's spoken voice plays it, by its play_recording.
+function nextRecordingOf(ladder, position, held) {
+  const unit = position && position.next && position.next.unit;
+  const listen = unit ? listenOf(ladder, unit.id, held) : null;
+  return listen ? { unit: unit.id, point: unit.point.name, title: listen.title, seconds: listen.seconds, credit: listen.credit } : null;
 }
 
 // A length in whole minutes as a call says it, or null for anything else (an aim's bound is the core's, records.mjs isAim).
