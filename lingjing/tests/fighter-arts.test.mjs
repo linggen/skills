@@ -188,12 +188,13 @@ test('THE LOCK: each special comes only from its motion on the dial, and only on
   assert.equal(by('xinmo-2', ['↓', '↙', '←'], 'lkick'), 'spin', 'xinmo-2: 旋风腿');
 });
 
-test('THE LOCK: his specials are exactly Ryu\'s three; no super, no 绝 of his, nothing of the removed hand in the rules or the list', () => {
+test('THE LOCK: his specials are exactly Ryu\'s three; no super, no 绝 of his, nothing of the removed hand in the rules or the list', async () => {
   assert.deepEqual(Object.keys(SPECIALS).sort(), ['palmfire', 'palmfireH', 'rise', 'spin']);
   assert.deepEqual(Object.keys(ART_FROM).filter((a) => GONE.includes(a)), []);
   assert.deepEqual(Object.keys(ME).filter((k) => GONE.includes(k) || k === 'last'), [], 'core ME: none of the removed moves');
   assert.deepEqual(MOVES.map((m) => m.k).filter((k) => GONE.includes(k) || k === 'super'), []);
-  assert.equal(F.superReady, undefined, 'no super gate: there is no super');
+  const core = await import('../scripts/games/fighter/core.js');
+  assert.deepEqual(Object.keys(core).filter((k) => /super|ready/i.test(k)), [], 'no super gate in core: there is no super of his');
   // a full 气 and a last stand give him nothing new: no cut-in, no 绝
   const s = bout('laojing-hetan'); s.me.hp = 5;
   for (const g of ['light', 'hpunch', 'heavy', 'lkick']) {
@@ -207,6 +208,11 @@ test('THE LOCK: his specials are exactly Ryu\'s three; no super, no 绝 of his, 
       const h = LEVELS.get(id).hint?.[lang]?.[kind] ?? '';
       assert.doesNotMatch(h, /爆气|MAX|\bJ\b|\bU\b|\bI\b|\bH\b|技|飞剑|符文|土墙/, `${id} ${lang} ${kind}: the hint names a key he has not: ${h}`);
     }
+  }
+  // the help names the three by their motions, on the desk and on the phone alike
+  for (const kind of ['desk', 'touch']) {
+    const all = F.moveLines(level('heqi'), 'zh', kind).join('\n');
+    for (const [w, m] of [['掌心火', '↓↘→'], ['升龙', '→↓↘'], ['旋风腿', '↓↙←']]) assert.ok(all.split('\n').some((l) => l.includes(w) && l.includes(m)), `${kind}: ${w} ${m}`);
   }
   const early = F.moveLines(level('xinmo-2'), 'zh', 'desk').join('\n'), late = F.moveLines(level('heqi'), 'zh', 'desk').join('\n');
   for (const w of ['升龙', '旋风腿', '扫堂腿']) assert.ok(early.includes(w), `before 古六: ${w}`);
