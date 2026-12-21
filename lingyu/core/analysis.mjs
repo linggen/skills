@@ -515,7 +515,7 @@ const quotesOfFinding = f => f.weaknesses.flatMap(w => w.quotes.map(q => ({ q, k
 // gate's alone, so a finding kept before it existed is still read as proven.
 function quoteIsReal({ q, key }, session) {
   const line = Number.isInteger(q.line) ? session.lines[q.line - 1] : undefined;
-  if (!line || line.who !== 'student' || isHeardNothing(line) || !holds(line.text, String(q.text).trim())) return false;
+  if (!line || line.who !== 'student' || !holds(line.text, String(q.text).trim())) return false;
   return !verbatimFault(line, key !== null && claimsAMistake(session.language, key));
 }
 
@@ -534,7 +534,7 @@ export function proofOf(finding, sessions) {
   const own = ownLinesOf(finding);
   const talk = sessions.get(finding.session);
   if (own.length && !talk) waits = true;
-  else if (own.some(({ line, who, text }) => !talk.lines[line - 1] || talk.lines[line - 1].who !== who || isHeardNothing(talk.lines[line - 1]) || (text !== undefined && !holds(talk.lines[line - 1].text, text)))) return PROOF.unproven;
+  else if (own.some(({ line, who, text }) => !talk.lines[line - 1] || talk.lines[line - 1].who !== who || (text !== undefined && !holds(talk.lines[line - 1].text, text)))) return PROOF.unproven;
   for (const quote of quotesOfFinding(finding)) {
     const session = sessions.get(quote.q.session);
     if (!session) waits = true;

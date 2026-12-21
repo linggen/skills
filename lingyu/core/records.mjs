@@ -57,8 +57,8 @@ export const isVerbatim = line => !NOT_VERBATIM.includes(sourceOf(line));
 // (linggensite functions/api/_lib/cloudHear.ts LESSON_HINT_SENTENCES, whose check is echoesLessonHint there), gave that
 // context back as the transcript of a clip with little or no speech in it. The site answers such a clip as silence since
 // 2026-12-20; a line written before that is still in a log. It stays where it is (findings, words and homework name a line by
-// its number) and is no one's words: the request shows no text for it and nothing may quote it (analysis.mjs). THE ONE PLACE
-// that says so. Case, spacing and punctuation are ignored; a line that holds a whole sentence of the context is one.
+// its number) and is no one's words: the request shows no text for it and the gate lets nothing quote it (analysis.mjs; as with
+// drillFault, a finding already kept is not judged again by it where it is read). THE ONE PLACE that says so. Case, spacing and punctuation are ignored; a line that holds a whole sentence of the context is one.
 const HEARING_CONTEXT = Object.freeze(['中英双语口语课', 'The student speaks English, Mandarin Chinese, or both in one sentence']);
 const lettersOf = text => String(text).toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
 export const isHeardNothing = line => isObject(line) && line.who === 'student' && sourceOf(line) === LINE_SOURCES.cloud_verbatim

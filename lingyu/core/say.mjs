@@ -3,7 +3,8 @@
 // The teacher writes that paragraph herself, and the page shows it as hers. A sentence in quotation marks
 // in it is a claim about what the student said or should say, so code holds it to the evidence: every
 // quoted span of more than a few characters must be words the student said (in this talk or an earlier one
-// of the language) or a `better` of this finding. Anything else is refused, whatever else the answer holds.
+// of the language) or a `better` of this finding. Anything else is refused: with a try left the whole answer is refused, on
+// the last one the finding is written without the paragraph (apply.mjs finding), so the page never shows such a quotation.
 //
 // Quotation marks of both languages count: "…" “…” 「…」 『…』 «…» ‘…’ and '…'. An apostrophe (don't,
 // the students' notes, don’t) is not one: a single quote opens a span only at the start of a word and
