@@ -99,6 +99,8 @@ klein 4B), 2026-09-15 (齐盐, 齐纨 and 符 2026-09-16; the five 天材地宝,
 
 2026-12-20, `items/lingshou-huan` (灵兽环) and `items/tongling` (铜铃), the two 饰 a 灵宠 wears, painted with this session's image tool from `items/jade-ring.webp` and `items/lingzhi.webp` as the style, every picture looked at, no outside source.
 
+2026-12-21, `items/lutan.webp`, painted with this session's image tool in the items' ink style, no outside source.
+
 ## Scenes — painted for Lingjing
 
 `dongfu-gate.webp` — the closed 洞府 stone gate the running 闭关 card wears
@@ -308,6 +310,8 @@ The same day, the field cub's ten frames were repainted in that wash and keyed o
 2026-12-20, the 灵兽 field frames (`zheng/lingshou/walk1`–`walk4`, `sit1`, `sit2`, `eat`, `roll`, `sleep`, `bristle`), painted with this session's image tool in 水墨淡彩 from the 成年 frames and `card-lingshou.webp`, keyed off magenta to 600×460 RGBA webp (cwebp q 76, alpha 70), every picture looked at on dark and light grounds. No outside source.
 
 2026-12-20, the 独角生光 field frames (`zheng/guang/walk1`–`walk4`, `sit1`, `sit2`, `eat`, `roll`, `sleep`, `bristle`), painted with this session's image tool in 水墨淡彩 from the 灵兽 frames and `card-guang.webp`, keyed off magenta to 600×460 RGBA webp (cwebp q 76, alpha 70), every picture looked at on dark and light grounds. No outside source.
+
+2026-12-21, the eating cycle (`zheng/{,cheng/,lingshou/,guang/}eat1`–`eat4`), painted with this session's image tool in 水墨淡彩 from each stage's frames and card, keyed off magenta to 600×460 RGBA webp (cwebp q 76, alpha 70), every picture looked at on dark and light grounds. No outside source.
 
 ## Sounds
 

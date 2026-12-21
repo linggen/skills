@@ -15,7 +15,7 @@ export const HERB_SPRITES = ['aicao', 'baimaogen', 'baishao', 'banxia', 'bohe', 
 /* A broad picture drawn smaller so it sits inside its bed. */
 const FIT = { lingzhi: 0.78, fuling: 0.8 };
 /* The 狰's painted frames (art/lingtian/zheng/<name>.webp), by pose: lingtian-zheng.js plays them. */
-export const ZHENG_FRAMES = ['sit1', 'sit2', 'walk1', 'walk2', 'walk3', 'walk4', 'eat', 'roll', 'sleep', 'bristle'];
+export const ZHENG_FRAMES = ['sit1', 'sit2', 'walk1', 'walk2', 'walk3', 'walk4', 'eat', 'eat1', 'eat2', 'eat3', 'eat4', 'roll', 'sleep', 'bristle'];
 export const PLACES = { yaoyuan: '药园' };
 
 const WORDS = {

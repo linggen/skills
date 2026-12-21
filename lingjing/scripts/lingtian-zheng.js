@@ -16,7 +16,9 @@ const FLY = [{ x: 40, y: 72 }, { x: 30, y: 62 }, { x: 42, y: 52 }, { x: 34, y: 4
 /* The frames each pose plays, and how fast (ms a frame). The frames face right; --f flips them. */
 const FRAMES = {
   idle: { f: ['sit1', 'sit2'], ms: 420 }, walk: { f: ['walk1', 'walk2', 'walk3', 'walk4'], ms: 150 }, hop: { f: ['walk1', 'walk2', 'walk3', 'walk4'], ms: 110 },
-  crouch: { f: ['eat'] }, roll: { f: ['roll'] }, sleep: { f: ['sleep'] }, bristle: { f: ['bristle'] }, hide: { f: ['sit1'] }, rub: { f: ['sit1', 'sit2'], ms: 260 },
+  crouch: { f: ['eat'] }, // its day: it stoops by a ripe herb; also the drill's crouch
+  meal: { f: ['eat1', 'eat2', 'eat3', 'eat2', 'eat3', 'eat4'], ms: 300 }, // 喂食: sees the 萝卜, bites, chews, licks its lips (2026-12-21)
+  roll: { f: ['roll'] }, sleep: { f: ['sleep'] }, bristle: { f: ['bristle'] }, hide: { f: ['sit1'] }, rub: { f: ['sit1', 'sit2'], ms: 260 },
   cultivate: { f: ['sit1'] }, // 修行: it sits still by the 灵泉; the breathing glow is lingtian.css's (`.pose-cultivate`)
 };
 /* The breakthrough's light on it (design-lingchong § 5): a pillar for a new realm or stage, a short glow for a new 层 — ms it stands. */
@@ -142,9 +144,9 @@ export function createZheng({ src, flySrc, ripe, still = false, doc = document }
     if (L.held) return;
     play(async (gen) => { setPose('rub', L.pos, { face: -(L.face || 1) }); await wait(still ? 0 : 7000, gen); }, { liked });
   }
-  /* 喂食: it crouches to eat, then sits again — or lies down, when that meal was its last 精力. */
+  /* 喂食: it eats — the meal's frames once through — then sits again, or lies down when that meal was its last 精力. */
   function eat(sleepsAfter = false, liked = false) {
-    play(async (gen) => { setPose('crouch'); await wait(1600, gen); }, { sleepsAfter, liked });
+    play(async (gen) => { setPose('meal'); await wait(still ? 900 : FRAMES.meal.f.length * FRAMES.meal.ms, gen); }, { sleepsAfter, liked });
   }
   /* 散步: a short turn of the path and home again. */
   function stroll(sleepsAfter = false, liked = false) {
