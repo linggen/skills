@@ -12,7 +12,7 @@
 // what it lies over reads as covered; and a cut sideways is excused only by a scroller that scrolls sideways (切磋's 重腿).
 
 /** The lint, as a function the page runs (page.evaluate(LINT, opts)). Returns { fails: [...], warns: [...] }. */
-export const LINT = ({ minShown = 0.9, band = 100, scope = null, cardFloor = 120, rowCard = [60, 105], bodyFloor = 66 } = {}) => {
+export const LINT = ({ minShown = 0.9, band = 100, scope = null, cardFloor = 120, rowCard = [54, 94], bodyFloor = 66 } = {}) => {
   const W = innerWidth, H = innerHeight;
   // A scratch save's own furniture (the 测试存档 badge, the dev 游戏厅 link): never on a player's page.
   const DEV_ONLY = '.scratch-badge, .dev-arcade';
@@ -300,7 +300,7 @@ export const LINT = ({ minShown = 0.9, band = 100, scope = null, cardFloor = 120
   // once squeezed the then wheel's centre card to 65×90 — its name cut, its words under its 「气血已满」, and nothing above saw
   // it, for nothing lay over anything). In a fight, on the desk the tallest leaf of the fan is at least `cardFloor` px tall;
   // on the phone (`--small-hand`, battle.css: a row of cards a field card's size, their words on their faces) every card is
-  // at least `rowCard` px wide and tall — the row's own floor, 60 × 105 (the card's face keeps the name, cost and 攻/血 at 12 px+).
+  // at least `rowCard` px wide and tall — the row's own floor, 54 × 94 (the card's face keeps the name, cost and 攻/血 at 12 px+).
   for (const hand of root.querySelectorAll('.battle .bhand')) {
     if (!vis(hand) || hand.closest('.battle.over')) continue;
     const cards = [...hand.querySelectorAll(':scope > .bcard')].filter((c) => vis(c));

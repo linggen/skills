@@ -651,13 +651,13 @@
 
   /* ── The phone's hand: one row of cards about a field card's size (Hanli 2026-12-17, on a duel: 「手里的牌和桌面上的大小可以一样吗,
      不要差这么多」 — the hand had been a turning wheel since 2026-11-05, its centre card ~45% of the room's width, three times a field
-     card). Each card is as wide as the row gives it, never wider than a field card (--mw, 80) and never under 60: 80 px at four cards,
-     67 at five, then it scrolls on a 375 room; 78 at five, 64 at six at 430. A name of four characters or more wraps to a second line
-     there (the picture gives); it is never cut. Past what the row holds at 60 px the row scrolls sideways — an unusual hand (it
+     card). Each card is as wide as the row gives it, never wider than a field card (--mw, 80) and never under 54: 80 px at four cards,
+     67 at five, 55 at six on a 375 room; 78 at five, 64 at six at 430. A name of four characters or more wraps to a second line
+     there (the picture gives); it is never cut. Past what the row holds at 54 px (seven at 375) the row scrolls sideways — an unusual hand (it
      opens at five and draws one a turn); every card stays whole and readable, none overlaps. The card's words stand on its face
      (Hanli 2026-12-21, on build 78: 「把牌的效果显示在牌面, 点击直接出, 和mac一致」), the picture giving room to them; a tap on it plays
      it, as on the desk. `--small-hand: 1` says this room is a phone's (tools/playbot/lint.mjs reads it). ── */
-  /* The hand's floor: its row of cards (60–80 px × 1.75 at least, taller for long words), the lift of a held card, and the dock's foot. The field gives way first. */
+  /* The hand's floor: its row of cards (54–80 px × 1.75 at least, taller for long words), the lift of a held card, and the dock's foot. The field gives way first. */
   .battle { --handfloor: 170px; --dock-track: minmax(var(--handfloor), 1fr); --rmax: var(--mh); --rempty: calc(var(--mh) * .62); }
   .brank:not(:has(> .bminion:not(.empty))) > .bminion.empty { max-height: 100%; }
   .battle .bdock { min-height: 0; display: flex; flex-direction: column; align-items: stretch; justify-content: flex-end; gap: 4px; padding-bottom: 4px; }
@@ -670,13 +670,14 @@
   /* A hand that fits is centred; one that does not starts at its left edge (auto margins, never `center`, which would cut the first card off). */
   .battle .bhand > .bcard:first-child { margin-left: auto; }
   .battle .bhand > .bcard:last-child { margin-right: auto; }
-  .battle .bhand > .bcard { flex: 1 1 0; min-width: 60px; max-width: var(--mw); height: auto; transform: none; transition: none; z-index: 1; }
+  .battle .bhand > .bcard { flex: 1 1 0; min-width: 54px; max-width: var(--mw); height: auto; transform: none; transition: none; z-index: 1; }
   .battle .bhand > .bcard:hover, .battle .bhand > .bcard.dim:hover { transform: none; }
   .battle .bhand > .bcard.held { transform: translateY(-6px); z-index: 2; }
   .battle .bhand > .bcard .bcost { width: 19px; height: 21px; }
-  /* 新 at the card's top edge, to the right of the cost: centred, a 60 px card's chip lay on the cost. */
+  /* 新 at the card's top edge, to the right of the cost: centred, a 54 px card's chip lay on the cost. */
   .battle .bhand > .bcard > .bfresh { left: auto; right: 3px; top: -9px; transform: none; }
-  /* 狰's 层 chip (battle-card.js petHtml) is on the raised card: a 60 px card has no free place for it between its gems and its cost. */
+  /* 狰's 层 chip (battle-card.js petHtml) stays off the row card: a 54 px card has no free place for it between its gems and its cost (the
+     狰's sheet says the 层 in full). */
   .battle .bhand > .bcard .bceng { display: none; }
   /* The owner's seal (a card of the party's) sits inside the card: out at its edge it lay on the next card, or past the row's end. */
   .battle .bhand > .bcard .bseal-owner { right: 2px; }
@@ -699,9 +700,8 @@
   .battle .bhand > .bcard .bleaf:has(> .bwhy) { grid-template-rows: minmax(min-content, 1fr) min-content auto; }
   .battle .bhand > .bcard .bleaf:has(> .bwhy) > .bpic { contain: size; }
   .battle .bhand > .bcard .bwhy { font-size: 10px; position: relative; inset: auto; grid-row: 1; grid-column: 1; align-self: end; z-index: 2; margin: 22px -1px 0; padding: 1px 3px; line-height: 1.25; }
-  /* A name keeps two lines at most (「一箭 · 偏左半寸」, the one name of nine characters, would be three at 54 px): shortened with …,
-     whole on the raised card. */
-  .battle .bhand > .bcard .bname { font-size: 12.5px; line-height: 1.15; margin-top: 3px; letter-spacing: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+  /* A name is never cut (「一箭 · 偏左半寸」, the one name of nine characters, is three lines at 54 px): the card grows to hold it. */
+  .battle .bhand > .bcard .bname { font-size: 12.5px; line-height: 1.15; margin-top: 3px; letter-spacing: 0; }
   /* A card he cannot play now is greyed, never see-through: the one beside it must not show through it. */
   .battle .bhand > .bcard.dim .bleaf { opacity: 1; filter: grayscale(.85) brightness(.97); }
 
@@ -898,6 +898,8 @@ body.fighting .focus > .gshell > .gshell-bar { padding-bottom: 4px; background: 
 
 /* Keep the band bright when the phone dims an unaffordable face. */
 @media (max-width: 700px) { .battle .bhand > .bcard.dim .bleaf:has(> .bpin) { filter: none; opacity: 1; } }
+/* …and its words stay as dark as an unframed card's, only greyed: at .62 they were pale now that they stand on the face. */
+@media (max-width: 700px) { .battle .bhand > .bcard.dim .bleaf:has(> .bpin) > :not(.bpin) { filter: grayscale(.85); opacity: 1; } }
 .bleaf:is(.pin-yin, .pin-jin, .pin-baoshi, .pin-zuanshi) > .bpin { inset: 0; }
 /* 新 on a framed card stays at the corner, out over the frame, as on a plain one: in by 8% it lay on the 五行 seal (the
    卡册 at 430, 11-14: 冰锥's 新 half under its 水). */
@@ -914,7 +916,7 @@ body.fighting .focus > .gshell > .gshell-bar { padding-bottom: 4px; background: 
 
 /* Every card fits its face (tools/card-fit.mjs: every card × 品 × place × size, by its boxes). */
 /* A body's 攻 and 血 rise into its card — 18 px on the desk (24 px gems, 6 px below the foot), 15 px on a narrow leaf
-   (20, 5), 21 px in the raised card (28, 7) — so its foot keeps that room and its words never run under them (the gate,
+   (20, 5) — so its foot keeps that room and its words never run under them (the gate,
    11-14: 狰's 「入阵：抽 1 张」 under its gems in the small 375 hand, framed or not). The picture's row gives it. */
 .bleaf:has(> .batk), .battle .bhand > .bcard .bleaf:has(> .batk) { padding-bottom: 20px; }
 @container scene (max-width: 640px) {

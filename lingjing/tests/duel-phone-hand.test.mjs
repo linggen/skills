@@ -2,7 +2,7 @@
 // 大小可以一样吗, 不要差这么多」 — it had been a turning wheel since 2026-11-05, its centre card ~45% of the room, three times a field card;
 // the 11-05 lesson stands: a two-row hand of small cards was unreadable on his iPhone, so ONE row, and name, cost and 攻/血 never under
 // 12 px). In the phone's room (battle.css @container scene ≤ 640px) each card is as wide as the row gives it — 80 px (a field card's
-// --mw) at most, 60 at least — in one line; past what the row holds at 60 px it scrolls sideways. Each card carries its words on its
+// --mw) at most, 54 at least — in one line; past what the row holds at 54 px it scrolls sideways. Each card carries its words on its
 // face, and a tap on it does what the desk's does — plays it, or picks it for a target (Hanli 2026-12-21, on build 78: 「手机上还要再点一下
 // 出牌, 麻烦, 把牌的效果显示在牌面, 点击直接出, 和mac一致」: the raised card with 出牌 / 合上 is gone).
 // Checked headless (touch, DPR 3) at 430×932 and 375×812 with hands of 5 · 6 · 7 · 10 (tools/card-fit.mjs measures every card's face).
@@ -40,7 +40,7 @@ const roomOf = (handIds, picked = null) => {
 test('the phone\'s hand is one row of cards a field card\'s size; the room\'s CSS says so, the desk keeps its fan', () => {
   assert.match(phone, /\.battle \.bdock > \.bhand \{\s*--small-hand: 1; display: flex; flex: none; align-items: stretch;[^}]*overflow-x: auto;/, 'one line, sideways when it must');
   assert.doesNotMatch(phone.match(/\.battle \.bdock > \.bhand \{[^}]*\}/)[0], /flex-wrap: wrap/, 'never two rows (11-05)');
-  assert.match(phone, /\.battle \.bhand > \.bcard \{ flex: 1 1 0; min-width: 60px; max-width: var\(--mw\); height: auto;/, 'as wide as the row gives, 60 to a field card\'s 80');
+  assert.match(phone, /\.battle \.bhand > \.bcard \{ flex: 1 1 0; min-width: 54px; max-width: var\(--mw\); height: auto;/, 'as wide as the row gives, 54 to a field card\'s 80');
   assert.match(phone, /\.battle \.bhand > \.bcard::before \{ content: ''; grid-area: 1 \/ 1; aspect-ratio: 1 \/ 1\.75; \}/, 'at least 1 : 1.75, taller when its words need it');
   assert.doesNotMatch(css.slice(0, css.indexOf('@container scene (max-width: 640px) {')), /--small-hand/, 'never on the desk');
   assert.doesNotMatch(phone, /scale\(var\(--ws/, 'no scale() on a row card: scaled words are how 10 px slipped through before');
