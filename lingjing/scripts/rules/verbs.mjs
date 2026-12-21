@@ -21,7 +21,6 @@ import { look, stageAt } from './look.mjs';
 import { examine } from './examine.mjs';
 import { stageTurn } from './gates.mjs';
 import { fantong, fantongBook, fantongOpen, fantongRecipes } from './fantong.mjs';
-import { xinshi, xinshiDue, xinshiLook } from './xinshi.mjs';
 import { drawer } from './drawer.mjs';
 import { duel, lundao, questCheck, task, win } from './tasks.mjs';
 import { reroll } from './match.mjs';
@@ -57,14 +56,6 @@ export const VERBS = gated({
     const result = { ...look(aside ?? s, c, x), ...(learned.length ? { learned } : {}), ...(jiuding ? { jiuding } : {}) };
     // Said once: the call is marked told the moment it is handed over.
     let next = aside;
-    // Pin the first question handed to the page, even if the page closes without an answer.
-    const question = x.reader == null && xinshiDue(aside ?? s, c, x.now);
-    if (question && (aside ?? s).xinshi?.day !== dayKey(x.now)) {
-      next = clone(aside ?? s);
-      next.xinshi = { day: dayKey(x.now), id: question.id, done: false, asked: [...(next.xinshi?.asked ?? []), question.id] };
-      result.xinshi = xinshiLook(next, c, x.now);
-      result.stage = look(next, c, x).stage;
-    }
     if (result.quest?.say) {
       next = clone(next ?? aside ?? s);
       next.companion = { ...next.companion, told: true };
@@ -94,7 +85,7 @@ export const VERBS = gated({
     // `panglu`: the 旁炉 tab, where he stands at the 丹房's side furnace once it is his (rules/panglu.mjs).
     return { state: null, result: { ok: true, gear: { ...g, ...(open ? { fantong: true, bag: g.bag.filter(i => i.id !== key) } : {}), ...(pangluOpen(c, s) ? { panglu: true } : {}), ...(sealsShown(c, s) ? { seals: true } : {}) } } };
   },
-  appear, remember, unstick, xinshi,
+  appear, remember, unstick,
   // A 对话 board's word game told on his outright ask (rules/wordboard.mjs): Ling's Reveal, 银月's Whisper.
   reveal,
   // 小游戏抽屉 (rules/drawer.mjs): the one card — look · play · move · cancel.

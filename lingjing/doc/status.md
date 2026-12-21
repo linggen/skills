@@ -455,7 +455,7 @@ The master's weekly seal, the 印谱, mastery (doc/games.md § 师父传印): ru
 
 ## Not started
 
-- AI games, next batch: 猜灯谜, 银月的心事, 斗嘴, 论道 · 飞花令, 说书接龙, 下棋陪聊.
+- AI games, next batch: 猜灯谜, 斗嘴, 论道 · 飞花令, 说书接龙, 下棋陪聊.
 - After the first launch (Hanli 10-16, 「先把第一版上线, 后面再说」): ~~守鼎 tower defense (护山大阵 on the mountain path, towers from his deck, 五行 counters)~~ — superseded: since 10-28 the story's main content is 塔防 on the four 兽潮 kits (守炉 · 守墙关 · 撒豆成兵 · 守山门; `bbbb8afa`), so no separate 守鼎 unless he asks for 护山大阵 itself; a walkable top-down map (≈ a week+). New small games on proven mechanics (design.md § 新小游戏): 射鹿 as an 愤怒小鸟-style drag-and-arc shot (wind, lead), 顺风溜 as a forgiving 几何冲刺-style one-tap runner (古七). Not doing: a Battle City clone; a 说书人 narrating live fights (no LLM inside a fight's loop).
 - 卷二 opening re-plan.
 - Rebuild the bug list: the 10-15 list (items 1–55) was lost in the 10-16 reboot; a fresh playthrough finds them again.

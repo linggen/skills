@@ -95,7 +95,6 @@ const MARK_READERS = {
   'rules/cards.mjs': [1, 'a fight\'s 望气 level from a held mark (game.sight): the fight, never which exit; the explorer plays fights by policy'],
   'rules/cap.mjs': [1, 'a realm gate passed by a stay exit\'s own mark (exit.mark with no next) — set and read by the same exit'],
   'rules/seals.mjs': [1, '结印 seals taught by a mark (chuanyin from/seed): the seals a board offers, never an exit'],
-  'rules/xinshi.mjs': [1, '银月\'s question after a 差事 fork\'s mark (xinshi.json after_mark, D-1): the day\'s question, never an exit'],
   'state.mjs': [1, 'a retired scene\'s save moved on by a mark (chapter.json `moved`): the explorer never stands on a retired scene'],
   'lingjing.js': [3, 'the page: its exit pick (markMet, as core.mjs) and a game\'s moves gated by learned seals (deal.marks)'],
 };

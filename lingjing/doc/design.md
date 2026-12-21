@@ -236,7 +236,7 @@ field. The fields:
 | exit `key` | A riddle or a pool: the day's is one unseen, `choices` offered; a miss brings the `hint` and greys that answer; it never shuts; its ✕ stands from the first moment (Resolve `pass`: the way on, no reward). |
 | exit `value` · `born` | A name the player gives on the page's card (none ships since the hero was fixed; a `gender` on it is refused); 生辰 → 灵根 (rules/roots.mjs, private, skippable). |
 | exit `game`, `stamina`, `mark`, `ledger`, `set` | A board or fight the page witnesses; toil that costs 体力; a remembered choice; 恩仇簿 entries; state set. |
-| exit `joins` · `sleeps` · `wakes` · `memory` | 银月 found, asleep in the token, woken; a colour memory granted (only from a 鼎). The book's sleep is hers to keep: she is out of the 木牌 otherwise only for her one question a day (the boards that woke her for a round — 画猜, 本王考考你 — went 2026-12-15), § 银月的心事 — Hanli, 2026-12-15). |
+| exit `joins` · `sleeps` · `wakes` · `memory` | 银月 found, asleep in the token, woken; a colour memory granted (only from a 鼎). The book's sleep is hers to keep: she is out of the 木牌 otherwise only for a round of a board that declares `needs: "her"` — none ships since 画猜 and 本王考考你 went 2026-12-15 (rules/hergame.mjs). |
 | exit `next` · `stay` · `ends` | Exactly one. |
 
 The lint also refuses an unreachable scene, a chapter with no ending, a
@@ -2406,7 +2406,7 @@ Rules: 60–90 s, one thumb, instant retry; three stars (stars set the reward, a
 fewer and better; local only, no LLM in the loop;
 physics from a small vendored MIT library (matter.js), no network.
 
-### AI mini-games 【已建 · 本王考考你 · 今's 聊天 · 对对子 removed 2026-12-14】 (Hanli, 2026-10-15/16)
+### AI mini-games 【已建 · 本王考考你 · 今's 聊天 · 对对子 removed 2026-12-14 · 银月的心事 removed 2026-12-21】 (Hanli, 2026-10-15/16)
 
 **The AI talks, plays roles and judges fuzzy things against a rubric; the rules decide outcomes
 and pay (capped).** Token cost counts: a few rounds, on a cheaper model.
@@ -2418,7 +2418,7 @@ and pay (capped).** Token cost counts: a few rounds, on a cheaper model.
 | **Built** | 今's 聊天 | the 今 line's phone chats, the reverse 二十问 among them: the model asks and guesses (doc/games.md § 今's 聊天) |
 | Later | 天干地支教学 | a teaching board must teach from zero first (no prior knowledge), then test — what the cut 密室 lacked |
 | Later | 猜灯谜 | festivals, both ways |
-| **Decided 2026-12-15, not built** | 银月的心事 | one question a day → 恩仇簿 (§ 银月的心事) |
+| Cut | 银月的心事 | her one question a day → 恩仇簿 — removed 2026-12-21 (below) |
 | Later | 斗嘴 | with 马小宝, judged by rubric |
 | Later | 论道 · 飞花令 | with the 稷下先生, 银月 joins |
 | Later | 说书接龙 | 吴婆婆讲古 |
@@ -2427,6 +2427,7 @@ and pay (capped).** Token cost counts: a few rounds, on a cheaper model.
 rules/aigames.mjs (录's animals), worlds/jiuding/aigames.json (numbers are declared defaults for balance.json):
 - **砍价 was removed 2026-12-14** (Hanli: 「砍价也可以去掉了」): the shelf's button, its panel (kanjia.js), the `haggle` verb and its rules, 银月's "short of stones" word and the 主页's 「差 X · 可砍价」 are gone; a shelf sells at its list price. An old save's `haggle` is dropped on load.
 - **对对子 was removed 2026-12-14** (Hanli: 「这3个, 都删了吧」, with 押宝 and 砍价; the 图谱's 「抽屉 · 每日」 top section went too): the 讲堂 game (rules/duizi.mjs, its Duizi and Couplet tools, `duizi` guide, the card, the English rhyming ladder with rhyme.js and rhymes.json, the drawer kind, 图谱 row, 问签's `duizi` 宜 tag, and the stage-row machinery only it used: games.json `stage`, tools/arcade-saves.mjs, its fixtures, the `stage` realm basis) is gone, with no stand-in. An old save's `duizi` is dropped on load; a drawer offer or round pinned on it is let go. **Kept:** scripts/couplet.js and worlds/jiuding/tones.json — the 聊天's couplet rounds (games.json chats of kind `couplet`, games/jinchat-games.js) still check a 下联's form with them — and 论道's 对对联 (the 稷下 scholar's word game, judged by Ling).
+- **银月的心事 was removed 2026-12-21** (Hanli: 「yinyue的心事, 不太好玩, 去掉吧.」; designed 2026-12-15 as 「每天可以问一句，答案记进恩仇簿」): her daily question card over the stage, its `xinshi` verb and rules (rules/xinshi.mjs), Look's `xinshi`, the question pool (worlds/jiuding/xinshi.json) and its lint, the page's and the phone's card, and the 差事 forks' next-day question are gone, with no stand-in. An old save's `xinshi` is dropped on load; the 心 entries already in its 恩仇簿 stay and are read as before (the ledger no longer writes a new one). tests/retired-games.test.mjs locks it.
 
 ## A day, real-life chores 【已建】
 
@@ -2802,33 +2803,6 @@ refuse anything else. Ling writes through **Remember** (`keep`/`break` settle a
 诺); authored exits write `ledger`; scenes fill `{恩人}` `{仇人}` and their
 `said`. Guide `tell`: real moments only, one callback a chapter.
 
-## 银月的心事 — her one question a day 【Decided 2026-12-15 · not built】
-
-His ruling (2026-12-15, on the game review KN74EX8Ssr): 「每天可以问一句，答案记进恩仇簿.」
-Why: after 卷一 nothing in the daily loop is the theme (review § 3); 银月 and his own words are
-what only Linggen has (product-spec 准则 0).
-
-- **When.** Once a day (his local date), the first time he opens 灵境 after the book has her
-  (`joins`). Before she joins: none. A day he does not open: none, no backlog.
-- **What.** One question from her, from the token — her voice (本王, proud, never sweet). Two
-  kinds in one authored pool (`worlds/jiuding/xinshi.json`, zh + en, lint-checked): about **him**
-  (his day, his 人间, what he fears or wants) and about **the story** (a choice he made, a person he
-  met — only from scenes he has passed). Never one asked before in his save.
-- **His answer.** Typed on her card, ≤30 chars, his own words. Skippable (「不答」); a skip is
-  nothing, no win, no loss, no 体力, no pay.
-- **Into the 恩仇簿** as a fourth kind **心** (`{who: "yinyue", kind: 心, what: her question,
-  said: his words, day, at}`), shown in the ledger under her. `said` follows the ledger's rule:
-  only what he typed.
-- **She brings it back.** The guide's `tell` may quote one 心 entry in a later scene or fight line
-  (real moments only, one callback a chapter, as the ledger's rule); the words are hers, the
-  `said` is his, verbatim.
-- **After a choice** (D-1, 2026-12-19): a question with `after_mark` (kind `choice`; the mark a 差事 fork's path sets) is the
-  first new day's question after that mark — never drawn from the pool, asked once; the one-a-day rule is unchanged.
-- **Mac and phone, one rule.** The rules decide whether today's question is due
-  (`rules/xinshi.mjs`, Look `xinshi`); the Mac page and the phone's native screen both only show it.
-- **Not now:** folding 本王考考你 and 问签's 银月 line into this (the review's proposal) waits until
-  he has used it a week.
-
 ## 图鉴 — the one picture system 【已建】
 
 His ruling (2026-09-29): 「不用小人书的方式了，图片作为图鉴，展示人物、生物、物品、
@@ -3078,7 +3052,7 @@ Hanli 2026-12-16: 「灵兽和人一样, 有灵根, 一般是单一灵根. 不�
   (`zheng.liked_n`, `liked_at`; only rises); on the 3rd the beast's own `found` line follows the verb's say, once; from then on Look's
   `zheng.nature` (name, about — words, never a number; null before) shows on its sheet, reaches Ling through Look and 银月 through the
   night's `facts` (hersay.js lingtianNightWhat; the card's `says` do not print it), and the liked verb's say ends with its `liked` line
-  and the 狰 rolls gladly (`liked` on the result). The 心事 is a fixed question list and takes no facts. tests/lingtian-nature.test.mjs.
+  and the 狰 rolls gladly (`liked` on the result). tests/lingtian-nature.test.mjs.
 - **In the fight** the carried set rides on the card's lift (`lifts[id].skills`, rules/lingtian.mjs `standingAt`; `fightSetup` freezes it
   at the door) and stands in place of the printed row's effect and keywords — battle.js `ownEffect` · `keywordsOf`, the one reader
   (tests/lingchong-skills.test.mjs locks it). The printed rows stay 舔伤 alone at each stage's first 层, so every path without a lift (a

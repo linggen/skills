@@ -18,7 +18,8 @@ import { dayKey, personOf, pick } from '../state.mjs';
 import { atScene, creatureOf, sceneOf } from './world.mjs';
 import { chapterLabel, huiLabel, sceneHui } from './hui.mjs';
 
-export const LEDGER_KINDS = ['恩', '仇', '诺', '心'];
+// 心 is no kind to write any more (the daily question went 2026-12-21, design.md): an old save's entries of it are still read (cards.js ledgerKinds).
+export const LEDGER_KINDS = ['恩', '仇', '诺'];
 export const QUOTE_MAX = 30;
 const WHAT_MAX = 60;
 
@@ -158,7 +159,7 @@ export function remember(state, content, ctx, args) {
     return { state: s, result: { ok: true, settled: rowOf(content, s, e) } };
   }
   const kind = String(args.kind ?? '');
-  if (!LEDGER_KINDS.includes(kind) || kind === '心') return refuse('bad-kind', '心 is written only by the daily question.', { kinds: LEDGER_KINDS });
+  if (!LEDGER_KINDS.includes(kind)) return refuse('bad-kind', '恩, 仇 or 诺.', { kinds: LEDGER_KINDS });
   const what = String(args.what ?? '').replace(/\s+/gu, ' ').trim();
   if (!what || [...what].length > WHAT_MAX) return refuse('bad-what', `what: one short line (≤ ${WHAT_MAX} characters) of what happened.`);
   const at = ledgerAt(content, s, now);

@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { loadContent } from '../scripts/content.mjs';
 import { migrate, newState } from '../scripts/state.mjs';
-import { look, move, quest, xinshiDue } from '../scripts/rules.mjs';
+import { look, move, quest } from '../scripts/rules.mjs';
 import { advance, modelErrand } from '../scripts/rules/errands.mjs';
 
 process.env.LINGJING_STAMINA_LIMIT = '0';
@@ -93,13 +93,6 @@ test('赶它回深水: the 人鱼 fought at 柳湾, handed back at 漳水南岸 
   assert.equal(h.gives, '一网干鱼');
   assert.ok(h.paid.progress > 0, 'a fight pays as an errand\'s fight does');
   assert.ok(!back.state.bag['renyu-lin']);
-});
-
-test('银月\'s question after each path: the next new day\'s one, never drawn without the mark', () => {
-  const joined = (marks) => ({ ...old({}, { marks }), companion: { joined: '2026-09-29' }, xinshi: {} });
-  const next = new Date('2026-10-21T12:00:00');
-  for (const [mark, id] of [['renyu-freed', 'choice-renyu-freed'], ['renyu-driven', 'choice-renyu-driven']]) assert.equal(xinshiDue(joined([mark]), content, next).id, id);
-  for (let d = 1; d <= 30; d += 1) assert.ok(!['choice-renyu-freed', 'choice-renyu-driven'].includes(xinshiDue(joined([]), content, new Date(2026, 9, d, 12))?.id));
 });
 
 /* Old saves (proposal-D § 2 「旧存档里已经做过的」): each stands at the nearest beat; a fork chosen is never reopened. */

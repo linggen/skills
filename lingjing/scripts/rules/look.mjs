@@ -59,7 +59,6 @@ import { seasonBrief, storySky, weatherBrief, windBrief } from './weather.mjs';
 import { castShown, newHere, portraitOf } from './codex.mjs';
 import { withoutSealed } from './sealed.mjs';
 import { hotspotsOf, lookHint, seenLog, seenMet, SEEN_KEEP } from './examine.mjs';
-import { xinshiLook } from './xinshi.mjs';
 import { shouchaoHosted, shouchaoRow } from './shouchao.mjs';
 import { mijingBrief, mijingHosted, mijingRow } from './mijing.mjs';
 import { ladderHere, ladderRow } from './ladder.mjs';
@@ -701,7 +700,6 @@ export function look(state, content, ctx) {
     ...(state.gained ? { gained: gainedBrief(content, state) } : {}),
     // 恩仇簿: every debt the story has written down, good and bad.
     ...(state.ledger?.length ? { ledger: ledgerOf(content, state, ctx.now) } : {}),
-    xinshi: xinshiLook(state, content, ctx.now),
     // The day's 功课 from the scroll in the bag (《吐纳经》, rules/scrolls.mjs).
     ...(practiceHint(content, state) ? { practice_hint: practiceHint(content, state) } : {}),
     world: worldBrief(content, lang),

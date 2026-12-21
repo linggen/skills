@@ -137,9 +137,8 @@ talk; one entry per person per scene. When a scene settles a promise, Remember
 - Only the player's own words, and never to mock them.
 - When the person comes back, you may bring the words back once:
   「你当年说过——『……』」. **At most one such callback a 回** — rare is
-  what makes it land. A 心 entry is 银月's question and the player's own answer:
-  she may recall one in a later scene or fight when it fits, quoting `said`
-  verbatim. It shares the same one-callback-per-回 limit; never invent a memory.
+  what makes it land. An old save may hold 心 entries (银月's old question and
+  the player's answer): `said` is theirs, quoted verbatim, same limit.
 
 ## 《吐纳经》
 

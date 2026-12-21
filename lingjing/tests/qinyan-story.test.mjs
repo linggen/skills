@@ -3,14 +3,14 @@
 // 两家都是猎户的那一手，给一张出处是秦雁的牌」). Two beats in one errand (quests/guan.json guan-qinyan-yading): she waits at 后山崖顶
 // → the fork there at sundown. 〔拔剑，赢她〕 is a 格斗 with 秦雁 herself (tasks/h09.json houshan-qinyan: her rungs of the disciples'
 // ladder, by his realm; it pays as a board does): 诺·秦雁 and the card 回雁. 〔不拔剑，等风掉头〕 is the choice alone: 恩·秦雁 and the card 先看风, no 修为.
-// 银月's question after each is the next day's (xinshi.json `after_mark`). Old saves: the retired 九节 step 4 (秦雁问剑) stays
+// Old saves: the retired 九节 step 4 (秦雁问剑) stays
 // guan-jiujie-4a's `was`; a save that played it meets this story at the 崖顶 like any other.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { loadContent } from '../scripts/content.mjs';
 import { migrate, newState, threshold } from '../scripts/state.mjs';
-import { look, quest, task, win, xinshiDue } from '../scripts/rules.mjs';
+import { look, quest, task, win } from '../scripts/rules.mjs';
 import { advance } from '../scripts/rules/errands.mjs';
 import { seriesDeal } from '../scripts/rules/series.mjs';
 import { kaceBrief, whereOf } from '../scripts/rules/cards.mjs';
@@ -139,14 +139,6 @@ test('the two cards: each from 秦雁 alone (an errand\'s 出处), 银 in the �
   const kace = kaceBrief(content, { ...at('houshan'), cards: ['huiyan'] });
   assert.ok(kace.cards.find((c) => c.id === 'huiyan').held);
   assert.ok(!kace.cards.find((c) => c.id === 'xiankanfeng').held, 'the side not chosen shows, unheld');
-});
-
-test('银月\'s question after each path: the next new day\'s one, never drawn without the mark', () => {
-  const joined = (marks) => ({ ...at('houshan'), marks, companion: { joined: '2026-09-29' }, xinshi: {} });
-  const next = new Date('2026-11-21T12:00:00');
-  assert.equal(xinshiDue(joined(['qinyan-jian']), content, next).id, 'choice-qinyan-jian');
-  assert.equal(xinshiDue(joined(['qinyan-feng']), content, next).id, 'choice-qinyan-feng');
-  for (let d = 1; d <= 30; d += 1) assert.ok(!['choice-qinyan-jian', 'choice-qinyan-feng'].includes(xinshiDue(joined([]), content, new Date(2026, 10, d, 12))?.id));
 });
 
 /* Old saves, on the zhuji-cliff fixture (古八, 后山崖顶, 八层): the retired 秦雁问剑 (guan-jiujie-4) done or held open. */

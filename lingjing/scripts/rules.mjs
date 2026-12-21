@@ -79,7 +79,6 @@ import { fitHeld, fitPouch } from './rules/pouch.mjs';
 import { pageWordBoard } from './rules/wordboard.mjs';
 export { judge, pageNames, pageThrows, resolve, riddleOf } from './rules/core.mjs';
 export { heardOf, openPromises, remember, settlePromise, writeChoice } from './rules/ledger.mjs';
-export { xinshi, xinshiDue, xinshiLook } from './rules/xinshi.mjs';
 export { oddsOf, rollOf } from './rules/breakthrough.mjs';
 export { greet } from './rules/daily.mjs';
 export { advance, BOOK_MAX } from './rules/errands.mjs';
@@ -229,7 +228,7 @@ function runLocked(verb, args, stateFile, reader) {
   const raw = fs.existsSync(stateFile) ? inPlay(migrate(JSON.parse(fs.readFileSync(stateFile, 'utf8')))) : null;
 
   // A board left or offered again is the player's own tap on the page (rules/skips.mjs) — never Ling's to make.
-  if ((reader && verb === 'xinshi') || (reader === 'ling' && pageOnly(verb, args))) return { ok: false, refused: 'page-only', say: null };
+  if (reader === 'ling' && pageOnly(verb, args)) return { ok: false, refused: 'page-only', say: null };
   // Ling's Restart / Undo / Load / Forget only after the one question was
   // asked (rules/confirm.mjs); the page's own calls are never gated.
   if (verb === 'undo') {
@@ -355,7 +354,7 @@ function runLocked(verb, args, stateFile, reader) {
     if (player) next.last_seen = now.toISOString();
     writeAtomic(stateFile, stateText(next));
     // 师父传印's writes (rules/seals.mjs) are the page's bookkeeping, like `reading`: written, never logged — Undo takes back moves.
-    if (!(standOnly && !out.state) && verb !== 'seals' && verb !== 'xinshi' && !(verb === 'look' && next.xinshi?.day !== state.xinshi?.day)) appendLog(logFile, { at: now.toISOString(), verb, args: logged(args, verb), before: unconfirmed(raw ?? state) });
+    if (!(standOnly && !out.state) && verb !== 'seals') appendLog(logFile, { at: now.toISOString(), verb, args: logged(args, verb), before: unconfirmed(raw ?? state) });
     trackPay(verb, args, out.result, raw ?? state, next, content, now);
   }
   // …a read or a refusal is the player here too: stamped, never logged.
@@ -574,13 +573,7 @@ function undo(stateFile, logFile) {
     if (text == null) fs.rmSync(savedFile(id), { force: true });
     else writeAtomic(savedFile(id), text);
   }
-  // A daily question and its answer are not moves: undo must not ask it again or erase the answer.
-  const current = fs.existsSync(stateFile) ? JSON.parse(fs.readFileSync(stateFile, 'utf8')) : null;
   const restored = unconfirmed(last.before);
-  if (current?.xinshi) {
-    restored.xinshi = current.xinshi;
-    restored.ledger = [...(restored.ledger ?? []).filter(e => e.kind !== '心'), ...(current.ledger ?? []).filter(e => e.kind === '心')];
-  }
   // The play put back is another play to the page (files.mjs newRun): its own run.
   writeAtomic(stateFile, stateText(withRun(restored, 'undo')));
   writeAtomic(logFile, lines.length ? lines.join('\n') + '\n' : '');

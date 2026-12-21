@@ -1,14 +1,14 @@
 // 九节菖蒲 · 十年黄精 — 闵丹师's 差事 as a small story (D-1, task ycdjfRtrv4; Hanli 2026-12-17: one real choice, each path its own
 // mark, 恩仇簿 line, last word and thing, the side not chosen gone for that save — proposal-D § 3 ①). Five beats (quests/guan.json
 // `chain: jiujie`): 狼 → 黄精, the fork at 后山 → 看炉前的印 → 看炉 → 开炉. 〔撵它走〕 fights the macaque (仇, 闵丹师's 黄纸, 开炉's two
-// 二转); 〔拿萝卜换〕 hands over two 萝卜 (恩, a 十年 黄精 crown into the 灵田, 开炉's pills all one-ringed). 银月's question after
-// either is the next day's one (xinshi.json `after_mark`). An old save's step of the seven-step chain counts as its beat (`was`).
+// 二转); 〔拿萝卜换〕 hands over two 萝卜 (恩, a 十年 黄精 crown into the 灵田, 开炉's pills all one-ringed). An old save's
+// step of the seven-step chain counts as its beat (`was`).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { loadContent } from '../scripts/content.mjs';
 import { migrate, newState, threshold } from '../scripts/state.mjs';
-import { look, quest, xinshi, xinshiDue } from '../scripts/rules.mjs';
+import { look, quest } from '../scripts/rules.mjs';
 import { advance } from '../scripts/rules/errands.mjs';
 import { fieldOf, lingtianOpen } from '../scripts/rules/lingtian.mjs';
 
@@ -98,22 +98,6 @@ test('开炉 by the path taken: chased (or the old chain, no mark) two 二转; f
   assert.ok(!fed.state.bag['qi-pill-2']);
   assert.match(look(fed.state, content, ctx).handed.at(-1).done, /颗颗一道纹/);
   assert.equal(quest(at('yaoyuan', 9, 0.65, { marks: ['jiujie-fed'], quests: { [KAILU]: { took: '2026-11-12', have: {} } } }), content, ctx, { action: 'info', id: KAILU }).result.gives, '聚气丹 ×2', 'the hand-in names the fed path\'s pills, two');
-});
-
-test('银月\'s question after the choice: the next new day\'s one, never drawn from the pool, asked once', () => {
-  const joined = (marks) => ({ ...at('houshan', 7, 0.7, { marks }), companion: { joined: '2026-09-29' } });
-  const next = new Date('2026-11-13T12:00:00');
-  assert.equal(xinshiDue(joined(['jiujie-fed']), content, next).id, 'choice-jiujie-fed');
-  assert.equal(xinshiDue(joined(['jiujie-chased']), content, next).id, 'choice-jiujie-chased');
-  // Without the mark it is never drawn, whatever the day.
-  for (let d = 1; d <= 30; d += 1) assert.ok(!xinshiDue(joined([]), content, new Date(2026, 10, d, 12)).id.startsWith('choice-'));
-  // Today's question already pinned: the one-a-day rule holds; the choice's comes the day after.
-  const pinned = { ...joined(['jiujie-fed']), xinshi: { day: '2026-11-13', id: 'life-01', done: true, asked: ['life-01'] } };
-  assert.equal(xinshiDue(pinned, content, next), null);
-  assert.equal(xinshiDue(pinned, content, new Date('2026-11-14T12:00:00')).id, 'choice-jiujie-fed');
-  const answered = xinshi(joined(['jiujie-fed']), content, { ...ctx, now: next }, { action: 'answer', id: 'choice-jiujie-fed', answer: '它饿' });
-  assert.equal(answered.result.ok, true);
-  assert.notEqual(xinshiDue(answered.state, content, new Date('2026-11-14T12:00:00'))?.id, 'choice-jiujie-fed');
 });
 
 /* Old saves (proposal-D § 2 「旧存档里已经做过的」): a fixture save walked on the seven-step chain, read through migrate. */

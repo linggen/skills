@@ -2823,15 +2823,6 @@ document.addEventListener('input', (e) => {
   const go = card?.querySelector('[data-value-go]');
   if (go) { go.disabled = !chosen; go.textContent = chosen ? fill(words().valueGoAs, { v: chosen }) : words().valueGo; }
 });
-async function xinshiTap(action) {
-  const id = look?.xinshi?.id;
-  const answer = document.querySelector('#xinshi-answer')?.value ?? '';
-  if (!id || (action === 'answer' && (!answer.trim() || [...answer].length > 30))) return;
-  const r = await write('xinshi', { action, id, ...(action === 'answer' ? { answer } : {}) }).catch(failed);
-  if (!r.ok) keep({ doNote: refusal(r) });
-  await refresh();
-}
-
 async function valueTap(exitId) {
   const v = (look?.scene?.exits ?? []).find((x) => x.id === exitId)?.value;
   const chosen = v && valueChoice(view.valueText.trim() ? null : view.valuePick, view.valueText, v.max_chars);
@@ -4489,7 +4480,6 @@ const CLICKS = [
   ['[data-appear]', (el) => skipAppear(el.dataset.appear)],
   ['[data-throw]', (el) => { if (!el.matches(':disabled')) run(`throw:${el.dataset.throw}`, () => throwTap(el.dataset.throw)); }],
   ['[data-value-go]', (el) => { if (!el.matches(':disabled')) run(`value:${el.dataset.valueGo}`, () => valueTap(el.dataset.valueGo)); }],
-  ['[data-xinshi]', (el) => { if (!el.matches(':disabled')) run('xinshi', () => xinshiTap(el.dataset.xinshi)); }],
   ['[data-refine]', (el) => { if (el.dataset.refine) run('refine', () => refineTap(el.dataset.refine)); }],
   // 问签 from the tray or 先放一放: the 签 card opens over the stage — the shake is its own (never a draw with no ritual).
   ['[data-divine]', () => show({ qianOpen: true, shelfOpen: false, bookOpen: false })],
