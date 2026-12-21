@@ -132,7 +132,13 @@ test('layers by exp: each layer asks need.base + need.per_layer × (L − 1); th
   assert.equal(zOf(at(9, one)).L, 2);
   assert.equal(zOf(at(9, two - 1)).L, 2);
   assert.equal(zOf(at(9, two)).L, 3);
-  assert.deepEqual(zOf(at(9, one - 1)).next, { exp: 1, ready: false, blocked: null });
+  assert.deepEqual(zOf(at(9, one - 1)).next, { exp: 1, into: one - 1, size: one, ready: false, blocked: null });
+  // the bar is its 修为 inside the 层 over what that 层 asks — never all it ever ate over what is left (Hanli 2026-12-21: 「经验19/7」)
+  assert.deepEqual(zOf(at(9, one + 5)).next, { exp: need(2) - 5, into: 5, size: need(2), ready: false, blocked: null });
+  for (const e of [0, 7, one - 1, one, two - 1, two + 3]) {
+    const { next } = zOf(at(9, e));
+    assert.ok(next.into >= 0 && next.into <= next.size && next.into + next.exp === next.size, `exp ${e}: ${JSON.stringify(next)}`);
+  }
   // a feed that crosses a layer says the new 层, one that doesn't says what it ate
   const s = at(9, one - 1, { lingtian: { ...at(9, 0).lingtian, zheng: { exp: one - 1, yaodan: 0, tired_until: null }, basket: { 'luobo:0': 2 } } });
   const up = must(s, { action: 'feed', id: 'luobo' });
