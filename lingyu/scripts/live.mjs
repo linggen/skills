@@ -669,7 +669,8 @@ const NEXT_TOOL = Object.freeze({ name: NEXT_UNIT, description: "The student alr
 // tells her when it is over (`listening.words`): she hears none of it. No recording held, no tool and no line: the step is not there.
 // Only the call plays it. On build 77 (2026-12-21) the voice said "Now, let's listen", the description's own words, and never called it:
 // nothing played, and she then said she had played it. So the description puts the call first, and a reply that says the cue with no
-// call is answered by the device with `words.unplayed` (unplayedNote below; the Mac page's live.js and the phone's lesson_talk.dart).
+// call is answered by the device with `words.unplayed`, once a talk and never after a call (unplayedNote below; the Mac page's live.js and
+// the phone's lesson_talk.dart).
 export const PLAY_RECORDING = 'play_recording';
 export const LISTEN_CUE = "let's listen";
 const LISTEN_TOOL = Object.freeze({ name: PLAY_RECORDING, description: "Play the unit's VOA recording to the student, once, right after you teach the point. Only calling it plays it: saying so plays nothing. Call it as you say \"Now, let's listen\", in the same reply. You hear none of it; you are told when it is over.", parameters: nothing });
@@ -697,7 +698,7 @@ export function listeningOf(look) {
     none: 'There is no recording here. Go on to the practice, with no word about listening.',
     heard: 'The recording is over; they heard all of it. Ask one short question about it, then go on to the practice.',
     stopped: 'They stopped the recording before its end. Ask in a few words how much they followed, then go on to the practice.',
-    unplayed: 'Nothing is playing: you said you would play the recording, but you did not call play_recording. Call it now, with no words before it.',
+    unplayed: 'Nothing has played: you said you would play the recording, but only calling play_recording plays it, and you did not. Call it now, and say only that it starts.',
   } };
 }
 /**

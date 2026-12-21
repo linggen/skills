@@ -471,7 +471,7 @@ function progress(w) {
 
 // The next lesson's unit recording (its VOA lesson) when THIS device holds it (listenOf, the one judge), else null: Ling's text side is
 // told what 灵语 has, so it never looks for the recording elsewhere (on build 77 it searched the music library, found nothing and told her
-// "no VOA on this phone"). Only the lesson's spoken voice plays it, by its play_recording.
+// "no VOA on this phone"). It plays only in a spoken lesson begun in the classroom (its play_recording); no other talk has that tool.
 function nextRecordingOf(ladder, position, held) {
   const unit = position && position.next && position.next.unit;
   const listen = unit ? listenOf(ladder, unit.id, held) : null;

@@ -1029,6 +1029,14 @@ test('the listening step: her reply says the cue and calls nothing (build 77): n
   await t.room.at(3000);
   assert.deepEqual(t.opened, [], 'no call, nothing plays');
   assert.ok(t.told('YOU CALLED NOTHING'), 'she is told nothing plays and to call it');
+  const notes = () => t.sockets.flatMap(s => s.sent).filter(f => JSON.stringify(f).includes('YOU CALLED NOTHING')).length;
+  assert.equal(notes(), 1);
+  t.begins('r2', "Now, let's listen.");
+  t.sound(2);
+  t.done();
+  await settle();
+  await t.room.at(6000);
+  assert.equal(notes(), 1, 'once a talk: she is not told again and again');
 
   const called = await listeningTalk(() => fakeClip());
   called.begins('r1', "Now, let's listen.");
@@ -1038,6 +1046,12 @@ test('the listening step: her reply says the cue and calls nothing (build 77): n
   await settle();
   await called.room.at(3000);
   assert.ok(!called.told('YOU CALLED NOTHING'), 'she called it: no such note');
+  called.begins('r2', "Let's listen to your sentence again.");
+  called.sound(2);
+  called.done();
+  await settle();
+  await called.room.at(400000);
+  assert.ok(!called.told('YOU CALLED NOTHING'), 'after a call, a later cue is never a note');
 });
 
 test('with no listening step in the lesson, play_recording is refused like any page tool that cannot be done', async () => {

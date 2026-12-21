@@ -174,7 +174,8 @@ tools:
       level, weak points (each with its latest quote of theirs), the last lesson (when, how long, its aim and whether
       it was reached), the plan they follow, the next lesson with its reminder time (none when they have stopped practising), and
       `recording`: the next unit's VOA recording when this device holds it (null: none here). A lesson's recording is only ever
-      this one, played by the spoken lesson's voice (play_recording); never look for it in music or elsewhere. Facts only, from their own
+      this one, and it plays only in a spoken lesson begun in Lingyu's classroom; from any other talk say so, and never that it
+      plays. Never look for it in music or elsewhere. Facts only, from their own
       record; say nothing it does not show. Changes nothing.
     cmd: "bash $SKILL_DIR/scripts/run-js.sh $SKILL_DIR/scripts/door.mjs progress --for=ling --save={{session.save}}"
     tier: read

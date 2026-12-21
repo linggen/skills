@@ -419,7 +419,7 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
   let listening = null; // the listening step, from Begin, Resume or Part (live.mjs listeningOf): today's clip and her words; null: none
   let listenDue = null; // the clip her call asked for, played once her calls are answered
   let playing = null; // the clip playing now: { clip, sound, blocked }
-  let playAsked = false; // her reply being made called play_recording (unplayedNote: a cue with no call is answered)
+  let listenTried = false; // she called play_recording in this talk, or was told `unplayed` once: no (further) note (unplayedNote)
   let handle = null; // the newest handle the service gave
   let hearing = null; // 'device' when this Mac hears the student's turns, else 'vendor'
   let verbatimOn = verbatim; // whether the turns' sound is still sent to be written down word for word
@@ -597,7 +597,6 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
     ling.question = questionOut;
     questionOut = null;
     replyAsked = false;
-    playAsked = false;
     if (closing === 'asked') closing = 'now';
     student.sound = sound.take();
     captions.ling = '';
@@ -951,7 +950,7 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
       return next.card;
     }
     if (event.name === PLAY_RECORDING) {
-      playAsked = true;
+      listenTried = true;
       if (!listening) return NOT_DONE;
       const clip = onTo ? onTo.listen || null : listening.clip; // after next_unit, that unit's recording
       if (!clip || playing) return listening.words.none;
@@ -1319,8 +1318,8 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
           return emit();
         }
         if (closing === 'now' && canChange(provider)) { void turnTo('free_talk'); break; } // the lesson is closed
-        const unplayed = unplayedNote(listening, ling.text, playAsked || playing !== null);
-        if (unplayed) tellLater({ told: unplayed }); // she said the cue and called nothing: nothing plays, and she is told so
+        const unplayed = ling.started && !ling.done ? unplayedNote(listening, ling.text, listenTried || playing !== null) : null;
+        if (unplayed) { listenTried = true; tellLater({ told: unplayed }); } // the cue with no call: she is told so, once a talk
         lingOver(true);
         break;
       }
