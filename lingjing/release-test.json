@@ -1,6 +1,6 @@
 {
   "part": "lingjing",
-  "_about": "This app's release tests, run by the engine's scripts/gate/parts.sh (`just release-test --part lingjing`); the shape is read there. logic = scripts/check.sh --skill lingjing: tests/*.test.mjs, every tests/run-*.mjs and run-*.pl, tests/test_*.py. SLOW=1 (the bot sweeps) except under --quick. playbot is the gate's play-bot lane; alone it plays this checkout's HEAD and its review waits as REVIEW (the release-test skill).",
+  "_about": "This app's release tests, run by the engine's scripts/gate/parts.sh (`just release-test --part lingjing`); the shape is read there. logic = scripts/check.sh --skill lingjing: tests/*.test.mjs, every tests/run-*.mjs and run-*.pl, tests/test_*.py. SLOW=1 (the bot sweeps) except under --quick. playbot is the gate's play-bot lane; alone it plays this checkout's HEAD and its review waits as REVIEW (the release-test skill). playbot-selftest checks the bot, not the game: gate false — `just release-test` runs it, the gate does not.",
   "tests": [
     {
       "id": "logic",
@@ -23,7 +23,8 @@
       "kind": "journey",
       "run": "bash tools/playbot/run.sh --selftest",
       "where": "host",
-      "timeout_s": 7200
+      "timeout_s": 7200,
+      "gate": false
     },
     {
       "id": "phone-screens",

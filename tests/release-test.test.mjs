@@ -36,6 +36,7 @@ export function shapeErrors(decl, part) {
     if (!(typeof t.timeout_s === 'number' && t.timeout_s > 0)) errs.push(`test ${n}: timeout_s must be a positive number`);
     if (!(t.run == null || str(t.run))) errs.push(`test ${n}: run must be a command or null`);
     if (!(t.lane == null || LANES.includes(t.lane))) errs.push(`test ${n}: lane must be one of ${LANES.join(' ')}`);
+    if (!(t.gate == null || typeof t.gate === 'boolean')) errs.push(`test ${n}: gate must be true or false`);
     if (t.run == null && !str(t.gap) && !str(t.lane)) errs.push(`test ${n}: run is null, so gap must say why`);
   });
   return errs;
@@ -77,6 +78,7 @@ test('the shape check refuses what the runner refuses', () => {
     [{ part: 'x', tests: [{ ...good.tests[0], run: null }] }, /gap must say why/],
     [{ part: 'x', tests: [{ ...good.tests[0], lane: 'nowhere' }] }, /lane/],
     [{ part: 'x', tests: [good.tests[0], good.tests[0]] }, /twice/],
+    [{ part: 'x', tests: [{ ...good.tests[0], gate: 'no' }] }, /gate must be/],
   ];
   for (const [decl, why] of bad) assert.match(shapeErrors(decl, 'x').join('\n'), why);
 });
