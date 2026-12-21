@@ -185,7 +185,7 @@ test('the 炉炭 cap: a piece a 层, counted on across the realms; Look says it,
 
 test('炉炭 is bought at the shelves that sell pills, at its price; a purchase fills the bag and the pot eats it', () => {
   const lutan = content.items.items.find(i => i.id === 'lutan');
-  assert.equal(lutan.kind, 'material', 'a material since 2026-12-21 (8bb4b9e0f): the bag'\''s 材料 tab');
+  assert.equal(lutan.kind, 'material', 'a material since 2026-12-21 (8bb4b9e0f): in the bag\'s 材料 tab');
   assert.equal(lutan.effect.kailu, 'fuel');
   assert.ok(lutan.name.zh && lutan.name.en && lutan.about.zh && lutan.about.en && lutan.hint.zh && lutan.hint.en);
   assert.equal(content.balance.master.economy.prices.fuel, 4, 'a price class of its own: 4 minutes of income');
