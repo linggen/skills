@@ -925,11 +925,9 @@ function effects(ctx, s, art = {}, calm = false, lang = 'zh') {
     }
   }
   groundOver(ctx, s, calm);
-  if (s.wall) {
-    const age = s.t - s.wall.at, h = Math.min(1, age / 140) * 96 * (s.t > s.wall.until - 200 ? (s.wall.until - s.t) / 200 : 1);
-    ctx.fillStyle = '#6f5a3e'; ctx.strokeStyle = '#2a2016'; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.moveTo(s.wall.x - 18, FLOOR); ctx.lineTo(s.wall.x - 14, FLOOR - h); ctx.lineTo(s.wall.x + 2, FLOOR - h - 8); ctx.lineTo(s.wall.x + 16, FLOOR - h + 4); ctx.lineTo(s.wall.x + 18, FLOOR); ctx.closePath(); ctx.fill(); ctx.stroke();
-  }
+  // The 绝's wall (「两样」) is the same painted rammed earth as his 土墙 and hers — earthWall draws every earth wall, uncracked here
+  // (2026-12-21, Hanli: 「土墙…有时是旧的几何图形」: this one was still a polygon).
+  if (s.wall) earthWall(ctx, s, { ...s.wall, faces: 0 }, 0, art);
   if (s.earth) earthWall(ctx, s, s.earth, undefined, art);
   if (s.foeWall) earthWall(ctx, s, s.foeWall, s.R.foe.moves.wall?.faces ?? 3, art); // hers (v9), the same rammed earth
   for (const r of s.runes ?? []) rune(ctx, s, r);

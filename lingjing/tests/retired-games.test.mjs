@@ -3,6 +3,10 @@
 // Look, the book and the card book go on working. Each cut game (砍价, 押宝, 对对子 too, same day) adds its own state below.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { WORDS } from '../scripts/cards.js';
+import { LEDGER_KINDS } from '../scripts/rules/ledger.mjs';
 import { loadContent } from '../scripts/content.mjs';
 import { newState, migrate, STATE_VERSION } from '../scripts/state.mjs';
 import { look, story, VERBS } from '../scripts/rules.mjs';
@@ -95,4 +99,40 @@ test('对对子 left in an old save (its state, a drawer offer or an open round 
     }
     story(s, content, ctx());
   }
+});
+
+/* 银月的心事 (cut 2026-12-21, Hanli: 「yinyue的心事, 不太好玩, 去掉吧.」): the ask must not come back — no verb, no Look field, no
+   card, no pool, no source that names it (state.mjs RETIRED_KEYS alone, to drop an old save's). The answers it already wrote
+   into the 恩仇簿 stay readable. */
+test('银月的心事 left in an old save: its state is dropped on load, its answers still read in the 恩仇簿, the ask is gone', () => {
+  const old = {
+    ...fresh(), version: STATE_VERSION, companion: { joined: '2026-09-29' },
+    xinshi: { day: '2026-12-13', id: 'life-01', done: false, asked: ['life-01'] },
+    ledger: [{ who: 'yinyue', kind: '心', what: { zh: '今日过得如何？本王听着。', en: 'How did your day go?' }, said: '还行，吃了面', chapter: '02-yan', day: '2026-12-13', at: 'xinshi:2026-12-13' }],
+  };
+  const s = migrate(old, content);
+  assert.equal(s.xinshi, undefined, 'dropped');
+  assert.equal(s.ledger.length, 1, 'the answer is kept');
+  const l = look(s, content, ctx());
+  assert.equal(l.xinshi, undefined, 'Look carries no question');
+  assert.ok(l.stage.every(c => c.card !== 'xinshi'), 'no card over the stage');
+  const row = l.ledger.find(e => e.kind === '心');
+  assert.equal(row?.said, '还行，吃了面');
+  assert.equal(row?.what, '今日过得如何？本王听着。');
+  assert.doesNotThrow(() => look(old, content, ctx()), 'even unfitted, Look does not trip on it');
+  assert.equal(VERBS.xinshi, undefined, 'no verb');
+  assert.equal(content.xinshi, undefined, 'no question pool');
+  assert.equal(WORDS.zh.ledgerKinds['心'], '心', 'the old kind still has its label');
+});
+
+test('银月的心事 stays gone: no source file or world file names it, and the ledger writes no 心', () => {
+  const root = path.resolve(import.meta.dirname, '..');
+  const files = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap(e => e.isDirectory() ? files(path.join(dir, e.name)) : [path.join(dir, e.name)]);
+  const live = ['scripts', 'worlds', 'guide', 'tools'].flatMap(d => fs.existsSync(path.join(root, d)) ? files(path.join(root, d)) : []).filter(f => /\.(m?js|json|md)$/.test(f));
+  assert.ok(live.length > 50, 'the walk found the sources');
+  const named = live.filter(f => /xinshi|银月的心事/.test(fs.readFileSync(f, 'utf8'))).map(f => path.relative(root, f));
+  assert.deepEqual(named, ['scripts/state.mjs'], 'only the drop of an old save\'s state names it');
+  assert.equal(fs.existsSync(path.join(root, 'worlds/jiuding/xinshi.json')), false);
+  assert.equal(fs.existsSync(path.join(root, 'scripts/rules/xinshi.mjs')), false);
+  assert.ok(!LEDGER_KINDS.includes('心'), 'a new 心 is never written');
 });

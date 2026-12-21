@@ -3,13 +3,13 @@
 // 那句话，要不要原样告诉阿禾（诺）」). Three beats in one errand (quests/xu.json xu-ahe-lixi): 阿禾 at 坊市 sends a word to 渡叔
 // about the fare of 九月初七 → the fork at 渡口, where he answers 「哭的人，我不收钱。……原话告诉她。」 → handed back to 阿禾 at
 // 坊市 with two 萝卜. 〔原话带到〕: 诺·渡叔, kept at the hand-in, 阿禾的收条. 〔只说船钱不收〕: 恩·阿禾, 渡叔的卵石. Both still
-// give the old errand's 符. 银月's question after each is the next day's (xinshi.json `after_mark`). Old saves keep the id.
+// give the old errand's 符. Old saves keep the id.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { loadContent } from '../scripts/content.mjs';
 import { migrate } from '../scripts/state.mjs';
-import { look, move, quest, xinshiDue } from '../scripts/rules.mjs';
+import { look, move, quest } from '../scripts/rules.mjs';
 
 process.env.LINGJING_STAMINA_LIMIT = '0';
 const content = loadContent();
@@ -103,13 +103,6 @@ test('each path\'s last word is 阿禾\'s at the hand-in, on the stage\'s 所得
     assert.match(h.done, /出门在外，带着/, `${path}: the 符, as the old errand gave it`);
     assert.equal(h.gives, gives);
   }
-});
-
-test('银月\'s question after each path: the next new day\'s one, never drawn without the mark', () => {
-  const joined = (marks) => ({ ...at('fangshi', { marks }), companion: { joined: '2026-09-29' }, xinshi: {} });
-  const next = new Date('2026-10-16T12:00:00');
-  for (const [mark, id] of [['ahe-told', 'choice-ahe-told'], ['ahe-spared', 'choice-ahe-spared']]) assert.equal(xinshiDue(joined([mark]), content, next).id, id);
-  for (let d = 1; d <= 30; d += 1) assert.ok(!['choice-ahe-told', 'choice-ahe-spared'].includes(xinshiDue(joined([]), content, new Date(2026, 9, d, 12))?.id));
 });
 
 /* Old saves (proposal-D § 2 「旧存档里已经做过的」): the errand keeps its id. */

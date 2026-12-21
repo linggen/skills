@@ -657,7 +657,9 @@ function petAt(content, state, field, now, id) {
     stage: stage ? { id: stage.id, name: pick(stage.name, lang), frames: framesAt(z, stage) } : null,
     ...card,
     cap: { L: cap, layer: layerName(content, cap, lang) },
-    next: L < top ? { exp: Math.max(0, expFor(z, L + 1) - rec.exp), ready, blocked } : null,
+    // `exp` what is still wanted for the next 层; `into` / `size` its 修为 inside this 层 and what this 层 asks — the bar (into/size),
+    // never `exp` (all it ever ate) over `next.exp` (Hanli 2026-12-21: 「经验19/7 … 是错的数字吧」).
+    next: L < top ? { exp: Math.max(0, expFor(z, L + 1) - rec.exp), into: Math.min(needAt(z, L), Math.max(0, rec.exp - expFor(z, L))), size: needAt(z, L), ready, blocked } : null,
     gate: item ? { item, name: itemName(itemOf(content, item), state, lang) ?? item } : null,
     tired: now.getTime() < until, tired_until: Number.isFinite(until) ? rec.tired_until : null,
     root: rootOf(z) ? { wx: rootOf(z), el: ELEMENT[rootOf(z)] ?? null } : null,

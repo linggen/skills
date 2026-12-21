@@ -49,14 +49,17 @@ const STEPS = [
 ];
 
 /* The keys a Look gained after the fixture was made, each where it stands: a beast read's `gear` (§ 12), Look's `pieces` (§ 12), the 狰's
-   `stage.frames` (the field frames it shows — tests/lingtian-stage-frames.test.mjs). */
-export const GOLDEN_NEW = { beast: ['gear'], look: ['pieces'], stage: ['frames'] };
+   `stage.frames` (the field frames it shows — tests/lingtian-stage-frames.test.mjs), its `next.into` / `next.size` (the 修为 bar inside a 层,
+   2026-12-21 — tests/lingtian-zheng.test.mjs). */
+export const GOLDEN_NEW = { beast: ['gear'], look: ['pieces'], stage: ['frames'], next: ['into', 'size'] };
 /* The golden with GOLDEN_NEW taken out of every Look in it (the 狰's read, the bag's beasts) — what the fixture is compared with. */
 export function withoutNew(g) {
-  const stage = st => (st ? Object.fromEntries(Object.entries(st).filter(([k]) => !GOLDEN_NEW.stage.includes(k))) : st);
+  const drop = (o, keys) => (o ? Object.fromEntries(Object.entries(o).filter(([k]) => !keys.includes(k))) : o);
   const beast = b => {
-    const out = Object.fromEntries(Object.entries(b).filter(([k]) => !GOLDEN_NEW.beast.includes(k)));
-    return 'stage' in out ? { ...out, stage: stage(out.stage) } : out;
+    const out = drop(b, GOLDEN_NEW.beast);
+    if ('stage' in out) out.stage = drop(out.stage, GOLDEN_NEW.stage);
+    if ('next' in out) out.next = drop(out.next, GOLDEN_NEW.next);
+    return out;
   };
   const lookOf = l => {
     const out = Object.fromEntries(Object.entries(l).filter(([k]) => !GOLDEN_NEW.look.includes(k)));

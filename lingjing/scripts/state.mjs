@@ -978,9 +978,10 @@ function renamedCards(content, state) {
 // old-save keeping — Hanli 「不用兼容」 for unpublished saves), and 今日传闻's: the tale, the people it left (`known`), the
 // seeds it used and its nudge's stamp (2026-12-14, Hanli: 「去掉吧」), and 砍价's (`haggle`: the day's walked-away and haggled things,
 // the buys per place and the lowest price paid; 2026-12-14, Hanli: 「砍价也可以去掉了」), and 对对子's (`duizi`: the day's round,
-// the ladder's marks and the reverse; 2026-12-14, Hanli: 「这3个, 都删了吧」).
+// the ladder's marks and the reverse; 2026-12-14, Hanli: 「这3个, 都删了吧」), and 银月的心事's (`xinshi`: the day's question and the ids asked;
+// 2026-12-21, Hanli: 「yinyue的心事, 不太好玩, 去掉吧」 — the 心 entries it wrote into the 恩仇簿 stay).
 const RETIRED_KEYS = ['mishi', 'mishi_offer', 'mishi_log', 'cases', 'twenty', 'rerun', 'reruns', 'pool_hold', 'pool_played', 'kept', 'declined_boards', 'skipped',
-  'tale', 'known', 'seeds_used', 'story_told', 'haggle', 'duizi'];
+  'tale', 'known', 'seeds_used', 'story_told', 'haggle', 'duizi', 'xinshi'];
 /* Things the world no longer has, dropped from the bag on load: the test-only 体力卡 (Hanli 11-03: 「体力卡删掉」). */
 /* Kinds of the drawer's catalogue (rules/drawer-games.mjs) cut since: a round open on one is let go on load. */
 const RETIRED_DRAWER_KINDS = ['duizi'];

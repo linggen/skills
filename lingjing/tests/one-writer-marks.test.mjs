@@ -19,8 +19,7 @@ const ALLOWED = {
   marks: { 'scripts/rules/ledger.mjs': [2, 'addMark: the one writer'] },
   ledger: {
     'scripts/rules/ledger.mjs': [4, 'writeLedger (an authored line), settlePromise, and Ling\'s Remember (a line and its quote)'],
-    'scripts/rules/xinshi.mjs': [1, '心: her one question a day and his answer (not a choice of the story)'],
-    'scripts/rules.mjs': [2, 'Undo keeps the 心 answers; a reader\'s copy of the ledger (no save written)'],
+    'scripts/rules.mjs': [1, 'a reader\'s copy of the ledger (no save written)'],
   },
   writeLedger: { 'scripts/rules/ledger.mjs': [2, 'its definition, and writeChoice — its one caller'] },
 };
