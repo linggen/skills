@@ -123,6 +123,12 @@ const NOTICE_AFTER_MS = 6000;
 // Her new reply waits for it, at most this long.
 const CAPTION_WAIT_MS = 1000;
 const PACE_FROM_MS = 3000; // a reply shorter than this says nothing of how fast she speaks
+// Characters a ms she may speak at, when no whole reply of hers was measured yet: fast, so the error is to the side of more played (what
+// her own voice come back can repeat: breakOff). A guess, not measured: about 15 a second, quick English. The phone's: live_talk.dart _fastPace.
+const FAST_PACE = 0.015;
+// What the turn that stopped her was (decide): her own voice come back, only listening ("yes", "嗯"), no turn at all (the service took it
+// back or said nothing within its wait), or a turn of theirs to answer. The phone's: live_talk.dart _Verdict.
+const VERDICT = Object.freeze({ herEcho: 'her_echo', listening: 'listening', noTurn: 'no_turn', theirTurn: 'their_turn' });
 const HERS = Object.freeze(['ling_starts', 'ling_item', 'ling_text', 'ling_audio', 'tool_call', 'turn_over']); // the events a reply of hers is made of
 // Linggen Cloud's verbatim record: the source a line carries (core/records.mjs LINE_SOURCES; the engine's `source` answer
 // says the same word, stt.rs VERBATIM_SOURCE), the engine's fixed `why` words that will not change within a talk, and how
@@ -624,33 +630,48 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
 
   // ---- she is cut off ------------------------------------------------------------------------------------------------
   // The student spoke over her, so her voice stops, seconds of it unplayed. What they said decides what becomes of those:
-  //   only listening ("yes", "嗯", "okay": live.mjs isListening), or no turn at all (turn_withdrawn) — never while a question on their
-  //       screen she was heard asking is open (live.mjs onlyListening, cardAsked): then "yes" may answer it, and is a turn — or her own
-  //       voice come back (its words are what of her line had played: live.mjs isHerEcho)
-  //       she goes on with the sound she had, from where it stopped. The service has begun a reply to that word meanwhile: it is
-  //       let go and taken out of the talk, so nothing happened for either side; the word is no line.
+  //   only listening ("yes", "嗯", "okay": live.mjs isListening), or no turn at all (turn_withdrawn, or nothing within the wait: "they
+  //       speak over her") — never while a question on their screen she was heard asking is open (live.mjs onlyListening, cardAsked):
+  //       then "yes" may answer it, and is a turn — or her own voice come back (its words are her line's: live.mjs isHerEcho)
+  //       she goes on with the sound she had, from where it stopped, and with all that came of her reply since. The service has begun
+  //       a reply to that word meanwhile: it is let go and taken out of the talk, so nothing happened for either side; the word is no
+  //       line. Had the service stopped her reply while it was being made (its own cut), what was never made cannot be played: she is
+  //       told where her voice stopped and asked to go on (askOn).
   //   anything else
-  //       her reply to it stands, what she had left is dropped, and she is told where her voice stopped (live.mjs cutText), in
-  //       front of the student's words.
-  // Decided when the turn's caption comes; her reply waits for it in `hers`. A reply cut while it was still being made has no rest to
-  // go on with: its next turn is always the second kind. The phone does the same (live_talk.dart, "she is cut off").
-  let broken = null; // { heard, unheard, rest: samples or null, rate, taken, after, hers, timer }
-  let dropping = null; // a reply let go until it is over: { items: what to take out, stop: it is to be stopped when it begins }
+  //       her reply to it stands, what she had left is dropped (a reply held while being made is stopped at the service only now),
+  //       and she is told where her voice stopped (live.mjs cutText), in front of the student's words.
+  // THE ONE place that decides is decide(), for the service's own cut and the page's pause alike; when the turn's caption comes
+  // (verdictOf), or the waits run out. Her reply to their turn waits for it in `hers`. The phone does the same (live_talk.dart, "she is
+  // cut off"), and the two run the same cases, the recorded ones in the frame file's `held` (tests/live-frames).
+  // `held`: the page's own ear paused her while her reply was still being made ("they speak over her"): what came of it since, not yet
+  // applied, until the verdict (null: no reply was being made, or it is let go). `played`: what of her line may have played, at most:
+  // what her own voice come back can repeat.
+  let broken = null; // { heard, unheard, played, rest: samples or null, rate, taken, after, hers, held, timer, at, theyWentOnMs }
+  let dropping = null; // a reply let go until it is over: { items: what to take out, stop: it is to be stopped when it begins, ask: the cut she is asked to go on from once it is over }
   let owed = false; // the student's turn was taken, or her reply to it was cut while being made: something of hers must follow
   let pace = null; // how fast she speaks, characters a ms, from her last whole reply
 
-  // THE ONE WAY her voice stops before its end: her line and caption keep only what was heard.
-  function breakOff() {
+  // THE ONE WAY her voice stops before its end: her line and caption keep only what was heard. `pause`: the page's own ear stopped her
+  // ("they speak over her"): a reply still being made is held, not stopped, until the verdict (decide).
+  function breakOff(pause = false) {
     const leftMs = player.leftMs();
     player.cut();
     if (!ling.started || ling.heard !== null) return;
-    const part = heardOf({ text: tidy(ling.text), spokenMs: ling.spokenMs, leftMs, whole: ling.allCame, pace });
-    if (!part.unheard) return;
+    const text = tidy(ling.text);
+    const part = heardOf({ text, spokenMs: ling.spokenMs, leftMs, whole: ling.allCame, pace });
+    const hold = pause && !ling.done;
+    if (!part.unheard && !hold) return;
     ling.heard = part.heard && part.heard + '…';
     captions.ling = ling.heard;
     if (!cutFrames(provider, null, part).length) return; // a service that keeps track of this itself
-    broken = { ...part, rest: ling.done ? newest(ling.voice, leftMs + SOUND_LATE_MS, ling.rate) : null, rate: ling.rate, taken: false, after: null, hers: [], timer: null, at: deps.now(), theyWentOnMs: 0 };
+    // What may have played, at most: no delay to the ear, and her pace or a fast one (heardOf errs the other way: nothing at all early in
+    // her first reply, measured 2026-12-21 on the phone: paused 1 s into her opening, her echo would not have been known as hers).
+    const played = heardOf({ text, spokenMs: ling.spokenMs, leftMs: leftMs - SOUND_LATE_MS, whole: ling.allCame, pace: pace ?? FAST_PACE }).heard;
+    const rest = hold || ling.done ? newest(ling.voice, leftMs + SOUND_LATE_MS, ling.rate) : null;
+    broken = { ...part, played, rest, rate: ling.rate, taken: false, after: null, hers: [], held: hold ? [] : null, timer: null, at: deps.now(), theyWentOnMs: 0 };
   }
+  const heldOver = was => !!was.held && was.held.some(e => e.kind === 'turn_over'); // the service is done with the held reply
+  const heldCancelled = was => !!was.held && was.held.some(e => e.kind === 'turn_over' && e.cut); // the service stopped it
 
   // The cut is decided or past: nothing waits any more. What it was.
   function noLongerBroken() {
@@ -684,60 +705,121 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
     broken.taken = true;
     broken.after = after;
     if (voiceEnd !== null && voiceEnd > broken.at) broken.theyWentOnMs = voiceEnd - broken.at;
-    if (broken.rest) broken.timer = deps.setTimer(() => { answerIt(); emit(); }, CAPTION_WAIT_MS);
-    else answerIt();
+    // Its caption decides, even for a reply the service stopped while it was being made (then her own echo or a "yes" asks her to go on).
+    broken.timer = deps.setTimer(() => { decide(VERDICT.theirTurn); emit(); }, CAPTION_WAIT_MS);
   }
 
-  // It was a turn to answer: she is told, and what came of her reply meanwhile is taken up.
+  // What the turn that stopped her was, by its caption (decide).
+  function verdictOf(caption, was) {
+    if (onlyListening(caption, cardAsked())) return VERDICT.listening;
+    if (isHerEcho(caption, was.played, was.theyWentOnMs)) return VERDICT.herEcho;
+    return VERDICT.theirTurn;
+  }
+
+  // THE ONE place that decides what becomes of her stopped reply, once what stopped it is known (VERDICT): the service's own cut and the
+  // page's pause come here alike. Nothing irreversible happened before it: a reply held while being made was not stopped. The phone's
+  // copy: live_talk.dart `_decide`.
+  function decide(verdict) {
+    if (!broken) return;
+    if (verdict === VERDICT.theirTurn) return answerIt();
+    if (verdict === VERDICT.herEcho) {
+      // No turn of theirs. The echo canceller is given time to learn her again, and her rest does not stop her a second time.
+      deps.log('their turn was her own voice come back: she goes on');
+      voice = voiceUnsettle(voice, UNSETTLED_OPENING);
+    }
+    goOn();
+  }
+
+  // It was a turn to answer: a reply held while being made ends as it is, she is told where her voice stopped, and what came of her
+  // reply to the turn meanwhile is taken up.
   function answerIt() {
     const was = noLongerBroken();
+    letHeldGo(was);
     tellHer(was);
     for (const event of was.hers) onEvent(event);
   }
 
-  // It was none: she goes on with the rest of what she was saying.
+  // It was none: she goes on from where her sound stopped, with all that came of her reply since. When the service had stopped that
+  // reply while it was being made, what was never made cannot be played: she is told where her voice stopped and asked to go on.
   function goOn() {
     const was = noLongerBroken();
     disarmWatch();
-    owed = false;
     if (was.taken) {
       turnClock = null; // the reply to it is never heard
-      dropping = { items: [], stop: true };
-      for (const event of was.hers) onEvent(event);
       student = { text: '', sound: null };
       captions.student = '';
       sound.take();
     }
-    ling.heard = null;
-    captions.ling = tidy(ling.text);
-    for (const samples of was.rest) player.play(samples, was.rate);
+    const ask = !was.rest || heldCancelled(was);
+    owed = ask;
+    if (ask) letHeldGo(was);
+    else {
+      ling.heard = null;
+      captions.ling = tidy(ling.text);
+      for (const samples of was.rest) player.play(samples, was.rate);
+      const held = was.held;
+      was.held = null;
+      for (const event of held || []) onEvent(event); // it plays after the sound she had
+    }
+    if (was.taken) {
+      dropping = { items: [], stop: true, ask: ask ? was : null };
+      for (const event of was.hers) onEvent(event);
+    } else if (ask) askOn(was);
   }
 
-  // The turn that stopped her was her own voice come back: no turn of theirs. She goes on, the echo canceller is given time to learn her
-  // again, and her rest does not stop her a second time ("they speak over her"). The phone does the same (live_talk.dart `_herEcho`).
-  function herEcho() {
-    deps.log('their turn was her own voice come back: she goes on');
-    voice = voiceUnsettle(voice, UNSETTLED_OPENING);
-    goOn();
+  // Her line as far as it came: what was applied of it, and what was held since.
+  const madeText = was => tidy(ling.text + (was.held || []).filter(e => e.kind === 'ling_text').map(e => e.text).join(''));
+
+  // Her reply, held while it was being made, ends as it is: what was not heard is all of it after what was, what came of it meanwhile is
+  // let go (its parts taken out of the talk once it is over), and while the service still makes it, it is stopped there. Nothing for a
+  // cut that held nothing, or once done.
+  function letHeldGo(was) {
+    const held = was.held;
+    if (!held) return;
+    const text = madeText(was);
+    if (text.startsWith(was.heard)) was.unheard = text.slice(was.heard.length).trim();
+    const making = !heldOver(was);
+    was.held = null;
+    cutWhileMaking();
+    dropping = { items: [], stop: false, ask: null };
+    for (const event of held) if (!letGo(event)) break;
+    if (making) stopAtService();
+  }
+
+  // What was not heard of her reply was never all made: she is told where her voice stopped, and asked once to go on.
+  function askOn(was) {
+    if (socket && socket.readyState === 1) sendAll(socket, cutFrames(provider, null, was));
+    armWatch(0);
+  }
+
+  // THE ONE place a reply of hers is stopped at the service (frames: live.mjs stopFrames; a typed line's carry their own, typedFrames).
+  // Never by the page's own ear: only after a verdict (letHeldGo), the student's own act (turnTo), or a reply that is let go (letGo).
+  // tests/live-turn.test.mjs locks it.
+  function stopAtService() {
+    if (socket && socket.readyState === 1) sendAll(socket, stopFrames(provider));
   }
 
   // An event of a reply that is let go. True when nothing more is to be done with it.
   function letGo(event) {
-    if (event.kind === 'ling_starts' && dropping.stop) sendAll(socket, stopFrames(provider));
+    if (event.kind === 'ling_starts' && dropping.stop) stopAtService();
     if (event.kind === 'ling_item') dropping.items.push(event.id);
     if (event.kind !== 'turn_over') return true;
     sendAll(socket, forgetFrames(provider, dropping.items));
+    const ask = dropping.ask;
     dropping = null;
+    if (ask) askOn(ask);
     return false;
   }
 
   // ---- they speak over her -------------------------------------------------------------------------------------------
   // Hanli 2026-12-15: 「经常我无法打断ling, 或者我开始说话后, 灵还讲几秒才停」. A service that says so late (live.mjs pageStopsHer) is not
   // waited for: every microphone piece goes through live.mjs voiceOf (THE ONE rule; the phone's copy is live_wire.dart VoiceCheck), and once
-  // the student really speaks while her sound plays she stops at once, the one way her voice stops (breakOff). A reply still being made is
-  // stopped at the service too and let go, or its next piece would play. What they said (a turn, or only "okay") is then decided as for
+  // the student really speaks while her sound plays her sound stops at once, the one way her voice stops (breakOff). That is a PAUSE:
+  // nothing else is done yet. A reply still being made keeps coming and is held (broken.held), never stopped at the service on a level
+  // alone: her echo and his voice overlap in level (measured 2026-12-21 on the phone, build 76: her echo at 0.074 over her opening, his
+  // cuts 0.067 to 0.093), and a stop then lost her whole opening line. What they said (a turn, her echo, or only "okay") decides, as for
   // the service's own cut (above); when the service says nothing of a turn within its wait (live.mjs TURN_UNHEARD_MS, TURN_VERDICT_MS), it
-  // heard none: as if it took one back, and her voice is not stopped so again until it takes a turn of theirs. The phone does the same
+  // heard none: she goes on, and her voice is not stopped so again until it takes a turn of theirs. The phone does the same
   // (live_talk.dart, "they speak over her").
   // Hanli 2026-12-21 (on the phone): her own voice, back through the speaker before the echo canceller had learnt it, stopped her opening
   // line. So while the canceller learns her (her first seconds of sound in a talk, a second after another microphone was taken, seconds
@@ -760,13 +842,8 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
     if (state !== 'live' || !socket || socket.readyState !== 1 || !pageStopsHer(provider) || !stopsByVoice) return;
     disarmWatch();
     const making = ling.started && !ling.done;
-    breakOff();
-    cutWhileMaking();
-    if (making) {
-      sendAll(socket, stopFrames(provider));
-      dropping = { items: [], stop: false };
-    }
-    deps.log('they spoke over her: she stopped at once (level ' + level.toFixed(3) + ', floor ' + voice.floor.toFixed(4) + (making ? ', her reply stopped while being made' : '') + ')');
+    breakOff(true); // her sound stops; nothing else yet: the verdict decides (decide)
+    deps.log('they spoke over her: she paused at once (level ' + level.toFixed(3) + ', floor ' + voice.floor.toFixed(4) + (making ? ', her reply still being made: held' : '') + ')');
     waitForTurn(false);
     emit();
   }
@@ -1131,6 +1208,7 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
   // ---- what a frame means --------------------------------------------------------------------------------------------
   function onEvent(event) {
     if (HERS.includes(event.kind)) {
+      if (broken && broken.held && !heldOver(broken)) { broken.held.push(event); return; } // her paused reply goes on coming: held for the verdict
       if (broken && broken.taken) { broken.hers.push(event); return; } // her reply to the turn that stopped her: not decided yet
       if (dropping && letGo(event)) return;
     }
@@ -1139,7 +1217,7 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
         speaks = true;
         if (turnWait) waitForTurn(true); // it heard them: its verdict is waited for
         askAgain(); // they spoke before her reply to a question began: it is asked later
-        if (broken && broken.taken) answerIt(); // they say more: it was a turn
+        if (broken && broken.taken) decide(VERDICT.theirTurn); // they say more: it was a turn
         sound.begins(event.at_ms === null ? OVERLAP_MS : sentMs - event.at_ms);
         busyMayHaveChanged();
         return;
@@ -1164,9 +1242,8 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
         voiceEndAt = null;
         sound.withdrawn();
         busyMayHaveChanged();
-        if (broken && broken.rest) { goOn(); break; }
+        if (broken) { decide(VERDICT.noTurn); break; }
         if (!owed) return; // she was not speaking and owes nothing: a noise
-        if (broken) tellHer(noLongerBroken());
         armWatch(0);
         busyMayHaveChanged();
         return;
@@ -1175,14 +1252,17 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
         const late = ling.awaits; // the turn she is answering, or has answered
         uncaptioned = false;
         ling.awaits = false;
-        if (cut && onlyListening(student.text + event.text, cardAsked())) { goOn(); break; }
-        if (cut && isHerEcho(student.text + event.text, broken.heard, broken.theyWentOnMs)) { herEcho(); break; }
+        if (cut) {
+          const verdict = verdictOf(student.text + event.text, broken);
+          if (verdict !== VERDICT.theirTurn) { decide(verdict); break; }
+          letHeldGo(broken); // a turn of theirs (decide, below): her held reply ends as it is first, so their words follow her line
+        }
         if (ling.done && !late) closeLing(); // the student's next turn begins: her reply is whole
         if (!student.text) captions.student = '';
         student.text += event.text;
         captions.student = tidy(student.text);
         if ((ling.done && late) || answerAtCaption) closeStudent();
-        if (cut) answerIt();
+        if (cut) decide(VERDICT.theirTurn);
         break;
       }
       case 'ling_text':
@@ -1214,6 +1294,7 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
         // Her sound may arrive far faster than it plays, so her reply can be over (`done`) while seconds of it are still
         // queued. A cut while nothing plays and no reply is being made changes nothing (a service may say it at every turn).
         disarmWatch();
+        if (broken && broken.held) return; // the page paused her already, her reply held: this cut is decided with it (decide)
         const playing = player.playing();
         breakOff();
         if (!cutWhileMaking() && !playing) return;
@@ -1579,13 +1660,17 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
   }
 
   // The student's own act stops her. True when a reply was being made: the caller has it stopped (what still comes of it is let go).
+  // A reply held while being made is let go here, and stopped at the service when it still comes.
   function stopHer() {
-    if (broken && broken.taken) answerIt();
+    const was = broken;
+    const held = !!(was && was.held);
+    if (was && was.taken) decide(VERDICT.theirTurn);
+    else if (was) letHeldGo(was);
     const making = ling.started && !ling.done;
     breakOff();
     lingOver(false);
     // The caller stops it: a second stop would hit the next one. With nothing made, a reply let go before that never came: the next is hers.
-    dropping = making && stopFrames(provider).length ? { items: [], stop: false } : null;
+    if (!held) dropping = making && stopFrames(provider).length ? { items: [], stop: false, ask: null } : null;
     return making;
   }
 
@@ -1792,7 +1877,7 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
       if (state !== 'live' || !socket || turning) return;
       const making = stopHer();
       noLongerBroken(); // the lesson or the free talk opens anew: she has nothing to go back to
-      if (making) sendAll(socket, stopFrames(provider));
+      if (making) stopAtService();
       void turnTo(to);
     },
     typeIn,

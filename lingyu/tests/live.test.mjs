@@ -184,10 +184,11 @@ test('LOCK: the nudge is sent from one place, the watchdog, which only a turn sh
   const fired = /function watchFired\(\) \{([\s\S]*?)\n  \}/.exec(page);
   assert.ok(fired && /nudgeFrames\(provider\)/.test(fired[1]), 'the nudge is the watchdog\'s');
   assert.match(fired[1], /if \(!watch\.nudged\)/, 'once a turn');
-  assert.equal((page.match(/\barmWatch\(/g) || []).length, 4, 'armed in three places (and defined once)');
+  assert.equal((page.match(/\barmWatch\(/g) || []).length, 5, 'armed in four places (and defined once)');
   assert.match(page, /sendAll\(socket, frames\);\s*armWatch\(\);/, 'armed by a late result told');
   assert.match(page, /case 'student_done':\s*speaks = false;\s*armWatch\(\);/, 'armed by the service taking the student\'s turn');
   assert.match(page, /case 'turn_withdrawn':[\s\S]{0,200}?if \(!owed\) return;[\s\S]{0,120}?armWatch\(0\);/, 'and by a turn taken back, only while she owes a reply');
+  assert.match(page, /function askOn\(was\) \{[\s\S]{0,160}?armWatch\(0\);/, 'and when she owes the rest of a reply stopped while being made (askOn)');
   for (const where of [/case 'ling_starts':[\s\S]{0,400}?disarmWatch\(\)/, /case 'cut_off': \{[\s\S]{0,800}?disarmWatch\(\)/, /function pause\(why = null\) \{[\s\S]{0,120}?disarmWatch\(\)/, /async function comeBack\(to\) \{[\s\S]{0,400}?disarmWatch\(\)/, /function closeVoice\(\) \{[\s\S]{0,200}?disarmWatch\(\)/, /async function end\(\) \{[\s\S]{0,200}?disarmWatch\(\)/, /function goBroken\(why\) \{[\s\S]{0,60}?disarmWatch\(\)/, /function spokeOver\(level\) \{[\s\S]{0,200}?disarmWatch\(\)/]) {
     assert.match(page, where, 'disarmed: ' + where);
   }
