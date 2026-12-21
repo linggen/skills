@@ -98,3 +98,12 @@ test('the sprite: a stage change mid-session lays the new frames in, once; the s
   z.refresh();
   assert.deepEqual(shown, [], 'once');
 });
+
+test('喂食 plays the meal — eat1 to eat4, painted for every stage — and only feeding does (2026-12-21: 「画一个狰吃东西的动画」)', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'scripts/lingtian-zheng.js'), 'utf8');
+  assert.match(src, /meal: \{ f: \['eat1', 'eat2', 'eat3', 'eat2', 'eat3', 'eat4'\]/);
+  for (const f of ['eat1', 'eat2', 'eat3', 'eat4']) assert.ok(ZHENG_FRAMES.includes(f), f);
+  const eat = src.slice(src.indexOf('function eat('), src.indexOf('function stroll('));
+  assert.match(eat, /setPose\('meal'\)/);
+  assert.equal((src.match(/setPose\('meal'/g) ?? []).length, 1, 'the meal is the feed motion alone');
+});
