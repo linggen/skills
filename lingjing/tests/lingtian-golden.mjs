@@ -3,7 +3,10 @@
 // tests/fixtures/lingtian-zheng-golden.json, made by the rules before the 灵兽袋 (灵宠 P3 part 3, task Udzbn5Lpae) — so a save with
 // only the 狰 plays exactly as it did. Re-make the fixture only for a change meant to touch the 狰's play:
 //   node lingjing/tests/lingtian-golden.mjs > lingjing/tests/fixtures/lingtian-zheng-golden.json
-// (The fixture was made by origin/main's rules at cae6b604b — this script copied into that tree — so it is the 狰's play before the bag.)
+// (The fixture was made by origin/main's rules at cae6b604b — this script copied into that tree — so it is the 狰's play before the bag.
+// Re-made 2026-12-21 when patches lost their 五行 (task 4m9FFhUyIp), as `withoutNew(golden())`: against the old one only the field moved —
+// 52 `soil` gone from Looks and moves, 32 `speed` 1.1 → 1.01, the one herb's `ripe_at` / `left_min` / `frac` — nothing of the 狰's.
+// The start still lays patches with an old save's `soil`, read past.)
 // 装备 (灵宠 P3 part 4, design-lingchong § 12): `held` lays pieces in the bag that the steps never put on — the same play (the gear test).
 // Since then a Look's beast read carries `stage.frames` and `gear` (its slots, the 饰 empty, the 法宝 shut) and, while he holds a piece, Look carries `pieces`:
 // GOLDEN_NEW names them, the one list the comparison leaves out (tests/lingtian-bag.test.mjs, tests/lingtian-gear.test.mjs).

@@ -9,7 +9,7 @@
 //
 // The record, `state.lingtian` (design.md § Player state), written only by a move in the field — and by `zhengTired`,
 // when a card fight is lost (the 狰's `tired_until`; that loss writes the starting record beside it):
-//   { last_act, patches: [{ soil, herb, age, planted_at, speed, grown, since, wet_at, bug_at, cleared_at, bitten }],
+//   { last_act, patches: [{ herb, age, planted_at, speed, grown, since, wet_at, bug_at, cleared_at, bitten }],
 //     seeds: { "<id>:<age>": n }, basket: { "<id>:<age>": n }, mastery: { <id>: n }, spring: { fill, at },
 //     sown: [<herb id>], zheng: { exp, yaodan, tired_until, energy, energy_at, slept_at, body, mood, mood_at, bond, pet_n, pet_at,
 //     skills: { <skill id>: 熟练 points }, carry: [<skill id>] | null, gear?: { <slot>: { id, at } } }, pets: { <beast id>: the same shape }, out, bag_told }
@@ -20,14 +20,15 @@
 // `sown`: the kinds whose first seed the story has given (lingtian.json `story_seeds`; `withStorySeeds`, the one place) — a stamp, so it is given once.
 // `spring` and `zheng` are absent until the first watering banks it (springNow reads the table's `start` till then); an absent `zheng` is a new-hatched one
 // (blankZheng).
-// An empty patch is { soil, herb: null }. `age` indexes `ages` (0 = 当年). Absent means no move yet: every read takes
+// An empty patch is { herb: null }. A patch has no 五行 of its own (Hanli 2026-12-21: 「田也不用分五行了, 都随便种吧 … 灵草分5行就可以了」):
+// an old save's `soil` is read past and never shown. `age` indexes `ages` (0 = 当年). Absent means no move yet: every read takes
 // the starting record from `first` (fieldOf), so a save from before the field gets it on its first open with no
 // migration, and a read never writes. Every move starts from `fieldOf(...)`.
 //
 // Growth is real time and never ticked: `walk` is the one function that decides it, from what the moves wrote and
 // `ctx.now`, on every read. A patch's own record is:
-//   speed     what the planting grows at — 1, plus a share for its soil being the herb's own 五行 and for each
-//             neighbour whose herb 生 it (相生) — fixed when it is planted, so a neighbour harvested later never
+//   speed     what the planting grows at — 1 and the table's `base` share, plus a share for each neighbour whose herb 生
+//             it (相生) — fixed when it is planted, so a neighbour harvested later never
 //             un-ripens it (the proto fixed it at planting too);
 //   grown     the hours of growth banked at `since` (a move that changes the rate — water, clear — banks first, so a
 //             move never rewrites growth already earned); after `since` the rate runs on from the record;
@@ -93,10 +94,10 @@ const fromKey = key => {
   return { id: key.slice(0, at), age: Number(key.slice(at + 1)) || 0 };
 };
 
-/* The starting record (lingtian.json `first`): the patches he is given, empty, and the seeds in hand. */
+/* The starting record (lingtian.json `first`): the patches he is given (how many), empty, and the seeds in hand. */
 export function firstField(t) {
   return {
-    patches: (t.first?.patches ?? []).map(soil => ({ soil, herb: null })),
+    patches: Array.from({ length: t.first?.patches ?? 0 }, () => ({ herb: null })),
     seeds: Object.fromEntries((t.first?.seeds ?? []).map(s => [seedKey(s.id, s.age ?? 0), s.n ?? 1])),
     basket: {},
     mastery: {},
@@ -183,14 +184,31 @@ function neighboursOf(t, i, count) {
   return out;
 }
 
-/* How fast a herb planted on patch `i` grows (1 = its grow time): a share for a soil of its own 五行, a share for each
-   neighbour whose herb 生 it (相生, wuxing.js FEEDS — the ring is written there once). */
-function speedAt(content, t, field, i, id) {
+/* How many neighbours of patch `i` hold a herb that 生 herb `id` (相生, wuxing.js FEEDS — the ring is written there once): what
+   speeds a planting (speedAt) and where a seed tapped alone goes (sowSpot) — one count for both. */
+function feedersAt(content, t, field, i, id) {
   const wx = ELEMENT[itemOf(content, id)?.field?.wx];
-  const own = field.patches[i].soil && ELEMENT[field.patches[i].soil] === wx ? t.speed?.soil ?? 0 : 0;
-  const fed = neighboursOf(t, i, field.patches.length)
+  return neighboursOf(t, i, field.patches.length)
     .filter(n => FEEDS[ELEMENT[itemOf(content, field.patches[n].herb)?.field?.wx]] === wx).length;
-  return 1 + own + fed * (t.speed?.neighbour ?? 0);
+}
+
+/* How fast a herb planted on patch `i` grows (1 = its grow time): the table's `base` share for every planting, and a share for each
+   neighbour whose herb 生 it. A patch has no 五行 (Hanli 2026-12-21); `base` holds the pace the soil share used to give
+   (balance.json master.lingtian.speed). */
+function speedAt(content, t, field, i, id) {
+  return 1 + (t.speed?.base ?? 0) + feedersAt(content, t, field, i, id) * (t.speed?.neighbour ?? 0);
+}
+
+/* Where a seed tapped alone is sown (Hanli 2026-12-21: 「可否直接点种子播种」): the empty patch where most neighbours 生 it, the
+   first in order on a tie; null when none is empty. */
+function sowSpot(content, t, field, id) {
+  let best = null;
+  field.patches.forEach((p, i) => {
+    if (p.herb) return;
+    const n = feedersAt(content, t, field, i, id);
+    if (!best || n > best.n) best = { i, n };
+  });
+  return best?.i ?? null;
 }
 
 /* When bugs come to a planting or a cleared patch started at `from` (ms): by the clock, rolled here once by the move
@@ -263,7 +281,7 @@ function springNow(content, t, field, ctx) {
 /* ── Land: more patches, opened by his 层 and bought with 灵石 ── */
 
 /* The next patch to open (lingtian.json `land.more`, in order), or null when all are open. */
-const nextLand = (t, field) => t.land?.more?.[field.patches.length - (t.first?.patches?.length ?? 0)] ?? null;
+const nextLand = (t, field) => t.land?.more?.[field.patches.length - (t.first?.patches ?? 0)] ?? null;
 /* Its price in 灵石: minutes of income at the 层 it opens at (playpay.mjs stonesAt, the one way 灵石 are sized). */
 const landPrice = (content, state, row) => Math.max(1, Math.round(stonesAt(content, state, row.minutes, { level: row.level })));
 
@@ -845,10 +863,10 @@ function herbBrief(content, state, t, id, age) {
 }
 
 function patchBrief(content, state, t, patch, i, now) {
-  if (!patch.herb) return { i, soil: patch.soil, herb: null };
+  if (!patch.herb) return { i, herb: null };
   const w = walk(content, patch, now.getTime()), at = w?.ripe, left = at ? Math.max(0, at.getTime() - now.getTime()) : null;
   return {
-    i, soil: patch.soil, herb: herbBrief(content, state, t, patch.herb, patch.age ?? 0),
+    i, herb: herbBrief(content, state, t, patch.herb, patch.age ?? 0),
     planted_at: patch.planted_at ?? null, ripe_at: at?.toISOString() ?? null, ripe: left === 0,
     ...(left ? { left_min: Math.ceil(left / 60_000) } : {}),
     // `frac`: how far it has grown (0–1, of what it needs) — a fact for the herb's size on the page, never a time to wait.
@@ -908,7 +926,7 @@ function sownList(content, state, t, field) {
   });
 }
 
-/* The field's facts, by the clock passed in: each patch (its soil, what grows, ripe or not, wet, bugs), the seeds in
+/* The field's facts, by the clock passed in: each patch (what grows, ripe or not, wet, bugs), the seeds in
    hand, the basket, the `work` waiting, and `night` — last night's card (null when none passed). null before it opens. */
 export function lingtianBrief(content, state, now, quests = []) {
   const t = tableOf(content), { rec, raw, field } = fieldAt(content, state, t, now);
@@ -934,7 +952,7 @@ export function lingtianBrief(content, state, now, quests = []) {
     age_cap: { age: ageCap(content, state, t), name: (t.ages?.[state.lang] ?? t.ages?.zh ?? [])[ageCap(content, state, t)] ?? null },
     spring: { fill: spring.fill, cap: spring.cap },
     zheng: zhengAt(content, state, field, now),
-    next_patch: row ? { soil: row.soil, ceng: row.level, layer: layerName(content, row.level, state.lang), price: landPrice(content, state, row) } : null,
+    next_patch: row ? { ceng: row.level, layer: layerName(content, row.level, state.lang), price: landPrice(content, state, row) } : null,
     work: workOf(content, state, t, field, now, spring),
     night: raw ? nightBrief(content, state, t, rec, raw, w, now, quests) : null,
     // 灵兽袋 (design-lingchong § 11): only once there are two 灵宠 — a save with only the 狰 reads as it always did.
@@ -970,7 +988,7 @@ const ACTIONS = { look, told, plant, water, bugs, harvest, sell, buy, hasten, ex
 const ZHENG_VERBS = ['feed', 'pet', 'walk', 'cultivate', 'sleep'];
 const READS = ['look', 'told']; // the actions that work no field: they act on the save as it is, the night not settled
 
-/* Lingtian — `look`, `plant --patch=<i> --id=<herb> [--age=<n>]`, `water --patch=<i>`, `bugs --patch=<i>` (clears its
+/* Lingtian — `look`, `plant [--patch=<i>] --id=<herb> [--age=<n>]` (no patch: sowSpot picks one), `water --patch=<i>`, `bugs --patch=<i>` (clears its
    bugs, one tap), `harvest --patch=<i>`, `sell --id=<herb> [--age=<n>] [--n=<n>|all]`, `buy --id=<herb> [--n=<n>]` (seeds of a kind at 当年, for 灵石), `hasten --patch=<i>` (a 催生丹 from the bag lifts the herb there one 年份), `expand` (open the next patch), `feed --id=<herb> [--age=<n>] [--n=<n>|all]` (herbs of its root, or its treat, from the basket to the 狰 — one 精力 each) or `feed --yaodan` (a 妖丹 from the bag at a realm line), `pet` (抚触), `walk` (散步), `cultivate` (修行: all its 精力, then it sleeps), `sleep`, `train --skill=<id>` (训练: one learned skill's 熟练, `train.jingli` 精力), `carry --skills=<id>,<id>` (the skills it carries into 斗法, up to its slots), `told` (the day's 昨夜 card was shown). Every 灵宠 verb (feed,
    pet, walk, cultivate, sleep, train, carry, feed --yaodan) takes `--beast=<id>`, a beast of the 灵兽袋 (default: the one in the field); `out
    --beast=<id>` puts one with field frames in the field. `wear --piece=<id> [--beast=<id>] [--from=<beast>]` puts a piece he holds on a beast (§ 12:
@@ -1031,8 +1049,15 @@ function take(record, key, n = 1) {
 }
 const give = (record, key, n = 1) => { record[key] = held(record, key) + n; };
 
+/* The patch a `plant` names — or, when it names none (a seed tapped alone), the one sowSpot picks: refused `no-room` when none is empty. */
+function sowOf(state, content, args, t, w) {
+  if (args.patch != null && args.patch !== '') return patchOf(state, content, args, w);
+  const field = clone(fieldOf(content, state)), i = sowSpot(content, t, field, String(args.id ?? ''));
+  return i == null ? { refusal: refuse('no-room', w.no_room ?? null) } : { field, patch: field.patches[i], i };
+}
+
 function plant(state, content, ctx, args, t, w) {
-  const { field, patch, i, refusal } = patchOf(state, content, args, w);
+  const { field, patch, i, refusal } = sowOf(state, content, args, t, w);
   if (refusal) return refusal;
   if (patch.herb) return refuse('taken', w.taken ?? null, { patch: i });
   const id = String(args.id ?? ''), item = itemOf(content, id), age = Number(args.age ?? 0), key = seedKey(id, age);
@@ -1043,7 +1068,7 @@ function plant(state, content, ctx, args, t, w) {
   if (item.field.ceng > level) {
     return refuse('too-high', fill(w.too_high, { name, layer: layerName(content, item.field.ceng, state.lang) }), { id, need: item.field.ceng, level });
   }
-  const at = ctx.now, planted = { soil: patch.soil, herb: id, age, planted_at: at.toISOString() };
+  const at = ctx.now, planted = { herb: id, age, planted_at: at.toISOString() };
   field.patches[i] = {
     ...planted, speed: speedAt(content, t, field, i, id), grown: 0, since: planted.planted_at, wet_at: null,
     bug_at: bugAt(content, state, t, i, planted, at.getTime()), cleared_at: null,
@@ -1100,7 +1125,7 @@ function harvest(state, content, ctx, args, t, w) {
   if (n > 0) give(field.basket, key, n);
   if (back > 0) give(field.seeds, seedKey(patch.herb, skill.seed_age), back);
   field.mastery = { ...field.mastery, [patch.herb]: skill.n };
-  field.patches[i] = { soil: patch.soil, herb: null };
+  field.patches[i] = { herb: null };
   const got = { ...herbBrief(content, state, t, patch.herb, age), n };
   const kept = skill.lifted ? herbBrief(content, state, t, patch.herb, skill.seed_age) : null;
   const say = (n > 0 ? fill(w.harvested, { name: got.name, n }) : fill(w.harvested_bitten, { name: got.name })) + (kept ? fill(w.lifted, { name: kept.name, age: kept.age_name }) : '');
@@ -1174,10 +1199,10 @@ function expand(state, content, ctx, args, t, w) {
   if (lockedOf(content, state).includes('wealth')) return refuse('locked', lockSay(content, state, 'wealth'));
   const price = landPrice(content, state, row), have = state.wealth ?? 0;
   if (have < price) return refuse('no-stones', fill(w.no_stones, { price }), { price, wealth: have });
-  field.patches.push({ soil: row.soil, herb: null });
+  field.patches.push({ herb: null });
   const out = moved(state, content, ctx, field, {}, { free: true });
   out.state.wealth = have - price;
-  out.result = { ...out.result, opened: { patch: field.patches.length - 1, soil: row.soil, price }, paid: { wealth: -price }, wealth: out.state.wealth, say: fill(w.opened, { soil: row.soil, price }) };
+  out.result = { ...out.result, opened: { patch: field.patches.length - 1, price }, paid: { wealth: -price }, wealth: out.state.wealth, say: fill(w.opened, { price }) };
   return out;
 }
 

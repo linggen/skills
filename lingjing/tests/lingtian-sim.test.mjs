@@ -31,7 +31,7 @@ test('the pace is the typical player\'s: the field opens in the second week, his
 test('growth hours: a first herb is ripe the same day for the hourly player, the 年份 steps come days apart, and the twice-a-day player gets there later', () => {
   const h = hourly.log.firstAge, t = twice.log.firstAge;
   const first = content.balance.lingtian.hours[0] / 24;
-  assert.ok(h['luobo:0'] <= first && h['luobo:0'] >= first / (1 + T.water.boost + 2 * T.speed.soil + T.speed.neighbour), `the first harvest, day ${h['luobo:0']}: a first herb's ${first * 24} hours, a little less with water and soil`);
+  assert.ok(h['luobo:0'] <= first && h['luobo:0'] >= first / (1 + T.water.boost + T.speed.base + 2 * T.speed.neighbour), `the first harvest, day ${h['luobo:0']}: a first herb's ${first * 24} hours, a little less with water and feeders`);
   for (const a of [1, 2, 3]) assert.ok(h[`luobo:${a}`] > h[`luobo:${a - 1}`], `an older 年份 comes later: ${a}`);
   assert.ok(h['luobo:3'] >= 2 && h['luobo:3'] <= 8, `the hourly player's 百年: day ${h['luobo:3'].toFixed(1)}`);
   assert.ok(t['luobo:3'] > h['luobo:3'] && t['luobo:3'] <= 16, `the twice-a-day player's 百年: day ${t['luobo:3']?.toFixed(1)} (reachable, and after the hourly player's)`);

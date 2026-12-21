@@ -272,7 +272,7 @@ function lingtianFolded(content, L) {
   if (!L || !content.lingtian) return {};
   const { first: { seeds_n }, ...table } = L.table, t = deepLaid(content.lingtian, table);
   t.first = { ...t.first, seeds: t.first.seeds.map(s => ({ ...s, n: seeds_n })) };
-  t.land = { ...t.land, more: t.land.more.map((row, k) => ({ ...row, ...L.land[k] })) };
+  t.land = { ...t.land, more: Array.from({ length: t.land.more }, (_, k) => ({ ...L.land[k] })) }; // lingtian.json holds the count; each row is derived
   const kinds = Object.fromEntries(Object.entries(content.gongke?.kinds ?? {}).map(([k, v]) => [k, L.spring[k] != null ? { ...v, spring: L.spring[k] } : v]));
   return { lingtian: t, gongke: content.gongke ? { ...content.gongke, kinds } : content.gongke };
 }

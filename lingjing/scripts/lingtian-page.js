@@ -174,6 +174,11 @@ export function createField(d) {
     if (r.ok) ui.sheet = null;
     paint();
   }
+  /* A seed tapped in the 种子 card: sown at once, where the rules pick (no patch sent — rules/lingtian.mjs sowSpot). */
+  async function sow(el) {
+    const { id, age } = keyOf(el.dataset.ltSow);
+    await run('plant', { id, age });
+  }
   async function buy(el) {
     const r = await run('buy', { id: el.dataset.ltBuy, n: 1 });
     ui.sheetNote = r.ok ? r.say ?? null : d.refusal(r);
@@ -283,6 +288,7 @@ export function createField(d) {
     ['[data-lt-sheet-close]', () => { ui.sheet = null; ui.sheetNote = null; paint(); }],
     ['[data-lt-sheet]', (el) => { ui.sheet = { kind: el.dataset.ltSheet }; ui.sheetNote = null; ui.sel = null; paint(); }],
     ['[data-lt-seed]', plantSeed],
+    ['[data-lt-sow]', sow],
     ['[data-lt-buy]', buy],
     ['[data-lt-feed]', feed],
     ['[data-lt-sell]', sell],

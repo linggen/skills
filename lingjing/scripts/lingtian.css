@@ -37,7 +37,6 @@
 .lt-patch:active .lt-herb { transform: translateX(-50%) scale(calc(var(--s, 1) * .95)); }
 .lt-patch.is-sel .lt-bed { filter: drop-shadow(0 0 0 #0000) drop-shadow(0 0 5px var(--ling)); }
 .lt-wx { display: inline-grid; place-content: center; width: 18px; height: 18px; border-radius: 50%; font-family: var(--serif); font-size: 10.5px; font-weight: 700; color: #fff; background: var(--c); vertical-align: 1px; }
-.lt-patch .lt-wx { position: absolute; left: 2%; bottom: 8%; box-shadow: 0 0 0 1.5px #f6efdf, 0 1px 3px #0003; }
 .wx-木 { --c: var(--wood); } .wx-火 { --c: var(--fire); } .wx-土 { --c: var(--earth); } .wx-金 { --c: var(--metal); } .wx-水 { --c: var(--water); }
 .lt-age { position: absolute; right: 2%; bottom: 8%; font-size: 9.5px; color: #5a3d1c; background: #fbf1dacc; border-radius: 99px; padding: 0 5px; line-height: 1.5; white-space: nowrap; }
 .lt-halo { position: absolute; left: 6%; right: 6%; top: 6%; bottom: 14%; border-radius: 50%; background: radial-gradient(circle, rgba(255, 226, 140, .75), rgba(255, 226, 140, 0) 66%); animation: lt-halo 2.6s ease-in-out infinite; }
@@ -147,7 +146,7 @@
 .lt-c-beds { display: none; }
 .lt-c-beds ul { flex-basis: 100%; list-style: none; margin: 4px 0 0; padding: 0; }
 .lt-bedrow { width: 100%; display: flex; align-items: center; gap: 8px; padding: 5px 0; border: 0; border-top: 1px solid var(--line); background: none; font: inherit; text-align: left; color: var(--text); }
-.lt-bedrow span:not(.lt-wx) { flex: 1; min-width: 0; }
+.lt-bedrow span { flex: 1; min-width: 0; }
 .lt-bedrow em { font-style: normal; color: var(--ling); }
 .lt-bedrow b { font-family: var(--ui); font-weight: 400; color: var(--dim); }
 .lt-bedrow.is-harvest b, .lt-bedrow.is-bugs b { color: var(--seal); }
@@ -155,6 +154,8 @@
 .lt-mini { display: inline-flex; align-items: center; gap: 3px; font-size: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 99px; padding: 1px 8px 1px 2px; }
 .lt-mini img { width: 20px; height: 20px; object-fit: contain; }
 .lt-mini em { font-style: normal; color: var(--ling); }
+button.lt-sow { font: inherit; font-size: 12px; color: var(--text); cursor: pointer; }
+button.lt-sow:hover { border-color: var(--ling); }
 @container ltp (min-width: 720px) {
   .lt-side { flex-direction: column; flex-wrap: nowrap; gap: 10px; padding: 12px; border-top: 0; border-left: 1px solid var(--line); }
   .lt-card { flex: none; }

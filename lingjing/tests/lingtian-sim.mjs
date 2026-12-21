@@ -136,7 +136,7 @@ export function simulate(content, profile = 'hourly', { days = 30, pace = paceOf
       }
       // 6. land
       const next = look().next_patch;
-      if (next && level >= next.ceng && (s.wealth ?? 0) >= next.price) { const r = call({ action: 'expand' }); if (r.ok) log.patchAt.push({ day: d, soil: next.soil, price: next.price, level }); }
+      if (next && level >= next.ceng && (s.wealth ?? 0) >= next.price) { const r = call({ action: 'expand' }); if (r.ok) log.patchAt.push({ day: d, price: next.price, level }); }
       const spent = 100 - s.stamina;
       row.visits += 1; row.moves += moves; row.stamina += spent;
       log.visits += 1; log.moves += moves; log.stamina += spent;

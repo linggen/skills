@@ -3032,10 +3032,11 @@ Each 卷's 大场面 comes with its 卷 (§ 规矩).
 `done_scenes`, `place`, `quests`, `chores`, `ledger`,
 `memories`, `companion`, `marks`, `story` (≤600 characters, Ling's
 `Summarize`; the rules never read it), `lingtian` (the 灵田, written only by
-rules/lingtian.mjs and only by a move in the field — or by `zhengTired` when a card fight is lost (the 狰's mark): `{patches: [{soil, herb,
+rules/lingtian.mjs and only by a move in the field — or by `zhengTired` when a card fight is lost (the 狰's mark): `{patches: [{herb,
 age, planted_at, speed, grown, since, wet_at, bug_at, cleared_at, bonus}], seeds: {"<id>:<age>": n},
 basket: {"<id>:<age>": n}, mastery: {<id>: n}, spring: {fill, at}, zheng: {exp, yaodan, tired_until, energy, energy_at, slept_at, body,
-mood, mood_at, bond, pet_n, pet_at, skills: {<skill id>: 熟练 points}, carry: [<skill id>] | null, liked_n, liked_at}}` (§ 灵宠); absent until that first
+mood, mood_at, bond, pet_n, pet_at, skills: {<skill id>: 熟练 points}, carry: [<skill id>] | null, liked_n, liked_at}}` (§ 灵宠; a patch has no 五行
+since 2026-12-21 — an older save's `soil` is read past); absent until that first
 move — open from wm-yaoyuan (lingtian.json `after`), every read before it
 takes the starting record from lingtian.json `first`, so an older save
 needs no migration and a read never writes) … `log.jsonl` records every change

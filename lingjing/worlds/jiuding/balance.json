@@ -291,9 +291,9 @@
         "_why": "one 年份 step is worth this much more, to the 狰's exp and to a sale alike: 百年 = 4.1 × 当年."
       },
       "speed": {
-        "soil": 0.1,
+        "base": 0.01,
         "neighbour": 0.1,
-        "_why": "a soil of the herb's own 五行 grows it 10% faster, and each neighbour whose herb 生 it, 10% (a planting's best is a corner with two feeders on its own soil: +30%)."
+        "_why": "each neighbour whose herb 生 it grows it 10% faster (a corner with two feeders: +20%). `base`, for every planting: what the patch's own 五行 soil gave before patches lost it (Hanli 2026-12-21: 「田也不用分五行了」) — 10% on a match, about 1% on the month's plantings as tests/lingtian-sim.mjs plays them (51 of 530 matched) — so the field's pace is kept."
       },
       "water": {
         "boost": 0.25,
@@ -1022,7 +1022,7 @@
   "lingtian": {
     "table": {
       "first": {"seeds_n": 9},
-      "speed": {"soil": 0.1, "neighbour": 0.1},
+      "speed": {"base": 0.01, "neighbour": 0.1},
       "water": {"hours": 6, "boost": 0.25},
       "bugs": {"chance": 0.0972, "from": 0.25, "to": 0.75, "slow": 0.25},
       "harvest": {"seed_back": 1},

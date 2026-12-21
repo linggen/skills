@@ -223,14 +223,14 @@ export function budgetOf(cards, cost) {
   return xs.length ? (xs.length % 2 ? xs[(xs.length - 1) / 2] : (xs[xs.length / 2 - 1] + xs[xs.length / 2]) / 2) : null;
 }
 export function lingtianOf(K, raw, { lingtian: T, fantong: F, cards, items }) {
-  const patches = (T.first?.patches?.length ?? 0) + (T.land?.more?.length ?? 0), typical = raw.model.players.typical.minutes;
+  const patches = (T.first?.patches ?? 0) + (T.land?.more ?? 0), typical = raw.model.players.typical.minutes;
   const hours = Array.from({ length: CEILS }, (_, k) => Math.round(K.grow.first * K.grow.growth ** k));
   const cycles = DAY / (hours[0] + K.visit.hours), capAge = T.ages.cap_by_realm[0], A = K.age.mult;
   const day = patches * cycles; // the cycles of a full field of 凡草 a day, for the player who comes every `visit.hours`
   // — the table
   const mastery = Array.from({ length: K.mastery.steps }, (_, a) => Math.round(K.mastery.first * K.mastery.growth ** a));
-  const land = Array.from({ length: T.land.more.length }, (_, k) => ({ level: K.land.from_level + k, minutes: Math.round(K.land.first_days * K.land.growth ** k * typical) }));
-  const dayWaters = (T.first?.patches?.length ?? 0) * Math.round(DAY / (2 * hours[0])); // what the first patches ask of the 灵泉 a day for the player who comes twice
+  const land = Array.from({ length: T.land.more }, (_, k) => ({ level: K.land.from_level + k, minutes: Math.round(K.land.first_days * K.land.growth ** k * typical) }));
+  const dayWaters = (T.first?.patches ?? 0) * Math.round(DAY / (2 * hours[0])); // what the first patches ask of the 灵泉 a day for the player who comes twice
   // The 狰's climb (灵宠, design-lingchong § 1–3) — every 灵宠's (§ 11: one table for all): it eats only herbs of its 灵根 — the share of
   // the field's kinds that are of one root, the scarcest root's (items.json: ten of each 五行, a fifth) so no root climbs slower than this —
   // and 修行 gives the rest. The hourly player's day: `ref_patches` × cycles herbs harvested, the root's share of them fed (a 层-1 herb of
@@ -255,7 +255,7 @@ export function lingtianOf(K, raw, { lingtian: T, fantong: F, cards, items }) {
   const per = key => r4(K.card.growth_share * (stages.at(-1)[key] - stages[0][key]) / (last.from - first.from)); // what a 层 adds inside a stage: `growth_share` of the average a 层 gains over the whole climb — the rest is the step at each evolving
   const table = {
     first: { seeds_n: patches },
-    speed: { soil: K.speed.soil, neighbour: K.speed.neighbour },
+    speed: { base: K.speed.base, neighbour: K.speed.neighbour },
     water: { hours: hours[0], boost: K.water.boost },
     bugs: { chance: r4(K.bugs.per_day / day), from: K.bugs.from, to: K.bugs.to, slow: K.bugs.slow },
     harvest: { seed_back: K.seed_back },

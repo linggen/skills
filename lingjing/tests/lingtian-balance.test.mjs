@@ -20,7 +20,7 @@ test('no world file holds a number the master derives, and none is a placeholder
   assert.equal(lt._placeholder, undefined);
   for (const k of ['speed', 'water', 'harvest', 'spring', 'mastery', 'seed', 'sell']) assert.equal(lt[k], undefined, `lingtian.json ${k}`);
   assert.equal(lt.bugs, undefined, 'bugs are derived whole (the round went 2026-12-15)');
-  assert.ok(lt.land.more.every(r => Object.keys(r).join() === 'soil'), 'a patch row is its soil: level and price are derived');
+  assert.ok(Number.isInteger(lt.land.more) && Number.isInteger(lt.first.patches), 'patches are counts (they have no 五行): each one\'s level and price are derived');
   assert.ok(lt.first.seeds.every(s => s.n === undefined), 'how many seeds he starts with is derived');
   for (const k of ['exp', 'need', 'tired_hours', 'cultivate', 'jingli', 'mood', 'pet', 'bond', 'body', 'treat']) assert.equal(lt.zheng[k], undefined, `zheng.${k}`);
   assert.equal(lt.zheng.seal, undefined, 'the 五行 seals are gone (design-lingchong § 1)');
@@ -59,7 +59,7 @@ test('patch prices: each opens at its 层, costs `first_days` of a typical day\'
     assert.equal(r.minutes, Math.round(K.land.first_days * K.land.growth ** k * typical));
     if (k) assert.ok(r.minutes > rows[k - 1].minutes && r.level === rows[k - 1].level + 1);
   });
-  assert.equal(T.first.seeds[0].n, T.first.patches.length + rows.length, 'one seed for every patch the land can ever hold: seeds are not made, so a patch left empty is one unpaid for');
+  assert.equal(T.first.seeds[0].n, T.first.patches + rows.length, 'one seed for every patch the land can ever hold: seeds are not made, so a patch left empty is one unpaid for');
 });
 
 test('seed prices: minutes of income at the herb\'s own 层 by its grow time — `seed.minutes` for the first herb\'s hours, the same rate for every other — never a world file\'s', () => {
@@ -73,7 +73,7 @@ test('the 灵泉 against chores: the body and rest chores together fill the day\
   assert.equal(kinds.body + kinds.rest, T.spring.cap, 'both chores a day: a full pool');
   assert.equal(T.spring.start, T.spring.cap / 2);
   assert.equal(T.spring.other, K.spring.other);
-  assert.equal(T.spring.cap, T.first.patches.length * Math.round(24 / (2 * D.hours[0])), 'the first patches, watered each time the twice-a-day player comes');
+  assert.equal(T.spring.cap, T.first.patches * Math.round(24 / (2 * D.hours[0])), 'the first patches, watered each time the twice-a-day player comes');
   assert.ok(T.spring.other < kinds.body, 'a chore from the book is worth less than the two that are his own body');
 });
 
