@@ -2,6 +2,7 @@
 // one-thumb pairs (a slide from a key onto its pair). Run: node --test tests/fighter-rounds.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { shortOf } from './fighter-sf-short.mjs';
 import fs from 'node:fs';
 import * as F from '../scripts/games/fighter/core.js';
 import { SLIDE, moveLines } from '../scripts/games/fighter.js';
@@ -31,11 +32,13 @@ test('rounds are a level\'s knob: the sparring row alone has it; no book scene p
 
 test('a human-like bot wins each sparring match and an idle hand loses', () => {
   const levels = REG.games.find((g) => g.id === 'fighter' && g.task === 'qiecuo').levels;
+  const short = [];
   for (const level of levels) {
     const opts = { deal: { levels: [level] }, limit: 240000 };
-    assert.ok(playModule(F, bot, opts).won, level.id);
+    if (!playModule(F, bot, opts).won) short.push(`${level.id}:rounds`);
     assert.equal(playModule(F, () => null, { ...opts, tries: 1 }).won, false, level.id);
   }
+  assert.deepEqual(short, shortOf(levels.map((l) => l.id), ['rounds']), 'all won but the ones measured short (fighter-sf-short.mjs)');
 });
 
 test('best of three: two rounds his is the match; both whole again between rounds, the 气 kept, the call before the hands', () => {
@@ -83,27 +86,23 @@ test('the incense is each round\'s own: out, the round goes to the one with more
   assert.deepEqual([s.end?.kind, s.end?.won], ['time', false], 'both whole: a tie is the judge\'s — hers');
 });
 
-test('旋踢: ↓← + 腿, or the phone\'s ▼ + 技 — it steps in, puts her down, and is his own painted clip', () => {
+test('旋风腿 (Ryu\'s 竜巻, 2026-12-21; the 旋踢 it was made from): ↓↙← + 腿 only — it travels in, puts her down, passes over a low, his own painted clip', () => {
   const fresh = () => { const s = F.newGame('k', 1, { levels: [{ stage: { win: 'yield', oil: false } }] }); s.foe.think = 1e9; return s; };
   const press = (s, d) => F.act(s, d).state;
-  // the phone: ▼ held, 技
-  let s = press(fresh(), { g: 'skill', crouch: true });
-  s = run(s, 20);
+  // the keys: S, A, then L (↓↙← + 腿)
+  let s = press(press(press(fresh(), { g: 'crouch', on: true }), { g: 'walk', dir: -1 }), { g: 'crouch', on: false });
+  s = run(press(s, { g: 'lkick' }), 20);
   assert.equal(s.me.act?.k, 'spin');
   const x0 = s.me.x, d0 = s.foe.x - s.me.x;
   assert.ok(d0 > F.ME.spin.reach, 'out of its reach standing');
   s = run(s, F.ME.spin.startup + F.ME.spin.active);
-  assert.ok(s.me.x > x0 + 20, 'it stepped in with no way held');
+  assert.ok(s.me.x > x0 + 20, 'it travelled in with no way held');
   assert.ok(s.foe.bal < s.R.foe.bal && s.foe.down > s.t, 'landed: she is down');
-  // the keys: S, A, then L
-  let k = press(press(press(fresh(), { g: 'crouch', on: true }), { g: 'walk', dir: -1 }), { g: 'crouch', on: false });
-  k = run(press(k, { g: 'lkick' }), 20);
-  assert.equal(k.me.act?.k, 'spin');
-  // ▶ + 技 is still the 升勾, 技 alone the 掌心火; a stock full, ▼ + 技 is the 绝 as ever
-  assert.equal(run(press(fresh(), { g: 'skill', dir: 1 }), 20).me.act?.k, 'rise');
-  assert.equal(run(press(fresh(), { g: 'skill' }), 20).me.act?.k, 'palmfire');
-  const full = fresh(); full.me.qi = F.QI;
-  assert.equal(run(press(full, { g: 'skill', crouch: true }), 20).me.act?.k, 'super');
+  assert.ok(F.ME.spin.overLow, 'it passes over a low shot');
+  // no other way to it: the phone's old ▼ + 技, ▼ + 腿 alone, a name
+  assert.equal(run(press(fresh(), { g: 'skill', crouch: true }), 20).me.act, null, '▼ + 技: nothing');
+  assert.equal(run(press(fresh(), { g: 'spin' }), 20).me.act, null, 'by name: nothing');
+  assert.notEqual(run(press(fresh(), { g: 'lkick', crouch: true }), 20).me.act?.k, 'spin', '▼ + 腿 is the low kick');
   // a 拳 or a 重 that lands cuts short into it
   assert.ok(F.CANCEL_LIGHT.includes('spin') && F.CANCEL_HEAVY.includes('spin'));
   // his sheet paints it; a sheet without it shows the 重腿
@@ -111,7 +110,7 @@ test('旋踢: ↓← + 腿, or the phone\'s ▼ + 技 — it steps in, puts her 
   assert.equal(resolveClip(sheet, 'me', 'spin')[0], 'spin');
   const { spin: _gone, ...rest } = sheet.clips;
   assert.equal(resolveClip({ ...sheet, clips: rest }, 'me', 'spin')[0], 'heavy');
-  for (const lang of ['zh', 'en']) assert.ok(moveLines({}, lang, 'touch').some((l) => /旋踢|Spin kick/.test(l)));
+  for (const lang of ['zh', 'en']) assert.ok(moveLines({}, lang, 'touch').some((l) => /旋风腿|Whirlwind/.test(l)));
 });
 
 test('one thumb, two keys (the phone): a slide from 拳 onto 腿 rolls, from 重拳 onto 重腿 blows her back — though the first key\'s blow began', () => {

@@ -1,7 +1,8 @@
 // The ground (core.js v10; the 格斗 series' step 4, 2026-12-12 — review fighter-doufa.md § 4.3, Hanli: 「主线跟原著一样，分支可以
 // 加」): three main-line bouts the book wins by the place, each a key of the level's `stage`, off unless written there.
-//   - 北风 (腊八's 头一场, 第八回 ¶79): his 土墙 takes her fire, the smoke goes down the wind into her eyes, she coughs a half
-//     step back each time, and doubled over at the edge he walks in and pushes her off — the clean way, the only one;
+//   - 北风 (腊八's 头一场, 第八回 ¶79): his 掌心火 meets her fire (his 土墙 until 2026-12-21, gone with the classic Street Fighter
+//     hand), the smoke goes down the wind into her eyes, she coughs a half step back each time, and doubled over at the edge he
+//     walks in and pushes her off — the clean way, the only one;
 //   - 潭 (邹青松, 第五回): her 火遁 lands beside him and gathers its fire — down in the pond, a low 拳 puts it out;
 //   - 九宫 (老井, 第九回): his finger no guard stops — 禹步 back through it, and it breaks the willow behind him.
 // Locked here: each is the book's (its data and its words), each is played its way by the human-like hand and not by a lazy
@@ -29,8 +30,7 @@ const LAZY = {
   wall: (x) => (x.in.block ? null : { g: 'block', on: true }),
   idle: () => null,
   flick: (x) => (x.end ? null : { g: 'walk', dir: (x.t / 100 | 0) % 2 ? toward(x) : 0 }),
-  fa: (x) => (x.end ? null : { g: 'fa' }),
-  crouchFa: (x) => (x.end ? null : { g: 'fa', crouch: true }), // the 土墙 and nothing else: smoke, but no walk to the edge
+  fire: (x) => (x.end ? null : { g: 'light', motion: ['d', 'df', 'f'] }), // the 掌心火 and nothing else: smoke, but no walk to the edge
 };
 
 test('北风: the 腊八 first bout is the book\'s — before the final at 09-laba, the wind south, won by the push alone', () => {
@@ -45,13 +45,15 @@ test('北风: the 腊八 first bout is the book\'s — before the final at 09-la
   assert.match(L.ready.zh, /旗往南扯/);
 });
 
-test('北风: the hand plays it as the book does — the wall takes her fire, she coughs back to the edge, he pushes; lazy hands never', () => {
+test('北风: the hand plays it as the book does — his fire meets hers, she coughs back to the edge, he pushes; lazy hands never', () => {
   for (const seed of ['ground-1', 'ground-2', 'ground-3']) {
     const { run, s } = bout('laba-beifeng', bot, seed);
     assert.ok(run.won, `${seed}: won`);
     assert.equal(s.end.kind, 'out', `${seed}: by the push`);
     assert.equal(s.stars, 3);
-    assert.ok(s.tally.cough >= 6, `${seed}: ${s.tally.cough} coughs before the edge (the book's seventh)`);
+    // the book's seventh cough came of the 土墙 swallowing every fire; his 掌心火 (2026-12-21) meets one in two (its cooldown
+    // against hers) and the ones that reach her push her too — so fewer coughs before the edge, never none
+    assert.ok(s.tally.cough >= 2, `${seed}: ${s.tally.cough} coughs before the edge`);
   }
   // won any other way (her footing emptied): clumsy, never the book's three
   const s0 = F.newGame('x', 1, { levels: [level('laba-beifeng')] });

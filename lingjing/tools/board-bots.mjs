@@ -25,6 +25,10 @@ export const REACTION = 200;
 export const JITTER = 40;
 export const REFRACTORY = 120;
 export const STEP = 10;
+/** A press that is a motion first (格斗's ↓↘→ + 拳: `a.motion`, the stick's ways before the button) costs the hand this much
+    a stroke more before it lands — a practised thumb rolls a quarter circle in about 150 ms (2026-12-21, classic SF controls). */
+export const STROKE_MS = 50;
+const strokes = a => (Array.isArray(a?.motion) ? a.motion.length : 0) * STROKE_MS;
 export const LIMIT_MS = 240000;
 const GAMES = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../scripts/games');
 
@@ -56,7 +60,7 @@ function playSerial(mod, bot, { seed = 'bot-1', level = 1, deal, reaction = REAC
     if (!pending && t >= nextLook) {
       const a = bot(state, { lead: reaction, t });
       if (a && a.move != null) apply(a); // a stroke flows on
-      else if (a) pending = { a, at: t + Math.max(120, reaction + gauss(r) * jitter) };
+      else if (a) pending = { a, at: t + Math.max(120, reaction + gauss(r) * jitter) + strokes(a) };
       nextLook = Math.max(nextLook, t + step);
     }
     tick(step);
@@ -94,7 +98,7 @@ function playPiped(mod, bot, { seed = 'bot-1', level = 1, deal, reaction = REACT
       const a = bot(state, { lead: reaction, t, pending: queue.map(q => ({ a: q.a, in: q.at - t })) });
       if (a && a.move != null) apply(a);
       else if (a) {
-        const at = t + Math.max(120, reaction + gauss(r) * jitter);
+        const at = t + Math.max(120, reaction + gauss(r) * jitter) + strokes(a);
         send(a, at);
         nextLook = t + REFRACTORY;
       }

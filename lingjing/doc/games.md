@@ -296,7 +296,33 @@ the table tool is the job's (`~/.cache/linggen-tasks/lingjing-stage2/rest-table.
 - 每局限时 60 秒；时间到比较双方血条剩余比例，平手判对手胜。
 - 血条旁圆点记录胜局；局间重置血量与位置、保留气，并显示回合提示。
 - 最终胜负由局数决定；先失一局再获胜不能拿三星。
-- 小满的旋踢使用已绘制动作；触屏可下加技，拳腿或重拳重腿可滑动组合。
+- 小满的旋风腿使用已绘制的旋踢动作；拳腿或重拳重腿可滑动组合。
+
+**Controls — classic Street Fighter, the same in every bout (2026-12-21).** Hanli: 「操作, 组合键技能, 要从一致, 不是从筑基改.
+我们参考街霸的吗? 简单一些」 · 「就按照经典街霸做吧, 简单一点」 · 「不要加超必杀」 · 「保持和街霸一样」 · 「绝「两样」这个就不太好」 ·
+「小满的飞剑也去掉吧, 发火球这一个就好了」 · 「参考街霸的红人技能吧, 加一个升龙霸, 和旋风腿吧」 (and earlier: 「让用户搓技能, 不提供单键技能」).
+- **Keys**: W A S D move (A/D walk, W jump, S crouch); hold away from her to guard, down-away for a low guard. Four buttons:
+  **K 拳 · L 腿 · O 重拳 · ; 重腿**. Close + toward + 重拳/重腿 is a throw. Chains (K O, a light into a heavy) and a cancel into a
+  special stay. Arrows and Space are quiet aliases. Nothing else is a key.
+- **Specials — Ryu's three, by motion only** (`core.js` `read`, the one place; `SPECIALS`):
+
+  | Move | Motion | What it does | First given |
+  |---|---|---|---|
+  | 掌心火 | ↓↘→ + 拳 | his only shot; 重拳 throws a faster one (same weight) | 古六 (the 讲堂's 掐诀) |
+  | 升龙 | →↓↘ + 拳 | rising uppercut, beats a jump, open long if stood off (made from the 升勾) | the first bout |
+  | 旋风腿 | ↓↙← + 腿 | travels in and puts her down, passes over a low shot (made from the 旋踢) | the first bout |
+
+  A motion for a special the book has not given him is the plain button. No special has a key or a button of its own.
+- **Phone**: the round dial is the stick (it reads the same motions) and 拳 · 腿 · 重拳 · 重腿 in a diamond; the cue's button
+  (迎 the roll, 勾 the 重腿 at her rear foot) shows in the story's edge and palm. The first bout shows one line naming the first
+  special he has by its motion (once a save); the pause lists all.
+- **Kept, not Street Fighter's**: the run and back-step (double tap), the hop, K+L roll (迎), O+; blowback, the guard cancel (A+B in a
+  guard's stagger; his 气 stocks stay for it alone), throw breaks, and the book's quiet arts — 随风 · 禹步 · 入隙 (古七), 轻身 (古八, W
+  again in the air: the one control that still arrives with the book), the eyes (古九).
+- **Gone**: his 飞剑 · 符文 · the 五法 (冰锥 · 金刃 · 土墙) · 进退 · the 绝 「两样」 with 爆气 and 绝境, and the 技 · 法 · 符 · 剑 keys
+  and buttons. The foes keep every move of theirs (the 心魔's shadow 「两样」 too). Old levels naming the removed moves still load.
+  北风 (腊八's first bout) now makes its smoke of his 掌心火 meeting hers. tests/fighter-arts.test.mjs is the lock; the bouts the
+  weaker hand left short of a band test are listed, measured, in tests/fighter-sf-short.mjs (a retune is Hanli's call).
 
 Hanli 10-26: 「你发明的不太行, 用现有的应该都可以」 → 「街霸好做吗? 拳皇之类的」 → 「好, 先做秦雁那一场」 — the first bout, wm-yingjian (`yingjian-hook`); every person fight of the story since (v5, v6 below), 切磋 and
 the 秘境's 心魔.
@@ -305,28 +331,19 @@ the 秘境's 心魔.
   (fighters, bars, looks, faces, lines, numbers laid on the kit's); 祁长松, 斗法, a beast add a level.
 - **v2 (10-27)** — Hanli played it: 「基本的逻辑都有了, 需要美观和优化. 用wasd控制, ijkl等是招数 … 组合技什么的都加一下」, then
   「出招键可以右边一些, 变成okl;」; the coordinator picked KOF '97 for the feel (fast, pressing).
-- **Keys** (by `event.code`, any layout): W A S D — A/D walk (double-tap: dash in / back-step), W jump (a tap: a short hop), S crouch
-  (ducks her ice); held away from her, a guard (with S, a low guard). K 拳 · L 腿 (勾) · ; 火 (at her feet, cooldown) · O 迎 — a roll
-  in along her blade and out past her, untouchable a moment (A/D away + O: a roll back). Arrows and Space are quiet aliases.
-- **Combos**: K K L chains (hit-stun holds her, 「N 连」 counted, each blow a little lighter on her 稳); L cancels into a special or
-  the 绝; a jump-in L then K. Motions (≈320 ms buffer): **S D ;** 掌心火 (fireball) · **D S D L** 升勾 (rising hook).
-  **气**: three stocks, filled by blows given and taken; **绝** (one stock): O+; or K+L together (or S S then K+L) — 「两样」: cut-in with
-  his face, an earth wall up and a fire wave along the boards. Hers: 剑气三尺 (cut-in, a long low sweep that knocks him down).
+- **Keys and combos**: superseded — see **Controls** above (2026-12-21). Hers: 剑气三尺 (cut-in, a long low sweep that knocks him down).
 - **Story shape kept**: her 稳 bar; past ~24 moves, his back to an edge, her point at his throat → **迎** in the push (O, forward or
   any blow) takes him past her, she where he stood; the **palm** comes at once: glow, 「收了三分」 (cue 勾), strike at three tenths,
-  never lethal. L while she holds back, over the red oil → she skids off: **clean** (★3); after the palm landed → **clumsy** (★2/1);
-  a 绝 over the oil with its edge at her back takes her off too. Lost at 血 0 (dealt again). She never hits him while he is down.
+  never lethal. 重腿 (or any hooking heavy) while she holds back, over the red oil → she skids off: **clean** (★3); after the palm
+  landed → **clumsy** (★2/1). Lost at 血 0 (dealt again). She never hits him while he is down.
 - **Look**: procedural ink 皮影 with robes that swing, wide sleeves, boots, profile heads and hair; poses eased from one to the next
   (idle breathing, walk, hop, crouch, each blow's wind-up / strike / recovery, hit, knockdown, roll, dash). Hit-stop 65–140 ms, screen
   shake and a crowd that jumps on heavy blows, ink starbursts, the sword-qi trail, dust, the KO in slow motion with a vignette;
   parallax hills, banners 大比 · 沉鼎, the 气 stocks under each bar, plates for the names, a small incense and 第 N 招.
-- **Phone**: ◀ ▼ ▶ ▲ on the left; 迎 技 绝 / 挡 拳 腿 火 on the right (技: 掌心火; with ▶ or ▼ held, 升勾; 绝 lights with a stock).
-  Pause shows the move list (shell `note(lines)`, the veil's). Sound: sounds.json kit `fight` (bed: card).
+- **Phone**: superseded — see **Controls** above. Pause shows the move list (shell `note(lines)`, the veil's). Sound: sounds.json kit `fight` (bed: card).
 - **v3 (10-27)** — 「出招按键有点多 … 97那个就4个key?」 and 「人物正式画一下吧」. **Four buttons** as KOF '97: K A 轻拳 · L B 轻腿 ·
-  O C 重拳 · ; D 重腿; guard by holding back (low: S + back); K+L the roll (迎; back + K+L rolls back); O+; a blowback.
-  Motions + 拳 (K or O): S D 掌心火 (O: heavier, slower) · D S D 升勾 · S D S D the 绝 (one stock). Chains K K L, K O, jump-in ;
-  then K; a 重 cancels into the specials. Story finale: 迎 = the K+L roll; 勾 = **升勾** (D S D + 拳; a 重 in her held-back palm
-  hooks too). Phone: one round dial, eight ways (a diagonal presses two; 2026-10-31); 拳 腿 重拳 重腿 in a diamond; 技 (掌心火, ▶ + 技 升勾, 绝 while a stock is full); 拳+腿 together rolls.
+  O C 重拳 · ; D 重腿; guard by holding back (low: S + back); K+L the roll (迎; back + K+L rolls back); O+; a blowback. The
+  motions and the phone's buttons: superseded — see **Controls** above (2026-12-21).
 - **v4 (10-27) — painted frame by frame**, as KOF '97 is made: the rig 「像纸片人」 (joint circles, paper cut-outs) → every pose
   painted by hand; Hanli on 秦雁's 17-frame preview: 「很好」. tools/fighter-frames.py: a MASTER per fighter (秦雁 txt2img seed 2;
   沈小满 an edit of his v3 painting toward his guard, seed 1), then every frame a FLUX.2 klein EDIT with two references — the
@@ -340,12 +357,11 @@ the 秘境's 心魔.
   hit, knockdown/get-up, 掌心火, 升勾, the 绝, roll, dash, win, lose); hers by her moves (guard, walk, 点剑, 长刺, 冰, the edge's
   point, the palm's glow · hold · strike, block, hit, 剑气三尺, the slip off the oil, win, lose) — she never throws K/L/O/;.
   沈小满 68 frames (826 KB), 秦雁 57 (604 KB): ~1.4 MB for both, one webp sheet each (2048 px wide), figures ~430 px tall · preview: scripts/fighter-preview.html?dev=1&who=qinyan|xiaoman.
-- **Bot** (200 ms, chains, 技 and 绝 as the phone's buttons): wins 8/8 seeds in 41–65 s; 320 ms 8/8; masher, wall of blocks, idle lose.
+- **Bot** (200 ms, chains; since 2026-12-21 it rolls each special's motion through the same buffer, `motion` on a press): wins 8/8 seeds in 41–65 s; 320 ms 8/8; masher, wall of blocks, idle lose.
 - **v5 (10-31)** — the story's fights (Hanli 10-28: 「故事里的战斗可以用格斗」): every 古六 大比 bout a 格斗 board (design.md § 格斗 in
   the story), 何七 and 马小宝 painted (tools/fighter-frames.py, unarmed, 33 frames each on 秦雁's clips; 马小宝 lifts his bronze
-  mirror for the beam). **Spells**: I 飞剑 (a flying sword up, one loop over the stage on jieyin/flight.js's path, the 结印's blade and
-  trail, down on her where she stands; 6 s) · U 符文 (a talisman at her feet arms, then binds her if she still stands on it; 8 s) —
-  blockable, a ring each by his 气 and 剑 · 符 stacked by 技 on the phone; the 稳 taken pops as a number (spells, 掌心火, the 绝).
+  mirror for the beam). His **spells** (I 飞剑 · U 符文) are gone since 2026-12-21 (see **Controls**); a foe's 飞剑 and 符 stay. The
+  稳 taken pops as a number.
   **Level knobs**: `clumsyUnder` (a win under that share of 血 is clumsy), a move's tell line (`lines.foe_<move>`), `pierce` (a shot no
   guard stops), `ai.burst` (a chain that long and the foe breaks out), `ai.iceAt` (her shot's own range), `ai.feijian` (a foe's 飞剑),
   `jianqi.wave` (a 剑气 that runs along the boards), `look.clips` / `look.tint` (a foe on another fighter's sheet: 心魔).
@@ -364,8 +380,7 @@ the 秘境's 心魔.
   over each bar): blows stood off fill it, it refills after 0.7 s; full, **破防** — she strikes the opening (no 不踩人 for a broken
   guard). Her meter fills mainly from heavies and specials (a masher never breaks it). **Guard cancel**: in a guard's stagger, A+B
   or C+D with a stock. **Counter** (反击): a blow into a wind-up (hers: its last 160 ms), ×1.2 and longer stun, both ways. Specials stood off chip her 0.3 of
-  their 稳 (normals 0.15). **Power**: **爆气** (MAX: ◀ + 技 on the phone, A + J on the keys; a stock) — 10 s of ×1.25 blows, a gold
-  flame about him; the 绝 in it costs nothing more, lands ×1.5 and ends it. **绝境**: his 血 under a quarter, one 绝 with no stock.
+  their 稳 (normals 0.15). (爆气 and 绝境 were here; gone 2026-12-21 with the 绝.)
   **Feel**: her **knockdown and wake-up** (down 0.7–1 s, untouchable while down and 160 ms rising, a wake-up poke by `ai.wake`); the
   bout's call 「比武 … 开始！」 (`withIntro`, 1.3 s, the mount's; hands and her mind wait); KO: a white flash + the old slow-down.
   **Her mind** (each a level's knob, by her book): jumps in from past his reach (`ai.jump`), runs in and strikes, sweeps or throws
@@ -374,11 +389,10 @@ the 秘境's 心魔.
   何七 cautious, 卢方 low blades, 马小宝 keeps range and rolls, 祁长松 / 九层师兄 / 老井 read and anti-air, 邹青松 runs, 心魔 does it all.
   **Art**: no new painting — the robed sheets show her jump as a leaping thrust, her sweep laid from her own frames (sword up, then
   cut low), her rising cut (sword high), her throw on the palm strike, her fall on the slip (tipped), her roll a ghosted step back;
-  心魔 maps them onto 小满's own clips (`look.clips`). 小满's 灵气 shimmer is now a soft gold glow (pale on pale never showed); 爆气 adds a flickering rim.
-  **Keys/phone**: J is 技 on the keys (the phone's button); the pause list names run, low, sweep, throw, break, guard cancel, 爆气,
-  绝境. Hints rewritten short (≤ 20 words: guard, run, low, throw, 爆气; the pause lists all).
+  心魔 maps them onto 小满's own clips (`look.clips`). 小满's 灵气 shimmer is now a soft gold glow (pale on pale never showed).
+  The pause list names run, low, sweep, throw, break, guard cancel. Hints short (≤ 20 words; the pause lists all).
   **Bot** (v7): low-guards her sweep, stands to her jump-in, breaks her throws, runs in from far, throws a guard, sweeps her long
-  recovery, a low 腿 now and then, 爆气 at two stocks, guard-cancels a pressed guard. tests/fighter-kof.
+  recovery, a low 腿 now and then, guard-cancels a pressed guard. tests/fighter-kof.
 - **The realm pass, stage two (2026-12-10)** (Hanli: 「按照境界, 妖, 和技能等都对上 … 提高一点花样, 和可玩性」). The 23 levels in realm
   order, played by the bots (60 seeds each: the 200 ms human-like hand's wins, ★ and 血 left; a 320 ms hand's wins; masher, wall,
   idle; the table and its script: ~/.cache/linggen-tasks/lingjing-stage2/fighter-table-*). No level is a beast: the beasts and gods
@@ -399,13 +413,12 @@ the 秘境's 心魔.
     inverted): the bot is barely touched by the 大比's openers (何七, 卢方's slick, 马小宝), as the book has them. 筑·小's 老井 keeps
     less 血 than 九层师兄 but the 320 ms hand stands him more often (an outlast and a yield bout do not compare on one number).
   - **小满's hand grows with the book (built 2026-12-11).** `core.js` `ART_FROM` is the one table, move → the 回 whose book first
-    gives it him: the 飞剑 from the start (剑诀 is `from: null`), 掌心火 · the 绝 (「两样」) · the 符文 · the 技 button from 古六 (第六回:
-    the 讲堂's 掐诀, 喷嚏符, 秦雁's 「两样!」; 第四回 says 「没有剑，没有符」, 第五回's 踏马 paper burns in one use). A level says how far
+    gives it him (since 2026-12-21: the 掌心火 from 古六, the 讲堂's 掐诀; 升龙 and 旋风腿 from the first bout; 禹步 · 随风 · 入隙 古七,
+    轻身 古八, the eyes 古九 — the 飞剑, 符文, 绝 and 技 rows are gone with them). A level says how far
     the book has read for his hand, `me.book` (an ASCII tag of `READING`, the book's order: g6 = 古6, j2 = 今2); `armsAt` answers "is it on" for the input
-    (`read`, `superReady`), the mount (`padHtml` leaves the 符 and 技 buttons out; `moveLines` the moves) and the bot. A level with
-    no `me.book` has the whole hand. Four levels have less: 心魔 一重 · 二重, 邹青松 (古五) and 今线's 今2 bout (it reads before 古五):
-    fists, kicks, guard, jump, roll, the sweep and throw, the 飞剑. The 技 key does nothing there either (爆气, the 升勾 and 旋踢 on a
-    phone ride on it; the desk's motions for the hook and spin stay). tests/fighter-arts.test.mjs locks the table against the book
+    (`read`), the mount (`moveLines`) and the bot. A level with no `me.book` has the whole hand. Four levels have less: 心魔 一重 ·
+    二重, 邹青松 (古五) and 今线's 今2 bout (it reads before 古五): no 掌心火 — its motion is the plain 拳 there.
+    tests/fighter-arts.test.mjs locks the table against the book
     (`sealRealms`' 剑诀 and 午文), every level against its 回 in both directions, each route a move is pressed by, and the bot.
     Cost, 60 seeds, 200 ms hand 血 left / 320 ms hand wins: 心魔 一重 87 → 77 / 57 → 47, 二重 78 → 70 / 50 → 32 (its mind eased:
     think 620, react 400, block .12, punish .1, so the climb 47 · 32 · 32 · 27 … holds), 邹青松 43 → 48 / 56 → 57, 今线's 68 → 64;

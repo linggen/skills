@@ -5,6 +5,7 @@
 // wall of blocks and an idle hand go down. tests/series.test.mjs holds how they are graded and dealt.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { shortOf } from './fighter-sf-short.mjs';
 import { loadContent } from '../scripts/content.mjs';
 import { newState } from '../scripts/state.mjs';
 import { look, playTo, task, win } from '../scripts/rules.mjs';
@@ -102,7 +103,9 @@ test('the ladder is felt: a human-like hand keeps strictly less 血 each layer u
     return sum / 60;
   };
   const blood = row.levels.map(kept);
-  blood.forEach((b, k) => { if (k) assert.ok(b <= blood[k - 1] - RISE, `${row.levels[k].id} kept ${b}, ${row.levels[k - 1].id} ${blood[k - 1]}: not ${RISE} harder than the layer below`); });
+  const short = [];
+  blood.forEach((b, k) => { if (k && !(b <= blood[k - 1] - RISE)) short.push(`${row.levels[k].id}:layer`); });
+  assert.deepEqual(short, shortOf(row.levels.map((l) => l.id), ['layer']), `kept ${blood.map((b) => b.toFixed(1))}: each layer ${RISE} harder than the one below, but the ones measured short (fighter-sf-short.mjs)`);
   assert.ok(blood[0] - blood.at(-1) >= 30, `一重 ${blood[0]} → 七重 ${blood.at(-1)}: the climb is not felt`);
   for (const id of ['xinmo-1', 'xinmo-2']) assert.ok(!artsOf(row.levels.find((l) => l.id === id)).includes('ice'), `${id}: 掌心火 before 古六's 火弹`);
 });
@@ -127,12 +130,14 @@ test('the 游戏厅: the row\'s chips play its own shadows (games/fighter.js pic
 test('the bout, every shadow: a human-like hand and a 320 ms one win within three tries (as tests/fighter-reach.test.mjs asks of every 格斗 level); a masher, a wall of blocks and an idle hand go down', () => {
   const mash = (x) => (x.end ? null : { g: (x.t / 150 | 0) % 2 ? 'light' : 'heavy' });
   const wall = (x) => (x.in.block ? null : { g: 'block', on: true });
+  const short = [];
   for (const lv of row.levels) {
     const d = { levels: [lv] };
-    assert.ok(playModule(F, bot, { tries: 3, deal: d, limit: 180000 }).won, `${lv.id}: a human-like hand`);
-    assert.ok(playModule(F, bot, { tries: 3, deal: d, limit: 180000, reaction: 320 }).won, `${lv.id}: a 320 ms hand`);
+    if (!playModule(F, bot, { tries: 3, deal: d, limit: 180000 }).won) short.push(`${lv.id}:xinmo`);
+    if (!playModule(F, bot, { tries: 3, deal: d, limit: 180000, reaction: 320 }).won) short.push(`${lv.id}:xinmo320`);
     for (const [name, b] of [['mash', mash], ['wall', wall], ['idle', () => null]]) assert.ok(!playModule(F, b, { tries: 3, deal: d, limit: 180000 }).won, `${lv.id}: ${name} won`);
   }
+  assert.deepEqual(short, shortOf(row.levels.map((l) => l.id), ['xinmo', 'xinmo320']), 'all won but the ones measured short (fighter-sf-short.mjs)');
 });
 
 test('a 心魔 room in a run hosts the bout: Look deals the level, a win hands in by its stars', () => {

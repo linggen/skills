@@ -118,13 +118,16 @@ test('a hook on dry stone staggers her, never takes her off; she never strikes a
   assert.equal(s.foe.moves, moves, '不踩人');
   // the spell
   s = F.newGame('cd', 1, deal);
-  s = press(s, { g: 'special' });
+  s.foe.think = 1e9; s.foe.cd.ice = 1e9;
+  s = run(s, 1400);
+  s = press(s, { g: 'light', motion: ['d', 'df', 'f'] }); // ↓↘→ + 拳: the 掌心火
   s = run(s, 600);
-  assert.ok(s.me.cd > 0);
-  const shots = s.snd.fire;
-  s = press(s, { g: 'special' });
+  assert.ok(s.me.cdPf > 0);
+  const shots = s.snd.palmfire;
+  assert.ok(shots > 0);
+  s = press(s, { g: 'light', motion: ['d', 'df', 'f'] });
   s = run(s, 600);
-  assert.equal(s.snd.fire, shots, 'not again before its cooldown');
+  assert.equal(s.snd.palmfire, shots, 'not again before its cooldown');
 });
 
 test('both thumbs at once: walking holds while a blow is pressed; presses buffer through a move; the same hands, the same bout', () => {
@@ -199,29 +202,31 @@ test('a chain is made, not mashed: K K is two blows, she free a beat between; K 
   assert.equal(s.snd.palmfire ?? 0, 1, '掌心火 came out of the 重腿');
 });
 
-test('motions + 拳: S D 掌心火 (O the heavier one), D S D 升勾, S D S D the 绝; a plain 拳 is a 拳; the phone\'s 技 gives them', () => {
-  let s = hand(dummy('pf', 300), [down, up, fwd, stop, [{ g: 'light' }, 300]]);
+test('motions, Ryu\'s three (2026-12-21): ↓↘→ + 拳 掌心火 (重拳 the faster), →↓↘ + 拳 升龙, ↓↙← + 腿 旋风腿; a plain press is itself', () => {
+  let s = hand(dummy('pf', 300), [down, fwd, up, stop, [{ g: 'light' }, 300]]);
   assert.equal(s.snd.palmfire, 1);
-  assert.equal(s.me.act?.k === 'palmfire' || s.shots.some((x) => x.kind === 'palmfire') || (s.snd.palmfire === 1), true);
-  s = hand(dummy('pfh', 300), [down, up, fwd, stop, [{ g: 'hpunch' }, 350]]);
-  assert.ok(s.shots.some((x) => x.heavy) || (s.snd.palmfire === 1 && s.foe.bal < 100), 'O throws the heavier fire');
-  s = hand(dummy('rise'), [fwd, stop, down, up, fwd, [{ g: 'light' }, 300]]);
+  let h = hand(dummy('pfh', 300), [down, fwd, up, stop, [{ g: 'hpunch' }, 20]]);
+  assert.equal(h.me.act?.k, 'palmfireH', '重拳 throws the faster fire');
+  assert.ok(ME.palmfireH.speed > ME.palmfire.speed && ME.palmfireH.dmg === ME.palmfire.dmg, 'faster, the same weight');
+  s = hand(dummy('rise'), [fwd, stop, down, fwd, [{ g: 'light' }, 300]]);
   assert.equal(s.snd.rise, 1);
-  s = dummy('sup'); s.me.qi = 100;
-  s = hand(s, [down, up, fwd, stop, down, up, fwd, [{ g: 'light' }, 30]]);
-  assert.ok(s.cutin, 'S D S D + 拳 with a stock: the 绝');
+  const back = [{ g: 'walk', dir: -1 }, 30];
+  s = hand(dummy('spin', 200), [down, back, up, stop, [{ g: 'lkick' }, 20]]);
+  assert.equal(s.me.act?.k, 'spin', '↓↙← + 腿');
+  // the 绝's old motion (↓→↓→) with a stock is a plain special (its →↓→ reads as the 升龙, as in Street Fighter): no super
+  s = dummy('sup', 300); s.me.qi = 300;
+  s = hand(s, [down, fwd, up, stop, down, fwd, up, stop, [{ g: 'light' }, 30]]);
+  assert.ok(!s.cutin && ['palmfire', 'rise'].includes(s.me.act?.k) && s.me.qi === 300, `no 绝 (${s.me.act?.k})`);
   s = hand(dummy('plain'), [[{ g: 'light' }, 300]]);
   assert.equal(s.snd.palmfire ?? 0, 0);
-  s = hand(dummy('skill', 300), [[{ g: 'skill' }, 300]]);
-  assert.equal(s.snd.palmfire, 1);
-  s = hand(dummy('skill2'), [[{ g: 'walk', dir: 1 }, 20], [{ g: 'skill' }, 300]]);
-  assert.equal(s.snd.rise, 1);
-  s = dummy('skill3'); s.me.qi = 120;
-  s = hand(s, [[{ g: 'skill' }, 30]]);
-  assert.ok(s.cutin, 'with a stock full, 技 is the 绝');
+  for (const g of ['skill', 'special', 'super']) {
+    s = dummy(g, 300); s.me.qi = 300;
+    s = hand(s, [[{ g }, 300]]);
+    assert.ok(!s.me.act && !s.cutin && !(s.snd.palmfire > 0), `${g}: a name presses nothing`);
+  }
 });
 
-test('two buttons at once: K+L rolls (迎), O+; blows her back; 气 in three stocks, a 绝 costs one and cuts in', () => {
+test('two buttons at once: K+L rolls (迎), O+; blows her back; 气 in three stocks', () => {
   let s = dummy('roll', 80);
   const order = s.order;
   s = hand(s, [[{ g: 'light' }, 0], [{ g: 'lkick' }, 500]]);
@@ -233,17 +238,7 @@ test('two buttons at once: K+L rolls (迎), O+; blows her back; 气 in three sto
   assert.ok(s.foe.x - x0 > 120, `blown back ${s.foe.x - x0}`);
   s = dummy('qi');
   s = hand(s, [[{ g: 'light' }, 300]]);
-  assert.ok(s.me.qi > 0);
-  s.me.qi = 250;
-  s = press(s, { g: 'super' });
-  s = run(s, 30);
-  assert.ok(s.cutin && s.cutin.who === 'me', 'the cut-in');
-  assert.equal(s.me.qi, 150, 'one stock spent');
-  s = run(s, 2000);
-  assert.ok((s.snd.super ?? 0) >= 1, 'the fire wave landed');
-  s = dummy('none'); s.me.qi = 60;
-  s = hand(s, [[{ g: 'super' }, 300]]);
-  assert.equal(s.supers, 0, 'nothing without a stock');
+  assert.ok(s.me.qi > 0, 'his blows fill his 气 (a stock pays the guard cancel)');
   s = dummy('cap'); s.me.qi = 298;
   s = hand(s, [[{ g: 'light' }, 300]]);
   assert.equal(s.me.qi, 300, 'three stocks at most');
@@ -271,8 +266,8 @@ test('KOF\'s feet: a double tap runs in while held (v7: it stops when let go); a
 
 test('the move list names every move with its keys, for the pause veil', () => {
   const lines = F.moveLines(LEVEL, 'zh', 'desk');
-  for (const want of ['掌心火', 'S D + K/O', '升勾', 'D S D + K/O', 'S D S D', 'K O', 'K+L', 'O+;']) assert.ok(lines.some((l) => l.includes(want)), want);
-  assert.ok(F.moveLines(LEVEL, 'zh', 'touch').some((l) => l.includes('技')));
+  for (const want of ['掌心火', '↓↘→ + 拳', '升龙', '→↓↘ + 拳', '旋风腿', '↓↙← + 腿', 'K O', 'K+L', 'O+;']) assert.ok(lines.some((l) => l.includes(want)), want);
+  assert.ok(!F.moveLines(LEVEL, 'zh', 'touch').some((l) => /技|绝|符|飞剑/.test(l)), 'no one-key special on the phone either');
   // In English, every line English: the keys' words and the touch buttons' faces too (Hanli 11-02: 「不少UI上没有英文」).
   for (const kind of ['desk', 'touch']) for (const l of F.moveLines(LEVEL, 'en', kind)) assert.ok(!/[\u3400-\u9fff]/.test(l), `${kind}: ${l}`);
 });
@@ -402,49 +397,7 @@ test('秦雁 in the pools: 崖顶 and 后山崖顶 are 格斗 outlast bouts on t
 
 /* ── v4 (10-31): the 结印's spells in the fighter — I 飞剑 · U 符文, each its cooldown, its number ── */
 
-test('飞剑: I sends a flying sword that lands where she stands after its flight, shows the 稳 it took, and cools down', () => {
-  let s = dummy('feijian', 320, SWORDED);
-  const bal = s.foe.bal, M = s.R.me.feijian;
-  s = press(s, { g: 'feijian' });
-  s = run(s, M.startup + 20);
-  const sword = s.shots.find((x) => x.kind === 'feijian' && x.who === 'me');
-  assert.ok(sword, 'in the air');
-  assert.equal(sword.land - sword.at, M.fly);
-  s.foe.x -= 60; // she steps: it still finds her
-  s = run(s, M.fly);
-  assert.ok(s.foe.bal < bal, 'it lands');
-  const num = s.fx.find((f) => f.kind === 'num');
-  assert.equal(num.n, Math.round(bal - s.foe.bal), 'the number is the 稳 it took');
-  assert.ok(s.me.cdFj > 0, 'cooling');
-  const again = press(run(s, 600), { g: 'feijian' });
-  assert.ok(!run(again, 300).shots.some((x) => x.kind === 'feijian'), 'not again while it cools');
-  // a guard takes it as a chip
-  let g = dummy('feijian-guard', 320);
-  g = run(press(g, { g: 'feijian' }), M.startup + 20);
-  g.foe.act = { k: 'block', at: g.t, m: { startup: 0, active: 0, recover: 5000 } };
-  const b0 = g.foe.bal;
-  g = run(g, M.fly);
-  assert.ok(b0 - g.foe.bal < M.dmg * 0.5, 'stood off: a chip');
-});
-
-test('符文: U lays a talisman at her feet; it binds her if she still stands on it when it arms, and fizzles if she stepped off', () => {
-  const M = F.newGame('x', 1, deal).R.me.fuwen;
-  let s = dummy('fuwen', 160);
-  s = run(press(s, { g: 'fuwen' }), M.startup + 20);
-  assert.equal(s.runes.length, 1);
-  assert.ok(Math.abs(s.runes[0].x - s.foe.x) < 1, 'under her feet');
-  const bal = s.foe.bal;
-  s = run(s, M.arm);
-  assert.ok(s.runes[0].bound, 'bound');
-  assert.ok(s.foe.stun > s.t + M.bind / 2, 'held where she stands');
-  assert.ok(s.foe.bal < bal && s.fx.some((f) => f.kind === 'num'), 'a little 稳, its number');
-  let off = dummy('fuwen-off', 160);
-  off = run(press(off, { g: 'fuwen' }), M.startup + 20);
-  off.foe.x += M.r + 40;
-  off = run(off, M.arm);
-  assert.ok(off.runes[0].fizzled && !(off.foe.stun > off.t), 'stepped off: nothing');
-  assert.ok(off.me.cdFw > 0);
-});
+// His 飞剑 (I) and 符文 (U) are gone (2026-12-21: 「小满的飞剑也去掉吧, 发火球这一个就好了」); a foe's stay, below.
 
 test('a foe may cast the 飞剑 too (心魔): it comes down on him, and a guard stands it off', () => {
   const lv = { ...LEVEL, foe: { ...LEVEL.foe, rules: { ai: { feijian: 1, edge: false, palmOn: false } } } };
@@ -457,13 +410,9 @@ test('a foe may cast the 飞剑 too (心魔): it comes down on him, and a guard 
   assert.ok(hp - s.me.hp < s.R.foe.moves.feijian.dmg, 'guarded: a chip');
 });
 
-test('the spells are in the move list and the pad: I · U on the desk, 剑 · 符 on the phone', () => {
-  const desk = F.moveLines(SWORDED, 'zh', 'desk').join('\n'), touch = F.moveLines(SWORDED, 'zh', 'touch').join('\n');
-  assert.match(desk, /飞剑　I/); assert.match(desk, /符文　U/);
-  assert.match(touch, /飞剑　剑/); assert.match(touch, /符文　符/);
+test('the foes\' 飞剑 and 符 keep their sounds; his spell keys are gone from the pad', () => {
   const src = fs.readFileSync(new URL('../scripts/games/fighter.js', import.meta.url), 'utf8');
-  assert.match(src, /KeyI: 'feijian', KeyU: 'fuwen'/);
-  assert.match(src, /gf-spells/);
+  assert.doesNotMatch(src, /KeyI|KeyU|KeyJ|KeyH|gf-spells/);
   for (const e of ['feijian', 'rune', 'bind']) assert.ok(F.meta.sounds.includes(e), e);
   const snd = read('../scripts/games/kit/audio/sounds.json');
   for (const e of ['feijian', 'rune', 'bind']) assert.ok(snd.kits.fight.events[e], `sounds.json fight · ${e}`);
@@ -488,7 +437,7 @@ test('the round pad (touch): 8 ways by the thumb\'s angle, a diagonal two at onc
   assert.deepEqual(at(0, 200), ['right'], 'past the rim still counts');
   const src = fs.readFileSync(new URL('../scripts/games/fighter.js', import.meta.url), 'utf8');
   assert.match(src, /kind === 'touch' \? dial :/, 'the pad on touch only; the desk keeps its four buttons');
-  assert.match(src, /dataset\.v = '12'/); // 12 (2026-12-11): the 法 key, four spells two by two
+  assert.match(src, /dataset\.v = '13'/); // 13 (2026-12-21): classic Street Fighter — four buttons, no spell keys
   // 11-06 (the playbot at 375): the touch pad scales with a board narrower than it, every key inside.
   assert.match(src, /\.g-fighter\.is-touch \{ container-type: inline-size; \}/);
   assert.match(src, /@container \(max-width: 380px\)[^]*?--gfb: clamp\(34px, 12\.5cqi, 48px\)/);
@@ -549,7 +498,7 @@ test('K+L together too soon is one early press, not two: the second pair does no
   assert.ok(s.edge, 'she waits again: no 「她看出来了」');
 });
 
-test('the cue says the keys on the desk while its window is open; after 迎 the hook\'s keys point toward her; replayed literally, they win', () => {
+test('the cue says the keys on the desk while its window is open; after 迎 the hook\'s key (; 重腿); replayed literally, they win', () => {
   let s = atTheEdge('cue');
   assert.equal(cueText(s, 'zh'), '', 'the guard: no cue yet');
   s = until(s, (x) => x.edge?.phase === 'tell');
@@ -559,17 +508,15 @@ test('the cue says the keys on the desk while its window is open; after 迎 the 
   s = press(s, { g: 'light' }); s = press(s, { g: 'lkick' }); // K+L, as it says
   assert.equal(cueText(s, 'zh'), '', 'the window shut');
   s = until(s, (x) => x.palm?.phase === 'hold');
-  const text = cueText(s, 'zh');
-  assert.equal(text, '勾 A S A+K', 'she stands on his left now: A is toward her');
-  const [f] = text.split(' ').slice(1);
-  const dir = f === 'A' ? -1 : 1;
-  for (const d of [{ g: 'walk', dir }, { g: 'walk', dir: 0 }, { g: 'crouch', on: true }, { g: 'crouch', on: false }, { g: 'walk', dir }, { g: 'light' }]) { s = press(s, d); s = run(s, 30); }
+  // 勾 is the 重腿 at her rear foot (2026-12-21: no special by name; the 升勾 it was is the 升龙 now, a motion)
+  assert.equal(cueText(s, 'zh'), '勾 ;');
+  s = press(s, { g: 'heavy' }); // ;, as it says
   s = until(s, (x) => x.won, 4000);
   assert.equal(s.end.kind, 'out');
   // every fighter level with the cues carries the keys
   for (const g of REG.games.filter((r) => r.mechanic === '格斗')) for (const lv of g.levels ?? []) {
     if (lv.cues?.ying) assert.equal(lv.cues.ying.keys, 'K+L', lv.id);
-    if (lv.cues?.hook) assert.equal(lv.cues.hook.keys, '{f} S {f}+K', lv.id);
+    if (lv.cues?.hook) assert.equal(lv.cues.hook.keys, ';', lv.id);
   }
 });
 
@@ -577,7 +524,7 @@ test('a touch-only hand wins: it fights as a thumb does, and answers her point a
   // the human-like hand's buttons, but in her edge and her palm nothing of its own: one tap of the cue, a beat late
   const touch = (s) => {
     if (s.edge || s.palm) {
-      if (s.cue && s.t - s.cue.at >= 250 && !s.cueTapped?.includes(s.cue.at)) { s.cueTapped = [...(s.cueTapped ?? []), s.cue.at]; return { g: s.cue.k === 'ying' ? 'ying' : 'hook' }; }
+      if (s.cue && s.t - s.cue.at >= 250 && !s.cueTapped?.includes(s.cue.at)) { s.cueTapped = [...(s.cueTapped ?? []), s.cue.at]; return { g: s.cue.k === 'ying' ? 'ying' : 'heavy' }; } // the cue's button: 迎, or 勾 = 重腿
       if (s.in.block) return { g: 'block', on: false };
       return s.in.dir ? { g: 'walk', dir: 0 } : null;
     }
@@ -592,7 +539,7 @@ test('a touch-only hand wins: it fights as a thumb does, and answers her point a
   assert.ok(wins >= 3, `a touch-only hand won ${wins} of 4`);
   const src = fs.readFileSync(new URL('../scripts/games/fighter.js', import.meta.url), 'utf8');
   assert.match(src, /class="gf-cue" data-k="cue" hidden/, 'the cue\'s button, on touch, hidden until its window');
-  assert.match(src, /g: c === 'ying' \? 'ying' : 'hook'/);
+  assert.match(src, /g: c === 'ying' \? 'ying' : 'heavy'/, 'the cue presses 迎 or 重腿 — never a special');
 });
 
 /* 2026-11-03 (Hanli: 「手机上的游戏画面能再宽点, 两边目前黑的比较多」): on a phone on its side the field takes the screen's
@@ -679,7 +626,7 @@ test('看他的脚: his stamp over the grease, the 勾 cue shown, hooked — off
   s = until(s, (x) => x.palm?.phase === 'hold', 20000);
   assert.equal(s.cue?.k, 'hook', 'the 勾 cue is up');
   assert.match(cueText(s, 'zh'), /^勾 /, 'the desk names its keys');
-  s = press(s, { g: 'hook' }); // the phone's 勾
+  s = press(s, { g: 'heavy' }); // 勾: the 重腿 (the phone's cue button presses it)
   s = until(s, (x) => x.won, 6000);
   assert.equal(s.end.kind, 'out');
   assert.equal(s.grade, 'clean');
@@ -689,7 +636,7 @@ test('看他的脚: his stamp over the grease, the 勾 cue shown, hooked — off
 test('a touch-only hand wins 看他的脚: the stamp answered only by the cue\'s 勾 button', () => {
   const touch = (s) => {
     if (s.palm) {
-      if (s.cue && s.t - s.cue.at >= 200 && !s.cueTapped?.includes(s.cue.at)) { s.cueTapped = [...(s.cueTapped ?? []), s.cue.at]; return { g: 'hook' }; }
+      if (s.cue && s.t - s.cue.at >= 200 && !s.cueTapped?.includes(s.cue.at)) { s.cueTapped = [...(s.cueTapped ?? []), s.cue.at]; return { g: 'heavy' }; } // the cue's 勾: 重腿
       if (s.in.block) return { g: 'block', on: false };
       return s.in.dir ? { g: 'walk', dir: 0 } : null;
     }

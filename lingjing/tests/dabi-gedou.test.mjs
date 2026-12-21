@@ -64,8 +64,9 @@ test('pay and marks kept: the boards pay as the story\'s boards, 何七\'s marks
   c = { ...c, me: { ...c.me, hp: 30 }, foe: { ...c.foe, bal: 0 } };
   c = F.tick(c, 3000);
   assert.deepEqual([c.won, c.grade], [true, 'clumsy']);
-  assert.equal(L.moves.fuwen.zh, '喷嚏符', 'the 符文 is the sneezing charm');
-  assert.ok(L.lines.bind.zh.includes('嚏'));
+  // his 符文 — the sneezing charm — went with the classic Street Fighter hand (2026-12-21): no move, no line cued by it
+  assert.equal(L.moves?.fuwen, undefined);
+  assert.equal(L.lines?.bind, undefined);
 });
 
 test('each pair of one foe differs by its win: 秦雁\'s thirty moves stood, then the edge; 马小宝 winded, then six beams; the final stood, never won', () => {

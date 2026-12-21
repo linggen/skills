@@ -1,15 +1,18 @@
 // 格斗: 小满's hand grows with the book (the realm pass, stage two; Hanli 2026-12-10: 「剧情出现了的物品, 技能, 小游戏里也要出现」).
 // core.js ART_FROM is the one table (move → the 回 whose book first gives it him); a level says how far the book has read
-// (`me.book`). Locked here: the table against the book (火弹 · 绝 · 符 · 技 and the
-// 讲堂's 冰锥 · 金刃 · 土墙 (法) in 古六 as the 掐诀 gate; 2026-12-11, step 2 of the series: one new move a 回 after it — 禹步 · 随风 ·
-// 飞剑 · 禹步 · 随风 · 入隙 in 古七, 轻身 · 进退 in 古八, the eyes in 古九 — each in the 回 whose text first names it), every 格斗 level of the levels
-// table against it in BOTH directions (a move before its 回, and one a level is behind), every route a move can be pressed by,
-// the buttons and the move list, and the bot pressing only what he has. What each later move does: fighter-hand.test.mjs.
+// (`me.book`). Locked here: the table against the book (the 火弹 — his 掌心火 — in 古六 as the 掐诀 gate; one new move a 回
+// after it — 禹步 · 随风 · 入隙 in 古七, 轻身 in 古八, the eyes in 古九 — each in the 回 whose text first names it), every 格斗 level
+// of the levels table against it in BOTH directions (a move before its 回, and one a level is behind).
+// And THE CONTROLS LOCK (2026-12-21, Hanli: 「就按照经典街霸做吧, 简单一点」 · 「不要加超必杀」 · 「小满的飞剑也去掉吧, 发火球这一个就好了」 ·
+// 「参考街霸的红人技能吧, 加一个升龙霸, 和旋风腿吧」): the same classic Street Fighter hand from the first bout to the last — four
+// buttons, the stick, and Ryu's three specials (SPECIALS), each ONLY by its motion. No key, no button, no press by name makes
+// a special or anything of his removed set (飞剑 · 符文 · 五法 · 技 · 绝 · 爆气 · 进退), the bot throws its specials by the motion
+// too, and an old level that still names the removed moves loads and plays. What each later move does: fighter-hand.test.mjs.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import * as F from '../scripts/games/fighter.js';
-import { ART_FROM, QI, READING, armsAt, superReady } from '../scripts/games/fighter/core.js';
+import { ART_FROM, ME, MOVES, QI, READING, SPECIALS, armsAt } from '../scripts/games/fighter/core.js';
 import { bot } from '../scripts/games/bots/fighter.js';
 import { huiTable, huiTag, kitIdsOf } from '../scripts/arcade-catalog.js';
 import { readThings, readingOrder, realmScale, sealRealms, tablesOf, tupuContext } from '../scripts/tupu-catalog.js';
@@ -30,9 +33,11 @@ const LEVELS = new Map(reg.games.filter((g) => g.mechanic === '格斗' && !g.rep
 // a branch slot (levels.json `deal: series`: 心魔二重 · 四重's pages, step 4) has no level of its own — the shadows lane deals one
 const ROWS = file.levels.filter((r) => r.game === 'fighter' && r.deal !== 'series');
 const GATED = Object.entries(ART_FROM).filter(([, first]) => first != null).map(([art]) => art);
-/** The arts the 讲堂 (古六's 掐诀 gate) hands over, and the ones a later 回 teaches — each by the word the book names it with. */
-const LECTURE = ['fire', 'super', 'fuwen', 'skill', 'bingzhui', 'jinren', 'tuqiang', 'fa'];
-const TAUGHT = { feijian: '飞剑', yubu: '禹步', suifeng: '随风', ruxi: '入隙', qingshen: '轻身', jintui: '进退', yan: '眼睛是新的' };
+/** The arts the 讲堂 (古六's 掐诀 gate) hands over, the ones a later 回 teaches — each by the word the book names it with —
+    and the ones his from the first bout (升龙 · 旋风腿: the 升勾 and 旋踢 they were made from were never gated). */
+const LECTURE = ['fire'];
+const TAUGHT = { yubu: '禹步', suifeng: '随风', ruxi: '入隙', qingshen: '轻身', yan: '眼睛是新的' };
+const FIRST = ['rise', 'spin'];
 
 /** The realm a 回 opens in: the lowest realm of the levels-table rows the story places in it. */
 const realmOfTag = (tag) => file.levels.filter((r) => r.story?.hui && tagOfHui.get(r.story.hui) === tag).map((r) => r.realm).filter((p) => rank.has(p)).sort((a, b) => rank.get(a) - rank.get(b))[0];
@@ -63,11 +68,12 @@ test('the table: every row is the book\'s — 古六\'s from the 回 that hands 
     assert.equal(ART_FROM[art], tagOfHui.get(gate.story.hui), `${art}: first in the 回 of 古六's 讲堂`);
     assert.equal(realmOfTag(ART_FROM[art]), gate.realm, `${art}: the 回's realm is the gate's`);
   }
-  assert.deepEqual(Object.keys(ART_FROM).sort(), [...LECTURE, ...Object.keys(TAUGHT)].sort(), 'a new move takes a row here first');
+  assert.deepEqual(Object.keys(ART_FROM).sort(), [...LECTURE, ...Object.keys(TAUGHT), ...FIRST].sort(), 'a new move takes a row here first');
+  for (const art of FIRST) assert.equal(ART_FROM[art], null, `${art}: his from the first bout`);
   for (const first of Object.values(ART_FROM)) assert.ok(first == null || READING.includes(first), first);
 });
 
-test('each move after the 讲堂 is first the 回 whose text first names it (飞剑 · 禹步 · 随风 · 入隙 古七, 轻身 · 进退 古八, 眼睛 古九) — one a 回, never before', () => {
+test('each move after the 讲堂 is first the 回 whose text first names it (禹步 · 随风 · 入隙 古七, 轻身 古八, 眼睛 古九) — one a 回, never before', () => {
   const dir = new URL('../story/jiuding-lu/', import.meta.url);
   // the 古 line's 回 (小满's; the 今 line is another man's day — its 「轻身」 is not this one)
   const read = book.volumes.flatMap((v) => v.hui ?? []).filter((h) => h.file && tagOfHui.get(h.id)?.startsWith('g')).map((h) => [tagOfHui.get(h.id), fs.readFileSync(new URL(h.file, dir), 'utf8')]);
@@ -80,13 +86,13 @@ test('each move after the 讲堂 is first the 回 whose text first names it (飞
   for (const art of Object.keys(TAUGHT)) assert.ok(READING.indexOf(ART_FROM[art]) > lecture, `${art}: after the 讲堂`);
 });
 
-test('every 格斗 level of the table says how far the book has read, and offers exactly what the book has given by its 回 (古五\'s three: no 火 · 绝 · 符 · 技)', () => {
+test('every 格斗 level of the table says how far the book has read, and offers exactly what the book has given by its 回 (before 古六: no 掌心火)', () => {
   assert.equal(ROWS.length, 31); // 23, the 切磋 row's nine rungs for its three (step 3, 2026-12-11), 腊八's 北风 first bout (step 4, 2026-12-12), and 古二's 护住围脖 (the trimmed games, 2026-12-15)
   for (const row of ROWS) assert.ok(LEVELS.get(row.level)?.me?.book, `${row.id}: me.book`);
   assert.deepEqual(offenders(ROWS, armsOfRow), []);
   const bare = ROWS.filter((r) => LECTURE.some((a) => !armsOfRow(r)[a])).map((r) => r.level);
-  assert.deepEqual(bare, ['xinmo-1', 'xinmo-2', 'weibo-ma', 'zou-chase', 'jin-qiu-ge'], 'the levels before 古六 (今线\'s 今2 reads before 古五: fists and kicks only)');
-  for (const id of bare) assert.ok(!armsOfRow(ROWS.find((r) => r.level === id)).feijian, `${id}: no 飞剑 before 古七`);
+  assert.deepEqual(bare, ['xinmo-1', 'xinmo-2', 'weibo-ma', 'zou-chase', 'jin-qiu-ge'], 'the levels before 古六 (今线\'s 今2 reads before 古五): no 掌心火');
+  for (const id of bare) assert.ok(armsOfRow(ROWS.find((r) => r.level === id)).rise && armsOfRow(ROWS.find((r) => r.level === id)).spin, `${id}: 升龙 · 旋风腿 from the first bout`);
 });
 
 test('the lock bites: a level that offers a move ahead of its 回 (or holds one back) is named', () => {
@@ -96,108 +102,173 @@ test('the lock bites: a level that offers a move ahead of its 回 (or holds one 
   assert.ok(offenders(ROWS, lend('heqi', 'g5')).length === LECTURE.length, 'behind the book: held back what it has');
   assert.ok(offenders(ROWS, lend('jin-qiu-ge', 'g6')).length === LECTURE.length, '今线 (今2 reads before 古五): the 今 level too');
   assert.ok(offenders(ROWS, lend('xinmo-1', undefined)).length === GATED.length, 'no `book` at all is the whole hand: a row must say');
-  // one 回 at a time: 古六's 秦雁 lent 古七 has 古七's four a 回 early; 古七's lent 古六 holds them back; 古九's lent 古八 the eyes
-  assert.deepEqual(offenders(ROWS, lend('qinyan', 'g7')).sort(), ['fighter.qinyan:feijian', 'fighter.qinyan:ruxi', 'fighter.qinyan:suifeng', 'fighter.qinyan:yubu']);
-  assert.deepEqual(offenders(ROWS, lend('liuyun', 'g6')).sort(), ['fighter.liuyun:feijian', 'fighter.liuyun:ruxi', 'fighter.liuyun:suifeng', 'fighter.liuyun:yubu']);
-  assert.deepEqual(offenders(ROWS, lend('laba-jiuceng', 'g7')).sort(), ['fighter.laba-jiuceng:jintui', 'fighter.laba-jiuceng:qingshen']);
+  // one 回 at a time: 古六's 秦雁 lent 古七 has 古七's three a 回 early; 古七's lent 古六 holds them back; 古九's lent 古八 the eyes
+  assert.deepEqual(offenders(ROWS, lend('qinyan', 'g7')).sort(), ['fighter.qinyan:ruxi', 'fighter.qinyan:suifeng', 'fighter.qinyan:yubu']);
+  assert.deepEqual(offenders(ROWS, lend('liuyun', 'g6')).sort(), ['fighter.liuyun:ruxi', 'fighter.liuyun:suifeng', 'fighter.liuyun:yubu']);
+  assert.deepEqual(offenders(ROWS, lend('laba-jiuceng', 'g7')), ['fighter.laba-jiuceng:qingshen']);
   assert.deepEqual(offenders(ROWS, lend('laojing-hetan', 'g8')), ['fighter.laojing-hetan:yan']);
-  // a row dealt by its realm: 气·中 opens in 古六 — lent 古七, it has 古七's four early; 筑基 lent 古八, the eyes held back
+  // a row dealt by its realm: 气·中 opens in 古六 — lent 古七, it has 古七's three early; 筑基 lent 古八, the eyes held back
   assert.equal(tagOfRealm('qi-zhong'), 'g6');
-  assert.deepEqual(offenders(ROWS, lend('xinmo-3', 'g7')).sort(), ['fighter.xinmo-3:feijian', 'fighter.xinmo-3:ruxi', 'fighter.xinmo-3:suifeng', 'fighter.xinmo-3:yubu']);
+  assert.deepEqual(offenders(ROWS, lend('xinmo-3', 'g7')).sort(), ['fighter.xinmo-3:ruxi', 'fighter.xinmo-3:suifeng', 'fighter.xinmo-3:yubu']);
   assert.deepEqual(offenders(ROWS, lend('xinmo-6', 'g8')), ['fighter.xinmo-6:yan']);
 });
 
-/* ── the routes ── */
+/* ── THE CONTROLS LOCK (2026-12-21: classic Street Fighter — the same hand in every bout; Ryu's three, by motion only) ── */
 const level = (id, book) => { const l = structuredClone(LEVELS.get(id)); if (book !== undefined) l.me.book = book; return l; };
-const bout = (id, book) => { const s = F.newGame('arts', 1, { levels: [level(id, book)] }); s.me.qi = 3 * QI; s.foe.think = 1e9; s.foe.cd.ice = 1e9; s.foe.cd.feijian = 1e9; return s; };
+/** A bout a room apart, her hands still, his 气 full: a fresh one each time, so no motion is left over from before. */
+const bout = (id, book) => { const s = F.newGame('arts', 1, { levels: [level(id, book)] }); s.me.qi = 3 * QI; s.foe.think = 1e9; for (const k of Object.keys(s.foe.cd ?? {})) s.foe.cd[k] = 1e9; return run(s, 1400); };
 const run = (s, ms) => { for (let t = 0; t < ms; t += 10) s = F.tick(s, 10); return s; };
 const press = (s, d) => F.act(s, d).state;
-/** What he has done after `ms`: the 火 cooldowns, the 符 and 飞剑's, a 绝 thrown, the move his hand is in. */
-const did = (s) => ({ fire: s.me.cdPf > 0 || s.me.cd > 0, fuwen: s.me.cdFw > 0, feijian: s.me.cdFj > 0, supers: s.supers, act: s.me.act?.k ?? null });
+/** Every move he begins within `ms`, and every shot of his. */
+const moves = (s, ms) => {
+  const seen = [];
+  let last = null;
+  for (let t = 0; t < ms; t += 10) {
+    const a = s.me.act;
+    if (a && a.at !== last) { last = a.at; seen.push(a.k); }
+    for (const x of s.shots) if (x.who === 'me' && !seen.includes(`shot:${x.kind}`)) seen.push(`shot:${x.kind}`);
+    s = F.tick(s, 10);
+  }
+  return seen;
+};
+/** His removed hand (2026-12-21): never a move again, by any route. */
+const GONE = ['special', 'skill', 'super', 'max', 'fa', 'feijian', 'fuwen', 'bingzhui', 'jinren', 'tuqiang', 'jintui', 'hook'];
+const SPECIAL = new Set(Object.keys(SPECIALS));
+const FORBIDDEN = new Set([...GONE, ...SPECIAL]);
+/** The presses a hand may send (the mount's keys, buttons and dial; the bot's names). */
+const HAND = new Set(['walk', 'crouch', 'block', 'run', 'backstep', 'jump', 'jumpRelease', 'light', 'lkick', 'hpunch', 'heavy', 'ying', 'blow']);
+/* The dial's own map (fighter.js dialDirs), and the mount's sync: held ← → ↓ become walk and crouch. A way: '→' '↘' '↓' … */
+const WAY = { '→': [1, 0], '↘': [1, 1], '↓': [0, 1], '↙': [-1, 1], '←': [-1, 0], '↖': [-1, -1], '↑': [0, -1], '↗': [1, -1] };
+const thumb = (s, ways) => {
+  const sd = Math.sign(s.foe.x - s.me.x) || 1; // ways drawn facing her to the right, as a player thinks them
+  for (const w of [...ways, null]) {
+    const [x, y] = w ? WAY[w] : [0, 0];
+    const dirs = w ? F.dialDirs(x * sd * 60, y * 60) : F.dialDirs(0, 0);
+    const dir = (dirs.includes('right') ? 1 : 0) - (dirs.includes('left') ? 1 : 0);
+    if (dir !== s.in.dir) s = press(s, { g: 'walk', dir });
+    if (dirs.includes('crouch') !== s.in.crouch) s = press(s, { g: 'crouch', on: dirs.includes('crouch') });
+    s = F.tick(s, 30);
+  }
+  return s;
+};
 
-test('every route to a move that is off is closed, and the same press works in 古六 (a stock full, a foe a room away)', () => {
-  const routes = {
-    'skill (the phone\'s 技, J)': (s) => press(s, { g: 'skill' }),
-    'special (火)': (s) => press(s, { g: 'special' }),
-    'S D + 拳': (s) => press(press(press(press(s, { g: 'crouch', on: true }), { g: 'walk', dir: 1 }), { g: 'crouch', on: false }), { g: 'light' }),
-    'S D + 重拳': (s) => press(press(press(press(s, { g: 'crouch', on: true }), { g: 'walk', dir: 1 }), { g: 'crouch', on: false }), { g: 'hpunch' }),
-    'super': (s) => press(s, { g: 'super' }),
-    'S D S D + 拳 (the 绝\'s motion)': (s) => { for (const g of ['crouch', 'walk', 'crouch', 'walk']) s = press(s, g === 'crouch' ? { g, on: true } : { g, dir: 1 }); return press(press(s, { g: 'crouch', on: false }), { g: 'light' }); },
-    '符 (U)': (s) => press(s, { g: 'fuwen' }),
-  };
-  const fired = (d) => d.fire || d.fuwen || d.supers > 0 || ['palmfire', 'palmfireH', 'special', 'fuwen', 'super'].includes(d.act);
-  for (const [name, route] of Object.entries(routes)) {
-    for (const id of ['xinmo-1', 'xinmo-2', 'zou-chase']) {
-      const s = bout(id), d = did(run(route(s), 700));
-      assert.ok(!fired(d), `${id} · ${name}: ${JSON.stringify(d)}`);
+test('THE LOCK: no key, no button, no press by name makes a special or a removed move — from a still stick, in every 回', () => {
+  // the mount's whole hand: its key map and its buttons, desk and phone
+  const keys = new Set(Object.values(F.CODES));
+  for (const kind of ['desk', 'touch']) for (const m of F.padHtml(level('laojing-hetan'), 'zh', kind).matchAll(/data-k="([^"]+)"/g)) keys.add(m[1]);
+  assert.deepEqual([...keys].filter((k) => !['left', 'right', 'jump', 'crouch', 'light', 'lkick', 'hpunch', 'heavy', 'cue'].includes(k)), [], 'the four buttons, the stick, the cue — nothing else');
+  // the mount never sends a motion of its own (a motion is the bot's hand, rolled through the same walk and crouch)
+  const src = fs.readFileSync(new URL('../scripts/games/fighter.js', import.meta.url), 'utf8');
+  assert.doesNotMatch(src, /[{,]\s*motion\s*:/, 'fighter.js sends no `motion`');
+  for (const id of ['xinmo-2', 'heqi', 'laojing-hetan']) {
+    for (const g of [...keys, ...HAND, ...GONE, ...SPECIAL, 'roll', 'dash']) {
+      if (g === 'walk' || g === 'crouch' || g === 'block' || g === 'left' || g === 'right') continue;
+      const seen = moves(press(bout(id), { g }), 900);
+      assert.deepEqual(seen.filter((k) => FORBIDDEN.has(k) || (k.startsWith('shot:'))), [], `${id} · ${g}: ${seen}`);
     }
-    const d = did(run(route(bout('heqi')), 700));
-    assert.ok(fired(d), `古六 · ${name}: ${JSON.stringify(d)}`);
   }
-  // the 绝 by 绝境 and by 爆气 as well: the one gate, superReady (the mount's glow and hint read it too)
-  const low = bout('xinmo-2'); low.me.qi = 0; low.me.hp = 5;
-  assert.equal(superReady(low), false);
-  assert.equal(superReady(Object.assign(bout('heqi'), { me: { ...bout('heqi').me, qi: 0, hp: 5 } })), true, '绝境 in 古六');
 });
 
-test('the fists are there from the start, the 飞剑 from 古七; 爆气 and the 技 key do nothing before the 技 is his', () => {
-  assert.ok(!did(run(press(bout('xinmo-1'), { g: 'feijian' }), 700)).feijian, 'no 飞剑 before 古七');
-  assert.ok(did(run(press(bout('liuyun'), { g: 'feijian' }), 700)).feijian, '飞剑 in 古七');
-  assert.equal(did(run(press(bout('xinmo-1'), { g: 'light' }), 100)).act, 'light', 'a fist');
-  assert.ok(!(run(press(bout('xinmo-1'), { g: 'max' }), 400).me.max > 0), '爆气 rides on 技: not before 古六');
-  assert.ok(run(press(bout('heqi'), { g: 'max' }), 400).me.max > 0, '…and in 古六 it does');
+test('THE LOCK: each special comes only from its motion on the dial, and only once the book gives it', () => {
+  const by = (id, ways, g) => moves(press(thumb(bout(id), ways), { g }), 700)[0];
+  for (const id of ['heqi', 'laojing-hetan']) {
+    assert.equal(by(id, ['↓', '↘', '→'], 'light'), 'palmfire', `${id}: ↓↘→ + 拳 掌心火`);
+    assert.equal(by(id, ['↓', '↘', '→'], 'hpunch'), 'palmfireH', `${id}: ↓↘→ + 重拳 the faster one`);
+    assert.equal(by(id, ['→', '↓', '↘'], 'light'), 'rise', `${id}: →↓↘ + 拳 升龙`);
+    assert.equal(by(id, ['→', '↓', '↘'], 'hpunch'), 'rise', `${id}: →↓↘ + 重拳 升龙`);
+    assert.equal(by(id, ['↓', '↙', '←'], 'lkick'), 'spin', `${id}: ↓↙← + 腿 旋风腿`);
+    assert.equal(by(id, ['↓', '↙', '←'], 'heavy'), 'spin', `${id}: ↓↙← + 重腿 旋风腿`);
+    // the wrong button for the motion is the button
+    assert.equal(by(id, ['↓', '↘', '→'], 'lkick'), 'lkick', `${id}: ↓↘→ + 腿 is a 腿`);
+    assert.equal(by(id, ['↓', '↙', '←'], 'light'), 'light', `${id}: ↓↙← + 拳 is a 拳`);
+  }
+  // before 古六 the 掌心火's motion does nothing more than its button; 升龙 and 旋风腿 are his from the first bout
+  assert.equal(by('xinmo-2', ['↓', '↘', '→'], 'light'), 'light', 'xinmo-2: no 掌心火 before 古六 — the plain 拳');
+  assert.equal(by('xinmo-2', ['→', '↓', '↘'], 'light'), 'rise', 'xinmo-2: 升龙');
+  assert.equal(by('xinmo-2', ['↓', '↙', '←'], 'lkick'), 'spin', 'xinmo-2: 旋风腿');
 });
 
-/* ── the mount ── */
-test('the pad and the move list show only what he has: no 符 · 技 before 古六, no 剑 before 古七', () => {
-  for (const kind of ['desk', 'touch']) {
-    const early = F.padHtml(level('xinmo-2'), 'zh', kind), late = F.padHtml(level('heqi'), 'zh', kind);
-    assert.ok(!early.includes('data-k="feijian"') && early.includes('data-k="light"') && early.includes('data-k="heavy"'), `${kind}: the fists, no 剑`);
-    assert.ok(!late.includes('data-k="feijian"') && F.padHtml(level('liuyun'), 'zh', kind).includes('data-k="feijian"'), `${kind}: the 剑 from 古七`);
-    assert.ok(!early.includes('data-k="fuwen"') && !early.includes('data-k="skill"'), `${kind}: no 符, no 技`);
-    assert.ok(late.includes('data-k="fuwen"') && late.includes('data-k="skill"') && late.includes('data-k="fa"'), `${kind}: all in 古六, the 法 key too`);
-    assert.ok(!early.includes('data-k="fa"'), `${kind}: no 法 before 古六`);
-    // each later 回's move in the list from its 回 (liuyun 古七 · laba-jiuceng 古八 · laojing-hetan 古九), never before
-    for (const [id, has, not] of [['heqi', ['冰锥', '金刃', '土墙'], ['飞剑', '随风', '入隙']], ['liuyun', ['飞剑', '随风', '禹步', '入隙'], ['轻身', '进退']], ['laba-jiuceng', ['轻身', '进退'], ['眼睛']], ['laojing-hetan', ['眼睛'], []]]) {
-      const at = F.moveLines(level(id), 'zh', kind).join('\n');
-      for (const w of has) assert.ok(at.includes(w), `${kind} ${id}: ${w}`);
-      for (const w of not) assert.ok(!at.includes(w), `${kind} ${id}: no ${w} yet`);
+test('THE LOCK: his specials are exactly Ryu\'s three; no super, no 绝 of his, nothing of the removed hand in the rules or the list', () => {
+  assert.deepEqual(Object.keys(SPECIALS).sort(), ['palmfire', 'palmfireH', 'rise', 'spin']);
+  assert.deepEqual(Object.keys(ART_FROM).filter((a) => GONE.includes(a)), []);
+  assert.deepEqual(Object.keys(ME).filter((k) => GONE.includes(k) || k === 'last'), [], 'core ME: none of the removed moves');
+  assert.deepEqual(MOVES.map((m) => m.k).filter((k) => GONE.includes(k) || k === 'super'), []);
+  assert.equal(F.superReady, undefined, 'no super gate: there is no super');
+  // a full 气 and a last stand give him nothing new: no cut-in, no 绝
+  const s = bout('laojing-hetan'); s.me.hp = 5;
+  for (const g of ['light', 'hpunch', 'heavy', 'lkick']) {
+    const seen = moves(press(thumb(s, ['↓', '↘', '→', '↓', '↘', '→']), { g }), 900);
+    assert.ok(!seen.includes('super') && !(run(s, 10).supers > 0), `${g}: ${seen}`);
+  }
+  for (const kind of ['desk', 'touch']) for (const lang of ['zh', 'en']) {
+    const all = F.moveLines(level('laojing-hetan'), lang, kind).join('\n');
+    assert.doesNotMatch(all, lang === 'zh' ? /飞剑|符文|爆气|绝|土墙|冰锥|金刃|进退|技/ : /flying sword|talisman|MAX|super|earth wall|ice spike|metal blade/i, `${lang} ${kind}`);
+    for (const id of LEVELS.keys()) {
+      const h = LEVELS.get(id).hint?.[lang]?.[kind] ?? '';
+      assert.doesNotMatch(h, /爆气|MAX|\bJ\b|\bU\b|\bI\b|\bH\b|技|飞剑|符文|土墙/, `${id} ${lang} ${kind}: the hint names a key he has not: ${h}`);
     }
-    const lines = F.moveLines(level('xinmo-2'), 'zh', kind).join('\n'), all = F.moveLines(level('heqi'), 'zh', kind).join('\n');
-    for (const w of ['掌心火', '绝', '符', '爆气']) { assert.ok(!lines.includes(w), `${kind}: ${w}`); assert.ok(all.includes(w), `${kind}: ${w} in 古六`); }
-    assert.ok(!lines.includes('飞剑') && lines.includes('扫堂腿'), `${kind}: the sweep, no 飞剑`);
   }
-  assert.ok(!F.moveLines(level('xinmo-2'), 'zh', 'touch').join('\n').includes('升勾') && F.moveLines(level('xinmo-2'), 'zh', 'desk').join('\n').includes('升勾'), 'the hook: a motion on the desk, a 技 on the phone');
-  for (const id of ['xinmo-1', 'xinmo-2', 'zou-chase']) for (const kind of ['desk', 'touch']) for (const lang of ['zh', 'en']) {
-    const h = level(id).hint[lang][kind];
-    assert.ok(!/爆气|MAX|J\b|技/.test(h), `${id} ${lang} ${kind}: the hint names a button he has not: ${h}`);
-  }
+  const early = F.moveLines(level('xinmo-2'), 'zh', 'desk').join('\n'), late = F.moveLines(level('heqi'), 'zh', 'desk').join('\n');
+  for (const w of ['升龙', '旋风腿', '扫堂腿']) assert.ok(early.includes(w), `before 古六: ${w}`);
+  assert.ok(!early.includes('掌心火') && late.includes('掌心火') && late.includes('↓↘→'), '掌心火 from 古六, by its motion');
 });
 
-/* ── the bot ── */
-test('the bot presses only what he has: nothing of 火 · 绝 · 符 · 技 · 爆气 before 古六, and all of it after', () => {
-  const GATED_PRESS = new Set(['skill', 'super', 'fuwen', 'max', 'special']);
-  const played = (id) => {
-    const seen = new Set();
-    for (let i = 1; i <= 4; i++) {
-      let s = F.newGame(`bot-${i}`, 1, { levels: [level(id)] }), t = 0, pending = null;
+test('THE LOCK: the bot sends only the hand\'s presses — directions and the four buttons, a motion rolled before one — and its specials come out', () => {
+  for (const id of ['xinmo-2', 'xinmo-3', 'heqi', 'laba-jiuceng']) {
+    const sent = new Set(), made = new Set();
+    for (let i = 1; i <= 3; i++) {
+      let s = F.newGame(`bot-${i}`, 1, { levels: [level(id)] }), t = 0, pending = null, last = null;
       while (t < 120000 && s.live) {
-        if (pending && t >= pending.at) { seen.add(pending.a.g); s = F.act(s, pending.a).state ?? s; pending = null; }
-        else if (!pending) { const a = bot(s, { lead: 200, t }); if (a) pending = { a, at: t + 200 }; }
+        if (pending && t >= pending.at) {
+          const a = pending.a;
+          sent.add(a.g);
+          if (a.motion) assert.ok(['light', 'lkick', 'hpunch', 'heavy'].includes(a.g) && a.motion.every((w) => ['f', 'b', 'd', 'df', 'db'].includes(w)), `${id}: ${JSON.stringify(a)}`);
+          s = F.act(s, a).state ?? s; pending = null;
+        } else if (!pending) { const a = bot(s, { lead: 200, t }); if (a) pending = { a, at: t + 200 + (a.motion?.length ?? 0) * 50 }; }
+        const m = s.me.act; if (m && m.at !== last) { last = m.at; made.add(m.k); }
         s = F.tick(s, 10); t += 10;
       }
     }
-    return seen;
-  };
-  for (const id of ['xinmo-1', 'xinmo-2', 'zou-chase']) assert.deepEqual([...played(id)].filter((g) => GATED_PRESS.has(g)), [], id);
-  const late = played('xinmo-3');
-  for (const g of ['skill', 'fuwen']) assert.ok(late.has(g), `${g} in 古六 (xinmo-3)`);
+    assert.deepEqual([...sent].filter((g) => !HAND.has(g)), [], `${id}: the bot pressed ${[...sent]}`);
+    assert.deepEqual([...made].filter((k) => GONE.includes(k)), [], id);
+    assert.ok([...made].some((k) => SPECIAL.has(k)), `${id}: a special came out of a motion (${[...made]})`);
+    if (id === 'xinmo-2') assert.ok(!made.has('palmfire') && !made.has('palmfireH'), 'no 掌心火 before 古六');
+  }
 });
 
-test('every earth wall on the boards is the painting: the 绝\'s, his 土墙 and hers all go through earthWall (2026-12-21: 「有时是旧的几何图形」)', async () => {
-  const { readFileSync } = await import('node:fs');
-  const src = readFileSync(new URL('../scripts/games/fighter/draw.js', import.meta.url), 'utf8');
-  for (const k of ['wall', 'earth', 'foeWall']) assert.match(src, new RegExp(`if \\(s\\.${k}\\) earthWall\\(`), k);
+test('an old level that names the removed hand still loads and plays — its old buttons, moves and lines are ignored', () => {
+  const old = level('heqi');
+  old.me.buttons = { ...old.me.buttons, skill: { zh: '技', en: 'EX' }, super: { zh: '绝', en: 'SP' }, feijian: { zh: '剑', en: 'SW' }, fuwen: { zh: '符', en: 'TL' } };
+  old.me.rules = { ...(old.me.rules ?? {}), tuqiang: { cd: 9000 }, feijian: { dmg: 9 } };
+  old.moves = { ...(old.moves ?? {}), super: { zh: '两样', en: 'Two at Once' }, fuwen: { zh: '喷嚏符', en: 'Sneezing charm' }, rise: { zh: '升勾', en: 'Rising hook' } };
+  old.lines = { ...(old.lines ?? {}), super: { zh: '两样！', en: 'Two!' }, fireHop: { zh: '跳', en: 'hop' }, bind: { zh: '阿嚏', en: 'achoo' }, max: { zh: '气', en: 'qi' } };
+  const pad = F.padHtml(old, 'zh', 'touch');
+  assert.ok(!/data-k="(skill|super|feijian|fuwen|fa)"/.test(pad), 'no old button on the pad');
+  for (let i = 1; i <= 2; i++) {
+    let s = F.newGame(`old-${i}`, 1, { levels: [old] }), t = 0, last = null;
+    while (t < 90000 && s.live) {
+      if (t % 230 === 0) for (const g of ['skill', 'super', 'fuwen', 'feijian', 'fa', 'max']) s = press(s, { g });
+      if (t % 500 === 0) { const a = bot(s, { lead: 200, t }); if (a) s = F.act(s, a).state ?? s; }
+      const m = s.me.act; if (m && m.at !== last) { last = m.at; assert.ok(!GONE.includes(m.k), m.k); }
+      s = F.tick(s, 10); t += 10;
+    }
+    assert.ok(s.end, `old-${i}: the bout ends`);
+  }
+});
+
+/* ── the mount ── */
+test('the first-bout hint is one line, the first special he has, by its motion — never a key that is not there', () => {
+  for (const [id, w] of [['xinmo-1', '→↓↘'], ['heqi', '↓↘→']]) for (const lang of ['zh', 'en']) for (const kind of ['desk', 'touch']) {
+    const line = F.motionLine(level(id), lang, kind);
+    assert.ok(line.includes(w), `${id} ${lang}: ${line}`);
+    assert.ok(line.split(/\s+/).length <= 20 && !line.includes('\n'), line);
+  }
+});
+
+test('every earth wall on the boards is the painting: hers goes through earthWall; his 土墙 and the 绝\'s are gone (2026-12-21)', async () => {
+  const src = fs.readFileSync(new URL('../scripts/games/fighter/draw.js', import.meta.url), 'utf8');
+  assert.match(src, /if \(s\.foeWall\) earthWall\(/, 'foeWall');
+  for (const k of ['wall', 'earth']) assert.doesNotMatch(src, new RegExp(`(?<![\\w.])s\\.${k}\\b`), `s.${k}: his walls are gone`);
   const body = src.slice(src.indexOf('groundOver(ctx, s, calm);'), src.indexOf('for (const r of s.runes'));
   assert.doesNotMatch(body, /lineTo/, 'no wall drawn as a polygon beside earthWall');
 });

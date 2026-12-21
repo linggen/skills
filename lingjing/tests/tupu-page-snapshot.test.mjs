@@ -160,6 +160,8 @@ import { promisify } from 'node:util';
 // Captured again (all four views) at the story ladder's regrade (2026-12-16): eight 守墙关 · 撒豆布阵 levels back in the grade band they held before
 // the 野猪 swap (`difficulty` with `wall` / `dps` set so the human hand's wall left holds), the ladder re-read in the story's order with no slot
 // cut — compared hunk by hunk: only which level a 古 slot plays moved (the cards' 古N tags, the play links, the chips of the levels that changed place).
+// Captured again (游戏 only) at the classic Street Fighter hand (2026-12-21): compared hunk by hunk, only five 格斗 how-tos moved
+// (何七's 喷嚏符 line, 迎剑's and 秋's 勾 now the 重腿, 风掉头's 掌心火, 北风's fire meeting fire) — every other page byte-equal.
 const run = promisify(execFile);
 const TOOL = new URL('../tools/arcade-page.mjs', import.meta.url).pathname;
 // A visiting shop's play link moves the clock to the shop's next day (`&days=N`, arcade-board.js visitDays): N turns on today's

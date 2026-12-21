@@ -5,7 +5,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as F from '../scripts/games/fighter.js';
-import { ME, QI, INTRO_MS, WAKE_MS, withIntro, superReady } from '../scripts/games/fighter/core.js';
+import { ME, QI, INTRO_MS, WAKE_MS, withIntro } from '../scripts/games/fighter/core.js';
 import { bot } from '../scripts/games/bots/fighter.js';
 import { playOnce } from '../tools/board-bots.mjs';
 import { loadContent } from '../scripts/content.mjs';
@@ -176,33 +176,13 @@ test('a counter: a blow into the last beat of her wind-up lands heavier than the
 
 test('a special stood off still chips her (KOF\'s); a 拳 stood off barely', () => {
   let a = guardOf(apart(300), false);
-  a = run(press(a, { g: 'skill' }), 900);
+  a = run(press(a, { g: 'light', motion: ['d', 'df', 'f'] }), 900); // ↓↘→ + 拳: the 掌心火
   let b = guardOf(apart(130), false);
   b = run(press(b, { g: 'light' }), 200);
   assert.ok(100 - a.foe.bal > (100 - b.foe.bal) * 3, `${100 - a.foe.bal} vs ${100 - b.foe.bal}`);
 });
 
-test('爆气 (◀ + 技, a stock): his blows heavier a while; the 绝 in it costs nothing more and ends it; 绝境 once with his 血 low', () => {
-  let s = apart(130); s.me.qi = QI + 20;
-  s = press(s, { g: 'walk', dir: -1 }); s = press(s, { g: 'skill' }); s = run(s, 700);
-  assert.ok(s.me.max > s.t, 'MAX on');
-  assert.equal(s.me.qi, 20, 'a stock spent');
-  assert.ok(superReady(s), 'its 绝 is ready');
-  const hit = (max) => { let h = apart(130); if (max) h.me.max = 1e9; h = run(press(h, { g: 'light' }), 150); return 100 - h.foe.bal; };
-  assert.ok(hit(true) > hit(false) * 1.15);
-  s = press(s, { g: 'walk', dir: 0 }); s = press(s, { g: 'skill' }); s = run(s, 50);
-  assert.equal(s.cutin?.how, 'max', 'the 绝 in it');
-  assert.equal(s.me.max, 0, 'and it ends'); assert.equal(s.me.qi, 20, 'no stock more');
-  // no stock: ◀ + 技 is the 掌心火
-  let p = apart(300); p = run(press(press(p, { g: 'walk', dir: -1 }), { g: 'skill' }), 400);
-  assert.equal(p.snd.palmfire, 1);
-  // 绝境: no stock, his 血 low — one 绝, once
-  let l = apart(300); l.me.hp = 20;
-  assert.ok(superReady(l));
-  l = run(press(l, { g: 'skill' }), 50);
-  assert.equal(l.cutin?.how, 'last');
-  assert.equal(superReady(run(l, 3000)), false, 'once a bout');
-});
+// 爆气 and the 绝 (◀ + 技, 绝境) are gone (2026-12-21, classic Street Fighter: 「不要加超必杀」) — tests/fighter-arts.test.mjs locks it.
 
 test('the bout\'s call: under `intro` his presses wait and she stands; then both go', () => {
   let s = withIntro(F.newGame('intro', 1, { levels: [level('qinyan')] }));
