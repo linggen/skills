@@ -705,8 +705,8 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
     broken.taken = true;
     broken.after = after;
     if (voiceEnd !== null && voiceEnd > broken.at) broken.theyWentOnMs = voiceEnd - broken.at;
-    if (broken.rest) broken.timer = deps.setTimer(() => { decide(VERDICT.theirTurn); emit(); }, CAPTION_WAIT_MS);
-    else decide(VERDICT.theirTurn);
+    // Its caption decides, even for a reply the service stopped while it was being made (then her own echo or a "yes" asks her to go on).
+    broken.timer = deps.setTimer(() => { decide(VERDICT.theirTurn); emit(); }, CAPTION_WAIT_MS);
   }
 
   // What the turn that stopped her was, by its caption (decide).

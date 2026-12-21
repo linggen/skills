@@ -134,8 +134,7 @@ test('he goes on before it is decided: it was a turn, and the next one is his to
   t.starts(5500);
   assert.deepEqual(t.sent(), ['told after hers']);
   t.taken('answer');
-  t.caption('Yes. ');
-  t.caption('But why salt?');
+  t.caption('Yes. But why salt?'); // a reply cut while being made waits for its caption too: a turn
   t.reply('second', 'For the taste.', 2, 7000);
   assert.ok(t.heardFromNow().every(n => n >= 7000) && t.heardFromNow().length > 0);
 });

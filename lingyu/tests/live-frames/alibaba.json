@@ -1010,6 +1010,32 @@
     ["sent", []],
     ["plays", 5000, 5000, 5016]
    ]
+  },
+  {
+   "name": "her echo under the phone's bar in her opening, so the service's own cut stops her reply while it is being made, and takes her echo for a turn: its caption decides as for a pause, so she is told where her voice stopped and asked once to go on",
+   "steps": [
+    ["begins", "hers", "Bread needs flour and water. Then it needs salt and yeast. Then it rests. Then it is baked in a hot oven. Then it cools down."],
+    ["sound", 4, 1000],
+    ["mic", 0.0034, 1000],
+    ["mic", 0.037, 1000],
+    ["speaking", true],
+    ["sent", []],
+    ["done", "cancelled"],
+    ["starts", 1000],
+    ["speaking", false],
+    ["mic", 0.0034, 300],
+    ["taken", "hers"],
+    ["reply", "stray", "Yes, bread.", 1, 5000],
+    ["caption", "Bread needs flour."],
+    ["at", 10],
+    ["sent", ["response.cancel", "delete stray", "told", "response.create"]],
+    ["told", "Bread", "needs flour and water. Then it needs salt and yeast. Then it rests. Then it is baked in a hot oven. Then it cools down."],
+    ["reply", "on", "Bread needs flour and water.", 2, 6000],
+    ["plays", 6000, 6000, 6016],
+    ["at", 2500],
+    ["end"],
+    ["lines", ["ling: Bread…", "ling: Bread needs flour and water."]]
+   ]
   }
  ]
 }
