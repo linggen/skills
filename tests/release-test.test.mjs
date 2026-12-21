@@ -18,7 +18,7 @@ const APPS = fs.readdirSync(ROOT).filter(d => fs.existsSync(path.join(ROOT, d, '
 
 const KINDS = ['logic', 'journey'];
 const WHERE = ['host', 'vm', 'sim', 'pair'];
-const LANES = ['host-checks', 'playbot', 'first-install', 'upgrade'];
+const LANES = ['host-checks', 'playbot', 'first-install', 'upgrade', 'phone'];
 
 /** Every problem of one declaration, as text; [] when it is sound. */
 export function shapeErrors(decl, part) {
