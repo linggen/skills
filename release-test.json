@@ -1,0 +1,20 @@
+{
+  "part": "skills",
+  "_about": "The skills repo's own release tests (not one app's), run by the engine's scripts/gate/parts.sh (`just release-test --part skills`).",
+  "tests": [
+    {
+      "id": "repo",
+      "kind": "logic",
+      "run": "bash scripts/check.sh --repo",
+      "where": "host",
+      "timeout_s": 600
+    },
+    {
+      "id": "account-walk",
+      "kind": "journey",
+      "run": "[ -n \"$LING_BIN\" ] || { echo 'no ling binary: build target/release/ling in the engine or set GATE_LING_BIN'; exit 77; }; node scripts/account-walk.mjs \"$LING_BIN\"",
+      "where": "host",
+      "timeout_s": 1800
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "part": "apple-shifu",
+  "_about": "This app's release tests, run by the engine's scripts/gate/parts.sh (`just release-test --part apple-shifu`); the shape is read there. logic = scripts/check.sh --skill apple-shifu: tests/*.test.mjs, every tests/run-*.mjs and run-*.pl, tests/test_*.py.",
+  "tests": [
+    {
+      "id": "logic",
+      "kind": "logic",
+      "run": "bash ../scripts/check.sh --skill \"$PART\"",
+      "where": "host",
+      "timeout_s": 900
+    },
+    {
+      "id": "mac-screens",
+      "kind": "journey",
+      "run": null,
+      "where": "vm",
+      "timeout_s": 1800,
+      "gap": "no screen journey yet: the Mac pages (overview, clearables, system)"
+    },
+    {
+      "id": "phone-screens",
+      "kind": "journey",
+      "run": null,
+      "where": "sim",
+      "timeout_s": 1800,
+      "gap": "no simulator journey yet: the phone's Shifu screens and System tab"
+    }
+  ]
+}

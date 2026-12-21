@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 # Every check CI runs, runnable before a push: ./scripts/check.sh
+#   ./scripts/check.sh --repo          only the repo-wide tests (tests/*.test.mjs)
+#   ./scripts/check.sh --skill <name>  only that skill's tests — what its release-test.json runs
 # Repo-wide tests, each skill's node tests, run-*.mjs and run-*.pl runners, dj's Python tests.
 # Only *.test.mjs, run-*.{mjs,pl} and test_*.py run — helpers like health/tests/preview-server.mjs never do.
 # First: tools/check-clobber.mjs — the commits not yet on origin/main (CI: the pushed range) must not
@@ -33,10 +35,19 @@ step() {
   fi
 }
 
-step node tools/check-clobber.mjs
-step node --test ${par[@]+"${par[@]}"} tests/*.test.mjs
+only="" whole=1
+case "${1:-}" in
+  --repo) whole=0 ;;
+  --skill) [ -d "${2:-}/tests" ] || { echo "check: --skill needs a skill with a tests/ folder" >&2; exit 2; }; only="$2"; whole=0 ;;
+  "") ;;
+  *) echo "check: unknown argument $1 (--repo | --skill <name>)" >&2; exit 2 ;;
+esac
+
+[ "$whole" = 1 ] && step node tools/check-clobber.mjs
+[ -z "$only" ] && step node --test ${par[@]+"${par[@]}"} tests/*.test.mjs
 for dir in */tests; do
   skill=${dir%/tests}
+  [ "$whole" = 1 ] || [ "$skill" = "$only" ] || continue
   if compgen -G "$dir/*.test.mjs" >/dev/null; then
     step node --test ${par[@]+"${par[@]}"} "$dir"/*.test.mjs
   fi
