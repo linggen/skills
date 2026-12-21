@@ -543,25 +543,30 @@ function analyse(w) {
   return done({ ok: true, session: session.id, tries_left: left, part: asked, parts: parts.length, ...parts[asked - 1] }, first ? { tries: { ...tries, [session.id]: TRIES } } : {});
 }
 
-// What one answer to an analysis came to: `{ fatal }` (no usable finding), `{ finding, dropped }`.
+// What one answer to an analysis came to: `{ fatal }` (no usable finding), or `{ finding, dropped, unsaid }`: `unsaid`, the
+// quotations of the paragraph the student reads that are not real (core acceptSay; [] when every one is).
 function judgeAnswer(w, session) {
   const parsed = parseReply(w.args.reply);
   if (parsed.not_json) return { fatal: [{ path: 'reply', why: 'not_json' }] };
   const settlement = settlementOf(w, session);
   const accepted = acceptAnalysis(parsed.json, session, w.log, settlement);
   if (!accepted.finding) return { fatal: accepted.rejected };
-  // The paragraph the student reads may quote only what is real (core acceptSay): it is judged against the
-  // parts that were kept, and a quotation that is not real costs a try like any other bad answer.
-  // Whatever else the code dropped from this answer is listed with it, so one refusal says everything to fix.
+  // The paragraph may quote only what is real: it is judged against the parts that were KEPT, so a better of a part the
+  // code dropped is not one of this answer's.
   const unsaid = acceptSay(w.args.say, session, accepted.finding, w.log);
-  if (unsaid.length) return { fatal: unsaid.concat((accepted.rejected || []).filter(d => !isFreePath(d.path))) };
-  return { finding: accepted.finding, dropped: accepted.rejected || [] };
+  return { finding: accepted.finding, dropped: accepted.rejected || [], unsaid };
 }
 
 // THE PARTS OF AN ANSWER WHOSE LOSS COSTS NO TRY: the tips, and the settlement parts (core SETTLEMENT_PARTS). One of them dropped
 // is listed in the reply's `dropped` and the finding is written without it.
 const FREE_PARTS = Object.freeze(['tips', ...SETTLEMENT_PARTS]);
 const isFreePath = path => FREE_PARTS.some(part => path === part || path.startsWith(part + '.'));
+
+// What a refused answer lists: every quotation of the paragraph that is not real and what else the code dropped, so one
+// refusal says everything to fix. A dropped tip or settlement part is listed only beside a refused paragraph: alone it
+// is no fault, but a paragraph that quotes its better needs to know it is gone (a cascade that lost a real review twice,
+// 2026-12-21).
+const refusalOf = (judged, costly) => (judged.unsaid.length ? judged.unsaid.concat(judged.dropped) : costly);
 
 function finding(w) {
   const { args, log, tries, ctx } = w;
@@ -574,20 +579,25 @@ function finding(w) {
   const judged = judgeAnswer(w, session);
   const lastTry = left - 1 <= 0;
   const asNow = { ...tries, [session.id]: left - 1 };
-  // Nothing usable, or a weak point or word dropped with a try left: write NOTHING and say what failed.
+  // Nothing usable: write NOTHING and say what failed.
   if (judged.fatal) {
     return refusedMany(judged.fatal, lastTry ? { gave_up: true, tries_left: 0 } : { tries_left: left - 1 }, { tries: asNow });
   }
-  // A dropped TIP or settlement part is a small loss: it never costs a try and never makes a refusal; it is reported
+  // With a try left, a weak point or word dropped, or a paragraph quoting what is not real, is refused: nothing is written.
+  // A dropped TIP or settlement part alone is a small loss: it never costs a try and never makes a refusal; it is reported
   // under `dropped` of the reply that writes the finding.
   const costly = judged.dropped.filter(d => !isFreePath(d.path));
-  if (costly.length && !lastTry) return refusedMany(costly, { tries_left: left - 1 }, { tries: asNow });
+  if (!lastTry && (costly.length || judged.unsaid.length)) return refusedMany(refusalOf(judged, costly), { tries_left: left - 1 }, { tries: asNow });
+  // On the LAST try what holds up is written: the analysis without what was dropped and, when the paragraph quotes what is
+  // not real, the finding without its paragraph (`dropped` names it, so she tells the student in the chat). The student's
+  // review is never lost to the paragraph alone, and the page never shows a quotation that is not real.
+  const say = judged.unsaid.length ? '' : args.say.trim();
   const at = { device: ctx.device, now: ctx.now };
-  const record = make('finding', { ...judged.finding, say: args.say.trim() }, { ...at, id: ctx.newId('finding') });
+  const record = make('finding', { ...judged.finding, ...(say ? { say } : {}) }, { ...at, id: ctx.newId('finding') });
   const words = record.words.map(x => make('word', { language: session.language, text: x.text, meaning: x.meaning, from_session: session.id }, { ...at, id: ctx.newId('word') }));
   const rest = { ...tries };
   delete rest[session.id];
-  return done({ ok: true, finding: record.id, words: words.length, dropped: judged.dropped }, { records: [record].concat(words), tries: rest });
+  return done({ ok: true, finding: record.id, words: words.length, dropped: judged.dropped.concat(judged.unsaid) }, { records: [record].concat(words), tries: rest });
 }
 
 // "plan" is JSON text in one word. The core decides what a plan may be (make); this turns its

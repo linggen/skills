@@ -13,13 +13,14 @@
 // never counts toward a weak point, and a line that is a weak point's quote is not also a tip.
 //
 // Runs unchanged in node and JavaScriptCore: no `node:` import, no clock.
-import { MIN_QUOTES, showsCorrection, squashed, isKey, merge, isVerbatim, AIM_RESULTS, HOMEWORK_MARKS, WEAK_POINT_ANSWERS, CRITERION_LEVELS, MAX_HOMEWORK_ITEMS, MAX_SHORT_TEXT } from './records.mjs';
+import { MIN_QUOTES, showsCorrection, squashed, isKey, merge, isVerbatim, isHeardNothing, AIM_RESULTS, HOMEWORK_MARKS, WEAK_POINT_ANSWERS, CRITERION_LEVELS, MAX_HOMEWORK_ITEMS, MAX_SHORT_TEXT } from './records.mjs';
 import { scales, MAX_LEVEL_SPAN, isWrittenIn } from './scales.mjs';
 import { unsaidSpans } from './say.mjs';
 import { OTHER_KEY, isOtherKey, isHabit, kindsOf, declaredKind, quotesNeeded, quotesNeededByNature } from './weaknesses.mjs';
 
 const MAX_WORD_LENGTH = 40; // a "word" is a word or a short phrase, never a whole sentence
 const DRILL_MARK = '[drill]'; // a student line that answers a drill, not their own speech (isDrillAnswer)
+const NOT_HEARD_MARK = '[no words]'; // a student line the recogniser made up from its own context: no one said it (records.mjs isHeardNothing)
 const NOT_VERBATIM_MARK = '[transcribed]'; // a student line whose words a recogniser wrote that is not known to keep them as said (records.mjs isVerbatim)
 const KNOWN_QUOTES_SHOWN = 3;
 
@@ -287,7 +288,12 @@ function requestPieces(session, known, options) {
   // then is the rule about it said: a typed talk's request is as before.
   const repaired = l => l.who === 'student' && !isVerbatim(l);
   const drilled = (l, i) => l.who === 'student' && isDrillAnswer(session.lines, i);
-  const numbered = session.lines.map((l, i) => (i + 1) + '. ' + (l.who === 'student' ? 'STUDENT' : 'TEACHER') + (repaired(l) ? ' ' + NOT_VERBATIM_MARK : '') + (drilled(l, i) ? ' ' + DRILL_MARK : '') + ': ' + l.text);
+  // A line no one said keeps its number and shows no words (records.mjs isHeardNothing).
+  const numbered = session.lines.map((l, i) => (i + 1) + '. ' + (isHeardNothing(l) ? 'STUDENT ' + NOT_HEARD_MARK + ':'
+    : (l.who === 'student' ? 'STUDENT' : 'TEACHER') + (repaired(l) ? ' ' + NOT_VERBATIM_MARK : '') + (drilled(l, i) ? ' ' + DRILL_MARK : '') + ': ' + l.text));
+  const notHeardRule = session.lines.some(isHeardNothing)
+    ? ['- A line marked ' + NOT_HEARD_MARK + ' is a recording with no speech in it: nothing of it is the student\'s, so no quote, word or line number names it.']
+    : [];
   const drillRule = session.lines.some(drilled)
     ? ['- A line marked ' + DRILL_MARK + ' answers a drill (it gives back the teacher\'s own words): it is never the quote of a habit. It may be a quote of a mistake, a tip or a word.']
     : [];
@@ -317,10 +323,12 @@ function requestPieces(session, known, options) {
     '  the same few words again and again); better is a fuller or richer way to say the same. It needs at least ' + needs.habit + ' quotes, from different lines.',
     '  A sentence that is simply fine and shows no pattern is not a quote. A feeling (nervous, afraid) is not a weak point.',
     '- quotes: text is a STUDENT line, or one whole sentence of a STUDENT line, copied letter for letter, mistake and all.',
-    '  Copy the student\'s words exactly: do not correct, shorten or paraphrase them. Teacher lines are not quotes.',
+    '  Copy the student\'s words exactly: do not correct, shorten or paraphrase them. Keep their fillers and repeats too ("Uh,", "is is"):',
+    '  a sentence copied without them is not found. Teacher lines are not quotes.',
     '  better must differ from text in its words, not only in spacing, case or punctuation. session and line are only hints; the code finds the line itself. You may cite a known quote again.',
     ...verbatimRule,
     ...drillRule,
+    ...notHeardRule,
     '  Every weak point needs at least one quote from THIS session. A sentence is the evidence of one weak point only, and a line of the',
     '  other language than the talk is no evidence. Quotes of a habit must be different sentences.',
     '- tips: a list at the top of the answer, apart from weaknesses. A tip is a student sentence that is fine as said, but a more standard',
@@ -507,7 +515,7 @@ const quotesOfFinding = f => f.weaknesses.flatMap(w => w.quotes.map(q => ({ q, k
 // gate's alone, so a finding kept before it existed is still read as proven.
 function quoteIsReal({ q, key }, session) {
   const line = Number.isInteger(q.line) ? session.lines[q.line - 1] : undefined;
-  if (!line || line.who !== 'student' || !holds(line.text, String(q.text).trim())) return false;
+  if (!line || line.who !== 'student' || isHeardNothing(line) || !holds(line.text, String(q.text).trim())) return false;
   return !verbatimFault(line, key !== null && claimsAMistake(session.language, key));
 }
 
@@ -526,7 +534,7 @@ export function proofOf(finding, sessions) {
   const own = ownLinesOf(finding);
   const talk = sessions.get(finding.session);
   if (own.length && !talk) waits = true;
-  else if (own.some(({ line, who, text }) => !talk.lines[line - 1] || talk.lines[line - 1].who !== who || (text !== undefined && !holds(talk.lines[line - 1].text, text)))) return PROOF.unproven;
+  else if (own.some(({ line, who, text }) => !talk.lines[line - 1] || talk.lines[line - 1].who !== who || isHeardNothing(talk.lines[line - 1]) || (text !== undefined && !holds(talk.lines[line - 1].text, text)))) return PROOF.unproven;
   for (const quote of quotesOfFinding(finding)) {
     const session = sessions.get(quote.q.session);
     if (!session) waits = true;
@@ -559,7 +567,7 @@ function studentPlaces(text, sources, hint) {
   const places = [];
   sources.forEach((source, order) => {
     source.lines.forEach((line, i) => {
-      if (line.who !== 'student' || !holds(line.text, text)) return;
+      if (line.who !== 'student' || isHeardNothing(line) || !holds(line.text, text)) return;
       const score = (source.id === hint.session ? 2 : 0) + (i + 1 === hint.line ? 1 : 0);
       places.push({ source, line: i + 1, score, order });
     });
@@ -720,7 +728,7 @@ function checkWords(list, session, rejected) {
     const shaped = isObject(w) && isText(w.text) && w.text.trim().length <= MAX_WORD_LENGTH && isText(w.meaning) && Number.isInteger(w.line);
     if (!shaped) return rejected.push({ path, why: 'word_bad_shape' });
     const line = w.line >= 1 ? session.lines[w.line - 1] : undefined;
-    if (!line || !appearsIn(line.text, w.text)) return rejected.push({ path, why: 'word_not_in_line' });
+    if (!line || isHeardNothing(line) || !appearsIn(line.text, w.text)) return rejected.push({ path, why: 'word_not_in_line' });
     const same = w.text.trim().toLowerCase();
     if (seen.has(same)) return rejected.push({ path, why: 'word_duplicate' });
     seen.add(same);
@@ -748,7 +756,7 @@ export const SETTLEMENT_PARTS = Object.freeze(['aim_result', 'homework_given', '
 const isOneOf = (set, x) => typeof x === 'string' && Object.prototype.hasOwnProperty.call(set, x);
 const isLineNumber = x => Number.isInteger(x) && x >= 1;
 const lineOf = (session, n) => (isLineNumber(n) ? session.lines[n - 1] : undefined);
-const isLineBy = (session, n, who) => Boolean(lineOf(session, n)) && lineOf(session, n).who === who;
+const isLineBy = (session, n, who) => Boolean(lineOf(session, n)) && lineOf(session, n).who === who && !isHeardNothing(lineOf(session, n));
 const isShort = x => isText(x) && x.trim().length <= MAX_SHORT_TEXT;
 
 function checkAimResult(value, session, rejected) {
@@ -915,7 +923,7 @@ export function acceptAnalysis(json, session, records, settlement = null) {
 // `{path: 'say', why: 'say_quote_not_said', span}` for each that is not. `finding` is what acceptAnalysis kept.
 export function acceptSay(say, session, finding, records) {
   const sources = sourcesFor(session, merge([], records));
-  const heard = sources.flatMap(source => source.lines.filter(l => l.who === 'student').map(l => l.text));
+  const heard = sources.flatMap(source => source.lines.filter(l => l.who === 'student' && !isHeardNothing(l)).map(l => l.text));
   const corrections = finding.weaknesses.flatMap(w => w.quotes).concat(finding.tips || []).map(q => q.better);
   return unsaidSpans(typeof say === 'string' ? say : '', heard.concat(corrections)).map(span => ({ path: 'say', why: 'say_quote_not_said', span }));
 }

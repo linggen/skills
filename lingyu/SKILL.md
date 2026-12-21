@@ -123,7 +123,8 @@ tools:
       standard form, goes in the answer's top-level tips. The code checks every quote against what
       the student really said and refuses what it cannot find; a refusal lists the codes and
       tries_left, so fix those and call again. In your paragraph, put in quotation marks only a
-      sentence the student said or a better of this answer, or the answer is refused. The answer may
+      sentence the student said or a better of a part the code kept: with a try left the answer is
+      refused, on the last one the finding is written without the paragraph. The answer may
       also settle the lesson: aim_result (was its aim reached, with the student's line), homework_marks
       (open homework done or not, by the ids Analyse listed, with the student's line), homework_given (the
       work you set, with your line), mood_note, weak_point_answer (a slip or a gap, in the student's words) and

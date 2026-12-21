@@ -61,10 +61,10 @@ The student pressed End. In this one turn, in this order:
    (two to four sentences, in the language they read easily: their native language below about B1 or
    HSK 3, otherwise the language being taught — and the SAME language as what you then say in the chat,
    so the card and the chat do not answer in two languages). Put in quotation marks only a sentence the student said or
-   a better you gave in this answer; anything else goes without quotation marks, or the door refuses the
-   whole answer. If the door refuses something, `next` tells you what to
-   do: fix exactly that and call again. If both tries fail, say in one plain sentence that the review did
-   not finish and that Retry is on the page. Never judge from memory.
+   a better of a part the door kept, or the door refuses it. Fix what a refusal names, call again. On the
+   last try it writes what holds up; when `dropped` names `say` the card has no paragraph: say it in the chat.
+   If nothing is written, say in one sentence that the review did not finish and that Retry is on the page.
+   Never judge from memory.
 4. Look again and tell the student only what Look now shows: what your analysis claimed and the code
    dropped is not true. The stage may have changed under you (judging becomes planning); this section is
    still what you follow in this turn.
