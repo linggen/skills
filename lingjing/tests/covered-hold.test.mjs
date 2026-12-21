@@ -138,7 +138,7 @@ test('one hold, on the story page: after every draw, for every board in play, an
   assert.doesNotMatch(hold, /field\.boards/, '灵田\'s bug round is gone (bugs are one tap, 2026-12-15): no second board source joins the pass');
   assert.match(hold, /timedOf\(g\?\.mod, g\?\.state\) && \(covered \|\| !framed\.has\(id\)\)/);
   assert.match(PAGE, /const stageCovered = \(\) => popOpen\(\) \|\| overStage\(\);/);
-  assert.match(PAGE, /const overStage = \(\) => Boolean\(qianDrawn\) \|\| momentUp\(\) \|\| /);
+  assert.match(PAGE, /const overStage = \(\) => Boolean\(qianDrawn\) \|\| field\.popUp\(\) \|\| momentUp\(\) \|\| /);
   // the pure boards' clock (live-games.js) asks the same cover
   assert.match(PAGE, /wireLiveGames\(\{ boardFor, lang, paused: \(\) => stageCovered\(\) \|\| anyPaused\(\),/);
   assert.doesNotMatch(PAGE, /holdForPops|popPaused/, 'the popover-only hold is gone into it');
@@ -193,7 +193,7 @@ test('shell cover changes immediately recheck the timed board', () => {
 });
 
 test('a beast\'s 初见 and a card\'s reveal cover the stage: a board in time is held under them, once, through holdUnseen', () => {
-  assert.match(PAGE, /const overStage = \(\) => Boolean\(qianDrawn\) \|\| momentUp\(\) \|\| Boolean\(view\.appearing\) \|\| revealing \|\| Boolean\(window\.LinggenUI\?\.isCovered\(\)\);/);
+  assert.match(PAGE, /const overStage = \(\) => Boolean\(qianDrawn\) \|\| field\.popUp\(\) \|\| momentUp\(\) \|\| Boolean\(view\.appearing\) \|\| revealing \|\| Boolean\(window\.LinggenUI\?\.isCovered\(\)\);/);
   // each turns the hold at once, on and off — no wait for the next draw
   assert.match(fnOf('watchAppear'), /keep\(\{ appearing: c\.id \}\);\n\s+holdUnseen\(\);/);
   assert.match(PAGE, /async function endAppear[\s\S]*?keep\(\{ appearing: null \}\);\n\s+holdUnseen\(\);/);

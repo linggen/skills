@@ -386,7 +386,14 @@ export function nightHtml(ctx, lt, ui) {
   const her = ui.her ? `<div class="lt-nher"><img src="${esc(fieldArt(ctx, 'yinyue-face'))}" alt=""><p>${esc(ui.her)}</p></div>` : '';
   const sp = n.spring?.gain ? `<div class="lt-nspring"><span>${esc(w.spring2(n.spring.gain))}</span><span class="lt-bar"><i style="width:${Math.round(100 * lt.spring.fill / Math.max(1, lt.spring.cap))}%"></i></span></div>` : '';
   return `<div class="lt-night" role="dialog" aria-modal="true"><div class="lt-ncard">${closeX('zh', 'data-lt-night-go', w.close)}<h3>${esc(w.nightTitle)}</h3>${grew ? `<div class="lt-ngrew"><b>${esc(w.grew)}</b>${grew}</div>` : ''}<ul class="lt-nsays">${says}</ul>${sp}${her}`
-    + `<button type="button" class="lt-go" data-lt-night-go>${esc(w.nightGo)}</button></div></div>`;
+    + `<button type="button" class="lt-go" data-lt-night-go data-lt-night-field>${esc(w.nightGo)}</button></div></div>`;
+}
+
+/* The same card over the scene he is on (lingtian-page.js `nightPop`, lingjing.js fieldNightPop): nightHtml on a veil of its own.
+   Its ✕ and backdrop leave him where he was; its button (data-lt-night-field) opens the field. One card, drawn only by nightHtml. */
+export function nightPopHtml(ctx, lt, ui) {
+  const card = nightHtml(ctx, lt, { ...ui, night: true });
+  return card ? `<div class="lt-npop"><div class="lt" lang="${esc(ctx.lang)}">${card}</div></div>` : '';
 }
 
 /* The panel's whole page. The persistent bits (the 狰, the bug round) are laid in by the controller, never drawn here. */
