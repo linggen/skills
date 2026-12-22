@@ -122,3 +122,15 @@ test('a narrow fight hides the footer', () => {
   const phoneCss = read('../scripts/phone.css');
   assert.match(phoneCss, /body\.fighting \.slotfoot:not\(:has\(\.askbar:not\(\[hidden\]\)\)\) \{ display: none; \}/);
 });
+
+// Seen on iOS 26.5 (12-21): a picture at height 100 % took the whole card's height there and lay over the name and the words of every card.
+test('a phone card\'s picture is stretched in its own row, never sized by the card', () => {
+  const css = fs.readFileSync(new URL('../scripts/battle.css', import.meta.url), 'utf8');
+  const rule = /\.battle \.bhand > \.bcard \.bpic \{([^}]*)\}/.exec(css)?.[1] ?? '';
+  for (const part of [/grid-row: 1/, /height: auto/, /align-self: stretch/, /contain: size/]) assert.match(rule, part);
+});
+
+test('射鹿 on a phone on its side is held to the height of the page', () => {
+  const page = fs.readFileSync(new URL('../scripts/games/phone/index.html', import.meta.url), 'utf8');
+  assert.match(page, /html\[data-board=zhazhai\] #stage \.zhazhai-stage \{ width: min\(100%, calc\(\(100dvh - var\(--safe-b\)\) \* 16 \/ 9\)\)/);
+});

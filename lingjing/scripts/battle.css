@@ -695,10 +695,11 @@
      hid 青光's words): that row is never lower than the cost and the why together, a why of two lines too — the picture sized
      out of it (contain: size), the why's top margin the cost's height. */
   .battle .bhand > .bcard .bleaf, .battle .bhand > .bcard .bleaf:has(> .batk) { grid-template-rows: minmax(0, 1fr) min-content auto; padding: 5px 4px 17px; }
-  .battle .bhand > .bcard .bpic { grid-row: 1; grid-column: 1; }
+  /* The picture is its row, stretched: a height of 100 % was the whole card's on iOS 26 (12-21), and the picture lay under the words. */
+  .battle .bhand > .bcard .bpic { grid-row: 1; grid-column: 1; height: auto; align-self: stretch; contain: size; contain-intrinsic-height: 34px; }
   .battle .bhand > .bcard .btext { font-size: 10.5px; line-height: 1.25; margin-top: 2px; }
   .battle .bhand > .bcard .bleaf:has(> .bwhy) { grid-template-rows: minmax(min-content, 1fr) min-content auto; }
-  .battle .bhand > .bcard .bleaf:has(> .bwhy) > .bpic { contain: size; }
+  .battle .bhand > .bcard .bleaf:has(> .bwhy) > .bpic { contain-intrinsic-height: none; }
   .battle .bhand > .bcard .bwhy { font-size: 10px; position: relative; inset: auto; grid-row: 1; grid-column: 1; align-self: end; z-index: 2; margin: 22px -1px 0; padding: 1px 3px; line-height: 1.25; }
   /* A name is never cut (「一箭 · 偏左半寸」, the one name of nine characters, is three lines at 54 px): the card grows to hold it. */
   .battle .bhand > .bcard .bname { font-size: 12.5px; line-height: 1.15; margin-top: 3px; letter-spacing: 0; }

@@ -30,6 +30,9 @@
      under it): stood at the foot it measured only the room it already took, and kept the 320 px floor (sim 11-02, a
      252 pt field under half a screen of paper). From the top it takes the height; the controls still end at the thumb. */
   html[data-board=shoulu] #stage > * { margin-top: 0; }
+  /* 射鹿 (zhazhai.js) sizes its 16:9 picture by width: on a phone on its side its head and foot ran off the screen (12-21). Held
+     to the height too, as games/shell.css holds it on the Mac. */
+  html[data-board=zhazhai] #stage .zhazhai-stage { width: min(100%, calc((100dvh - var(--safe-b)) * 16 / 9)) !important; margin: 0 auto; }
   /* The page-drawn boards at the phone's own size (Hanli 11-02: 「游戏画面大小不太对, 没有铺满屏幕」): their sheets size them
      for a card in the Mac's story (a 240 px grid, a 340 px board), and this page is the whole screen. Each grows to the
      width, as far as the height its other rows leave (100dvh here is the webview, the band under it included) — and
