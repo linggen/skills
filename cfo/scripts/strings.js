@@ -657,7 +657,7 @@ const en = {
   // settings.html
   'set.title': 'CFO · Settings',
   'set.h1': 'CFO Settings',
-  'set.lead': 'Account, model and report preferences. Statement files stay on this Mac; the AI sees transactions, account numbers removed.',
+  'set.lead': 'Memory, rules and import preferences. Statement files stay on this Mac; the AI sees transactions, account numbers removed.',
   'set.loading': 'Loading…',
   'set.mem.title': 'Memory',
   'set.mem.desc': 'Goals and notes CFO remembers, scoped to CFO alone and recalled as you chat. Forget any anytime.',
@@ -1255,7 +1255,7 @@ const zh = {
   'imp.pdfNoRows': '没有找到交易行。PDF 可能是扫描件或格式特殊，试试导出 CSV。',
   'set.title': 'CFO · 设置',
   'set.h1': 'CFO 设置',
-  'set.lead': '账户、模型和报告偏好。账单文件留在这台 Mac 上，AI 会看到交易，账号会先去掉。',
+  'set.lead': '记忆、规则和导入偏好。账单文件留在这台 Mac 上，AI 会看到交易，账号会先去掉。',
   'set.loading': '加载中…',
   'set.mem.title': '记忆',
   'set.mem.desc': 'CFO 记住的目标和备注，只属于 CFO，聊天时自动调用。随时可以删除。',

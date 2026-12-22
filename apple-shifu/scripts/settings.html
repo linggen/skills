@@ -80,12 +80,6 @@
     border-radius: 12px;
     background: var(--surface);
   }
-  select {
-    flex: 1; padding: 8px 12px; border: 1px solid var(--border-strong);
-    border-radius: 8px; background: var(--bg); color: var(--text);
-    font-size: 13px; font-family: inherit; outline: none;
-  }
-  select:focus { border-color: var(--accent); }
 
   .field-card {
     border: 1px solid var(--border);
@@ -160,19 +154,6 @@
     transition: opacity .15s;
   }
   .save-status.visible { opacity: 1; }
-
-  /* Desktop pet toggle rows */
-  .grow { flex: 1; min-width: 0; }
-  .pet-row { display: flex; align-items: flex-start; gap: 12px; padding: 11px 2px; cursor: pointer; }
-  .pet-row + .pet-row { border-top: 1px solid var(--border); }
-  .pet-row.disabled { opacity: .4; cursor: not-allowed; }
-  .pet-check { width: 18px; height: 18px; border-radius: 5px; border: 1.5px solid var(--border);
-    background: var(--surface); flex: none; margin-top: 2px; position: relative; transition: background .12s, border-color .12s; }
-  .pet-row.on .pet-check { background: var(--accent); border-color: var(--accent); }
-  .pet-row.on .pet-check::after { content: ""; position: absolute; left: 5px; top: 1px; width: 4px; height: 9px;
-    border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
-  .acct-name { font-size: 14px; font-weight: 600; }
-  .acct-meta { font-size: 12px; color: var(--muted); margin-top: 3px; line-height: 1.5; }
 </style>
   <!-- Its engine calls ride the data channel, never plain HTTP (first, so
        every script below has it). -->
@@ -180,7 +161,6 @@
   <script type="module">
     // Settings speaks the person's language too: its English, put into it as it lands.
     import { loadLanguage, watchDom } from './strings.js';
-    import { mustRun } from './shifu-io.js';
     loadLanguage().then(() => watchDom());
   </script>
 </head>
@@ -188,20 +168,8 @@
   <div class="wrap">
     <header>
       <h1>Apple Shifu Settings</h1>
-      <p class="lead">Apple Shifu runs on DeepSeek by default — no key needed to start. Optionally bring your own model below, plus a Tavily key for web lookups.</p>
+      <p class="lead">Apple Shifu uses the model you chose in Linggen. Add a Tavily key for web lookups.</p>
     </header>
-
-    <div class="section">
-      <h2 class="section-title">Model</h2>
-      <p class="section-desc">The model Apple Shifu runs on. Defaults to the built-in Linggen Cloud model (<code>deepseek-flash</code>) — no key needed. This sets <strong>Apple Shifu's model only</strong> — never other apps or the engine-wide default. Manage providers and keys in the main Linggen app.</p>
-      <div class="field-card">
-        <div class="field-label">Apple Shifu runs on</div>
-        <div class="field-row">
-          <select id="model-select"></select>
-          <span id="model-status" class="save-status">Saved</span>
-        </div>
-      </div>
-    </div>
 
     <div class="section">
       <h2 class="section-title">Web Search</h2>
@@ -216,27 +184,6 @@
           <button id="tavily-toggle" class="icon-btn" type="button" aria-label="Toggle visibility" title="Show/hide">👁</button>
           <button id="tavily-save" class="save-btn" type="button" disabled>Save</button>
           <span id="tavily-status" class="save-status">Saved</span>
-        </div>
-      </div>
-    </div>
-
-    <div class="section">
-      <h2 class="section-title">Desktop pet</h2>
-      <p class="section-desc">Yinyue, your companion on screen. Drag her body to move her anywhere.</p>
-      <div class="field-card">
-        <div class="pet-row" id="pet-enabled-row" onclick="petToggleEnabled()">
-          <span class="pet-check"></span>
-          <div class="grow">
-            <div class="acct-name">Show Yinyue</div>
-            <div class="acct-meta">Your desktop companion. Turn off to hide her entirely.</div>
-          </div>
-        </div>
-        <div class="pet-row" id="pet-alwayson-row" onclick="petToggleAlways()">
-          <span class="pet-check"></span>
-          <div class="grow">
-            <div class="acct-name">Always on top</div>
-            <div class="acct-meta">Stay visible even when you switch to another app.</div>
-          </div>
         </div>
       </div>
     </div>
@@ -310,100 +257,7 @@
       }
     });
 
-    // ── Model (per-app default) — writes localStorage('apple-shifu:model'),
-    // read by doctor.js at session creation. Changes ONLY Apple Shifu, never
-    // the engine-wide default or other apps.
-    const modelSelect = document.getElementById("model-select");
-    const modelStatus = document.getElementById("model-status");
-    const APP_DEFAULT_MODEL = "deepseek-flash";
-    async function loadModel() {
-      let models = [];
-      try {
-        const r = await fetch("/api/models");
-        const data = await r.json();
-        models = Array.isArray(data) ? data : (data.models || []);
-      } catch { /* offline — still offer the default */ }
-      let current = ""; try { current = localStorage.getItem("apple-shifu:model") || ""; } catch {}
-      modelSelect.innerHTML = "";
-      const def = document.createElement("option");
-      def.value = ""; def.textContent = `App default (${APP_DEFAULT_MODEL})`;
-      modelSelect.appendChild(def);
-      for (const m of models) {
-        const id = m.id || m.model || m;
-        if (!id) continue;
-        const o = document.createElement("option");
-        o.value = id; o.textContent = m.provided_by ? `${id} — ${m.provided_by}` : id;
-        modelSelect.appendChild(o);
-      }
-      if (current && !Array.from(modelSelect.options).some((o) => o.value === current)) {
-        const o = document.createElement("option"); o.value = current; o.textContent = current;
-        modelSelect.appendChild(o);
-      }
-      modelSelect.value = current;
-    }
-    modelSelect.addEventListener("change", () => {
-      try {
-        if (modelSelect.value) localStorage.setItem("apple-shifu:model", modelSelect.value);
-        else localStorage.removeItem("apple-shifu:model");
-      } catch { /* ignore */ }
-      modelStatus.textContent = "Saved — applies to your next scan";
-      modelStatus.classList.add("visible");
-      setTimeout(() => modelStatus.classList.remove("visible"), 2600);
-    });
-
-    loadModel();
     loadTavily();
-
-    // ── Desktop pet ───────────────────────────────────────────────────────
-    // Two flag files the Tauri shell watches (applies changes within ~2s); the
-    // tray menu reads/writes the same files, so all surfaces stay in sync:
-    //   ~/.linggen/pet-disabled   present = Yinyue hidden entirely
-    //   ~/.linggen/pet-always-on  present = floats above other apps
-    // Inline onclick + global function declarations so handlers fire regardless
-    // of attach timing.
-    const runBash = async (command) => (await mustRun(command, { quiet: true })).stdout || "";
-    function petPaintRows() {
-      var e = document.getElementById("pet-enabled-row");
-      var a = document.getElementById("pet-alwayson-row");
-      if (!e || !a) return;
-      a.classList.toggle("disabled", !e.classList.contains("on"));
-    }
-    function petToggleEnabled() {
-      var r = document.getElementById("pet-enabled-row");
-      var on = !r.classList.contains("on");
-      r.classList.toggle("on", on);
-      petPaintRows();
-      // enabled = pet-disabled file ABSENT
-      runBash(on ? "rm -f $HOME/.linggen/pet-disabled" : "touch $HOME/.linggen/pet-disabled").catch(function () {});
-    }
-    function petToggleAlways() {
-      var r = document.getElementById("pet-alwayson-row");
-      if (r.classList.contains("disabled")) return;
-      var on = !r.classList.contains("on");
-      r.classList.toggle("on", on);
-      runBash(on ? "touch $HOME/.linggen/pet-always-on" : "rm -f $HOME/.linggen/pet-always-on").catch(function () {});
-    }
-    (async function petLoad() {
-      try {
-        var d = (await runBash("test -f $HOME/.linggen/pet-disabled && echo 1 || echo 0")).trim() === "1";
-        var a = (await runBash("test -f $HOME/.linggen/pet-always-on && echo 1 || echo 0")).trim() === "1";
-        document.getElementById("pet-enabled-row").classList.toggle("on", !d);
-        document.getElementById("pet-alwayson-row").classList.toggle("on", a);
-        petPaintRows();
-      } catch (_) {}
-    })();
-  </script>
-  <script>
-    // Embedded in the merged Linggen settings (?embed=1): hide the shared
-    // sections (Model, Desktop pet) — they appear once at the top of the
-    // Linggen settings. The gear in a browser tab (doctor.js) shows them.
-    if (new URLSearchParams(location.search).get('embed') === '1') {
-      var SHARED = ['model', 'desktop pet'];
-      document.querySelectorAll('.section').forEach(function (sec) {
-        var t = (sec.querySelector('.section-title, h2') || {}).textContent || '';
-        if (SHARED.indexOf(t.trim().toLowerCase()) !== -1) sec.style.display = 'none';
-      });
-    }
   </script>
 </body>
 </html>
