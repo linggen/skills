@@ -3,7 +3,7 @@
 // model wrote, so a card can't show a number the rules didn't return.
 
 import { spiritStones } from './spirit-stones.js';
-import { worldPath } from './rules.js';
+import { worldDir, worldPath } from './rules.js';
 import { WORDS as BATTLE_WORDS, boutWords, cardFaceHtml, challengeHtml, wayLabel } from './battle-card.js';
 import { GRADE_WORDS } from './fightodds.js';
 import { wayLine } from './wayline.js';
@@ -599,7 +599,7 @@ export function tamesLine(i, ctx) {
 function item(card, ctx) {
   const ids = card.ids ?? [card.id];
   const known = new Map((ctx.look.place?.shelf || []).map((i) => [i.id, i]));
-  const world = ctx.content.dir ?? ctx.look.world.dir;
+  const world = worldDir(ctx.look);
   const cells = ids.map((id) => {
     const i = known.get(id) ?? { id, name: id, kind: '', buy: null, sell: null, held: (ctx.look.bag || []).find((b) => b.id === id)?.n ?? 0 };
     const held = i.held ? `<span class="chip">${esc(ctx.words.inBag)} ×${i.held}</span>` : '';
@@ -1777,7 +1777,7 @@ function people(card, ctx) {
   const ps = (ctx.look?.scene?.people ?? []).filter((p) => namedNow(p, ctx));
   if (!ps.length) return '';
   // A portrait where the 图鉴 has a good one; else a clean name card.
-  const face = (p) => (p.art ? `<img src="${esc(worldPath(ctx.look.world?.dir ?? 'worlds/jiuding', p.art))}" alt="${esc(p.name)}">` : `<span class="namecard" aria-hidden="true"><b>${esc(p.name)}</b></span>`);
+  const face = (p) => (p.art ? `<img src="${esc(worldPath(worldDir(ctx.look), p.art))}" alt="${esc(p.name)}">` : `<span class="namecard" aria-hidden="true"><b>${esc(p.name)}</b></span>`);
   // One with a 图鉴 entry opens it full size on a tap (the scene's first-meet card
   // no longer stands in the middle of the stage — the header is where they are met).
   const open = (p) => (ctx.codex?.get?.(p.id) ? ` data-codex-big="${esc(p.id)}" role="button" tabindex="0"` : '');
@@ -1932,7 +1932,7 @@ export function lookHtml(scene, busy, w, { beckon = false } = {}) {
 function codexCard(card, ctx, first = false) {
   const entry = ctx.codex?.get?.(card.id);
   if (!entry) return '';
-  const dir = ctx.look?.world?.made ? `worlds/${ctx.look.world.base}` : ctx.look?.world?.dir ?? 'worlds/jiuding';
+  const dir = worldDir(ctx.look);
   const opts = { src: (f) => worldPath(dir, f), lang: ctx.lang ?? 'zh', first };
   // With the scene card under it, the card is made small so the choices stay on
   // screen (his, 2026-09-29); a tap opens it full size.

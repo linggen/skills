@@ -64,9 +64,14 @@ export async function runtimeState() {
   return res?.ok ? res.json().catch(() => null) : null;
 }
 
+/// The folder a world's pictures and tables are in, off Look's `world` (`{ world: … }`): a made world is its base's files
+/// with a few of its own laid over, so its cards, people and things are its BASE's. The one place that says so — what is
+/// a made world's own (its map, a creature it brought) names its folder itself (`world.dir`, a creature's `dir`).
+export const worldDir = (look) => (look?.world?.made ? `worlds/${look.world.base}` : look?.world?.dir ?? 'worlds/jiuding');
+
 /// A world's folder, relative to the page: art and content live there.
-/// `dir` is what Look's `world.dir` says — `worlds/<id>` for a shipped
-/// world, `data/worlds/<id>` for one the player made.
+/// `dir`: worldDir's answer, or Look's `world.dir` for a made world's own files
+/// (`data/worlds/<id>`).
 export const worldPath = (dir, file) => `../${dir.split('/').map(encodeURIComponent).join('/')}/${file}`;
 
 /// A world's content file, read straight off the skill folder the engine

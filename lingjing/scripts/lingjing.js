@@ -11,7 +11,7 @@ import { createSession, listSkillSessions, pickResumable, fetchCloud, syncCloud,
 // And a namespace: a name the served /shared/api.js doesn't export yet
 // (`engineUiUrl`) must not fail the whole page.
 import * as sharedApi from '/shared/api.js';
-import { verb, content, SCRATCH, worldPath, LookFailed, newerSave, runtimeState, runtimeWord } from './rules.js';
+import { verb, content, SCRATCH, worldDir, worldPath, LookFailed, newerSave, runtimeState, runtimeWord } from './rules.js';
 import { charsOf, createTracker, trackSender } from './track.js';
 import { arcadeGameOf, arcadeRow, arcadeRowOf, arcadeTitle, isArcadeBoard, withArcade } from './arcade-board.js';
 import { dealtNothing, nothingBoard } from './games/mount.js';
@@ -468,7 +468,7 @@ function cardPins() {
   if (pinsMemo.key !== key) pinsMemo = { key, pins: authored?.cards ? pinsOf({ cards: authored.cards, mijing: authored.mijing }) : {} };
   return pinsMemo.pins;
 }
-const artBase = () => `../worlds/${look?.world?.id ?? 'jiuding'}/`;
+const artBase = () => worldPath(worldDir(look), '');
 /// One clock for the page: 14:05, in the game's language.
 const clock = (iso) => (iso ? clockOf(new Date(iso), lang()) : '');
 
@@ -515,7 +515,7 @@ async function loadInkGeo(world, shapes) {
 /// has arrived, and a board in play is never dealt again for it.
 async function loadContent(world, force = false) {
   if (!force && authored?.world === world.id) return;
-  const baseDir = world.made ? `worlds/${world.base}` : world.dir;
+  const baseDir = worldDir({ world });
   const [creatures, hexagrams, roots, terms, cards] = await Promise.all(
     ['creatures.json', 'hexagrams.json', 'traits.json', 'dictionary.json', 'cards.json'].map((f) => content(baseDir, f)),
   );
@@ -1752,7 +1752,7 @@ function herTokenHtml() {
   const c = look?.companion;
   if (!c?.joined || c.away) return '';
   const w = words(), e = codexNow()?.get?.(`${c.id}-fox`) ?? codexNow()?.get?.(c.id);
-  const dir = look.world?.made ? `worlds/${look.world.base}` : look.world?.dir ?? 'worlds/jiuding';
+  const dir = worldDir(look);
   const pic = e?.image ? `<img src="${esc(worldPath(dir, e.image))}" alt="">` : '';
   const label = c.asleep ? w.herAsleep : c.name;
   return `<button class="yytoken${c.asleep ? ' sleep' : ''}${herBub ? ' saying' : ''}" data-ask-her title="${esc(w.askHer.replace('{name}', c.name))}">${pic}<span>${esc(label)}</span></button>`;
@@ -1786,7 +1786,7 @@ let missingBackdrop = null; // the painting the stage waits for: asked for and n
 let backdropTimer = null; // a still stage draws nothing: this one asks again when the pause is over
 let askingBackdrop = null; // the stage's key while its painting is being asked for (a redraw meanwhile asks nothing)
 function paintBackdrop() {
-  const dir = look?.world?.made ? `worlds/${look.world.base}` : look?.world?.dir ?? 'worlds/jiuding';
+  const dir = worldDir(look);
   const own = look?.scene?.backdrop ?? null;
   const day = dayOnStage();
   const weather = PREVIEW.weather ? { kind: PREVIEW.weather } : look?.weather;
@@ -1935,7 +1935,7 @@ async function festivalMoment() {
   try { if (localStorage.getItem(KEY) === mark) return; } catch { /* no storage: at most once a load */ }
   if (festivalMoment.told === mark) return;
   festivalMoment.told = mark;
-  if (festivalsData === undefined) festivalsData = await content(authored?.dir ?? look.world.dir, 'festivals.json').catch(() => null);
+  if (festivalsData === undefined) festivalsData = await content(worldDir(look), 'festivals.json').catch(() => null);
   const her = festivalsData?.festivals?.find((x) => x.id === f.id)?.her;
   const zh = `今天是真实世界里的${f.name}。${her ? `你也许会说：「${her.zh}」——用你自己的话。` : ''}`;
   const en = `Today is ${f.name} in the real world.${her ? ` You might say: “${her.en}” — in your own words.` : ''}`;
@@ -2313,7 +2313,7 @@ function boutCtx() {
     lang: lang(), words: boutWords(BATTLE_WORDS[lang()] ?? BATTLE_WORDS.zh, c, lang()),
     board: bout.st.mode.board,
     title: duelTitle(c, words(), lang()),
-    foeName: c.name, foeArt: c.art ? `${artBase()}${c.art}` : null,
+    foeName: c.name, foeArt: c.art ? worldPath(authored?.creatures.find((x) => x.id === c.id)?.dir ?? worldDir(look), c.art) : null,
     youName: look.name ?? '', herName: look.companion?.name ?? null, herCard: look.companion?.id ?? null,
     // 小队 (battle-party.js): who stands beside him, and the cards new since the last fight (新).
     party: bout.brief.setup?.you?.party ?? [], fresh: bout.brief.setup?.you?.fresh ?? [], pet: bout.brief.setup?.you?.pet ?? null,
@@ -3453,7 +3453,7 @@ function voiceBeat(shown) {
    beatsOf `notes`) — as their 图鉴 entries: people and creatures, never a thing. A passage is
    told once a play (told_scenes), so each comes on large once, at the book's own point. */
 const firstFaces = () => noted(readingHere(), lang()).map((id) => codexNow()?.get?.(id)).filter(isSight);
-const faceSrc = (f) => worldPath(look.world?.made ? `worlds/${look.world.base}` : look.world?.dir ?? 'worlds/jiuding', f);
+const faceSrc = (f) => worldPath(worldDir(look), f);
 const nextBeat = () => { const r = readingOfPlay(); if (playing(r)) setReading(advance(r, lang())); };
 
 /* 看 — a hotspot on the scene card (cards.js lookHtml): the rules look
@@ -5799,7 +5799,7 @@ function watchKaipian() {
   // 试玩 (`&board=`) stands its game alone: no title over it.
   if (!k || kaipianFor === run || ARCADE_GAME) return;
   kaipianFor = run;
-  const src = k.art ? worldPath(look.world?.dir ?? 'worlds/jiuding', k.art) : null;
+  const src = k.art ? worldPath(worldDir(look), k.art) : null;
   kaipianOn = playKaipian(document, k, { lang: lang(), src, still: stillMotion(), onEnd: () => {
     kaipianOn = null;
     for (const go of kaipianWaits.splice(0)) go();
@@ -5842,7 +5842,7 @@ function openCodexBig(id) {
   if (!entry) return;
   const box = document.createElement('div');
   box.className = 'codexbox';
-  box.innerHTML = `<div class="boxcard" role="dialog">${closeX(lang(), 'data-box-close')}${codexHtml(entry, { src: (f) => worldPath(look?.world?.made ? `worlds/${look.world.base}` : look?.world?.dir ?? 'worlds/jiuding', f), lang: lang() })}</div>`;
+  box.innerHTML = `<div class="boxcard" role="dialog">${closeX(lang(), 'data-box-close')}${codexHtml(entry, { src: (f) => worldPath(worldDir(look), f), lang: lang() })}</div>`;
   // Esc is the page's one resolver (escTop): the large card is the topmost, so one press closes it and nothing under it.
   box.addEventListener('click', (c) => { if (c.target === box || c.target.closest('[data-box-close]')) box.remove(); });
   document.body.append(box);
