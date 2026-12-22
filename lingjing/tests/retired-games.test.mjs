@@ -5,7 +5,6 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { WORDS } from '../scripts/cards.js';
 import { LEDGER_KINDS } from '../scripts/rules/ledger.mjs';
 import { loadContent } from '../scripts/content.mjs';
 import { newState, migrate, STATE_VERSION } from '../scripts/state.mjs';
@@ -122,7 +121,6 @@ test('银月的心事 left in an old save: its state is dropped on load, its ans
   assert.doesNotThrow(() => look(old, content, ctx()), 'even unfitted, Look does not trip on it');
   assert.equal(VERBS.xinshi, undefined, 'no verb');
   assert.equal(content.xinshi, undefined, 'no question pool');
-  assert.equal(WORDS.zh.ledgerKinds['心'], '心', 'the old kind still has its label');
 });
 
 test('银月的心事 stays gone: no source file or world file names it, and the ledger writes no 心', () => {

@@ -27,6 +27,7 @@ const mijing = (card, ctx) => mijingCardHtml(card, ctx);
 
 export const WORDS = {
   zh: {
+    you: '你', mana: '灵力', // his name in a board's 斗法 room (games/kapai.js), a card's cost in the deck list
     title: '灵境', listSep: '、', lookHead: '看', lookAt: '看看{label}', goOn: '接着', invite: '也可以直接说你想怎么做', chatHint: '你想怎么做？', xw: '修为', xwFull: '修为已满', storyGain: '剧情所得', ls: '灵石', trayEmpty: '手边无局，随处走走。',
     play: '炼丹', done: '已完成', won: '丹成，待收', offered: '待做',
     paid: '已记', due: '待做', seen: '已完成，待收', boardDone: '丹成。', boardDoneToday: '今日丹已成 · 明日再炼', gameDoneToday: '今日已成 · 明日再来', lundaoWon: '今日论道已胜 · 明日再来', lundaoLost: '今日论道已毕 · 明日再来',
@@ -94,6 +95,7 @@ export const WORDS = {
     capGo: '走剧情破境 ›', capLine: '卷一至此·余修为化灵石', capIn: '圆满 · 剧情中', capGoTitle: '{xw} {progress}/{of} · {say}', capMark: '破境在此', capHere: '剧情就在此处 · {place}', effProgressCapped: '{xw}已到这一回的顶，服下不起作用 · 走剧情破了境再服',
   },
   en: {
+    you: 'You', mana: 'Force',
     title: 'Lingjing', listSep: ', ', lookHead: 'Look', lookAt: 'Look at {label}', goOn: 'Go on', invite: 'Or just say what you do', chatHint: 'What do you do?', xw: 'Cultivation', xwFull: 'Cultivation full', storyGain: 'From the story', ls: 'Spirit stones', trayEmpty: 'No board at hand. Wander a while.',
     play: 'Make the pill', done: 'Done', won: 'Pill made — to collect', offered: 'To do',
     paid: 'Counted', due: 'To do', seen: 'Done — to collect', boardDone: 'The pill is made.', boardDoneToday: 'Done for today — brew again tomorrow', gameDoneToday: 'Done for today — again tomorrow', lundaoWon: 'Won for today — again tomorrow', lundaoLost: 'Done for today — again tomorrow',
