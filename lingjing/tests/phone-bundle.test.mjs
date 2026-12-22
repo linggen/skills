@@ -191,7 +191,7 @@ test('a draft 回 never ships: cut from the packed index, its text never packed'
 test("银月's word at a page moment travels in the bundle: her mode, the facts and the Mac's own pool", async (t) => {
   const build = await builder();
   if (!build) return t.skip('esbuild is not installed (npm ci in lingjing/tools/phone)');
-  const { poolOf } = await import('../scripts/hersay.js');
+  const { lingtianDrillWhat, poolOf } = await import('../scripts/hersay.js');
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'phone-her-'));
   const out = await build({ out: path.join(tmp, 'bundle') });
   const ctx = vm.createContext({});
@@ -206,6 +206,15 @@ test("银月's word at a page moment travels in the bundle: her mode, the facts 
   assert.deepEqual(way.pool, poolOf('mijing', { mode: 'awake', lang: 'zh' }));
   assert.ok(her('mijing', look, { lang: 'zh', result: { ended: 'left', last: { name: '一重 · 凶崖', how: 'left', reached: 1 } } }).facts.startsWith('一重 · 凶崖，退了出来'));
   assert.equal(her('mijing', look, { lang: 'zh', result: { ok: true, room: '1a' } }), null);
+  // 训练: a milestone she taught, as the rules' `trained` (hersay.js lingtianDrillWhat), each with its own pool; a plain drill or one without her, silent.
+  const trained = { skill: 'huoxi', name: '火息', pts: 10, from: 1, to: 2, of: 5, does: 'damage', mark: 'up', taught: true };
+  assert.equal(her('lingtian_drill', look, { lang: 'zh', result: { ...trained, mark: null } }), null);
+  assert.equal(her('lingtian_drill', look, { lang: 'zh', result: { ...trained, taught: false } }), null);
+  for (const mark of ['first', 'up', 'top']) {
+    const word = her('lingtian_drill', look, { lang: 'zh', result: { ...trained, mark } });
+    assert.ok(word.facts.startsWith(lingtianDrillWhat({ ...trained, mark })), word.facts);
+    assert.deepEqual(word.pool, poolOf('lingtian_drill', { mode: 'awake', lang: 'zh', variant: mark }));
+  }
   // 出关: the facts from `seclude leave`'s own answer (seclude-facts.js, the Mac's emerge), no pool — no model, no line.
   const leave = { ok: true, emerged: { focus: 'progress', hours: 6, grows: true, progress: { paid: 120 }, rested: true } };
   const emerged = her('emerge', look, { lang: 'zh', result: leave });

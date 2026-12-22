@@ -8,8 +8,10 @@ import path from 'node:path';
 import { loadContent } from '../scripts/content.mjs';
 import { newState } from '../scripts/state.mjs';
 import { look, playTo, VERBS } from '../scripts/rules.mjs';
+import { herAway } from '../scripts/rules/companion.mjs';
+import { sceneLine } from '../scripts/rules/hui.mjs';
 import { drillSteps, drillTable, HOLD_MARK } from '../scripts/lingtian-drill.js';
-import { MOMENTS, lingtianDrillKey, lingtianDrillWhat, momentFacts, poolOf } from '../scripts/hersay.js';
+import { MOMENTS, herMode, lingtianDrillKey, lingtianDrillWhat, momentFacts, poolOf } from '../scripts/hersay.js';
 import { drillTag, fieldHtml, wordsOf, ZHENG_FRAMES } from '../scripts/lingtian.js';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
@@ -50,6 +52,18 @@ test('she teaches only while she is there and the 狰 is the one in the field �
   const run = (c, args) => VERBS.lingtian(out, c, { now: START, quests: [] }, { action: 'train', skill: 'huoxi', ...args }).result;
   assert.equal(run(open, { beast: 'zheng' }).trained.taught, false, 'the 狰 is not the one in the field');
   assert.equal(run(content, { beast: 'zheng' }).trained.taught, true, 'no field frames: the 狰 is in front as ever');
+});
+
+test('she is drawn on her stone exactly when she teaches — awake, asleep, away on a line she does not live on, never found', () => {
+  const huis = Object.entries(content.chapters).flatMap(([chapter, ch]) => Object.entries(ch.scenes ?? {}).map(([scene, sc]) => ({ chapter, scene, line: sceneLine(content, sc) })));
+  const elsewhere = huis.find((h) => h.line && !content.lore.lines.includes(h.line));
+  assert.ok(elsewhere, 'the book has a line she is not on');
+  const s = save({ skills: { huoxi: 10 } }), away = { ...s, chapter: elsewhere.chapter, scene: elsewhere.scene };
+  assert.ok(herAway(content, away), 'she is away there');
+  for (const [name, x, want] of [['awake', s, true], ['asleep', { ...s, companion: ASLEEP }, false], ['away', away, false], ['never found', { ...s, companion: { joined: false } }, false]]) {
+    assert.equal(train(x, 'huoxi').trained.taught, want, name);
+    assert.equal(herMode(look(x, content, { now: START, quests: [] })) === 'awake', want, `${name}: the page draws her by Look`);
+  }
 });
 
 test('refused — asleep, no 精力, at the top — there is no drill to see', () => {
