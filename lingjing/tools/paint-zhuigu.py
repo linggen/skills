@@ -45,6 +45,9 @@ BOY = ('the same boy as in the second reference picture, exactly him: a skinny t
 DAD = ('the same man as in the third reference picture, exactly him: a lean, tall, slightly stooped peasant hunter with greying '
        'hair tied in a topknot and a short grey beard, a patched grey hemp robe tied with a cloth sash, a white bandage round '
        'his LEFT knee only, straw sandals, and the old curved wooden hunting bow slung across his back, its string across his chest')
+# Where the boy came out unlike the portrait (ya: a tuft at the back, bare feet, a stick behind his hip), said once more.
+BOY_CLEAR = (' His hair is one ROUND BUN tied on the very TOP of his head. STRAW SANDALS on both feet. Nothing at his waist but '
+             'the rope belt, nothing behind him.')
 KEEP = ('The first reference picture is the scene: keep its place, rocks, trees, rain, mist, light, composition and Chinese '
         'ink-wash brushwork exactly. Paint into it, in its own ink-wash hand (fine ink lines, grey washes, not pencil, not a '
         'sketch), ')
@@ -63,30 +66,32 @@ base.SUBJECTS = {
   'ya': (KEEP + 'two small figures: on the LEFT, his back slammed flat against the rock wall where the path meets it, turning and '
          'reaching one arm out toward the boy, ' + DAD + '; on the RIGHT, in the empty misty air out beyond the crumbling edge, '
          'flung out and falling away, arms and legs flailing, his face frightened with the mouth open in a shout, ' + BOY + '.'
-         + END, (1536, 1024), ['old:ya', XIAOMAN, BABA], 'scene'),
+         + BOY_CLEAR + END, (1536, 1024), ['old:ya', XIAOMAN, BABA], 'scene'),
   # 「天和地在他眼前翻了不知多少个跟头…他护住了头」
   'gun': (KEEP + 'one small figure in the MIDDLE of the cliff face, among the falling mud, stones and rain, seen from above, '
           'tumbling head over heels upside down in mid-air, both arms wrapped over his head, eyes squeezed shut, mud splashing '
           'round him: ' + BOY + '.' + END, (1536, 1024), ['old:gun', XIAOMAN], 'scene'),
   # 「他整个人陷进去半尺深，好似一只掉进了大馒头里的蚂蚁」
-  'tai': (KEEP + 'one SMALL figure in the moss bed in the middle, curled up small on his side with his knees drawn up, sunk deep '
-          'into the thick soft moss so the moss rises round him, eyes closed, dazed: ' + BOY + '.' + END, (1536, 1024),
+  'tai': (KEEP + 'one figure in the moss bed in the middle, fallen and lying sprawled on his side, sunk deep into the thick '
+          'soft moss so it rises round him, eyes closed, dazed, not getting up: ' + BOY + '.' + BOY_CLEAR + END, (1536, 1024),
           ['old:tai', XIAOMAN], 'scene'),
 }
 base.NAMES = {'ya': 'zhuigu-ya', 'gun': 'zhuigu-gun', 'tai': 'zhuigu-tai'}
 
 # id: (kept seed, unused) — every seed looked at (2026-12-21, the repaint), each beside xiaoman.webp / baba.webp; the
 # first try (the old painting whole as the one reference, 「redraw only the figures」) gave the same cream-jacket boy back,
-# so the old figures are rubbed out first (ERASE). Seed 1 of each was the first prompt (calm faces, the boy smiling as
-# he falls, a huge boy lying across the moss); 2–3 the prompt here. What was wrong with the rest:
+# so the old figures are rubbed out first (ERASE). Seed 1 of each was the first prompt (calm faces, the boy smiling as he
+# falls); 2–3 the next (ya and tai without BOY_CLEAR, tai crouched); ya 4 and tai 4–6 the prompts here. What was wrong:
 base.KEPT = {
-  'ya': (2, 0),   # 爹 as his portrait (grey topknot, beard, patched robe, the bow on his back, the bandaged knee) turning and
-                  # reaching for the boy; the boy shouting, flung out; 3: 爹 holds the bow in his hand and reaches back at the
-                  # rock, a loose rope streams off the boy's back.
+  'ya': (4, 0),   # 爹 as his portrait (grey topknot, beard, patched robe and rope sash, the bandaged knee, sandals, the bow on
+                  # his back) reaching for the boy, the boy reaching back, shouting: the bun on top, straw sandals, the rope belt;
+                  # 2: the boy's hair a tuft at the back, bare feet, a stick behind his hip; 3: 爹 holds the bow in his hand and
+                  # reaches back at the rock, a loose rope streams off the boy. (5, 6 not painted: 4 was right.)
   'gun': (2, 0),  # upside down, an arm over his head, eyes shut, the topknot, the rope belt, a sandal with leg wraps;
                   # 3: a face up and a bun at the bottom, the body reads as two heads.
-  'tai': (2, 0),  # crouched small in the moss, head down, the one topknot, the rope belt, sandals with leg wraps (fits a
-                  # phone's crop); 3: two buns on his head.
+  'tai': (5, 0),  # fallen on his side in the moss, eyes shut, the bun, the rope belt tied, sandals and leg wraps; 2: crouched
+                  # with his hands in the grass (reads as looking at something, not fallen); 3: two buns; 4, 6: the rope belt
+                  # untied and held in his hand; 1: huge, the belt wound round him.
 }
 # id: [(x0, y0, x1, y1), …] in the 1536×1024 picture — a seal the kept seed stamped anyway, painted out.
 SCRUB = {}

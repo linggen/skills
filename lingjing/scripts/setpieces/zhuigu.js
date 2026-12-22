@@ -41,13 +41,13 @@ export const SIZES = { ya: [1536, 1024], gun: [1536, 1024], tai: [1536, 1024] };
 
 /// Where things are in the paintings (0–1 of each), measured on the files (2026-12-21, the repaint); the test holds them in range.
 export const MARKS = {
-  father: [0.27, 0.5], // ya: 爹 at the rock wall, turned to reach for the boy, the bow on his back
-  boy: [0.79, 0.48], // ya: the boy flung out over the misty void, shouting, one arm up
+  father: [0.28, 0.44], // ya: 爹 at the rock wall, turned to reach for the boy, the bow on his back
+  boy: [0.77, 0.47], // ya: the boy flung out over the misty void, shouting, reaching back for him
   top: [0.55, 0.08], // gun: the rock face where the fall starts (it runs off the top)
   falling: [0.485, 0.5], // gun: the boy tumbling upside down, an arm over his head, in the middle third
   foot: [0.3, 0.92], // gun: the cliff base going into the white mist
   vine: [0.535, 0.44], // tai: the vine's end, hanging from above
-  moss: [0.515, 0.67], // tai: the boy crouched in the moss, head down
+  moss: [0.36, 0.62], // tai: the boy fallen on his side in the moss — his head and chest (his legs run on to ≈ 0.8)
 };
 
 /// The camera, beat by beat: [from, to] of {s: zoom over the cover fit, fx/fy: the point held at the frame's centre}.
@@ -55,7 +55,7 @@ export const MARKS = {
 export const WIDE = {
   ya: [{ s: 1.2, fx: (MARKS.father[0] + MARKS.boy[0]) / 2, fy: 0.62 }, { s: 1.5, fx: MARKS.boy[0] - 0.06, fy: MARKS.boy[1] }],
   gun: [{ s: 1.4, fx: MARKS.falling[0], fy: MARKS.top[1] + 0.1 }, { s: 1.4, fx: (MARKS.falling[0] + MARKS.foot[0]) / 2, fy: MARKS.foot[1] - 0.1 }],
-  tai: [{ s: 1.6, fx: MARKS.vine[0], fy: MARKS.vine[1] }, { s: 1.3, fx: MARKS.moss[0] + 0.04, fy: MARKS.moss[1] - 0.06 }],
+  tai: [{ s: 1.6, fx: MARKS.vine[0], fy: MARKS.vine[1] }, { s: 1.3, fx: MARKS.moss[0] + 0.14, fy: MARKS.moss[1] - 0.04 }],
 };
 /// Tall (a phone, H > W — Hanli 12-21, the boy cropped out on build 78): the cover fit shows only a third of the
 /// painting's width, so the camera holds on the figures — 爹 at the rock, then across to the boy over the void; the boy
