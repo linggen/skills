@@ -374,23 +374,21 @@
     });
 
     // ── Memory (CFO-scoped) ───────────────────────────────────────────────
-    // Lists/forgets only CFO's own namespace via the ling-mem CLI (--context
-    // cfo). PATH prefix covers the canonical ~/.local/bin install location.
+    // Asked at the engine's memory door, which gives each account its own rows
+    // (memory-rows.js). `runBash` first: it runs only while this Mac is still
+    // signed in to the account the page was opened for.
     const memList = document.getElementById("mem-list");
     const memEsc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-    const LM = `PATH="$HOME/.local/bin:$PATH" ling-mem`;
-
-    function parseRows(out) {
-      const t = (out || "").trim();
-      if (!t) return [];
-      try { const v = JSON.parse(t); return Array.isArray(v) ? v : (v.results || []); }
-      catch { return t.split("\n").filter(Boolean).map((l) => { try { return JSON.parse(l); } catch { return null; } }).filter(Boolean); }
-    }
 
     async function loadMemory() {
-      let rows = [];
-      try { rows = parseRows(await runBash(`${LM} list --context ${SKILL} --format json --limit 30 2>/dev/null || true`)); }
-      catch { rows = []; }
+      let rows;
+      try {
+        await runBash("true");
+        rows = await (await import("./memory-rows.js")).memoryRows();
+      } catch {
+        memList.textContent = L("set.mem.unread");
+        return;
+      }
       if (!rows.length) {
         memList.textContent = L("set.mem.empty");
         return;
@@ -404,9 +402,14 @@
           <button class="btn btn-ghost mem-forget" data-id="${memEsc(r.id)}" type="button">${L("set.mem.forget")}</button>
         </div>`).join("");
       memList.querySelectorAll(".mem-forget").forEach((b) => b.addEventListener("click", async () => {
-        if (!b.dataset.id) return;
         b.disabled = true; b.textContent = "…";
-        try { await runBash(`${LM} delete ${b.dataset.id} 2>/dev/null || true`); } catch {}
+        try {
+          await runBash("true");
+          await (await import("./memory-rows.js")).forgetRow(b.dataset.id);
+        } catch {
+          b.disabled = false; b.textContent = L("set.mem.notForgotten");
+          return;
+        }
         loadMemory();
       }));
     }
