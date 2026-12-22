@@ -53,7 +53,7 @@ import { pickAfter, pickNow } from './danang.js';
 import { HANDED_STAY_MS, TURNED_MS, convertedSay, handedStale } from './turned.js';
 import { createVoice, nodeMoment } from './voice.js';
 import { bigPlay, createFightSay, cuesOf, fightFacts, strongFoe } from './fightsay.js';
-import { lingtianNightVariant, lingtianNightWhat, lingtianSeedWhat, CLOSE_AT, POOR_AT, createHerSay, duelFacts, gearFacts, gearKey, gearWhat, herMode, mijingEndWhat, mijingWayWhat, wayFacts, whyFacts } from './hersay.js';
+import { lingtianDrillKey, lingtianDrillWhat, lingtianNightVariant, lingtianNightWhat, lingtianSeedWhat, CLOSE_AT, POOR_AT, createHerSay, duelFacts, gearFacts, gearKey, gearWhat, herMode, mijingEndWhat, mijingWayWhat, wayFacts, whyFacts } from './hersay.js';
 import { factsFor, prefetchLines } from './games/prefetch.js';
 import { skipLingAsk } from './games/chat-ling.js';
 import { PREFETCH_TITLE, askHer as askHerLines } from './games/prefetch-ling.js';
@@ -3861,6 +3861,7 @@ const field = createField({
   close: () => closeField(), holdNow: () => holdUnseen(), still: () => stillMotion() || (SCRATCH && new URLSearchParams(location.search).has('still')),
   cardFace: (id, lifts = null) => cardFaceHtml(id, { catalog: cardCatalog(), pins: cardPins(), artBase: artBase(), lang: lang(), ...(lifts ? { lifts } : {}) }),
   herNight: (n) => document.dispatchEvent(new CustomEvent('lingjing:her', { detail: { kind: 'lingtian_night', what: lingtianNightWhat(n, lang() !== 'en'), variant: lingtianNightVariant(n), key: `lingtian|${n.at}` } })),
+  herLesson: (x) => document.dispatchEvent(new CustomEvent('lingjing:her', { detail: { kind: 'lingtian_drill', what: lingtianDrillWhat(x, lang() !== 'en'), variant: x.mark, key: lingtianDrillKey(x) } })),
 });
 /* The 昨夜 card's veil over the scene he is on (lingtian-page.js nightPop): a div of its own on the body, as the 签's modal. */
 function nightPopHost() {

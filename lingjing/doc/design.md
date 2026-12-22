@@ -3070,6 +3070,17 @@ Hanli 2026-12-16: 「灵兽和人一样, 有灵根, 一般是单一灵根. 不�
   (`tend_after` nights). With the panel open the first sentence of her chat reply also stands in her bubble and the 狰 bristles
   (lingtian-page.js `herChat`; the whole reply stays in the chat); a tap on her opens 问问银月. She guides from Progress `field`
   (rules/lingtian.mjs `fieldFacts`): facts, never a line for her.
+- **训练 in the field: she is the 狰's teacher** 【已建 2026-12-22, task N46qghyciQ part B】. A drill is seen: the 狰 walks to her stone,
+  sits and heeds her (her moonlight on), does the skill it drills twice, turns back to her and what it gained stands over it; then it goes
+  home, or lies down there when that took its last 精力. The rules' answer says all of it (rules/lingtian.mjs `train` → `trained`: `does`
+  the skill's kind, `taught`, `mark`); one table says how it is played (lingtian-drill.js: the Mac's lingtian-zheng.js and the phone's
+  lingjing_lingtian_zheng.dart both play it), of the painted poses it has, the light in code. `mark` is a milestone: its first drill ever,
+  a 熟练 more, the last (练成). Only one she taught reaches her — a fact, the `lingtian_drill` moment (hersay.js `lingtianDrillWhat`), her word
+  in the bubble as the mark is shown; a plain drill asks no model and she says nothing. `taught` is false when she sleeps, is away or
+  another beast is in front: the 狰 drills where it stands, the same gain. A refusal (asleep, no 精力, at the top) plays nothing and says
+  why; tired by a lost fight it still learns. On her stone she is drawn only while awake; bare, it still opens 问问银月. She never does the
+  drill for him, and no number changed. Not built: a standing, teaching pose of hers (she has one painted pose, seated).
+  tests/lingtian-drill.test.mjs.
 - **Its numbers.** 修为 (its 层, as before) · 精力 (what it can do before it sleeps) · 体魄 · 心情 (rests at calm) · 亲近 (slow, lasting).
 - **The verbs** (rules/lingtian.mjs, the field's one `ACTIONS` map): `feed` (one 精力 a herb: 修为 + 体魄; the treat: 心情 + 亲近),
   `pet` (抚触: 心情, 亲近 once a sitting; no 精力; a few a sitting), `walk` (散步: one 精力; 体魄 + 心情), `cultivate` (修行: all its 精力

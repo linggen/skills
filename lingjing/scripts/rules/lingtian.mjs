@@ -962,7 +962,7 @@ export function lingtianBrief(content, state, now, quests = []) {
 }
 
 /* The field in a few facts, for 银月 when he asks her there (did.mjs `progress`; she has no Look): what waits on which patch, what he holds,
-   how the 狰 is. No time to wait in it, nothing she should say, and it writes nothing. Null before the field is his. */
+   how the 狰 is and how far each skill she teaches it has come. No time to wait in it, nothing she should say, and it writes nothing. Null before the field is his. */
 export function fieldFacts(content, state, now, quests = []) {
   if (!lingtianOpen(content, state)) return null;
   const f = lingtianBrief(content, state, now, quests), z = f?.zheng;
@@ -972,7 +972,7 @@ export function fieldFacts(content, state, now, quests = []) {
   return {
     patches: f.patches.map(p => (p.herb ? { n: p.i + 1, herb: p.herb.name, ...(p.ripe ? { ripe: true } : { dry: !p.wet, bugs: p.bugs }) } : { n: p.i + 1, empty: true })),
     spring: `${f.spring.fill}/${f.spring.cap}`, seeds: held(f.seeds), basket: held(f.basket),
-    ...(z ? { zheng: { layer: z.layer, energy: `${z.energy.n}/${z.energy.max}`, mood: `${z.mood.n}/${z.mood.max}`, asleep: z.asleep, tired: z.tired, root: z.root?.wx ?? null, treat: treat ?? null } } : {}),
+    ...(z ? { zheng: { layer: z.layer, energy: `${z.energy.n}/${z.energy.max}`, mood: `${z.mood.n}/${z.mood.max}`, asleep: z.asleep, tired: z.tired, root: z.root?.wx ?? null, treat: treat ?? null, skills: z.skills.filter(k => k.learned).map(k => `${k.name} ${k.lv}/${k.max}`) } } : {}),
   };
 }
 
@@ -1346,12 +1346,21 @@ function lieDown(state, content, ctx, args, t, w) {
   }, args);
 }
 
+/* What a skill does, in one verb of battle.js: the drill is shown by it. A grown skill can carry two (击石之音 holds, later strikes too):
+   the one it is known for comes first here. */
+const LEADS = ['sweep', 'pierce', 'hold', 'damage', 'guardMaster'];
+const leadOf = effect => LEADS.find(k => effect?.[k]) ?? null;
+/* The milestone a drill reached: `top` (the last 熟练), `up` (a 熟练 more), `first` (this beast's first drill ever) — or null, a plain drill. */
+const markOf = (rec, s, lv) => (lv > s.lv ? (lv >= s.max ? 'top' : 'up') : Object.values(rec.skills ?? {}).some(n => n > 0) ? null : 'first');
+
 /* 训练: one skill it has learned drills — `train.points` × what 心情 does (moodMult, as 修行) into its 熟练, `train.jingli` 精力 spent and
    `train.mood` off its 心情 (design-lingchong § 3: 「精力 2, 心情 − a little」). Refused, with the table's word, for a skill not learned, one
-   at its top, or too little 精力 (it is never laid down by a drill it could not do). */
+   at its top, or too little 精力 (it is never laid down by a drill it could not do). The answer also carries what the page and the phone show
+   the drill by, facts only: `does` (what the skill does, `leadOf`), `taught` (银月 is the 狰's teacher: she is awake and it is the one in the
+   field — THE one place that says she takes part) and `mark`, the milestone this drill reached (`markOf`), or null. */
 function train(state, content, ctx, args, t, w) {
   const id = String(args.skill ?? '');
-  return withZheng(state, content, ctx, t, w, 'train', (rec, z, before, _field, nat) => {
+  return withZheng(state, content, ctx, t, w, 'train', (rec, z, before, field, nat, who) => {
     const s = before.skills.find(x => x.id === id);
     if (!s) return { refused: refuse('no-skill', w.no_skill ?? null, { skill: id }) };
     if (!s.learned) return { refused: refuse('not-learned', fill(w.not_learned, { name: s.name, layer: s.layer }), { skill: id, at: s.at }) };
@@ -1364,7 +1373,10 @@ function train(state, content, ctx, args, t, w) {
     const lv = skillLevel(z, next.skills[id]);
     return {
       rec: next, sleepy: true,
-      result: { trained: { skill: id, name: s.name, pts: gain, from: s.lv, to: lv } },
+      result: { trained: {
+        skill: id, name: s.name, pts: gain, from: s.lv, to: lv, of: s.max, does: leadOf(s.effect), mark: markOf(rec, s, lv),
+        taught: who === firstBeast(t) && who === outOf(content, t, state, field) && herAt(content, state) === 'awake',
+      } },
       say: lv > s.lv ? fill(w.trained_up, { name: s.name, lv }) : fill(w.trained, { name: s.name, n: gain }),
     };
   }, args);

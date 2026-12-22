@@ -52,8 +52,8 @@ const STEPS = [
 
 /* The keys a Look gained after the fixture was made, each where it stands: a beast read's `gear` (§ 12), Look's `pieces` (§ 12), the 狰's
    `stage.frames` (the field frames it shows — tests/lingtian-stage-frames.test.mjs), its `next.into` / `next.size` (the 修为 bar inside a 层,
-   2026-12-21 — tests/lingtian-zheng.test.mjs). */
-export const GOLDEN_NEW = { beast: ['gear'], look: ['pieces'], stage: ['frames'], next: ['into', 'size'] };
+   2026-12-21 — tests/lingtian-zheng.test.mjs); and a 训练's answer: what it is seen by (tests/lingtian-drill.test.mjs). */
+export const GOLDEN_NEW = { beast: ['gear'], look: ['pieces'], stage: ['frames'], next: ['into', 'size'], trained: ['of', 'does', 'mark', 'taught'] };
 /* The golden with GOLDEN_NEW taken out of every Look in it (the 狰's read, the bag's beasts) — what the fixture is compared with. */
 export function withoutNew(g) {
   const drop = (o, keys) => (o ? Object.fromEntries(Object.entries(o).filter(([k]) => !keys.includes(k))) : o);
@@ -69,7 +69,8 @@ export function withoutNew(g) {
     if (out.bag) out.bag = { ...out.bag, beasts: out.bag.beasts.map(beast) };
     return out;
   };
-  const steps = s => s.map(x => (x.result?.lingtian ? { ...x, result: { ...x.result, lingtian: lookOf(x.result.lingtian) } } : x));
+  const result = r => ({ ...r, ...(r.lingtian ? { lingtian: lookOf(r.lingtian) } : {}), ...(r.trained ? { trained: drop(r.trained, GOLDEN_NEW.trained) } : {}) });
+  const steps = s => s.map(x => (x.result ? { ...x, result: result(x.result) } : x));
   return Object.fromEntries(Object.entries(g).map(([lang, v]) => [lang, { ...v, steps: steps(v.steps) }]));
 }
 

@@ -56,6 +56,7 @@ export const MOMENTS = {
   why_strong: { group: 'advise' }, //                      his ? on the 主页's way to grow stronger: why that step (his tap — always)
   lingtian_night: { group: 'advise', once: 'day' }, //     the 灵田's night (rules/lingtian.mjs `night`): what grew, what she tended — facts only, her word; once a day
   lingtian_seed: { group: 'cheer', once: 'key' }, //       the story gave him a new kind's first seed for the 灵田 (the story's seed table, rules/lingtian.mjs; Look's `lingtian.sown`): facts only, her word; once for each set of kinds
+  lingtian_drill: { group: 'cheer', once: 'key' }, //      she teaches the 狰: a milestone of its 训练 (rules/lingtian.mjs train `mark`) — facts only, her word; a plain drill never comes here
   gear: { group: 'advise', once: 'key' }, //               a story fight weighed with a thing he owns and does not wear (Look's gear_hint): once a fight a day, again after a loss
 };
 export const MOOD = { cheer: 'happy', comfort: 'sad', advise: 'neutral' };
@@ -117,6 +118,7 @@ const ASKS = {
   // The card's own says carry the facts; what she did herself is said as 「你自己…」, so she may own it (ate: 本王替你尝尝) or deny it (tended: 路过，顺手).
   lingtian_night: { zh: '玩家的灵田昨夜的事，如上。只照事实说一句。你自己浇水除虫，嘴硬否认，说路过顺手。', en: 'His field last night, above. Only these facts. Watered it yourself: deny, just passing.' },
   lingtian_seed: { zh: '故事刚给了玩家灵田里新一种灵草的种子，来处如上。照事实说一句，别说没有的。', en: 'The story just gave him the first seed of a new herb for the field; where from, above. One line, only the facts.' },
+  lingtian_drill: { zh: '灵田里，你是狰的师父，刚教到上面这一步。照事实说一句：夸它，或点玩家一句。', en: 'You are its teacher. One line, only the facts.' },
   gear: { zh: '下一场斗法前：上面是这一仗按戴着什么调的、那件现在在哪、那妖兽怕什么。照事实提醒他一句先戴上，点出为什么。不说教，不念数据。', en: 'Before the fight: tell him to put it on, and why. No lecture.' },
   why_strong: { zh: '玩家点了问你：为什么要做上面这一步？用你的话说它能补他哪里、打那只妖兽时会怎样（胜算有变化就说出来）。不说教，不念数据表。', en: 'He asked why the step above: what it fixes, how that fight changes (odds if given). No lecture.' },
 };
@@ -210,6 +212,9 @@ export const POOLS = {
       gongke: ['人间的功课也做了？……哼，修行本就不分山上山下。', '这点事做得踏实，本王看见了。'],
       lingtian_seed: ['这种子是故事送你的，本王看着呢。种下去，别糟蹋。', '又多一样能种的。去，凡人，田里的地方还多。'],
       lingtian_night: ['夜里田里没出乱子。该收的收，该浇的浇，别让它荒着。', '本王看过你的田了。去，凡人。'],
+      lingtian_drill: ['又长进一分。也不看看是谁教的。', '像点样子了。本王教的，自然如此。'],
+      lingtian_drill_first: ['头一回练，架势还歪着。……不急，本王看着。', '小东西，站好。跟着本王，慢慢来。'],
+      lingtian_drill_top: ['这一样，本王没什么可教它的了。……哼，还不错。', '练成了。凡人，记着是谁教的。'],
       lingtian_night_tended: ['路过，顺手。别多想，凡人。', '田里？本王不过路过。……水是它自己湿的。'],
     },
     en: {
@@ -244,6 +249,9 @@ export const POOLS = {
       gongke: ['The mortal chores done too? …Hmph. Cultivation knows no mountain from valley.', 'Done steadily. This king saw.'],
       lingtian_seed: ['The story handed you that seed; this king saw. Plant it, do not waste it.', 'One more kind to grow. Go, mortal; the field has room.'],
       lingtian_night: ['Nothing went wrong in the field last night. Harvest what is ripe, mortal; do not let it run to waste.', 'This king has looked over your field. Go.'],
+      lingtian_drill: ['A step further. Consider who teaches it.', 'It begins to look like something. This king taught it; naturally.'],
+      lingtian_drill_first: ['Its first drill, and the stance is crooked. …No hurry; this king is watching.', 'Stand straight, little one. Follow this king, slowly.'],
+      lingtian_drill_top: ['This king has nothing left to teach it there. …Hmph. Not bad.', 'Mastered. Remember, mortal, who taught it.'],
       lingtian_night_tended: ['Just passing by. Do not read into it, mortal.', 'The field? This king only passed. …It got wet on its own.'],
     },
   },
@@ -281,6 +289,7 @@ export const POOLS = {
       gongke: ['……人间的事，也做完了？……嗯。', '……踏实。睡了。'],
       lingtian_seed: ['……种子……故事给的……种下去……', '……又一样……去种……别吵本王……'],
       lingtian_night: ['……田里……夜里没事……去收……', '……别吵本王……田里熟了……自己去。'],
+      lingtian_drill: ['……又长进了……嗯……', '……练得……还行……睡了。'],
     },
     en: {
       won: ['…Won? Mm. Passable.', '…What is the noise — won is won.', '…You did not shame this king. Sleeping.'],
@@ -314,6 +323,7 @@ export const POOLS = {
       gongke: ['…The mortal work, done too? …Mm.', '…Steady. Sleeping.'],
       lingtian_seed: ['…A seed… the story gave it… plant it…', '…One more kind… go plant… do not wake this king…'],
       lingtian_night: ['…The field… nothing last night… go harvest…', '…Do not wake this king… it is ripe… go yourself.'],
+      lingtian_drill: ['…A step further… mm…', '…It drills… well enough… sleeping.'],
     },
   },
 };
@@ -339,6 +349,15 @@ export function lingtianSeedWhat(was, now, zh = true) {
   const more = fresh.length > 3 ? (zh ? `，另有${fresh.length - 3}样` : `, and ${fresh.length - 3} more`) : '';
   return { key: `lingtian_seed|${fresh.map((g) => g.id).join(',')}`, what: zh ? `头一粒种子到了手里：${shown.join('、')}${more}。` : `A first seed each: ${shown.join(', ')}${more}.` };
 }
+/* A milestone of the 狰's 训练 (rules/lingtian.mjs train's `trained`, its `mark`) as a fact for her, its teacher — null for a plain drill, or
+   one she did not teach (`taught`): nobody is asked. Its key: said once for each step of each skill. The phone's bundle reads the same. */
+export function lingtianDrillWhat(x, zh = true) {
+  if (!x?.taught || !x.mark) return null;
+  if (x.mark === 'first') return zh ? `狰头一回训练，练的是「${x.name}」。` : `The Zheng's first drill ever: ${x.name}.`;
+  if (x.mark === 'top') return zh ? `狰的「${x.name}」练到顶了，熟练${x.to}/${x.of}。` : `The Zheng's ${x.name} reached its top, ${x.to}/${x.of}.`;
+  return zh ? `狰的「${x.name}」熟练升到${x.to}/${x.of}。` : `The Zheng's ${x.name} rose to ${x.to}/${x.of}.`;
+}
+export const lingtianDrillKey = (x) => `lingtian_drill|${x.mark === 'first' ? 'first' : `${x.skill}|${x.to}`}`;
 /* Which pool a night falls back to when she is slow: she tended it, else the plain one. */
 export const lingtianNightVariant = (night) => (night?.tended ? 'tended' : null);
 
