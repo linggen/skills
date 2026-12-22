@@ -132,7 +132,7 @@
   background: repeating-conic-gradient(from 28deg at 0 74%, transparent 0 2deg, rgba(222, 74, 30, .9) 6deg, #ffc24d 9deg, rgba(222, 74, 30, .9) 12deg, transparent 16deg 17deg);
   clip-path: polygon(0 74%, 40% 0, 100% 0, 100% 96%); mask: radial-gradient(circle at 0 74%, #000 0 48%, transparent 72%); }
 @keyframes lt-blaze { 0% { opacity: 0; transform: scale(.1); } 26% { opacity: 1; transform: scale(1); } 46% { transform: scale(.92) rotate(2deg); } 66% { transform: scale(1.05) rotate(-2deg); } 78% { opacity: 1; } 100% { opacity: 0; transform: scale(1.12); } }
-.lt-zdo.is-heal { inset: -8% -6% -4%; border-radius: 50%; background: radial-gradient(circle, rgba(196, 240, 178, .85), rgba(150, 214, 150, .4) 45%, transparent 70%); animation-name: lt-heal; }
+.lt-zdo.is-heal { inset: -8% -6% -4%; border-radius: 50%; background: radial-gradient(circle, rgba(178, 232, 158, .5), rgba(140, 208, 140, .34) 50%, transparent 70%); animation-name: lt-heal; }
 @keyframes lt-heal { 0% { opacity: 0; transform: scale(.7); } 35%, 70% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1.12); } }
 /* 银月's teaching: a mote of moonlight comes from her to it (it faces her). */
 .lt-zdo.is-mote { left: 150%; top: 18%; width: 15%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, #fff 0 22%, rgba(214, 200, 255, .95) 45%, rgba(178, 156, 240, 0) 72%); box-shadow: 0 0 12px 4px rgba(200, 184, 255, .8); animation: lt-mote 1.3s ease-in both; }
