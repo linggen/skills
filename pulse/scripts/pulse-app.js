@@ -681,7 +681,6 @@ const COMMENTED_LANES = ['reddit', 'x', 'hn'];
 // (mention-policy.js) is counted from what I actually wrote, without a fetch
 // at goal time. reddit-account.sh writes its own cache (the Reddit dashboard
 // reads it too); HN and X are written here.
-const REDDIT_ACCOUNT_CACHE = `${SKILL_DIR}/state/reddit-account-cache.json`;
 const laneOfKey = (k) => String(k).split(':')[0];
 
 // Rebuild the already-engaged list for `lanes` (default: all three). A per-tab
@@ -709,7 +708,7 @@ async function refreshCommentedThreadUrls(lanes = COMMENTED_LANES) {
       console.warn('[pulse] reddit-mentions own_comment fetch failed', e);
     }
     // My newest comments WITH bodies — the mention budget's Reddit input.
-    // The script caches to REDDIT_ACCOUNT_CACHE itself; a 429 keeps the last
+    // The script caches to state/reddit-account-cache.json itself; a 429 keeps the last
     // good file.
     runBash(`bash "${SKILL_DIR}/scripts/sites/reddit-account.sh" >/dev/null`)
       .catch(e => console.warn('[pulse] reddit-account refresh failed', e));
@@ -1628,21 +1627,11 @@ async function previousGatherFacts() {
   return null;
 }
 
-function sendChatMessage(text) {
-  if (!state.chat) {
-    console.warn('[pulse] chat not ready, queueing not yet implemented');
-    return;
-  }
-  state.chat.send(text);
-  roundSent();
-}
-
 // sendChatHidden — for chip-fired goals and card-action prompts that
 // orchestrate the agent but shouldn't appear as user messages in the
 // chat panel. The agent's RESPONSE stays visible (status lines + the
 // body_patch artifacts) — only the orchestration prompt is hidden.
-// Use this for every internal trigger; reserve sendChatMessage for
-// user-typed input that should be visible as theirs.
+// Use this for every internal trigger.
 //
 // Sanitizes home-dir paths: `/Users/<username>/foo` → `~/foo`. Small
 // local models (qwen3.6, etc.) latch onto the username segment and
