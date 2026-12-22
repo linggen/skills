@@ -1241,7 +1241,8 @@ function seal(ctx, word, age) {
   ctx.fillRect(-48, -48, 96, 96);
   ctx.strokeStyle = 'rgba(246,238,220,.6)'; ctx.lineWidth = 3; ctx.strokeRect(-40, -40, 80, 80);
   ctx.fillStyle = '#f6eedc'; ctx.font = `700 60px ${SERIF}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillText(word, 0, 4);
+  const fit = Math.min(1, 84 / ctx.measureText(word).width); // 「风掉头」, "Won": three signs stay on the stamp two of them fill
+  ctx.scale(fit, fit); ctx.fillText(word, 0, 4);
   ctx.restore();
 }
 

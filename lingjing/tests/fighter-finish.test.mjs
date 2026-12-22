@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import { newGame, act, tick, koClip, KO_FALL_MS, KO_HIT_MS, KO_SEAL_MS } from '../scripts/games/fighter/core.js';
 
 const advance = (s, ms) => tick(s, ms);
@@ -29,4 +30,22 @@ test('KO loser reels, falls, then the seal follows within 600ms', () => {
   assert.ok(s.t - s.end.at < KO_SEAL_MS);
   s = advance(s, KO_SEAL_MS);
   assert.ok(s.t - s.end.at >= KO_SEAL_MS);
+});
+
+/* The book has 秦雁 「停了手，退开两步，重新起手」 when her bar is empty, 祁长松, 邹青松 and 老井 on their feet too: struck, then standing. */
+test('a foe the book keeps standing (`stage.stands`) reels and stays up; the six bouts whose words go on with them have it', () => {
+  let s = newGame('stands', 1, { levels: [{ stage: { win: 'yield', stands: true } }] });
+  s.foe.bal = 0;
+  s = advance(s, 10);
+  assert.equal(koClip(s, 'foe'), 'hit');
+  s = advance(s, 100 + KO_HIT_MS);
+  assert.equal(koClip(s, 'foe'), null);
+  assert.ok(!(s.foe.down > s.t));
+  let lost = newGame('stands', 1, { levels: [{ stage: { win: 'yield', stands: true } }] }); // his own fall is a fall
+  lost.me.hp = 0;
+  lost = advance(advance(lost, 10), 100 + KO_HIT_MS);
+  assert.equal(koClip(lost, 'me'), 'knock');
+  const { games } = JSON.parse(fs.readFileSync(new URL('../worlds/jiuding/games.json', import.meta.url), 'utf8'));
+  const stands = games.filter((g) => g.id === 'fighter' && g.levels?.some((l) => l.stage?.stands)).map((g) => g.task).sort();
+  assert.deepEqual(stands, ['dabi-shijie', 'fangshi-liuyun', 'fengtou-pig', 'futian-spar', 'laojing-trial', 'mijing-zou']);
 });

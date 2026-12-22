@@ -128,7 +128,13 @@ export const SLIDE_MS = 260; //  a thumb sliding from one key onto its pair (the
 export const PAIR_MS = 80; //   two keys at once (A+B a roll, C+D a blowback): as near together as KOF's
 export const KO_HIT_MS = 150, KO_FALL_MS = 400, KO_SEAL_MS = 900;
 export const koEnd = (e) => Boolean(e && (e.kind === 'down' || e.kind === 'yield' || e.kind === 'spent'));
-export const koClip = (s, who) => koEnd(s.end) && (endWon(s.end) ? who === 'foe' : who === 'me') ? (s.t - s.end.at < KO_HIT_MS ? 'hit' : 'knock') : null;
+/** `stage.stands`: a foe the book has on her feet when her bar is empty — 秦雁 「停了手，退开两步」, 祁长松, 邹青松, 老井: the last blow
+    staggers her and she stands with her hands down; the lines that follow go on with her. Everyone else goes down. */
+const staysUp = (s) => endWon(s.end) && Boolean(s.R.stage.stands);
+export const koClip = (s, who) => {
+  if (!koEnd(s.end) || who !== (endWon(s.end) ? 'foe' : 'me')) return null;
+  return s.t - s.end.at < KO_HIT_MS ? 'hit' : staysUp(s) ? null : 'knock';
+};
 export const END_MS = 1700; //  the last frame (her slide off the edge, his fall) before the bout is over
 export const GRAVITY = 2600;
 export const GAP = 58; //       the least distance between two bodies
@@ -1840,7 +1846,7 @@ function step(s) {
   if (s.end && koEnd(s.end) && !s.end.blow) { // the finishing blow, once: hitstop, spark, shake
     s.end.blow = true;
     const loser = endWon(s.end) ? s.foe : s.me;
-    loser.down = s.t + KO_SEAL_MS + 1000;
+    if (!staysUp(s)) loser.down = s.t + KO_SEAL_MS + 1000;
     hitstop(s, 100);
     fx(s, 'spark', loser.x, 110);
     bump(s, 'heavy');

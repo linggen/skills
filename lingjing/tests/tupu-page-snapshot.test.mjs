@@ -99,6 +99,7 @@
 // section (now 「抽屉」 with its explainer, minus 今日传闻 · 问签 · 对对子's cards) and 其他 (the 押宝 · 砍价 · 对对子 cards gone; the 砸寨
 // rungs named 柴房 · 头一只 … 讲堂 · 每日草人, not chaifang-1 …) — and in the four story pages 古3 alone (问签's card, last in it); the
 // item and skill views equal.
+// Captured again (game) when 格斗's how-tos came to name the bar as it reads (2026-12-22): 「稳」 → 血 on four cards — nothing else moved.
 import test from 'node:test';
 // Captured again (game) at 华容道 phase 1 (2026-12-11, and 12-12 for 小成's five 21–27-move levels): the series' 68 levels with their Chinese names, grades and play links in its
 // own section — compared section by section, every other game's section, and the views' heads and counts, equal to the capture before.
