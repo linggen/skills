@@ -1,4 +1,4 @@
-// Pulse Settings — load/save config.json + brief.md via /api/bash.
+// Pulse Settings — load/save config.json via /api/bash.
 // Same iframe pattern as pulse-app.js (ungated, no permission prompt).
 
 import { CONFIG_PATH, changeConfig, withEdits } from './config-file.js';
@@ -39,11 +39,8 @@ function confirmDialog(message) {
 
 const SKILL_DIR = '$HOME/.linggen/skills/pulse';
 const CONFIG_EXAMPLE = `${SKILL_DIR}/config.example.json`;
-// Legacy brief.md path — read once on first load to migrate users from
-// the file-based brief to the structured config.brief field. Never
-// written to anymore; the textarea saves directly into config.brief.
-const LEGACY_BRIEF_PATH = `${SKILL_DIR}/references/brief.md`;
-const LEGACY_BRIEF_EXAMPLE = `${SKILL_DIR}/references/brief.example.md`;
+// What an empty brief starts from, on first open and after Reset.
+const BRIEF_EXAMPLE = `${SKILL_DIR}/references/brief.example.md`;
 
 // Unified website catalog: each row is one site with a SINGLE enable
 // checkbox. Enabling a row turns on every role it supports — `source_id`
@@ -238,14 +235,7 @@ async function loadAll() {
     if (!state.config.sites) state.config.sites = {};
     if (!state.config.targets) state.config.targets = {};
 
-    // One-time migration: if config.brief is empty but legacy brief.md
-    // has content, seed it. The legacy file is left untouched on disk
-    // for now (next save writes config.brief, not brief.md).
-    if (!state.config.brief.trim()) {
-      let legacy = await readFile(LEGACY_BRIEF_PATH);
-      if (legacy === null) legacy = await readFile(LEGACY_BRIEF_EXAMPLE, '');
-      if (legacy && legacy.trim()) state.config.brief = legacy;
-    }
+    if (!state.config.brief.trim()) state.config.brief = await readFile(BRIEF_EXAMPLE, '');
 
     render();
     markClean();
@@ -636,13 +626,7 @@ async function resetDefaults() {
       ? JSON.parse(exampleCfg)
       : { workspace_path: '', brief: '', sites: {}, targets: {} };
     if (typeof state.config.brief !== 'string') state.config.brief = '';
-    // If the example config doesn't carry a brief, fall back to the
-    // legacy brief.example.md content so users who reset still see
-    // something meaningful in the textarea.
-    if (!state.config.brief.trim()) {
-      const legacy = await readFile(LEGACY_BRIEF_EXAMPLE, '');
-      if (legacy && legacy.trim()) state.config.brief = legacy;
-    }
+    if (!state.config.brief.trim()) state.config.brief = await readFile(BRIEF_EXAMPLE, '');
     render();
     markDirty();
     setStatus(tr('pu.resetToDefaultsNot'), 'ok');

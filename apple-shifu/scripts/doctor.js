@@ -3,7 +3,6 @@
 // agent the facts to comment on (scan-report.js). The agent never lays out a
 // scan.
 
-import './legacy-keys.js';
 import { listSkillSessions } from '/shared/api.js';
 import { runScan, runDeepFileScan, runDiskScan, runSecurityScan, runPerformanceScan, persistScanSnapshot, persistReadout, parseDiskUsage } from './scan.js';
 import { buildSystemPage, topBar, diskWidget, cleanupWidget, securityWidget, processesWidget } from './system-page.js';

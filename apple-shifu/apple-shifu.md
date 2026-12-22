@@ -705,8 +705,8 @@ root this time rather than by hand:
 - **Migration rewrites absolute paths.** `removals.jsonl` held 193 paths into
   the old directory; a move alone leaves restore and purge dangling.
   `rewrite_slug_paths` fixes the text state files and skips binaries.
-- **Browser state carries too** — `api.js` migrates the `mac-shifu:*`
-  localStorage keys, so score history survives.
+- **Browser state carried too** — the page moved its `mac-shifu:*`
+  localStorage keys until 2026-12, when that step was removed.
 
 Verified on the live install: 1,962 removal rows and 2,972 archive rows
 intact, all 193 rewritten trash paths resolve on disk, 2,729 thumbnails and

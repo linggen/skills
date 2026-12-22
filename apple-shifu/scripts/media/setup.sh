@@ -4,10 +4,6 @@
 # no system Python, CLT, or brew needed. Idempotent — safe to re-run.
 set -eu
 
-# Carry a pre-rename install's data/ over before we touch it (no-op after).
-_here="$(cd "$(dirname "$0")" && pwd)"
-[ -x "$_here/migrate-slug.sh" ] && bash "$_here/migrate-slug.sh" 2>/dev/null
-
 DATA="${LINGGEN_APP_DATA:-$HOME/.linggen/skills/apple-shifu/data}/media" # the one spot that names the data folder (data-root.js: LINGGEN_APP_DATA)
 VENV="$DATA/venv"
 BIN="$HOME/.linggen/bin"
