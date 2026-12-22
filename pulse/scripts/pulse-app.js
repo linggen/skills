@@ -1757,7 +1757,7 @@ function wireSettingsModal() {
 
   // Inside the unified Linggen launcher, settings live in the launcher's shared
   // settings — hide Pulse's own link so there aren't two settings entry points.
-  // Standalone Pulse.app (app_mode but not in_launcher) keeps its own link.
+  // In a browser tab the link stays.
   if (new URLSearchParams(location.search).get('in_launcher') === '1') {
     link.style.display = 'none';
     return;

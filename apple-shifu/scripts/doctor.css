@@ -1,10 +1,8 @@
 /* Apple Shifu v2 — layout + widget styles */
 
-/* ── App-mode Settings Overlay ──
-   Full-window slide-over shown only when the page is hosted by a Linggen
-   app shell (?app_mode=1). See app-mode.js for the postMessage protocol. */
-
-/* Header gear — pushed to the right edge, same overlay as the app shell's. */
+/* ── Settings in a browser tab ──
+   The header gear and the full-window slide-over it opens (doctor.js,
+   wireSettingsButton). Inside Linggen.app the gear is hidden. */
 .gear-btn {
   margin-left: auto;
   border: 1px solid var(--border);

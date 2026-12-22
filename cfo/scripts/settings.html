@@ -57,12 +57,9 @@
     border: 1px solid var(--border); border-radius: 12px;
     background: var(--surface); padding: 16px 18px;
   }
-  .field-row { display: flex; align-items: center; gap: 10px; }
   .grow { flex: 1; min-width: 0; }
 
   .pet-row { display: flex; align-items: flex-start; gap: 12px; padding: 11px 2px; cursor: pointer; }
-  .pet-row + .pet-row { border-top: 1px solid var(--border); }
-  .pet-row.disabled { opacity: .4; cursor: not-allowed; }
   .pet-check { width: 18px; height: 18px; border-radius: 5px; border: 1.5px solid var(--border);
     background: var(--surface); flex: none; margin-top: 2px; position: relative; transition: background .12s, border-color .12s; }
   .pet-row.on .pet-check { background: var(--accent); border-color: var(--accent); }
@@ -71,13 +68,6 @@
 
   .acct-name { font-size: 14px; font-weight: 600; }
   .acct-meta { font-size: 12px; color: var(--muted); margin-top: 3px; line-height: 1.5; }
-  .pill {
-    display: inline-block; font-size: 10px; font-weight: 700; letter-spacing: 0.4px;
-    text-transform: uppercase; padding: 2px 8px; border-radius: 999px; margin-left: 2px;
-  }
-  .pill-active { background: rgba(16,185,129,.14); color: var(--success); }
-  .pill-trial { background: rgba(59,130,246,.14); color: var(--accent); }
-  .pill-off { background: rgba(107,114,128,.16); color: var(--muted); }
 
   .btn {
     padding: 8px 16px; border: 0; border-radius: 8px; background: var(--accent);
@@ -98,15 +88,6 @@
     font-size: 13px; font-family: inherit; outline: none;
   }
   select:focus { border-color: var(--accent); }
-  .field-label {
-    font-size: 11px; font-weight: 700; text-transform: uppercase;
-    letter-spacing: 0.4px; color: var(--muted); margin-bottom: 8px;
-  }
-  .save-status {
-    font-size: 12px; color: var(--success); margin-left: 4px;
-    opacity: 0; transition: opacity .15s;
-  }
-  .save-status.visible { opacity: 1; }
 
   .rule-add { display: flex; gap: 8px; align-items: center; }
   .rule-add input { flex: 1; min-width: 0; padding: 8px 12px; border: 1px solid var(--border-strong);
@@ -130,33 +111,6 @@
       <h1 data-i18n="set.h1">CFO Settings</h1>
       <p class="lead" data-i18n="set.lead">Account, model and report preferences. Statement files stay on this Mac; the AI sees transactions, account numbers removed.</p>
     </header>
-
-    <!-- Account -->
-    <div class="section">
-      <h2 class="section-title" data-i18n="set.account.title">Account</h2>
-      <p class="section-desc" data-i18n="set.account.desc">CFO's AI features run through your linggen.dev account (free trial included). Deterministic reports work without it.</p>
-      <div class="field-card">
-        <div class="field-row">
-          <div class="grow" id="acct-body">
-            <div class="acct-name" data-i18n="set.account.checking">Checking sign-in…</div>
-          </div>
-          <button id="acct-btn" class="btn" type="button" hidden></button>
-        </div>
-      </div>
-    </div>
-
-    <!-- Model -->
-    <div class="section">
-      <h2 class="section-title" data-i18n="set.model.title">Model</h2>
-      <p class="section-desc" data-i18n-html="set.model.desc">Sets <strong>CFO's model only</strong>. Default: Linggen Cloud (<code>deepseek-flash</code>), no key needed. Providers live in Linggen.</p>
-      <div class="field-card">
-        <div class="field-label" data-i18n="set.model.runsOn">CFO runs on</div>
-        <div class="field-row">
-          <select id="model-select"></select>
-          <span id="model-status" class="save-status" data-i18n="set.model.saved">Saved</span>
-        </div>
-      </div>
-    </div>
 
     <div class="section">
       <h2 class="section-title" data-i18n="set.mem.title">Memory</h2>
@@ -198,31 +152,9 @@
         </div>
       </div>
     </div>
-
-    <div class="section">
-      <h2 class="section-title" data-i18n="set.pet.title">Desktop pet</h2>
-      <p class="section-desc" data-i18n="set.pet.desc">Yinyue, your companion on screen. Drag her body to move her anywhere.</p>
-      <div class="field-card">
-        <div class="pet-row" id="pet-enabled-row" onclick="petToggleEnabled()">
-          <span class="pet-check"></span>
-          <div class="grow">
-            <div class="acct-name" data-i18n="set.pet.show">Show Yinyue</div>
-            <div class="acct-meta" data-i18n="set.pet.showDesc">Your desktop companion. Turn off to hide her entirely.</div>
-          </div>
-        </div>
-        <div class="pet-row" id="pet-alwayson-row" onclick="petToggleAlways()">
-          <span class="pet-check"></span>
-          <div class="grow">
-            <div class="acct-name" data-i18n="set.pet.top">Always on top</div>
-            <div class="acct-meta" data-i18n="set.pet.topDesc">Stay visible even when you switch to another app.</div>
-          </div>
-        </div>
-      </div>
-    </div>
   </div>
 
   <script>
-    const SKILL = "cfo";
     // The page's words (strings.js), handed over by the module block below
     // once the language is loaded; nothing renders before that.
     const L = (k, p) => (window.cfoT ? window.cfoT(k, p) : k);
@@ -230,148 +162,6 @@
     async function runBash(command) {
       return (await import("./bash.js")).runBash(command);
     }
-
-    // ── Account ───────────────────────────────────────────────────────────
-    const acctBody = document.getElementById("acct-body");
-    const acctBtn = document.getElementById("acct-btn");
-    let polling = false;
-
-    const num = (n) => Number(n || 0).toLocaleString(window.cfoLocale ? window.cfoLocale() : undefined);
-
-    function entitlementLine(data) {
-      const sub = data?.entitlement?.apps?.cfo;
-      if (sub && sub.status === "active") {
-        return `<span class="pill pill-active">${L("set.acct.subscribed")}</span>`;
-      }
-      const trial = data?.entitlement?.trial?.cfo;
-      if (trial && trial.active) {
-        return `<span class="pill pill-trial">${L("set.acct.trial")}</span>` +
-          `<div class="acct-meta">${L("set.acct.trialUsed", { used: num(trial.tokens), budget: num(trial.budget) })}</div>`;
-      }
-      return `<span class="pill pill-off">${L("set.acct.noPlan")}</span>` +
-        `<div class="acct-meta">${L("set.acct.subscribeHint")}</div>`;
-    }
-
-    function renderSignedOut() {
-      acctBody.innerHTML = `<div class="acct-name">${L("set.acct.signedOut")}</div>
-        <div class="acct-meta">${L("set.acct.signInHint")}</div>`;
-      acctBtn.hidden = false;
-      acctBtn.className = "btn";
-      acctBtn.textContent = L("set.acct.signIn");
-      acctBtn.onclick = signIn;
-    }
-
-    function renderSignedIn(data) {
-      const offline = data.offline ? ` · <span title="${L("set.acct.offlineTip")}">${L("set.acct.offline")}</span>` : "";
-      acctBody.innerHTML = `<div class="acct-name">${L("set.acct.signedInAs", { name: data.user_name || L("set.acct.yourAccount") })}</div>
-        <div class="acct-meta">${entitlementLine(data)}</div>
-        <div class="acct-meta">${L("set.acct.linggen")}${offline}</div>`;
-      acctBtn.hidden = false;
-      acctBtn.className = "btn btn-ghost";
-      acctBtn.textContent = L("set.acct.signOut");
-      acctBtn.onclick = signOut;
-    }
-
-    async function loadAccount() {
-      try {
-        const r = await fetch(`/api/account?app=${SKILL}`);
-        const data = await r.json();
-        if (data.signed_in) renderSignedIn(data);
-        else renderSignedOut();
-        return data.signed_in;
-      } catch {
-        acctBody.innerHTML = `<div class="acct-name">${L("set.acct.unavailable")}</div>
-          <div class="acct-meta">${L("set.acct.noDaemon")}</div>`;
-        acctBtn.hidden = true;
-        return false;
-      }
-    }
-
-    async function signIn() {
-      acctBtn.disabled = true;
-      acctBtn.textContent = L("set.acct.opening");
-      try {
-        const r = await fetch("/api/account/login", { method: "POST" });
-        const out = await r.json();
-        if (!out.opened && out.url) window.open(out.url, "_blank", "noopener");
-      } catch {}
-      acctBtn.textContent = L("set.acct.waiting");
-      pollUntilSignedIn();
-    }
-
-    function pollUntilSignedIn() {
-      if (polling) return;
-      polling = true;
-      let tries = 0;
-      const timer = setInterval(async () => {
-        tries += 1;
-        const ok = await loadAccount();
-        if (ok || tries >= 40) {            // ~60s at 1.5s
-          clearInterval(timer);
-          polling = false;
-          acctBtn.disabled = false;
-          if (!ok) renderSignedOut();
-        }
-      }, 1500);
-    }
-
-    async function signOut() {
-      acctBtn.disabled = true;
-      acctBtn.textContent = L("set.acct.signingOut");
-      try {
-        await fetch("/api/account/logout", { method: "POST" });
-        await loadAccount();
-      } catch {}
-      acctBtn.disabled = false;
-    }
-
-    // ── Model (per-app default) ───────────────────────────────────────────
-    // Writes localStorage('cfo:model'), which cfo.js reads at session creation.
-    // Changes ONLY CFO's model — never the engine-wide default or other apps.
-    const modelSelect = document.getElementById("model-select");
-    const modelStatus = document.getElementById("model-status");
-    const APP_DEFAULT_MODEL = "deepseek-flash";
-
-    function readModelPref() { try { return localStorage.getItem("cfo:model") || ""; } catch { return ""; } }
-
-    async function loadModel() {
-      let models = [];
-      try {
-        const r = await fetch("/api/models");
-        const data = await r.json();
-        models = Array.isArray(data) ? data : (data.models || []);
-      } catch { /* offline — still offer the default */ }
-      const current = readModelPref();
-      modelSelect.innerHTML = "";
-      const def = document.createElement("option");
-      def.value = ""; def.textContent = L("set.model.appDefault", { model: APP_DEFAULT_MODEL });
-      modelSelect.appendChild(def);
-      for (const m of models) {
-        const id = m.id || m.model || m;
-        if (!id) continue;
-        const o = document.createElement("option");
-        o.value = id;
-        o.textContent = m.provided_by ? `${id} — ${m.provided_by}` : id;
-        modelSelect.appendChild(o);
-      }
-      // Keep a saved override visible even if /api/models didn't list it (offline).
-      if (current && !Array.from(modelSelect.options).some((o) => o.value === current)) {
-        const o = document.createElement("option");
-        o.value = current; o.textContent = current;
-        modelSelect.appendChild(o);
-      }
-      modelSelect.value = current;
-    }
-
-    modelSelect.addEventListener("change", () => {
-      try {
-        if (modelSelect.value) localStorage.setItem("cfo:model", modelSelect.value);
-        else localStorage.removeItem("cfo:model");
-      } catch { /* ignore */ }
-      modelStatus.textContent = L("set.model.savedNext");
-      modelStatus.classList.add("visible");
-      setTimeout(() => modelStatus.classList.remove("visible"), 2600);
-    });
 
     // ── Memory (CFO-scoped) ───────────────────────────────────────────────
     // Asked at the engine's memory door, which gives each account its own rows
@@ -432,7 +222,7 @@
 
     // ── Auto-import folder (folder-watch) ─────────────────────────────────
     // Writes config.watch_enabled / watch_folder; cfo.js reads them on load and
-    // polls the folder via /api/bash. Inline onclick → global fn (like the pet).
+    // polls the folder via /api/bash. Inline onclick → global fn.
     const watchFolder = document.getElementById('watch-folder');
     const watchStatus = document.getElementById('watch-status');
     async function loadWatch() {
@@ -457,49 +247,9 @@
     // Started by the module block once the language is in (first render
     // in the right words).
     window.cfoSettingsStart = () => {
-      loadAccount();
-      loadModel();
       loadMemory();
       loadWatch();
     };
-
-    // ── Desktop pet ───────────────────────────────────────────────────────
-    // Two flag files the Tauri shell watches (it applies changes within ~2s);
-    // the tray menu reads/writes the same files, so all surfaces stay in sync:
-    //   ~/.linggen/pet-disabled   present = Yinyue hidden entirely
-    //   ~/.linggen/pet-always-on  present = floats above other apps
-    // Inline onclick + global function declarations (classic script → these
-    // land on `window`), so the handlers fire regardless of attach timing.
-    function petPaintRows() {
-      var e = document.getElementById("pet-enabled-row");
-      var a = document.getElementById("pet-alwayson-row");
-      if (!e || !a) return;
-      a.classList.toggle("disabled", !e.classList.contains("on"));
-    }
-    function petToggleEnabled() {
-      var r = document.getElementById("pet-enabled-row");
-      var on = !r.classList.contains("on");
-      r.classList.toggle("on", on);
-      petPaintRows();
-      // enabled = pet-disabled file ABSENT
-      runBash(on ? "rm -f $HOME/.linggen/pet-disabled" : "touch $HOME/.linggen/pet-disabled").catch(function () {});
-    }
-    function petToggleAlways() {
-      var r = document.getElementById("pet-alwayson-row");
-      if (r.classList.contains("disabled")) return;
-      var on = !r.classList.contains("on");
-      r.classList.toggle("on", on);
-      runBash(on ? "touch $HOME/.linggen/pet-always-on" : "rm -f $HOME/.linggen/pet-always-on").catch(function () {});
-    }
-    (async function petLoad() {
-      try {
-        var d = (await runBash("test -f $HOME/.linggen/pet-disabled && echo 1 || echo 0")).trim() === "1";
-        var a = (await runBash("test -f $HOME/.linggen/pet-always-on && echo 1 || echo 0")).trim() === "1";
-        document.getElementById("pet-enabled-row").classList.toggle("on", !d);
-        document.getElementById("pet-alwayson-row").classList.toggle("on", a);
-        petPaintRows();
-      } catch (_) {}
-    })();
   </script>
 
   <script type="module">
@@ -512,13 +262,12 @@
     // the merge; deleting a key would just let the phone's copy win).
     import { Register, overridesOf, saveRegisterFile } from './lww.js';
     import { DATA_SHELL } from './data-root.js';
-    import { loadLanguage, t, applyI18n, catLabel, intlLocale } from './strings.js';
+    import { loadLanguage, t, applyI18n, catLabel } from './strings.js';
     import { CATEGORIES, MONEY_KINDS } from './analyze.js';
 
     // One language for the whole page, read before anything renders.
     await loadLanguage();
     window.cfoT = t;
-    window.cfoLocale = intlLocale;
     applyI18n();
     document.title = t('set.title');
     window.cfoSettingsStart();
@@ -598,20 +347,6 @@
     ruleKw.addEventListener('keydown', (e) => { if (e.key === 'Enter') ruleAddBtn.click(); });
 
     loadRules();
-  </script>
-  <script>
-    // Embedded in the merged Linggen settings (?embed=1): hide the shared
-    // sections (Account, Model, Yinyue/Desktop pet) — they appear once at the
-    // top of the Linggen settings. Standalone (no embed) shows everything.
-    if (new URLSearchParams(location.search).get('embed') === '1') {
-      // Matched by the title's string key, not its words — the words follow
-      // the language setting.
-      var SHARED = ['set.account.title', 'set.model.title', 'set.pet.title'];
-      document.querySelectorAll('.section').forEach(function (sec) {
-        var h = sec.querySelector('.section-title, h2');
-        if (h && SHARED.indexOf(h.getAttribute('data-i18n')) !== -1) sec.style.display = 'none';
-      });
-    }
   </script>
 </body>
 </html>

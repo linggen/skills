@@ -103,10 +103,9 @@ function promptDialog(message, initial = '') {
 const SKILL = 'cfo';
 const DATA = DATA_SHELL; // shell text (data-root.js): the shell expands it when a command runs
 let chat = null;
-// Explicit override only: in app mode, a per-skill localStorage choice the
-// user made in CFO's own picker. Otherwise stays empty so the engine falls
-// through to the user's global default model (Settings → Models) — same as
-// core-mode sessions.
+// Empty: the engine uses the person's default model (Settings → Models), as in
+// any chat. In the app, a choice left by the model picker Settings once had
+// still holds; nothing writes one now.
 const APP_MODE = new URLSearchParams(location.search).get('app_mode') === '1';
 let MODEL_ID = '';
 
@@ -2874,8 +2873,6 @@ document.addEventListener('DOMContentLoaded', async () => {
   applyI18n();
   await loadConfig(); // currency + category overrides, before the first import
 
-  // App mode: per-skill override (localStorage 'cfo:model') if set. Otherwise
-  // empty → the engine uses the user's global default model.
   try { MODEL_ID = APP_MODE ? (localStorage.getItem('cfo:model') || '') : ''; } catch { /* ignore */ }
 
   await resumeState();                  // land on the existing financial picture

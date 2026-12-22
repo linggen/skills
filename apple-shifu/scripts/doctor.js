@@ -22,9 +22,9 @@ import { DATA_SHELL } from './data-root.js';
 
 const SKILL_NAME = 'apple-shifu';
 const params = new URLSearchParams(window.location.search);
-// Branded Apple Shifu.app launches with ?app_mode=1, same as core: both ride
-// the user's global default model (Settings → Models) unless a per-skill
-// localStorage override is set.
+// Linggen.app opens the page with ?app_mode=1. Either way it rides the user's
+// global default model (Settings → Models) unless a per-skill localStorage
+// override is set.
 const APP_MODE = params.get('app_mode') === '1';
 let modelId = params.get('model') || '';
 // Check for session in URL — used when resuming or opened from session list
