@@ -60,7 +60,7 @@ def cache_put(key, value):
 # The linggen-browser extension reads the user's logged-in x.com session for $0.
 # Skills don't speak its WebSocket — they POST one read to the local daemon,
 # which brokers it to the extension. See doc/browser-bridge-spec.md.
-BRIDGE_URL = "http://127.0.0.1:9527/api/bridge/call"
+BRIDGE_URL = "http://127.0.0.1:%s/api/bridge/call" % os.environ.get("LINGGEN_PORT", "9527")
 
 
 # Set by bridge_call when the bridge answered with an error code (or was
