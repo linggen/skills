@@ -338,7 +338,7 @@ specials and their kinds, in the book's terms, in frames their sheet already has
 
 | Foe | Model | Specials: name `kind` — the picture it uses |
 |---|---|---|
-| 秦雁 | Chun-Li, 3 | 冰锥 `shot` — the painted 冰锥 · 流云连剑 `rapid` — the poke and thrust frames, turn about · 挑云 `rise` — the anti-air cut |
+| 秦雁 | Chun-Li, 3 | 冰锥 `shot` — the painted 冰锥 · 流云连剑 `rapid` — the poke and thrust frames, turn about · 旋云 `spin` (close, and at his miss) — the leaping cut, facing about |
 | 何七 | Balrog, 3 | 当胸拳 `rush` — the thrust · 转身拳 `rush` (long wind-up, heavier) — the palm-strike frames · 撩拳 `rise` — the anti-air |
 | 卢方 | Sagat, 3 | 金刃 `shot` — the painted 金刃 · 勾脚 `rush` (low) — the sweep · 托掌 `rise` — the anti-air |
 | 马小宝 (大比, 接镜) | Dan, 3 | 镜光 `shot` — the beam · 举镜 `rise` — the mirror held high · 乱转 `spin` — the lunge, facing about |
@@ -369,10 +369,11 @@ specials and their kinds, in the book's terms, in frames their sheet already has
   rising, turning: he is on 九层师兄's sheet, blade and all) · a rising blow for 九层师兄, 火行师兄 · a grab for 马小宝 and 老井 · the
   gourd's flame for 邹青松 (rings in code) · 吕焕's and 方守拙's own sheets.
 - tests/fighter-foes.test.mjs is the lock.
-- **Measured** (60 seeds a level, before → after): the 200 ms hand wins 57–60 → 53–60; the 320 ms hand moves by at most 6 of 60 on
-  every level (心魔 一重 … 七重 55 48 28 24 22 10 18 → 55 48 28 18 23 13 15; 秦雁雷符 the 200 ms hand's lowest, 57 → 53). Lazy hands:
-  wall, idle and flick win 0; the masher at most 4 (卢方, 3 before); fire from afar within 2 of before or fewer, but 九层师兄 4 → 8 and 心魔
-  四 · 五重 19 → 22. The levels' `ai` was eased where the specials weighed (`think`, `roll`, `punish`, `ai.sp`).
+- **Measured** (60 seeds a level, before → after): the 200 ms hand wins 57–60 → 58–60; the 320 ms hand moves by at most 6 of 60 on
+  every level (心魔 一重 … 七重 55 48 28 24 22 10 18 → 55 48 28 18 23 13 15). Lazy hands: wall, idle and flick win 0; the masher at most
+  4 (卢方, 3 before); fire from afar rises by at most 4 (九层师兄 4 → 8, 秦雁 and 心魔 四 · 五重 +3) and falls at 卢方 42 → 33, 邹青松
+  45 → 32, 流云 26 → 13. The hand itself learned to meet the kinds (bots/fighter.js `meetSpecial`), so the two sides differ by that too.
+  The levels' `ai` was eased where the specials weighed (`think`, `roll`, `punish`, `ai.sp`).
 
 **Every bout is a fight (2026-12-21).** Hanli, after 护住围脖: 「刚刚, 打了格斗, 马小包血空了, 还不死」 · 「格斗游戏就是要打的,
 不行就换一个, 或者就正常格斗也可以」. A bout is won by emptying the foe's bar, or at the edge (北风's push, the slick) — never by
@@ -424,10 +425,10 @@ the 秘境's 心魔.
 - **Bot** (200 ms, chains; since 2026-12-21 it rolls each special's motion through the same buffer, `motion` on a press): wins 8/8 seeds in 41–65 s; 320 ms 8/8; masher, wall of blocks, idle lose.
 - **v5 (10-31)** — the story's fights (Hanli 10-28: 「故事里的战斗可以用格斗」): every 古六 大比 bout a 格斗 board (design.md § 格斗 in
   the story), 何七 and 马小宝 painted (tools/fighter-frames.py, unarmed, 33 frames each on 秦雁's clips; 马小宝 lifts his bronze
-  mirror for the beam). His **spells** (I 飞剑 · U 符文) are gone since 2026-12-21 (see **Controls**); a foe's 飞剑 and 符 stay (no level uses the 飞剑 since the foes' specials, below). The
+  mirror for the beam). His **spells** (I 飞剑 · U 符文) are gone since 2026-12-21 (see **Controls**); a foe's 符 stays; her 飞剑 (`ai.feijian`) went with the foes' specials. The
   稳 taken pops as a number.
   **Level knobs**: `clumsyUnder` (a win under that share of 血 is clumsy), a move's tell line (`lines.foe_<move>`), `pierce` (a shot no
-  guard stops), `ai.burst` (a chain that long and the foe breaks out), `ai.iceAt` (her shot's own range), `ai.feijian` (a foe's 飞剑),
+  guard stops), `ai.burst` (a chain that long and the foe breaks out), `ai.iceAt` (her shot's own range),
   `jianqi.wave` (a 剑气 that runs along the boards), `look.clips` / `look.tint` (a foe on another fighter's sheet: 心魔).
 - **v6 (10-31)** — the story's last person fights, painted (tools/fighter-frames.py, 33 frames each on 秦雁's clips, unarmed):
   邹青松 (`zou-chase`, wm-xirang: the gourd's fire snakes as a shot no guard stops, his shield as `armor`, a fight in the 秘境's

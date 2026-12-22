@@ -63,7 +63,7 @@ export function bundleLevel(spec, level) {
 /* The 心魔's arts: each move his mind may play, by the odds (or the switch) that lets it (games/fighter/core.js decide). */
 const ARTS = {
   poke: ai => ai.poke > 0, thrust: ai => ai.thrust > 0, ice: ai => ai.ice > 0, jianqi: ai => ai.qi > 0 && ai.qiGain > 0,
-  feijian: ai => ai.feijian > 0, chain: ai => ai.chain > 0, edge: ai => ai.edge !== false, palm: ai => ai.palmOn !== false && ai.palm > 0,
+  chain: ai => ai.chain > 0, edge: ai => ai.edge !== false, palm: ai => ai.palmOn !== false && ai.palm > 0,
   sweep: ai => ai.sweep > 0, jump: ai => ai.jump > 0, aa: ai => ai.aa > 0, throw: ai => ai.throw > 0, roll: ai => ai.roll > 0, run: ai => ai.run > 0,
   // his own two, learned by the shadows (core.js v9): 随风 (六重), 入隙 (七重)
   suifeng: ai => ai.suifeng > 0, ruxi: ai => ai.ruxi > 0,

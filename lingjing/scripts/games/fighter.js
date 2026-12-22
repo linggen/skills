@@ -331,9 +331,6 @@ function run(container, { lang = 'zh', seed = String(Date.now()), signal, shell,
   // code until then. Reduced motion (the OS's setting) plays fewer frames.
   const sheets = {};
   const still = win.matchMedia?.('(prefers-reduced-motion: reduce)');
-  // A foe's 飞剑 (心魔's): the 结印's own painting (games/jieyin/art/feijian.webp), the same sword the 兽潮 boards fly
-  art.feijian = new win.Image();
-  art.feijian.src = new URL('./jieyin/art/feijian.webp', import.meta.url).href;
   // The shots' paintings (draw.js spellArt; hers, and his 火弹): 冰锥 · 金刃 · 火弹 the 结印's own; 土墙 (a foe's) and 土's spikes this game's (fighter/art, gpt-image 2026-12-16)
   for (const [k, at] of [['bingzhui', './jieyin/art/bingzhui.webp'], ['jinren', './jieyin/art/jinren.webp'], ['huodan', './jieyin/art/huodan.webp'], ['tuqiang', './fighter/art/tuqiang.webp'], ['dici', './fighter/art/dici.webp']]) {
     art[k] = new win.Image();

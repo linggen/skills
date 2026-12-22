@@ -45,11 +45,10 @@ test('the mirror: 小满\'s own sheet washed dark, his clips for every move she 
   assert.equal(look_.sheet, L.me.look.sheet, 'his own frames');
   assert.equal(look_.tint.length, 4);
   const sheet = JSON.parse(fs.readFileSync(new URL(`../worlds/jiuding/${look_.sheet}.json`, import.meta.url), 'utf8'));
-  for (const k of ['poke', 'thrust', 'ice', 'feijian', 'edge', 'glow', 'hold', 'strike', 'slip', 'block']) assert.ok(sheet.clips[look_.clips[k] ?? k], `${k} → a clip he has`);
+  for (const k of ['poke', 'thrust', 'ice', 'edge', 'glow', 'hold', 'strike', 'slip', 'block']) assert.ok(sheet.clips[look_.clips[k] ?? k], `${k} → a clip he has`);
   const R = L.foe.rules;
   assert.equal(R.moves.ice.kind, 'palmfire', 'his 掌心火 for her ice');
   assert.ok(R.ai.sp.rise > 0 && R.ai.sp.spin > 0, 'his 升龙 and 旋风腿 (2026-12-21: his own three, the 飞剑 gone from his hand and so from hers)');
-  for (const l of row.levels) assert.equal(l.foe.rules.ai.feijian, 0, `${l.id}: no 飞剑`);
   assert.deepEqual([R.ai.edge, R.ai.palmOn], [false, false], 'none of 秦雁\'s tricks');
   assert.equal(L.stage.win, 'yield');
 });

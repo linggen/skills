@@ -6,7 +6,6 @@
 // (`stage.look`). Game feel lives here too: the sword-qi trail, ink-splash sparks, dust, screen shake, her 绝's cut-in,
 // the crowd bobbing on a big blow, and the KO's vignette. Nothing here plays: it reads a state.
 
-import { loopAt } from '../jieyin/flight.js';
 import { QI, koEnd, koClip, roundNow, gapOpen, meGap, KO_HIT_MS, KO_FALL_MS, KO_SEAL_MS } from './core.js';
 
 const W = 960, H = 540, FLOOR = 432;
@@ -479,7 +478,7 @@ function foeClip(s) {
     if (a.k === 'land') return ['land', a.at];
     if (a.k === 'sui') return ['run', a.at]; // her 随风 (v9): the step in toward his blow
     if (['fu', 'lei', 'wall'].includes(a.k)) return ['ice', a.at, a.m]; // her talismans, her 土墙 (v9): her casting hands
-    if (['ice', 'poke', 'thrust', 'jianqi', 'feijian', 'sweep', 'aa', 'throw'].includes(a.k)) return [a.k, a.at, a.m];
+    if (['ice', 'poke', 'thrust', 'jianqi', 'sweep', 'aa', 'throw'].includes(a.k)) return [a.k, a.at, a.m];
     if (a.sp) return [SPECIAL, a.at, a.m]; // one of her kit's (kits.js): the look its row names (pick)
     if (a.k === 'dun') return ['thrust', a.at, a.m]; // her 火遁 (core.js, the ground): the fire she gathered, let go as a thrust
   }
@@ -510,7 +509,7 @@ export const CLIP_STATES = {
   me: ['idle', 'win', 'lose', 'knock', 'hit', 'roll', 'throw', 'clight', 'clkick', 'chpunch', 'cheavy', 'dash', 'backdash',
     'cast', 'light', 'lkick', 'hpunch', 'heavy', 'blow', 'air', 'rise', 'spin', 'jump', 'crouch', 'cblock', 'block', 'walk', 'back'],
   foe: ['idle', 'lose', 'slip', 'win', 'glow', 'hold', 'strike', 'edge', 'knock', 'throw', 'air', 'jump', 'hit', 'zhen', 'block', 'lowblock',
-    'roll', 'land', 'ice', 'poke', 'thrust', 'jianqi', 'feijian', 'sweep', 'aa', 'run', 'walk', 'back'],
+    'roll', 'land', 'ice', 'poke', 'thrust', 'jianqi', 'sweep', 'aa', 'run', 'walk', 'back'],
 };
 
 /** The clip a state shows on a sheet: [its name, the clip]. A foe on another fighter's sheet (心魔 on 小满's) names its
@@ -525,7 +524,7 @@ export function resolveClip(meta, who, said, lookClips = null) {
   if (laid) name = `laid:${said}`;
   else if (!clips[name] && who === 'foe' && FOE_AS[said]) name = FOE_AS[said];
   else if (!clips[name] && who === 'me' && ME_AS[said]) name = ME_AS[said];
-  return [name, laid ?? clips[name] ?? (said === 'feijian' ? clips.ice : null) ?? clips.idle];
+  return [name, laid ?? clips[name] ?? clips.idle];
 }
 
 /* The frame a fighter shows: its clip, how far in, its frame; `track` remembers when a clip with no clock of its own
@@ -635,30 +634,6 @@ function splat(ctx, x, y, age, id, big) {
     }
   }
 }
-/* 飞剑 in flight (jieyin/flight.js's loop, the 结印 look): from his hand up over the stage and down on her where she
-   stands; a glowing trail behind it. Reduced motion: no loop — the sword hangs over her and drops. */
-function flyingSword(ctx, s, x, art, calm) {
-  const target = x.who === 'me' ? s.foe : s.me;
-  const a = { x: x.from.x, y: FLOOR - x.from.y * FY }, b = { x: target.x, y: FLOOR - 120 * FY };
-  const k = Math.max(0, Math.min(1, (s.t - x.at) / Math.max(1, x.land - x.at)));
-  const at = (kk) => (calm ? { x: b.x, y: b.y - 120 * (1 - kk), rot: Math.PI / 2 } : loopAt(a, b, kk, { w: W, h: H }));
-  const p = at(k), rgb = x.who === 'me' ? '143,212,255' : '120,90,160';
-  if (!calm) {
-    ctx.lineCap = 'round';
-    for (let i = 1; i <= 8; i += 1) {
-      const q0 = at(Math.max(0, k - i * 0.025)), q1 = at(Math.max(0, k - (i - 1) * 0.025));
-      ctx.strokeStyle = `rgba(${rgb},${0.5 * (1 - i / 9)})`; ctx.lineWidth = 12 * (1 - i / 9) + 2;
-      ctx.beginPath(); ctx.moveTo(q0.x, q0.y); ctx.lineTo(q1.x, q1.y); ctx.stroke();
-    }
-  }
-  const img = art.feijian, size = 92;
-  ctx.save();
-  ctx.translate(p.x, p.y); ctx.rotate(p.rot + Math.PI / 4);
-  ctx.shadowColor = `rgba(${rgb},.95)`; ctx.shadowBlur = 16;
-  if (img?.complete && img.naturalWidth) ctx.drawImage(img, -size / 2, -size / 2, size, size);
-  else { ctx.rotate(-Math.PI / 4); ctx.fillStyle = '#e8f4fb'; ctx.fillRect(-30, -3, 60, 6); ctx.fillStyle = '#5b4f42'; ctx.fillRect(-38, -4, 10, 8); }
-  ctx.restore();
-}
 /* 符文 on the boards: a yellow talisman strip and its rune circle, turning as it arms; bound, it flares; fizzled, it fades. */
 function rune(ctx, s, r) {
   const arming = Math.min(1, (s.t - r.at) / Math.max(1, r.arm - r.at)), after = s.t - r.arm;
@@ -752,7 +727,7 @@ function specialUp(s) {
 /* What his hand from the book shows on the bodies (core.js v8): the 隙 on her while her whole strength is in one move (入隙,
    古七) — a bright slit at her shoulder and its word over her; her wind-up lit at her hand from its start (筑基's eyes, 古九:
    「那根指头还没动，老井身上那一层光，先往指尖上一涌」). */
-const STRIKING = new Set(['poke', 'thrust', 'sweep', 'aa', 'jianqi', 'ice', 'feijian', 'throw']);
+const STRIKING = new Set(['poke', 'thrust', 'sweep', 'aa', 'jianqi', 'ice', 'throw']);
 function bookMarks(ctx, s, meY, foeY, lang, now, calm) {
   const foe = s.foe, me = s.me, a = foe.act, R = s.R;
   if (!R || s.end) return;
@@ -965,7 +940,6 @@ function effects(ctx, s, art = {}, calm = false, lang = 'zh') {
   if (s.foeWall) earthWall(ctx, s, s.foeWall, s.R.foe.moves.wall?.faces ?? 3, art); // hers (v9), the same rammed earth
   for (const r of s.runes ?? []) rune(ctx, s, r);
   for (const x of s.shots) {
-    if (x.kind === 'feijian') { flyingSword(ctx, s, x, art, calm); continue; }
     const px = x.x, py = FLOOR - x.y * (x.kind === 'ice' ? FY_ICE : FY), d = Math.sign(x.vx);
     if (x.kind === 'blade') { // 金刃: a white crescent skimming the boards (the 结印's jinren.webp, spinning)
       ctx.strokeStyle = 'rgba(240,238,220,.45)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(px - d * 20, py - 2); ctx.lineTo(px - d * 56, py - 1); ctx.stroke();

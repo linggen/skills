@@ -68,13 +68,11 @@ export function bot(s, see = {}) {
   // The ground (core.js v10): what the place asks of his hand, before the rest.
   const ground = groundHand(s, lead, d, sd, has);
   if (ground !== undefined) return ground;
-  // A flying sword coming down on him (a foe's: 心魔's): stand it off as it lands.
-  if (s.shots.some((x) => x.who === 'foe' && x.kind === 'feijian' && x.land - t < 260 + lead / 2)) return s.in.block ? null : { g: 'block', on: true };
   // A beam no guard stops (马小宝's mirror): his face flushes in its wind-up — be in the air when it comes.
   const fa = foe.act;
   if (fa?.k === 'ice' && M.ice?.pierce && !fa.hit && t - fa.at >= fa.m.startup - 200 - lead / 2 && !me.air) return { g: 'jump' };
   // 相克: her shot coming, met with his that overcomes it (his 火 curls her 金刃).
-  const shot = s.shots.find((x) => x.who === 'foe' && x.kind !== 'feijian' && x.el && Math.sign(x.vx) === -sd && Math.abs(x.x - me.x) > 280 && Math.abs(x.x - me.x) < 620);
+  const shot = s.shots.find((x) => x.who === 'foe' && x.el && Math.sign(x.vx) === -sd && Math.abs(x.x - me.x) > 280 && Math.abs(x.x - me.x) < 620);
   if (shot && !me.act && !me.air) {
     const sp = SHOTS.find((p) => BEATS[p.el] === shot.el && has(p.art) && (me[p.cd] ?? 0) <= 0);
     if (sp) return sp.a;

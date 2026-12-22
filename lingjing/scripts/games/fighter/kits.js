@@ -18,7 +18,7 @@
 export const KINDS = {
   // two of core's own moves: her shot (`ice`: a level's `kind` says what it looks like) and 火遁 (`dun`)
   shot: {}, // its answer is the level's shot's own (`shotAnswer`)
-  blink: { answer: { zh: '退开，或趁她蓄力打断', en: 'back off, or hit the wind-up' } },
+  blink: { answer: { zh: '退开，或趁蓄力时打断', en: 'back off, or hit the wind-up' } },
   rise: { startup: 400, active: 200, recover: 640, reach: 170, top: 260, by: 0.8, push: 90, stun: 400, down: 800, when: ['air', 'punish', 'free'], from: 0, to: 165, odds: 0.22, cd: 3800,
     answer: { zh: '别跳；挡住再还手', en: 'stay down; guard, then hit back' } },
   spin: { startup: 440, active: 420, recover: 480, reach: 120, top: 110, speed: 520, by: 0.9, push: 110, stun: 420, down: 800, duck: true, commit: true, when: ['free', 'fire'], from: 150, to: 330, odds: 0.16, cd: 5200,
@@ -61,7 +61,7 @@ export const KITS = {
   qinyan: { model: 'Chun-Li', ai: { iceAt: 240 }, specials: [
     { k: 'ice', sp: 'shot', name: { zh: '冰锥', en: 'Ice spikes' } },
     { k: 'liuyun', sp: 'rapid', name: { zh: '流云连剑', en: 'Flowing clouds' }, look: LOOK.rapid },
-    { k: 'tiaoyun', sp: 'rise', name: { zh: '挑云', en: 'Cloud-lifter' }, look: LOOK.rise },
+    { k: 'xuanyun', sp: 'spin', name: { zh: '旋云', en: 'Whirling cloud' }, look: LOOK.spin, when: ['free', 'punish'], from: 0, to: 190 },
   ] },
   heqi: { model: 'Balrog', specials: [
     { k: 'dangxiong', sp: 'rush', name: { zh: '当胸拳', en: 'Chest punch' }, look: LOOK.rush },

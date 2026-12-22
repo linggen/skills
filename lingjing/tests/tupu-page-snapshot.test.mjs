@@ -166,8 +166,8 @@ import { promisify } from 'node:util';
 // three how-tos moved (护住围脖's, 接镜's, 心魔三重's) — every other page byte-equal.
 // Again (game · story · skill) when the six bouts still won by standing through became fights (2026-12-21): compared token by token,
 // only their how-tos (流云, 复天, 论二, 封头, 邹青松, 老井) and two names (看她的脚, 崖顶再比) moved — the item view byte-equal.
-// Again (游戏 only) when every foe took a Street Fighter character's specials (2026-12-21): only two of 心魔's how-tos moved (四重's 对空 is
-// 升龙, 五重's 飞剑 is 旋风腿) — every other page byte-equal.
+// Again (游戏 only) when every foe took a Street Fighter character's specials (2026-12-21): only three how-tos moved (心魔四重's 对空 is
+// 升龙, 五重's 飞剑 is 旋风腿; 郑川's says what his feet do) — every other page byte-equal.
 const run = promisify(execFile);
 const TOOL = new URL('../tools/arcade-page.mjs', import.meta.url).pathname;
 // A visiting shop's play link moves the clock to the shop's next day (`&days=N`, arcade-board.js visitDays): N turns on today's

@@ -20,7 +20,7 @@ const DOC = fs.readFileSync(new URL('../doc/games.md', import.meta.url), 'utf8')
 
 /* The models' own specials, by kind, as Street Fighter II has them (Dan and Rose: Alpha). */
 const MODELS = {
-  'Chun-Li': ['rapid', 'rise', 'shot'], //          百裂脚 · 天升脚 · 气功拳
+  'Chun-Li': ['rapid', 'shot', 'spin'], //          百裂脚 · 气功拳 · 回旋鹤脚
   Balrog: ['rise', 'rush', 'rush'], //              Dash Uppercut · Dash Straight · Turn Punch
   Sagat: ['rise', 'rush', 'shot'], //               Tiger Uppercut · Tiger Knee · Tiger Shot
   Dan: ['rise', 'shot', 'spin'],
@@ -95,7 +95,7 @@ const up = (s) => { s.me.y = 130; s.me.air = true; s.me.vy = 600; return s; };
 test('the kinds, each met as the pause list says', () => {
   const taken = (s) => 100 - s.me.hp, hurt = (s) => (s.snd.hurt ?? 0) + (s.snd.throw ?? 0) > 0;
   // rise: a jumper is caught, a guard stands it off
-  assert.ok(hurt(thrown('qinyan', 'tiaoyun', 120, up))); assert.ok(!hurt(thrown('qinyan', 'tiaoyun', 120, guard(false))));
+  assert.ok(hurt(thrown('fushi-lufang', 'tuozhang', 120, up))); assert.ok(!hurt(thrown('fushi-lufang', 'tuozhang', 120, guard(false))));
   // spin: over a man crouching; it carries her in and puts him down
   const spun = thrown('laba-jiuceng', 'xuanren', 250);
   assert.ok(spun.me.down > spun.t - 800 && hurt(spun)); assert.equal(taken(thrown('laba-jiuceng', 'xuanren', 250, crouch)), 0);
