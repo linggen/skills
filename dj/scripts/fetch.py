@@ -316,14 +316,9 @@ def in_library(track, allow_near=False):
 
 
 def library_file(track):
-    """The file a library row names for this artist/title, read-only."""
-    lib = read_json(LIBRARY_JSON, {})
-    key = f"{naming.tag(track.get('artist')).lower()}|{naming.tag(track.get('title')).lower()}"
-    for t in lib.get("tracks") or []:
-        tk = f"{naming.tag(t.get('artist')).lower()}|{naming.tag(t.get('title')).lower()}"
-        if t.get("file") and (t.get("id") == key or tk == key):
-            return t["file"]
-    return None
+    """The file of the library song this artist/title names, read-only."""
+    hit, _ = cjk_fold.pick(read_json(LIBRARY_JSON, {}).get("tracks"), track)
+    return hit["file"] if hit else None
 
 
 def fetch_karaoke(bins, cfg, track, kind, cancelled=None):

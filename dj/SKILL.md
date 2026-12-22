@@ -78,8 +78,9 @@ tools:
   # `remote: true` — the phone's Ling calls it over mac/tools: the read and the
   # playlist edits. Not the download: QueueTracks is the model's own tool, and
   # the phone reaches it through its dj_get_songs door.
-  # Track args everywhere are ListLibrary `file` values (basenames); "artist|title"
-  # also resolves. Every write runs actions.mjs — the same writer the page's
+  # A `files` arg is ListLibrary `file` values (basenames); "artist|title" also
+  # resolves. A song a person names (PlayInApp, GetKaraoke) goes through the one
+  # matcher, cjk_fold.py `pick`. Every write runs actions.mjs — the same writer the page's
   # buttons call — so a tool call and a click never drift.
   - name: ListLibrary
     remote: true
@@ -390,16 +391,22 @@ tools:
       Play owned songs on the Mac in the DJ page of the Linggen app — it brings
       the Linggen window up on the DJ tab, whose player shows lyrics and can be
       paused or stopped there — for a play asked from the phone, a handoff, or
-      "on the Mac". Waits up to 20 s for the page to say the sound started. Returns { ok, playing, track: { artist, title },
-      count, missing?: ["Artist - Title: why"], error? }. Say it is playing
-      only when `playing` is true.
+      "on the Mac". A song goes by the name they said: any script, case or
+      spacing, the artist or not; no need to list the library first. Waits up
+      to 20 s for the page to say the sound started. Returns { ok, playing,
+      track: { artist, title }, count, unclear?: [{ asked, songs }], missing?:
+      ["Artist - Title: why"], error? }. Say it is playing only when `playing`
+      is true. `unclear`: ask them which of those songs, then call again with
+      its artist and title. `missing`: say it is not there; never play another
+      song for it.
     args:
       tracks:
         type: array
         required: true
         description: >-
-          Songs in play order, artist + title exactly as ListLibrary gives them
-          (or its `file`). Example: [{"artist": "周杰伦", "title": "以父之名"}].
+          Songs in play order: the title as they said it, the artist only when
+          they named one (or ListLibrary's `file`). Example: [{"title": "以父之名"}],
+          [{"artist": "Beyond", "title": "海阔天空"}].
         items:
           type: object
           properties:
@@ -646,7 +653,9 @@ which plays them where the user can see and stop them. **`StopInApp`** stops it.
   that it did not play on the Mac and why, from `error` (e.g. Linggen is
   closed — open it and try again). Never a hopeful
   "playing", and no other way round.
-- `missing` names songs it skipped; mention them in the same line.
+- `PlayInApp` takes the name they said, so one song needs no `ListLibrary`
+  first. `unclear` lists the few songs a name could mean: ask which one.
+- `missing` names songs it does not have; mention them in the same line.
 - Use one door per ask — never both `PlayInApp` and a page `play`.
 
 ## The Mac and the phone
@@ -695,7 +704,7 @@ the page is open. The examples below are the Mac unless they say otherwise:
   `view: "phone"` does both at once — a phone list can only name songs the
   phone carries, so filing into one puts the song there.
 
-Track args are always the `file` values from `ListLibrary` — call it first,
+`files` args are always the `file` values from `ListLibrary` — call it first,
 pass its exact strings, never guess a filename. The page repaints itself after
 your tools run.
 

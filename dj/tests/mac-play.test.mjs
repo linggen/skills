@@ -36,6 +36,65 @@ test('names what it cannot play: not in the library, or gone from disk', () => {
   assert.deepEqual(missing, ['Nobody - Nothing: not in the library', 'Gone - Lost: file is missing on disk']);
 });
 
+/// The library as a person's voice meets it: their words, not its names.
+const SAID = {
+  tracks: [
+    { artist: 'Beyond', title: '海闊天空', file: '/m/Beyond - 海闊天空.mp3' },
+    { artist: '張學友', title: '聽海', file: '/m/張學友 - 聽海.mp3' },
+    { artist: '張惠妹', title: '聽海', file: '/m/張惠妹 - 聽海.mp3' },
+    { artist: 'Queen', title: 'Bohemian Rhapsody (Remastered 2011)', file: '/m/Queen - Bohemian Rhapsody (Remastered 2011).mp3' },
+  ],
+  playlists: [],
+};
+const playing = () => door((a) => ({ state: 'playing', track: a.tracks[0], count: a.tracks.length }));
+const say = (d, tracks) => main(['play', JSON.stringify(tracks)], { io: d.io, lib: SAID, exists: () => true, wait: 1000 });
+
+test('a title as it was said plays its song: the other script, no artist, a tag or none', async () => {
+  for (const [said, file] of [
+    [{ title: '海阔天空' }, '/m/Beyond - 海闊天空.mp3'],
+    [{ title: '海阔天空 (live)' }, '/m/Beyond - 海闊天空.mp3'],
+    [{ artist: 'beyond', title: '海阔 天空' }, '/m/Beyond - 海闊天空.mp3'],
+    [{ title: 'bohemian rhapsody' }, '/m/Queen - Bohemian Rhapsody (Remastered 2011).mp3'],
+    [{ artist: '张惠妹', title: '听海' }, '/m/張惠妹 - 聽海.mp3'],
+    ['张学友 听海', '/m/張學友 - 聽海.mp3'],
+  ]) {
+    const d = playing();
+    const r = await say(d, [said]);
+    assert.equal(r.playing, true, JSON.stringify(said));
+    assert.deepEqual(d.sent['mac-play'].tracks.map((t) => t.file), [file]);
+    assert.equal(r.unclear, undefined);
+    assert.equal(r.missing, undefined);
+  }
+});
+
+test('a title that could be more than one song plays nothing and names them', async () => {
+  const d = playing();
+  const r = await say(d, [{ title: '听海' }]);
+  assert.equal(r.playing, false);
+  assert.deepEqual(r.unclear, [{ asked: '听海', songs: ['張學友 - 聽海', '張惠妹 - 聽海'] }]);
+  assert.match(r.error, /Ask them which/);
+  assert.equal(r.missing, undefined);
+  assert.equal(d.sent['mac-play'], undefined, 'the page is never asked');
+});
+
+test('a title nobody has is missing, and a near one is asked about, never played', async () => {
+  const d = playing();
+  const none = await say(d, [{ title: '夜曲' }]);
+  assert.deepEqual([none.playing, none.missing, none.unclear], [false, ['夜曲: not in the library'], undefined]);
+  const near = await say(d, [{ title: 'Bohemian' }]);
+  assert.deepEqual([near.playing, near.unclear[0].songs.length], [false, 1]);
+  assert.equal(d.sent['mac-play'], undefined);
+});
+
+test('of several songs, the clear ones play and the rest are told', async () => {
+  const d = playing();
+  const r = await say(d, [{ title: '听海' }, { title: '海阔天空' }, { title: '夜曲' }]);
+  assert.equal(r.playing, true);
+  assert.deepEqual(d.sent['mac-play'].tracks.map((t) => t.title), ['海闊天空']);
+  assert.equal(r.unclear.length, 1);
+  assert.equal(r.missing.length, 1);
+});
+
 test('tracks arrive as an array, a page-style {tracks}, one object or a file name', () => {
   assert.equal(parseTracks('[{"artist":"a","title":"b"}]').length, 1);
   assert.equal(parseTracks('{"tracks":[{"file":"x"},{"file":"y"}]}').length, 2);

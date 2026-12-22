@@ -3,7 +3,7 @@
 // handoff) sounds where the user can see it and stop it — the app's DJ page,
 // with its lyrics, cover and controls — never a headless process.
 //
-//   play <tracks>   resolve against library.json, ask the page, wait for its answer
+//   play <tracks>   find the songs in library.json, ask the page, wait for its answer
 //   stop            ask the page to stop, wait for its answer
 //
 // First the engine brings DJ up (POST /api/apps/launch: the Linggen window
@@ -18,6 +18,7 @@
 // Runs under bun or node (run-js.sh picks). Prints one JSON line.
 
 import crypto from 'node:crypto';
+import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
@@ -28,11 +29,16 @@ import { doorIsOurs } from './mac-door.mjs';
 const WAIT_MS = Number(process.env.DJ_MAC_PLAY_WAIT_MS) || 20_000;
 const POLL_MS = 250;
 const BASE = `http://127.0.0.1:${process.env.LINGGEN_PORT || 9527}`;
+const PY = process.env.LINGGEN_PY || 'python3';
+const MATCHER = fileURLToPath(new URL('./cjk_fold.py', import.meta.url));
 const placeholder = (s) => /^\{\{.*\}\}$/.test(String(s ?? '').trim());
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 export const NO_PAGE =
   'The DJ page in the Linggen app did not come up or answer — Linggen may be closed. Nothing is playing; ask them to open Linggen and try again.';
+
+const NOT_CLEAR = 'Nothing is playing: it is not clear which song is meant. Ask them which of the songs in `unclear`.';
+const NOT_HERE = 'Nothing is playing: that song is not in the library on this Mac.';
 
 /// The page in the app plays the library of the account signed in on this Mac, and no other.
 export const NOT_THIS_ACCOUNT =
@@ -40,26 +46,49 @@ export const NOT_THIS_ACCOUNT =
 
 // ── resolving what to play ───────────────────────────────────────────────────
 
-/// The asked-for songs as library rows that exist on disk, in the order asked,
-/// and the asks that name nothing playable. Same names ListLibrary gives and a
-/// page `play` takes: {artist, title}, {file}, or a bare file name.
+/// Which row each asked name means, by the one matcher (cjk_fold.py `pick`):
+/// per name { hit } (a row's index) or { maybe } (the few it could be).
+function pickRows(tracks, wants) {
+  if (!wants.length) return [];
+  const rows = tracks.map(({ artist, title, requested_title, file }) => ({ artist, title, requested_title, file }));
+  const r = spawnSync(PY, [MATCHER, 'pick'], {
+    input: JSON.stringify({ tracks: rows, wants }), encoding: 'utf8', timeout: 10_000, maxBuffer: 1 << 26,
+    env: { ...process.env, PYTHONIOENCODING: 'utf-8' },
+  });
+  if (r.status !== 0) throw new Error(`Could not look the song up (${String(r.error?.message || r.stderr || 'python3 failed').trim().split('\n').pop()}).`);
+  return JSON.parse(r.stdout);
+}
+
+const nameOf = (t) => [t.artist, t.title].filter(Boolean).join(' - ');
+
+/// The asked-for songs as library rows that exist on disk, in the order asked;
+/// the names that could be more than one song, with a few it could be; and the
+/// names of nothing playable. A row's own name (a `file`, artist + title) is
+/// that row; any other name is what a person said, and the matcher answers.
 export function resolveQueue(lib, wanted, exists = fs.existsSync) {
+  const tracks = lib.tracks.filter((t) => t.file);
+  const asked = wanted.map((w) => {
+    const o = w && typeof w === 'object' ? w : { file: String(w ?? ''), title: String(w ?? '') };
+    const id = `${String(o.artist || '').trim()}|${String(o.title || '').trim()}`;
+    const [row] = resolveTracks(lib, [o.file ? String(o.file) : id]).hits;
+    return { row, label: nameOf(o) || o.file || '?', want: { artist: String(o.artist || ''), title: String(o.title || '') } };
+  });
+  const loose = asked.filter((a) => !a.row);
+  pickRows(tracks, loose.map((a) => a.want)).forEach(({ hit, maybe }, i) => {
+    loose[i].row = tracks[hit];
+    loose[i].maybe = (maybe || []).map((at) => nameOf(tracks[at]));
+  });
+
   const queue = [];
+  const unclear = [];
   const missing = [];
-  for (const w of wanted) {
-    const key = typeof w === 'string' ? w
-      : w?.file ? String(w.file)
-        : (w?.artist || w?.title) ? `${String(w.artist || '').trim()}|${String(w.title || '').trim()}`.toLowerCase()
-          : '';
-    const label = w && typeof w === 'object'
-      ? [w.artist, w.title].filter(Boolean).join(' - ') || w.file || '?'
-      : String(w);
-    const [row] = key ? resolveTracks(lib, [key]).hits : [];
-    if (!row) missing.push(`${label}: not in the library`);
-    else if (!exists(row.file)) missing.push(`${label}: file is missing on disk`);
-    else queue.push({ artist: row.artist || '', title: row.title || '', file: row.file });
+  for (const { row, maybe, label } of asked) {
+    if (row && exists(row.file)) queue.push({ artist: row.artist || '', title: row.title || '', file: row.file });
+    else if (row) missing.push(`${label}: file is missing on disk`);
+    else if (maybe.length) unclear.push({ asked: label, songs: maybe });
+    else missing.push(`${label}: not in the library`);
   }
-  return { queue, missing };
+  return { queue, unclear, missing };
 }
 
 export function parseTracks(raw) {
@@ -141,10 +170,10 @@ export async function main(argv, opts = {}) {
   let wanted;
   try { wanted = parseTracks(arg); } catch (e) { return { ok: false, playing: false, error: e.message }; }
   const lib = opts.lib ?? readJson(LIB, { tracks: [] });
-  const { queue, missing } = resolveQueue(lib, wanted, opts.exists);
-  if (!queue.length) return { ok: false, playing: false, error: 'None of those songs are in the library on this Mac.', missing };
-  const res = await ask({ action: 'play', tracks: queue }, opts);
-  return missing.length ? { ...res, missing } : res;
+  const { queue, unclear, missing } = resolveQueue(lib, wanted, opts.exists);
+  const left = { ...(unclear.length ? { unclear } : {}), ...(missing.length ? { missing } : {}) };
+  if (!queue.length) return { ok: false, playing: false, error: unclear.length ? NOT_CLEAR : NOT_HERE, ...left };
+  return { ...await ask({ action: 'play', tracks: queue }, opts), ...left };
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === fs.realpathSync(process.argv[1])) {
