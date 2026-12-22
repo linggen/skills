@@ -243,7 +243,6 @@ body.storying .slots { visibility: hidden; }
 .focus .panelcard.bare .paneltaps { margin-top: 0; justify-content: center; }
 .focus .panelcard.bare .paneltap { min-height: 44px; padding: 8px 18px; font-family: var(--serif); font-size: 15px; }
 .focus .panelcard.bare .looks { justify-content: center; margin: 10px 0 0; }
-.panelcard.reading .scenecap { opacity: .85; }
 
 /* ── 亮相 (proto c): his portrait large on the right of the stage, the name upright beside it,
    one line; at the next beat it flies into his face in the header (sight.js). ── */

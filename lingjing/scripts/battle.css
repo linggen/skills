@@ -512,9 +512,7 @@
 .bfloat.heal { color: var(--jade); }
 .bfloat.armor { color: var(--lingli); font-size: 26px; margin-top: -26px; letter-spacing: .04em; text-shadow: 0 0 6px rgba(243, 238, 226, 0.95), 0 0 2px #fff, 0 0 14px rgba(45, 76, 108, 0.45); animation-duration: 1.3s; }
 @keyframes leap { 0% { opacity: 0; transform: translate(-50%, 6px) scale(.7); } 25% { opacity: 1; transform: translate(-50%, -6px) scale(1.15); } 100% { opacity: 0; transform: translate(-50%, -40px) scale(1); } }
-/* A body driven off: its ghost goes to ink and is gone. */
-.bghost { position: absolute; z-index: 5; margin: 0; pointer-events: none; }
-.bghost.going { animation: inkout .52s ease-in forwards; }
+/* A body driven off goes to ink and is gone (battle-anim.js). */
 @keyframes inkout { 0% { filter: none; opacity: 1; } 45% { filter: grayscale(1) contrast(1.6) blur(1px); opacity: .85; } 100% { filter: grayscale(1) contrast(2) blur(10px); opacity: 0; transform: scale(1.08) translateY(-6px); } }
 /* The 杀招 let go: ink across the whole stage. */
 /* Over the whole room, the 丹囊's row (30, open 60) and a held card (41) too (Hanli 11-07: 回春丹 stood over 天下大穰's ink). */
@@ -738,7 +736,7 @@
 /* Motion is decoration, and some people do not want it. */
 @media (prefers-reduced-motion: reduce) {
   .battle *, .battle *::before, .battle *::after { animation-duration: .01ms !important; animation-delay: 0s !important; transition-duration: .01ms !important; }
-  .bstroke, .bbloom, .bsplash, .bghost.going, .bflight, .bshown { display: none; }
+  .bstroke, .bbloom, .bsplash, .bflight, .bshown { display: none; }
   .bside.foe .bplate::after { animation: none !important; }
 }
 
@@ -756,7 +754,6 @@
 .belem { color: var(--el, #A9822B); }
 .cacts { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
 .bact:disabled { opacity: .45; cursor: default; transform: none; }
-.cacts .feedhint { align-self: center; font-family: var(--ui); font-size: 11px; color: var(--faint); max-width: 180px; }
 
 /* The way into a fight never scrolls out of reach (the crawler, 2026-10-15: at phone width with the
    chat open, 降妖's 出手 sat under the stage's foot): the action row sticks to the foot of the
