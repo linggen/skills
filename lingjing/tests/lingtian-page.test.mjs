@@ -286,19 +286,19 @@ test('her word shows once: the night card takes it down with the card, and a rep
   f.close();
 });
 
-test('the 狰 sheet shows its 灵根 and offers only the herbs it eats (its root and its treat — design-lingchong § 1); the basket\'s feed button too; no seals', () => {
+test('the 狰 sheet shows its 灵根 and offers every herb of the basket, its own root\'s first and marked (Hanli 2026-12-21); the basket\'s feed button too; no seals', () => {
   const base = lookAt(past);
   const s = { ...past, lingtian: { patches: [{ soil: '金', herb: null }], seeds: {}, mastery: {}, basket: { 'aicao:0': 2, 'luobo:0': 1, 'jiucai:0': 3 }, sown: base.lingtian.sown.map((x) => x.id) } };
   const lk = lookAt(s, hours(2));
-  assert.deepEqual(lk.lingtian.basket.map((b) => [b.id, b.eats]).sort(), [['aicao', true], ['jiucai', false], ['luobo', true]]);
+  assert.deepEqual(lk.lingtian.basket.map((b) => [b.id, Boolean(b.own), b.exp > 0]).sort(), [['aicao', true, true], ['jiucai', false, false], ['luobo', false, true]]);
   assert.doesNotMatch(fieldHtml(ctxOf(lk), { sheet: { kind: 'zheng' } }), /lt-feedbtn/, 'the feed list waits behind 喂食');
   const zheng = fieldHtml(ctxOf(lk), { sheet: { kind: 'zheng', feed: true } });
   assert.match(zheng, /class="lt-zlayer">[\s\S]*class="lt-wx wx-火">火</, 'its root beside its 层');
-  const fed = [...zheng.matchAll(/class="lt-feedbtn" data-lt-feed="([^"]+)"/g)].map((m) => m[1]).sort();
-  assert.deepEqual(fed, ['aicao:0', 'luobo:0'], 'a 木 herb is not offered');
+  const fed = [...zheng.matchAll(/class="lt-feedbtn( is-own)?" data-lt-feed="([^"]+)"[\s\S]*?<small>([^<]*)<\/small>/g)].map((m) => [m[2], Boolean(m[1]), m[3]]);
+  assert.deepEqual(fed, [['aicao:0', true, '修为 +1'], ['luobo:0', false, '修为 +1'], ['jiucai:0', false, '心情']], 'its own first; another root\'s says 心情, never +0');
   assert.doesNotMatch(zheng, /lt-seal|lt-shint|lt-sgive|五行印/, 'the 五行 seals are gone');
   const basket = fieldHtml(ctxOf(lk), { sheet: { kind: 'basket' }, pot: [] });
-  assert.doesNotMatch(basket, /data-lt-feed="jiucai:0"/, 'no feed button for a herb it does not eat');
+  assert.match(basket, /data-lt-feed="jiucai:0">喂狰</, 'fed all the same, with no 修为 promised');
   assert.match(basket, /data-lt-feed="aicao:0"/);
   assert.match(basket, /data-lt-sell="jiucai:0"/, 'it still sells');
 });
@@ -380,14 +380,14 @@ test('the 狰 sheet: 精力 as pips, 心情 / 体魄 as bars, 亲近 as its coun
   assert.match(fieldHtml(ctxOf(asleep), { sheet: { kind: 'zheng' } }), /class="lt-zcap">[^<]*睡着了/, 'asleep is said as a fact');
 });
 
-test('the feed list holds only what it eats; with none, one line points at the shelf\'s first herb of its root (艾草, 层 1)', () => {
-  const lk = withBasket({ 'jiucai:0': 3 });
+test('with an empty basket the feed list is one line that points at the shelf\'s first herb of its root (艾草, 层 1)', () => {
+  const lk = withBasket({});
   const html = fieldHtml(ctxOf(lk), { sheet: { kind: 'zheng', feed: true } });
   assert.doesNotMatch(html, /lt-feedbtn/);
   const shelf = lk.lingtian.shelf.find((h) => h.wx === lk.lingtian.zheng.root.wx);
   assert.equal(shelf?.id, 'aicao', 'the shelf at 层 1 has 艾草 of its root');
-  assert.match(html, /<p class="lt-empty">篓里没有火属灵草。种子铺有艾草。<\/p>/);
-  assert.match(fieldHtml(ctxOf(lk, 'en'), { sheet: { kind: 'zheng', feed: true } }), /No fire herbs in the basket\. The seed shelf has /);
+  assert.match(html, /<p class="lt-empty">篓里空着。涨修为要火属的，铺里有艾草。<\/p>/);
+  assert.match(fieldHtml(ctxOf(lk, 'en'), { sheet: { kind: 'zheng', feed: true } }), /No herbs in the basket\. Only fire herbs raise it; the shelf has /);
 });
 
 /* A controller over a fake page whose look the test sets; `writes` records each verb, `reply` answers it. */

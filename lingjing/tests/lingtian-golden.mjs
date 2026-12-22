@@ -6,6 +6,8 @@
 // (The fixture was made by origin/main's rules at cae6b604b — this script copied into that tree — so it is the 狰's play before the bag.
 // Re-made 2026-12-21 when patches lost their 五行 (task 4m9FFhUyIp), as `withoutNew(golden())`: against the old one only the field moved —
 // 52 `soil` gone from Looks and moves, 32 `speed` 1.1 → 1.01, the one herb's `ripe_at` / `left_min` / `frac` — nothing of the 狰's.
+// Re-made again that day when another root's herb became a snack (task YTbU9OASxq): that step, once a refusal, moved to the end; against the
+// old one only the basket's marks changed (`eats` → `own`, another root's `exp` null → 0) — every other step the same.
 // The start still lays patches with an old save's `soil`, read past.)
 // 装备 (灵宠 P3 part 4, design-lingchong § 12): `held` lays pieces in the bag that the steps never put on — the same play (the gear test).
 // Since then a Look's beast read carries `stage.frames` and `gear` (its slots, the 饰 empty, the 法宝 shut) and, while he holds a piece, Look carries `pieces`:
@@ -27,7 +29,6 @@ const STEPS = [
   [0, { action: 'feed', yaodan: 'true' }],
   [0, { action: 'feed', id: 'aicao', age: 0, n: 2 }],
   [0, { action: 'feed', id: 'luobo', age: 0, n: 1 }],
-  [0, { action: 'feed', id: 'bohe', age: 0, n: 1 }], // not its root: refused
   [0, { action: 'pet' }],
   [0, { action: 'pet' }],
   [0, { action: 'walk' }],
@@ -46,6 +47,7 @@ const STEPS = [
   [31, { action: 'feed', id: 'luobo', age: 0, n: 1 }],
   [31, { action: 'pet' }],
   [31, { action: 'look' }],
+  [31, { action: 'feed', id: 'bohe', age: 0, n: 1 }], // not its root: a snack, no 修为 (last, so the steps above play as they did)
 ];
 
 /* The keys a Look gained after the fixture was made, each where it stands: a beast read's `gear` (§ 12), Look's `pieces` (§ 12), the 狰's

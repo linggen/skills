@@ -1,6 +1,6 @@
 // 灵宠 — the 狰 raised (design-lingchong § 1–3, task oFVliXHTqI; Hanli 2026-12-16 「灵兽和人一样, 有灵根, 一般是单一灵根. 不能喂其他属性灵草」,
-// 「灵宠需要玩家有一些交互, 比如喂食, walk, 抚触, 训练, 睡觉, 修行等」). Its 灵根 decides what it eats (its root's herbs, and its treat, the 萝卜
-// that tamed it); 精力 is what it can do before it sleeps; 心情 rests at calm and drifts back to it; 体魄 and 亲近 grow and never fall.
+// 「灵宠需要玩家有一些交互, 比如喂食, walk, 抚触, 训练, 睡觉, 修行等」). Its 灵根 decides which herbs raise it (Hanli 2026-12-21: it may eat any; 「火属性, 功法,
+// 技能必须要是火的」) — its root's, and its treat a little, the 萝卜 that tamed it; 精力 is what it can do before it sleeps; 心情 rests at calm and drifts back to it; 体魄 and 亲近 grow and never fall.
 // Every derived read is rules/lingtian.mjs zhengAt's, from stored stamps: no timer, no countdown, nothing lost by being away (design.md § Never).
 // And the 五行 seals are gone: no reader of them is left (the last test).
 import test from 'node:test';
@@ -57,27 +57,35 @@ test('its 灵根 is data, one 五行, the same as its card\'s element; the treat
   assert.deepEqual(zOf(at()).root, { wx: '火', el: 'fire' });
 });
 
-test('feeding refuses a herb of another root, with the table\'s word, and takes the 萝卜 (its treat) and herbs of its root', () => {
-  const s = at({}, { 'jiucai:0': 2, 'luobo:0': 1, 'aicao:0': 1 });
-  assert.equal(wx('jiucai'), '木');
-  const no = refused(s, { action: 'feed', id: 'jiucai' });
-  assert.equal(no.refused, 'not-root');
-  assert.equal(no.say, '它只认火属性的灵草。');
-  assert.equal(refused({ ...s, lang: 'en' }, { action: 'feed', id: 'jiucai' }).say, 'It eats only fire herbs.');
-  for (const other of content.items.items.filter(i => i.field && i.field.wx !== ZROOT && i.id !== FAV)) {
-    assert.equal(refused(at({}, { [`${other.id}:0`]: 1 }), { action: 'feed', id: other.id }).refused, 'not-root', other.id);
+test('any herb of the basket is fed; only its root\'s raise it — LOCK: no 修为 and no skill from another root, whatever the herb, the 年份 or how many', () => {
+  const others = content.items.items.filter(i => i.field && i.field.wx !== ZROOT && i.id !== FAV);
+  assert.ok(others.length > 20, 'the field has herbs of the four other roots');
+  const skills = { tianshang: 30 };
+  for (const { id } of others) for (const age of [0, T.ages.zh.length - 1]) {
+    const s = at({ exp: 40, bond: 3, body: 7, skills }, { [`${id}:${age}`]: 9 });
+    const { state, result } = must(s, { action: 'feed', id, age, n: 'all' }), z = state.lingtian.zheng;
+    assert.equal(result.fed.exp, 0, id);
+    assert.deepEqual([z.exp, z.bond, z.body, z.skills], [40, 3, 7, skills], `${id}: 心情 alone`);
+    assert.equal(zOf(state).root.wx, ZROOT, 'its 灵根 stays');
+    assert.equal(z.mood > Z.mood.calm, true, id);
+    assert.equal(result.lingtian.basket.length ? result.lingtian.basket[0].n : 0, 9 - Z.jingli.max, 'a herb a 精力, as any meal');
   }
-  const treat = must(s, { action: 'feed', id: 'luobo' });
+  assert.ok(Z.other.mood > 0 && Z.other.mood < Z.treat.mood, 'less than the treat: the 萝卜 stays the favourite');
+  // at a realm line its word promises no stored strength
+  const s = at({ exp: 1e6 }, { 'jiucai:0': 2, 'luobo:0': 1, 'aicao:0': 1 });
+  assert.equal(wx('jiucai'), '木');
+  assert.equal(must(s, { action: 'feed', id: 'jiucai' }).result.say, '狰嚼了1份韭菜，只当零嘴。');
+  assert.match(must({ ...s, lang: 'en' }, { action: 'feed', id: 'jiucai' }).result.say, /^The zheng munched 1 .+, just as a snack\.$/);
+  const treat = must(s, { action: 'feed', id: 'luobo' }), root = must(s, { action: 'feed', id: 'aicao' });
   assert.equal(treat.result.fed.treat, true);
-  const root = must(s, { action: 'feed', id: 'aicao' });
+  assert.equal(treat.state.lingtian.zheng.mood, Z.mood.calm + Math.round(Z.treat.mood * Z.nature.lift));
+  assert.equal(treat.state.lingtian.zheng.bond, Z.treat.bond);
   assert.equal(wx('aicao'), '火');
   assert.equal(root.result.fed.treat, undefined);
-  assert.ok(root.result.fed.exp >= treat.result.fed.exp, 'a root herb of the same 层 is worth more than the treat');
-  // Look marks the basket the same way
+  assert.ok(root.result.fed.exp >= treat.result.fed.exp && treat.result.fed.exp > 0, 'a root herb of the same 层 is worth more than the treat');
+  // Look marks the basket by the same table
   const basket = call(s, {}).result.lingtian.basket;
-  assert.deepEqual(basket.filter(b => b.eats).map(b => b.id).sort(), ['aicao', 'luobo']);
-  assert.equal(basket.find(b => b.id === 'jiucai').exp, null, 'no exp shown for what it will not eat');
-  assert.equal(basket.find(b => b.id === 'luobo').treat, true);
+  assert.deepEqual(basket.map(b => [b.id, Boolean(b.own), Boolean(b.treat), b.exp > 0]).sort(), [['aicao', true, false, true], ['jiucai', false, false, false], ['luobo', false, true, true]]);
 });
 
 test('抚触: 心情 up, 亲近 for the first stroke of a sitting, no 精力, no 体力; a few a sitting, then it runs off; a new sitting later', () => {
@@ -190,7 +198,7 @@ test('asleep is not tired: a sleeping 狰 is still dealt into a fight', () => {
 
 test('every new say is one glanceable line (≤ 20 words), in both languages', () => {
   for (const lang of ['zh', 'en']) {
-    for (const key of ['zheng_root', 'zheng_asleep', 'fell_asleep', 'fed_treat', 'petted', 'pet_enough', 'walked', 'cultivated', 'slept', 'not_sleepy']) {
+    for (const key of ['fed_other', 'zheng_asleep', 'fell_asleep', 'fed_treat', 'petted', 'pet_enough', 'walked', 'cultivated', 'slept', 'not_sleepy']) {
       const text = T.words[lang][key]?.replace('{beast}', '狰').replace('{Beast}', 'The zheng'); // said of the 狰
       assert.ok(text, `${lang}.${key}`);
       assert.ok((lang === 'en' ? text.trim().split(/\s+/).length : [...text].length) <= 20, `${lang}.${key}: ${text}`);

@@ -77,7 +77,7 @@ test('the 灵泉 against chores: the body and rest chores together fill the day\
   assert.ok(T.spring.other < kinds.body, 'a chore from the book is worth less than the two that are his own body');
 });
 
-test('the 狰: it eats its root\'s herbs only — a fifth of the field\'s kinds — and 修行 gives the rest; its 层 climbs to the realm line (9) in about `line_days` for the hourly player', () => {
+test('the 狰: only its root\'s herbs raise it — a fifth of the field\'s kinds — and 修行 gives the rest; its 层 climbs to the realm line (9) in about `line_days` for the hourly player', () => {
   assert.equal(Z.exp.age_mult, K.age.mult);
   assert.equal(Z.exp.favourite_mult, undefined, 'the favourite is a treat now: `treat.exp_share`, not a multiplier on the climb');
   const need = L => Array.from({ length: L - 1 }, (_, k) => Z.need.base + Z.need.per_layer * k).reduce((a, b) => a + b, 0);

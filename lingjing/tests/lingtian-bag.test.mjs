@@ -87,8 +87,9 @@ test('the 灵兽袋: no bag with the 狰 alone; from the second 灵宠 its line 
   assert.deepEqual([f.name, f.art, f.out, f.walks, f.root, f.L, f.card, f.stage, f.skills, f.nature], ['夫诸', 'art/creatures/fuzhu.webp', false, false, { wx: '水', el: 'water' }, 1, undefined, null, [], null]);
   assert.deepEqual(f.acts, ['feed', 'pet', 'cultivate', 'sleep'], 'no 散步 from the bag');
   assert.deepEqual(z.acts, ['feed', 'pet', 'walk', 'cultivate', 'sleep']);
-  assert.deepEqual(f.feeds.map(h => [h.id, Boolean(h.treat)]), [['cheqiancao', false], ['lingzhi', true]], 'its root\'s herbs and its treat — the basket\'s other herbs find their eater');
-  assert.deepEqual(z.feeds.map(h => h.id), ['aicao', 'lingzhi'], 'the 狰 eats the 火 herbs (灵芝 is 火)');
+  assert.deepEqual(f.feeds.map(h => [h.id, Boolean(h.treat)]), [['cheqiancao', false], ['aicao', false], ['lingzhi', true]], 'every herb of the basket');
+  assert.deepEqual(f.feeds.map(h => [h.id, Boolean(h.own), h.exp > 0]), [['cheqiancao', true, true], ['aicao', false, false], ['lingzhi', false, true]], 'its own root marked; another root\'s gives no 修为');
+  assert.deepEqual(z.feeds.filter(h => h.own).map(h => h.id), ['aicao', 'lingzhi'], 'the 狰\'s own: the 火 herbs (灵芝 is 火)');
   // its card art is the row's, and it is there
   for (const b of lt.bag.beasts) assert.ok(fs.existsSync(path.join(ROOT, 'worlds', content.world.id, b.art)), b.art);
   // a move stamps the line said
@@ -97,7 +98,7 @@ test('the 灵兽袋: no bag with the 狰 alone; from the second 灵宠 its line 
   assert.deepEqual([look(s).bag.told, look(s).bag.news], [true, null]);
 });
 
-test('raising a bag beast: its verbs write its own record at `pets.<id>` and leave the 狰\'s alone; a 火 herb is refused it', () => {
+test('raising a bag beast: its verbs write its own record at `pets.<id>` and leave the 狰\'s alone; a 火 herb gives it no 修为', () => {
   const s0 = at();
   const fed = must(s0, { action: 'feed', beast: 'fuzhu', id: 'cheqiancao', n: 2 });
   assert.equal(fed.result.beast, 'fuzhu');
@@ -106,8 +107,8 @@ test('raising a bag beast: its verbs write its own record at `pets.<id>` and lea
   assert.equal(fed.state.lingtian.pets.fuzhu.energy, T.zheng.jingli.max - 2);
   assert.deepEqual(fed.state.lingtian.zheng, s0.lingtian.zheng, 'the 狰 untouched');
   assert.equal(fed.state.lingtian.basket['cheqiancao:0'], 2);
-  const no = refused(s0, { action: 'feed', beast: 'fuzhu', id: 'aicao' });
-  assert.deepEqual([no.refused, no.say], ['not-root', '它只认水属性的灵草。']);
+  const snack = must(s0, { action: 'feed', beast: 'fuzhu', id: 'aicao' });
+  assert.deepEqual([snack.result.fed.exp, snack.state.lingtian.pets.fuzhu.exp, snack.result.say], [0, 0, '夫诸嚼了1份艾草，只当零嘴。']);
   const treat = must(s0, { action: 'feed', beast: 'fuzhu', id: 'lingzhi' });
   assert.equal(treat.result.fed.treat, true);
   const en = must({ ...s0, lang: 'en' }, { action: 'feed', beast: 'fuzhu', id: 'cheqiancao' });
@@ -217,7 +218,7 @@ test('the page: the bag\'s card and sheet from Look\'s `bag` only; a bag beast\'
   assert.deepEqual([...pet.matchAll(/data-lt-zact="(\w+)"/g)].map(m => m[1]), ['feed', 'pet', 'cultivate', 'sleep']);
   assert.match(pet, /<h3>夫诸<\/h3>/);
   const feeds = fieldHtml(ctx(lt), { sheet: { kind: 'zheng', id: 'fuzhu', feed: true } });
-  assert.deepEqual([...feeds.matchAll(/data-lt-feed="([^"]+)"/g)].map(m => m[1]), ['cheqiancao:0', 'lingzhi:0']);
+  assert.deepEqual([...feeds.matchAll(/data-lt-feed="([^"]+)"/g)].map(m => m[1]), ['cheqiancao:0', 'lingzhi:0', 'aicao:0']);
   assert.match(feeds, /<h4>喂夫诸<\/h4>/, 'the list is named for its eater');
   // with a second painted beast, the bag offers the switch
   const c = structuredClone(content);

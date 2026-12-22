@@ -90,10 +90,10 @@ export function simulate(content, profile = 'hourly', { days = 30, pace = paceOf
         if (r.ok) { row.harvested += 1; log.ripened += 1; log.kinds[r.harvested.id] ??= d + (hour - 8) / 24; const k = `${r.harvested.id}:${r.harvested.age}`; log.firstAge[k] ??= d + (hour - 8) / 24; if (r.mastery?.lifted) log.firstAge[`${r.harvested.id}:${r.harvested.age + 1}`] ??= d + (hour - 8) / 24; }
       }
       // 3. the 狰: stroke it while it lets him; while its 层 can still grow, feed it the herbs of its root and let it 修行 with the 精力 left;
-      // sell the rest: what it does not eat (its root's herbs wait in the basket while it sleeps), and all of it once it cannot grow
+      // sell the rest: what does not raise it (its root's herbs wait in the basket while it sleeps), and all of it once it cannot grow
       for (let k = 0; k < 5 && call({ action: 'pet' }).ok; k++) log.pets += 1;
       const grows = () => { const z = look().zheng; return z.next && !z.next.blocked && !z.asleep; };
-      for (const h of look().basket.filter(b => b.eats && !b.treat)) {
+      for (const h of look().basket.filter(b => b.own)) {
         if (!grows()) break;
         const r = call({ action: 'feed', id: h.id, age: h.age, n: 'all' });
         if (r.ok) { row.fed += r.fed.n; row.exp += r.fed.exp; log.fed += r.fed.n; log.herbExp += r.fed.exp; }
@@ -108,14 +108,14 @@ export function simulate(content, profile = 'hourly', { days = 30, pace = paceOf
       }
       if (grows()) { const r = call({ action: 'cultivate' }); if (r.ok) { row.cult += r.cultivated.exp; log.cult += r.cultivated.exp; log.cultivations += 1; } }
       const stuck = (() => { const z = look().zheng; return !z.next || z.next.blocked; })();
-      for (const h of look().basket.filter(b => stuck || !b.eats || b.treat)) {
+      for (const h of look().basket.filter(b => stuck || !b.own)) {
         const r = call({ action: 'sell', id: h.id, age: h.age, n: 'all' });
         if (r.ok) { row.sold += h.n; row.earned += r.paid.wealth; }
       }
       // 4. water what grows dry
       for (const p of look().patches.filter(p => p.herb && !p.ripe && !p.wet && !p.bugs)) if (look().spring.fill >= 1 && doit({ action: 'water', patch: p.i }).ok) { row.watered += 1; log.watered += 1; }
       // 4b. seeds: his 萝卜 stay (the 狰's treat), the 狰's root has its share of the patches (a fifth, rounded up — the share the climb is
-      // derived at: it eats nothing else), and one more kind for every three patches — the highest 层 his own reaches, bought at 当年 when a
+      // derived at: nothing else raises it), and one more kind for every three patches — the highest 层 his own reaches, bought at 当年 when a
       // patch is empty and the next patch's price is still in reach (land comes first)
       const l0 = look(), root = l0.zheng.root?.wx, isRoot = h => h.wx === root;
       const has = new Set([...l0.seeds.map(x => x.id), ...l0.patches.filter(p => p.herb).map(p => p.herb.id)]);

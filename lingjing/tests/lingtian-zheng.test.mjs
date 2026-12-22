@@ -116,10 +116,10 @@ test('feed: a herb of its root gives exp by its 层 and 年份 and 体魄; the t
   assert.equal(many.state.lingtian.basket['aicao:0'], 9 - Z.jingli.max);
   assert.equal(many.result.slept, true);
   assert.equal(many.result.lingtian.zheng.asleep, true);
-  // the basket shows what a herb is worth, and whether it eats it
+  // the basket shows what a herb is worth, and whether it is of its root
   const basket = call(s, {}).result.lingtian.basket;
   assert.equal(basket.find(b => b.id === 'luobo').exp, lb.result.fed.exp);
-  assert.deepEqual(basket.map(b => [b.id, b.eats]).sort(), [['aicao', true], ['luobo', true], ['yuanzhi', true], ['yuanzhi', true]]);
+  assert.deepEqual(basket.map(b => [b.id, Boolean(b.own)]).sort(), [['aicao', true], ['luobo', false], ['yuanzhi', true], ['yuanzhi', true]]);
   // not in the basket → refused, nothing written; a seed is not food
   assert.equal(refused(s, { action: 'feed', id: 'jiucai' }).refused, 'none');
   assert.equal(refused({ ...s, lingtian: { ...s.lingtian, seeds: { 'luobo:0': 3 }, basket: {} } }, { action: 'feed', id: 'luobo' }).refused, 'none');

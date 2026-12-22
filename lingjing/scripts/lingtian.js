@@ -31,7 +31,7 @@ const WORDS = {
     energy: '精力', mood: '心情', body: '体魄', bond: '亲近', moods: ['低落', '平静', '欢喜'], asleep: '睡着了', nature: '性格',
     zacts: { feed: '喂食', pet: '抚触', walk: '散步', cultivate: '修行', sleep: '睡觉' },
     skills: '技能', slots: (n, m) => `带入斗法 ${n}/${m}`, train: '训练', take: '带上', taken: '带着', lv: (l, m) => `熟练 ${l}/${m}`, learnAt: (l) => `${l}学会`,
-    feedNone: (r, h) => `篓里没有${r}属灵草。${h ? `种子铺有${h}。` : ''}`, rise: '突破', riseName: (stage, layer) => `狰 · ${stage ? `${stage} · ` : ''}${layer}`,
+    feedNone: (r, h) => `篓里空着。涨修为要${r}属的${h ? `，铺里有${h}` : ''}。`, feedExp: (n) => `修为 +${n}`, rise: '突破', riseName: (stage, layer) => `狰 · ${stage ? `${stage} · ` : ''}${layer}`,
     bag: '灵兽袋', tend: '照看', goOut: '放到田里', inField: '在田里', feedIt: '喂',
     wear: '戴上', unwear: '取下', slotEmpty: '空着', onBeast: (b) => `${b}戴着`, gearShop: '货郎的担子上有', lifts: { bond: (n) => `抚触亲近 +${n}`, jingli: (n) => `精力 +${n}` },
   },
@@ -47,7 +47,7 @@ const WORDS = {
     energy: 'Energy', mood: 'Mood', body: 'Body', bond: 'Bond', moods: ['low', 'calm', 'glad'], asleep: 'Asleep', nature: 'Nature',
     zacts: { feed: 'Feed', pet: 'Stroke', walk: 'Walk', cultivate: 'Cultivate', sleep: 'Sleep' },
     skills: 'Skills', slots: (n, m) => `Into fights ${n}/${m}`, train: 'Train', take: 'Take', taken: 'Taken', lv: (l, m) => `Practice ${l}/${m}`, learnAt: (l) => `Learned at ${l}`,
-    feedNone: (r, h) => `No ${r} herbs in the basket.${h ? ` The seed shelf has ${h}.` : ''}`, rise: 'Breakthrough', riseName: (stage, layer) => `Zheng · ${stage ? `${stage} · ` : ''}${layer}`,
+    feedNone: (r, h) => `No herbs in the basket. Only ${r} herbs raise it${h ? `; the shelf has ${h}` : ''}.`, feedExp: (n) => `Cultivation +${n}`, rise: 'Breakthrough', riseName: (stage, layer) => `Zheng · ${stage ? `${stage} · ` : ''}${layer}`,
     bag: 'Beast pouch', tend: 'Tend', goOut: 'Into the field', inField: 'In the field', feedIt: 'Feed',
     wear: 'Put on', unwear: 'Take off', slotEmpty: 'Empty', onBeast: (b) => `on ${b}`, gearShop: 'The pedlar sells them', lifts: { bond: (n) => `stroke bond +${n}`, jingli: (n) => `energy +${n}` },
   },
@@ -240,7 +240,7 @@ function basketSheet(ctx, lt, ui) {
   const rows = lt.basket.map((b) => {
     const left = b.n - inPot(b);
     return `<div class="lt-row" data-lt-stack="${esc(stackKey(b))}">${herbImg(ctx, b)}<span class="lt-rn"><b>${esc(b.name)}</b> ${wxDot(b.wx)} <em>${esc(b.age_name ?? '')}</em> ${esc(w.herbN(b.n))}</span>`
-      + `<span class="lt-rb">${b.eats ? `<button type="button" data-lt-feed="${esc(stackKey(b))}">${esc(w.feedZheng)} +${esc(b.exp)}</button>` : ''}`
+      + `<span class="lt-rb"><button type="button" data-lt-feed="${esc(stackKey(b))}">${esc(w.feedZheng)}${b.exp ? ` +${esc(b.exp)}` : ''}</button>`
       + `<button type="button" data-lt-sell="${esc(stackKey(b))}">${esc(w.sell)} ${esc(b.price ?? '')}</button>`
       + `<button type="button" data-lt-topot="${esc(stackKey(b))}" ${left > 0 && pot.length < potMax ? '' : 'disabled'}>${esc(w.toPot)}</button></span></div>`;
   }).join('');
@@ -270,10 +270,11 @@ function zhengStats(w, z) {
    nothing before. */
 const natureRow = (w, z) => (z.nature ? `<span>${esc(w.nature)}</span><span class="lt-znature"><em>${esc(z.nature.name)}</em> <small>${esc(z.nature.about)}</small></span>` : '');
 
-/* The feed list (喂食): only the basket's herbs it eats (`eats`: its root and its treat; rules/lingtian.mjs decides). None: one line
-   pointing at the shelf's first herb of its root (艾草 for the 火 狰, 层 1). */
+/* The feed list (喂食): every herb of the basket, its own root's first and marked (`own`), each with the 修为 it gives (`exp`; 心情 when
+   none — rules/lingtian.mjs MEALS decides). None in the basket: one line, and the shelf's first herb of its root (艾草 for the 火 狰, 层 1). */
 function feedList(ctx, lt, w, z) {
-  const feeds = (z.feeds ?? lt.basket.filter((b) => b.eats)).map((b) => `<button type="button" class="lt-feedbtn" data-lt-feed="${esc(stackKey(b))}">${herbImg(ctx, b)}${esc(b.name)} <em>${esc(b.age_name ?? '')}</em> ${esc(w.herbN(b.n))}<small>+${esc(b.exp)}</small></button>`).join('');
+  const rank = (b) => (b.own ? 0 : b.treat ? 1 : 2);
+  const feeds = [...(z.feeds ?? lt.basket)].sort((a, b) => rank(a) - rank(b)).map((b) => `<button type="button" class="lt-feedbtn${b.own ? ' is-own' : ''}" data-lt-feed="${esc(stackKey(b))}">${herbImg(ctx, b)}${esc(b.name)} ${wxDot(b.wx)} <em>${esc(b.age_name ?? '')}</em> ${esc(w.herbN(b.n))}<small>${esc(b.exp ? w.feedExp(b.exp) : w.mood)}</small></button>`).join('');
   if (feeds) return `<div class="lt-feeds">${feeds}</div>`;
   const root = ctx.lang === 'en' ? z.root?.el ?? '' : z.root?.wx ?? '', shelf = (lt.shelf ?? []).find((h) => h.wx === z.root?.wx);
   return `<p class="lt-empty">${esc(w.feedNone(root, shelf?.name ?? ''))}</p>`;

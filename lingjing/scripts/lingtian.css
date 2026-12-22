@@ -180,6 +180,7 @@ button.lt-sow:hover { border-color: var(--ling); }
 .lt-seed em, .lt-row em, .lt-feedbtn em { font-style: normal; color: var(--ling); font-size: 12px; }
 .lt-n { margin-left: auto; color: var(--dim); }
 .lt-feedbtn small { margin-left: auto; color: var(--jade); }
+.lt-feedbtn.is-own { border-color: var(--jade); } /* a herb of its 灵根: the ones that raise it */
 .lt-rn { flex: 1; min-width: 0; }
 .lt-rb { display: flex; flex-wrap: wrap; gap: 4px; justify-content: flex-end; }
 .lt-rb button { border: 1px solid var(--line); background: var(--surface); border-radius: 99px; padding: 2px 9px; font-size: 12px; }

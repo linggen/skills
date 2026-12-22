@@ -3050,8 +3050,10 @@ Hanli 2026-12-16: 「灵兽和人一样, 有灵根, 一般是单一灵根. 不�
 修行等 … 不同动作可以增长灵宠的不同属性」. Built on § Never: nothing starves or dies, no streak, no punishing timer, no countdown.
 
 - **灵根.** One root, data: lingtian.json `zheng.root` (火, its card's element; tests/lingtian-pet.test.mjs holds the two equal). It
-  eats herbs of its root only — any other is refused with a word (「它只认火属性的灵草。」) and Look marks the basket (`eats`). Its
-  favourite, the 萝卜 that tamed it, is a treat any root eats: 心情 and 亲近, a little 修为. The five 五行 seals are gone.
+  eats any herb (Hanli 2026-12-21: 「狰虽然是5属性的, 也可以吃其他属性灵草吧? 故事里就喜欢吃萝卜」 · 「火属性, 功法, 技能必须要是火的.」 — his
+  12-16 rule above relaxed, for feeding only), and rules/lingtian.mjs `MEALS` is the one place that says what each gives: its root's → 修为
+  + 体魄; its favourite, the 萝卜 that tamed it → most 心情, 亲近, a little 修为; any other root's → a little 心情, never 修为 or a skill.
+  Look marks the basket (`own`, `treat`, `exp`). Its 灵根, 功法 and skills stay 火. The five 五行 seals are gone.
 - **Its numbers.** 修为 (its 层, as before) · 精力 (what it can do before it sleeps) · 体魄 · 心情 (rests at calm) · 亲近 (slow, lasting).
 - **The verbs** (rules/lingtian.mjs, the field's one `ACTIONS` map): `feed` (one 精力 a herb: 修为 + 体魄; the treat: 心情 + 亲近),
   `pet` (抚触: 心情, 亲近 once a sitting; no 精力; a few a sitting), `walk` (散步: one 精力; 体魄 + 心情), `cultivate` (修行: all its 精力

@@ -26,7 +26,7 @@ const DERIVED = ['first.seeds[].n', 'speed.base', 'speed.neighbour', 'water.hour
   'seed.minutes_per_hour', 'sell.minutes_per_hour', 'sell.age_mult', 'zheng.exp.per_ceng', 'zheng.exp.age_mult', 'zheng.need.base', 'zheng.need.per_layer',
   'zheng.tired_hours', 'zheng.card.per_ceng.atk', 'zheng.card.per_ceng.hp', 'zheng.cultivate.per_jingli', 'zheng.jingli.max', 'zheng.jingli.sleep_hours',
   'zheng.mood.calm', 'zheng.mood.max', 'zheng.mood.drift', 'zheng.mood.bonus', 'zheng.mood.pet', 'zheng.mood.walk', 'zheng.pet.per_sitting', 'zheng.pet.sitting_hours',
-  'zheng.bond.sitting', 'zheng.bond.max', 'zheng.body.feed', 'zheng.body.walk', 'zheng.body.max', 'zheng.treat.exp_share', 'zheng.treat.mood', 'zheng.treat.bond',
+  'zheng.bond.sitting', 'zheng.bond.max', 'zheng.body.feed', 'zheng.body.walk', 'zheng.body.max', 'zheng.treat.exp_share', 'zheng.treat.mood', 'zheng.treat.bond', 'zheng.other.mood',
   'night.dawn_hour', 'night.tend_after', 'night.eat_max_age'];
 /* Every kind the story gives a seed of: a fixture that means "exactly these seeds" stamps them given (tests/lingtian-sources.test.mjs holds the gift itself). */
 const ALL_SOWN = storySources(content).map(r => r.herb);

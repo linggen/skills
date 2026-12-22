@@ -42,8 +42,8 @@
 // 人间功课 done — never a step count.
 // The 狰 (build step 4) is his pet on his own ladder: `zhengAt` is the one place that decides its 层 — exp from the herbs it is
 // fed and from 修行, held at a limit and never lost: never above his 层 + `cap_over`, and stopped at a realm's ninth 层 until a 妖丹 is fed.
-// 灵宠 (design-lingchong § 1–3, task oFVliXHTqI): it has one 灵根 (lingtian.json `zheng.root`) and eats only herbs of it — its favourite
-// (the 萝卜 that tamed it) is a treat any root eats. It has 精力 (what it can do before it sleeps), 体魄, 心情 and 亲近; the verbs
+// 灵宠 (design-lingchong § 1–3, task oFVliXHTqI): it has one 灵根 (its creatures.json `root`). It eats any herb, but only its root's
+// raise it (Hanli 2026-12-21); its favourite (the 萝卜 that tamed it) is a treat; `MEALS` is the one place that says what a herb gives. It has 精力 (what it can do before it sleeps), 体魄, 心情 and 亲近; the verbs
 // `feed` · `pet` · `walk` · `cultivate` · `sleep` move them. Every derived read — asleep or awake, 精力 back after a sleep or a night,
 // 心情 drifting back to calm — is `zhengAt`'s, from stored stamps: no timer, no countdown, nothing lost by being away.
 // 性格 (design-lingchong § 10, task Udzbn5Lpae): one nature a beast, fixed by its story (creatures.json `lingchong.nature`, one of
@@ -378,21 +378,29 @@ function expFor(z, L) {
   return sum;
 }
 
-/* ── 灵根: what it eats ── */
+/* ── 灵根: what a herb is to it ── */
 
-/* Its root (its creatures.json `root`, as tableFor spells it — a 五行) and what it eats: a herb of that root, or its favourite — the treat
-   any root eats (its `likes`: the 萝卜 that tamed the 狰). The ONE test feeding refuses on, and the one Look marks the basket by. */
-const rootOf = z => z.root ?? null;
-const isTreat = (z, id) => Boolean(z.favourite) && id === z.favourite;
-const eats = (content, z, id) => isTreat(z, id) || (Boolean(rootOf(z)) && itemOf(content, id)?.field?.wx === rootOf(z));
+/* What each kind of herb gives it, a herb (Hanli 2026-12-21: 「狰虽然是5属性的, 也可以吃其他属性灵草吧? 故事里就喜欢吃萝卜」, 「火属性, 功法, 技能必须要是火的」):
+   `root`, its 灵根's (its creatures.json `root`, as tableFor spells it) — 修为 and 体魄; `treat`, its favourite, whatever its root (its `likes`: the
+   萝卜 that tamed the 狰) — most 心情, 亲近, a share of the 修为; `other`, any other root's — a little 心情 and nothing else: never 修为, never a
+   skill. THE ONE PLACE that decides it: `share` is the part of the herb's 修为 it takes. */
+const MEALS = {
+  root: { share: () => 1, gives: z => ({ mood: 0, bond: 0, body: z.body?.feed ?? 0 }), say: 'fed' },
+  treat: { share: z => z.treat?.exp_share ?? 1, gives: z => ({ mood: z.treat?.mood ?? 0, bond: z.treat?.bond ?? 0, body: 0 }), say: 'fed_treat' },
+  other: { share: () => 0, gives: z => ({ mood: z.other?.mood ?? 0, bond: 0, body: 0 }), say: 'fed_other' },
+};
+const mealOf = (content, z, id) => (z.favourite && id === z.favourite ? 'treat' : z.root && itemOf(content, id)?.field?.wx === z.root ? 'root' : 'other');
 
-/* What one herb of a 年份 gives it: its 层 × `per_ceng` × `age_mult` per 年份 step; the treat gives `treat.exp_share` of that (a little).
-   At least 1. */
+/* The 修为 one herb of a 年份 gives it: its 层 × `per_ceng` × `age_mult` per 年份 step × its meal's `share` — at least 1, or none at all. */
 function herbExp(content, z, id, age) {
-  const f = itemOf(content, id)?.field, e = z.exp ?? {};
-  if (!f) return 0;
-  const share = isTreat(z, id) ? z.treat?.exp_share ?? 1 : 1;
+  const f = itemOf(content, id)?.field, e = z.exp ?? {}, share = MEALS[mealOf(content, z, id)].share(z);
+  if (!f || !share) return 0;
   return Math.max(1, Math.round(f.ceng * (e.per_ceng ?? 0) * (e.age_mult ?? 1) ** age * share));
+}
+/* A basket's herb as its feed list needs it: `own` — of its root, `treat` — its favourite, `exp` — the 修为 it gives (0: none). */
+function feedBrief(content, z, h) {
+  const meal = mealOf(content, z, h.id);
+  return { ...h, ...(meal === 'root' ? { own: true } : {}), ...(meal === 'treat' ? { treat: true } : {}), exp: herbExp(content, z, h.id, h.age) };
 }
 
 /* ── The 狰 as a 灵宠: 精力, 心情, 体魄, 亲近 — read from stamps, never ticked ── */
@@ -434,7 +442,7 @@ function natureOf(content, t, z) {
 /* What its liked verb gains over the plain verb — THE one place a nature tilts a verb: each verb hands its plain gains through `tilt`.
    A lift only, never a minus (tests/lingtian-nature.test.mjs runs every row); the numbers are lingtian.json `zheng.nature` (derived). */
 const TILTS = {
-  feed: (n, g) => ({ ...g, mood: Math.round(g.mood * (n.lift ?? 1)) }), //     贪吃: a meal's 心情 (the treat's — a root herb gives none)
+  feed: (n, g) => ({ ...g, mood: Math.round(g.mood * (n.lift ?? 1)) }), //     贪吃: a meal's 心情 (MEALS — a root herb gives none)
   walk: (n, g) => ({ ...g, mood: Math.round(g.mood * (n.lift ?? 1)) }), //     好动: a walk's 心情
   train: (n, g) => ({ ...g, mood: Math.max(0, g.mood) }), //                   好斗: the drill's 心情 cost waived
   pet: (n, g) => ({ ...g, bond: g.bond > 0 ? g.bond + (n.bond ?? 0) : 0 }), // 黏人: a sitting's first stroke, more 亲近
@@ -662,7 +670,7 @@ function petAt(content, state, field, now, id) {
     next: L < top ? { exp: Math.max(0, expFor(z, L + 1) - rec.exp), into: Math.min(needAt(z, L), Math.max(0, rec.exp - expFor(z, L))), size: needAt(z, L), ready, blocked } : null,
     gate: item ? { item, name: itemName(itemOf(content, item), state, lang) ?? item } : null,
     tired: now.getTime() < until, tired_until: Number.isFinite(until) ? rec.tired_until : null,
-    root: rootOf(z) ? { wx: rootOf(z), el: ELEMENT[rootOf(z)] ?? null } : null,
+    root: z.root ? { wx: z.root, el: ELEMENT[z.root] ?? null } : null,
     asleep: asleepAt(z, rec, now),
     energy: { n: energyAt(t, full, rec, now), max: full },
     mood: { n: Math.round(mood), calm: z.mood?.calm ?? 0, max: z.mood?.max ?? 0 },
@@ -944,12 +952,8 @@ export function lingtianBrief(content, state, now, quests = []) {
     seeds: heldList(content, state, t, field.seeds),
     sown: sownList(content, state, t, field),
     shelf: shelfOf(content, state, t, field), pill: pillOf(content, state),
-    // `eats`: the 狰 eats it (its root, or the treat) — the page's feed lists show only these; `exp` only for those. (A bag beast's are its
-    // own `feeds`, bagBrief.)
-    basket: heldList(content, state, t, field.basket).map(h => {
-      const z = tableFor(content, t, firstBeast(t)), ok = eats(content, z, h.id);
-      return { ...h, eats: ok, ...(isTreat(z, h.id) ? { treat: true } : {}), exp: ok ? herbExp(content, z, h.id, h.age) : null, price: priceOf(content, state, t, h.id, h.age) };
-    }),
+    // Each as the 狰's feed list needs it (feedBrief); a bag beast's are its own `feeds`, bagOf.
+    basket: heldList(content, state, t, field.basket).map(h => ({ ...feedBrief(content, tableFor(content, t, firstBeast(t)), h), price: priceOf(content, state, t, h.id, h.age) })),
     mastery: masteryList(content, state, t, field),
     age_cap: { age: ageCap(content, state, t), name: (t.ages?.[state.lang] ?? t.ages?.zh ?? [])[ageCap(content, state, t)] ?? null },
     spring: { fill: spring.fill, cap: spring.cap },
@@ -967,14 +971,14 @@ export function lingtianBrief(content, state, now, quests = []) {
 /* The 灵兽袋 as Look gives it, from the second 灵宠 on ({} before: no key): `news` the line that says he has it, until a move in the field
    stamps `bag_told`; `out` the one in the field; each beast its petAt read and, beside it, its name, its card's picture (its creatures.json
    `art`), whether it is in the field or could go out (`walks`: it has field frames), the verbs it is offered (`acts` — 散步 only in the
-   field; the page offers these and no other), and `feeds`: the basket's herbs it eats, each with what it gives (`exp`, `treat`). Facts. */
+   field; the page offers these and no other), and `feeds`: the basket's herbs, each as it is to this one (feedBrief). Facts. */
 function bagOf(content, state, t, field, now, w) {
   const pets = petsOf(content, state);
   if (pets.length < 2) return {};
   const out = outOf(content, t, state, field), basket = heldList(content, state, t, field.basket);
   const beasts = pets.map(id => {
     const z = tableFor(content, t, id), row = creatureOf(content, id), here = id === out;
-    const feeds = basket.filter(h => eats(content, z, h.id)).map(h => ({ ...h, exp: herbExp(content, z, h.id, h.age), ...(isTreat(z, h.id) ? { treat: true } : {}) }));
+    const feeds = basket.map(h => feedBrief(content, z, h));
     return {
       id, name: pick(row?.name, state.lang) ?? id, art: row?.art ?? null, out: here, walks: walksField(t, id),
       acts: ZHENG_VERBS.filter(v => v !== 'walk' || here), feeds, ...petAt(content, state, field, now, id),
@@ -991,7 +995,7 @@ const ZHENG_VERBS = ['feed', 'pet', 'walk', 'cultivate', 'sleep'];
 const READS = ['look', 'told']; // the actions that work no field: they act on the save as it is, the night not settled
 
 /* Lingtian — `look`, `plant [--patch=<i>] --id=<herb> [--age=<n>]` (no patch: sowSpot picks one), `water --patch=<i>`, `bugs --patch=<i>` (clears its
-   bugs, one tap), `harvest --patch=<i>`, `sell --id=<herb> [--age=<n>] [--n=<n>|all]`, `buy --id=<herb> [--n=<n>]` (seeds of a kind at 当年, for 灵石), `hasten --patch=<i>` (a 催生丹 from the bag lifts the herb there one 年份), `expand` (open the next patch), `feed --id=<herb> [--age=<n>] [--n=<n>|all]` (herbs of its root, or its treat, from the basket to the 狰 — one 精力 each) or `feed --yaodan` (a 妖丹 from the bag at a realm line), `pet` (抚触), `walk` (散步), `cultivate` (修行: all its 精力, then it sleeps), `sleep`, `train --skill=<id>` (训练: one learned skill's 熟练, `train.jingli` 精力), `carry --skills=<id>,<id>` (the skills it carries into 斗法, up to its slots), `told` (the day's 昨夜 card was shown). Every 灵宠 verb (feed,
+   bugs, one tap), `harvest --patch=<i>`, `sell --id=<herb> [--age=<n>] [--n=<n>|all]`, `buy --id=<herb> [--n=<n>]` (seeds of a kind at 当年, for 灵石), `hasten --patch=<i>` (a 催生丹 from the bag lifts the herb there one 年份), `expand` (open the next patch), `feed --id=<herb> [--age=<n>] [--n=<n>|all]` (herbs from the basket to the 狰, one 精力 each — MEALS says what each gives) or `feed --yaodan` (a 妖丹 from the bag at a realm line), `pet` (抚触), `walk` (散步), `cultivate` (修行: all its 精力, then it sleeps), `sleep`, `train --skill=<id>` (训练: one learned skill's 熟练, `train.jingli` 精力), `carry --skills=<id>,<id>` (the skills it carries into 斗法, up to its slots), `told` (the day's 昨夜 card was shown). Every 灵宠 verb (feed,
    pet, walk, cultivate, sleep, train, carry, feed --yaodan) takes `--beast=<id>`, a beast of the 灵兽袋 (default: the one in the field); `out
    --beast=<id>` puts one with field frames in the field. `wear --piece=<id> [--beast=<id>] [--from=<beast>]` puts a piece he holds on a beast (§ 12:
    a free copy, else moved off the beast wearing one — `--from` names which), `unwear [--slot=shi] [--beast=<id>]` takes it off. Refused `not-yet`,
@@ -1258,9 +1262,8 @@ const bondBy = (z, rec, d) => ({ ...rec, bond: clampTo(rec.bond + d, 0, z.bond?.
 /* The 层 said after exp came in (feed, cultivate): grown, held by a limit, or `plain`. `named`: the beast's name in the line (namedVars). */
 const grewSay = (w, before, after, plain, named) => (after.L > before.L ? fill(w.fed_up, { ...named, layer: after.layer }) : after.next?.blocked ? fill(w[`fed_${after.next.blocked}`], named) : plain);
 
-/* Feed the 狰 from the basket: herbs of its root only (its 灵根; refused with the table's word, nothing written), or its treat. One 精力 a
-   herb — `n` is cut to what it has. A root herb gives exp (held when its limit stops it, never lost) and 体魄; the treat gives 心情 and
-   亲近 and a little exp. Works while it is tired (a lost fight), not while it sleeps. */
+/* Feed the 狰 from the basket: any herb there, one 精力 each — `n` is cut to what it has. MEALS decides what it gives; its exp is held when
+   a limit stops it, never lost. Works while it is tired (a lost fight), not while it sleeps. */
 function feed(state, content, ctx, args, t, w) {
   if (args.yaodan && args.yaodan !== 'false') return crossLine(state, content, ctx, t, w, args);
   const id = String(args.id ?? ''), age = Number(args.age ?? 0), key = seedKey(id, age);
@@ -1268,19 +1271,19 @@ function feed(state, content, ctx, args, t, w) {
   if (!who) return refuse('not-tamed', w.not_tamed ?? null, { beast: String(args.beast) });
   const z = tableFor(content, t, who);
   if (!item?.field || !(have > 0)) return refuse('none', w.none ?? null, { id, age });
-  if (!eats(content, z, id)) return refuse('not-root', fill(w.zheng_root, { root: rootName(z, state.lang) }), { id, root: rootOf(z) });
   return withZheng(state, content, ctx, t, w, 'feed', (rec, _z, before, field, nat, beast) => {
     const asked = args.n === 'all' ? have : Math.floor(Number(args.n ?? 1));
-    const n = Math.min(have, before.energy.n, Number.isFinite(asked) && asked >= 1 ? asked : 1), treat = isTreat(z, id);
-    const gain = herbExp(content, z, id, age) * n, g = tilt(z, nat, 'feed', { mood: treat ? (z.treat?.mood ?? 0) * n : 0 });
+    const n = Math.min(have, before.energy.n, Number.isFinite(asked) && asked >= 1 ? asked : 1), meal = mealOf(content, z, id);
+    const gain = herbExp(content, z, id, age) * n, gives = MEALS[meal].gives(z), mood = tilt(z, nat, 'feed', { mood: gives.mood * n }).mood;
     let next = spent(before.energy.max, { ...rec, exp: rec.exp + gain }, before.energy.n, n, ctx.now);
-    next = treat ? bondBy(z, moodBy(z, next, ctx.now, g.mood), (z.treat?.bond ?? 0) * n) : bodyBy(z, next, (z.body?.feed ?? 0) * n);
+    if (mood) next = moodBy(z, next, ctx.now, mood);
+    next = bodyBy(z, bondBy(z, next, gives.bond * n), gives.body * n);
     take(field.basket, key, n);
     const after = afterRec(content, state, t, field, beast, next, ctx.now), name = itemName(item, state, state.lang) ?? id, named = namedVars(content, beast, state.lang);
     return {
       rec: next, sleepy: true,
-      result: { fed: { id, name, age, n, exp: gain, from: before.L, to: after.L, ...(treat ? { treat: true } : {}) } },
-      say: grewSay(w, before, after, fill(treat ? w.fed_treat : w.fed, { ...named, name, n }), named),
+      result: { fed: { id, name, age, n, exp: gain, from: before.L, to: after.L, ...(meal === 'treat' ? { treat: true } : {}) } },
+      say: gain ? grewSay(w, before, after, fill(w[MEALS[meal].say], { ...named, name, n }), named) : fill(w[MEALS[meal].say], { ...named, name, n }),
     };
   }, args);
 }
@@ -1290,8 +1293,6 @@ function afterRec(content, state, t, field, id, rec, now) {
   putRec(t, f, id, rec);
   return petAt(content, state, f, now, id);
 }
-/* Its root as the table names it in his language (zh 火; en from wuxing.js's spelling). */
-const rootName = (z, lang) => (lang === 'zh' ? rootOf(z) : ELEMENT[rootOf(z)] ?? rootOf(z));
 
 /* 抚触: a stroke — 心情 up, and 亲近 for the first stroke of a sitting; no 精力. `pet.per_sitting` strokes a sitting, then it runs off
    to play (refused with a word; a new sitting begins `pet.sitting_hours` after the first stroke). */

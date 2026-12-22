@@ -339,7 +339,7 @@
         "herb_share": 0.3,
         "ramp": 0.5,
         "tired_hours": 24,
-        "_why": "the 狰 climbs 层 1 → 9 in `line_days` days for the hourly player. It eats only herbs of its 灵根 (design-lingchong § 1), so of his whole harvest on a field of `ref_patches` it eats the root's share of the field's kinds (items.json: one 五行 of five, a fifth) — about 4 a day, each a 层-1 herb at the oldest 年份 the realm holds (百年, ×1.6³). `herb_share` of the climb comes from those herbs (喂食 is some of it); 修行 gives the rest (the most) — tools/master.mjs lingtianOf turns that into `cultivate.per_jingli`. Each 层 asks `ramp` more of the first than the one before. A lost fight tires it a day (Hanli 2026-12-14)."
+        "_why": "the 狰 climbs 层 1 → 9 in `line_days` days for the hourly player. Only herbs of its 灵根 raise it (design-lingchong § 1), so of his whole harvest on a field of `ref_patches` it is fed the root's share of the field's kinds (items.json: one 五行 of five, a fifth) — about 4 a day, each a 层-1 herb at the oldest 年份 the realm holds (百年, ×1.6³). `herb_share` of the climb comes from those herbs (喂食 is some of it); 修行 gives the rest (the most) — tools/master.mjs lingtianOf turns that into `cultivate.per_jingli`. Each 层 asks `ramp` more of the first than the one before. A lost fight tires it a day (Hanli 2026-12-14)."
       },
       "pet": {
         "jingli": {
@@ -378,11 +378,15 @@
           "bond": 2,
           "_why": "its favourite, the 萝卜 that tamed it (第四回), is a treat any root eats: half the 修为 a herb of its 层 and 年份 would give (a 当年 萝卜 gives 1), more 心情 than a stroke, twice a sitting's 亲近. Real 修为 is its root's herbs and 修行."
         },
+        "other": {
+          "mood": 5,
+          "_why": "a herb of another root (Hanli 2026-12-21: it may eat them, but its 灵根, 功法 and skills stay its own): a little 心情 and nothing else — half a stroke, a third of the treat, so the 萝卜 stays the favourite. It costs the same 精力 a 修行 would turn into 修为, so it is a kindness, never a climb."
+        },
         "nature": {
           "lift": 1.2,
           "bond": 1,
           "found": 3,
-          "_why": "性格 (design-lingchong § 10, task Udzbn5Lpae): the verb its nature likes gives a little more, never less — `lift` × that verb's 心情 (贪吃: the treat's 15 → 18; 好动: a walk's 10 → 12), 好斗's drill without its 心情 cost, 黏人's first stroke of a sitting `bond` more 亲近 (1 → 2: a fifth of one is no step), 懒's sleep wakes it with `lift` × its 精力 (6 → 7). None of it reaches the climb's derivation (修行 is derived at the top of 心情, which a lift does not raise; the 狰 is 贪吃, whose lift is the treat's 心情 alone). Found out on the `found`th sitting (`visit.hours`) its liked verb is done — the hourly player in his first few hours, the twice-a-day player on his second day; a count that only rises, never a streak."
+          "_why": "性格 (design-lingchong § 10, task Udzbn5Lpae): the verb its nature likes gives a little more, never less — `lift` × that verb's 心情 (贪吃: the treat's 15 → 18, another root's herb 5 → 6; 好动: a walk's 10 → 12), 好斗's drill without its 心情 cost, 黏人's first stroke of a sitting `bond` more 亲近 (1 → 2: a fifth of one is no step), 懒's sleep wakes it with `lift` × its 精力 (6 → 7). None of it reaches the climb's derivation (修行 is derived at the top of 心情, which a lift does not raise; the 狰 is 贪吃, whose lift is a meal's 心情 alone). Found out on the `found`th sitting (`visit.hours`) its liked verb is done — the hourly player in his first few hours, the twice-a-day player on his second day; a count that only rises, never a streak."
         },
         "gear": {
           "bond": 1,
@@ -1040,6 +1044,7 @@
         "bond": {"sitting": 1, "max": 1000},
         "body": {"feed": 2, "walk": 5, "max": 100},
         "treat": {"exp_share": 0.5, "mood": 15, "bond": 2},
+        "other": {"mood": 5},
         "nature": {"lift": 1.2, "bond": 1, "found": 3},
         "gear": {"bond": 1, "jingli": 1},
         "skill": {"levels": 5, "per_level": 0.25, "per_realm": 1},
