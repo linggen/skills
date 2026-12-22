@@ -302,6 +302,33 @@ export async function playLevel(browser, base, lv, policy, seed, { firstThrow = 
   }
 }
 
+/** The stag's life through one throw and the wait after it (射鹿 as a player meets it): one pull at `lv`, then nothing, for
+    `ms` of game time, a look every 100 ms — what the level should do untouched: { t, state, away, health, solid, won }[]. */
+export async function watchTarget(browser, base, lv, pull, ms = 18000) {
+  const page = await browser.newPage({ viewport: { width: 960, height: 540 } });
+  try {
+    await stopClock(page);
+    await page.goto(`${base}/harness.html?lv=${encodeURIComponent(lv)}&seed=1&nodraw=1`);
+    const info = () => page.evaluate(() => document.getElementById('host')?.zhazhaiBot?.info() ?? { ready: false });
+    for (let i = 0; i < 400; i++) {
+      await page.clock.runFor(100);
+      if ((await info()).ready) break;
+      await new Promise((res) => setTimeout(res, 15));
+    }
+    await page.evaluate(([a, p]) => document.getElementById('host').zhazhaiBot.throw(a, p), [pull.angle, pull.power]);
+    const trace = [];
+    for (let t = 0; t < ms; t += 100) {
+      await page.clock.runFor(100);
+      const f = await info();
+      const g = f.targets[0];
+      trace.push({ t, state: g?.state ?? 'gone', away: g?.away, health: g?.health, solid: g?.solid, won: f.won });
+    }
+    return trace;
+  } finally {
+    await page.close();
+  }
+}
+
 async function main() {
   const pw = playwrightOrNull();
   if (!pw) throw new Error('playwright is not installed: cd tools && npm install');
