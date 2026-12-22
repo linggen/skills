@@ -56,7 +56,7 @@
 // `cast`: jieyin/cast.js) offers a seal once the last item is behind and the run-in is clear — nothing to steer for — and on
 // through the fight. ONE cast a run: it comes down on the soldiers, and each blow counts × `mul` until the charm has struck
 // its worth off the end beast: the move's power (jieyin/spellbook.js, the one place) × the kit's `jieyin.share` of its life,
-// at most `cap` — a big chunk, never the whole fight. Never needed: the nights are aimed at their share without it
+// at most `cap` — a help, never the whole fight. Never needed: the nights are aimed at their share without it
 // (sim plays none unless asked). The dock is jieyin/helper.js; no camera → no dock, and nothing here differs.
 //
 // A level without these plays exactly as before (tests/game-sadou.test.mjs; every gate and boss of the phase-1 levels unchanged).

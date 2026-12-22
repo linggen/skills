@@ -426,8 +426,8 @@ the knobs: tasks/world.json `shouchao`, its day share balance.json `events.shouc
       with it parts round it whole; off the line it loses up to 7 in 10 of those under the mouth. Chosen over 五行 gates: one
       big beast and one drag read at a glance on a phone, where a gate's element is a small mark, and the ladder has those already.
     - *结印* (`seal`: 飞剑 · 火弹 · 两印火蛋): offered on a clear stretch before the end beast (nothing to steer round) and in the
-      fight, one cast a run. It comes down on the soldiers: each blow counts double until the charm is spent (its power × 30%
-      of the beast's life, at most half). Never needed; no camera, no dock. It lifts the human-like hand to about 3 in 4.
+      fight, one cast a run. It comes down on the soldiers: each blow counts double until the charm is spent (its power × 12%
+      of the beast's life, at most 30%). Never needed; no camera, no dock. It lifts the human-like hand to about 2 in 3, under what 练气 asks.
     Tests: tests/sadou-foundation.test.mjs.
   - Locks: tests/shouchao-phases.test.mjs — rungs rising and each bringing every kit something; every phase on a rung no
     lower than the phase below; every night tonight() deals in its band; each kit's typical load never easing back rung

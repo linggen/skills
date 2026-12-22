@@ -8,6 +8,7 @@ import { BOTS, castJieyin, humanBot, jieyinOf, jieyinState, newGame, partsAt, si
 import { tide } from '../scripts/games/sadou/tide.js';
 import { offerJieyin } from '../scripts/games/jieyin/offer.js';
 import { spellOf } from '../scripts/games/jieyin/spellbook.js';
+import { openAt } from '../tools/tide-prove-sadou.mjs';
 import { rungAsk, rungFair } from '../scripts/rules/shouchao.mjs';
 
 const json = (p) => JSON.parse(readFileSync(new URL(`../${p}`, import.meta.url), 'utf8'));
@@ -66,7 +67,7 @@ test('结印: offered once the road is clear and in the fight, one cast, its cha
     assert.ok(soon, 'the ready card came first');
     assert.ok(castJieyin(g, lv.cast));
     assert.ok(Math.abs(g.charm.left - g.boss.hpMax * Math.min(c.cap, c.share * spellOf(lv.cast).power)) < 1e-9);
-    assert.ok(g.charm.left <= g.boss.hpMax / 2, 'a chunk, never the fight');
+    assert.ok(g.charm.left <= g.boss.hpMax * 0.3, 'a help, never the fight');
     assert.equal(jieyinState(g).on, false, 'one cast a run');
     assert.equal(castJieyin(g, lv.cast), false);
   }
@@ -91,22 +92,23 @@ test('no camera, or seals not allowed: nothing is offered, and the run is the sa
   assert.deepEqual([a.won, a.stars, a.stats], [b.won, b.stars, b.stats]);
 });
 
-test('measured on the stored 筑基 levels: won near the share asked with no 结印, falling rung by rung; a seal helps', () => {
+test('measured on the stored 筑基 levels: won near the share asked with no 结印, falling rung by rung; a seal helps, and stays under what 练气 asks', () => {
   let was = 1;
   for (const r of phases.rungs.filter((x) => x.phase.startsWith('foundation-'))) {
     const fair = rungFair(phases, r).sadou, lvs = late.filter((l) => l.phase === r.phase).map((l) => laid(l.deal));
     const share = (casts) => lvs.flatMap((l, i) => Array.from({ length: 60 }, (_, j) => sim(kit, l, humanBot(`f${i}|${j}`), { seed: `f${i}|${j}`, casts }).won)).filter(Boolean).length / (lvs.length * 60);
     const bare = share(null), sealed = share(3);
     assert.ok(Math.abs(bare - fair) <= 0.1, `${r.phase}: ${bare.toFixed(2)} of ${fair}`);
-    assert.ok(sealed > bare + 0.05 && sealed < 0.95, `${r.phase}: with a seal ${sealed.toFixed(2)}, without ${bare.toFixed(2)}`);
+    assert.ok(sealed > bare && sealed < 0.74, `${r.phase}: with a seal ${sealed.toFixed(2)}, without ${bare.toFixed(2)}`);
     assert.ok(fair < was); was = fair;
   }
 });
 
-test('a rung without `split` and `seal` makes the very night it made before them', () => {
-  const r = phases.rungs[2], ask = { tier: r.tier, open: () => true, fair: rungFair(phases, r).sadou };
-  const { split, seal, ...plain } = { ...rungAsk(r, 'sadou'), split: undefined, seal: undefined };
-  const a = tide.night(kit, { seed: 'same', ...ask, phase: rungAsk(r, 'sadou') }), b = tide.night(kit, { seed: 'same', ...ask, phase: plain });
-  assert.deepEqual(a, b);
-  assert.equal(a.deal.over.jieyin, undefined);
+test('the 练气 nights are the very ones made before: the stored levels, written before `split` and `seal`, are made again the same', () => {
+  for (const n of [1, 5, 9, 11]) {
+    const l = early[n - 1], r = phases.rungs.find((x) => x.phase === l.phase), open = new Set(openAt(l.hui));
+    const again = tide.night(kit, { seed: `tide-level|sadou|${n - 1}|0`, tier: l.tier, boss: false, open: (k) => open.has(k), phase: rungAsk(r, 'sadou'), fair: rungFair(phases, r).sadou });
+    assert.equal(again.sig, l.sig, `level ${n}`);
+    assert.deepEqual(again.deal, l.deal, `level ${n}`);
+  }
 });
