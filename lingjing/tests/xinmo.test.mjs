@@ -68,15 +68,22 @@ test('the shadow casts what he casts: the 掌心火 flies, the 飞剑 comes down
 });
 
 /* No 绝 of his (2026-12-21, Hanli: 「绝「两样」 这个就不太好」 · 「不要加超必杀」): 小满 has none, and the shadow mirrors him — no
-   「两样 · 影」 move, line or clip on any of the seven, her mind never reaches for one (`ai.qi` 0), and played out no shadow makes
+   「两样 · 影」 move, line, clip or HUD stock on any of the seven, her mind never reaches for one (`ai.qi` 0) and her 气 never fills
+   (`ai.qiGain` 0: it fed the 绝 alone), and played out no shadow makes
    it: no 剑气 (core's own default move would stand in for a missing one), no cut-in, no wave along the boards. */
 test('心魔 has no 绝: no 「两样」 on any shadow, and none is ever played', () => {
   for (const l of row.levels) {
     assert.equal(l.foe.rules.moves.jianqi, undefined, `${l.id}: no 「两样 · 影」 move`);
     assert.equal(l.foe.rules.ai.qi, 0, `${l.id}: her mind never reaches for a 绝`);
+    assert.equal(l.foe.rules.ai.qiGain, 0, `${l.id}: her 气 never fills (no stock of a 绝 on the HUD)`);
+    assert.equal(l.words?.full, undefined, `${l.id}: no 绝 word for the HUD`);
     assert.equal(l.lines.jianqi, undefined, `${l.id}: no 「两样」 line`);
     assert.equal(l.foe.look.clips?.jianqi, undefined, `${l.id}: no clip for it`);
     assert.doesNotMatch(JSON.stringify([l.how, l.lines, l.ready ?? null]), /两样|绝|super/i, `${l.id}: no word of it`);
+  }
+  for (const l of row.levels) { // played as it comes: her 气 never fills, so no stock is ever drawn
+    let s = F.newGame('no-jue', 1, { levels: [l] });
+    for (let t = 0; t < 40000 && s.live; t += 10) { s = F.tick(s, 10); s.me.hp = 100; s.me.down = 0; assert.equal(s.foe.qi, 0, `${l.id}: her 气 at ${t} ms`); }
   }
   for (const l of row.levels) for (let i = 1; i <= 6; i += 1) {
     let s = F.newGame(`no-jue-${i}`, 1, { levels: [l] });

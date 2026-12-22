@@ -320,15 +320,17 @@ the table tool is the job's (`~/.cache/linggen-tasks/lingjing-stage2/rest-table.
   guard's stagger; his 气 stocks stay for it alone), throw breaks, and the book's quiet arts — 随风 · 禹步 · 入隙 (古七), 轻身 (古八, W
   again in the air: the one control that still arrives with the book), the eyes (古九).
 - **Gone**: his 飞剑 · 符文 · the 五法 (冰锥 · 金刃 · 土墙) · 进退 · the 绝 「两样」 with 爆气 and 绝境, and the 技 · 法 · 符 · 剑 keys
-  and buttons. The foes keep every move of theirs — but the 心魔, who mirrors him, has no 绝 either: no 「两样 · 影」, `ai.qi` 0
-  (tests/xinmo.test.mjs). Old levels naming the removed moves still load. 北风 (腊八's first bout) now makes its smoke of his
-  掌心火 meeting hers. tests/fighter-arts.test.mjs is the lock.
+  and buttons. The foes keep every move of theirs — but the 心魔, who mirrors him, has no 绝 either: no 「两样 · 影」, `ai.qi` 0 and her 气
+  never fills (tests/xinmo.test.mjs). Old levels naming the removed moves still load. 北风 (腊八's first bout) now makes its
+  smoke of his 掌心火 meeting hers. tests/fighter-arts.test.mjs is the lock.
 - **The foes retuned to the weaker hand (2026-12-21)**: the bouts it made harder were eased on the foe's side only — her
   稳 (`bal`), a slower mind (`think`), fewer punishes; the 心魔 by `ai` alone (fewer guards, punishes, heavy hands and grabs,
-  more slips) plus one shared change on all seven (稳 90, 重拳 5, 拳 2) — until each story bout is within 5 points of its old
-  win rate for the 200 ms and the 320 ms hand, and each 切磋 and 心魔 within 15 for the 320 ms hand (bot-1..60). 何七, 卢方,
-  吕焕 and 九层师兄 at the 演武场 roll through or run in on a hand that only stands and throws 掌心火. Every band test asks
-  "all won" again.
+  more slips) plus one shared change on all seven (稳 90, 重拳 5, 拳 2), and 三重 · 六重 · 七重 a sharper eye (`react` 295 · 212
+  · 208) so each keeps its realm grade without the 绝 among its arts — until each story bout is within 5 points of its old
+  win rate for the 200 ms and the 320 ms hand, and each 切磋 and 心魔 within 15 for the 320 ms hand (bot-1..60; 护住围脖 and
+  接镜 are new bouts, measured, not held to their dodge-era rates). 何七, 卢方, 吕焕, 方守拙 and both 九层师兄 roll through or run
+  in more on a hand that only stands and throws 掌心火 (it still takes some bouts: 心魔三重–七重, 何七, 卢方 at the grease, 邹青松 —
+  as it did before the retune, a little more now). Every band test asks "all won" again.
 
 **Every bout is a fight (2026-12-21).** Hanli, after 护住围脖: 「刚刚, 打了格斗, 马小包血空了, 还不死」 · 「格斗游戏就是要打的,
 不行就换一个, 或者就正常格斗也可以」. The two bouts won by letting moves go by became normal fights, won by emptying the foe's
