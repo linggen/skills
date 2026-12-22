@@ -391,7 +391,7 @@ the knobs: tasks/world.json `shouchao`, its day share balance.json `events.shouc
   (only a 大妖's night pays as a boss). Decided once, `finaleOf` in rules/shouchao.mjs, handed to each kit's maker (`ask.boss`,
   `ask.leader`) and laid on a hand-made row or a stored level at dealing time (`withLeader`; their `sig` is untouched, so a save's
   `seen` reads the same). 守墙 and 撒豆布阵 make one (the 大妖 row × the shares, named 头目); 守家's is its gold-ringed elite since 11-02 (its own proven
-  life); 撒豆冲关 has no 结印 and its run ends on its end beast every night. A night is won without 结印, 头目 and all (tests/tide-finale.test.mjs).
+  life); 撒豆冲关's run ends on its end beast every night, and from 筑基 it offers 结印 there (2026-12-21, below). A night is won without 结印, 头目 and all (tests/tide-finale.test.mjs).
 - **When**: whenever the drawer deals it, wherever he stands, from 古四's 小周天 (wm-zhoutian, his first 灵力).
 - **Cost and pay**: its minutes in 体力 (5, `tide`), the drawer round's (§ 小游戏抽屉). By stars: 1★ 修为 10 + 灵石 5 · 2★ 20 + 10 + an herb · 3★ 30 + 15 + an herb (修为 on the
   `haunt` table, layer-scaled, past the 回's mark as 灵石; 灵石 the small-game ranks). A night missed is never
@@ -412,15 +412,26 @@ the knobs: tasks/world.json `shouchao`, its day share balance.json `events.shouc
     lines (剑·火 · +寒 · +雷, as the story's wall boards), places (山门 · 溪口 · 药园), mixed waves, the range line; 守家's 雷符
     (none · from wave 3 · from the start), a richer purse (more talismans, tougher beasts), overlapping waves, fewer posts; 撒豆布阵's powers
     by its level (1 · 4 · 7 · 11 · 14; 换命 at 14 is its last) and, at 筑基大成, a three-kind theme; 撒豆冲关's turning gates, lane hordes, falling rock,
-    slam patterns 1–4. The beasts still come by his 回.
+    slam patterns 1–4, and at 筑基 the 拦路头目 and 结印 (below). The beasts still come by his 回.
   - Never a sure thing (Hanli 2026-12-06: 「太简单」): every made night and stored level is aimed at the kit's share of
     first plays (`phases.fair`, games/tide-fair.js aimAt, as the 秘境's 守关 rooms), so the human-like hand wins about 7–8
-    in 10 at every rung (撒豆冲关's share falls rung by rung, 8 in 10 to 7: one `difficulty` turned to the share would
+    in 10 at every rung (撒豆冲关's share falls rung by rung, 8 in 10 to 7½ over 练气, then 6 · 5½ · 5 over 筑基: one `difficulty` turned to the share would
     weigh alike at every rung); the tiers sit where the old count of nights had a player at that phase or above (about
     two nights a day, one 回 a week), so no phase is dealt lighter nights than before.
+  - 撒豆冲关 at 筑基 【已建 2026-12-21】 (Hanli, of 第27潮: 「你看一下关卡号, 到筑基阶段了, 应该提高一下难度和花样. 现在太简单,
+    要不要把结印加入?」). Three things, all on the 筑基 rungs only (练气's nights and the story's levels are as they were):
+    - *Harder*: asked 62% · 55% · 50% of first plays (小成 · 中成 · 大成), measured without 结印; each stored level is held within
+      6 points of it on 200 plays (`shareBand`, games/tide-fair.js). Measured by `node tools/tide-prove-sadou.mjs rungs`.
+    - *拦路头目* (`split`): one great beast mid-road, its mouth red on the stones, a gold line to run at it. A crowd lined up
+      with it parts round it whole; off the line it loses up to 7 in 10 of those under the mouth. Chosen over 五行 gates: one
+      big beast and one drag read at a glance on a phone, where a gate's element is a small mark, and the ladder has those already.
+    - *结印* (`seal`: 飞剑 · 火弹 · 两印火蛋): offered on a clear stretch before the end beast (nothing to steer round) and in the
+      fight, one cast a run. It comes down on the soldiers: each blow counts double until the charm is spent (its power × 12%
+      of the beast's life, at most 30%). Never needed; no camera, no dock. It lifts the human-like hand to about 2 in 3, under what 练气 asks.
+    Tests: tests/sadou-foundation.test.mjs.
   - Locks: tests/shouchao-phases.test.mjs — rungs rising and each bringing every kit something; every phase on a rung no
     lower than the phase below; every night tonight() deals in its band; each kit's typical load never easing back rung
-    over rung (TOL 10%, as the story's boards; against the rungs asked no easier a share), the human-like hand winning 6–9 in 10 (never a sure thing), a player who
+    over rung (TOL 10%, as the story's boards; against the rungs asked no easier a share), the human-like hand winning 6–9 in 10 (never a sure thing; a rung asked its own lower share, near that), a player who
     never moves losing (撒豆冲关's maker re-rolls a night its idle player wins).
   - A lost night comes again as it was while his phase stands; a save from before keeps its `seen`, `won` and turn
     counts, and is dealt its phase's nights from the next one (a save past the old ceiling may get lighter nights than

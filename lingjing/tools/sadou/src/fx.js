@@ -66,6 +66,12 @@ export function makeTextures(scene) {
     g.addColorStop(0, 'rgba(255,40,20,0.15)'); g.addColorStop(0.8, 'rgba(255,40,20,0.55)'); g.addColorStop(1, 'rgba(255,40,20,0.0)');
     c.fillStyle = g; c.fillRect(0, 0, w, h);
   });
+  // the line to run at a 拦路头目: a white strip, soft at its sides (tinted as it is laid)
+  canvasTex(scene, 'lane', 64, 8, (c, w, h) => {
+    const g = c.createLinearGradient(0, 0, w, 0);
+    g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.25, 'rgba(255,255,255,0.8)'); g.addColorStop(0.75, 'rgba(255,255,255,0.8)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+    c.fillStyle = g; c.fillRect(0, 0, w, h);
+  });
 }
 
 /**

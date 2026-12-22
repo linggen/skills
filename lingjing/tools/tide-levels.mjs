@@ -6,7 +6,8 @@
 // two 古八's), and a 大妖 every third level (its kit able; a maker's `bossEvery` over it — 撒豆布阵 every fifth); each layout new,
 // aimed by its maker at the kit's share of first plays (`ask.fair`, the task row's `phases.fair`: games/tide-fair.js), and
 // kept only once its human-like hand wins it on at least `--need` and at most `--most` of `--seeds` plays it never made it
-// on (`prove`, no 结印; Hanli 2026-12-06 「太简单」: winnable, never a sure thing) — and, where the maker says (`fair`), its
+// on (`prove`, no 结印; Hanli 2026-12-06 「太简单」: winnable, never a sure thing; a rung asked under tide-fair.js LOW — 撒豆冲关 from
+// 筑基 — within games/tide-fair.js shareBand of its share, on `CLOSE` plays) — and, where the maker says (`fair`), its
 // own guard passed; a plain level is proven with its 头目 laid on (the task row's `leader`; the stored deal and its `sig` stay without it). Written to worlds/jiuding/levels/tide.json, which rules/shouchao.mjs deals in order
 // before the makers' own nights (tests/tide-levels.test.mjs re-proves them).
 //
@@ -23,12 +24,14 @@ import { loadContent } from '../scripts/content.mjs';
 import { kitOf } from '../scripts/rules/reveal.mjs';
 import { huiOrder } from '../scripts/rules/hui.mjs';
 import { TIDES } from '../scripts/games/tide.js';
+import { LOW, shareBand } from '../scripts/games/tide-fair.js';
 import { rungAsk, rungFair } from '../scripts/rules/shouchao.mjs';
 import { loadOf, tideLevelOf } from './td-story.mjs';
 
 const arg = (k, d) => { const i = process.argv.indexOf(`--${k}`); return i > 0 ? process.argv[i + 1] : d; };
 const SEEDS = Number(arg('seeds', 20)), NEED = Number(arg('need', 12)), MOST = Number(arg('most', 18)); // 6–9 in 10
 export const TOL = 0.1;
+const CLOSE = 200; // the plays that prove a level of a rung asked its own low share (20 swing by two either way)
 const ONLY = arg('kit', null), DRY = process.argv.includes('--dry');
 const OUT = fileURLToPath(new URL('../worlds/jiuding/levels/tide.json', import.meta.url));
 const content = loadContent();
@@ -52,7 +55,7 @@ const rungFor = (i) => {
 export const bossAt = (maker, i) => Boolean(maker.boss) && (maker.bossEvery ? (i + 1) % maker.bossEvery === 0 : i % 3 === 2);
 
 const out = fs.existsSync(OUT) ? JSON.parse(fs.readFileSync(OUT, 'utf8')) : {};
-out._about = 'Twenty 兽潮 levels a 主力 塔防 kit, rising (Hanli 2026-10-28: 「塔防类的可以适当加到20个关卡, 每一种」), laid on the realm phases\' rungs (tasks/world.json shouchao.phases): written by tools/tide-levels.mjs from each kit\'s maker (games/<kit>/tide.js), each made at a `tier` inside its rung\'s band (`phase`) with what the rung brings the kit, aimed at the kit\'s share of first plays (shouchao.phases.fair), every one won by its human-like hand without 结印 on at least `need` and at most `most` of `seeds` plays (`won`); `hui` the 回 whose beasts it plays, `boss` a 大妖 in it. rules/shouchao.mjs deals a kit\'s levels of his rung in order (a 大妖\'s night its next boss level), then its maker\'s own nights. tests/tide-levels.test.mjs re-proves them.';
+out._about = 'Twenty 兽潮 levels a 主力 塔防 kit, rising (Hanli 2026-10-28: 「塔防类的可以适当加到20个关卡, 每一种」), laid on the realm phases\' rungs (tasks/world.json shouchao.phases): written by tools/tide-levels.mjs from each kit\'s maker (games/<kit>/tide.js), each made at a `tier` inside its rung\'s band (`phase`) with what the rung brings the kit, aimed at the kit\'s share of first plays (shouchao.phases.fair), every one won by its human-like hand without 结印 on at least `need` and at most `most` of `seeds` plays (`won`; a rung asked a share under 0.65, near that share on more plays); `hui` the 回 whose beasts it plays, `boss` a 大妖 in it. rules/shouchao.mjs deals a kit\'s levels of his rung in order (a 大妖\'s night its next boss level), then its maker\'s own nights. tests/tide-levels.test.mjs re-proves them.';
 for (const [game, maker] of Object.entries(TIDES)) {
   if (ONLY && game !== ONLY) continue;
   const table = tableOf(game), used = new Set(), levels = [];
@@ -64,18 +67,20 @@ for (const [game, maker] of Object.entries(TIDES)) {
     // the rungs below asked no easier a share (a rung asked a lower one is harder by it: its beasts may weigh less)
     const shareOf = (p) => rungFair(PHASES, RUNGS.find((r) => r.phase === p))[game] ?? 1;
     const below = [...loads].filter(([p]) => p !== rung.phase && shareOf(p) <= shareOf(rung.phase)).map(([, xs]) => median(xs));
+    const fair = rungFair(PHASES, rung)[game], low = fair < LOW, plays = low ? CLOSE : SEEDS;
+    const [least, most] = low ? shareBand(fair).map((x) => x * plays) : [NEED, MOST];
     const floor = (1 - TOL) * Math.max(0, ...below);
     let kept = null;
     for (let t = 0; t < 60 && !kept; t += 1) {
-      const n = maker.night(table, { seed: `tide-level|${game}|${i}|${t}`, tier, boss, open: (k) => open.has(k), phase: rungAsk(rung, game), fair: rungFair(PHASES, rung)[game] });
+      const n = maker.night(table, { seed: `tide-level|${game}|${i}|${t}`, tier, boss, open: (k) => open.has(k), phase: rungAsk(rung, game), fair });
       if (!n || used.has(n.sig) || n.fair === false) continue; // a maker that says its own guard never passed: the next
       if (n.rout && i >= 4 && t < 29) continue; // a rout past the first four (a maker that says so): the next layout
       const load = loadOf(game, table, tideLevelOf(game, table, n.deal));
       if (!n.boss && load < floor) { console.log(`${game} ${i + 1}: try ${t} load ${Math.round(load)} under ${Math.round(floor)}, again`); continue; }
       const played = n.boss ? n.deal : maker.withLeader(table, n.deal, LEADER, { open: (k) => open.has(k), tier, seed: `tide-level|${game}|${i}` });
-      const won = Array.from({ length: SEEDS }, (_, j) => maker.prove(table, played, `lv-prove|${j}`, creatures)).filter(Boolean).length;
-      if (won >= NEED && won <= MOST) kept = { i: i + 1, phase: rung.phase, tier, hui, boss: n.boss, kinds: n.kinds, sig: n.sig, won: `${won}/${SEEDS}`, deal: n.deal };
-      else console.log(`${game} ${i + 1}: try ${t} won ${won}/${SEEDS}, again`);
+      const won = Array.from({ length: plays }, (_, j) => maker.prove(table, played, `lv-prove|${j}`, creatures)).filter(Boolean).length;
+      if (won >= least && won <= most) kept = { i: i + 1, phase: rung.phase, tier, hui, boss: n.boss, kinds: n.kinds, sig: n.sig, won: `${won}/${plays}`, deal: n.deal };
+      else console.log(`${game} ${i + 1}: try ${t} won ${won}/${plays}, again`);
     }
     if (!kept) throw new Error(`${game} level ${i + 1}: no layout held`);
     used.add(kept.sig);

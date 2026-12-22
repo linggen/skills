@@ -821,10 +821,11 @@ A board keeps only a `unit` — what one power is worth there — and its own pa
 | 守墙关 | 320 (the reference) | shouqiang/core.js spellLands · `struck` + `spellOn` |
 | 守家 | 120 (`hosts.shoulu.unit`) | shoulu/core.js landJieyin |
 | 撒豆布阵 | 4 / 3 s of the squad's attack (`jieyinUnit` simple / full) | sadoushou/core.js castJieyin |
+| 撒豆冲关 (兽潮 from 筑基) | 0.12 of the end beast's life, at most 0.3, struck by the soldiers' doubled blows (`jieyin.share` · `cap` · `mul`) | sadou/core.js castJieyin |
 | 法术试炼 | 1.6 hits (`doufa.unit`); a status lasts the spell's seconds | jieyin/duel.js strike |
 | 师父传印's dummy | 320 × his mastery | jieyin/lesson-range.js `hitOf` |
 
-The look is drawn from the same row everywhere: jieyin/fx-canvas.js `drawSpell` on a 2D canvas (守家, the dummy), the two
+The look is drawn from the same row everywhere: jieyin/fx-canvas.js `drawSpell` on a 2D canvas (守家, the dummy), the three
 Phaser boards from `lookOf` (their bundles keep jieyin/*.js outside, so they read the live file). The lock:
 tests/jieyin-one-spell.test.mjs — no host row or code holds a spell's number or look again, and each board's hit is power ×
 its unit.
@@ -879,7 +880,7 @@ Hanli 10-21, in order: 「放进去」 · 「最好不显示摄像头」 · 「�
 - **Unchanged:** no camera / refused / no WebGL / no SIMD / model fails → no button; the same game (tested: the block's
   presence changes no sim). Camera off on pause, hidden page, × , level end, leave. Dev: `?dev=1&feed=1` (hands from the
   console: `jieyinFeed(world, image, handed)`), `&jy=always` (spells every wave), `&hands=1|2`.
-- **Telling the player** (shared, helper.js — 守墙关 · 守家 · 撒豆布阵; Hanli 10-21: 「有结印要告诉玩家啊」「结印要有个框提示手势的」):
+- **Telling the player** (shared, helper.js — 守墙关 · 守家 · 撒豆布阵 · 撒豆冲关 (兽潮 from 筑基); Hanli 10-21: 「有结印要告诉玩家啊」「结印要有个框提示手势的」):
   the lead card ends on a line that 结印 is here — only where a camera is and a move is offered (the handle's `lead(pace)`,
   jieyin.json `helper.lead` by pace, a host's `when` read as one by `helper.paceOf`; joined by jieyin/lead.js `leadWith`,
   which never holds the card more than 3 s); the button wears the next move's gesture and glows bright when ready; the

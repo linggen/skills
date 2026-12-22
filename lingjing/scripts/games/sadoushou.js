@@ -32,36 +32,16 @@ export const meta = {
 
 const LEVELS = new URL('../../worlds/jiuding/levels/sadoushou.json', import.meta.url);
 const FONT = new URL('./sadoushou/font/zcool-kuaile.woff2', import.meta.url);
-const SEALS = new URL('./jieyin/helper.js', import.meta.url);
 const CREATURES = new URL('../../worlds/jiuding/creatures.json', import.meta.url); // each beast's element (五行相克: a `ke` level)
 import { leadWith } from './jieyin/lead.js';
-import { NONE as NO_MASTERY, closing, masteryFor } from './jieyin/mastery.js';
+import { masteryFor } from './jieyin/mastery.js';
+import { gateOpen, offerJieyin } from './jieyin/offer.js';
 import { jieyinOf, kitFor } from './sadoushou/core.js';
 import { overCast } from './jieyin/cast.js';
 import { withRoots } from './kit/roots.js';
 
-/** A move's `from` gate: open from the start, or once the save holds any of its marks; no marks given (the 游戏厅) → open. */
-export const gateOpen = (row, marks) => !row.from || !Array.isArray(marks) || (row.from.marks ?? []).some((m) => marks.includes(m));
-
-/** 结印's button in the field, where it may be offered (games/jieyin/helper.js decides: no camera → null, nothing drawn,
-    and the game is exactly the game without it — Hanli 10-21: 「用户结印失败, 或者不愿意使用摄像头, 塔防游戏也能正常完成」).
-    A cast strikes a beast (core.js beastFor): the 大妖 when out, else the nearest wave down the column the dock names
-    (its lane: left · middle · right) or the squad's, else the nearest anywhere — never a card or a wall. */
-export function offerJieyin(level, box, { lang, game, shell, marks, allowed, feed = false, reading = () => false, load = () => import(SEALS.href), mastery = NO_MASTERY }) {
-  if (allowed !== true) return Promise.resolve(null);
-  const c = level.jieyin, moves = (c?.moves ?? []).filter((m) => gateOpen(m, marks));
-  if (!moves.length) return Promise.resolve(null);
-  const t = (o) => o?.[lang] ?? o?.zh ?? '';
-  const say = (text) => (shell?.say ? shell.say(lang === 'en' ? 'Xiaoman' : '小满', text, 2200) : game.say('xiaoman', text));
-  return load().then(({ offerSeals }) => offerSeals({
-    host: box, lang, allowed, feed, env: box.ownerDocument.defaultView ?? globalThis, moves, idle: c.idle, fastFps: c.armedFps,
-    // the dock casts back an event (its move, the hand's lane): the row ids here are the 手势斗法 ids
-    state: () => game.jieyinState(), cast: (e, lane) => { const ok = game.jieyin(e?.move ?? e, e?.lane ?? lane?.lane ?? lane); if (ok) mastery.report(e?.move ?? e); return ok; }, fizzle: () => game.fizzle(), say,
-    call: () => t(game.jieyinState().leader ? c.sayLeader ?? c.say : c.say), first: moves.some((m) => m.id === 'feijian' && !m.from) ? c.first : null,
-    paused: () => Boolean(reading() || shell?.paused?.() || game.paused()), aside: () => game.picking(), // reading: the lead card is up
-    dock: c.dock, onProgress: (p) => game.jieyinProgress?.(p), // where the frame stands (the kit's data); the hand's progress → 小满 glows
-  })).then((h) => closing(h, mastery)).catch((e) => { console.warn('[sadoushou] 结印', e); return null; });
-}
+/** 结印's button in the field, the shared offer (jieyin/offer.js); a cast strikes a beast (core.js beastFor). */
+export { gateOpen, offerJieyin };
 
 /** The 游戏厅's ladder: the levels with no `story`, in the order they climb — the side paths' ladder (`realm: branch`, the
     series games.json `series.sadoushou` deals by realm) apart. */

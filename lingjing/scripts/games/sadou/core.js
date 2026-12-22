@@ -14,6 +14,10 @@
 //   gates `flip` (px)   the two faces swap every `flip` px of road until the crowd reaches them (翻符门)
 //   rocks               falls of 落石 at `at` + i·`gap`, each on [x − r, x + r], shadowed `warn` px ahead
 //   horde `span`        a horde on one lane only; the crowd that runs round it fights nothing
+//   maw                 拦路头目 (the 筑基 nights' own pattern, 2026-12-21): one great beast in the road's middle, its mouth open
+//                       over [x − r, x + r]. A crowd whose middle runs straight at it (within SPLIT) parts and passes on both
+//                       sides whole; off it, `eat` of the soldiers under the mouth are gone. A big crowd cannot hug the
+//                       edge clear of it: it must line up and split; a handful may still slip by
 //   horde `leader`      a 头目 at its back: { beast, hp } — one beast of a kind the level sends, worth `hp` soldiers (× the
 //                       level's difficulty); the horde fights as ever, the 头目 the last one standing (its own little pill)
 //   boss `moves`        the slam's pattern, in turn: half (the half the crowd stands in) · edges · middle
@@ -47,10 +51,21 @@
 //                          (水来土掩: 土 stands 1.5 a blow)
 //   level `rescue`         鬿雀's carried soldiers (Galaga): struck down or struck hard, the 鬿雀 lets them go and the crowd rises a
 //                          tier; let it fly off with them and they are gone
+//
+// 结印 AT THE END (兽潮 from 筑基, 2026-12-21; Hanli: 「现在太简单, 要不要把结印加入?」): a level with `jieyin` (and its one move,
+// `cast`: jieyin/cast.js) offers a seal once the last item is behind and the run-in is clear — nothing to steer for — and on
+// through the fight. ONE cast a run: it comes down on the soldiers, and each blow counts × `mul` until the charm has struck
+// its worth off the end beast: the move's power (jieyin/spellbook.js, the one place) × the kit's `jieyin.share` of its life,
+// at most `cap` — a help, never the whole fight. Never needed: the nights are aimed at their share without it
+// (sim plays none unless asked). The dock is jieyin/helper.js; no camera → no dock, and nothing here differs.
+//
 // A level without these plays exactly as before (tests/game-sadou.test.mjs; every gate and boss of the phase-1 levels unchanged).
 
 import { activeOf, gradedRealm, fliesWith, paceOf, skillEvents, skillsAt, takenBy } from '../beast-skills.js';
 import { FEEDS, clash } from '../../wuxing.js';
+import { castRows } from '../jieyin/cast.js';
+import { lookOf } from '../jieyin/flight.js';
+import { spellOn as spellDoes } from '../jieyin/spellbook.js';
 import { headAt, headsAcross, weakMul, weakNew, weakStep } from '../kit/weak.js';
 export { skillName } from '../beast-skills.js'; // the play names a skill as the table does
 
@@ -62,6 +77,7 @@ export const REACH = 520;                      // px ahead: a horde's beasts act
 export const MARK = 0.3;                       // half-width (road units) of the spot a beast aloft hangs over
 export const PX = 0.4;                         // road px → the table's px (守墙关's): 食人's reach comes ~1 s before the clash
 export const TAKE = 0.15;                      // the share of the crowd a beast carries off (BEAST_DOES.snatch)
+export const SPLIT = 0.16;                     // road units off a maw's middle the crowd may run and still part round it
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
@@ -163,7 +179,8 @@ function ranksOf(it, open) {
 /** A horde's own files, its 头目 left out (a kind's file is found by its kind: the 头目 may be of the same kind). */
 const rankUnits = (h) => h.units.filter((u) => !u.leader);
 
-export function newGame(kit, level, { seed = 'sadou' } = {}) {
+/** `show`: the page's (a cast flies before it lands; the sims land it at once), `calm`: its reduced motion. */
+export function newGame(kit, level, { seed = 'sadou', show = false, calm = false } = {}) {
   const k = level.difficulty ?? 1;
   const open = openOf(kit, level);
   // 相克 needs the end beast's root: a kit not stamped (kit/roots.js withRoots) would play another game than the page's
@@ -189,9 +206,10 @@ export function newGame(kit, level, { seed = 'sadou' } = {}) {
     stillT: 0,                    // a beast's skill on the crowd: it cannot steer (BEAST_DOES.still)
     carried: [],                  // soldiers a beast carries off (BEAST_DOES.snatch): { by (its rank), i (its horde), n }
     low: false,
+    jieyin: jieyinOf(kit, level), casts: 0, charm: null, landing: null, show, calm, // 结印 (castJieyin)
     events: [],
     stats: { gates: 0, good: 0, bad: 0, beans: 0, lostHazard: 0, lostRocks: 0, lostClash: 0, lostSlam: 0, beasts: 0,
-      skills: 0, slept: 0, flanked: 0, stilled: 0, leaders: 0, snatched: 0, gone: 0, lostWall: 0, wasted: 0, rescued: 0, inTurn: 0 },
+      skills: 0, slept: 0, flanked: 0, stilled: 0, leaders: 0, snatched: 0, gone: 0, lostWall: 0, wasted: 0, rescued: 0, inTurn: 0, split: 0, lostMaw: 0 },
   };
 }
 
@@ -297,6 +315,15 @@ function runItems(g, dt) {
       g.stats.lostWall += k;
       g.events.push({ t: 'wall', i: it.i, n: it.n, broke, lost: k, have: Math.round(have) });
       checkLow(g);
+    } else if (it.type === 'maw') {
+      it.done = true;
+      const parted = partsAt(g, it);
+      const k = parted ? 0 : Math.min(g.count, Math.round(g.count * overlap(g.x, h, it.x - it.r, it.x + it.r) * it.eat));
+      g.count -= k;
+      g.stats.lostMaw += k;
+      if (parted) g.stats.split += 1;
+      g.events.push({ t: 'maw', i: it.i, x: it.x, parted, killed: k });
+      checkLow(g);
     } else if (it.type === 'beans') {
       it.done = true;
       const f = overlap(g.x, h, it.x - 0.18, it.x + 0.18) > 0 ? 1 : 0;
@@ -341,6 +368,9 @@ function runItems(g, dt) {
     if (g.phase !== 'run') return;
   }
 }
+
+/** Would the crowd, where it runs now, part round this maw? (the run, the bots and the play ask this alone) */
+export const partsAt = (g, it) => Math.abs(g.x - it.x) <= SPLIT;
 
 function fight(g, dt) {
   const it = g.clash, hd = it.left;
@@ -393,12 +423,16 @@ function bossFight(g, dt) {
   // they strike nothing; out of its `reach` the crowd waits)
   if (inReach(g)) {
     bs.feed += Math.max(bs.feedMin ?? 10, g.count * (bs.feedRate ?? 0.7)) * dt;
-    const d = bs.hold ? 0 : bs.dmg * powerOf(g) * blowMul(g);
+    const plain = bs.hold ? 0 : bs.dmg * powerOf(g) * blowMul(g), d = plain * (g.charm?.mul ?? 1);
     const n = Math.min(g.count, Math.floor(bs.feed), d > 0 ? Math.ceil(bs.hp / d) : Infinity);
     if (n > 0) {
       bs.feed -= n;
       g.count -= n;
       bs.hp = Math.max(0, bs.hp - n * d);
+      if (g.charm) { // what the charm itself struck, spent from its worth
+        g.charm.left -= n * (d - plain);
+        if (g.charm.left <= 0) { g.charm = null; g.events.push({ t: 'charm_end' }); }
+      }
       const wasted = d <= 0 && !bs.hold;
       if (wasted) g.stats.wasted += n;
       g.events.push({ t: 'hit', n, dmg: n * d, hp: bs.hp, ...(wasted ? { wasted } : {}), ...(bs.hold ? { held: true } : {}) });
@@ -431,6 +465,41 @@ function bossFight(g, dt) {
     return;
   }
   checkLow(g);
+}
+
+/* ── 结印 at the end of the run ── */
+
+/** A level's 结印 as the dock and the engine read it: the kit's `jieyin` with the level's ONE move (jieyin/cast.js; `open`: the
+    save's gate, jieyin/offer.js) — null where the level offers none. */
+export function jieyinOf(kit, level, open = () => true) {
+  if (!level.jieyin || !kit.jieyin || level.boss.hold) return null; // a `hold` boss is stood, not struck
+  return { ...kit.jieyin, ...level.jieyin, moves: level.jieyin.moves ?? castRows(kit.jieyin.moves, level, kit.jieyin.cast, open) };
+}
+/** What the dock shows (jieyin/helper.js `state`): offered on the clear run-in and in the fight, until the one cast flies;
+    `soon` the ready card's moment, `jieyin.soon` px before the end beast. */
+export function jieyinState(g) {
+  const c = g.jieyin, left = Boolean(c?.moves.length) && g.casts < 1;
+  const on = left && (g.phase === 'boss' || (g.phase === 'run' && g.items.every((it) => it.done)));
+  return { on, soon: left && !on && (g.phase === 'run' || g.phase === 'clash') && g.boss.at - g.dist <= c.soon, ready: on, cool: 0, coolOf: 0, boss: null, leader: false };
+}
+/** A move made at the camera: true when it flew. Its charm lands on the soldiers (`mastery`: the 印谱's strength for the move). */
+export function castJieyin(g, id) {
+  if (!jieyinState(g).ready) return false;
+  const c = g.jieyin, m = c.moves.find((x) => x.id === id) ?? c.moves[0];
+  const does = spellDoes(m.id, { unit: c.share, K: c.mastery?.[m.id] > 0 ? c.mastery[m.id] : 1 });
+  if (!does) return false;
+  g.casts += 1;
+  const fly = g.show ? (g.calm ? 0.2 : lookOf(m.id)?.fly ?? 0.5) : 0;
+  g.landing = { at: g.t + fly, charm: { move: m.id, mul: c.mul, left: g.boss.hpMax * Math.min(c.cap, does.dmg) } };
+  g.events.push({ t: 'spell', move: m.id, fly });
+  if (!fly) landCharm(g);
+  return true;
+}
+function landCharm(g) {
+  if (!g.landing || g.landing.at > g.t) return;
+  g.charm = g.landing.charm;
+  g.landing = null;
+  g.events.push({ t: 'charm', move: g.charm.move, mul: g.charm.mul });
 }
 
 /** A 头目's moments in the clash: it stands alone (`leader`), it falls (`leader_down`) — each once. */
@@ -569,6 +638,7 @@ function beastDoes(g, it, v, events) {
 export function step(g, dt) {
   if (g.phase === 'won' || g.phase === 'lost') return g;
   g.t += dt;
+  landCharm(g);
   g.stillT = Math.max(0, g.stillT - dt);
   moveX(g, dt);
   beastsAct(g, dt);
@@ -631,6 +701,9 @@ function rockAhead(g, range) {
   return null;
 }
 
+/** The next 拦路头目 within `range` px. */
+const mawAhead = (g, range) => ahead(g, 'maw', range);
+
 /** The side to take at a gate pair as it will stand when the crowd reaches it (`shown`: as it stands now). */
 function gateSide(g, it, best, shown = false) {
   const val = (gate) => worthAfter(g, gate);
@@ -670,6 +743,8 @@ export const BOTS = {
     if (hz) return dodge_(g, hz);
     const rk = rockAhead(g, 240);
     if (rk) return safeX(g, [rk.zone]);
+    const mw = mawAhead(g, 300);
+    if (mw) return mw.x;
     const mk = marksOf(g);
     if (mk.length) return offMarks(g, mk);
     const ln = laneHorde(g, 420);
@@ -717,7 +792,7 @@ export function seeded(seed) {
 /**
  * A first-time human (the coordinator's lesson from 守墙关 10-20: a level tuned by perfect bots was too hard for
  * Hanli): sees things late and reacts ~`react` s after, picks the worse gate `wrong` of the time (and reads a flipping
- * pair as it stands NOW, not as it will land), steps off a hazard, a falling rock or a beast's mark only `dodge` of the time, plays a
+ * pair as it stands NOW, not as it will land), steps off a hazard, a falling rock or a beast's mark (or lines up with a maw) only `dodge` of the time, plays a
  * lane horde wrong `wrong` of the time, goes for beans `beans` of the time, sidesteps the boss's slam `slam` of the
  * time, and never lands exactly where meant.
  */
@@ -740,6 +815,8 @@ export function humanBot(seed, { react = 0.4, wrong = 0.2, dodge = 0.65, beans =
     if (hz && once(hz.i, () => r() < dodge)) return dodge_(g, hz);
     const rk = rockAhead(g, 220);
     if (rk && once(`${rk.it.i}.${rk.j}`, () => r() < dodge)) return safeX(g, [rk.zone]);
+    const mw = mawAhead(g, 320); // lines up to part round it `dodge` of the time, never exactly
+    if (mw && once(mw.i, () => r() < dodge)) return mw.x + once(`aim${mw.i}`, () => (r() - 0.5) * 2 * aim);
     const mk = marksOf(g).find((m) => once(`mark${m.i}.${m.kind}`, () => r() < dodge));
     if (mk) return offMarks(g, [mk]);
     const ln = laneHorde(g, 360);
@@ -777,12 +854,14 @@ export function humanBot(seed, { react = 0.4, wrong = 0.2, dodge = 0.65, beans =
   };
 }
 
-/** Plays a whole level with a bot, headless. */
-export function sim(kit, level, bot, { seed = 'sim', dt = 1 / 30, maxSec = 300 } = {}) {
+/** Plays a whole level with a bot, headless. `casts`: a player at the camera, his one seal made this many seconds after it is
+    offered (none by default: a level is measured without 结印). */
+export function sim(kit, level, bot, { seed = 'sim', dt = 1 / 30, maxSec = 300, casts = null } = {}) {
   const g = newGame(kit, level, { seed });
-  let ended = null;
+  let ended = null, offered = null;
   while (g.t < maxSec && !ended) {
     steer(g, bot(g));
+    if (casts != null && jieyinState(g).ready) { offered ??= g.t; if (g.t - offered >= casts) castJieyin(g); }
     step(g, dt);
     for (const e of g.events) if (e.t === 'end') ended = e;
     g.events.length = 0;

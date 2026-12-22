@@ -40,8 +40,9 @@ const SEALS = new URL('./jieyin/helper.js', import.meta.url);
 import { leadWith } from './jieyin/lead.js';
 import { NONE as NO_MASTERY, closing, masteryFor } from './jieyin/mastery.js';
 import { castRows } from './jieyin/cast.js';
+import { gateOpen } from './jieyin/offer.js';
 import { forInput } from './kit/device.js';
-export const gateOpen = (row, marks) => !row.from || !Array.isArray(marks) || (row.from.marks ?? []).some((m) => marks.includes(m));
+export { gateOpen }; // a move's `from` gate: jieyin/offer.js
 /** The host's numbers for a level: hosts.shoulu with its pace's laid on. */
 export const jieyinCfg = (host, level) => ({ ...host, ...(host?.paces?.[level?.pace ?? 'rest'] ?? {}), pace: level?.pace ?? 'rest' });
 const OFF = { on: false, ready: false, cool: 0, coolOf: 0, boss: null };

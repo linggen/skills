@@ -219,9 +219,10 @@ test('结印 is offered against the 头目 where the kit has it (lit while it is
   }
   assert.ok(lit, '守家: lit while the elite is on the field');
   assert.match(host.sayElite.zh, /头目/);
-  // 撒豆冲关: none, said plainly
+  // 撒豆冲关: no 头目 to seal against — its 结印 is at the run's end, from 筑基 (tests/sadou-foundation.test.mjs)
   const dk = JSON.parse(readFileSync(new URL('../worlds/jiuding/levels/sadou.json', import.meta.url), 'utf8'));
-  assert.equal(dk.jieyin, undefined);
+  assert.equal(dk.jieyin.sayLeader, undefined);
+  assert.ok(dk.levels.every((l) => !l.jieyin), 'none on a story level');
 });
 
 test('the pay: a night with a 头目 pays an ordinary night\'s, star for star (修为 never rises faster than before)', () => {

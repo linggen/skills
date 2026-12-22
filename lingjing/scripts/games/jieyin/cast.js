@@ -1,6 +1,6 @@
 // cast.js — what a 阵法 board offers at the camera: ONE move a level, the same every cast (Hanli 2026-12-10: 「手印, 在每个
 // 小游戏, 每次施法用固定的一个吧」). THE ONE PLACE that decides it, for 守家 (games/shoulu.js), 守墙关 (games/shouqiang.js),
-// 撒豆布阵 (games/sadoushou/core.js movesOf) and the 图谱 (tupu-catalog.js sealsOf) alike:
+// 撒豆布阵 (games/sadoushou/core.js movesOf), 撒豆冲关's 筑基 nights (games/sadou/core.js jieyinOf) and the 图谱 (tupu-catalog.js sealsOf) alike:
 //   - a level names its move: `cast`, a move id of its host's rows (the rows keep the name and the `from` gate). How many
 //     seals it takes and which level gets which is the levels' data, held by tests/jieyin-ladder.test.mjs (most one seal, a
 //     few two, three only at a game's last levels — design § 手印阶梯);

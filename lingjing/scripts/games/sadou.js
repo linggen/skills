@@ -27,6 +27,11 @@ export const meta = {
   },
 };
 
+import { leadWith } from './jieyin/lead.js';
+import { NONE as NO_MASTERY, masteryFor } from './jieyin/mastery.js';
+import { gateOpen, offerJieyin } from './jieyin/offer.js';
+import { jieyinOf } from './sadou/core.js';
+
 const LEVELS = new URL('../../worlds/jiuding/levels/sadou.json', import.meta.url);
 const FONT = new URL('./sadou/font/zcool-kuaile.woff2', import.meta.url);
 const CREATURES = new URL('../../worlds/jiuding/creatures.json', import.meta.url); // each beast's 五行 root (相克 at 漳水)
@@ -59,30 +64,33 @@ export function mount(container, { lang = 'zh', data = {}, signal, reducedMotion
   box.className = 'sadou-stage';
   // Portrait 9:16, as tall as the window lets it (a phone fills its width; a desk gets a tall column).
   box.style.cssText = 'position:relative;overflow:hidden;border-radius:12px;background:#22301c;touch-action:none;'
-    + 'aspect-ratio:9/16;width:min(100%, calc((100dvh - var(--game-reserve, 150px)) * 9 / 16));margin:0 auto;user-select:none;-webkit-user-select:none';
+    + 'aspect-ratio:9/16;width:min(100%, calc((100dvh - var(--game-reserve, 150px) - var(--jy-strip, 0px)) * 9 / 16));margin:0 auto;user-select:none;-webkit-user-select:none';
   container.replaceChildren(box);
   const search = globalThis.location?.search ?? '';
   // the 游戏厅's dev page exposes the game for a live check; the FPS counter shows only with ?dev=1&fps=1
   const dev = /(?:^|[?&])dev=1/.test(search);
   const showFps = dev && /(?:^|[?&])fps=1/.test(search);
   return new Promise((resolve) => {
-    let game = null, done = false;
-    const finish = (r) => { if (!done) { done = true; resolve(r); } };
+    let game = null, done = false, seals = null;
+    const finish = (r) => { if (!done) { done = true; seals?.then((h) => h?.close()); resolve(r); } };
     const leave = () => { game?.destroy(); game = null; finish({ won: false, left: true }); };
     if (signal?.aborted) return leave();
     signal?.addEventListener('abort', leave, { once: true });
     const roots = fetch(CREATURES).then((r) => r.json()).then((j) => j.creatures ?? []).catch(() => []);
-    Promise.all([fetch(LEVELS).then((r) => r.json()), import('./sadou/sadou.min.mjs'), loadFont(doc), roots, import('./kit/roots.js')]).then(([table, { start }, , creatures, { withRoots }]) => {
+    Promise.all([fetch(LEVELS).then((r) => r.json()), import('./sadou/sadou.min.mjs'), loadFont(doc), roots, import('./kit/roots.js'), data?.over?.jieyin ? masteryFor(data) : NO_MASTERY]).then(([table, { start }, , creatures, { withRoots }, sealed]) => {
       if (done) return;
       const kit = withRoots(table, creatures); // the bots in the tests play this same stamped kit
       let level = levelDealt(kit, data, search);
+      const jieyin = jieyinOf(kit, level, (m) => gateOpen(m, data?.marks)); // null but on a 兽潮 night from 筑基
+      if (jieyin) level = { ...level, jieyin: { ...jieyin, mastery: sealed.bonus } };
       // In the shell: the story lines read on its lead card, over the road standing still; the canvas keeps the big line
       // (the beans fly) and its 3-2-1.
       const said = shell?.lead ? (level.lead ?? []).filter((l) => !l.big).map((l) => l[lang] ?? l.zh).join(lang === 'en' ? ' ' : '') : '';
       if (said) level = { ...level, lead: (level.lead ?? []).filter((l) => l.big), leadSec: 1.6 };
       game = start({
         parent: box, base: new URL('./sadou/', import.meta.url).href, lang: lang === 'en' ? 'en' : 'zh',
-        kit, level, seed: seed ?? `sadou|${Date.now()}`, reducedMotion, dev, showFps, lines, onEvent, shell,
+        kit, level, seed: seed ?? `sadou|${Date.now()}`, reducedMotion, dev, showFps, lines, shell,
+        onEvent: (f) => { if (f.t === 'end') seals?.then((h) => h?.close()); onEvent?.(f); }, // the run over: the camera off at once
         held: Boolean(said), // the road drawn behind the shell's lead card, standing still till it is read (Hanli 10-20: 「开场卡后面先画出画面」)
         onEnd: (r) => {
           // 下一关 (the shell's, off the story) — never on a 兽潮 night (`data.tide`: the night is the rules', not the ladder's)
@@ -90,7 +98,10 @@ export function mount(container, { lang = 'zh', data = {}, signal, reducedMotion
           finish(r.won && nx ? { ...r, next: nx.id } : r);
         },
       });
-      if (said) shell.lead(said, { auto: 'read', lang }).then(() => game?.go());
+      let reading = Boolean(said);
+      if (jieyin) seals = offerJieyin(level, box, { lang, game, shell, marks: data?.marks, allowed: data?.sealsAllowed, feed: dev && /(?:^|[?&])feed=1/.test(search), reading: () => reading, mastery: sealed });
+      // the lead card says 结印 is here where it is (jieyin/lead.js)
+      if (said) leadWith(said, seals, 'boss', lang).then((told) => !done && shell.lead(told, { auto: 'read', lang })).then(() => { reading = false; game?.go(); });
     }, () => {
       box.textContent = lang === 'en' ? 'The game did not load.' : '游戏没加载出来。';
       finish({ won: false, left: true });

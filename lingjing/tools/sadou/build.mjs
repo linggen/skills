@@ -15,6 +15,8 @@ const shared = {
   setup(b) {
     b.onResolve({ filter: /^phaser$/ }, () => ({ path: '../../vendor/phaser.min.mjs', external: true }));
     b.onResolve({ filter: /^sadou-core$/ }, () => ({ path: './core.js', external: true }));
+    // 结印's flight and spellbook stay OUT too: the board reads the one live copy (games/jieyin/spellbook.js), as 撒豆布阵's does.
+    b.onResolve({ filter: /scripts\/games\/jieyin\/[a-z-]+\.js$/ }, (a) => ({ path: `../jieyin/${a.path.split('/').pop()}`, external: true }));
   },
 };
 await build({

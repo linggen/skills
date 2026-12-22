@@ -29,6 +29,7 @@ import { aimAt } from '../tide-fair.js';
 // a first-timer's floor: 22 of 24 at tier 0, easing to 20 of 24 at the plateau (the climb is felt, never a wall)
 const PROOF = { runs: 24, wins: 22, ease: 2, tries: 24 };
 const floorAt = (tier) => Math.round(PROOF.wins - PROOF.ease * tier);
+const SEAL_ROAD = 600; // px more of clear road before the end beast on a 结印 night (about 6 s in all: the hand is off the steering)
 const CARELESS_LOSES = 0.5; // from this tier on, the boss is first tried just past what the careless bot can finish
 
 const TONES = [
@@ -151,8 +152,17 @@ function rocksOf(d) {
   return { type: 'rocks', gap: 10 * d.i(23, 26), falls, r: 0.26, kill: 0.32 };
 }
 
+/** 拦路头目 (core.js `maw`): one beast of the night's own, a little off the road's middle (so standing still never parts
+    round it), met about halfway, the crowd big enough by then that it cannot hug the edge clear of it. */
+function mawOf(d, table, rank) {
+  const walks = rank.filter((b) => !table.beasts[b].fly);
+  if (!walks.length) return null;
+  const x = +(d.pick([-1, 1]) * d.f(0.2, 0.28)).toFixed(2);
+  return { from: d.f(0.42, 0.62), it: { type: 'maw', beast: d.pick(walks), x, r: 0.36, eat: 0.7 } };
+}
+
 /** How much road an item takes before the next may stand. */
-const room = (it) => (it.type === 'rocks' ? it.gap * it.falls.length + 350 : it.type === 'horde' && it.span ? 600 : 0);
+const room = (it) => (it.type === 'rocks' ? it.gap * it.falls.length + 350 : it.type === 'horde' && it.span ? 600 : it.type === 'maw' ? 300 : 0);
 
 /** One night's layout from one roll (not yet proved). */
 function layout(table, ask, roll) {
@@ -160,7 +170,8 @@ function layout(table, ask, roll) {
   const tier = clamp(Number(ask.tier) || 0, 0, 1);
   // what his realm phase's rung brings the run (rules/shouchao.mjs tideRung, `ask.phase`; never decided here): gates that
   // `flips`, `lanes` (a horde on one side, its gate behind), falling `rocks`, and how many of the slam patterns the end
-  // beast mixes (`slams`). Absent: as ever (the tier's odds).
+  // beast mixes (`slams`); from 筑基 also `split` (one 拦路头目 on the road: line up and part round it) and `seal` (结印 at
+  // the end: the night's ONE move, by id, on a longer clear run-in — jieyin/cast.js). Absent: as ever (the tier's odds).
   const ph = ask.phase ?? null;
   const { bosses, rank } = beastsOf(table, ask.open ?? (() => true));
   if (!bosses.length || !rank.length) return null;
@@ -182,12 +193,17 @@ function layout(table, ask, roll) {
   // the hordes' places, spread along the road (the last before the boss's run-in)
   const hAt = Array.from({ length: nHordes }, (_, j) => 0.2 + (0.66 * (j + d.f(0.2, 0.8))) / nHordes);
   let h = 0, sinceGate = 1, sinceHazard = 2;
+  // the 拦路头目's own dice: a rung without it draws the very same night as before
+  let maw = ph?.split ? mawOf(dice(`sadou-tide|${roll}|maw`), table, rank) : null;
   while (true) {
     at += 10 * d.i(65, 92);
     if (at > end - 1100) break;
     const s = at / end;
     let it;
-    if (h < nHordes && s >= hAt[h]) {
+    if (maw && s >= maw.from) {
+      it = maw.it;
+      maw = null;
+    } else if (h < nHordes && s >= hAt[h]) {
       const power = (10 + 50 * Math.pow(h / Math.max(1, nHordes - 1), 1.3)) * d.f(0.9, 1.15);
       it = { type: 'horde', beasts: hordeOf(d, table, rank, power) };
       if (h < nHordes - 1 && d.chance(0.3 + 0.2 * tier)) { const span = d.pick([[0, 1], [-1, 0], [-1, 0.2], [-0.2, 1]]); if (ph?.lanes !== false) it.span = span; }
@@ -202,7 +218,7 @@ function layout(table, ask, roll) {
     it.at = at;
     track.push(it);
     sinceGate = it.type === 'gates' ? 0 : sinceGate + 1;
-    sinceHazard = it.type === 'hazard' || it.type === 'rocks' ? 0 : sinceHazard + 1;
+    sinceHazard = it.type === 'hazard' || it.type === 'rocks' || it.type === 'maw' ? 0 : sinceHazard + 1;
     if (it.span) { // a lane horde: the gate behind it on the lane side is the sum to do
       at += 600;
       if (at > end - 1100) break;
@@ -216,7 +232,9 @@ function layout(table, ask, roll) {
   }
   if (!track.some((t) => t.type === 'hazard' || t.type === 'rocks')) return null; // the careless must have something to walk into
   if (track.filter((t) => t.type === 'horde').length < 2) return null;
-  const bossAt = Math.round((track.at(-1).at + 10 * d.i(100, 130)) / 10) * 10;
+  if (maw) return null; // (the road ended before it came: the next roll)
+  // (from the last item: a rock fall's or a maw's own road is behind it by then)
+  const bossAt = Math.round((track.at(-1).at + 10 * d.i(100, 130) + (ph?.seal ? SEAL_ROAD : 0)) / 10) * 10;
 
   const PATS = [['half'], ['half', 'edges'], ['half', 'middle'], ['half', 'edges', 'half', 'middle']];
   const pats = ph?.slams != null ? PATS.slice(0, ph.slams)
@@ -243,11 +261,12 @@ function layout(table, ask, roll) {
     ...(tone ? { tone } : {}),
     props: { pine: +(p[0] / ps).toFixed(2), rock: +(p[1] / ps).toFixed(2), lantern: +(p[2] / ps).toFixed(2) },
     track, boss,
+    ...(ph?.seal ? { jieyin: { when: 'boss' }, cast: ph.seal } : {}),
     stars: [120, 40], // set from the careful run below
   };
   const sig = hash(JSON.stringify([
     base.id, tone, over.props,
-    track.map((t) => [t.type, t.at, t.gates?.map((g) => g && `${g.op}${g.n}`), t.flip ? 1 : 0, t.kind, t.x, t.span, t.falls, t.beasts?.map(([k, n]) => `${k}${n}`)]),
+    track.map((t) => [t.type, t.at, t.gates?.map((g) => g && `${g.op}${g.n}`), t.flip ? 1 : 0, t.kind, t.x, t.span, t.falls, t.beasts?.map(([k, n]) => `${k}${n}`), ...(t.type === 'maw' ? [t.beast] : [])]),
     beast, boss.moves,
   ]));
   return { base, over, sig, beast };
@@ -321,8 +340,8 @@ function aimed(table, base, over, tier, roll, fair) {
 
 export const tide = {
   game: 'sadou',
-  ends: 'end', // whatever is asked, a night ends on its end beast (rules/shouchao.mjs endsWith): a 大妖 of his 回 at full size, no 结印, named as its table names it
-  boss: false, // no 结印 here: the rotation never puts a 结印 boss night on this kit (the run still ends on its 大妖)
+  ends: 'end', // whatever is asked, a night ends on its end beast (rules/shouchao.mjs endsWith): a 大妖 of his 回 at full size, named as its table names it
+  boss: false, // the rotation never puts a 大妖's night (its pay) here: the run ends on its end beast every night, 结印 or not
   /** table: worlds/jiuding/levels/sadou.json as parsed. ask: { seed, tier 0…1, boss (ignored), open(kind) → bool }.
       → null when nothing fits (no open boss or no open rank beast, or no roll proved), else
         { deal: { lv, over, tide: true }, sig, boss: false, kinds: [the beasts it plays, the end beast too], beast } */
@@ -339,13 +358,13 @@ export const tide = {
       // a 兽潮 night (no `fair`, or aimed by his rung: `phase`) a player who never steers would win is no night: the next
       // roll (a 秘境 room's turns its own `idle`, the careless bot's ★★★)
       if ((ask.fair == null || ask.phase) && sim(table, { ...made.base, ...over }, BOTS.idle, { seed: `${roll}|idle` }).won) continue;
-      const kinds = [...new Set([...over.track.filter((t) => t.type === 'horde').flatMap((t) => t.beasts.map(([b]) => b)), made.beast])];
+      const kinds = [...new Set([...over.track.filter((t) => t.type === 'horde').flatMap((t) => t.beasts.map(([b]) => b)), ...over.track.filter((t) => t.type === 'maw').map((t) => t.beast), made.beast])];
       return { deal: { lv: made.base.id, over, tide: true }, sig: made.sig, boss: false, kinds, beast: made.beast };
     }
     return null;
   },
   /** No 头目 is laid here (rules/shouchao.mjs asks every kit): the run ends on its end beast every night already — a 大妖
-      of his 回 at full size, never smaller, and no 结印 (this kit has none). Returned as it is. */
+      of his 回 at full size, never smaller; from 筑基 its rung brings the 结印 (`ask.phase.seal`). Returned as it is. */
   withLeader(table, deal) { return deal; },
   /** What a dealt night ends on: always its end beast. */
   finaleOf(table, deal) {

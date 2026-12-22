@@ -1,6 +1,6 @@
 // One spell, one place (Hanli 2026-12-06: 「每个手印会出相应的法术, 打到靶子有法术特效和破坏力. 这个特效和破坏力要和塔防里应用时的
 // 一致」 · 「可以，按守墙关的比例统一」): what a 结印 spell does and how it looks is decided in games/jieyin/spellbook.js alone.
-// Every 塔防 host (守墙关 · 守家 · 撒豆布阵), the trial (法术试炼) and 师父传印's dummy keep only a unit (what one power is
+// Every 塔防 host (守墙关 · 守家 · 撒豆布阵 · 撒豆冲关), the trial (法术试炼) and 师父传印's dummy keep only a unit (what one power is
 // worth on their board) and their own pacing. This lock fails when a host's data or code holds a spell's numbers or look
 // again — the second copy that drifted before (four damage tables, one per host).
 import test from 'node:test';
@@ -65,7 +65,7 @@ test('every move a host, the trial or the master offers is a spell of the book, 
 const CODE = [
   'scripts/games/shouqiang/core.js', 'scripts/games/shouqiang.js', 'tools/shouqiang/src/play.js',
   'scripts/games/shoulu/core.js', 'scripts/games/shoulu/draw.js',
-  'scripts/games/sadoushou/core.js', 'tools/sadoushou/src/play.js',
+  'scripts/games/sadoushou/core.js', 'tools/sadoushou/src/play.js', 'scripts/games/sadou/core.js', 'tools/sadou/src/play.js',
   'scripts/games/jieyin/duel.js', 'scripts/games/doufa/field.js', 'scripts/games/doufa.js',
   'scripts/games/jieyin/lesson.js', 'scripts/games/jieyin/lesson-range.js', 'scripts/games/jieyin/fx-canvas.js', 'scripts/games/jieyin/flight.js',
 ];
@@ -76,6 +76,7 @@ const READS = {
   'scripts/games/jieyin/duel.js': /spellOf\(/, 'scripts/games/jieyin/lesson-range.js': /spellOn\(/,
   'scripts/games/shoulu/draw.js': /drawSpell\(/, 'scripts/games/jieyin/fx-canvas.js': /lookOf\(/,
   'tools/shouqiang/src/play.js': /lookOf\(/, 'tools/sadoushou/src/play.js': /lookOf\(/,
+  'scripts/games/sadou/core.js': /spellDoes\(/, 'tools/sadou/src/play.js': /lookOf\(/,
 };
 test('the resolvers and painters read the spellbook and name no move; no tint or damage table of their own', () => {
   const names = spellIds().join('|');

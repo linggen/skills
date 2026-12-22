@@ -13,6 +13,8 @@ export const WORDS = {
     // phase 2 (2026-12-12): the book's gates, the 大妖's weak moments, 冰夷双龙, the soldiers struck free
     dan: '聚气丹', el: { metal: '金', wood: '木', water: '水', fire: '火', earth: '土' }, offTurn: '五行乱了 · 只得一个',
     inTurn: (n) => `相生 ${n} 连！`, tierUp: (t) => `夯实了 · ${t}`, wall: '门闩墙', wallHeld: '撞不开！豆兵全折在墙下',
+    // the 筑基 nights (2026-12-21): the 拦路头目 to part round, the 结印 come down on the soldiers
+    maw: '对准头目，分两边过！', parted: '好，分开了！', eaten: '没对准，被吞了一口！', charm: '一个顶两个！', fizzle: '走火',
     headTell: '松针在抖 · 真头要换了', head: '真头在这！', shadow: '打的是影子！', cryTell: '它要哭了……', cry: '哭了！光薄了，快打！',
     reach: '站进绿圈才打得着', held: (a, b) => `挡住 ${a} / ${b}`, rescued: (n) => `救回 ${n} 个！`, rescuedUp: (n, t) => `救回 ${n} 个 · ${t}` },
   en: { go: 'GO!', boss: (n) => `The ${n} blocks the road`, bossName: 'Heyu', won: 'Victory!', lost: 'The beans scattered',
@@ -22,6 +24,7 @@ export const WORDS = {
     snatched: 'Qique took a file! Hit them!', gone: (n) => `${n} soldiers carried off`,
     dan: 'Qi pill', el: { metal: 'Metal', wood: 'Wood', water: 'Water', fire: 'Fire', earth: 'Earth' }, offTurn: 'Out of turn: +1',
     inTurn: (n) => `${n} in turn!`, tierUp: (t) => `Tamped: ${t}`, wall: 'Bolted wall', wallHeld: 'The wall held!',
+    maw: 'Aim at it and split!', parted: 'Split clean!', eaten: 'Off line: it took a bite!', charm: 'Each strikes for two!', fizzle: 'Misfire',
     headTell: 'Needles shake: it moves!', head: 'The true head!', shadow: 'That was a shadow!', cryTell: 'About to cry…',
     cry: 'It cries: strike now!', reach: 'Stand in the green', held: (a, b) => `Stood ${a} / ${b}`,
     rescued: (n) => `${n} freed!`, rescuedUp: (n) => `${n} freed: armour up!` },

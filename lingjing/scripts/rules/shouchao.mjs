@@ -156,7 +156,7 @@ const inBand = (band, tier) => tier >= band.lo && (band.last ? tier <= band.hi :
 const tierIn = (band, key) => Math.round((band.lo + (band.hi - band.lo) * ((hashOf(key) % 1000) / 1000)) * 1000) / 1000;
 
 /* What a night does end with, once made: 'boss' · 'leader' · 'none' — or the kit's own `ends` (撒豆冲关: 'end', its run's
-   end beast every night, full size, no 结印). */
+   end beast every night, full size; 结印 there from 筑基, its rung's `seal`). */
 const endsWith = (night, leader) => TIDES[night.game].ends ?? (night.boss ? 'boss' : leader ? 'leader' : 'none');
 /* A deal made without a 头目 (a hand-made row, a stored level), the kit's `withLeader` laid on it from the night's own seed:
    its `sig` is not touched, so a save's `seen` and a night put down read the same layout. */

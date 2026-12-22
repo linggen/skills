@@ -329,8 +329,12 @@
     "sadou": {
       "_about": "撒豆冲关 (games/sadou.js, Phaser): the 秘境's 拾遗.",
       "module": "scripts/games/sadou.js",
+      "modules": [
+        "scripts/games/jieyin/flight.js"
+      ],
       "dirs": [
-        "scripts/games/sadou"
+        "scripts/games/sadou",
+        "scripts/games/jieyin/art"
       ],
       "exclude": [
         "scripts/games/sadou/source.json",
