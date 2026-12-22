@@ -939,6 +939,9 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
     return null;
   }
 
+  // The recording of the unit the lesson is at: today's, or the one she went on to (next_unit). Null: it has none.
+  const clipHere = () => (onTo ? onTo.listen : listening && listening.clip) || null;
+
   function onThePage(event) {
     if (event.name === WRITE_BOARD) {
       const before = board;
@@ -954,7 +957,7 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
     if (event.name === PLAY_RECORDING) {
       listenTried = true;
       if (!listening) return NOT_DONE;
-      const clip = onTo ? onTo.listen || null : listening.clip; // after next_unit, that unit's recording
+      const clip = clipHere();
       if (!clip || playing) return listening.words.none;
       listenDue = clip;
       return listening.words.plays;
@@ -1320,7 +1323,7 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
           return emit();
         }
         if (closing === 'now' && canChange(provider)) { void turnTo('free_talk'); break; } // the lesson is closed
-        const unplayed = ling.started && !ling.done ? unplayedNote(listening, ling.text, listenTried || playing !== null) : null;
+        const unplayed = ling.started && !ling.done ? unplayedNote(listening, ling.text, listenTried || playing !== null, clipHere()) : null;
         if (unplayed) { listenTried = true; tellLater({ told: unplayed }); } // the cue with no call: she is told so, once a talk
         lingOver(true);
         break;
