@@ -117,18 +117,6 @@ export function oldHuiAhead(r, { scene = null, run = null, hui = null, close = n
 /* Are the scene's choices up? Only once the last beat is showing. */
 export const choicesUp = (r, lang = 'zh') => !playing(r) || atLast(r, lang);
 
-/* Is the box on this scene's own passage (past its caption, in a reading kept
-   from before the caption left the box)? Then the scene's games stand on the
-   stage over the box, to be played while the passage tells on (Hanli,
-   2026-10-05: the 洛书 board waited behind 29 beats). A choice's passage that
-   leads in still plays first: the scene's passage comes after it. */
-export function sceneUnder(r, sid, lang = 'zh') {
-  if (!playing(r) || !sid) return false;
-  const at = r.items.findIndex((it) => it.of === 'scene' && it.id === sid);
-  if (at < 0 || r.i < at) return false;
-  return r.i > at || !current(r, lang).beat.cap;
-}
-
 /* 初见 (Hanli, 2026-10-05: 「中间放大显示人物，只在第一次出场的时候」) at his 亮相
    (2026-10-13: 「亮相就是正式出场, 我们描写人物容貌等的地方」): a face comes on large
    at the beat the book marks as his formal entrance — the paragraph carrying his

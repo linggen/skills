@@ -80,7 +80,6 @@ export const STAGE = {
    way back. */
 export const OVERLAYS = {
   book: { root: 'bookpop', file: 'cards.js', close: 'data-pop-close', reopen: 'data-book', esc: true, outside: true, what: '事 — the whole list; the tray\'s 「全部 ›」 and every tray card open it (data-agenda-at)' },
-  ledger: { root: 'ledgerpop', file: 'cards.js', close: 'data-pop-close', reopen: 'data-ledger', esc: true, outside: true, what: '恩仇录' },
   shelf: { root: 'shelfpop', file: 'lingjing.js', close: 'data-pop-close', reopen: 'data-shelf', esc: true, outside: true, what: '书' },
   roads: { root: 'roadspop', file: 'lingjing.js', close: 'data-pop-close', reopen: 'data-roads', esc: true, outside: true, what: '去往 (and a held road\'s lock)' },
   weather: { root: 'wxpop', file: 'sky.js', close: 'data-pop-close', reopen: 'data-wx', esc: true, outside: true, what: '天气' },

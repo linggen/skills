@@ -542,8 +542,6 @@ test('the 秘境\'s short 守家: three levels off the ladder, three waves each,
   }
   const fire = realm.map((l) => Math.min(...run(l, 'mixed').map((x) => x.hp)));
   assert.ok(fire[0] > fire[1] && fire[1] > fire[2], `less fire kept each level: ${fire}`);
-  const tasks = JSON.parse(readFileSync(new URL('../worlds/jiuding/tasks/world.json', import.meta.url), 'utf8')).tasks;
-  assert.deepEqual(tasks.find((t) => t.id === 'mijing-rerun-gather').climb, realm.map((l) => l.id), 'the run\'s board climbs them');
 });
 
 test('every level paints a ground that exists (draw.js `ground-${L.ground ?? L.id}`) — a story level has none of its own', () => {

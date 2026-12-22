@@ -9,7 +9,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { WORDS, cardHtml, ledgerChipHtml, panelActsHtml, readChipHtml } from '../scripts/cards.js';
+import { WORDS, cardHtml, panelActsHtml, readChipHtml } from '../scripts/cards.js';
 import { loadContent } from '../scripts/content.mjs';
 import { newState } from '../scripts/state.mjs';
 import { forLing, look, resolve } from '../scripts/rules.mjs';
@@ -256,21 +256,13 @@ test('an old save found her by the bell: awake, and the engine reads it so', () 
 
 /* ── 恩仇簿 ── */
 
-test('恩仇簿: the choices write who and what, once each; Look names them; the chip opens the list', () => {
+test('恩仇簿: the choices write who and what, once each; Look names them', () => {
   const s = walk(start(), TO_WAIMEN, content, NOW);
   const l = look(s, content, ctx());
   assert.deepEqual(l.ledger.map(e => [e.name, e.kind]), [['马小宝', '仇'], ['马三', '仇'], ['阿禾', '恩'], ['老周', '恩']]);
   assert.match(l.ledger[2].what, /记账，以后还我/);
   assert.equal(l.ledger[0].chapter, huiLabel(content, 'h01', 'zh', 'short'), 'written at 马三\'s rent: 古一');
   assert.equal(l.ledger[3].chapter, huiLabel(content, 'h02', 'zh', 'short'), 'written at the cliff: 古二');
-  const w = { look: l, lang: 'zh', words: WORDS.zh };
-  assert.match(ledgerChipHtml(w, false), /data-ledger aria-expanded="false">恩仇簿 4</);
-  const open = ledgerChipHtml(w, true);
-  assert.match(open, /ledgerrow chou"><span class="ledgerkind">仇<\/span><div><b>马小宝<\/b>/);
-  assert.match(open, /ledgerrow en"><span class="ledgerkind">恩<\/span><div><b>阿禾<\/b>/);
-  assert.equal(ledgerChipHtml({ look: look(start(), content, ctx()), words: WORDS.zh }, false), '', 'nothing written: no chip');
-  const en = look({ ...s, lang: 'en' }, content, ctx());
-  assert.match(ledgerChipHtml({ look: en, lang: 'en', words: WORDS.en }, true), /Ledger 4[\s\S]*Ma Xiaobao[\s\S]*Shoved you into the stove/);
   const paid = resolve(s, content, ctx(), { exit: 'pay' });
   assert.equal(paid.state.ledger.length, 5, 'the 公中 is written too');
 });

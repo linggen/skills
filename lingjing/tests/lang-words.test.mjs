@@ -82,3 +82,23 @@ test('a list is joined in its own language: 、 in Chinese, a comma in English',
   }
   assert.deepEqual(bare, []);
 });
+
+/* A word taken out of cards.js WORDS while a page still reads it draws `undefined`, or nothing: 「你」 went from a board's
+   斗法 room that way for an hour (2026-12-22). The reads are found in the source: off WORDS itself in every module that
+   imports it, and in cards.js off `ctx.words` and the `w` it is put in. */
+test('every word a page reads off WORDS is there', async () => {
+  const { WORDS } = await import('../scripts/cards.js');
+  const read = (f) => fs.readFileSync(path.join(SCRIPTS, f), 'utf8');
+  const off = /WORDS(?:\[[^\]]*\])?(?: \?\? WORDS\.zh\))?\.([A-Za-z]\w*)/g, lost = [];
+  let n = 0;
+  const check = (f, word) => { if (word === 'zh' || word === 'en') return; n += 1; if (!(word in WORDS.zh)) lost.push(`${f}: ${word}`); };
+  for (const f of ['cards.js', 'lingjing.js', 'games/kapai.js']) for (const [, a] of read(f).replace(/WORDS\.(zh|en)\./g, 'WORDS[0].').matchAll(off)) check(f, a);
+  const cards = read('cards.js');
+  for (const [, a] of cards.matchAll(/\bctx\.words\.([A-Za-z]\w*)/g)) check('cards.js', a);
+  for (const fn of cards.split(/\n(?=(?:export )?(?:async )?(?:function|const) )/)) {
+    if (!/\bw = ctx\.words[,;]/.test(fn)) continue;
+    for (const [, a] of fn.matchAll(/\bw\.([A-Za-z]\w*)/g)) check('cards.js', a);
+  }
+  assert.deepEqual(lost, []);
+  assert.ok(n > 300, `the read finds the words (${n})`);
+});

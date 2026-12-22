@@ -6,7 +6,6 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { afterBook, bookAhead, boxGivesWay, huiLineOf, MOMENTS, momentMay, onStage, STANDS, trayWaits, TURN_KEEPS } from '../scripts/queue.js';
 import { CARD_KINDS } from '../scripts/stage.mjs';
-import { sceneUnder } from '../scripts/dialogue.js';
 
 const cards = [{ card: 'meet', id: 'yinyue' }, { card: 'panel' }, { card: 'people' }, { card: 'board', id: 'deer-wind' }, { card: 'duel', id: 'longzhi' }, { card: 'lundao' }, { card: 'offer' }];
 
@@ -37,15 +36,13 @@ test('no game stands over the passage: a fight, a 论道 wait for the book like 
   assert.deepEqual(afterBook(cards, true).map(c => c.card), ['panel', 'people']);
   assert.equal(afterBook.length, 2, 'no `early` switch left');
   const page = fs.readFileSync(new URL('../scripts/lingjing.js', import.meta.url), 'utf8');
-  assert.doesNotMatch(page, /gamesEarly|sceneUnder\(/, 'the page lets nothing through early');
+  assert.doesNotMatch(page, /gamesEarly/, 'the page lets nothing through early');
   // a scene's fight waits for the box to be put away, unless its words were chosen in the box — which puts it away
   assert.match(page, /if \(storyAhead\(\)\) cards = cards\.filter\(\(c\) => \(c\.card !== 'board' \|\| c\.id === view\.opened\?\.id \|\| \(asideOn\(\) && !ownBoard\(c\.id\)\)\) && !\(c\.card === 'duel' && sceneGame\(look, c\) && !called\.has\(c\.id\)\)\);/);
   assert.match(page, /function callDuel\(id\) \{[\s\S]{0,300}if \(playing\(r\) && atLast\(r, lang\(\)\)\) setReading\(advance\(r, lang\(\)\), \{ called \}\);/);
   // another way taken (a `stay` one: 00-fox's 「别碰」) puts the chosen, unbegun fight's choice back among the ways (10-26)
   const tap = page.slice(page.indexOf('async function panelTap('), page.indexOf('function inertNow('));
   assert.match(tap, /if \(r\?\.ok\) \{ const here = `\$\{look\?\.scene\?\.id\}\|`;[^\n]*keep\(\{ called: view\.called\.filter\(\(k\) => !k\.startsWith\(here\)\) \}\)/);
-  const items = [{ of: 'scene', id: 's1', beats: { zh: [{ text: '题。', cap: true }, { text: '一。' }] } }];
-  assert.equal(sceneUnder({ scene: 's1', items, i: 0, j: 1, closed: false }, 's1'), true, 'the reading still knows where it is; the stage no longer asks');
 });
 
 test('the book is ahead while passages are owed, being drawn or playing — but not while paused at a 回\'s turn', () => {

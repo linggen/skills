@@ -39,7 +39,7 @@ test('a save inside a run, its fight open: let go on load — home, the fight go
   assert.equal(lk.rerun, undefined);
   assert.equal(lk.sealed, undefined, 'not sealed');
   assert.ok(!(lk.waits ?? []).some(w => String(w.id).startsWith('rerun')));
-  assert.ok(!(lk.tasks ?? []).some(t => t.id.startsWith('qiyu-') || t.id === 'mijing-rerun-gather'), 'no run board offered');
+  assert.ok(!(lk.tasks ?? []).some(t => t.id.startsWith('qiyu-')), 'no run board offered');
   assert.ok(!JSON.stringify(s).includes('qiyu'), 'a rolled 奇遇 (rooms, qiyu_last) is let go with the run (2026-12-16)');
   assert.ok(!(lk.home?.todo ?? []).some(r => r.kind === 'rerun'));
   assert.ok(!(lk.aside?.offers ?? []).some(o => o.kind === 'rerun'));

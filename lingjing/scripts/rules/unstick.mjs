@@ -14,7 +14,7 @@ import { dayKey, pick } from '../state.mjs';
 import { clone } from './core.mjs';
 import { health } from './health.mjs';
 import { skipBoard as leaveBoard } from './skips.mjs';
-import { placeName, placeOf, sceneOf } from './world.mjs';
+import { placeName, placeOf } from './world.mjs';
 
 /* The repairs Unstick applies now: every error's repair, then — when no error
    repair already ends it — the board standing before him. One per kind and target. */

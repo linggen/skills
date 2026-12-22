@@ -152,7 +152,6 @@ export const GRACE = 300; //      a tap this soon before a stain shows counts: a
    reaches 19 at ~11 s. (Before, one leak at a time to a quarter of the night: 0.6 s max 3, 1 s max 18,
    FLOOD 40 — nobody but the idle lost.) */
 export const FLOOD = SHIAO.flood;
-const CALM = 1500; //             after a flood: the line stands, no drip, then the rain again
 const AT = 1500; //               the first leak
 export const TEACH = SHIAO.teach;
 export const THREE = SHIAO.three;

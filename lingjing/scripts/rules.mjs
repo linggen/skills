@@ -53,7 +53,7 @@ import { atScene } from './rules/world.mjs';
 import { settleStages } from './rules/gates.mjs';
 import { settleHeld } from './rules/cap.mjs';
 import { markBeen } from './rules/inkmap.mjs';
-import { owesTell, playOf, stagedOf, tellOf } from './rules/tell.mjs';
+import { playOf, stagedOf, tellOf } from './rules/tell.mjs';
 import { BUILDING_WAITS, keepDay, keepSave, paintList, readSave } from './rules/worlds.mjs';
 import { changes } from './rules/changes.mjs';
 import { playTo, summaryOf, toldUpTo } from './rules/progress.mjs';

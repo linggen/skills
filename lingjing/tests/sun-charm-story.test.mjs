@@ -12,7 +12,6 @@ import { migrate, newState } from '../scripts/state.mjs';
 import { duel, look, move, quest, trade } from '../scripts/rules.mjs';
 import { advance } from '../scripts/rules/errands.mjs';
 import { rowOf } from '../scripts/rules/ledger.mjs';
-import { WORDS, ledgerPopHtml } from '../scripts/cards.js';
 
 process.env.LINGJING_STAMINA_LIMIT = '0';
 const content = loadContent();
@@ -116,15 +115,13 @@ test('赔个不是: short of twenty 灵石 nothing is written; twenty paid, a �
   assert.ok(!back.state.bag['sun-hushenfu']);
 });
 
-test('两清: the 恩 owed the 马家 is marked repaid — written by the ledger, shown on the page; no 护身符, no 修为', () => {
+test('两清: the 恩 owed the 马家 is marked repaid — written by the ledger; no 护身符, no 修为', () => {
   let s = must(choose(owesMa(taken()), 'clear')).state;
   assert.ok(s.marks.includes('ma-cleared'));
   const en = s.ledger.find((e) => e.who === 'masan' && e.kind === '恩');
   assert.equal(en.kept, true);
   assert.ok(en.settled?.day);
   assert.equal(rowOf(content, s, en).kept, true);
-  const html = ledgerPopHtml({ words: WORDS.zh, lang: 'zh', look: { ledger: [rowOf(content, s, en)] } });
-  assert.match(html, /已还/);
   const back = must(move(s, content, ctx, { place: 'chaifang' }));
   const h = back.result.handed.find((x) => x.id === ID);
   assert.match(h.done, /……师兄。/);

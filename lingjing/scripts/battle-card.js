@@ -17,7 +17,7 @@ import { pinClass } from './rules/pin.mjs';
 import { convertedSay } from './turned.js';
 import { freshHtml, partyHtml, sealHtml } from './battle-party.js';
 import { pillTrayHtml, pouchPickHtml } from './danang.js';
-import { POWER_COST, asleep, bodyOf, boostedOf, clash, costOf, dealt, effectOf, hashOf, keywordsOf, landed, ownEffect, ownNames, pierces, scaled, shieldOf, shown, shownEffect, shownEntry, sigEffect, starsOf } from './battle.js';
+import { POWER_COST, asleep, bodyOf, boostedOf, clash, costOf, dealt, effectOf, hashOf, keywordsOf, landed, ownEffect, ownNames, pierces, scaled, shieldOf, shown, shownEffect, shownEntry, sigEffect } from './battle.js';
 
 const GLYPH = { metal: '金', wood: '木', water: '水', fire: '火', earth: '土' };
 const EL_EN = { metal: 'metal', wood: 'wood', water: 'water', fire: 'fire', earth: 'earth' };
@@ -137,6 +137,8 @@ export const WORDS = {
       'no-friendly': '自己阵前没有人', 'fight-over': '打完了',
       'too-big': '吞不下 —— 它攻太高', 'aim-one': '点它阵前一个', chained: '被锁着，这一回合不能动',
       'rank-empty': '对方阵前无人', 'hp-full': '气血已满', 'pile-empty': '牌堆空了', 'mana-full': '灵力已满', 'none-fits': '没有它拿得住的', 'does-nothing': '现在用了也落空', 'choose-one': '先挑一张',
+      'laid-same': '同样的符已伏下', 'laid-full': '已伏两道，满了', 'pill-used': '这一回合服过丹了', 'no-pill': '没有这颗丹',
+      'no-skill': '没有灵根术', 'member-gone': '人已退下', 'not-in-hand': '不在手里了', 'not-on-board': '不在阵前了', 'bad-action': '这一步走不了',
     },
     // A body's marks and the laid 符 (the beasts' skills, 2026-12-10).
     shieldMark: '灵光', poisonMark: '毒 {n}', rushMark: '突袭', fallMark: '殒', laidMark: '伏符 ×{n}', laidNames: '伏 · {names}', parchMark: '旱 {n}',
@@ -194,6 +196,8 @@ export const WORDS = {
       'no-friendly': 'no one of yours stands', 'fight-over': 'the fight is over',
       'too-big': 'too big to swallow — its attack is too high', 'aim-one': 'choose one of its rank', chained: 'chained — cannot strike this turn',
       'rank-empty': 'nothing on their side', 'hp-full': 'already whole', 'pile-empty': 'your pile is empty', 'mana-full': 'Force is full', 'none-fits': 'nothing it can take', 'does-nothing': 'it would land on nothing now', 'choose-one': 'choose one first',
+      'laid-same': 'its like is already laid', 'laid-full': 'two are laid already', 'pill-used': 'a pill was taken this turn', 'no-pill': 'no such pill',
+      'no-skill': 'no root art', 'member-gone': 'its owner has withdrawn', 'not-in-hand': 'no longer in hand', 'not-on-board': 'no longer in your rank', 'bad-action': 'that cannot be done',
     },
     shieldMark: 'Ward', poisonMark: 'Poison {n}', rushMark: 'Rush', fallMark: 'Last breath', laidMark: 'Laid ×{n}', laidNames: 'Laid · {names}', parchMark: 'Drought {n}',
     pickOwn: 'choose one of your rank', pickHeal: 'choose yourself, or one of your rank', cast: 'casts',

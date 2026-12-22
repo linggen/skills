@@ -9,7 +9,6 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { WORDS, ledgerChipHtml } from '../scripts/cards.js';
 import { loadContent } from '../scripts/content.mjs';
 import { fill, newState } from '../scripts/state.mjs';
 import { forLing, look, remember, resolve, writeChoice } from '../scripts/rules.mjs';
@@ -24,8 +23,7 @@ const ctx = (words = null, extra = {}) => ({ now: NOW, quests: [], words, ...ext
 /* At 马三's rent (00-masan): 马三, 马小宝 and 爹 on the scene. */
 const atMasan = (lang = 'zh') => walk(newState(content, lang, NOW), [['resolve', { exit: 'begin' }], ['resolve', { exit: 'evening' }]], content, NOW);
 /* When, as a reader is told it: the 回 of the scene written in (古一 — a small place, the short label), from the book. */
-const H1 = huiLabel(content, 'h01', 'zh', 'short'), H1_EN = huiLabel(content, 'h01', 'en', 'short');
-const re = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const H1 = huiLabel(content, 'h01', 'zh', 'short');
 const TYPED = ['[scene] took 照他的话，原样说回去', '马三，这账  我记着。', '阿禾，等我回来'];
 
 test('Remember writes a real moment in the player\'s own words — who, kind, what, said, when', () => {
@@ -124,24 +122,6 @@ test('Look: the page gets the whole 簿; Ling only the people present and the op
   // at 马三's rent, with 马三 written: he is here, so Ling holds him
   const m = remember(atMasan(), content, ctx(TYPED), { who: '马三', kind: '仇', what: '逼租', quote: '这账 我记着' }).state;
   assert.deepEqual(forLing(look(m, content, ctx())).ledger, [{ name: '马三', kind: '仇', what: '逼租', said: '这账 我记着', chapter: H1 }]);
-});
-
-test('the 恩 chip: each entry\'s quote 「『…』 —— 你对马三说 · 第N回」 (古一\'s number), a 诺 marked, kept or broken', () => {
-  let s = atMasan();
-  s = remember(s, content, ctx(TYPED), { who: '马三', kind: '仇', what: '逼租', quote: '这账 我记着' }).state;
-  s = remember(s, content, ctx(TYPED), { who: '阿禾', kind: '诺', what: '说好会回来', quote: '等我回来' }).state;
-  let html = ledgerChipHtml({ look: look(s, content, ctx()), lang: 'zh', words: WORDS.zh }, true);
-  assert.match(html, new RegExp(`<div class="ledgersaid">『这账 我记着』<span class="small dim"> —— 你对马三说 · ${re(H1)}</span></div>`));
-  assert.match(html, /ledgerrow nuo"><span class="ledgerkind">诺<\/span><div><b>阿禾<\/b>/);
-  assert.doesNotMatch(html, /ledgerkept/, 'open: no mark yet');
-  s = remember(s, content, ctx(), { who: '阿禾', action: 'break' }).state;
-  html = ledgerChipHtml({ look: look(s, content, ctx()), lang: 'zh', words: WORDS.zh }, true);
-  assert.match(html, /<span class="ledgerkept broken">负诺<\/span>/);
-  const en = ledgerChipHtml({ look: look({ ...s, lang: 'en' }, content, ctx()), lang: 'en', words: WORDS.en }, true);
-  assert.match(en, new RegExp(`『这账 我记着』<span class="small dim"> —— you said to Ma San · ${re(H1_EN)}<`));
-  assert.equal(H1_EN, bookNo(content, 'h01', 'en'));
-  assert.match(en, /ledgerkept broken">broken</);
-  assert.doesNotMatch(html + en, /undefined|NaN|\{who\}/);
 });
 
 test('the command line: Ling\'s Remember reads LINGGEN_USER_WORDS; the page\'s call never has typed words', () => {

@@ -11,7 +11,7 @@ import { createSession, listSkillSessions, pickResumable, fetchCloud, syncCloud,
 // And a namespace: a name the served /shared/api.js doesn't export yet
 // (`engineUiUrl`) must not fail the whole page.
 import * as sharedApi from '/shared/api.js';
-import { verb, content, SCRATCH, worldPath, LookFailed, newerSave, runtimeState, runtimeWord } from './rules.js';
+import { verb, content, SCRATCH, worldDir, worldPath, LookFailed, newerSave, runtimeState, runtimeWord } from './rules.js';
 import { charsOf, createTracker, trackSender } from './track.js';
 import { arcadeGameOf, arcadeRow, arcadeRowOf, arcadeTitle, isArcadeBoard, withArcade } from './arcade-board.js';
 import { dealtNothing, nothingBoard } from './games/mount.js';
@@ -57,12 +57,10 @@ import { lingtianDrillKey, lingtianDrillWhat, lingtianNightVariant, lingtianNigh
 import { factsFor, prefetchLines } from './games/prefetch.js';
 import { skipLingAsk } from './games/chat-ling.js';
 import { PREFETCH_TITLE, askHer as askHerLines } from './games/prefetch-ling.js';
-import { NPC_TITLE } from './npc-ask.js';
 import { answerPage } from './sync-now.js';
 import { openSpentCard } from './spent-card.js';
-import { sound as kitSound } from './games/kit/sound.js';
 import { raiseUnease } from './unease.js';
-import { keepTogether, LU_WORDS, luChipHtml, luHtml, titleCardHtml } from './lu.js';
+import { keepTogether, luChipHtml, luHtml, titleCardHtml } from './lu.js';
 import { colourOn, freshMemory, memoryCardHtml, replayOf } from './memory.js';
 import { liveBackdrop, liveCreature } from './fx-alive.js';
 import { watchMemories } from './fx-memory.js';
@@ -130,8 +128,9 @@ const PREVIEW = (() => {
   } catch { return { day: null, weather: null, season: null, hour: null, wind: null }; }
 })();
 
-// Tools that change the state: the scene re-reads Look once they have run.
-const WRITERS = new Set(['Divine', 'Resolve', 'Practice', 'Lang', 'Summarize', 'Move', 'Trade', 'Tame', 'Make', 'Enter', 'Leave', 'Restart', 'Go', 'Undo', 'Load', 'Build', 'Travel', 'Amend', 'Art', 'Lundao', 'Meet', 'Quest', 'Refine', 'Ring', 'Remember', 'Case', 'AppTool']);
+// Ling's tools (SKILL.md) that change the state: the scene re-reads Look once they have run. 银月's page_only tools reach the
+// page as AppTool. tests/skill-md.test.mjs holds the list to SKILL.md: a new tool is named here, or there as a read.
+const WRITERS = new Set(['Divine', 'Resolve', 'Practice', 'Lang', 'Move', 'Trade', 'Tame', 'Make', 'Enter', 'Leave', 'Restart', 'Go', 'Undo', 'Load', 'Build', 'Travel', 'Amend', 'Art', 'Lundao', 'Meet', 'Quest', 'Refine', 'Ring', 'Remember', 'Unstick', 'Reveal', 'AppTool']);
 
 /* A 斗法 in play, held by the page: the setup the rules handed over at the
    door, the fight itself, and every action taken so far. When it ends the page
@@ -351,7 +350,6 @@ const view = {
   reading: undefined, // the dialogue box (dialogue.js): the beats drawn in this scene and the one on show; undefined until read back
   logOpen: false, //   its 记录, over the box
   lookBusy: null, // a 看 chip's look in flight (rules/examine.mjs)
-  ledgerOpen: false, // the 恩仇簿 chip's popover
   wxOpen: false, wxSense: null, wxNote: null, // the weather chip's popover: the engine's sense as read, a note
   valuePick: null, valueText: '', valueNote: null, // the 名字 card: an offered name tapped, the player's own typed, a refusal
   bornDraft: '', bornError: false, // the 生辰 card: the date typed (never kept past the tap), a date refused
@@ -470,7 +468,7 @@ function cardPins() {
   if (pinsMemo.key !== key) pinsMemo = { key, pins: authored?.cards ? pinsOf({ cards: authored.cards, mijing: authored.mijing }) : {} };
   return pinsMemo.pins;
 }
-const artBase = () => `../worlds/${look?.world?.id ?? 'jiuding'}/`;
+const artBase = () => worldPath(worldDir(look), '');
 /// One clock for the page: 14:05, in the game's language.
 const clock = (iso) => (iso ? clockOf(new Date(iso), lang()) : '');
 
@@ -517,7 +515,7 @@ async function loadInkGeo(world, shapes) {
 /// has arrived, and a board in play is never dealt again for it.
 async function loadContent(world, force = false) {
   if (!force && authored?.world === world.id) return;
-  const baseDir = world.made ? `worlds/${world.base}` : world.dir;
+  const baseDir = worldDir({ world });
   const [creatures, hexagrams, roots, terms, cards] = await Promise.all(
     ['creatures.json', 'hexagrams.json', 'traits.json', 'dictionary.json', 'cards.json'].map((f) => content(baseDir, f)),
   );
@@ -1572,7 +1570,7 @@ function stageNow() {
    (draw: `solo`). The rest stands again once it ends. */
 /* A popover, sheet or book open over the stage (事 · 物品 · 书 · 天气 · 去往 · 恩仇簿 · 录 · 回看): a board in time waits under
    it (Hanli, 2026-10-26: 交差 tapped over 兽潮; holdUnseen). Its taps never reach the board (board-fence.js). */
-const popOpen = () => Boolean(view.bookOpen || view.gearOpen || view.shelfOpen || view.wxOpen || view.roadsOpen || view.ledgerOpen || view.luOpen || view.logOpen || view.fieldOpen);
+const popOpen = () => Boolean(view.bookOpen || view.gearOpen || view.shelfOpen || view.wxOpen || view.roadsOpen || view.luOpen || view.logOpen || view.fieldOpen);
 /* Something over the stage: a popover, the 签's modal as it is drawn, one of the page's moments (a seal, a set piece,
    her memory, 鼎归, the doors, the map unfolding), a beast's 初见 (watchAppear) or a card's reveal (playReveals). */
 const overStage = () => Boolean(qianDrawn) || field.popUp() || momentUp() || Boolean(view.appearing) || revealing || Boolean(window.LinggenUI?.isCovered());
@@ -1719,7 +1717,7 @@ const roadsFree = () => !view.asked?.size && !look?.seclusion && !look?.director
 /// The chips in the footer, under the stage, as stage.mjs FOOTER lists them: 木牌 · 节日 · 天气 ·
 /// 书 · 事 · 物品 (Hanli, 2026-10-15: 「too much widgets」 — one chip each, none on two lines).
 /// 恩仇簿 is written no more (2026-10-03): its chip is off the footer; the
-/// ledger itself stays in the save and in Look (ledgerChipHtml, cards.js).
+/// ledger itself stays in the save and in Look (rules/look.mjs ledgerOf).
 /// A scene on another line (a 今 interlude) keeps the 书; the rest is the 古's (stage.mjs FURNITURE).
 /// In a fight only 物品 stands (and the queue's 还有 N 件); 事 comes back with the tray once the fight ends.
 const FOOT_CHIPS = {
@@ -1756,7 +1754,7 @@ function herTokenHtml() {
   const c = look?.companion;
   if (!c?.joined || c.away) return '';
   const w = words(), e = codexNow()?.get?.(`${c.id}-fox`) ?? codexNow()?.get?.(c.id);
-  const dir = look.world?.made ? `worlds/${look.world.base}` : look.world?.dir ?? 'worlds/jiuding';
+  const dir = worldDir(look);
   const pic = e?.image ? `<img src="${esc(worldPath(dir, e.image))}" alt="">` : '';
   const label = c.asleep ? w.herAsleep : c.name;
   return `<button class="yytoken${c.asleep ? ' sleep' : ''}${herBub ? ' saying' : ''}" data-ask-her title="${esc(w.askHer.replace('{name}', c.name))}">${pic}<span>${esc(label)}</span></button>`;
@@ -1790,7 +1788,7 @@ let missingBackdrop = null; // the painting the stage waits for: asked for and n
 let backdropTimer = null; // a still stage draws nothing: this one asks again when the pause is over
 let askingBackdrop = null; // the stage's key while its painting is being asked for (a redraw meanwhile asks nothing)
 function paintBackdrop() {
-  const dir = look?.world?.made ? `worlds/${look.world.base}` : look?.world?.dir ?? 'worlds/jiuding';
+  const dir = worldDir(look);
   const own = look?.scene?.backdrop ?? null;
   const day = dayOnStage();
   const weather = PREVIEW.weather ? { kind: PREVIEW.weather } : look?.weather;
@@ -1912,7 +1910,7 @@ async function senseCall(body = null) {
 }
 /* The footer's popovers, one open at a time: each opener shuts the rest (2026-10-15 review — 天气 then
    事 left both open, stacked on one anchor; the openers sit before the '*' catch-all, so it never ran). */
-const POPOVERS = ['bookOpen', 'roadsOpen', 'shelfOpen', 'wxOpen', 'ledgerOpen', 'gearOpen', 'fieldOpen'];
+const POPOVERS = ['bookOpen', 'roadsOpen', 'shelfOpen', 'wxOpen', 'gearOpen', 'fieldOpen'];
 const othersShut = (open) => Object.fromEntries(POPOVERS.filter((k) => k !== open).map((k) => [k, false]));
 
 async function openWx() {
@@ -1939,7 +1937,7 @@ async function festivalMoment() {
   try { if (localStorage.getItem(KEY) === mark) return; } catch { /* no storage: at most once a load */ }
   if (festivalMoment.told === mark) return;
   festivalMoment.told = mark;
-  if (festivalsData === undefined) festivalsData = await content(authored?.dir ?? look.world.dir, 'festivals.json').catch(() => null);
+  if (festivalsData === undefined) festivalsData = await content(worldDir(look), 'festivals.json').catch(() => null);
   const her = festivalsData?.festivals?.find((x) => x.id === f.id)?.her;
   const zh = `今天是真实世界里的${f.name}。${her ? `你也许会说：「${her.zh}」——用你自己的话。` : ''}`;
   const en = `Today is ${f.name} in the real world.${her ? ` You might say: “${her.en}” — in your own words.` : ''}`;
@@ -2317,7 +2315,7 @@ function boutCtx() {
     lang: lang(), words: boutWords(BATTLE_WORDS[lang()] ?? BATTLE_WORDS.zh, c, lang()),
     board: bout.st.mode.board,
     title: duelTitle(c, words(), lang()),
-    foeName: c.name, foeArt: c.art ? `${artBase()}${c.art}` : null,
+    foeName: c.name, foeArt: c.art ? worldPath(authored?.creatures.find((x) => x.id === c.id)?.dir ?? worldDir(look), c.art) : null,
     youName: look.name ?? '', herName: look.companion?.name ?? null, herCard: look.companion?.id ?? null,
     // 小队 (battle-party.js): who stands beside him, and the cards new since the last fight (新).
     party: bout.brief.setup?.you?.party ?? [], fresh: bout.brief.setup?.you?.fresh ?? [], pet: bout.brief.setup?.you?.pet ?? null,
@@ -3229,8 +3227,8 @@ function syncLock() {
   if (on === document.body.classList.contains('storylock')) return;
   document.body.classList.toggle('storylock', on);
   // A popover left open when the passage came on is put away with it.
-  if (on && (view.bookOpen || view.gearOpen || view.roadsOpen || view.shelfOpen || view.wxOpen || view.ledgerOpen || view.fieldOpen)) {
-    queueMicrotask(() => show({ bookOpen: false, gearOpen: false, roadsOpen: false, shelfOpen: false, wxOpen: false, ledgerOpen: false, fieldOpen: false }));
+  if (on && (view.bookOpen || view.gearOpen || view.roadsOpen || view.shelfOpen || view.wxOpen || view.fieldOpen)) {
+    queueMicrotask(() => show({ bookOpen: false, gearOpen: false, roadsOpen: false, shelfOpen: false, wxOpen: false, fieldOpen: false }));
   }
 }
 /* …and Ling's hands with it (rules/reading.mjs): the rules hear when a passage holds and when it ends,
@@ -3457,7 +3455,7 @@ function voiceBeat(shown) {
    beatsOf `notes`) — as their 图鉴 entries: people and creatures, never a thing. A passage is
    told once a play (told_scenes), so each comes on large once, at the book's own point. */
 const firstFaces = () => noted(readingHere(), lang()).map((id) => codexNow()?.get?.(id)).filter(isSight);
-const faceSrc = (f) => worldPath(look.world?.made ? `worlds/${look.world.base}` : look.world?.dir ?? 'worlds/jiuding', f);
+const faceSrc = (f) => worldPath(worldDir(look), f);
 const nextBeat = () => { const r = readingOfPlay(); if (playing(r)) setReading(advance(r, lang())); };
 
 /* 看 — a hotspot on the scene card (cards.js lookHtml): the rules look
@@ -4327,7 +4325,6 @@ const CLICKS = [
   ['[data-card-away]', (el) => { putAway(el.dataset.cardAway); return true; }],
   ['[data-card-back]', (el) => { bringBack(el.dataset.cardBack); return true; }],
   ['[data-shelf]', () => show({ shelfOpen: !view.shelfOpen, ...othersShut('shelfOpen') })],
-  ['[data-ledger]', () => show({ ledgerOpen: !view.ledgerOpen, ...othersShut('ledgerOpen') })],
   ['[data-wx]', () => run('wx:open', () => openWx())],
   ['[data-wx-set]', () => { if (skyDraft.city.trim()) run('wx:set', () => setSense({ city: skyDraft.city.trim() })); }],
   ['[data-wx-off]', (el) => run('wx:off', () => setSense({ off: el.dataset.wxOff === 'off' }))],
@@ -4336,7 +4333,6 @@ const CLICKS = [
   // controls too: 回看 opened under the 事 book left the book over the log's 合上 (the crawler, 2026-10-15).
   ['*', (el, e) => {
     if (view.bookOpen && !e.target.closest('.bookpop') && !e.target.closest('#askbar')) show({ bookOpen: false });
-    if (view.ledgerOpen && !e.target.closest('.ledgerpop')) show({ ledgerOpen: false });
     if (view.wxOpen && !e.target.closest('.wxpop') && !e.target.closest('[data-wx]')) show({ wxOpen: false });
     // A road tapped walks it, and the list closes with it.
     if (view.roadsOpen && (!e.target.closest('.roadspop') || e.target.closest('[data-go]'))) show({ roadsOpen: false });
@@ -4628,7 +4624,7 @@ function openBook(at = null, toggle = false) {
   }));
 }
 
-/* The engine's `allowance_spent` (or a side session's refused line, npc-ask.js): the turn is over, and the card
+/* The engine's `allowance_spent`: the turn is over, and the card
    offers 订阅 or 用自己的模型 — the chat sends the refused turn again once a model is added (chat.useOwnModel). */
 function allowanceSpent(reason) {
   streaming = false;
@@ -5176,7 +5172,8 @@ function askWhyStrong(o) {
    save's (none). The main page never picks up a test save's chat, nor a test save the main one. */
 const CHAT_PARAMS = SCRATCH ? { save: SCRATCH } : undefined;
 // 台词预取's side session (games/prefetch-ling.js) is never the day's chat, should one outlive its ask.
-// …nor a character's talk (npc-ask.js): a side session of its own, removed when the talk closes.
+// …nor a character's talk the 砍价 panel (gone 2026-12-14) left on this Mac: its title is all that tells it.
+const NPC_TITLE = 'NPC对话';
 const notPrefetch = (list) => list.filter((s) => s.title !== PREFETCH_TITLE && s.title !== NPC_TITLE);
 const boundAsPage = (list) => notPrefetch(sharedApi.boundTo ? sharedApi.boundTo(list, CHAT_PARAMS ?? {}) : SCRATCH ? [] : list);
 async function recentSessionId() {
@@ -5804,7 +5801,7 @@ function watchKaipian() {
   // 试玩 (`&board=`) stands its game alone: no title over it.
   if (!k || kaipianFor === run || ARCADE_GAME) return;
   kaipianFor = run;
-  const src = k.art ? worldPath(look.world?.dir ?? 'worlds/jiuding', k.art) : null;
+  const src = k.art ? worldPath(worldDir(look), k.art) : null;
   kaipianOn = playKaipian(document, k, { lang: lang(), src, still: stillMotion(), onEnd: () => {
     kaipianOn = null;
     for (const go of kaipianWaits.splice(0)) go();
@@ -5847,7 +5844,7 @@ function openCodexBig(id) {
   if (!entry) return;
   const box = document.createElement('div');
   box.className = 'codexbox';
-  box.innerHTML = `<div class="boxcard" role="dialog">${closeX(lang(), 'data-box-close')}${codexHtml(entry, { src: (f) => worldPath(look?.world?.made ? `worlds/${look.world.base}` : look?.world?.dir ?? 'worlds/jiuding', f), lang: lang() })}</div>`;
+  box.innerHTML = `<div class="boxcard" role="dialog">${closeX(lang(), 'data-box-close')}${codexHtml(entry, { src: (f) => worldPath(worldDir(look), f), lang: lang() })}</div>`;
   // Esc is the page's one resolver (escTop): the large card is the topmost, so one press closes it and nothing under it.
   box.addEventListener('click', (c) => { if (c.target === box || c.target.closest('[data-box-close]')) box.remove(); });
   document.body.append(box);

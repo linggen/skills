@@ -83,9 +83,6 @@ button:disabled { cursor: default; }
 .xw { display: flex; align-items: center; gap: 7px; flex: 1; min-width: 140px; max-width: 320px; }
 .xw .lbl, .ls .lbl { color: var(--faint); }
 /* Today's cast beside the number it changes. */
-.omenchip { margin-left: 6px; font-size: 11px; padding: 1px 6px; border-radius: 6px; border: 1px solid var(--line); color: var(--faint); white-space: nowrap; }
-.omenchip.great, .omenchip.good { color: var(--ling); border-color: var(--ling); background: var(--ling-soft); }
-.omenchip.ill, .omenchip.dire { color: var(--seal); border-color: var(--seal); background: var(--seal-soft); }
 .xw .bar { flex: 1; height: 5px; border-radius: 3px; background: var(--raised); overflow: hidden; }
 .xw .bar i { display: block; height: 100%; background: var(--ling); transition: width .6s ease; }
 /* 修为 past the full mark (2026-10-15): it keeps counting — a glowing gold run over the full bar. */
@@ -234,7 +231,6 @@ body[data-newer] .beta-tag { visibility: visible; }
 #tray .card.task.cool .small { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
 #tray .card.aside { width: 280px; }
 #tray .trayempty { padding: 4px 0; }
-.dimline { color: var(--faint); font-size: 12.5px; margin-top: 6px; }
 
 /* ── cards ── */
 .card { border: 1px solid var(--line); background: var(--raised); border-radius: 10px; padding: 12px 13px; }
@@ -304,7 +300,6 @@ button.pl:hover { background: var(--ling-soft); }
 .choice { border-color: var(--ling); }
 .choices { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 .choices .act { padding: 6px 14px; font-size: 13px; }
-.kering { letter-spacing: 0.04em; }
 .roadmap { position: relative; margin-top: 10px; max-width: 480px; min-height: 124px; }
 .roadmap svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .roadmap path { fill: none; stroke: var(--line); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
@@ -364,7 +359,6 @@ button.pl:hover { background: var(--ling-soft); }
 .bookrow.trow.th-main, .bookrow.trow.th-person, .bookrow.trow.th-chore, .bookgoal.th-main { box-shadow: inset 3px 0 0 var(--th); }
 .th-main { --th: var(--th-main); } .th-person { --th: var(--th-person); } .th-chore { --th: var(--th-chore); }
 .bookgoal.th-main { padding-left: 8px; margin-left: -6px; }
-.tgroup.groupReady .bookrow.trow { background: color-mix(in srgb, #d9b25a 16%, transparent); }
 .bookrow.trow .tmain { min-width: 0; }
 .bookrow.trow .tline { overflow-wrap: anywhere; }
 .bookrow.trow .tpay { color: var(--ling); }
@@ -414,41 +408,11 @@ button.pl:hover { background: var(--ling-soft); }
 .duelhead { display: flex; align-items: baseline; gap: 10px; margin-top: 6px; flex-wrap: wrap; }
 .duelhead .croot { font-family: var(--ui); font-size: 12px; opacity: 0.75; }
 .duelhead .lean { font-family: var(--ui); font-size: 11px; opacity: 0.6; }
-.duelhead .stance { font-family: var(--ui); font-size: 11px; color: var(--seal); border: 1px solid var(--seal); border-radius: 999px; padding: 1px 8px; }
 
-/* Both sides' pools: 气血 and 灵力, the creature's above the player's. */
-.fsides { display: grid; gap: 6px; margin: 8px 0; }
-.fside { display: grid; gap: 3px; }
-.fwho { font-family: var(--ui); font-size: 11px; opacity: 0.7; }
-.fpool { display: grid; grid-template-columns: 34px 1fr 28px; align-items: center; gap: 6px; font-family: var(--ui); font-size: 11px; }
-.fpool b { text-align: right; font-weight: 500; }
-.fbar { height: 6px; border-radius: 3px; background: var(--surface); border: 1px solid var(--line); overflow: hidden; }
-.fbar i { display: block; height: 100%; }
-.fbar.hp i { background: var(--seal); }
-.fbar.qi i { background: var(--ling); }
-
-/* The turns as they fell, newest last. */
-.fturns { display: grid; gap: 2px; margin: 8px 0; font-family: var(--ui); font-size: 11px; max-height: 168px; overflow-y: auto; }
-.fturn { display: grid; grid-template-columns: 1fr 1.4fr auto; gap: 8px; padding: 3px 8px; border-radius: 6px; background: var(--surface); }
-.fturn.you { border-left: 2px solid var(--ling); }
-.fturn.foe { border-left: 2px solid var(--seal); opacity: 0.85; }
-.fturn .hit { color: var(--seal); }
-
-/* 本命法宝: its 温养 bar carries a word, not a two-letter label. */
-.treasurecard .fpool { grid-template-columns: auto 1fr auto; }
+/* 本命法宝 */
 .treasurecard .duelhead { margin-bottom: 2px; }
 
 .roots { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; align-items: center; }
-.rowlab { font-family: var(--ui); font-size: 10px; opacity: 0.55; min-width: 34px; }
-.rootbtn { display: grid; place-items: center; gap: 2px; min-width: 56px; padding: 6px 9px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); font-family: var(--serif); font-size: 20px; color: var(--wood); cursor: pointer; }
-.rootbtn small { font-family: var(--ui); font-size: 10px; opacity: 0.7; }
-.rootbtn:hover { border-color: var(--ling); transform: translateY(-1px); }
-.rootbtn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
-.rootbtn.sword { border-style: dashed; }
-.rootbtn.charm { color: #b3261e; }
-.rootbtn.strike, .rootbtn.assist { font-size: 15px; min-width: 66px; }
-.rootbtn.art { font-size: 15px; min-width: 80px; }
-.artmark { margin-left: 6px; font-size: 10px; opacity: 0.7; }
 .artrow { padding: 4px 0; border-top: 1px solid var(--line); }
 .artrow.dim { opacity: 0.6; }
 .cardtitle.arts { margin-top: 10px; }
@@ -512,20 +476,14 @@ ruby.py rt { ruby-align: center; text-align: center; }
 .hex.throwing .coins i:nth-child(3) { animation-delay: 0.3s; }
 @keyframes coinSpin { to { transform: rotateY(360deg); } }
 @media (prefers-reduced-motion: reduce) { .hex.throwing .coins i { animation: none; } }
-.yaos { display: grid; gap: 5px; flex: none; }
 .yao { display: grid; grid-template-columns: 40px 50px 12px; align-items: center; gap: 8px; }
 .yao i { height: 6px; border-radius: 1px; }
 .yao.yang i { background: var(--text); }
 .yao.yin i { background: linear-gradient(90deg, var(--text) 42%, transparent 42% 58%, var(--text) 58%); }
 .yao.moving i { box-shadow: 0 0 0 2px var(--seal-soft); }
 .yao em { font-style: normal; font-size: 11px; color: var(--seal); }
-.coins3 { display: flex; gap: 3px; }
-.coins3 b { width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid var(--faint); }
-.coins3 b.face { background: var(--faint); }
 .hex.casting .yao { animation: yaoIn 0.4s both; }
-.hex.casting .yao .coins3 b { animation: coinFlip 0.4s both; animation-delay: inherit; }
 @keyframes yaoIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-@keyframes coinFlip { from { transform: rotateY(540deg); } to { transform: none; } }
 .hex.cast .grade { color: var(--seal); }
 .hex.cast.great .grade, .hex.cast.good .grade { color: var(--ling); }
 .hex.cast.even .grade { color: var(--faint); }
@@ -610,11 +568,6 @@ body.fighting .askbar { display: none; }
 .card.find { border-left: 3px solid var(--seal); }
 .card.find .cardtitle { color: var(--seal); }
 
-.bookwork { margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--line); display: flex; gap: 10px; align-items: center; justify-content: space-between; }
-
-/* The roads, on the stage while a card holds it (the chat is quiet then). */
-.roadsrow { flex: 1; min-width: 0; display: flex; flex-wrap: nowrap; gap: 6px; align-items: center; overflow-x: auto; scrollbar-width: none; }
-.roadsrow .act { flex: none; }
 
 /* 行 — the footer: the roads and what else waits, then the chips; a fixed
    height, and the ask bar opens over it. Outside the view, so the chips stay
@@ -628,8 +581,6 @@ body.fighting .askbar { display: none; }
 body.reading .footrow { visibility: hidden; }
 body.fighting .slotfoot { height: auto; grid-template-rows: 1fr; padding: 6px 18px; }
 body.fighting .footrow { display: none; }
-.roadsrow .lbl { color: var(--faint); font-size: 12.5px; margin-right: 2px; }
-.roadsrow .act { background: transparent; }
 
 /* 储物袋 — the chip's panel over the stage (pouch.js): what he wears as one
    row, the pouch below as tabs, a grid of tiles and the one tapped. */
@@ -924,7 +875,6 @@ button.gcard { cursor: pointer; font: inherit; }
   14% { opacity: 1; transform: translate(-50%, -50%) scale(.94) rotate(-8deg); } 22% { transform: translate(-50%, -50%) scale(1) rotate(-8deg); }
   78% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -50%) scale(1) rotate(-8deg); } }
 .bookwrap { position: relative; }
-.cardgain { left: auto; right: -6px; top: -8px; }
 @media (prefers-reduced-motion: reduce) { .wonseal { animation-name: none; opacity: 1; transform: translate(-50%, -50%) rotate(-8deg); } }
 /* 所得 arriving: the row rises in on a gold flash, each pay pops after the last. */
 .handedrow.fresh { animation: handedIn 2.6s cubic-bezier(.2, .8, .2, 1) both; border-radius: 8px; }
@@ -1083,10 +1033,6 @@ body.reading .view, body.reading .tray { display: none; }
 .titlecard p { margin: 10px 0 12px; line-height: 1.8; color: var(--dim); }
 /* A board or 论道 done for the day says so, plainly — never dead tiles. */
 .boarddone { margin: 8px 0 2px; padding: 10px 12px; border-radius: 10px; text-align: center; font-family: var(--serif, serif); letter-spacing: .08em; color: var(--dim); background: color-mix(in srgb, var(--surface) 70%, transparent); border: 1px dashed var(--faint, #bbb); }
-.kaifufold > summary { cursor: pointer; list-style: none; padding: 4px 0; }
-.kaifufold > summary::-webkit-details-marker { display: none; }
-.kaifufold > summary::after { content: ' ▸'; }
-.kaifufold[open] > summary::after { content: ' ▾'; }
 /* A card's price in 灵力 — a round badge, as on the fight's cards. */
 
 /* 闭关 (rules/seclusion.mjs): the chooser, the running card, 出关's count-up. */
@@ -1115,7 +1061,7 @@ body.reading .view, body.reading .tray { display: none; }
 @keyframes doorL { 0%, 25% { transform: none; opacity: 1; } 100% { transform: translateX(-100%); opacity: 0; } }
 @keyframes doorR { 0%, 25% { transform: none; opacity: 1; } 100% { transform: translateX(100%); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .card.emerged .gateopen { display: none; } }
-.item .tames, .gearrow .tames { color: var(--jade); }
+.item .tames { color: var(--jade); }
 .gamecard .kept { color: var(--jade); }
 .card.seclude .gcard b.cost { display: inline-grid; place-items: center; min-width: 1.35em; height: 1.35em; border-radius: 50%; font-size: 11px; background: var(--ling, #3b6ea5); color: #fff; margin-right: 2px; }
 .card.seclude .gcard .stars { color: var(--seal, #b8862b); font-size: 11px; letter-spacing: -1px; }
@@ -1128,7 +1074,6 @@ body.reading .view, body.reading .tray { display: none; }
 
 /* The prologue (prologue-v1, 2026-09-28): the name card's 男 · 女, the 生辰
    card, the people a scene brings on, and a beast's first sight. */
-.roadsrow .lbl { font-size: 12.5px; opacity: .75; margin-right: 2px; }
 .card.peoplecard { padding: 10px 12px; }
 .peoplecard .people { display: flex; gap: 12px; overflow-x: auto; }
 .peoplecard .person { margin: 0; display: flex; align-items: center; gap: 10px; min-width: 0; }
@@ -1163,9 +1108,6 @@ body.reading .view, body.reading .tray { display: none; }
    the painted picture, two to four lines of caption, the choices under it. ── */
 .card.panelcard { padding: 10px; }
 .panelcard .panel { margin: 0; }
-.panelcard .sceneplace { margin: 2px 4px 8px; font-size: 12px; letter-spacing: .14em; color: var(--dim); }
-.panelcard .scenecap { margin: 0 4px 2px; font-family: var(--serif); font-size: 16px; line-height: 1.75; letter-spacing: .04em; }
-.panelcard .scenecap p { margin: 0; }
 .card.codexwrap { padding: 0; border: 0; background: none; }
 .card.codexwrap .codexcard { margin: 0 0 8px; }
 /* On the stage the 图鉴 card shares the main slot with the scene card under it: the
@@ -1195,19 +1137,6 @@ body .card.codexwrap .codexcard:not([data-kind="人物"]) .cpic img { max-height
 .panelcard .quietnext:hover:not(:disabled) { color: var(--text); }
 .panelcard .quietnext.busy { opacity: .6; }
 .panelcard .sceneinvite { margin: 8px 4px 0; font-size: 12px; color: var(--faint); }
-
-/* ── 恩仇簿 — the ledger chip's popover ── */
-.ledgerpop { width: min(420px, 80vw); }
-.ledgerrow { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; border-top: 1px solid var(--line); }
-.ledgerrow:first-of-type { border-top: 0; }
-.ledgerkind { flex: none; min-width: 26px; height: 26px; padding: 0 5px; font-size: 12px; display: grid; place-content: center; border-radius: 6px; font-family: var(--serif); font-weight: 600; border: 1px solid var(--line); }
-.ledgerrow.chou .ledgerkind { color: var(--seal); border-color: var(--seal); background: var(--seal-soft); }
-.ledgerrow.en .ledgerkind { color: var(--ling); border-color: var(--ling); }
-.ledgerrow.nuo .ledgerkind { color: var(--text); border-style: dashed; }
-.ledgersaid { margin-top: 4px; font-family: var(--serif); line-height: 1.5; }
-.ledgerkept { font-size: 11px; padding: 0 5px; border-radius: 4px; border: 1px solid var(--line); }
-.ledgerkept.kept { color: var(--jade); border-color: var(--jade); }
-.ledgerkept.broken { color: var(--seal); border-color: var(--seal); }
 
 /* 书 — the novel's reader, a link beside 录 */
 a.readchip { text-decoration: none; display: inline-block; }
@@ -1394,8 +1323,6 @@ body.fighting .atmos { display: none; }
 .bookchip.wxchip { border-color: var(--line); color: var(--dim); }
 .wxpop { width: min(340px, 80vw); }
 .wxpop .acts { margin-top: 6px; }
-.valuecard .cityrow { display: flex; flex-direction: column; gap: 4px; margin-top: 10px; }
-.valuecard .cityrow input { font: inherit; padding: 5px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--text); max-width: 240px; }
 
 /* 息壤's five doors (doors.js): a seal and a line each, opening one after another,
    ink only — colour is for 银月's memories. Reduced motion: the last frame. */
@@ -1477,8 +1404,6 @@ body.fighting .atmos { display: none; }
 /* A tap's telling (lingjing.js reportTelling): the wait, and the book's text when Ling's does not come. */
 .panelcard .telling { margin: 8px 4px 2px; letter-spacing: .08em; animation: telling 1.6s ease-in-out infinite alternate; }
 @keyframes telling { from { opacity: .45; } to { opacity: 1; } }
-.panelcard .scenetold { margin: 10px 4px 4px; max-height: 42vh; overflow-y: auto; font-family: var(--serif); font-size: 15px; line-height: 1.8; }
-.panelcard .scenetold p { margin: 0 0 .5em; }
 
 /* 大场面 · 筑基天象 on the page (lingjing.js playPiece): a box over the whole stage, the
    picture on top, the book's line under it in DOM, 跳过 in the corner. */
@@ -1493,7 +1418,6 @@ body.fighting .atmos { display: none; }
 /* 「轻触继续」 while a beat holds (or the piece is over): a quiet line under the words, kept in its place so nothing jumps. */
 .spstage .sphint { margin: 0; font-size: 12px; letter-spacing: .2em; color: #8a7f6c; visibility: hidden; opacity: 0; transition: opacity .4s; }
 .spstage.held .sphint, .spstage.over .sphint { visibility: visible; opacity: 1; }
-.spstage .zjskip, .spstage .zjcap { display: none; } /* the page's 跳过 and line stand for the piece's own */
 @media (prefers-color-scheme: dark) {
   .spstage { background: rgba(24, 22, 19, .97); }
   .spstage .spline { color: #e9e2d2; }
@@ -1579,12 +1503,6 @@ body.fighting .atmos { display: none; }
 .sceneask { flex-basis: 100%; text-align: center; font-family: var(--serif, serif); margin-bottom: 6px; }
 
 /* ── 问签 (qian-card.js, 2026-11-02): the 签筒, the 签 and its verse inked in, the 黄历, the 签谱 ── */
-.qianwrap { position: relative; display: inline-block; }
-button.omenchip.qianchip { cursor: pointer; font: inherit; font-size: 11px; background: transparent; }
-.omenchip.qianchip.uncast { color: var(--ling); border-style: dashed; }
-/* fixed: the top bar clips what overflows it (overflow: hidden) */
-.bookpop.qianpop { position: fixed; top: 56px; left: 50%; transform: translateX(-50%); z-index: 60; width: min(520px, 92vw); max-height: calc(100vh - 80px); padding: 0; }
-.bookpop.qianpop .card { margin: 0; border: 0; }
 .card.qian .qbody { display: flex; gap: 14px; align-items: flex-start; }
 .card.qian .qside { flex: 1; min-width: 0; display: grid; gap: 8px; }
 .qiantong { flex: none; position: relative; width: 74px; height: 128px; border: 0; background: none; cursor: pointer; padding: 0; }
@@ -1607,8 +1525,6 @@ button.omenchip.qianchip { cursor: pointer; font: inherit; font-size: 11px; back
 .qstreak { letter-spacing: .02em; }
 .card.qian .qstate { margin: 2px 0 10px; font-family: var(--serif); font-size: 15px; color: var(--ling); letter-spacing: .06em; }
 .card.qian .qnote { margin: -4px 0 8px; }
-.qask .qasks { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0; }
-.qask input { width: 100%; box-sizing: border-box; font: inherit; font-size: 13px; padding: 5px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--text); }
 .qchip { display: inline-block; font-size: 12px; padding: 1px 7px; border: 1px solid var(--line); border-radius: 10px; color: var(--dim); background: var(--surface); margin: 0 4px 3px 0; }
 button.qchip { cursor: pointer; font: inherit; font-size: 12px; }
 button.qchip.on { color: var(--ling); border-color: var(--ling); background: var(--ling-soft); }
@@ -1624,7 +1540,6 @@ button.qchip.on { color: var(--ling); border-color: var(--ling); background: var
 .qline.ink { opacity: 0; filter: blur(5px); animation: qink 1.4s ease-out forwards; animation-delay: var(--d); }
 @keyframes qink { 0% { opacity: 0; filter: blur(5px); letter-spacing: .4em; } 60% { opacity: .9; filter: blur(1px); } 100% { opacity: 1; filter: none; letter-spacing: .12em; } }
 @media (prefers-reduced-motion: reduce) { .qline.ink { animation: none; opacity: 1; filter: none; } .qiantong.shaking, .qiantong.shaking .sticks i { animation: none; } }
-.qgloss { font-style: italic; margin-bottom: 4px; }
 .qbook { margin-top: 10px; }
 .qgrid { display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px; }
 .qcell { aspect-ratio: 1; border: 1px solid var(--line); border-radius: 4px; display: grid; place-content: center; text-align: center; font-size: 10px; color: var(--faint); line-height: 1.1; }
@@ -1705,5 +1620,3 @@ button.qchip.on { color: var(--ling); border-color: var(--ling); background: var
 #tray .allchip { flex: none; order: -1; align-self: center; white-space: nowrap; position: static; }
 #tray .allchip .due { margin-left: 4px; }
 .bookpop.agendapop > .cardx + .tgroup { margin-top: 0; border-top: 0; padding-top: 0; }
-/* 小游戏池 in 事: this 时辰's games under one quiet heading; on a tray card, when they change — the cooldown's chip, dashed. */
-.bookpop .poolhead { margin: 6px 0 0; font-size: 11.5px; letter-spacing: 1px; }

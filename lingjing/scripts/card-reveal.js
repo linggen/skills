@@ -13,19 +13,6 @@ import { pinClass } from './rules/pin.mjs';
    the rise cuts straight to the flight; reduced motion is a still hold that fades out on the tap. */
 export const REVEAL_MS = { rise: 520, fly: 620, gap: 140, fade: 200 };
 
-/// The timeline of one card from its start: when each beat begins. It holds until the tap (`tapped`).
-export function revealPlan({ still = false, ms = REVEAL_MS } = {}) {
-  if (still) return { rise: 0, hold: 0, flight: ms.fade, still: true };
-  return { rise: 0, hold: ms.rise, flight: ms.fly, still: false };
-}
-
-/// Where a card stands at `t` ms, tapped at `tapped` (null: not yet): the beat it is in.
-export function revealBeat(plan, t, tapped = null) {
-  if (tapped == null || t < tapped) return plan.still || t >= plan.hold ? 'hold' : 'rise';
-  if (t >= tapped + plan.flight) return 'done';
-  return plan.still ? 'hold' : 'fly';
-}
-
 const ELEMENT_WORD = {
   zh: { metal: '金', wood: '木', water: '水', fire: '火', earth: '土' },
   en: { metal: 'Metal', wood: 'Wood', water: 'Water', fire: 'Fire', earth: 'Earth' },
@@ -93,7 +80,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 
 /* One card, start to finish, on `host`. Resolves when it has landed. */
 function playOne(host, card, opts) {
-  const still = opts.still, plan = revealPlan({ still });
+  const still = opts.still;
   const veil = document.createElement('div');
   veil.className = `rv-veil${still ? ' still' : ''}`;
   veil.setAttribute('role', 'dialog');

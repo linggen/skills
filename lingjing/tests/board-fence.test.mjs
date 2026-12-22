@@ -33,7 +33,7 @@ test('the fence: over a field and not on it — a popover\'s button — is kept 
 test('the page: the fence is wired once, and a board in time waits while a popover is open', () => {
   assert.match(PAGE, /import \{ fenceBoards \} from '\.\/board-fence\.js';/);
   assert.match(PAGE, /\nfenceBoards\(\);\n/);
-  assert.match(PAGE, /const popOpen = \(\) => Boolean\(view\.bookOpen \|\| view\.gearOpen \|\| view\.shelfOpen \|\| view\.wxOpen \|\| view\.roadsOpen \|\| view\.ledgerOpen \|\| view\.luOpen \|\| view\.logOpen \|\| view\.fieldOpen\);/);
+  assert.match(PAGE, /const popOpen = \(\) => Boolean\(view\.bookOpen \|\| view\.gearOpen \|\| view\.shelfOpen \|\| view\.wxOpen \|\| view\.roadsOpen \|\| view\.luOpen \|\| view\.logOpen \|\| view\.fieldOpen\);/);
   // a popover covers the stage: the board in time is held after the draw (lingjing.js holdUnseen; tests/covered-hold.test.mjs),
   // the pure boards' clock asks the same cover, and only the holds the page took are let go (his own pause stays his)
   assert.match(PAGE, /const stageCovered = \(\) => popOpen\(\) \|\|/);

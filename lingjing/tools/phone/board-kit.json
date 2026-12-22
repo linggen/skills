@@ -120,9 +120,6 @@
     },
     "rain": {
       "module": "scripts/games/rain.js",
-      "dirs": [
-        "worlds/jiuding/art/games/rain"
-      ],
       "css": [
         "scripts/lingjing.css",
         "scripts/games/live.css"
@@ -130,7 +127,12 @@
       "files": [
         "scripts/games/kit/audio/music/whack.m4a",
         "scripts/games/kit/audio/music/whack.ogg",
-        "worlds/jiuding/games.json"
+        "worlds/jiuding/games.json",
+        "worlds/jiuding/art/games/rain/basin.webp",
+        "worlds/jiuding/art/games/rain/beam.webp",
+        "worlds/jiuding/art/games/rain/yaoyuan-basin.webp",
+        "worlds/jiuding/art/games/rain/yaoyuan-beam.webp",
+        "worlds/jiuding/art/games/rain/yaoyuan-bed.webp"
       ]
     },
     "bread": {

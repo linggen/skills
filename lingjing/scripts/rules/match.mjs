@@ -153,10 +153,3 @@ export function reroll(state, content, ctx) {
   const c = creatureOf(content, stand.cid);
   return { state: fitted, result: { ok: true, stands: stand.cid, name: pick(c?.name, state.lang), free, win: stand.win } };
 }
-
-/* What the haunt's card offers (Look's encounter `reroll`): free now, or its 体力. */
-export function rerollBrief(content, state, place, now) {
-  if (!place || !poolOf(content, place) || place.has?.creature) return null;
-  const free = !recOf(state, place, now)?.rerolled;
-  return { free, ...(free ? {} : { cost: staminaCost(content, 'reroll') }) };
-}

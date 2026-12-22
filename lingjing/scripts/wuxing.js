@@ -2,7 +2,7 @@
 // BEATS and jieyin/spellbook.js COUNTER — and 格斗 had none, only 「火灭一切」). Every game reads it from here:
 //   斗法 (battle.js: clash, dealt), the beasts' 金克木 (games/beast-skills.js), 结印 and the 塔防 that cast it
 //   (jieyin/spellbook.js COUNTER: 克 only, never 被克), 法术试炼 (jieyin/duel.js strike), 格斗 (fighter/core.js: his spells
-//   on her root, and two shots meeting), 斗法's words (fightsay.js) and the old duel (duel.js, its own ×2).
+//   on her root, and two shots meeting), 斗法's words (fightsay.js).
 //   FAMILY too: the element of each talisman and spell family (守家 · 守墙关 read it).
 // tests/wuxing-one-table.test.mjs fails on a second copy of the ring anywhere in the code.
 //

@@ -10,7 +10,7 @@ import { VERBS, look, playTo } from '../scripts/rules.mjs';
 import { almanacOf, ganzhi, monthIndexOf, pillarsOfDay } from '../scripts/rules/almanac.mjs';
 import { divine, fate, fateOf, qianOf, qianPayOf, qianSpeedOf, signOf, yiToday, isOfKind } from '../scripts/rules/fortune.mjs';
 import { paysOf } from '../scripts/rules/core.mjs';
-import { qianCardHtml, qianChipHtml } from '../scripts/qian-card.js';
+import { qianCardHtml } from '../scripts/qian-card.js';
 import { createQianPage, qianFacts } from '../scripts/qian-page.js';
 
 process.env.LINGJING_STAMINA_LIMIT = '0';
@@ -204,7 +204,6 @@ test('the card stands with 银月 away: the 签筒, then the 签诗 and the 宜�
   for (const line of l1.divination.poem) assert.ok(after.includes(line));
   assert.doesNotMatch(after, /银月在看/);
   assert.match(qianCardHtml({ look: l1, lang: 'zh', herHere: true, castFresh: true, qianHerWaiting: true }), /银月在看/); // 问签 v2: while her line is asked for
-  assert.match(qianChipHtml(l1, 'zh'), /今日 .签 · 修为 ×/);
   // The facts handed to her name the 签, the 黄历 and the game, never a birthday.
   const facts = qianFacts(l1.divination, true);
   assert.match(facts, /第\d+签/); assert.match(facts, /黄历/); assert.match(facts, /五项/); // 问签 v2: her line is life's — the card says the 修为
@@ -253,8 +252,6 @@ test('摇签 that does not go through says so on the card, and the next tap draw
   const card = qianCardHtml({ look: l0, lang: 'zh', qianNote: view.qianNote });
   assert.match(card, /还没摇 · 点签筒摇一摇/);
   assert.match(card, /这一下没成/);
-  assert.match(qianChipHtml(l0, 'zh'), /今日签 · 未摇/);
-  assert.doesNotMatch(qianChipHtml(l0, 'zh'), /求签/);
 });
 
 test('the verb is the page\'s and Ling\'s; before the gate it is shut', () => {

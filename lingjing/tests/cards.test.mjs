@@ -1,16 +1,7 @@
-// Page words that are the page's only reading of Ling's reply.
+// The page's cards, and the words on them.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { yinyueLine } from '../scripts/cards.js';
-
-test('Yinyue\'s line is read from the reply as she said it — the last one, plain — or not at all', () => {
-  const reply = '你答“明”。\n\n**银月：**它让路了。走，山脚。\n\n潮水退至海底。\n\n**银月：** 做得好，清玄。\n\n修为 +40 · 灵石 +10';
-  assert.equal(yinyueLine(reply), '做得好，清玄。');
-  assert.equal(yinyueLine('**Yinyue:** Well *done*, Qingxuan.'), 'Well done, Qingxuan.');
-  assert.equal(yinyueLine('银月察觉鼎在海底吸潮。'), null);
-  assert.equal(yinyueLine(''), null);
-});
 
 test('问签 on one card: the 签筒 waits for one tap (her asleep too), then the 签 and its verse; the 生辰 asked there once', async () => {
   const { WORDS, cardHtml } = await import('../scripts/cards.js');
@@ -30,41 +21,6 @@ test('问签 on one card: the 签筒 waits for one tap (her asleep too), then th
   assert.match(drawn, /今日修为 ×1.2 · 宜斗法（卡牌 · 降妖）修为 ×1.3/);
   // Show {card: hexagram, id} still names one of the 64.
   assert.match(cardHtml({ card: 'hexagram', id: 1 }, ctx({})), /乾/);
-});
-
-test('the fight card draws both pools, the creature\'s stance and every choice with its cost', async () => {
-  const { WORDS } = await import('../scripts/cards.js');
-  const { duelHtml } = await import('../scripts/duel-card.js');
-  const { foeOf } = await import('../scripts/duel.js');
-  const { loadWorld } = await import('../scripts/content.mjs');
-  const content = loadWorld('jiuding');
-  const kui = content.creatures.creatures.find((c) => c.id === 'kui');
-  const exit = { game: { id: 'subdue-kui' }, duel: {
-    creature: { name: '夔', root: 'water', root_name: '水' }, sword: null, charm: null,
-    foe: foeOf(kui, 'qi', 0, 'seed'),
-    arts: [],
-    kit: { roots: ['wood', 'water', 'fire', 'earth'], tier: 'qi', step: 0, arts: {} },
-  } };
-  const ctx = { lang: 'zh', words: WORDS.zh, content };
-  const open = duelHtml(exit, { status: 'open', picks: [] }, ctx);
-  // Both sides' pools, the lean, and who moves first.
-  assert.match(open, /气血/);
-  assert.match(open, /灵力/);
-  assert.match(open, /厚皮/);
-  assert.match(open, /战力/);
-  // A root of one's own, and nothing borrowed: 借势 was cut on 2026-09-18.
-  assert.match(open, /data-duel-pick="cast:fire"/);
-  assert.doesNotMatch(open, /data-duel-pick="borrow/);
-  // 物理攻击 and 辅助 are always there; a 符 the player does not hold is not.
-  assert.match(open, /data-duel-pick="strike"/);
-  assert.match(open, /data-duel-pick="assist:guard"/);
-  assert.doesNotMatch(open, /data-duel-pick="talisman"/);
-  // Idle draws no pools, only the way in.
-  const idle = duelHtml(exit, { status: 'idle', picks: [] }, ctx);
-  assert.match(idle, /data-duel-start="subdue-kui"/);
-  // In English a bare 火 says nothing: the root's name stands beside the cost.
-  const en = duelHtml(exit, { status: 'open', picks: [] }, { lang: 'en', words: WORDS.en, content });
-  assert.match(en, /data-duel-pick="cast:fire"[^>]*>火<small>Fire · 4\u00a0Force<\/small>/);
 });
 
 test('问卦 asks nothing: Divine with no question casts, and no answer asks 所问何事', async () => {

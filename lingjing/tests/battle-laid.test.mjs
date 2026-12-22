@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import { act, begin, legal, offers, view, foeStep } from '../scripts/battle.js';
+import { WORDS } from '../scripts/battle-card.js';
 import { plain } from '../scripts/fightline.js';
 
 const cards = {
@@ -69,4 +71,16 @@ test('result distinguishes spent and unspent and automated lines can lay', () =>
   const result = view(st).laidResult;
   assert.equal(result.you.spent[0].id, 'guard'); assert.equal(result.you.unspent[0].id, 'hold');
   assert.equal(result.foe.unspent[0].id, 'thunder');
+});
+
+// A code `legal` returns and WORDS.why has no line for stood on the card as it is written here (「laid-full」, 2026-12-22).
+test('every reason a move is refused has its words, in both languages', () => {
+  const src = fs.readFileSync(new URL('../scripts/battle.js', import.meta.url), 'utf8');
+  const codes = new Set();
+  for (const fn of ['skillTargetWhy', 'legal', 'stripWhy']) {
+    const at = src.search(new RegExp(`function ${fn}\\(`)), body = src.slice(at, src.indexOf('\n}', at));
+    for (const m of body.matchAll(/(?:return|[?:]) '([a-z]+(?:-[a-z]+)*)'/g)) codes.add(m[1]);
+  }
+  for (const known of ['laid-same', 'laid-full', 'pill-used', 'member-gone', 'aim-one', 'taunt', 'choose-one', 'bad-action']) assert.ok(codes.has(known), `the read of battle.js misses ${known}`);
+  for (const lang of ['zh', 'en']) assert.deepEqual([...codes].filter(c => !WORDS[lang].why[c]), [], lang);
 });

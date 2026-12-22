@@ -1,75 +1,17 @@
-// The one NPC talk component (Hanli 2026-10-28: 「可以做一个通用的和NPC对话的UI」; 「能否改成[货郎]: 客官您好 这么说话, 省掉[ling]的工具调用?」)
-// and the side session its hidden call goes to (never the story's chat). The 砍价 panel that first used them went 2026-12-14; the
-// shelf keeps its 「差 X」. What the page owns: the keeper's reply parsed as his bubbles, the hidden call, the shelf's short word.
+// The one NPC talk component (Hanli 2026-10-28: 「可以做一个通用的和NPC对话的UI」), which the 今 chats draw their list with; and the
+// shelf's 「差 X」 where the 砍价 panel stood until 2026-12-14.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
-import path from 'node:path';
-import { npcLine, npcReply, NPC_SYSTEM } from '../scripts/npc-line.js';
-import { NPC_TITLE, NPC_WITHHELD, npcAsk, sweepNpc } from '../scripts/npc-ask.js';
-import { avatarHtml, bubbleHtml, frameHtml } from '../scripts/npc-talk.js';
+import { avatarHtml, bubbleHtml } from '../scripts/npc-talk.js';
 import { cardHtml, WORDS } from '../scripts/cards.js';
 
-const ROOT = path.resolve(import.meta.dirname, '..');
-test('the keeper\'s line: a hidden line of facts, never the floor; his reply is his bubbles — no name, no narration', () => {
-  const l = npcLine({ who: '周衡', voice: '爱记账', where: '外门库房', facts: '现价 57', say: '你让了一点', first: true, lang: 'zh' });
-  assert.match(l, /^\[HIDDEN\] \[npc\] /);
-  assert.match(l, /不调用任何工具/);
-  assert.match(npcLine({ who: '周衡', facts: 'x', first: false }), /^\[HIDDEN\] \[npc\] 周衡·/);
-  // The game's language named last (`(lang <tag>)`, the engine's rule; the phone's her_talk.dart), first line and later.
-  assert.match(npcLine({ who: 'Zhou Heng', facts: 'x', first: true, lang: 'en' }), / \(lang en\)$/);
-  assert.match(npcLine({ who: 'Zhou Heng', facts: 'x', first: false, lang: 'en' }), / \(lang en\)$/);
-  assert.match(npcLine({ who: '周衡', facts: 'x', first: false }), / \(lang zh-Hans\)$/);
-  assert.deepEqual(npcReply('周衡：一分钱一分货。\n（他拨了拨算盘）\n「五十七，不能再少。」\n第三句', '周衡'), ['一分钱一分货。', '五十七，不能再少。']);
-  assert.deepEqual(npcReply('<!--x-->好吧。'), ['好吧。']);
-  assert.ok(NPC_SYSTEM.zh && NPC_SYSTEM.en);
-});
-
-test('the hidden call is a side session of its own — bound to the save, every tool withheld, removed at close; never the story\'s chat', async () => {
-  const calls = [], removed = [];
-  let rows = [];
-  const api = async () => ({
-    listSkillSessions: async () => [{ id: 'old', title: NPC_TITLE, created_at: 0 }, { id: 'story', title: 'x', created_at: 0 }],
-    removeSkillSession: async (skill, id) => { removed.push(id); },
-    fetchSessionMessages: async (skill, sid) => (sid === 'side-1' ? rows : []),
-  });
-  const post = async (url, body) => {
-    calls.push({ url, body });
-    if (url === '/api/sessions') return { ok: true, json: async () => ({ id: 'side-1' }) };
-    rows = [[{ from: 'ling', to: 'user' }, '客官，五十七。']];
-    return { ok: true, json: async () => ({ ok: true }) };
-  };
-  const talk = npcAsk({ params: { save: 'npc' }, deps: { api, post, pollMs: 1 } });
-  assert.equal(await talk.say('[HIDDEN] [npc] …'), '客官，五十七。');
-  const made = calls.find((c) => c.url === '/api/sessions').body;
-  assert.equal(made.title, NPC_TITLE);
-  assert.deepEqual(made.params, { save: 'npc' });
-  assert.deepEqual(made.withheld_tools, NPC_WITHHELD);
-  const chat = calls.filter((c) => c.url === '/api/chat');
-  assert.equal(chat.length, 1);
-  assert.equal(chat[0].body.session_id, 'side-1', 'the side session, never the story\'s');
-  await talk.close();
-  assert.ok(removed.includes('side-1') && removed.includes('old') && !removed.includes('story'), 'its own removed, an old one swept, the story kept');
-  assert.deepEqual(sweepNpc([{ id: 'a', title: NPC_TITLE, created_at: 100 }], () => {}, { nowSec: 200 }), [], 'a fresh one is not swept');
-  // Every tool Ling or 银月 has in Lingjing is withheld there.
-  const md = fs.readFileSync(path.join(ROOT, 'SKILL.md'), 'utf8');
-  const tools = [...md.matchAll(/^ {2}- name: (\w+)$/gm)].map((m) => m[1]);
-  const allowed = /allowed-tools: \[(.*)\]/.exec(md)[1].split(',').map((x) => x.trim());
-  for (const t of [...tools, ...allowed, 'AppTool']) assert.ok(NPC_WITHHELD.includes(t), t);
-  // …and the story page never resumes it as the day's chat.
-  assert.match(fs.readFileSync(path.join(ROOT, 'scripts/lingjing.js'), 'utf8'), /s\.title !== NPC_TITLE/);
-});
-
-test('the talk component: a face, a bubble, the frame with the shell\'s ✕', () => {
+test('the talk component: a face, a bubble', () => {
   // A standing portrait zooms to the head at the top (Hanli 11-03); a declared `face` frames it otherwise.
   assert.match(avatarHtml({ name: '周衡', art: 'a.webp' }), /class="g-jc-av is-pic"[^>]*background-image:url\('a\.webp'\);background-size:260% auto;background-position:50% 3%/);
   assert.match(avatarHtml({ name: '银月', art: 'f.webp', face: { zoom: 100 } }), /background-size:cover;background-position:50% 3%/);
   assert.match(avatarHtml({ name: '钱掌柜' }), /is-letter">钱</);
   assert.match(bubbleHtml({ who: 'keeper', text: '<b>' }, [{ id: 'keeper', name: '周衡' }]), /g-jc-bub">&lt;b&gt;</);
   assert.match(bubbleHtml({ who: 'me', text: '我常来' }), /is-me/);
-  const f = frameHtml({ look: 'face', title: '周衡', when: '替身草人', npc: { name: '周衡' }, tools: [{ kind: 'close', label: '关闭' }] });
-  assert.match(f, /data-talk-tool="close"[^>]*>✕</);
-  assert.match(f, /g-jc-list[\s\S]*g-jc-typing[\s\S]*g-jc-game/);
 });
 
 test('the shelf: a 买 he cannot pay says 差 X, and no 砍价 stands by it', () => {

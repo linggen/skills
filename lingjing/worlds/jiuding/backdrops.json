@@ -752,7 +752,6 @@
   "art/places/heisong-creek.webp": [{"kind": "sway", "box": [0.0, 0.04, 0.32, 0.6]}, {"kind": "sway", "box": [0.66, 0.04, 1.0, 0.6]}, {"kind": "water", "box": [0.2, 0.6, 1.0, 1.0]}],
   "art/places/heisong.webp": [{"kind": "sway", "box": [0.15, 0.04, 1.0, 0.85], "amp": 0.5}],
   "art/places/houshan.webp": [{"kind": "sway", "box": [0.45, 0.1, 0.95, 0.42], "amp": 0.7}, {"kind": "drift", "box": [0.0, 0.4, 0.55, 0.85], "amp": 0.7}],
-  "art/places/jin-night.webp": [{"kind": "sway", "box": [0.0, 0.0, 0.3, 0.72], "amp": 0.5}, {"kind": "sway", "box": [0.66, 0.0, 1.0, 0.72], "amp": 0.5}],
   "art/places/jin-night-night.webp": [{"kind": "sway", "box": [0.0, 0.0, 0.22, 0.72], "amp": 0.5}, {"kind": "sway", "box": [0.75, 0.0, 1.0, 0.72], "amp": 0.5}],
   "art/places/jin-track.webp": [{"kind": "sway", "box": [0.0, 0.33, 1.0, 0.5], "amp": 0.3}],
   "art/places/jin-ward.webp": [{"kind": "cloth", "box": [0.25, 0.0, 0.78, 0.45], "amp": 0.5}],

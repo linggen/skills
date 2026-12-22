@@ -200,7 +200,7 @@ function ensureCss(doc) {
   doc.head.appendChild(l);
 }
 const word = (o, lang) => o?.[lang] ?? o?.zh ?? '';
-/** A talisman as this level names it: its `skin` (泗水路's 弹弓 · 火把, core.js skinOf), else the talisman's own name, line and glyph. */
+/** A talisman as this level names it: its `skin` (泗水路's 弹弓 · 火把), else the talisman's own name, line and glyph. */
 export const towerName = (L, k, lang) => (L.skin?.[k]?.name ? word(L.skin[k].name, lang) : TN[lang][k]);
 const towerSay = (L, k, lang) => (L.skin?.[k]?.say ? word(L.skin[k].say, lang) : TD[lang][k]);
 const towerGlyph = (L, k) => L.skin?.[k]?.glyph ?? TOWERS[k].glyph;

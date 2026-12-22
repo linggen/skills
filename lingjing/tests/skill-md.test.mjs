@@ -35,6 +35,7 @@ export function readTools(md) {
     const at4 = /^ {4}([A-Za-z_][\w-]*):(.*)$/.exec(line);
     if (at4) {
       key = at4[1];
+      if (key === 'page_only') tool.pageOnly = at4[2].trim() === 'true';
       if (key === 'cmd') tool.cmd = at4[2].trim();
       if (key === 'endpoint') tool.endpoint = at4[2].trim();
       continue;
@@ -67,6 +68,17 @@ test("a shell tool's placeholders and its declared args are the same set", () =>
     for (const a of tool.args) if (!placed.includes(a)) problems.push(`${tool.name}: arg \`${a}\` is declared and never reaches the command`);
   }
   assert.deepEqual(problems, []);
+});
+
+/* The page's WRITERS (lingjing.js): what Ling's tools changed is read again at once, not when her turn ends. */
+test("the page's list of tools that change the save is SKILL.md's", () => {
+  const { tools } = readTools(fs.readFileSync(SKILL_MD, 'utf8'));
+  const page = fs.readFileSync(path.resolve(path.dirname(SKILL_MD), 'scripts/lingjing.js'), 'utf8');
+  const writers = [.../const WRITERS = new Set\(\[([^\]]*)\]/.exec(page)[1].matchAll(/'(\w+)'/g)].map(m => m[1]);
+  // They leave the open save as it is: Save and Forget touch the kept copies alone, RipeHerbs is a mission's own run.
+  const reads = ['Look', 'Story', 'Judge', 'Saves', 'Save', 'Forget', 'Worlds', 'Guide', 'RipeHerbs', 'Show']; // Show: onContentBlock draws its cards itself
+  const lings = tools.filter(t => !t.pageOnly).map(t => t.name); // a page_only tool is no block of Ling's: 银月's come as AppTool
+  assert.deepEqual([...writers, ...reads].sort(), [...lings, 'AppTool'].sort());
 });
 
 test('the list shape that broke the skill is caught', () => {
