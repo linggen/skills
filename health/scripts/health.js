@@ -17,7 +17,7 @@
 // conversation, never on the view — nothing here explains the page.
 
 import '/shared/chat-bridge.js'; // sets window.LinggenUI
-import { listSkillSessions } from '/shared/api.js';
+import { listSkillSessions, pickResumable } from '/shared/api.js';
 import { verb } from './bash.js';
 import { focusView } from './focus-view.js';
 import { candidatesOf, cardsOf, homeOf } from './home.js';
@@ -1086,21 +1086,9 @@ const GREETING =
 // repaint shortly after one of its tools runs keeps the two in step.
 const WRITERS = new Set(['Log', 'Focus']);
 
-/// The chat this page reopens: the newest session, if it is from today's
-/// stretch. Same rule as DJ, CFO and Shifu — a page that mounted without one
-/// made a brand-new session on every refresh and left the last conversation
-/// where nobody could see it again.
-async function recentSessionId() {
-  try {
-    const sessions = await listSkillSessions(SKILL);
-    if (!sessions.length) return null;
-    sessions.sort((a, b) => (b.created_at || 0) - (a.created_at || 0));
-    const ageHours = (Date.now() / 1000 - (sessions[0].created_at || 0)) / 3600;
-    return ageHours < 24 ? sessions[0].id : null;
-  } catch {
-    return null;
-  }
-}
+/// The chat this page reopens: the engine's one rule. A session never spoken
+/// in is not one — resumed, it would stay silent, its greeting already lost.
+const recentSessionId = async () => pickResumable(await listSkillSessions(SKILL).catch(() => []));
 
 async function mountChat() {
   let alive = false;
