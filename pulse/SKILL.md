@@ -47,8 +47,8 @@ permission:
     # the page PATCHes /api/sessions/permission on chat-session creation
     # to grant `read` on that path. User-configured, not declared here.
   warning: >-
-    Pulse writes config.json, draft session JSON, and (when track-progress
-    is wired) the per-day work manifest, all inside its own data dir. It
+    Pulse writes config.json and draft session JSON, all inside its own
+    data dir. It
     reads the user-configured workspace path (README, /doc/, source) for
     product knowledge. Bash collection (sessions, commits, memories) runs
     in the skill webpage's iframe via /api/bash, not the agent. Pulse
