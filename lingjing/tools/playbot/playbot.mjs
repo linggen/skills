@@ -12,7 +12,7 @@
 //
 // What it plays, at each size: N 降妖 fights (the 妖兽出没 haunt), a story fight (灵草谷), a 切磋 bout, and a walk
 // around a kept fight (the 储物袋, the 饭桶's feed, a road; a reload mid-fight and back), and — from 2026-12-15 — a walk of
-// 灵田 (field.mjs: icon, plant, 种子铺, water, bug round, harvest, 饭桶 pot, 狰, sell, open a patch, the 昨夜 card on a shifted clock). Moves are random among what
+// 灵田 (field.mjs: icon, plant, 种子铺, water, bugs, harvest, 饭桶 pot, 狰, sell, open a patch, the 昨夜 card on a shifted clock). Moves are random among what
 // the page offers as legal (`[data-spot].can`, then a lit target), seeded.
 //
 // Hard checks, each a finding with its screenshot (findings.json):

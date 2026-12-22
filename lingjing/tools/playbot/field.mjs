@@ -1,5 +1,5 @@
 // tools/playbot/field.mjs — the play bot's walk of 灵田 (build step 15, task YW6LKkqvYu): the field's panel played by tapping its
-// real controls on a scratch save — open it from its icon, plant, buy a seed at the 种子铺, water, run the bug round, harvest, put
+// real controls on a scratch save — open it from its icon, plant, buy a seed at the 种子铺, water, clear the bugs, harvest, put
 // herbs in the 饭桶's pot, feed the 狰, sell, open a patch, and see the 昨夜 card after a night away (the clock shifted:
 // rules `shift --days=N`). playbot.mjs calls `walkField` once a size, with its own helpers; nothing here knows how a tap is made.
 //
@@ -18,7 +18,7 @@ export const wiltIn = (text) => String(text).match(WILT)?.[0] ?? null;
 
 /* What the walk may do, by step: `c` is playbot.mjs's kit (page, shot, tap, REACH, rules, patchSave, verbs, findings, …). */
 export async function walkField(c) {
-  const { page, size, phone, name, data, sleep, shot, tap, tapAt, open, clear, rules, patchSave, verbs, played, unplayable, findings, where } = c;
+  const { page, size, name, data, sleep, shot, tap, open, clear, rules, patchSave, verbs, played, unplayable, findings, where } = c;
   const steps = [];
   const FIELD_VERBS = new Set(['lingtian', 'fantong']);
   const say = (o) => o?.say ?? o?.line ?? null;
@@ -48,7 +48,9 @@ export async function walkField(c) {
 
   /* A tap on the first live control of `sel` (a finger can reach it); false when none is there. The answer the rules gave is kept. */
   async function press(sel, step, { pick = (xs) => xs[0], soft = false } = {}) {
-    const found = await page.evaluate(c.REACH, sel);
+    // A sheet still going down, a page still drawing: asked again for a while before it is called out of reach.
+    let found = await page.evaluate(c.REACH, sel);
+    for (let k = 0; k < 10 && !found.length; k += 1) { await sleep(250); found = await page.evaluate(c.REACH, sel); }
     const one = found.length ? pick(found) : null;
     if (!one) return null;
     const asked = verbs.length;
@@ -62,9 +64,9 @@ export async function walkField(c) {
   }
   /* The page as a player reads it: nothing in it counts down, nothing in it wilted. A shot of its own, linted over the panel. */
   async function look(tag, scope = null) {
-    // The lint reads what stands on top: a sheet, the 昨夜 card or the round over the field is linted as itself — the field
+    // The lint reads what stands on top: a sheet or the 昨夜 card over the field is linted as itself — the field
     // under its veil is covered by design, never a finding.
-    scope ??= await page.evaluate(() => ['.lt-night', '.lt-sheet', '.lt-roundbox:not([hidden])'].find((q) => document.querySelector(q)?.getClientRects().length) ?? '.lt');
+    scope ??= await page.evaluate(() => ['.lt-night', '.lt-sheet'].find((q) => document.querySelector(q)?.getClientRects().length) ?? '.lt');
     const file = await shot(tag, { scope });
     const text = await page.evaluate(() => (document.querySelector('.lt-page')?.innerText ?? '').replace(/\s+/g, ' '));
     for (const [kind, hit] of [['field-countdown', countdownIn(text)], ['field-wilt', wiltIn(text)]]) {
@@ -114,6 +116,14 @@ export async function walkField(c) {
   }
   const patch = (i, step) => press(`[data-lt-patch="${i}"]`, step ?? `田 ${i}`, { soft: true });
   const act = (kind, step, opts) => press(`[data-lt-act=${kind}]`, step ?? kind, opts);
+  /* A bed that needs something: one tap does it (lingtian-page.js `pick`) — an empty one opens the seeds' sheet, the rest are the act itself.
+     Null when no finger reaches it; false when the tap did not do `what` (a verb of the rules, or `plant`: the sheet). */
+  async function bed(i, what, step) {
+    const p = await patch(i, step);
+    if (!p) return null;
+    if (what === 'plant') return page.waitForSelector('.lt-sheet [data-lt-seed], .lt-sheet [data-lt-buy]', { state: 'visible', timeout: 2500 }).then(() => true, () => false);
+    return Boolean(p.v?.verb === 'lingtian' && p.v.flags.includes(`--action=${what}`) && p.v.out?.ok !== false);
+  }
   const sheetOpen = () => page.locator('.lt-sheet').isVisible().catch(() => false);
   const closeSheet = async () => { if (await sheetOpen()) { await press('.lt-sheet [data-lt-sheet-close]', '合上单子', { soft: true }); await sleep(300); } };
   const cannot = (what, why) => unplayable.push({ where, why: `灵田 · ${what}: ${why}` });
@@ -128,9 +138,8 @@ export async function walkField(c) {
   // ── plant three (a purchase at the 种子铺 on the way: a seed of another kind), watered after
   const kinds = ['luobo', 'aicao', 'luobo'];
   for (let i = 0; i < 3; i += 1) {
-    if (!(await patch(i))) { cannot(`patch ${i}`, 'not reachable'); continue; }
-    if (i === 0) await look('field-bubble-empty');
-    if (!(await act('plant', '种'))) { cannot(`plant ${i}`, 'no 种 button in the bubble'); continue; }
+    const opened = await bed(i, 'plant');
+    if (!opened) { cannot(`patch ${i}`, opened == null ? 'not reachable' : 'a tap on the empty bed opened no seed sheet'); continue; }
     if (i === 0) {
       await look('field-plant-sheet');
       const bought = await press(`[data-lt-buy="${kinds[1]}"]`, `种子铺 · 买 ${kinds[1]}`);
@@ -142,60 +151,38 @@ export async function walkField(c) {
     if (i === 0) await look('field-planted');
   }
   for (let i = 0; i < 3; i += 1) {
-    if (!(await patch(i, `田 ${i} (浇)`))) continue;
-    if (i === 0) await look('field-bubble-water');
-    if (!(await act('water', '浇水'))) { cannot(`water ${i}`, 'no 浇水 in the bubble'); continue; }
-    if (i === 0) await look('field-watered');
+    if (!(await bed(i, 'water', `田 ${i} (浇)`))) { cannot(`water ${i}`, 'a tap on the dry bed did not water it'); continue; }
+    if (i > 0) continue;
+    await look('field-watered');
+    if (await patch(0, '田 0 (浇过了)')) { await look('field-bubble-wet'); await patch(0, '田 0 (合上)'); }
   }
   await look('field-sown');
 
-  // ── the bug round: bugs come by the clock; a record whose bugs have come is as the field's own roll after hours
+  // ── bugs: they come by the clock; a record whose bugs have come is as the field's own roll after hours. One tap clears them.
   patchSave(name, (st) => { const p = st.lingtian?.patches?.[0]; if (p?.herb) p.bug_at = p.planted_at; });
   if (await reopen()) {
     await look('field-bugs');
-    if (await patch(0, '田 0 (虫)')) {
-      await look('field-bubble-bugs');
-      if (await act('bugs', '除虫')) {
-        await page.waitForSelector('.lt-roundbox:not([hidden]) .g-rain-spot', { timeout: 6000 }).catch(() => {});
-        await shot('field-round-open', { scope: '.lt-roundbox' });
-        await press('.lt-roundbox [data-g=start], .lt-roundbox .g-btn-main', '开始', { soft: true });
-        const t0 = Date.now();
-        let mid = false;
-        // The round runs its ~30 s: a leak is tapped when it shows; the round ends by itself.
-        while (Date.now() - t0 < 45000 && !(await page.locator('.lt-rresult').isVisible().catch(() => false))) {
-          const drips = await page.evaluate(c.VISIBLE, '.lt-roundbox .g-rain-spot.is-drip');
-          if (drips.length) await tapAt(drips[0].x, drips[0].y);
-          if (!mid && Date.now() - t0 > 9000) { mid = true; await shot('field-round-play', { scope: '.lt-roundbox' }); }
-          await sleep(140);
-        }
-        if (await page.locator('.lt-rresult').isVisible().catch(() => false)) {
-          await look('field-round-done', '.lt-roundbox');
-          await press('.lt-rresult [data-lt-round-quit]', '去灵田', { soft: true });
-          steps.push({ step: '除虫 round', verb: 'lingtian bugs', ok: verbs.some((v) => v.verb === 'lingtian' && v.flags.some((f) => f.startsWith('--caught'))), say: say(verbs.filter((v) => v.verb === 'lingtian' && v.flags.some((f) => f.startsWith('--caught'))).at(-1)?.out) });
-        } else cannot('the bug round', 'the round did not end within 45 s');
-        await sleep(500);
-        await look('field-after-round');
-      } else cannot('the bug round', 'no 除虫 button on a patch whose bugs have come');
-    }
-  } else cannot('the bug round', 'the page did not come back with the field open');
+    if (await bed(0, 'bugs', '田 0 (虫)')) await look('field-bugs-cleared'); else cannot('the bugs', 'a tap on a bed whose bugs have come did not clear them');
+  } else cannot('the bugs', 'the page did not come back with the field open');
 
   // ── two days on: the herbs are ripe; the 昨夜 card meets him before any move
+  // (three 韭菜 already in the basket: the pot takes three herbs, and the harvest's are fed and sold)
+  patchSave(name, (st) => { if (st.lingtian) st.lingtian.basket = { ...st.lingtian.basket, 'jiucai:0': 3 }; });
   await shiftBy(3);
   if (await reopen()) {
     if (!(await pageShowsRipe())) cannot('the ripe field', 'after two days the page still draws fewer ripe beds than Look counts');
     if (!(await meetNight('field-night', { said: true }))) cannot('the 昨夜 card', 'two days away and no card came up on opening the field');
     await look('field-ripe');
     for (let i = 0; i < 3; i += 1) {
-      if (!(await patch(i, `田 ${i} (收)`))) continue;
-      if (i === 0) await look('field-bubble-ripe');
-      if (!(await act('harvest', '收'))) { steps.push({ step: `收 ${i}`, tapped: false, why: 'no 收 in the bubble' }); continue; }
+      if (!(await bed(i, 'harvest', `田 ${i} (收)`))) { cannot(`harvest ${i}`, 'a tap on the ripe bed did not harvest it'); continue; }
+      await page.waitForSelector('.lt-sheet', { state: 'visible', timeout: 2500 }).catch(() => {}); // a harvest opens the basket
       if (i === 0) await look('field-harvested');
       await closeSheet();
     }
     // ── the basket: pot, feed, sell
     if (await press('[data-lt-sheet=basket]', '篓')) {
       await look('field-basket');
-      // Three herbs came in: one is fed to the 狰, one sold, the last goes into the 饭桶's pot.
+      // One herb is fed to the 狰, one sold, three go into the 饭桶's pot.
       if (await press('.lt-sheet [data-lt-feed]', '喂狰')) await look('field-fed-zheng'); else cannot('feeding the 狰', 'no herb in the basket to feed');
       if (await press('.lt-sheet [data-lt-sell]', '卖')) await look('field-sold'); else cannot('selling', 'no herb in the basket to sell');
       for (let k = 0; k < 3; k += 1) if (!(await press('.lt-sheet [data-lt-topot]:not([disabled])', '入桶', { soft: true }))) break;
@@ -210,10 +197,9 @@ export async function walkField(c) {
       await look('field-bubble-sign');
       if (await act('expand', '开垄')) await look('field-expanded'); else cannot('opening a patch', 'no 开垄 in the sign\'s bubble');
     } else cannot('opening a patch', 'no locked sign on the field');
-    // ── a second night away: replant what is empty, then six days on — 银月 has eaten or tended
+    // ── a second night away: replant what is empty, then six days on — 银月 has tended it
     for (let i = 0; i < 3; i += 1) {
-      if (!(await patch(i, `田 ${i} (再种)`))) continue;
-      if (await act('plant', '种', { soft: true })) { await press('[data-lt-seed^="luobo:"]', '种 luobo', { soft: true }); await closeSheet(); }
+      if (await bed(i, 'plant', `田 ${i} (再种)`)) { await press('[data-lt-seed^="luobo:"]', '种 luobo', { soft: true }); await closeSheet(); }
     }
     await look('field-replanted');
     // ── the 灵兽袋 (design-lingchong § 11): a second beast tamed (夫诸, the save patched as a tame writes `cast`) and a 水 herb in the

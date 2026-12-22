@@ -60,8 +60,8 @@
     },
     {
       "id": "spoils-shown-control",
-      "ref": "dcab26ad",
-      "patch": "seeded/winnable-control.patch",
+      "ref": "HEAD",
+      "patch": "seeded/winnable-head.patch",
       "sizes": "430x932",
       "fights": 1,
       "flags": "--only=haunt",
@@ -69,7 +69,7 @@
       "expect": {
         "kind": "no-spoils"
       },
-      "note": "The control: the same sure win after the fix — 所得 shows, the check stays quiet."
+      "note": "The control: the same sure win on the page as it is — 所得 shows, the check stays quiet. (Pinned at the fix dcab26ad until 2026-12-21: there a spent 符 is answered by its bare id, which the check cannot read off the card.)"
     },
     {
       "id": "stone-amount-bare",
@@ -99,7 +99,7 @@
     },
     {
       "id": "hand-squeezed",
-      "ref": "94b26505",
+      "ref": "0443860c9",
       "patch": "seeded/hand-squeezed.patch",
       "sizes": "375x812",
       "fights": 1,
@@ -112,7 +112,7 @@
     },
     {
       "id": "hand-floor-control",
-      "ref": "94b26505",
+      "ref": "0443860c9",
       "sizes": "375x812",
       "fights": 1,
       "flags": "--only=haunt",
@@ -393,14 +393,15 @@
     },
     {
       "id": "field-her-twice",
-      "ref": "c711b82c2",
+      "ref": "HEAD",
       "sizes": "430x932",
       "fights": 1,
       "flags": "--only=field",
       "expect": {
         "kind": "field-her-twice"
       },
-      "note": "灵田 open: 银月's footer bubble stood over the basket sheet (half hiding a row and its 喂狰) and repeated the line the 昨夜 card held; the play of build step 15 saw it. Pinned at the commit before the fix."
+      "note": "灵田 open: 银月's footer bubble stood over the panel and repeated the line the 昨夜 card held; the play of build step 15 saw it. A patch on HEAD (was the commit before the fix): the walk plays the field as it is now, an old field it cannot.",
+      "patch": "seeded/her-twice.patch"
     },
     {
       "id": "field-her-twice-control",
