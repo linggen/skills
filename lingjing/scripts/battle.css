@@ -658,7 +658,8 @@
   /* The hand's floor: its row of cards (54–80 px × 1.75 at least, taller for long words), the lift of a held card, and the dock's foot. The field gives way first. */
   .battle { --handfloor: 170px; --dock-track: minmax(var(--handfloor), 1fr); --rmax: var(--mh); --rempty: calc(var(--mh) * .62); }
   .brank:not(:has(> .bminion:not(.empty))) > .bminion.empty { max-height: 100%; }
-  .battle .bdock { min-height: 0; display: flex; flex-direction: column; align-items: stretch; justify-content: flex-end; gap: 4px; padding-bottom: 4px; }
+  /* min-width 0: the table keeps the room's width and a long hand scrolls in its row; without it eight cards pushed 结束回合 off the screen. */
+  .battle .bdock { min-width: 0; min-height: 0; display: flex; flex-direction: column; align-items: stretch; justify-content: flex-end; gap: 4px; padding-bottom: 4px; }
   .battle .bdock > .dn-tray { display: none; }
   .battle .bdock > .bhand {
     --small-hand: 1; display: flex; flex: none; align-items: stretch; gap: 4px; min-height: 0; height: auto; padding: 10px 4px 6px;
