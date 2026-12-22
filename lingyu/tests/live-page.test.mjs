@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { PICTURES, pictureFile, isNight } from '../scripts/classroom.mjs';
 import { readdirSync } from 'node:fs';
-import { renderPane, lessonMode, LESSON_MODES } from '../scripts/screens.mjs';
+import { renderPane, lessonMode } from '../scripts/screens.mjs';
 import { TABLES, has } from '../scripts/strings.js';
 import { providerNames, cloudOf, HEARING_CLOUD, GRANT_REFUSALS, TRIAL_LIMITS } from '../scripts/live.mjs';
 import { stripComments } from '../core/test/support.mjs';
@@ -276,7 +276,6 @@ test('a typed lesson is drawn exactly as before: same screen, typed mode', () =>
 
 // ---- the locks --------------------------------------------------------------------------------------------------
 test('ONE MODE CHOICE: lessonMode alone reads a talk\'s mode; lingyu.js and screens.mjs ask it', () => {
-  assert.deepEqual(LESSON_MODES, ['typed', 'live']);
   assert.equal(lessonMode(null), 'typed');
   assert.equal(lessonMode({ mode: 'live' }), 'live');
   assert.equal(lessonMode({}), 'typed');

@@ -8,7 +8,7 @@ import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { stageGuide } from '../scripts/lesson.mjs';
-import { grantOf, GRANT_REFUSALS, TRIAL_LIMITS, refusalCode, lessonClock, LESSON_WARN_MS, instructionFor, talkSoFarText, PLACE_CHARS, SOFAR_LINES, SOFAR_CHARS, SOFAR_HEADING, talkSectionsOf, TALK_SECTIONS, PROVIDERS, providerNames, hasDialect, ratesOf, setupFrame, sessionAsk, openingFrames, START_TAG, WRAP_UP_TAG, wrapUpFrames, wrapUpAfterMs, WRAP_UP_LEAD_MS, AIM_RESULT_WORDS, HOMEWORK_STATE_WORDS, OTHER_FOCUS_KEY, textFrames, micEndFrames, nudgeFrames, meaningOf, EVENTS, USAGE_FIELDS, USAGE_SPLIT, voiceTools, changeFrames, WRITE_BOARD, START_LESSON, LESSON_OVER, NEXT_UNIT, nextUnit, lifeLines, LIFE_CHARS, canChange, BOARD_KINDS, typedFrames, toolFrames } from '../scripts/live.mjs';
+import { grantOf, GRANT_REFUSALS, TRIAL_LIMITS, refusalCode, lessonClock, LESSON_WARN_MS, instructionFor, talkSoFarText, PLACE_CHARS, SOFAR_LINES, SOFAR_CHARS, SOFAR_HEADING, talkSectionsOf, TALK_SECTIONS, PROVIDERS, providerNames, hasDialect, setupFrame, sessionAsk, openingFrames, START_TAG, WRAP_UP_TAG, wrapUpFrames, wrapUpAfterMs, WRAP_UP_LEAD_MS, AIM_RESULT_WORDS, HOMEWORK_STATE_WORDS, OTHER_FOCUS_KEY, textFrames, micEndFrames, nudgeFrames, meaningOf, EVENTS, USAGE_FIELDS, USAGE_SPLIT, voiceTools, changeFrames, WRITE_BOARD, START_LESSON, LESSON_OVER, NEXT_UNIT, nextUnit, lifeLines, LIFE_CHARS, canChange, BOARD_KINDS, typedFrames, toolFrames } from '../scripts/live.mjs';
 import { dropsSoon, DROPS_SOON_MOST, asideFrames, noteFrames, lateNote, stateText, STATE_CHARS, STATE_HEADING, TYPED_IN_CHAT } from '../scripts/live.mjs';
 import { written, clean, BOARD_LINES, BOARD_CHARS } from '../scripts/board.mjs';
 import { STAGES } from '../scripts/apply.mjs';
@@ -98,7 +98,6 @@ test('alibaba: the first frame is the whole session — text and audio, 16 kHz i
   assert.deepEqual(withBoard.session.tools, voiceTools({}).map(t => ({ type: 'function', ...t })));
   assert.equal(withBoard.session.tool_choice, 'auto');
   assert.ok(!JSON.stringify(setupFrame('google', { model: 'm', instruction: 'Teach.', tools: voiceTools({}) })).includes(WRITE_BOARD), 'a service whose tool wire is not known gets none');
-  assert.deepEqual(ratesOf('alibaba'), { mic: 16000, voice: 24000 });
   const opening = openingFrames('alibaba');
   assert.equal(opening.length, 2);
   assert.equal(opening[0].item.content[0].text, START_TAG);
@@ -112,7 +111,6 @@ test('the setup asks for the measured compression; a missing model or instructio
   assert.throws(() => setupFrame('google', { instruction: 'x' }), /model/);
   assert.throws(() => setupFrame('google', { model: 'm' }), /instruction/);
   assert.throws(() => meaningOf('nobody', {}), /no provider nobody/);
-  assert.deepEqual(ratesOf('google'), { mic: 16000, voice: 24000 });
 });
 
 // ---- providers: an open set -----------------------------------------------------------------------------------

@@ -63,6 +63,3 @@ export function retried(c) {
 /// A turn is being waited for that the page judges itself (a watchdog may call it silent): not the review's, whose
 /// time limit is phase.mjs's and lingyu.js's.
 export const watchable = c => c.busy !== null && !(c.pending && c.pending.tag && REVIEW_TAGS.includes(c.pending.tag));
-
-/// The lines the "earlier" list shows: the last `n`, oldest first.
-export const earlierLines = (c, n = 4) => c.earlier.slice(-n);

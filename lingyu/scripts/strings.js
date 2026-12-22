@@ -5,9 +5,8 @@
 // The language is read once at start (loadLanguage), before the first render: `?lang=en|zh-Hans` wins
 // (a check can see either), then LINGGEN's own setting (door.js asks the engine and hands the tag over), then the browser's. The page asks t(key, params) at render time, never at
 // import time. A value is 'text with {name}', { one, other } (picked by params.n === 1), or a function.
-// A key missing from zh-Hans shows its en text; tests/strings-parity.test.mjs holds the two together.
+// A key missing from zh-Hans shows its en text; tests/bundle.test.mjs holds the two together.
 
-export const SUPPORTED = ['en', 'zh-Hans'];
 let LANG = 'en';
 
 /// "zh", "zh-CN", "zh-Hans-CN", "zh-TW"… → "zh-Hans"; anything else → "en".

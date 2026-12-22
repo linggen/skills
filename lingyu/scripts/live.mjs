@@ -103,8 +103,6 @@ const modalityTokens = (list, modality) => {
 const google = Object.freeze({
   name: 'google',
   cloud: GEMINI,
-  micRate: 16000,
-  voiceRate: GOOGLE_VOICE_RATE,
   // What a session of this lesson needs, without the model: the instruction, both transcripts, the handle that
   // reopens the same talk, the compression. The engine carries this in the token it asks for (the service uses the
   // token's setup, not the socket's: measured), cut to what a page may ask, and fixes the model and audio itself.
@@ -204,8 +202,6 @@ const ALIBABA_VOICE = 'longanqian_v3.1';
 const alibaba = Object.freeze({
   name: 'alibaba',
   cloud: QWEN_CLOUD,
-  micRate: 16000,
-  voiceRate: ALIBABA_VOICE_RATE,
   greets: true,
   saysStart: true,
   // Spoken over, it says so late: `speech_started` 1.1 to 2.4 s after the student began, and for a short word nothing at all (measured
@@ -384,8 +380,6 @@ export const WRAP_UP_TAG = '[wrap-up]';
 export const wrapUpFrames = provider => providerNamed(provider).text(WRAP_UP_TAG);
 // Whether the provider's setup waits for the service to open its session (`greeted`) rather than for the socket.
 export const setupWaitsForGreeting = provider => providerNamed(provider).greets === true;
-// The sample rates of the provider's sound: what the microphone sends, what her voice is.
-export const ratesOf = provider => ({ mic: providerNamed(provider).micRate, voice: providerNamed(provider).voiceRate });
 
 // ---- she is cut off --------------------------------------------------------------------------------------------
 // Her voice comes much faster than it plays (a minute of it in five seconds), so the service believes everything was said; only the

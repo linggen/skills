@@ -202,7 +202,6 @@ function heardCard(model, ctx) {
 // ---- a lesson's two modes: typed and live (spoken) -----------------------------------------------------------
 // THE ONE PLACE the lesson screen's mode is chosen: the open talk's own `mode`, as the door wrote it at Begin (a typed
 // talk carries none). lingyu.js asks this too, so the screen and the buttons never disagree.
-export const LESSON_MODES = Object.freeze(['typed', 'live']);
 export const lessonMode = talk => (talk && talk.mode === 'live' ? 'live' : 'typed');
 
 // `model.live`: { offer, consent, asking, code, talk }   (lingyu.js owns it)
