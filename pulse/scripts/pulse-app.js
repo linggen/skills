@@ -19,6 +19,8 @@ import { applyPageUpdate, loadSession, getSession, setOnChange, setConfig, setOn
 import { readPulseConfig, replayRuntimeGrants, applyCompactConfig } from './pulse-api.js';
 import { normalizeMention, buildMentionBlock } from './mention-policy.js';
 import { normalizeRepoPaths, buildDigestCommand, parseDigestOutput, renderDigestBlock } from './product-digest.js';
+import { changeConfig } from './config-file.js';
+import { dayKey, dayOf, lastDays } from './day.js';
 import { applyI18n, loadLanguage, t as tr } from './strings.js';
 
 const SKILL_DIR = '$HOME/.linggen/skills/pulse';
@@ -209,11 +211,11 @@ function followerDelta(history, targetDays) {
   const cutoff = Date.now() - targetDays * 86400000;
   let base = null;
   for (const p of history) {
-    if (new Date(p.date + 'T00:00:00Z').getTime() <= cutoff) base = p;
+    if (new Date(p.date + 'T00:00:00').getTime() <= cutoff) base = p;
   }
   if (!base) base = history[0];
   const spanDays = Math.round(
-    (new Date(today.date + 'T00:00:00Z') - new Date(base.date + 'T00:00:00Z')) / 86400000,
+    (new Date(today.date + 'T00:00:00') - new Date(base.date + 'T00:00:00')) / 86400000,
   );
   if (spanDays < 1) return null;
   return { delta: today.count - base.count, spanDays };
@@ -252,7 +254,7 @@ async function snapshotAudienceMetrics() {
   try { cfg = await readPulseConfig(); } catch { return; }
   const path = `${SKILL_DIR}/state/account-health.json`;
   const health = (await readJson(path, {})) || {};
-  const today = new Date().toISOString().slice(0, 10); // YYYY-MM-DD (UTC)
+  const today = dayKey();
   let changed = false;
 
   for (const m of AUDIENCE_METRICS) {
@@ -1903,7 +1905,7 @@ let xDash = { followers: [], activity: {}, roster: [] };
 let xDashRange = 30; // hero window in days; chips switch 7/30/90
 
 function activitySum(field, days) {
-  const set = new Set(lastNDays(days));
+  const set = new Set(lastDays(days));
   let s = 0;
   for (const [d, rec] of Object.entries(xDash.activity || {})) {
     if (set.has(d)) s += (rec[field] || 0);
@@ -1916,7 +1918,7 @@ function activitySum(field, days) {
 function clampFollowers(days) {
   const h = Array.isArray(xDash.followers) ? xDash.followers : [];
   const cutoff = Date.now() - days * 86400000;
-  const within = h.filter(p => new Date(p.date + 'T00:00:00Z').getTime() >= cutoff);
+  const within = h.filter(p => new Date(p.date + 'T00:00:00').getTime() >= cutoff);
   if (within.length >= 2) return within;
   return h.slice(-Math.max(2, Math.min(h.length, 8)));
 }
@@ -1943,7 +1945,7 @@ async function bumpXActivity(field, n) {
   if (!n) return;
   let data = {};
   try { data = (await readJson(X_ACTIVITY_PATH, {})) || {}; } catch { /* fresh */ }
-  const day = todayISO();
+  const day = dayKey();
   const rec = data[day] || { drafted: 0, posted: 0 };
   rec[field] = (rec[field] || 0) + n;
   data[day] = rec;
@@ -1954,8 +1956,6 @@ async function bumpXActivity(field, n) {
   try { renderAll(); } catch (e) { /* ignore */ }
 }
 
-// Mirror the agent's x_roster body_patch into config.x.roster (authoritative,
-// so FetchXTargets + the who-to-follow exclusion can read it next run).
 // One change to config.sites.x; answers the roster as it then stands.
 async function changeXConfig(change) {
   const cfg = await changeConfig(runBash, (disk) => {
@@ -1966,6 +1966,8 @@ async function changeXConfig(change) {
   return cfg.sites.x.roster || [];
 }
 
+// Mirror the agent's x_roster body_patch into config.x.roster (authoritative,
+// so FetchXTargets + the who-to-follow exclusion can read it next run).
 // Honors the user's ignore/dismiss decisions so pruned accounts never return.
 async function persistRosterFromPatch(cards) {
   const list = (Array.isArray(cards) ? cards : [])
@@ -2055,7 +2057,7 @@ function svgGrowthHero() {
 
 // ② Cadence — drafted vs posted X replies per day, last 14 days.
 function svgCadence() {
-  const days = lastNDays(14);
+  const days = lastDays(14);
   const data = days.map(d => ({
     drafted: xDash.activity[d]?.drafted || 0,
     posted: xDash.activity[d]?.posted || 0,
@@ -2284,7 +2286,7 @@ function hnPendingDraftCount() {
 function clampKarma(days) {
   const h = Array.isArray(hnDash.karma) ? hnDash.karma : [];
   const cutoff = Date.now() - days * 86400000;
-  const within = h.filter(p => new Date(p.date + 'T00:00:00Z').getTime() >= cutoff);
+  const within = h.filter(p => new Date(p.date + 'T00:00:00').getTime() >= cutoff);
   if (within.length >= 2) return within;
   return h.slice(-Math.max(2, Math.min(h.length, 8)));
 }
@@ -2326,7 +2328,7 @@ function svgKarmaHero() {
     ` L${pts[pts.length - 1][0].toFixed(1)} ${(H - PADB).toFixed(1)} Z`;
   const perDay = {};
   for (const s of hnDash.submissions) {
-    const d = (s.created_iso || '').slice(0, 10);
+    const d = dayOf(s.created_iso);
     if (d) perDay[d] = (perDay[d] || 0) + 1;
   }
   const pmax = Math.max(1, ...kar.map(p => perDay[p.date] || 0));
@@ -2475,16 +2477,15 @@ function svgRedditHero() {
   const days = 30;
   const per = {};
   for (const c of redditDash.comments) {
-    const d = (c.created_iso || '').slice(0, 10);
+    const d = dayOf(c.created_iso);
     if (d) (per[d] = per[d] || { c: 0, p: 0 }).c++;
   }
   for (const p of redditDash.posts) {
-    const d = (p.created_iso || '').slice(0, 10);
+    const d = dayOf(p.created_iso);
     if (d) (per[d] = per[d] || { c: 0, p: 0 }).p++;
   }
   const seq = [];
-  for (let i = days - 1; i >= 0; i--) {
-    const d = new Date(Date.now() - i * 86400000).toISOString().slice(0, 10);
+  for (const d of lastDays(days)) {
     const e = per[d] || { c: 0, p: 0 };
     seq.push({ d, c: e.c, p: e.p });
   }
