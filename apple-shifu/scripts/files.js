@@ -861,6 +861,7 @@ function render() {
 const EMPTY = {
   clear: () => (clear.running ? 'Looking for what can be cleared…' : 'Nothing clearable found. Hit ↻ Scan to look again.'),
   dupe: () => {
+    if ([...ops.values()].some((op) => op.kind === 'hash')) return 'Comparing same-size files in full…';
     if (!dupesHashed) return 'Duplicates are not checked yet — pick Duplicates again to check.';
     if (dupesUnchecked) return `No duplicates among the files read · ${dupesUnchecked} same-size files not checked`;
     return 'No duplicates among the files scanned — every same-size pair differed once hashed in full.';
