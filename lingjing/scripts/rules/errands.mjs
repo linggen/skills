@@ -1,7 +1,6 @@
 // rules/errands.mjs — 差事: the errands taken and handed in, the book, the director's brief, the gear panel.
 // Part of the rules engine; rules.mjs is its one door.
 import { offLadderTier } from '../content.mjs';
-import { costOf } from '../battle.js';
 import { dayKey, fill, itemName, lockedOf, periodKey, pick, peakName, stepName, staminaMax, staminaRest, threshold, tierOf } from '../state.mjs';
 import { canPick, cardCatalog, fightDeck, gearFight, ownedCards, pickedCards, rootsOf, usable } from './cards.mjs';
 import { seedName, zhengCards, zhengRestSay } from './lingtian.mjs';

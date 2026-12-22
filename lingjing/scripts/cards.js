@@ -13,7 +13,7 @@ import { shopMarkHtml, shopsById, shopTagHtml } from './shopmark.js';
 import { fieldMarkHtml } from './lingtian.js';
 import { fightMarkHtml, fightsById } from './fightmark.js';
 import { inkLayerHtml, provinceLineHtml, pvState } from './inkmap.js';
-import { boardDoneToday, boardWaits, herAwake, onRoad, sideLineOf, sideStep, winnable, wonWayOn } from './stage.mjs';
+import { boardDoneToday, boardWaits, onRoad, sideLineOf, sideStep, winnable, wonWayOn } from './stage.mjs';
 import { dayKey, fitValue } from './state.mjs';
 import { mijingCardHtml } from './mijing.js';
 import { gongkeBits, gongkeMarksHtml } from './gongke.js';
@@ -83,7 +83,7 @@ export const WORDS = {
     valueHint: '选一个，或自己写一个。', valueOwn: '自己写一个 · 至多{n}字', valueGo: '就叫这个', valueGoAs: '就叫「{v}」',
     bornHint: '只填年月日。只在本机推算灵根：不入存档，不入对话。不填也可，石头自己会看。', bornGo: '测灵根', bornSkip: '不填 · 让石头自己看', bornBad: '这一天不在历中，再看看。',
     appearSkip: '跳过', herAsleep: '木牌 · 睡着',
-    ledgerChip: '恩仇簿', ledgerTitle: '恩仇簿', ledgerNote: '恩也记，仇也记——打得过那天，一笔一笔地还。', ledgerNone: '簿上还是空的。', ledgerKinds: { 恩: '恩', 仇: '仇', 诺: '诺', 心: '心' }, ledgerSaidTo: '你对{who}说', ledgerKept: '已践', ledgerBroken: '负诺', ledgerRepaid: '已还', readChip: '读原著', readTitle: '读这本书的原著小说',
+    readChip: '读原著', readTitle: '读这本书的原著小说',
     scrollLayer: '第{n}层 · {name}', scrollDaily: '今日功课：{what}',
     spentTrial: '免费额度用完了', spentMonthly: '额度用完了', spentDay: '今天的额度用完了，UTC 00:00 恢复。', spentHow: '订阅，或者用自己的模型，故事就接着走。', spentSubscribe: '订阅', spentOwn: '用自己的模型', spentPhone: '用自己的模型，故事就接着走。', spentClose: '稍后',
     ...PIC_WORDS.zh,
@@ -145,7 +145,7 @@ export const WORDS = {
     valueHint: 'Pick one, or write your own.', valueOwn: 'Your own · up to {n} characters', valueGo: 'Take this name', valueGoAs: 'Be called {v}',
     bornHint: 'Year, month and day only. Read on this machine for the roots — never saved, never said in the chat. Or leave it: the stone will look for itself.', bornGo: 'Test my roots', bornSkip: 'Leave it · let the stone look', bornBad: 'That day is not in the calendar — look again.',
     appearSkip: 'Skip', herAsleep: 'The tablet · asleep',
-    ledgerChip: 'Ledger', ledgerTitle: 'The ledger of debts', ledgerNote: 'Kindness written, wrongs written — paid back one by one, the day you can.', ledgerNone: 'Nothing written yet.', ledgerKinds: { 恩: 'owed', 仇: 'wronged', 诺: 'vow', 心: 'heart' }, ledgerSaidTo: 'you said to {who}', ledgerKept: 'kept', ledgerBroken: 'broken', ledgerRepaid: 'repaid', readChip: 'Read the novel', readTitle: 'Read the novel this game is told from',
+    readChip: 'Read the novel', readTitle: 'Read the novel this game is told from',
     scrollLayer: 'Layer {n} · {name}', scrollDaily: "Today's practice: {what}",
     spentTrial: 'Your free allowance is used up', spentMonthly: 'Your allowance is used up', spentDay: 'Today\'s allowance is used up — back at 00:00 UTC.', spentHow: 'Subscribe, or use your own model, and the story goes on.', spentSubscribe: 'Subscribe', spentOwn: 'Use your own model', spentPhone: 'Use your own model, and the story goes on.', spentClose: 'Later',
     ...PIC_WORDS.en,
@@ -210,14 +210,6 @@ const acts = (items) => `<div class="acts">${items.filter(Boolean).map((a) => (a
 /// her next Look (his, 2026-09-22: 只有必要的时候, 让agent说话).
 const doBtn = (label, action, id, disabled = false) =>
   `<button class="act do" data-do="${esc(action)}" data-id="${esc(id)}"${disabled ? ' disabled' : ''}>${esc(label)}</button>`;
-
-/// Her last line in a reply: `**银月：**…` / `**Yinyue:** …`, plain.
-export function yinyueLine(text) {
-  const names = [WORDS.zh.yinyue, WORDS.en.yinyue].join('|');
-  const said = [...String(text ?? '').matchAll(new RegExp(`\\*{0,2}(?:${names})\\s*[：:]\\s*\\*{0,2}\\s*(.+)`, 'g'))];
-  const line = said.at(-1)?.[1]?.replace(/[*_`]/g, '').trim();
-  return line || null;
-}
 
 /// A Chinese name with its pinyin over each character (夔 → kuí), so a rare
 /// 山海经 name can be read aloud. Without one syllable a character, the
@@ -1955,36 +1947,6 @@ const meet = (card, ctx) => codexCard(card, ctx, true);
 export const sceneGameOpen = (look) => (look?.scene?.show ?? []).some((c) => c.card === 'board' && (look.tasks ?? []).some((t) => t.id === c.id && t.status !== 'done'))
   || (look?.scene?.exits ?? []).some((e) => e.game?.kind === 'duel' && !e.won);
 const codex = (card, ctx) => codexCard(card, ctx);
-
-/// 恩仇簿 — the top bar's chip and what it opens: every kindness and every
-/// wrong the story has written down, oldest first (his, prologue-v3: the hero
-/// repays every debt once strong). Only once there is something written.
-export function ledgerChipHtml(ctx, open) {
-  const n = ctx.look?.ledger?.length ?? 0;
-  if (!n) return '';
-  const w = ctx.words;
-  return `<span class="bookwrap"><button class="bookchip ledgerchip" data-ledger aria-expanded="${open ? 'true' : 'false'}">${esc(w.ledgerChip)} ${esc(n)}</button>${open ? ledgerPopHtml(ctx) : ''}</span>`;
-}
-export function ledgerPopHtml(ctx) {
-  const w = ctx.words, rows = ctx.look?.ledger ?? [];
-  const body = rows.length ? rows.map((e) => ledgerRowHtml(w, e)).join('')
-    : `<div class="small dim">${esc(w.ledgerNone)}</div>`;
-  return `<div class="bookpop ledgerpop" role="dialog">${popX(ctx.lang)}<div class="cardtitle">${esc(w.ledgerTitle)}</div><div class="small dim">${esc(w.ledgerNote)}</div>${body}</div>`;
-}
-
-/// One entry: the kind, who and what; the player's own words when kept
-/// (「『…』 —— 你对孙二狗说 · 第三回」, 哇时刻 5), else when; a 诺 marked
-/// kept or broken once settled; an 恩 marked repaid (rules/ledger.mjs settleLine — 孙二狗's 〔两清〕).
-const LEDGER_CLASS = { 恩: 'en', 仇: 'chou', 诺: 'nuo', 心: 'nuo' };
-function ledgerRowHtml(w, e) {
-  const settled = e.kind === '诺' && e.kept != null ? ` <span class="ledgerkept ${e.kept ? 'kept' : 'broken'}">${esc(e.kept ? w.ledgerKept : w.ledgerBroken)}</span>`
-    : e.kind === '恩' && e.kept ? ` <span class="ledgerkept kept">${esc(w.ledgerRepaid)}</span>` : '';
-  const to = (w.ledgerSaidTo ?? '{who}').replace('{who}', e.name ?? '');
-  const when = e.said
-    ? `<div class="ledgersaid">『${esc(e.said)}』<span class="small dim"> —— ${esc(to)}${e.chapter ? ` · ${esc(e.chapter)}` : ''}</span></div>`
-    : e.chapter ? `<div class="small dim">${esc(e.chapter)}</div>` : '';
-  return `<div class="ledgerrow ${LEDGER_CLASS[e.kind] ?? 'chou'}"><span class="ledgerkind">${esc(w.ledgerKinds?.[e.kind] ?? e.kind)}</span><div><b>${esc(e.name)}</b> <span class="small">${esc(e.what)}</span>${settled}${when}</div></div>`;
-}
 
 /* An open book, in the chip's own ink. */
 const BOOK_ICON = '<svg class="chipicon" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 4.2C6.6 3.2 4.6 2.8 2 3v9.3c2.6-.2 4.6.2 6 1.2 1.4-1 3.4-1.4 6-1.2V3c-2.6-.2-4.6.2-6 1.2Zm0 0v9.3" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>';

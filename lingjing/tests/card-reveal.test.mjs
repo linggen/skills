@@ -1,31 +1,9 @@
-// 得牌's reveal (scripts/card-reveal.js): the timeline and the face, no DOM.
+// 得牌's reveal (scripts/card-reveal.js): the tap and the face, no DOM.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { REVEAL_MS, revealBeat, revealHtml, revealPlan } from '../scripts/card-reveal.js';
-
-test('a card rises, then holds until he taps — as its 轻点继续 says — then flies into the bag', () => {
-  const p = revealPlan();
-  assert.equal(revealBeat(p, 0), 'rise');
-  assert.equal(revealBeat(p, REVEAL_MS.rise + 10), 'hold');
-  assert.equal(revealBeat(p, 60000), 'hold', 'never off by itself (2026-10-16: it flew after 2.4 s)');
-  assert.equal(revealBeat(p, 5000 + 10, 5000), 'fly');
-  assert.equal(revealBeat(p, 5000 + REVEAL_MS.fly + 1, 5000), 'done');
-});
-
-test('a tap during the rise goes straight to the flight', () => {
-  const p = revealPlan();
-  assert.equal(revealBeat(p, 300, 200), 'fly');
-  assert.equal(revealBeat(p, 200 + REVEAL_MS.fly + 1, 200), 'done');
-});
-
-test('reduced motion: a still card held until the tap, then gone', () => {
-  const p = revealPlan({ still: true });
-  assert.equal(revealBeat(p, 10), 'hold');
-  assert.equal(revealBeat(p, 60000), 'hold');
-  assert.equal(revealBeat(p, 1000 + REVEAL_MS.fade + 1, 1000), 'done');
-});
+import { revealHtml } from '../scripts/card-reveal.js';
 
 test('the page never sets a clock on the card: only the tap (or a key) sends it on', () => {
   const src = fs.readFileSync(path.join(import.meta.dirname, '..', 'scripts', 'card-reveal.js'), 'utf8');

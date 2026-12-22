@@ -13,7 +13,6 @@ import { awayFit, dayKey, fitWorld, migrate, newState, settleStamina, STATE_VERS
 import { chooseLang, inPlay, langNow, langOfTag, stateText, writeGlobalLang } from '../scripts/rules/language.mjs';
 import { oddsOf, rollOf, VERBS, fightSetup, hpMaxOf, greet, deck, deckFor, advance, meet, tapThen, thenFor, askOf, riddleOf, divine, fate, fateOf, duel, enter, go, judge, lang, leave, look, make, move, parseArgs, quest, refine, resolve, summarize, tame, task, trade, wake, win } from '../scripts/rules.mjs';
 import { beforeChapterOne, TO_SHANMEN, TO_WAIMEN, TO_HALL, TO_VALLEY, V1_BIRTH, walk } from './prologue.mjs';
-import { starterFor } from '../scripts/rules/roots.mjs';
 import { tellOf } from '../scripts/rules/tell.mjs';
 import { chorePlay, incomeAt, sizedUnits, stoneLevel, stonesAt, tableStones, unitsPay } from '../scripts/rules/playpay.mjs';
 import { paysOf } from '../scripts/rules/core.mjs';
@@ -652,7 +651,6 @@ test('得牌: he fights only with the cards he has obtained — gained along the
   const beasts = new Set(content.creatures.creatures.map(c => c.id));
   const s = toFuzhu();
   assert.ok(!s.cards.includes('yinyue'), 'her card is not handed to him when she joins');
-  assert.equal(starterFor(content, s.traits).length, 0, 'nothing at the root test');
   for (const id of s.cards) assert.ok(content.cards.cards.find(c => c.id === id).from?.length, `${id} says where it came from`);
   const deck = look(s, content, ctx()).scene.exits.find(e => e.id === 'subdue').duel.setup.you.deck;
   assert.ok(deck.every(id => s.cards.includes(id)), 'the ten are all his');

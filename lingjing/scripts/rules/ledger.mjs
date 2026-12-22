@@ -18,7 +18,7 @@ import { dayKey, personOf, pick } from '../state.mjs';
 import { atScene, creatureOf, sceneOf } from './world.mjs';
 import { chapterLabel, huiLabel, sceneHui } from './hui.mjs';
 
-// 心 is no kind to write any more (the daily question went 2026-12-21, design.md): an old save's entries of it are still read (cards.js ledgerKinds).
+// 心 is no kind to write any more (the daily question went 2026-12-21, design.md): an old save's entries of it still stand.
 export const LEDGER_KINDS = ['恩', '仇', '诺'];
 export const QUOTE_MAX = 30;
 const WHAT_MAX = 60;

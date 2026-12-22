@@ -59,9 +59,8 @@ import { skipLingAsk } from './games/chat-ling.js';
 import { PREFETCH_TITLE, askHer as askHerLines } from './games/prefetch-ling.js';
 import { answerPage } from './sync-now.js';
 import { openSpentCard } from './spent-card.js';
-import { sound as kitSound } from './games/kit/sound.js';
 import { raiseUnease } from './unease.js';
-import { keepTogether, LU_WORDS, luChipHtml, luHtml, titleCardHtml } from './lu.js';
+import { keepTogether, luChipHtml, luHtml, titleCardHtml } from './lu.js';
 import { colourOn, freshMemory, memoryCardHtml, replayOf } from './memory.js';
 import { liveBackdrop, liveCreature } from './fx-alive.js';
 import { watchMemories } from './fx-memory.js';
@@ -351,7 +350,6 @@ const view = {
   reading: undefined, // the dialogue box (dialogue.js): the beats drawn in this scene and the one on show; undefined until read back
   logOpen: false, //   its 记录, over the box
   lookBusy: null, // a 看 chip's look in flight (rules/examine.mjs)
-  ledgerOpen: false, // the 恩仇簿 chip's popover
   wxOpen: false, wxSense: null, wxNote: null, // the weather chip's popover: the engine's sense as read, a note
   valuePick: null, valueText: '', valueNote: null, // the 名字 card: an offered name tapped, the player's own typed, a refusal
   bornDraft: '', bornError: false, // the 生辰 card: the date typed (never kept past the tap), a date refused
@@ -1570,7 +1568,7 @@ function stageNow() {
    (draw: `solo`). The rest stands again once it ends. */
 /* A popover, sheet or book open over the stage (事 · 物品 · 书 · 天气 · 去往 · 恩仇簿 · 录 · 回看): a board in time waits under
    it (Hanli, 2026-10-26: 交差 tapped over 兽潮; holdUnseen). Its taps never reach the board (board-fence.js). */
-const popOpen = () => Boolean(view.bookOpen || view.gearOpen || view.shelfOpen || view.wxOpen || view.roadsOpen || view.ledgerOpen || view.luOpen || view.logOpen || view.fieldOpen);
+const popOpen = () => Boolean(view.bookOpen || view.gearOpen || view.shelfOpen || view.wxOpen || view.roadsOpen || view.luOpen || view.logOpen || view.fieldOpen);
 /* Something over the stage: a popover, the 签's modal as it is drawn, one of the page's moments (a seal, a set piece,
    her memory, 鼎归, the doors, the map unfolding), a beast's 初见 (watchAppear) or a card's reveal (playReveals). */
 const overStage = () => Boolean(qianDrawn) || field.popUp() || momentUp() || Boolean(view.appearing) || revealing || Boolean(window.LinggenUI?.isCovered());
@@ -1717,7 +1715,7 @@ const roadsFree = () => !view.asked?.size && !look?.seclusion && !look?.director
 /// The chips in the footer, under the stage, as stage.mjs FOOTER lists them: 木牌 · 节日 · 天气 ·
 /// 书 · 事 · 物品 (Hanli, 2026-10-15: 「too much widgets」 — one chip each, none on two lines).
 /// 恩仇簿 is written no more (2026-10-03): its chip is off the footer; the
-/// ledger itself stays in the save and in Look (ledgerChipHtml, cards.js).
+/// ledger itself stays in the save and in Look (rules/look.mjs ledgerOf).
 /// A scene on another line (a 今 interlude) keeps the 书; the rest is the 古's (stage.mjs FURNITURE).
 /// In a fight only 物品 stands (and the queue's 还有 N 件); 事 comes back with the tray once the fight ends.
 const FOOT_CHIPS = {
@@ -1910,7 +1908,7 @@ async function senseCall(body = null) {
 }
 /* The footer's popovers, one open at a time: each opener shuts the rest (2026-10-15 review — 天气 then
    事 left both open, stacked on one anchor; the openers sit before the '*' catch-all, so it never ran). */
-const POPOVERS = ['bookOpen', 'roadsOpen', 'shelfOpen', 'wxOpen', 'ledgerOpen', 'gearOpen', 'fieldOpen'];
+const POPOVERS = ['bookOpen', 'roadsOpen', 'shelfOpen', 'wxOpen', 'gearOpen', 'fieldOpen'];
 const othersShut = (open) => Object.fromEntries(POPOVERS.filter((k) => k !== open).map((k) => [k, false]));
 
 async function openWx() {
@@ -3227,8 +3225,8 @@ function syncLock() {
   if (on === document.body.classList.contains('storylock')) return;
   document.body.classList.toggle('storylock', on);
   // A popover left open when the passage came on is put away with it.
-  if (on && (view.bookOpen || view.gearOpen || view.roadsOpen || view.shelfOpen || view.wxOpen || view.ledgerOpen || view.fieldOpen)) {
-    queueMicrotask(() => show({ bookOpen: false, gearOpen: false, roadsOpen: false, shelfOpen: false, wxOpen: false, ledgerOpen: false, fieldOpen: false }));
+  if (on && (view.bookOpen || view.gearOpen || view.roadsOpen || view.shelfOpen || view.wxOpen || view.fieldOpen)) {
+    queueMicrotask(() => show({ bookOpen: false, gearOpen: false, roadsOpen: false, shelfOpen: false, wxOpen: false, fieldOpen: false }));
   }
 }
 /* …and Ling's hands with it (rules/reading.mjs): the rules hear when a passage holds and when it ends,
@@ -4325,7 +4323,6 @@ const CLICKS = [
   ['[data-card-away]', (el) => { putAway(el.dataset.cardAway); return true; }],
   ['[data-card-back]', (el) => { bringBack(el.dataset.cardBack); return true; }],
   ['[data-shelf]', () => show({ shelfOpen: !view.shelfOpen, ...othersShut('shelfOpen') })],
-  ['[data-ledger]', () => show({ ledgerOpen: !view.ledgerOpen, ...othersShut('ledgerOpen') })],
   ['[data-wx]', () => run('wx:open', () => openWx())],
   ['[data-wx-set]', () => { if (skyDraft.city.trim()) run('wx:set', () => setSense({ city: skyDraft.city.trim() })); }],
   ['[data-wx-off]', (el) => run('wx:off', () => setSense({ off: el.dataset.wxOff === 'off' }))],
@@ -4334,7 +4331,6 @@ const CLICKS = [
   // controls too: 回看 opened under the 事 book left the book over the log's 合上 (the crawler, 2026-10-15).
   ['*', (el, e) => {
     if (view.bookOpen && !e.target.closest('.bookpop') && !e.target.closest('#askbar')) show({ bookOpen: false });
-    if (view.ledgerOpen && !e.target.closest('.ledgerpop')) show({ ledgerOpen: false });
     if (view.wxOpen && !e.target.closest('.wxpop') && !e.target.closest('[data-wx]')) show({ wxOpen: false });
     // A road tapped walks it, and the list closes with it.
     if (view.roadsOpen && (!e.target.closest('.roadspop') || e.target.closest('[data-go]'))) show({ roadsOpen: false });

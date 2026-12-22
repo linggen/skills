@@ -95,7 +95,6 @@ export function applyOp(n, { op, n: v }) {
   throw new Error(`unknown gate op ${op}`);
 }
 export const isGood = (gate) => gate.op === '+' || gate.op === 'x' || Boolean(gate.tier); // 夯实门 halves to rise: a good gate when the sum says so
-export const opLabel = ({ op, n }) => `${{ '+': '+', '-': '−', x: '×', '/': '÷' }[op]}${n}`;
 
 /* ── the crowd's tier and element (phase 2) ── */
 
@@ -139,9 +138,6 @@ export function hazardSpan(hz, t) {
   const half = (hz.x[1] - hz.x[0]) / 2;
   return [c - half, c + half];
 }
-
-/** Where along the road the level ends: the boss. */
-export const trackEnd = (level) => level.boss.at;
 
 /** The gates as they stand with the crowd `dist` along: a flipping pair has swapped once per `flip` px still to run. */
 export function gatesAt(it, dist) {

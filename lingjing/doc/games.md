@@ -38,7 +38,7 @@ Hanli 10-28: 「守火那个不太好玩」 · 「雪夜柴垛也不好玩」 ·
 Every story 守家 board is a build board (the 游戏厅's: where to build on a road, which piece, upgrade or save, call a
 wave early, against a mix of beasts) on its own map.
 
-- **Before 入门 there are no talismans**: a level's `skin` (core.js `skinOf`, shoulu.js `towerName`) names and paints the
+- **Before 入门 there are no talismans**: a level's `skin` (shoulu.js `towerName`) names and paints the
   talisman as the passage's own thing — the numbers stay the talisman's. Each of the three pre-入门 boards has its own
   pair, so no two read alike; none brings a 大妖 or an elite, so the 结印 dock never opens before 入门. `spotMark` puts the
   board's own glyph on a free spot (石 · 雪 · 歇), the words its own 灵石 (干柴 · 力气 · 干粮). Art: local FLUX, every seed

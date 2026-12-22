@@ -14,7 +14,7 @@ import { lint, loadContent } from '../scripts/content.mjs';
 import { fill, migrate, newState } from '../scripts/state.mjs';
 import { VERBS, duel, forLing, look, pageNames, resolve } from '../scripts/rules.mjs';
 import { wholeOf } from '../scripts/rules/parts.mjs';
-import { bornRoots, dominantFrom, mainRoot, pillarsOf, rootName, starterFor, stoneRoots, strongRoots } from '../scripts/rules/roots.mjs';
+import { bornRoots, dominantFrom, mainRoot, pillarsOf, rootName, stoneRoots, strongRoots } from '../scripts/rules/roots.mjs';
 import { TO_SHANMEN, TO_WAIMEN, TO_HALL, TO_VALLEY, V1_BIRTH, walk } from './prologue.mjs';
 import { tellOf } from '../scripts/rules/tell.mjs';
 import { portraitOf } from '../scripts/rules/codex.mjs';
@@ -81,7 +81,6 @@ test('no starter at the root test (cards.md § 4): the stone reads the roots and
   assert.deepEqual(out.state.cards, s.cards ?? [], 'the same cards after the stone as before it');
   for (const id of ['niangbing', 'yijian', 'tuna']) assert.ok(out.state.cards.includes(id), `${id}: gained on the road (00-kitchen, 射鹿, 吹鹅毛)`);
   assert.equal(content.cards.starter, undefined);
-  assert.deepEqual(starterFor(content, FIVE), [], 'the old starter is read for old saves only (state.mjs legacyCards)');
 });
 
 test('生辰 at the 入门仪式: the roots are read and the day let go — never on the save, in the result, in the log', () => {
@@ -125,7 +124,6 @@ test('不填: the stone reads five even — none leads — and the starter is th
     assert.equal(a.state.root_main, undefined);
     assert.equal(a.result.born.read, 'stone');
     assert.equal(a.result.born.roots.name, lang === 'zh' ? '五行杂灵根' : 'Mixed five-element root');
-    for (const id of starterFor(content, a.state.traits)) assert.ok(a.state.cards.includes(id), id);
     const rite = tellOf(content, a.state).tell.find(t => t.id === '00-hall/born').text;
     assert.match(rite, lang === 'zh' ? /念道：「金、木、水、火、土——五行俱全。五门俱全，杂灵根。」/ : /Metal, wood, water, fire, earth: all five elements\. All five kinds, a mixed spirit root\./);
     assert.match(rite, lang === 'zh' ? /拼成的一块抹布。\n/ : /five kinds of leftover scraps from around the house\.\n/, 'even: no colour brighter, no gap left');

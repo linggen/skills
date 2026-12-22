@@ -34,7 +34,6 @@ const held = (state, verb) => refuse('aside', pick(HELD, state.lang), { verb });
      stage card that already shows it (`card` or `card:id`), task?: the task it stands for, wait_min?: a cooldown, shut?,
      notice?: nothing to open }`. A small game is no kind here: it is the 小游戏抽屉's (rules/drawer-games.mjs), one card,
      Look's `drawer` — never a row of the tray. */
-const tasksOf = view => view?.tasks ?? [];
 const lockedIn = (view, system) => (view?.locked ?? []).includes(system);
 /* 闭关 may be entered: not in one, and not shut by a story gate — or shut with 体力 spent (rules/locks.mjs lockedVerb: no gate
    strands him at 0). */

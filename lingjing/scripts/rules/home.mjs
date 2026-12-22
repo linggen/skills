@@ -10,7 +10,7 @@
 // 「约 N 局」 is the boards' honest count: the best practice board on the open map, played again and again — a won replay
 // pays as the first (rules/playpay.mjs) — after today's undone 人间功课 is counted (it is worth ~7 boards).
 import { dayKey } from '../state.mjs';
-import { chorePlay, playGrant } from './playpay.mjs';
+import { playGrant } from './playpay.mjs';
 import { questNow, taskOf } from './errands.mjs';
 import { gamesAt } from './rotation.mjs';
 import { strengthen } from './strengthen.mjs';

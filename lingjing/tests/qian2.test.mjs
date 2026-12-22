@@ -236,7 +236,7 @@ test('the card: the full reading, no ask, no 出处 link; no 宜 row on a day wi
 
 test('placement (Hanli 11-02 「…放最下面吧…」): no top-bar chip; a modal that pops once a day; the tray until shaken; 书 shows it again', async () => {
   const src = fs.readFileSync(path.join(here, '../scripts/lingjing.js'), 'utf8');
-  assert.doesNotMatch(src, /omenChip|qianChipHtml|data-qian-chip/, 'nothing of the 签 on the top bar');
+  assert.doesNotMatch(src, /omenChip|data-qian-chip/, 'nothing of the 签 on the top bar');
   assert.match(src, /function qianAutoPop\(slots\)[\s\S]*?lingjing:qian-pop:/, 'the first open of the day pops it, once');
   assert.match(src, /const solo = [^\n]*\n[^\n]*toggle\('solo', solo\);\n(?:\s*\/\/[^\n]*\n)*\s*if \(!solo && !look\.fight\) qianAutoPop\(slots\);/, 'never over a game that is up or a fight kept open; it waits unspent');
   assert.equal(src.match(/qianAutoPop\(slots\);/g).length, 1, 'popped from one place only');

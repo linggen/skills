@@ -17,7 +17,7 @@ import { pinClass } from './rules/pin.mjs';
 import { convertedSay } from './turned.js';
 import { freshHtml, partyHtml, sealHtml } from './battle-party.js';
 import { pillTrayHtml, pouchPickHtml } from './danang.js';
-import { POWER_COST, asleep, bodyOf, boostedOf, clash, costOf, dealt, effectOf, hashOf, keywordsOf, landed, ownEffect, ownNames, pierces, scaled, shieldOf, shown, shownEffect, shownEntry, sigEffect, starsOf } from './battle.js';
+import { POWER_COST, asleep, bodyOf, boostedOf, clash, costOf, dealt, effectOf, hashOf, keywordsOf, landed, ownEffect, ownNames, pierces, scaled, shieldOf, shown, shownEffect, shownEntry, sigEffect } from './battle.js';
 
 const GLYPH = { metal: '金', wood: '木', water: '水', fire: '火', earth: '土' };
 const EL_EN = { metal: 'metal', wood: 'wood', water: 'water', fire: 'fire', earth: 'earth' };

@@ -6,7 +6,7 @@ import { climbWon } from './climb.mjs';
 import { seriesShut, seriesWon } from './series.mjs';
 import { battle, shown, shownSide } from '../battle.js';
 import { gameOf } from '../content.mjs';
-import { addStamina, boardCost, dayKey, staminaCost, lockedOf, periodKey, pick, settleStamina, seedOf } from '../state.mjs';
+import { addStamina, boardCost, dayKey, lockedOf, periodKey, pick, settleStamina, seedOf } from '../state.mjs';
 import { drop } from './arms.mjs';
 import { cardCatalog, fightPill, fightSetup, grantFrom, readOf, recordDuelOutcome, spentCharms, winCard } from './cards.mjs';
 import { POUCH_MAX } from '../battle.js';

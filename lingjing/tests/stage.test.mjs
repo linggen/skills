@@ -246,7 +246,6 @@ test('the footer (Hanli, 2026-10-05): the weather chip names where he stands, æ
   const foot = src.slice(src.indexOf('const FOOT_CHIPS = {'), src.indexOf('function festChipHtml()'));
   assert.ok(foot.length > 200, 'the footer\'s chips are drawn from one table');
   assert.match(foot, /FOOTER\.filter\(has\)\.map\(\(part\) => FOOT_CHIPS\[part\]\(slots\)\)/, 'in stage.mjs FOOTER\'s order');
-  assert.doesNotMatch(foot, /ledgerChipHtml/, 'the ledger is written no more: no chip');
   assert.match(foot, /wxChipHtml\(wxHere\(\)/);
   assert.match(src, /const wxHere = \(\) => \(look\?\.weather \? \{ \.\.\.look\.weather, where: look\.place\?\.name \?\? look\.weather\.where, is_day: dayOnStage\(\), moon: moonAt\(nowMs\(\)\) \} : null\);/); // + the stage's day and the moon, for the chip's mark and title (sky-bodies.js)
   assert.doesNotMatch(html, /<svg class="backdrop"|<circle/, 'no hill or moon drawn in code');

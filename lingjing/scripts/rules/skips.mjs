@@ -43,7 +43,6 @@ export function owePart(s, scene, id) {
 }
 /* A board over for the story — won and counted, or skipped. */
 export const boardOver = (state, id) => state.tasks?.[id]?.status === 'done';
-export const skippedBoard = (state, id) => Boolean(state.tasks?.[id]?.skipped);
 
 /* 「算了，往下走」: the scene's board (or a board offered again) left. */
 export function skipBoard(state, content, ctx, id) {

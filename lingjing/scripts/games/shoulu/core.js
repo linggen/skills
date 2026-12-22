@@ -159,10 +159,9 @@ export function eliteSpawn(row, type, multiplier) {
   if (kind === type) return { type, elite: multiplier };
   return { type: kind, elite: multiplier * BEASTS.yezhu.hp / BEASTS[kind].hp };
 }
-/** A level's `skin` (a story level before 入门 lays no talismans — 泗水路, 2026-10-28): { <tower>: { name, say, glyph, art, shot } }
+/* A level's `skin` (a story level before 入门 lays no talismans — 泗水路, 2026-10-28): { <tower>: { name, say, glyph, art, shot } }
     — the talisman's name and line on the build menu, its glyph, its painted art (`tower-<art>-<1…3>.webp`), and `shot`, how
     its sword is drawn ('stone'). The numbers stay the talisman's (TOWERS): only how it looks and is called changes. */
-export const skinOf = (L, type) => L.skin?.[type] ?? null;
 /** A row's hero: `hero` is 银月's post [x, y], or { at: [x, y], hair, who, skills, stats, throw } — `hair`: 狐毛 charges the
     story has given her (古五 on). A story level may name another hero (`who`: 'xiaoman', 守火): `skills: false` shuts Q W E R,
     `stats` lays its own numbers over HERO's, `throw` gives it stones { range, dmg, rate, speed } for what is out of reach. */

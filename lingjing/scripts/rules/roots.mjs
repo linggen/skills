@@ -11,7 +11,6 @@
 // a tie broken by a seed from the save's start. Skipped, the stone shows five
 // even colours and none leads. The 天 · 地 · 真 · 伪 names stay in traits.json
 // only for saves read under the retired rules.
-import { cardCatalog } from './cards.mjs';
 import { jdn, prng } from './fortune.mjs';
 import { hashOf } from './travel.mjs';
 
@@ -78,16 +77,3 @@ export const rootName = (content, state, lang) => {
   const el = content.traits.elements[main];
   return lang === 'en' ? `${name} · ${el.en} leads` : `${name} · ${el.zh}为主`;
 };
-
-/* The first cards a player holds (cards.json `starter`), ten at most: the
-   ones of their roots and the ones no root claims — four roots and five come
-   to the same ten (the starter's 金 cards stand last and fall off) — and,
-   fewer roots, the starter's 灵兽 of other elements to fill toward ten, since
-   a beast answers anyone who holds it (cards.mjs usable). A 功法 of a root
-   they lack never comes in. */
-export function starterFor(content, roots) {
-  const catalog = cardCatalog(content), have = new Set(roots ?? []), starter = content.cards?.starter ?? [];
-  const own = starter.filter(id => catalog[id] && (!catalog[id].element || have.has(catalog[id].element)));
-  const beasts = starter.filter(id => catalog[id]?.kind === 'minion' && !own.includes(id));
-  return [...own, ...beasts].slice(0, 10);
-}

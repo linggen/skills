@@ -83,9 +83,6 @@ button:disabled { cursor: default; }
 .xw { display: flex; align-items: center; gap: 7px; flex: 1; min-width: 140px; max-width: 320px; }
 .xw .lbl, .ls .lbl { color: var(--faint); }
 /* Today's cast beside the number it changes. */
-.omenchip { margin-left: 6px; font-size: 11px; padding: 1px 6px; border-radius: 6px; border: 1px solid var(--line); color: var(--faint); white-space: nowrap; }
-.omenchip.great, .omenchip.good { color: var(--ling); border-color: var(--ling); background: var(--ling-soft); }
-.omenchip.ill { color: var(--seal); border-color: var(--seal); background: var(--seal-soft); }
 .xw .bar { flex: 1; height: 5px; border-radius: 3px; background: var(--raised); overflow: hidden; }
 .xw .bar i { display: block; height: 100%; background: var(--ling); transition: width .6s ease; }
 /* 修为 past the full mark (2026-10-15): it keeps counting — a glowing gold run over the full bar. */
@@ -1141,19 +1138,6 @@ body .card.codexwrap .codexcard:not([data-kind="人物"]) .cpic img { max-height
 .panelcard .quietnext.busy { opacity: .6; }
 .panelcard .sceneinvite { margin: 8px 4px 0; font-size: 12px; color: var(--faint); }
 
-/* ── 恩仇簿 — the ledger chip's popover ── */
-.ledgerpop { width: min(420px, 80vw); }
-.ledgerrow { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; border-top: 1px solid var(--line); }
-.ledgerrow:first-of-type { border-top: 0; }
-.ledgerkind { flex: none; min-width: 26px; height: 26px; padding: 0 5px; font-size: 12px; display: grid; place-content: center; border-radius: 6px; font-family: var(--serif); font-weight: 600; border: 1px solid var(--line); }
-.ledgerrow.chou .ledgerkind { color: var(--seal); border-color: var(--seal); background: var(--seal-soft); }
-.ledgerrow.en .ledgerkind { color: var(--ling); border-color: var(--ling); }
-.ledgerrow.nuo .ledgerkind { color: var(--text); border-style: dashed; }
-.ledgersaid { margin-top: 4px; font-family: var(--serif); line-height: 1.5; }
-.ledgerkept { font-size: 11px; padding: 0 5px; border-radius: 4px; border: 1px solid var(--line); }
-.ledgerkept.kept { color: var(--jade); border-color: var(--jade); }
-.ledgerkept.broken { color: var(--seal); border-color: var(--seal); }
-
 /* 书 — the novel's reader, a link beside 录 */
 a.readchip { text-decoration: none; display: inline-block; }
 /* 九鼎录 · 读原著: an icon and the whole name (Hanli, 2026-10-05: 「录」「书」 alone said nothing). */
@@ -1519,8 +1503,6 @@ body.fighting .atmos { display: none; }
 .sceneask { flex-basis: 100%; text-align: center; font-family: var(--serif, serif); margin-bottom: 6px; }
 
 /* ── 问签 (qian-card.js, 2026-11-02): the 签筒, the 签 and its verse inked in, the 黄历, the 签谱 ── */
-button.omenchip.qianchip { cursor: pointer; font: inherit; font-size: 11px; background: transparent; }
-.omenchip.qianchip.uncast { color: var(--ling); border-style: dashed; }
 .card.qian .qbody { display: flex; gap: 14px; align-items: flex-start; }
 .card.qian .qside { flex: 1; min-width: 0; display: grid; gap: 8px; }
 .qiantong { flex: none; position: relative; width: 74px; height: 128px; border: 0; background: none; cursor: pointer; padding: 0; }
