@@ -120,8 +120,6 @@ export function keptRows(rows) {
 // The same, as the session record holds them: `{who, text}`.
 export const linesOf = rows => keptRows(rows).map(({ who, text }) => ({ who, text }));
 
-export const countStudentLines = rows => keptRows(rows).filter(l => l.who === 'student').length;
-
 const unquoted = text => text.trim().replace(/^(['"])(.*)\1$/, '$2').trim();
 
 // The skill a chat session is bound to, read from its `session.yaml` text: the value of a top-level

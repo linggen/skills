@@ -35,6 +35,7 @@ import { pageNames, pageThrows } from './rules/core.mjs';
 import { appendLog, trimLog } from './rules/log.mjs';
 import { carryCleared } from './rules/tongguan.mjs';
 import { clock, dataDir, freshState, withRun, shiftDays, shiftFile, homeDir, parseArgs, readQuests, SAVE_NAME, savedFile, savedFor, scratchName, skillDir, userTurn, userWords, withLock, writeAtomic } from './rules/files.mjs';
+import { publishMenu } from './rules/share.mjs';
 import { look, stageAt } from './rules/look.mjs';
 import { kaifuFit } from './rules/chores.mjs';
 import { standFit } from './rules/match.mjs';
@@ -226,6 +227,8 @@ function runLocked(verb, args, stateFile, reader) {
   const logFile = path.join(dataDir(), 'log.jsonl');
   trimLog(logFile); // an oversized log cut to its newest lines (rules/log.mjs), here under the lock; never fails the call
   const now = clock();
+  // The page's opening Look puts the game's own chore (传音) in the apps' menus first (rules/share.mjs), so this same run reads it.
+  if (verb === 'look' && !reader && args.menu) publishMenu();
   // The language is Linggen's (rules/language.mjs): the save's own `lang` is let go on read.
   const raw = fs.existsSync(stateFile) ? inPlay(migrate(JSON.parse(fs.readFileSync(stateFile, 'utf8')))) : null;
 

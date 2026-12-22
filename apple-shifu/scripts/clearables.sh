@@ -877,7 +877,7 @@ tree_read() {  # mode (look|hotspots), path
       const t = JSON.parse(text);
       const gb = (b) => (b >= 1e9 ? (b / 1e9).toFixed(1) + " GB" : b >= 1e6 ? Math.round(b / 1e6) + " MB" : Math.max(0, Math.round(b / 1e3)) + " KB");
       const short = (p) => (p === home ? "~" : p.startsWith(home + "/") ? "~/" + p.slice(home.length + 1) : p);
-      const day = (s) => (s ? new Date(s * 1000).toISOString().slice(0, 10) : "?");
+      const day = (s) => { if (!s) return "?"; const d = new Date(s * 1000), two = (n) => String(n).padStart(2, "0"); return d.getFullYear() + "-" + two(d.getMonth() + 1) + "-" + two(d.getDate()); };
       const ageMin = Math.round((Date.now() / 1000 - t.scanned_at) / 60);
       const age = ageMin < 90 ? ageMin + " min old" : ageMin < 2880 ? Math.round(ageMin / 60) + " h old" : Math.round(ageMin / 1440) + " days old";
       const started = +((read(rowsFile).match(/^S\|(\d+)/m) || [])[1] || 0);

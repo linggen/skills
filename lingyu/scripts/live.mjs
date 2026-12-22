@@ -103,8 +103,6 @@ const modalityTokens = (list, modality) => {
 const google = Object.freeze({
   name: 'google',
   cloud: GEMINI,
-  micRate: 16000,
-  voiceRate: GOOGLE_VOICE_RATE,
   // What a session of this lesson needs, without the model: the instruction, both transcripts, the handle that
   // reopens the same talk, the compression. The engine carries this in the token it asks for (the service uses the
   // token's setup, not the socket's: measured), cut to what a page may ask, and fixes the model and audio itself.
@@ -204,8 +202,6 @@ const ALIBABA_VOICE = 'longanqian_v3.1';
 const alibaba = Object.freeze({
   name: 'alibaba',
   cloud: QWEN_CLOUD,
-  micRate: 16000,
-  voiceRate: ALIBABA_VOICE_RATE,
   greets: true,
   saysStart: true,
   // Spoken over, it says so late: `speech_started` 1.1 to 2.4 s after the student began, and for a short word nothing at all (measured
@@ -384,8 +380,6 @@ export const WRAP_UP_TAG = '[wrap-up]';
 export const wrapUpFrames = provider => providerNamed(provider).text(WRAP_UP_TAG);
 // Whether the provider's setup waits for the service to open its session (`greeted`) rather than for the socket.
 export const setupWaitsForGreeting = provider => providerNamed(provider).greets === true;
-// The sample rates of the provider's sound: what the microphone sends, what her voice is.
-export const ratesOf = provider => ({ mic: providerNamed(provider).micRate, voice: providerNamed(provider).voiceRate });
 
 // ---- she is cut off --------------------------------------------------------------------------------------------
 // Her voice comes much faster than it plays (a minute of it in five seconds), so the service believes everything was said; only the
@@ -426,8 +420,19 @@ export function isListening(text) {
 }
 // WHILE A QUESTION ON THEIR SCREEN WAS ASKED ALOUD and is still open, no word is only listening: "yes", "可以", "好", "对", "okay" may be
 // their answer to it, which she answers for them (the engine's text_side answer; design-one-agent-many-models § 11.1). So the turn is
-// answered. isListening itself stays as it is: the phone, which has no text side, holds the same rule (live_wire.dart).
+// answered. isListening itself stays as it is. The phone's copy of this rule: live_talk.dart `_verdictOf`; both run alibaba.json `held`.
 export const onlyListening = (text, cardAsked) => !cardAsked && isListening(text);
+
+// ---- a line that keeps dying -----------------------------------------------------------------------------------------
+// A dropped line is made again, and each new one costs a grant. A bad network drops now and then, and its talk must go on; a service that
+// closes every line at once would be asked for ever. So a remade line that lived less than DROPS_SOON_MS is a SOON drop, and after
+// DROPS_SOON_MOST of them in a row no other is made: the voice is gone, and the student is told. THE ONE RULE, pure; the phone's copy is
+// live_wire.dart dropsSoon, and both run tests/live-frames/alibaba.json `drops`.
+//   soon     the soon drops in a row before this one
+//   livedMs  how long the line that dropped lived; null for one that was not remade (the first, or one the student asked for)
+export const DROPS_SOON_MS = 15000;
+export const DROPS_SOON_MOST = 2;
+export const dropsSoon = (soon, livedMs) => (livedMs !== null && livedMs < DROPS_SOON_MS ? soon + 1 : 0);
 
 // ---- they speak over her ----------------------------------------------------------------------------------------
 // Hanli 2026-12-15: 「我主动打断了很多次, 是因为她说太快, 我没听懂」 — when the student speaks over her, her voice stops at once. A service

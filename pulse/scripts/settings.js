@@ -1,6 +1,7 @@
-// Pulse Settings — load/save config.json + brief.md via /api/bash.
+// Pulse Settings — load/save config.json via /api/bash.
 // Same iframe pattern as pulse-app.js (ungated, no permission prompt).
 
+import { CONFIG_PATH, changeConfig, withEdits } from './config-file.js';
 import { splitList } from './list-text.js';
 import { applyI18n, loadLanguage, say, t as tr } from './strings.js';
 
@@ -37,13 +38,9 @@ function confirmDialog(message) {
 }
 
 const SKILL_DIR = '$HOME/.linggen/skills/pulse';
-const CONFIG_PATH = `${SKILL_DIR}/config.json`;
 const CONFIG_EXAMPLE = `${SKILL_DIR}/config.example.json`;
-// Legacy brief.md path — read once on first load to migrate users from
-// the file-based brief to the structured config.brief field. Never
-// written to anymore; the textarea saves directly into config.brief.
-const LEGACY_BRIEF_PATH = `${SKILL_DIR}/references/brief.md`;
-const LEGACY_BRIEF_EXAMPLE = `${SKILL_DIR}/references/brief.example.md`;
+// What an empty brief starts from, on first open and after Reset.
+const BRIEF_EXAMPLE = `${SKILL_DIR}/references/brief.example.md`;
 
 // Unified website catalog: each row is one site with a SINGLE enable
 // checkbox. Enabling a row turns on every role it supports — `source_id`
@@ -185,19 +182,12 @@ async function readFile(path, fallback = null) {
   return out;
 }
 
-async function writeFile(path, content) {
-  // Use a base64-encoded heredoc-free path so backticks/quotes in the
-  // content don't break the shell command. We pipe stdin via a here-doc
-  // marker that we know is unique.
-  const b64 = btoa(unescape(encodeURIComponent(content)));
-  const cmd = `mkdir -p "$(dirname "${path}")" && echo "${b64}" | base64 --decode > "${path}"`;
-  await runBash(cmd);
-}
-
 // ---- State ---------------------------------------------------------------
 
 let state = {
   config: { workspace_path: '', brief: '', sites: {}, targets: {} },
+  // The config as last read or saved: what differs from it is the person's edit.
+  saved: {},
 };
 
 // Dirty tracking. Save is gated on this flag so a freshly-loaded form
@@ -233,6 +223,7 @@ async function loadAll() {
     let cfgText = await readFile(CONFIG_PATH);
     if (!cfgText) cfgText = await readFile(CONFIG_EXAMPLE);
     state.config = cfgText ? JSON.parse(cfgText) : { workspace_path: '', brief: '', sites: {}, targets: {} };
+    state.saved = structuredClone(state.config);
     if (typeof state.config.workspace_path !== 'string') state.config.workspace_path = '';
     // Product repos are worked out from the workspace now; a saved list is
     // dropped on the next save rather than kept as a setting nobody can see.
@@ -244,14 +235,7 @@ async function loadAll() {
     if (!state.config.sites) state.config.sites = {};
     if (!state.config.targets) state.config.targets = {};
 
-    // One-time migration: if config.brief is empty but legacy brief.md
-    // has content, seed it. The legacy file is left untouched on disk
-    // for now (next save writes config.brief, not brief.md).
-    if (!state.config.brief.trim()) {
-      let legacy = await readFile(LEGACY_BRIEF_PATH);
-      if (legacy === null) legacy = await readFile(LEGACY_BRIEF_EXAMPLE, '');
-      if (legacy && legacy.trim()) state.config.brief = legacy;
-    }
+    if (!state.config.brief.trim()) state.config.brief = await readFile(BRIEF_EXAMPLE, '');
 
     render();
     markClean();
@@ -613,7 +597,10 @@ async function save() {
     const wsInput = document.getElementById('workspace-path');
     if (wsInput) state.config.workspace_path = wsInput.value.trim();
     state.config.mention = readMention();
-    await writeFile(CONFIG_PATH, JSON.stringify(state.config, null, 2) + '\n');
+    // Only what was edited here, onto the file as it is now: a gather may have
+    // grown the roster, or the person pruned an account, while this page was open.
+    await changeConfig(runBash, (disk) => (disk ? withEdits(disk, state.saved, state.config) : state.config));
+    state.saved = structuredClone(state.config);
     saveBtn.textContent = 'Saved ✓';
     saveBtn.classList.add('saved');
     setStatus(tr('pu.settingsSaved'), 'ok');
@@ -639,13 +626,7 @@ async function resetDefaults() {
       ? JSON.parse(exampleCfg)
       : { workspace_path: '', brief: '', sites: {}, targets: {} };
     if (typeof state.config.brief !== 'string') state.config.brief = '';
-    // If the example config doesn't carry a brief, fall back to the
-    // legacy brief.example.md content so users who reset still see
-    // something meaningful in the textarea.
-    if (!state.config.brief.trim()) {
-      const legacy = await readFile(LEGACY_BRIEF_EXAMPLE, '');
-      if (legacy && legacy.trim()) state.config.brief = legacy;
-    }
+    if (!state.config.brief.trim()) state.config.brief = await readFile(BRIEF_EXAMPLE, '');
     render();
     markDirty();
     setStatus(tr('pu.resetToDefaultsNot'), 'ok');

@@ -317,3 +317,13 @@ test('the writer files a dismissal as the newer layout, for the phone to adopt',
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
+
+// The phone reads `selected_on` as its own local day (health_home_choice.dart): a choice made in
+// the evening holds that evening, not all of the next day.
+test('a choice made in the evening is stamped with the day it is here', () => {
+  const code = `const { changeFocus } = await import(${JSON.stringify(new URL('../scripts/home.js', import.meta.url).href)});
+    const h = JSON.parse(process.argv[1]);
+    console.log(changeFocus(h, { action: 'select', id: 'hrv#line14' }, new Date('2026-12-23T01:30:00Z')).selected_on);`;
+  const on = (TZ) => spawnSync(process.execPath, ['--input-type=module', '-e', code, JSON.stringify(home())], { env: { ...process.env, TZ }, encoding: 'utf8' }).stdout.trim();
+  assert.deepEqual([on('America/New_York'), on('UTC'), on('Asia/Shanghai')], ['2026-12-22', '2026-12-23', '2026-12-23']);
+});

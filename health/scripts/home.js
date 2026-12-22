@@ -153,6 +153,11 @@ export const selectedOf = (home) => entryOf(home, home?.selected);
 const words = (subject, catalog) =>
   (catalog.find((e) => e.subject === subject)?.title || subject).toLowerCase();
 
+const pad = (n, w = 2) => String(n).padStart(w, '0');
+
+/// The local calendar day, in the same shape the phone writes.
+export const dayKey = (d) => `${pad(d.getFullYear(), 4)}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+
 /// One change, the phone's rules exactly. Throws a sentence when refused.
 export function changeFocus(home, { action, id, kind, why } = {}, now = new Date()) {
   if (validHome(home)) throw new Error('Nothing composed yet — the phone has to examine first');
@@ -160,7 +165,7 @@ export function changeFocus(home, { action, id, kind, why } = {}, now = new Date
   const out = { ...home };
   const catalog = home.catalog;
   const hidden = new Set(home.hidden);
-  const today = now.toISOString().slice(0, 10);
+  const today = dayKey(now);
   const entry = (x) => (x ? catalog.find((e) => e.id === x) : undefined);
   const current = entry(home.selected);
   const target =

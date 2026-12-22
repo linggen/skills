@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseRows, linesOf, skillOf, saveOf, speakerOf, countStudentLines, placeOf, rowsOfTalk, summariesIn } from '../scripts/transcript.mjs';
+import { parseRows, linesOf, skillOf, saveOf, speakerOf, placeOf, rowsOfTalk, summariesIn } from '../scripts/transcript.mjs';
 import { readJson } from './support.mjs';
 
 const file = readJson('./transcript-cases.json');
@@ -33,7 +33,6 @@ test('transcript: a bad input is no rows, never a throw', () => {
   for (const x of [undefined, null, 5, {}, []]) assert.deepEqual(parseRows(x), []);
   assert.equal(speakerOf(null), null);
   assert.equal(speakerOf('user'), null);
-  assert.equal(countStudentLines([{ from_id: 'user', content: 'x' }, { from_id: 'ling', content: 'y' }]), 1);
 });
 
 test('transcript: the skill of a session is read from session.yaml', () => {

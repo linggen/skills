@@ -5,9 +5,8 @@
 // The language is read once at start (loadLanguage), before the first render: `?lang=en|zh-Hans` wins
 // (a check can see either), then LINGGEN's own setting (door.js asks the engine and hands the tag over), then the browser's. The page asks t(key, params) at render time, never at
 // import time. A value is 'text with {name}', { one, other } (picked by params.n === 1), or a function.
-// A key missing from zh-Hans shows its en text; tests/strings-parity.test.mjs holds the two together.
+// A key missing from zh-Hans shows its en text; tests/bundle.test.mjs holds the two together.
 
-export const SUPPORTED = ['en', 'zh-Hans'];
 let LANG = 'en';
 
 /// "zh", "zh-CN", "zh-Hans-CN", "zh-TW"… → "zh-Hans"; anything else → "en".
@@ -141,7 +140,6 @@ const en = {
   'setup.longer': 'Longer',
   'setup.subject': 'Something of your own to talk about?',
   'setup.subject.hint': 'Your work, a meeting, a trip',
-  'setup.today': 'This lesson',
   'today.noplan': 'No plan yet.',
   'today.proposed': 'A plan is waiting for you.',
   'today.see': 'See the plan',
@@ -168,19 +166,16 @@ const en = {
   'homework.state.open': 'To do',
   'homework.state.done': 'Done',
   'homework.state.not_done': 'Not done',
-  'homework.given': 'Given {date}',
   'today.weekly': 'Look back at the week with Ling',
   'today.review': 'Weekly look-back',
   'start.language': 'I want to practise',
   'start.scene': 'Scene',
-  'start.go': 'Start talking',
   'first.hello': 'Hello, I am Ling.',
   'first.lead': 'Ten minutes of chat, then I share my view and we plan.',
   'first.about': 'About ten minutes',
   'first.hint': 'Type, or hold to speak. No score.',
   'first.start': 'Start the chat',
   'heard.title': 'What she heard',
-  'heard.pending': 'not yet',
   'fact.studied_for': 'Studied for',
   'fact.job': 'Work',
   'fact.goal': 'Goal',
@@ -460,7 +455,6 @@ const zh = {
   'setup.longer': '长一点',
   'setup.subject': '想聊自己的事？',
   'setup.subject.hint': '工作、会议、旅行',
-  'setup.today': '本课',
   'today.noplan': '还没有计划。',
   'today.proposed': '有一份计划等你决定。',
   'today.see': '看计划',
@@ -487,19 +481,16 @@ const zh = {
   'homework.state.open': '待做',
   'homework.state.done': '已完成',
   'homework.state.not_done': '没做',
-  'homework.given': '{date} 布置',
   'today.weekly': '和灵一起回顾这一周',
   'today.review': '每周回顾',
   'start.language': '我想练',
   'start.scene': '场景',
-  'start.go': '开始聊',
   'first.hello': '你好，我是灵。',
   'first.lead': '先聊十分钟。聊完我说说判断，再一起定计划。',
   'first.about': '大约十分钟',
   'first.hint': '打字或者按住说话都可以。不计分。',
   'first.start': '开始聊',
   'heard.title': '她听到的',
-  'heard.pending': '还没问到',
   'fact.studied_for': '学了多久',
   'fact.job': '工作',
   'fact.goal': '目标',

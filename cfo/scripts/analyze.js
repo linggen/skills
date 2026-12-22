@@ -68,6 +68,11 @@ const CATEGORY_RULES = [
   ['travel', ['airline', 'air canada', 'hotel', 'airbnb', 'expedia', 'booking.com', 'flight', 'westjet']],
 ];
 
+// The spend categories the app knows by itself, in the order a rule is tried;
+// 'other' is what no rule matched. The pages offer these, never a list of their
+// own (tests/categories.test.mjs); the phone's is cfoSpendCategories.
+export const CATEGORIES = [...CATEGORY_RULES.map(([cat]) => cat), 'other'];
+
 const MONTHS = { jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11 };
 
 // ── CSV parsing (RFC4180-ish: quoted fields, "" escapes, delimiter/newlines in quotes)
@@ -250,11 +255,12 @@ export function keywordRe(kw) {
   return new RegExp(`(^|[^a-z0-9])${e}([^a-z0-9]|$)`, 'i');
 }
 
-// Reserved override values that are NOT spend categories — they live in the same
-// user map (config.category_overrides) but mean "exclude from money math"
-// (transfer), "force-treat-as-income" (income) or "money put away" (savings). Handled in ledger.js, skipped
-// here so they never leak into the category breakdown.
-const RESERVED_CLASS = new Set(['transfer', 'income', 'savings']);
+// The kinds of money: rule values that are NOT spend categories. They live in the
+// same user map (config.category_overrides) but mean "exclude from money math"
+// (transfer), "force-treat-as-income" (income) or "money put away" (savings).
+// Handled in ledger.js, skipped here so they never leak into the category
+// breakdown. The one list: ledger.js, the page and Settings read it.
+export const MONEY_KINDS = new Set(['transfer', 'income', 'savings']);
 
 export function categorize(m, overrides) {
   const ml = (m || '').toLowerCase();
@@ -266,7 +272,7 @@ export function categorize(m, overrides) {
     // A rule written from a name that still carried its posting date
     // ("aug. 5 new asian food market") matches the name without it.
     for (const [kw, cat] of Object.entries(overrides)) {
-      if (kw && !RESERVED_CLASS.has(cat) && kw.length > len && ml.includes(stripDatePrefix(kw).toLowerCase())) { best = cat; len = kw.length; }
+      if (kw && !MONEY_KINDS.has(cat) && kw.length > len && ml.includes(stripDatePrefix(kw).toLowerCase())) { best = cat; len = kw.length; }
     }
     if (best != null) return best; // user-configured wins
   }

@@ -46,7 +46,7 @@
 // own End, so the after-class review starts). The clock starts at the first grant that connected and is not restarted by
 // a reconnect; it stops when the voice is gone or the talk ends. No cap named: no clock.
 // Every state and every failure is a CODE (STATES, and `code` below); the words are the page's labels.
-import { setupFrame, setupWaitsForGreeting, sessionAsk, openingFrames, micFrame, micEndFrames, nudgeFrames, cutFrames, forgetFrames, saysStart, heardOf, onlyListening, isHerEcho, voiceStart, voiceOf, voiceUnsettle, UNSETTLED_OPENING, UNSETTLED_AFTER_CHANGE, pageStopsHer, TURN_UNHEARD_MS, TURN_VERDICT_MS, cardAnsweredBy, SOUND_LATE_MS, wrapUpFrames, wrapUpAfterMs, meaningOf, hasDialect, noUsage, addUsage, grantOf, GRANT_REFUSALS, refusalCode, lessonClock, cloudOf, HEARING_CLOUD, toolFrames, typedFrames, stopFrames, changeFrames, canChange, toolsInTalk, callOutput, noteFrames, lateNote, asideFrames, stateText, QUESTION_SECTION, rowsText, languageOfCaption, AUTO_LANGUAGE, PAGE_TOOLS, NEXT_UNIT, WRITE_BOARD, START_LESSON, LESSON_OVER, PLAY_RECORDING, unplayedNote } from './live.mjs';
+import { setupFrame, setupWaitsForGreeting, sessionAsk, openingFrames, micFrame, micEndFrames, nudgeFrames, cutFrames, forgetFrames, saysStart, heardOf, onlyListening, isHerEcho, voiceStart, voiceOf, voiceUnsettle, UNSETTLED_OPENING, UNSETTLED_AFTER_CHANGE, pageStopsHer, TURN_UNHEARD_MS, TURN_VERDICT_MS, cardAnsweredBy, SOUND_LATE_MS, wrapUpFrames, wrapUpAfterMs, meaningOf, hasDialect, noUsage, addUsage, grantOf, GRANT_REFUSALS, refusalCode, lessonClock, cloudOf, HEARING_CLOUD, toolFrames, typedFrames, stopFrames, changeFrames, canChange, toolsInTalk, callOutput, noteFrames, lateNote, dropsSoon, DROPS_SOON_MOST, asideFrames, stateText, QUESTION_SECTION, rowsText, languageOfCaption, AUTO_LANGUAGE, PAGE_TOOLS, NEXT_UNIT, WRITE_BOARD, START_LESSON, LESSON_OVER, PLAY_RECORDING, unplayedNote } from './live.mjs';
 import { createSeat, OPEN_CODES } from './live-seat.mjs';
 import * as boardRules from './board.mjs';
 import * as door from './door.js';
@@ -428,6 +428,8 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
   let socket = null; // the current socket, once set up
   let ended = null; // End's reply
   let reconnects = 0;
+  let soonDrops = 0; // lines remade that died at once, in a row (live.mjs dropsSoon)
+  let remadeAt = null; // when the line that is open was remade; null: it was not
   let usage = noUsage(); // what the service counted for this talk, over every connection it took: only added to
   let terms = { maxMinutes: null }; // the newest grant's lesson terms, as live.mjs grantOf read them
   let clock = null; // the lesson's warning and end timers, once the first connection is up and the grant named a cap
@@ -1456,7 +1458,10 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
   // The service closed the socket (after a go-away, or the line dropped).
   async function dropped() {
     socket = null;
-    if (state === 'live' || state === 'paused') await comeBack(state);
+    if (state !== 'live' && state !== 'paused') return;
+    soonDrops = dropsSoon(soonDrops, remadeAt === null ? null : deps.now() - remadeAt);
+    if (soonDrops >= DROPS_SOON_MOST) goBroken('reconnect_failed');
+    else await comeBack(state);
   }
 
   // THE ONE WAY BACK, whichever was lost, the voice or the engine's talk: both are opened again (connect). With a handle the service
@@ -1492,6 +1497,7 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
     if (why === 'talk_busy') { closeVoice(); become('paused', why); return; } // she is answering in the chat: the tap again in a moment
     if (why) { goBroken(OPEN_CODES.includes(why) || GRANT_REFUSALS.includes(why) ? why : 'reconnect_failed'); return; }
     reconnects++;
+    remadeAt = deps.now();
     nowOpen(to, pausedBy);
   }
   async function oneTry() {
@@ -1824,6 +1830,8 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
       return view();
     }
     await comeBack('live');
+    soonDrops = 0;
+    remadeAt = null; // asked for by the student: counted anew
     if (state === 'live') {
       startClock();
       if (part !== 'free_talk') startWrapUp({ goesOn: true });

@@ -9,7 +9,7 @@
 // (lyrics-backfill.js).
 
 import '/shared/chat-bridge.js'; // sets window.LinggenUI
-import { listSkillSessions } from '/shared/api.js';
+import { listSkillSessions, pickResumable } from '/shared/api.js';
 import { noteQuest, runAction as action } from './bash.js';
 import { loadConfig, loadLibrary } from './library.js';
 import { backfillLyrics } from './lyrics-backfill.js';
@@ -210,15 +210,9 @@ function openSettings() {
 }
 
 // ── chat (agent) ─────────────────────────────────────────────────────────────
-async function recentSessionId() {
-  try {
-    const sessions = await listSkillSessions(SKILL);
-    if (!sessions.length) return null;
-    sessions.sort((a, b) => (b.created_at || 0) - (a.created_at || 0));
-    const ageHours = (Date.now() / 1000 - (sessions[0].created_at || 0)) / 3600;
-    return ageHours < 24 ? sessions[0].id : null;
-  } catch { return null; }
-}
+/** The chat to pick up: the engine's one rule. A session never spoken in is not
+    one — resumed, it would stay silent, its greeting already lost. */
+const recentSessionId = async () => pickResumable(await listSkillSessions(SKILL).catch(() => []));
 
 const GREETING_TRIGGER =
   'The user just opened the DJ app (this message is hidden from them). Greet them now, following the "0. Greeting" section of your instructions.';

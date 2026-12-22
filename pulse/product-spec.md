@@ -62,7 +62,6 @@ The page reflects **today's pulse** — one persistent state per day, updated by
     brief.example.md                 # ships defaults; seeds config.brief on first install (brief itself is the voice anchor)
   data/
     YYYY-MM-DD/<run-id>.json         # one file per run; populated sections only
-    manifest-YYYY-MM-DD.json         # collect.sh output (when track-progress is wired)
   state/
     posted.json                      # threads the user posted to (reply tracking)
     watchlist-cache.json             # last-extracted watchlist; diff against brief hash
@@ -71,7 +70,7 @@ The page reflects **today's pulse** — one persistent state per day, updated by
     settings.html                    # Settings UI (loaded as in-page modal iframe)
     pulse-app.js                     # Pulse page app logic
     settings.js                      # Settings app logic
-    collect.sh                       # local-signal collector (sessions, commits, memory)
+    gather-local.sh                  # local-signal collector (sessions, commits, memory)
     sites/                           # site adapters — registered as skill tools
       hackernews.sh
       reddit.sh

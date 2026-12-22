@@ -65,12 +65,6 @@ body {
   font-weight: 700;
 }
 
-.header-actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
 .btn {
   padding: 6px 16px;
   border: none;
@@ -80,33 +74,6 @@ body {
   font-weight: 600;
   transition: all 0.15s;
 }
-
-.btn-sm { padding: 5px 12px; font-size: 12px; }
-
-.btn-primary {
-  background: var(--accent);
-  color: white;
-}
-.btn-primary:hover { background: var(--accent-hover); }
-.btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
-
-.btn-secondary {
-  background: var(--bg-card);
-  color: var(--text);
-  border: 1px solid var(--border);
-}
-.btn-secondary:hover { background: var(--bg-hover); }
-
-.btn-back {
-  background: none;
-  border: none;
-  color: var(--text-muted);
-  cursor: pointer;
-  font-size: 13px;
-  padding: 4px 8px;
-  border-radius: 4px;
-}
-.btn-back:hover { color: var(--text); background: var(--bg-hover); }
 
 select {
   padding: 6px 10px;

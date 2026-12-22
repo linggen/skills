@@ -1,6 +1,8 @@
 // Health score — weighted composite 0-100.
 // Stored as history in localStorage for trend tracking.
 
+import { localDay } from './shifu-io.js';
+
 const HISTORY_KEY = 'apple-shifu:score-history';
 const MAX_HISTORY = 30;
 
@@ -76,7 +78,7 @@ export function saveScoreHistory(score, diskFreeGb) {
   try {
     const history = getScoreHistory();
     history.push({
-      date: new Date().toISOString().slice(0, 10),
+      date: localDay(),
       score,
       disk_free_gb: diskFreeGb,
     });
@@ -93,61 +95,4 @@ export function getScoreHistory() {
   } catch {
     return [];
   }
-}
-
-/** Get last score (or null). */
-export function getLastScore() {
-  const history = getScoreHistory();
-  return history.length > 0 ? history[history.length - 1] : null;
-}
-
-/**
- * Estimate days until disk is full based on score history.
- * Returns null if not enough data or disk isn't growing.
- */
-export function estimateDiskFillRate() {
-  const history = getScoreHistory().filter(h => h.disk_free_gb != null);
-  if (history.length < 2) return null;
-
-  const recent = history[history.length - 1];
-  const older = history[history.length - 2];
-
-  // Calculate GB consumed per day between last two scans
-  const daysBetween = Math.max(1, (new Date(recent.date) - new Date(older.date)) / 86400000);
-  const gbConsumed = (older.disk_free_gb || 0) - (recent.disk_free_gb || 0);
-
-  if (gbConsumed <= 0) return null; // disk isn't growing
-
-  const gbPerDay = gbConsumed / daysBetween;
-  const daysUntilFull = Math.round((recent.disk_free_gb || 0) / gbPerDay);
-
-  return {
-    gbPerDay: +gbPerDay.toFixed(2),
-    daysUntilFull,
-    currentFreeGb: recent.disk_free_gb,
-  };
-}
-
-/**
- * Estimate battery remaining lifespan based on cycle count.
- * Apple rates batteries at ~1000 cycles to 80% health.
- */
-export function estimateBatteryLife(cycleCount, healthPct) {
-  if (!cycleCount || !healthPct) return null;
-
-  const maxCycles = 1000; // Apple's rated cycle count
-  const remainingCycles = Math.max(0, maxCycles - cycleCount);
-  const healthTrend = healthPct < 80 ? 'past-rated' : healthPct < 85 ? 'declining' : 'healthy';
-
-  return {
-    cycleCount,
-    healthPct,
-    remainingCycles,
-    healthTrend,
-    recommendation: healthTrend === 'past-rated'
-      ? 'Battery is past its rated lifespan. Consider replacement or plan for an upgrade.'
-      : healthTrend === 'declining'
-        ? 'Battery is entering decline zone. Monitor closely over the next few months.'
-        : 'Battery health is good.',
-  };
 }

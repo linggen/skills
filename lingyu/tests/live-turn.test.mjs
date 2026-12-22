@@ -26,6 +26,8 @@ async function talking() {
       if (f.type !== 'conversation.item.create') return f.type;
       if (f.item.type === 'function_call_output') return 'answer ' + f.item.call_id;
       const text = f.item.content[0].text;
+      const card = /\((card-\w+)\)/.exec(text); // a card of her text side's, told to her to ask
+      if (card) return 'card ' + card[1];
       return (text.startsWith(CUT_TAG) ? 'told' : 'text ' + text) + (f.previous_item_id ? ' after ' + f.previous_item_id : '');
     });
     seen = socket.sent.length;
@@ -593,6 +595,9 @@ async function step(t, [what, ...a]) {
     case 'took_back': return t.say({ type: 'input_audio_buffer.speech_stopped', audio_end_ms: 1, reason: 'turn_invalid' });
     case 'caption': return t.caption(a[0]);
     case 'at': return t.room.at(a[0]);
+    case 'calls': return t.say({ type: 'response.function_call_arguments.done', call_id: a[0], name: a[1], arguments: JSON.stringify(a[2]) });
+    case 'card': t.room.talks.tells([{ id: a[0], section: 'question', weight: 'tell', text: a[1] }]); return tick();
+    case 'card_closed': t.room.talks.closesCard(a[0]); return tick();
     case 'end': return t.talk.end();
     case 'speaking': return assert.equal(t.talk.view().speaking, a[0], why);
     case 'sent': return assert.deepEqual(t.sent(), a[0], why);

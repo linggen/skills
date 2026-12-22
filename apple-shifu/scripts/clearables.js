@@ -187,10 +187,6 @@ export function methodOf(rule) {
   return ['tool', 'purge', 'trash', 'report'].includes(m) ? m : 'report';
 }
 
-export function removable(rule) {
-  return methodOf(rule) !== 'report';
-}
-
 function projectOf(rule, row) {
   if (rule.find?.outputs?.includes('.')) return row.path;
   return row.path.replace(/\/[^/]+$/, '');

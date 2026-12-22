@@ -1,7 +1,6 @@
 // strings.js — the Health page's words, in the one language the person set
 // (Settings → Language). CFO's shape: read once at start, words at render.
 
-export const SUPPORTED = ['en', 'zh-Hans'];
 let LANG = 'en';
 
 /// "zh", "zh-CN", "zh-Hans-CN", "zh-TW"… → "zh-Hans"; anything else → "en".
@@ -19,9 +18,6 @@ export function setLanguage(tag) {
   if (typeof document !== 'undefined') document.documentElement.lang = LANG;
   return LANG;
 }
-
-/// The Intl locale for dates and numbers in the active language.
-export const intlLocale = () => (LANG === 'zh-Hans' ? 'zh-CN' : 'en-US');
 
 /// Read the setting once: the engine's effective value, else the browser's.
 export async function loadLanguage() {
@@ -51,11 +47,6 @@ export function t(key, params) {
   if (v === undefined) return key;
   return render(v, params);
 }
-
-export const has = (key) => key in TABLES.en;
-/// A built-in category in the active language; a category the person or Ling
-/// made up stays exactly as written (it is their vocabulary, stored content).
-export const catLabel = (c) => (c && has(`cat.${c}`) ? t(`cat.${c}`) : c);
 
 /// Static chrome in the HTML: data-i18n (text), data-i18n-title,
 /// data-i18n-placeholder, data-i18n-html (trusted markup from this table).

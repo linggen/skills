@@ -470,7 +470,17 @@ makes those two numbers disagree about the very same file.
 **Unmeasured piles show `…`, not `0`.** A scan fills the piles one at a time;
 a chip reading "0 Caches" before anything looked would claim the pile is
 empty. The same rule already applied to Duplicates, which stay unhashed until
-the chip is opened.
+the chip is opened, and stay "not checked" when the hashing did not finish.
+
+**One shell client, and a failed command is a failure.** Every tab runs its
+commands through `bash()` in `shifu-io.js`, which tells the engine how long the
+command may take; empty output from a command that failed is never read as
+"nothing there" (`tests/shell.test.mjs`).
+
+**The backup ledger never names a file on its way to the Trash.** Media's
+removals take a batch's `archive.jsonl` and `mac-index.jsonl` rows out before
+its files move, and put back the rows of any that stayed. A run stopped half
+way can only claim too few backups (`tests/test_media_trash.py`).
 
 **Under 📱 the tab is honest about being empty**: every verb is blocked with
 the reason, and the panel says phone files need the Files section in Linggen
@@ -705,8 +715,8 @@ root this time rather than by hand:
 - **Migration rewrites absolute paths.** `removals.jsonl` held 193 paths into
   the old directory; a move alone leaves restore and purge dangling.
   `rewrite_slug_paths` fixes the text state files and skips binaries.
-- **Browser state carries too** — `api.js` migrates the `mac-shifu:*`
-  localStorage keys, so score history survives.
+- **Browser state carried too** — the page moved its `mac-shifu:*`
+  localStorage keys until 2026-12, when that step was removed.
 
 Verified on the live install: 1,962 removal rows and 2,972 archive rows
 intact, all 193 rewritten trash paths resolve on disk, 2,729 thumbnails and

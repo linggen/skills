@@ -189,19 +189,6 @@ export function accountHints(id, acc, importLog) {
   return [acc && acc.label ? acc.label : '', ...files].join('\n');
 }
 
-/// Each row's currency = its account's. Returns a NEW array (rows that
-/// changed are copies) and how many changed. Ids are never touched.
-export function rowsWithCurrency(rows, accountsById, home) {
-  let changed = 0;
-  const out = (rows || []).map((r) => {
-    const want = accountCurrency((accountsById || {})[r.account], home).currency;
-    if (!want || r.currency === want) return r;
-    changed++;
-    return { ...r, currency: want };
-  });
-  return { rows: out, changed };
-}
-
 /// One ledger year file (JSONL) with every row carrying its account's
 /// currency. null when nothing changes — the migration's idempotence: a
 /// second run writes nothing. Unparseable lines are kept byte for byte.
