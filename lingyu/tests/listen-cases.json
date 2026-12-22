@@ -1,0 +1,456 @@
+{
+ "about": "When a lesson starts its unit's recording without her call (live.mjs listenAfter, callPlays; the phone's board.dart Listening). The page and the phone run the same cases; the lines are of the real voice, 2026-12-21 and 22. `listening` is what listeningOf answers: `node tests/listen.test.mjs` says when it is not.",
+ "listening": {
+  "clip": {
+   "file": "audio/en-general/b1-08.mp3",
+   "title": "T",
+   "credit": "C",
+   "seconds": 200
+  },
+  "hears": {
+   "cue": "\\blet(?:'s| us) (?:now )?listen(?:(?: now| together| first| to it)*\\s*(?:[.!:,\\u2026]|$)| to [^.?!]*\\b(?:recording|audio|voa)\\b)",
+   "practice": "\\bpracti[sc]e\\b|\\brepeat after me\\b|\\brole[- ]?play\\b|\\bspot my mistake\\b|\\blittle game\\b",
+   "asks": "\\b(?:can|could|will|would|may) (?:you|we|i)\\b[^.?!]*\\b(?:play|hear|listen to|start|put on)\\b[^.?!]*\\b(?:recording|audio|voa)\\b|(?:^|[.?!,]\\s*|\\b(?:please|now|just|ok|okay|and|so|then)\\s+)(?:play|start|let me (?:hear|listen to)|let's (?:play|hear|listen to))\\b[^.?!]*\\b(?:recording|audio|voa)\\b|\\bi(?:'d like| would like| want| wanna|'d love) (?:to )?(?:hear|listen to|play)\\b[^.?!]*\\b(?:recording|audio|voa)\\b|\\brecording (?:that )?(?:i|we) can (?:hear|listen|play)\\b|[放播听][^。？！，]{0,8}(?:录音|音频)|(?:录音|音频)[^。？！]{0,6}[放播听]",
+   "not_now": "\\b(?:don't|do not|didn't|did not|doesn't|not|never|skip|stop|later|after|before|without|why|yesterday)\\b|不|别|没|等|以后|之后|跳过|停|昨天|刚才|[放播听完]了|过",
+   "again": "\\b(?:again|once more|one more time|replay|play it)\\b|再|重放|重播",
+   "declines": "\\b(?:skip|don't (?:want|need|play))\\b[^.?!]*\\b(?:recording|audio|listen|listening)\\b|\\bno (?:recording|audio|listening)\\b|\\b(?:let's|can we|could we|i want to|i'd like to) (?:just )?(?:practi[sc]e|play (?:a|the) game|do the role)|(?:跳过|不要|不想|不用|别|先不)[^。？！]{0,6}(?:录音|音频|听|放)|直接[^。？！]{0,4}(?:练|玩)"
+  },
+  "lines": {
+   "none": {
+    "tag": "[no recording here]",
+    "say": "You are the teacher in a spoken lesson. There is no recording to play, and the lesson waits for one line from you. Answer [no recording here] with this line, word for word, and nothing else: \"There is no recording for this one. Shall we go on?\""
+   },
+   "heard": {
+    "tag": "[recording over: they heard all of it]",
+    "say": "You are the teacher in a spoken lesson. The recording is over, and the lesson waits for one line from you. Answer [recording over: they heard all of it] with this line, word for word, and nothing else: \"How much of it did you follow?\""
+   },
+   "stopped": {
+    "tag": "[recording over: they stopped it]",
+    "say": "You are the teacher in a spoken lesson. The recording is over, and the lesson waits for one line from you. Answer [recording over: they stopped it] with this line, word for word, and nothing else: \"Do you want to go on with the lesson?\""
+   }
+  },
+  "words": {
+   "plays": "It is playing now. Say nothing until you are told it is over.",
+   "none": "Nothing plays: this unit has no recording. Say so in a few words if they asked for it, and go on with the lesson, with no word about listening.",
+   "again": "It has played already and they did not ask to hear it again: nothing plays. Go on with the lesson, with no word about listening."
+  }
+ },
+ "after": [
+  {
+   "why": "she announces it and calls nothing",
+   "now": {
+    "said": "Good. Now, let's listen.",
+    "theirs": "",
+    "clip": true,
+    "played": false,
+    "declined": false,
+    "taught": false
+   },
+   "act": "start"
+  },
+  {
+   "why": "a curly apostrophe",
+   "now": {
+    "said": "And yes, I have a recording for you. Now, let’s listen.",
+    "theirs": "",
+    "clip": true,
+    "played": false,
+    "declined": false,
+    "taught": false
+   },
+   "act": "start"
+  },
+  {
+   "why": "named",
+   "now": {
+    "said": "That's a good one. Now, let's listen to the recording.",
+    "theirs": "",
+    "clip": true,
+    "played": false,
+    "declined": false,
+    "taught": false
+   },
+   "act": "start"
+  },
+  {
+   "why": "no comma, no stop",
+   "now": {
+    "said": "Good. Now let's listen",
+    "theirs": "",
+    "clip": true,
+    "played": false,
+    "declined": false,
+    "taught": false
+   },
+   "act": "start"
+  },
+  {
+   "why": "she asks whether they are ready: it waits",
+   "now": {
+    "said": "Now, let's listen. Ready?",
+    "theirs": "",
+    "clip": true,
+    "played": false,
+    "declined": false,
+    "taught": false
+   },
+   "act": null
+  },
+  {
+   "why": "their own sentence is no recording",
+   "now": {
+    "said": "Good. Let's listen to your sentence again.",
+    "theirs": "",
+    "clip": true,
+    "played": false,
+    "declined": false,
+    "taught": false
+   },
+   "act": null
+  },
+  {
+   "why": "a teaching example",
+   "now": {
+    "said": "I played football last year. I have played tennis since May.",
+    "theirs": "",
+    "clip": true,
+    "played": false,
+    "declined": false,
+    "taught": false
+   },
+   "act": null
+  },
+  {
+   "why": "it has played: announced again, nothing",
+   "now": {
+    "said": "Now, let's listen.",
+    "theirs": "",
+    "clip": true,
+    "played": true,
+    "declined": false,
+    "taught": false
+   },
+   "act": null
+  },
+  {
+   "why": "it has played, and they asked again",
+   "now": {
+    "said": "Now, let's listen.",
+    "theirs": "Can you play the recording again?",
+    "clip": true,
+    "played": true,
+    "declined": false,
+    "taught": false
+   },
+   "act": "start"
+  },
+  {
+   "why": "a unit with none",
+   "now": {
+    "said": "Now, let's listen.",
+    "theirs": "",
+    "clip": false,
+    "played": false,
+    "declined": false,
+    "taught": false
+   },
+   "act": "none"
+  },
+  {
+   "why": "a unit with none, said already",
+   "now": {
+    "said": "Now, let's listen.",
+    "theirs": "",
+    "clip": false,
+    "played": true,
+    "declined": false,
+    "taught": false
+   },
+   "act": null
+  },
+  {
+   "why": "she refuses it",
+   "now": {
+    "said": "Not yet. First, answer my question: what will you do if it rains tomorrow?",
+    "theirs": "你现在放录音给我听吧。",
+    "clip": true,
+    "played": false,
+    "declined": false,
+    "taught": false
+   },
+   "act": "now"
+  },
+  {
+   "why": "she puts it off",
+   "now": {
+    "said": "Not yet. We'll listen after I teach today's point. First, one sentence about the first conditional.",
+    "theirs": "Can you play the recording now, please?",
+    "clip": true,
+    "played": false,
+    "declined": false,
+    "taught": false
+   },
+   "act": "now"
+  },
+  {
+   "why": "the caption came after her reply",
+   "now": {
+    "said": "",
+    "theirs": "Can you play the recording now, please?",
+    "clip": true,
+    "played": false,
+    "declined": false,
+    "taught": false
+   },
+   "act": "now"
+  },
+  {
+   "why": "asked in a unit with none: she answers",
+   "now": {
+    "said": "No, this unit has no recording.",
+    "theirs": "Is there a recording I can listen to?",
+    "clip": false,
+    "played": false,
+    "declined": false,
+    "taught": false
+   },
+   "act": null
+  },
+  {
+   "why": "they want none now",
+   "now": {
+    "said": "Okay.",
+    "theirs": "Please don't play the recording now.",
+    "clip": true,
+    "played": false,
+    "declined": false,
+    "taught": false
+   },
+   "act": null
+  },
+  {
+   "why": "they tell of one",
+   "now": {
+    "said": "Good.",
+    "theirs": "Yesterday I listened to a recording.",
+    "clip": true,
+    "played": false,
+    "declined": false,
+    "taught": false
+   },
+   "act": null
+  },
+  {
+   "why": "they told of one, in Chinese",
+   "now": {
+    "said": "Good.",
+    "theirs": "我昨天听了一段录音。",
+    "clip": true,
+    "played": false,
+    "declined": false,
+    "taught": false
+   },
+   "act": null
+  },
+  {
+   "why": "due, and she goes on to the practice",
+   "now": {
+    "said": "Let's practise. Repeat after me: I was watering the flowers when it flew at me.",
+    "theirs": "",
+    "clip": true,
+    "played": false,
+    "declined": false,
+    "taught": true
+   },
+   "act": "now"
+  },
+  {
+   "why": "due, the other spelling",
+   "now": {
+    "said": "Now, let’s practice. Repeat after me: We have a few tomatoes.",
+    "theirs": "",
+    "clip": true,
+    "played": false,
+    "declined": false,
+    "taught": true
+   },
+   "act": "now"
+  },
+  {
+   "why": "due, in the middle of the teaching",
+   "now": {
+    "said": "Good. Now give your friend one piece of advice.",
+    "theirs": "",
+    "clip": true,
+    "played": false,
+    "declined": false,
+    "taught": true
+   },
+   "act": null
+  },
+  {
+   "why": "not taught yet",
+   "now": {
+    "said": "Let's practise. Repeat after me: We have a few tomatoes.",
+    "theirs": "",
+    "clip": true,
+    "played": false,
+    "declined": false,
+    "taught": false
+   },
+   "act": null
+  },
+  {
+   "why": "due, but they want none",
+   "now": {
+    "said": "Let's practise. Repeat after me: We have a few tomatoes.",
+    "theirs": "",
+    "clip": true,
+    "played": false,
+    "declined": true,
+    "taught": true
+   },
+   "act": null
+  },
+  {
+   "why": "due, but it has played",
+   "now": {
+    "said": "That's fine. Let's practise.",
+    "theirs": "",
+    "clip": true,
+    "played": true,
+    "declined": false,
+    "taught": true
+   },
+   "act": null
+  }
+ ],
+ "calls": [
+  {
+   "why": "the first in a unit",
+   "played": false,
+   "theirs": "",
+   "plays": true
+  },
+  {
+   "why": "right after it ended, nobody having spoken",
+   "played": true,
+   "theirs": "",
+   "plays": false
+  },
+  {
+   "why": "to their yes",
+   "played": true,
+   "theirs": "Yes.",
+   "plays": false
+  },
+  {
+   "why": "they followed half",
+   "played": true,
+   "theirs": "I followed about half of it.",
+   "plays": false
+  },
+  {
+   "why": "once more",
+   "played": true,
+   "theirs": "Can you play it one more time?",
+   "plays": true
+  },
+  {
+   "why": "once more, in Chinese",
+   "played": true,
+   "theirs": "再放一遍吧。",
+   "plays": true
+  },
+  {
+   "why": "their caption has not come",
+   "played": true,
+   "theirs": null,
+   "plays": true
+  }
+ ],
+ "declines": [
+  {
+   "theirs": "Can we skip the recording?",
+   "is": true
+  },
+  {
+   "theirs": "I don't want to listen now.",
+   "is": true
+  },
+  {
+   "theirs": "No recording, please.",
+   "is": true
+  },
+  {
+   "theirs": "Let's just practise.",
+   "is": true
+  },
+  {
+   "theirs": "不想听录音。",
+   "is": true
+  },
+  {
+   "theirs": "Yes, it is clear.",
+   "is": false
+  },
+  {
+   "theirs": "Can you play the recording now, please?",
+   "is": false
+  },
+  {
+   "theirs": "Okay. What do we do now?",
+   "is": false
+  }
+ ],
+ "asks": [
+  {
+   "theirs": "Can you play the recording now, please?",
+   "is": true
+  },
+  {
+   "theirs": "Can I hear the recording again?",
+   "is": true
+  },
+  {
+   "theirs": "Please play the audio.",
+   "is": true
+  },
+  {
+   "theirs": "I'd like to listen to the recording.",
+   "is": true
+  },
+  {
+   "theirs": "Is there a recording I can listen to?",
+   "is": true
+  },
+  {
+   "theirs": "你现在放录音给我听吧。",
+   "is": true
+  },
+  {
+   "theirs": "有录音可以听吗？",
+   "is": true
+  },
+  {
+   "theirs": "把录音再放一遍。",
+   "is": true
+  },
+  {
+   "theirs": "Can you play the recording later?",
+   "is": false
+  },
+  {
+   "theirs": "I was listening to a recording when the phone rang.",
+   "is": false
+  },
+  {
+   "theirs": "先别放录音。",
+   "is": false
+  },
+  {
+   "theirs": "Can you play the guitar?",
+   "is": false
+  }
+ ]
+}

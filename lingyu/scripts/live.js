@@ -46,7 +46,7 @@
 // own End, so the after-class review starts). The clock starts at the first grant that connected and is not restarted by
 // a reconnect; it stops when the voice is gone or the talk ends. No cap named: no clock.
 // Every state and every failure is a CODE (STATES, and `code` below); the words are the page's labels.
-import { setupFrame, setupWaitsForGreeting, sessionAsk, openingFrames, micFrame, micEndFrames, nudgeFrames, cutFrames, forgetFrames, saysStart, heardOf, onlyListening, isHerEcho, voiceStart, voiceOf, voiceUnsettle, UNSETTLED_OPENING, UNSETTLED_AFTER_CHANGE, pageStopsHer, TURN_UNHEARD_MS, TURN_VERDICT_MS, cardAnsweredBy, SOUND_LATE_MS, wrapUpFrames, wrapUpAfterMs, meaningOf, hasDialect, noUsage, addUsage, grantOf, GRANT_REFUSALS, refusalCode, lessonClock, cloudOf, HEARING_CLOUD, toolFrames, typedFrames, stopFrames, changeFrames, canChange, toolsInTalk, callOutput, noteFrames, lateNote, dropsSoon, DROPS_SOON_MOST, asideFrames, stateText, QUESTION_SECTION, rowsText, languageOfCaption, AUTO_LANGUAGE, PAGE_TOOLS, NEXT_UNIT, WRITE_BOARD, START_LESSON, LESSON_OVER, PLAY_RECORDING, unplayedNote } from './live.mjs';
+import { setupFrame, setupWaitsForGreeting, sessionAsk, openingFrames, micFrame, micEndFrames, nudgeFrames, cutFrames, forgetFrames, saysStart, heardOf, onlyListening, isHerEcho, voiceStart, voiceOf, voiceUnsettle, UNSETTLED_OPENING, UNSETTLED_AFTER_CHANGE, pageStopsHer, TURN_UNHEARD_MS, TURN_VERDICT_MS, cardAnsweredBy, SOUND_LATE_MS, wrapUpFrames, wrapUpAfterMs, meaningOf, hasDialect, noUsage, addUsage, grantOf, GRANT_REFUSALS, refusalCode, lessonClock, cloudOf, HEARING_CLOUD, toolFrames, typedFrames, stopFrames, changeFrames, canChange, toolsInTalk, callOutput, noteFrames, lateNote, dropsSoon, DROPS_SOON_MOST, asideFrames, stateText, QUESTION_SECTION, rowsText, languageOfCaption, AUTO_LANGUAGE, PAGE_TOOLS, NEXT_UNIT, WRITE_BOARD, START_LESSON, LESSON_OVER, PLAY_RECORDING, listenAfter, callPlays, declinesListening, sayFrames } from './live.mjs';
 import { createSeat, OPEN_CODES } from './live-seat.mjs';
 import * as boardRules from './board.mjs';
 import * as door from './door.js';
@@ -416,10 +416,13 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
   let part = null; // what the talk turned into, for the page to look again; null: as it began
   let turning = null; // she asked for the talk to go on as this (`lesson` | `free_talk`), done when her reply is over
   let lesson = null; // the lesson in words, from Begin, Resume or Part: the engine is given it as the text of its place
-  let listening = null; // the listening step, from Begin, Resume or Part (live.mjs listeningOf): today's clip and her words; null: none
+  let listening = null; // the listening step, from Begin, Resume or Part (live.mjs listeningOf): today's clip, her words and lines; null: none
   let listenDue = null; // the clip her call asked for, played once her calls are answered
   let playing = null; // the clip playing now: { clip, sound, blocked }
-  let listenTried = false; // she called play_recording in this talk, or was told `unplayed` once: no (further) note (unplayedNote)
+  const freshListen = () => ({ played: false, declined: false, taught: false, teaches: false }); // `teaches`: the pattern was written in the reply being made
+  let listenTold = freshListen(); // where the unit she is at stands with its recording (live.mjs listenAfter)
+  let theirs = ''; // what the student said in the turn she is answering, until her reply to it is over
+  let theirTurns = 0; // turns of theirs heard in this talk
   let handle = null; // the newest handle the service gave
   let hearing = null; // 'device' when this Mac hears the student's turns, else 'vendor'
   let verbatimOn = verbatim; // whether the turns' sound is still sent to be written down word for word
@@ -447,7 +450,7 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
   //            allCame: nothing of it is being made now (it is done, or goes on when her tool is answered)
   //            awaits: the caption of the turn it answers has not come yet (a short reply is over before it: measured)
   //            question: it asks a question of her text side's (HER TEXT SIDE, below): asked only when it was heard whole
-  const noReply = started => ({ text: '', started, done: false, voice: [], rate: 0, spokenMs: 0, allCame: false, heard: null, awaits: false, question: null });
+  const noReply = started => ({ text: '', started, done: false, voice: [], rate: 0, spokenMs: 0, allCame: false, heard: null, awaits: false, question: null, items: [] }); // `items`: its parts in the talk the service keeps, since her last call
   let uncaptioned = false; // the service took the student's turn and its caption has not come yet
   let student = { text: '', sound: null };
   let answerAtCaption = false; // her call answers a card before their caption came: the caption closes their turn (keepTheirAnswer)
@@ -592,7 +595,9 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
   }
 
   // Her reply begins: the student's turn before it is over, so its sound is set aside for hearing.
+  let replies = 0; // how many replies of hers began in this talk (whenQuiet)
   function lingBegins() {
+    replies++;
     if (ling.started) closeLing(); // she speaks again with no student turn between
     ling = noReply(true);
     ling.awaits = uncaptioned;
@@ -946,16 +951,19 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
     if (event.name === WRITE_BOARD) {
       const before = board;
       board = boardRules.written(board, event.args);
-      return board === before ? NOT_DONE : DONE;
+      if (board === before) return NOT_DONE;
+      if (board[board.length - 1].kind === 'pattern') listenTold.teaches = true;
+      return DONE;
     }
     if (event.name === NEXT_UNIT) {
       if (!next) return NOT_DONE;
+      if (theirTurns < next.after) return next.early;
       onTo = next;
       board = boardRules.clean();
+      listenTold = freshListen();
       return next.card;
     }
     if (event.name === PLAY_RECORDING) {
-      listenTried = true;
       if (!listening) return NOT_DONE;
       const clip = clipHere();
       if (!clip || playing) return listening.words.none;
@@ -1051,6 +1059,15 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
   const studentOnMic = () => voice.voiced || (voiceEndAt !== null && deps.now() - voiceEndAt < TURN_UNHEARD_MS);
   const nobodySpeaks = () => state === 'live' && Boolean(socket) && socket.readyState === 1 && !player.playing() && (!ling.started || ling.done)
     && !speaks && !studentOnMic() && !owed && !broken && !dropping && !turning && !calls.length && closing !== 'now';
+  // Runs `then` once nobody speaks, unless another reply of hers begins first (they took a turn, or she was told something).
+  function whenQuiet(then) {
+    const reply = replies;
+    const look = () => {
+      if (replies !== reply || state !== 'live') return;
+      if (nobodySpeaks()) then(); else deps.setTimer(look, QUIET_MS);
+    };
+    deps.setTimer(look, QUIET_MS);
+  }
   function tellLater(thing) {
     if (thing.id !== undefined && late.some(t => t.id === thing.id)) return; // an item of her text side's waits once
     if (thing.id !== undefined && closedCards.has(thing.id)) return; // a question tapped or answered meanwhile is never asked
@@ -1066,13 +1083,15 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
       if (['live', 'paused', 'reconnecting'].includes(state)) watchForQuiet();
     }, QUIET_EVERY_MS);
   }
-  // A question of her text side's is told alone, first: a line of its own. The rest go together, at the next quiet moment.
+  // A line of the lesson's own (live.mjs LISTEN_LINES) goes first, then a question of her text side's: each alone. The rest go together, at
+  // the next quiet moment.
   function tellLate() {
-    const question = late.find(t => t.section === QUESTION_SECTION);
-    const things = question ? [question] : late;
+    const line = late.find(t => t.say);
+    const question = line ? undefined : late.find(t => t.section === QUESTION_SECTION);
+    const things = line ? [line] : question ? [question] : late;
     late = late.filter(t => !things.includes(t));
     quietMsSoFar = 0;
-    const frames = noteFrames(provider, lateNote(things));
+    const frames = line ? sayFrames(provider, line) : noteFrames(provider, lateNote(things));
     if (!frames.length) return;
     owed = true;
     questionOut = question || null;
@@ -1200,6 +1219,7 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
     if (to === 'lesson') {
       board = boardRules.clean();
       onTo = null;
+      listenTold = freshListen();
       agreedMinutes = turned.talk.aim ? turned.talk.aim.minutes : null;
       startWrapUp();
     } else {
@@ -1268,8 +1288,10 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
         if (!student.text) captions.student = '';
         student.text += event.text;
         captions.student = tidy(student.text);
+        theySaid(captions.student);
         if ((ling.done && late) || answerAtCaption) closeStudent();
         if (cut) decide(VERDICT.theirTurn);
+        if (ling.done && late) listenNext(true);
         break;
       }
       case 'ling_text':
@@ -1315,19 +1337,27 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
         if (event.cut && ling.started && !ling.done) { breakOff(); cutWhileMaking(); }
         const cut = !ling.started || ling.done;
         if (turning) { void turnTo(turning); break; }
+        if (listenDue && !callPlays(listening, { played: listenTold.played, theirs: uncaptioned || ling.awaits ? null : theirs })) {
+          for (const c of calls) if (c.output === listening.words.plays) c.output = listening.words.again; // it has played, and nobody asked
+          listenDue = null;
+        }
         const goesOn = calls.length > 0 && !cut && !listenDue; // a recording to play: her reply is over (the listening step)
         if (calls.length) answerCalls(cut);
         if (goesOn) { // what she says after her tool is a new sentence of the same line
+          ling.items = [];
           ling.allCame = true;
           if (/[^\s\u3000-\u9fff\uff00-\uffef]$/.test(ling.text)) ling.text += ' ';
           return emit();
         }
         if (closing === 'now' && canChange(provider)) { void turnTo('free_talk'); break; } // the lesson is closed
-        const unplayed = ling.started && !ling.done ? unplayedNote(listening, ling.text, listenTried || playing !== null, clipHere()) : null;
-        if (unplayed) { listenTried = true; tellLater({ told: unplayed }); } // the cue with no call: she is told so, once a talk
+        const whole = ling.started && !ling.done;
         lingOver(true);
+        if (whole) listenNext();
         break;
       }
+      case 'ling_item':
+        ling.items.push(event.id);
+        return;
       case 'handle':
         if (event.reopens) handle = event.handle;
         return; // nothing shown changes
@@ -1338,7 +1368,7 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
         usage = addUsage(usage, event);
         return; // shown only after the talk (the view has the sum), so nothing redraws now
       default:
-        return; // ready, greeted, ling_item, going_away (the close that follows is what reconnects)
+        return; // ready, greeted, going_away (the close that follows is what reconnects)
     }
     emit();
   }
@@ -1695,6 +1725,7 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
     const making = stopHer();
     closeAll(); // what was spoken before it comes first
     captions.student = words;
+    theySaid(words);
     queue({ who: 'student', text: words, src: 'typed' });
     if (broken) tellHer(noLongerBroken());
     askReply(typedFrames(provider, words, making));
@@ -1771,13 +1802,44 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
   }
 
   // ---- the listening step -------------------------------------------------------------------------------------------
+  // Her call plays it, and so does the page itself: as each reply of hers ends, live.mjs listenAfter says whether the recording is to start
+  // (she announced it and called nothing, they asked for it, or it is due and she forgot it). The phone does the same (lesson_talk.dart).
+  // `asksOnly`: the caption of the turn she answered came after her reply, so only what they asked is looked at.
+  function listenNext(asksOnly = false) {
+    const { played, declined, taught, teaches } = listenTold;
+    const clip = clipHere();
+    const busy = state !== 'live' || playing || listenDue || late.some(t => t.say);
+    const act = busy ? null : listenAfter(listening, { said: asksOnly ? '' : ling.text, theirs, clip: Boolean(clip), played, declined, taught: taught && !asksOnly });
+    if (!asksOnly && teaches) listenTold.taught = true;
+    if (!uncaptioned && !ling.awaits) theirs = '';
+    if (act === null) return;
+    if (act === 'none') { listenTold.played = true; tellLater(listening.lines.none); return; }
+    const start = () => { listenDue = clip; startListening(); };
+    if (speaks || studentOnMic()) {
+      listenTold.taught = true; // never over them: once it is quiet, or, when they took a turn, as she next goes on to the practice
+      whenQuiet(start);
+      return;
+    }
+    if (act === 'now') {
+      stopHer(); // her reply is whole: only its sound is left to stop
+      if (noLongerBroken()) sendAll(socket, forgetFrames(provider, ling.items)); // else she takes it up again before all else (real voice)
+    }
+    start();
+  }
+  function theySaid(words) {
+    theirs = words;
+    theirTurns++;
+    if (listening && declinesListening(listening, words)) listenTold.declined = true;
+  }
   // Her call is answered; the talk pauses (the microphone off, so the voice does not hear the recording) and the recording plays with its
-  // credit shown. Over, stopped, or its bytes not to be had: the talk goes on and she is told which (live.mjs listeningOf `words`).
+  // credit shown. Over, stopped, or its bytes not to be had: the talk goes on and she asks about it (live.mjs LISTEN_LINES).
   function startListening() {
     const clip = listenDue;
     listenDue = null;
     pause('listening');
     if (state !== 'paused' || code !== 'listening') return; // the talk was not live: nothing plays
+    listenTold.played = true;
+    theirs = '';
     const now = { clip, sound: null, blocked: false };
     playing = now;
     emit();
@@ -1803,7 +1865,7 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
     playing = null;
     if (state === 'paused' && code === 'listening') resume();
     else emit();
-    tellLater({ told: listening.words[how] });
+    tellLater(listening.lines[how]);
   }
 
   // The student's one tap. With the voice or the engine's talk gone meanwhile, they are opened again. While the recording plays, it stops it.

@@ -969,11 +969,13 @@ test('the voice gone and asked for again: what of her text side never reached he
 // THE LISTENING STEP (live.mjs listeningOf): her call is answered without asking her to go on, the talk pauses with the microphone off, the
 // recording plays with its credit; over or stopped, the talk goes on and she is told which. Not to be had: she is told there is none.
 const LISTENING = { clip: { file: 'audio/en-general/b1-01.mp3', title: 'Lesson 11: The Big Snow', credit: 'Audio: Voice of America. Public domain.', seconds: 267 },
-  cue: "let's listen", words: { plays: 'IT PLAYS', none: 'NO RECORDING', heard: 'HEARD IT ALL', stopped: 'THEY STOPPED IT', unplayed: 'YOU CALLED NOTHING' } };
-async function listeningTalk(openClip) {
+  hears: JSON.parse(readText('./listen-cases.json')).listening.hears,
+  words: { plays: 'IT PLAYS', none: 'NO RECORDING', again: 'IT HAS PLAYED' },
+  lines: { none: { tag: '[none]', say: 'SAY NONE' }, heard: { tag: '[ended]', say: 'HEARD IT ALL' }, stopped: { tag: '[stopped]', say: 'THEY STOPPED IT' } } };
+async function listeningTalk(openClip, begun = {}) {
   const opened = [];
   const t = await talking({ before: room => {
-    globalThis.__lingyuDoor.begin = async () => ({ ok: true, talk: { id: 't1' }, instruction: 'THE INSTRUCTION', tools: [], listening: LISTENING });
+    globalThis.__lingyuDoor.begin = async () => ({ ok: true, talk: { id: 't1' }, instruction: 'THE INSTRUCTION', tools: [], listening: LISTENING, ...begun });
     room.deps.openClip = async file => { opened.push(file); return openClip(); };
   } });
   t.opened = opened;
@@ -1032,42 +1034,110 @@ test('the listening step: Stop (or Resume) stops it and she is told; a refused a
   await settle();
   assert.equal(gone.talk.view().state, 'live');
   await gone.room.at(3000);
-  assert.ok(gone.told('NO RECORDING'), 'the file is not here after all: she goes on to the practice');
+  assert.ok(gone.told('SAY NONE'), 'the file is not here after all: she goes on to the practice');
 });
 
-test('the listening step: her reply says the cue and calls nothing (build 77): nothing plays, and she is told to call it', async () => {
+// Real voice, 18 lessons of 2026-12-22: she started it herself 0 times of 10, forgot it 3 times, refused it 3 times of 8 when asked.
+const says = async (t, id, text, seconds = 2) => { t.begins(id, ''); t.say({ type: 'conversation.item.created', item: { id: 'item-' + id, type: 'message', role: 'assistant' } }); t.say({ type: 'response.audio_transcript.delta', delta: text }); t.sound(seconds); t.done(); await settle(); };
+const theySay = async (t, text) => { t.student(text); await settle(); };
+const asked = (t, words) => t.sockets.flatMap(s => s.sent).filter(f => f.type === 'response.create' && f.response && f.response.instructions === words).length;
+
+test('the listening step: she announces it and calls nothing: it plays once her voice is out, and once only', async () => {
   const clip = fakeClip();
   const t = await listeningTalk(() => clip);
-  t.begins('r1', "And yes, I have a recording for you. Now, let's listen.");
-  t.sound(2);
-  t.done();
+  await says(t, 'r1', "Good. Now, let's listen.");
+  assert.deepEqual(t.opened, [], 'not over her voice');
+  await t.room.at(2500);
   await settle();
-  await t.room.at(3000);
-  assert.deepEqual(t.opened, [], 'no call, nothing plays');
-  assert.ok(t.told('YOU CALLED NOTHING'), 'she is told nothing plays and to call it');
-  const notes = () => t.sockets.flatMap(s => s.sent).filter(f => JSON.stringify(f).includes('YOU CALLED NOTHING')).length;
-  assert.equal(notes(), 1);
-  t.begins('r2', "Now, let's listen.");
-  t.sound(2);
-  t.done();
+  assert.equal(clip.plays, 1);
+  assert.equal(t.talk.view().code, 'listening');
+  clip.ended();
   await settle();
-  await t.room.at(6000);
-  assert.equal(notes(), 1, 'once a talk: she is not told again and again');
+  await t.room.at(5000);
+  assert.equal(asked(t, 'HEARD IT ALL'), 1, 'asked for in the reply\'s own instructions');
+  assert.deepEqual(t.notes(), [], 'no note');
+  assert.ok(t.told('[ended]'), 'the talk holds only the tag');
+  await says(t, 'r2', "Now, let's listen.");
+  await t.room.at(12000);
+  assert.equal(t.opened.length, 1, 'announced again: it has played');
+});
 
-  const called = await listeningTalk(() => fakeClip());
-  called.begins('r1', "Now, let's listen.");
-  called.sound(2);
-  called.calls('L', 'play_recording');
-  called.done();
+test('the listening step: they ask and she puts it off: her voice stops at once, and it plays', async () => {
+  const clip = fakeClip();
+  const t = await listeningTalk(() => clip);
+  await theySay(t, 'Can you play the recording now, please?');
+  await says(t, 'r1', 'Not yet. First, answer my question: what will you do if it rains tomorrow?', 6);
+  assert.equal(clip.plays, 1, 'not after six seconds of her no');
+  assert.deepEqual(t.sockets.flatMap(s => s.sent).filter(f => f.type === 'conversation.item.delete').map(f => f.item_id), ['item-r1'], 'she does not take her no up again');
+  assert.ok(!t.told(CUT_TAG));
+});
+
+test('the listening step: taught, and she goes on to the practice: it plays first; not when they want none', async () => {
+  const lesson = async before => {
+    const clip = fakeClip();
+    const t = await listeningTalk(() => clip);
+    t.begins('r1', 'Use was or were with a verb ending in ing. Clear?');
+    t.calls('B', 'write_board', { kind: 'pattern', text: 'was/were + verb-ing' });
+    t.done();
+    await settle();
+    await says(t, 'r1b', 'Clear?');
+    await t.room.at(3000);
+    await theySay(t, before);
+    await says(t, 'r2', "Let's practise. Repeat after me: I was watering the flowers when it flew at me.", 5);
+    return clip;
+  };
+  assert.equal((await lesson('Yes, it is clear.')).plays, 1);
+  assert.equal((await lesson('Can we skip the recording?')).plays, 0);
+});
+
+for (const takesATurn of [true, false]) {
+  test('the listening step: a voice on the microphone as she announces it: never over it; ' + (takesATurn ? 'their turn is answered, nothing plays' : 'no turn came of it, it plays once it is quiet'), async () => {
+    const clip = fakeClip();
+    const t = await listeningTalk(() => clip);
+    await t.room.mic(0.3, 200);
+    await says(t, 'r1', "Now, let's listen.");
+    assert.equal(clip.plays, 0);
+    if (takesATurn) {
+      await theySay(t, 'Wait, I have a question.');
+      await says(t, 'r2', 'Yes, what is it?');
+    }
+    await t.room.mic(0.0001, 12000);
+    await settle();
+    assert.equal(clip.plays, takesATurn ? 0 : 1);
+  });
+}
+
+test('the listening step: a call right after it ended, nobody having asked, plays nothing (it played twice, 2026-12-22)', async () => {
+  const clip = fakeClip();
+  const t = await listeningTalk(() => clip);
+  await says(t, 'r1', "Now, let's listen.");
+  await t.room.at(2500);
+  clip.ended();
   await settle();
-  await called.room.at(3000);
-  assert.ok(!called.told('YOU CALLED NOTHING'), 'she called it: no such note');
-  called.begins('r2', "Let's listen to your sentence again.");
-  called.sound(2);
-  called.done();
+  await t.room.at(5000);
+  t.begins('r2', '');
+  t.calls('L', 'play_recording');
+  t.done();
   await settle();
-  await called.room.at(400000);
-  assert.ok(!called.told('YOU CALLED NOTHING'), 'after a call, a later cue is never a note');
+  assert.deepEqual(t.outputOf('L'), ['IT HAS PLAYED']);
+  assert.equal(t.opened.length, 1);
+  assert.equal(t.socket().sent.at(-1).type, 'response.create', 'and she goes on');
+});
+
+test('next_unit before they tried anything is not taken: today\'s unit stays (real voice, 2026-12-22, at "Yes, I\'m ready.")', async () => {
+  const t = await listeningTalk(() => fakeClip(), { next_unit: { band: 'B1', number: 2, total: 8, point: 'P', after: 2, early: 'NOT YET', card: 'CARD' } });
+  await theySay(t, 'Hi Ling. Yes, I am ready.');
+  t.begins('r1', '');
+  t.calls('N', 'next_unit');
+  t.done();
+  await settle();
+  assert.deepEqual(t.outputOf('N'), ['NOT YET']);
+  await theySay(t, 'I have visited Rome. I went there in May.');
+  t.begins('r2', '');
+  t.calls('M', 'next_unit');
+  t.done();
+  await settle();
+  assert.deepEqual(t.outputOf('M'), ['CARD']);
 });
 
 test('with no listening step in the lesson, play_recording is refused like any page tool that cannot be done', async () => {

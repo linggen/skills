@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { make } from '../core/index.mjs';
 import { call, tailsFrom } from '../scripts/lesson.mjs';
 import { readShipped, heldFiles } from '../scripts/store.mjs';
-import { voiceTools, listeningOf, nextUnit, unplayedNote, PLAY_RECORDING, PAGE_TOOLS } from '../scripts/live.mjs';
+import { voiceTools, listeningOf, nextUnit, listenAfter, callPlays, asksToListen, declinesListening, sayFrames, PLAY_RECORDING, PAGE_TOOLS } from '../scripts/live.mjs';
 import { recordingOf, packsOf, sourcedUnits, creditOf, SKILL } from '../tools/voa-audio.mjs';
 import { buildManifest, manifestText, readPacks } from '../../scripts/build-assets-manifest.mjs';
 
@@ -93,8 +93,7 @@ test('a held recording gives the lesson its listening step: the line, the tool, 
   assert.match(reply.instruction, /After teaching, call play_recording\./);
   assert.ok(reply.tools.some(t => t.name === PLAY_RECORDING));
   assert.deepEqual(reply.listening.clip, { file: unit.listen.file, title: unit.listen.title, credit: unit.listen.credit, seconds: unit.listen.seconds });
-  for (const key of ['plays', 'none', 'heard', 'stopped', 'unplayed']) assert.equal(typeof reply.listening.words[key], 'string');
-  assert.equal(typeof reply.listening.cue, 'string');
+  for (const key of ['plays', 'none', 'again']) assert.equal(typeof reply.listening.words[key], 'string');
   assert.ok(PAGE_TOOLS.includes(PLAY_RECORDING), 'the page answers it');
 });
 
@@ -125,20 +124,19 @@ test('next_unit carries the next unit\'s recording when held; the typed teacher\
   assert.doesNotMatch(JSON.stringify(seen), /voa-audio|"listen"|play_recording/);
 });
 
-// Build 77, 2026-12-21: in a spoken lesson with the step, the voice said the tool's own words ("Now, let's listen") and never called it;
-// nothing played, and a minute later she said "I played the lesson's recording". The tool's description puts the call first, and a reply
-// that says the cue with no call is answered with `unplayed` (the device knows whether it was called).
-test('the cue said with no call is caught: her line of build 77 gets `unplayed`; a call, or no step, or a teaching sentence does not', () => {
-  const step = begin(withClip.map(u => u.listen.file)).listening;
-  const tool = begin(withClip.map(u => u.listen.file)).tools.find(t => t.name === PLAY_RECORDING);
-  assert.match(tool.description, /Only calling it plays it/);
-  assert.match(tool.description, new RegExp(step.cue, 'i'), 'the cue she is told to say is the one the device listens for');
-  const said = 'Yes, this is B1 content. And yes, I have a recording for you. Now, let\u2019s listen.';
-  assert.equal(unplayedNote(step, said, false), step.words.unplayed);
-  assert.match(step.words.unplayed, /call play_recording|call it now/i);
-  assert.equal(unplayedNote(step, said, true), null, 'she called it: it plays');
-  assert.equal(unplayedNote(null, said, false), null, 'no step: nothing to call');
-  assert.equal(unplayedNote(step, 'I played football last year. I have played tennis since May.', false), null, 'a teaching example is not a cue');
+// The rule of when the device starts it itself, on lines of the real voice (build 77, and 18 lessons of 2026-12-22): the phone runs the same file.
+const CASES = JSON.parse(fs.readFileSync(path.join(SKILL, 'tests/listen-cases.json'), 'utf8'));
+test('the step the cases are of is the one a lesson hands over', () => {
+  const { clip, ...step } = begin(withClip.map(u => u.listen.file)).listening;
+  const { clip: _, ...inCases } = CASES.listening;
+  assert.deepEqual(inCases, step, 'the words, lines or patterns changed: put them in tests/listen-cases.json, and in the phone\'s copy of it');
+});
+test('she announced it, they asked, or it is due and she forgot: the device starts it; else it does not', () => {
+  for (const { why, now, act } of CASES.after) assert.equal(listenAfter(CASES.listening, now), act, why);
+  assert.equal(listenAfter(null, { said: "Now, let's listen.", clip: true }), null, 'no step');
+  for (const { why, played, theirs, plays } of CASES.calls) assert.equal(callPlays(CASES.listening, { played, theirs }), plays, why);
+  for (const { theirs, is } of CASES.asks) assert.equal(asksToListen(CASES.listening, theirs), is, theirs);
+  for (const { theirs, is } of CASES.declines) assert.equal(declinesListening(CASES.listening, theirs), is, theirs);
 });
 
 // What Ling's text side is told of 灵语 (Progress, the phone's lingyu_progress): the next unit's recording when this device holds it, so it
@@ -154,22 +152,26 @@ test('Progress says the next unit\'s recording when this device holds it, and nu
   for (const held of [null, []]) assert.equal(call('progress', { for: 'ling' }, state, env(held), shipped).reply.recording, null);
 });
 
-// Round 2 of 2026-12-22, on the real voice: she announced the recording after it had ended (4 of 4), and in a unit with none. So the
-// state is told by code: ended, stopped, or none in this unit.
-test('the state is told, never left to her: ended asks how much they followed, stopped asks whether to go on, neither announces it', () => {
-  const { words, cue } = begin(withClip.map(u => u.listen.file)).listening;
-  assert.match(words.heard, /ENDED.*"How much of it did you follow\?"/s);
-  assert.match(words.stopped, /STOPPED.*"Do you want to go on with the lesson\?"/s);
-  for (const how of ['heard', 'stopped']) assert.ok(!words[how].includes(cue), 'her cue in the note is a cue she says again');
+// Real voice, 2026-12-22: she read the note about the recording's end aloud, whole. What she is to say is in no message now.
+test('a line of the step is asked for in the reply\'s own instructions, her tools shut; only a hidden tag is put in the talk', () => {
+  const { lines } = CASES.listening;
+  for (const [name, line] of Object.entries(lines)) {
+    assert.deepEqual(sayFrames('alibaba', line), [
+      { type: 'conversation.item.create', item: { type: 'message', role: 'user', content: [{ type: 'input_text', text: line.tag }] } },
+      { type: 'response.create', response: { instructions: line.say, tool_choice: 'none' } },
+    ]);
+    assert.match(line.tag, /^\[[^\]]{1,40}\]$/, name);
+    assert.ok(line.say.includes(line.tag), name);
+    assert.deepEqual(sayFrames('google', line), []);
+  }
+  assert.match(lines.heard.say, /"How much of it did you follow\?"$/);
+  assert.match(lines.stopped.say, /"Do you want to go on with the lesson\?"$/);
 });
 
-test('a unit with no recording says so while the tool is offered, and her cue there is answered with none, never "call it now"', () => {
+test('a unit with no recording says so while the tool is offered', () => {
   const [a, b] = withClip.map(({ listen, ...unit }) => ({ ...unit, clip: listen }));
   const card = ({ clip, ...u }) => ({ band: 'B1', number: 1, total: 8, unit: u, review: {} });
   const look = then => ({ ok: true, stage: 'lesson', open_talk: { aim: { unit: a.id } }, course_lesson: { ...card(a), listen: a.clip, then } });
   assert.match(nextUnit(look(card(b))).card, /This unit has no recording\./);
   assert.doesNotMatch(nextUnit(look({ ...card(b), listen: b.clip })).card, /no recording/);
-  const step = listeningOf(look(card(b)));
-  assert.equal(unplayedNote(step, "Now, let's listen.", false, null), step.words.none);
-  assert.equal(unplayedNote(step, "Now, let's listen.", false), step.words.unplayed);
 });

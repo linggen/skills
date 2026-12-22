@@ -138,6 +138,7 @@ const google = Object.freeze({
   // seen in 58 turns): nothing to send.
   nudge: () => [],
   note: () => [], // no tool, so nothing comes late
+  say: () => [],
   aside: () => [], // nor anything from her text side: Gemini is told nothing beside the talk
   // It keeps of a reply that was spoken over only what it sent, and has no items to put in or take out.
   cut: () => [],
@@ -240,6 +241,8 @@ const alibaba = Object.freeze({
   // What came late, told when nobody speaks: a word of the system's, then a request that she says it (measured 2026-12-04: told right
   // 4 times of 4; held back until it came, the call left her silent).
   note: text => [{ type: 'conversation.item.create', item: { type: 'message', role: 'system', content: [{ type: 'input_text', text }] } }, { type: 'response.create' }],
+  // One reply on instructions of its own, her tools shut: a line the device has her say (LISTEN_LINES; measured there).
+  say: (tag, instructions) => [{ type: 'conversation.item.create', item: { type: 'message', role: 'user', content: [{ type: 'input_text', text: tag }] } }, { type: 'response.create', response: { instructions, tool_choice: 'none' } }],
   // What her text side found or did, put in her context with no reply asked for: the same word of the system's, and no request. Measured
   // 2026-12-07 (qwen-audio-3.1-realtime-flash, 26 sessions): silent 26 of 26, used when asked 26 of 26, raised unasked 0 of 26. Sent only
   // between her replies (a word put in while one is made is refused: measured 2026-12-03).
@@ -358,6 +361,8 @@ export const canChange = provider => providerNamed(provider).change({ instructio
 export const nudgeFrames = provider => providerNamed(provider).nudge();
 // Tell her something from outside the talk, for her to say now (only while nobody speaks).
 export const noteFrames = (provider, text) => providerNamed(provider).note(text);
+// Have her say one line of the lesson's now, `{ tag, say }` (LISTEN_LINES; only while nobody speaks).
+export const sayFrames = (provider, { tag, say }) => providerNamed(provider).say(tag, say);
 // Put something in her context with no reply asked for (only between her replies). None for a service that cannot be told.
 export const asideFrames = (provider, text) => providerNamed(provider).aside(text);
 // Tell her where her voice stopped (heardOf below): put before the turn that stopped it (`after`: that turn's student_done), or at
@@ -671,13 +676,11 @@ const OVER_TOOL = Object.freeze({ name: LESSON_OVER, description: 'The lesson is
 const NEXT_TOOL = Object.freeze({ name: NEXT_UNIT, description: "The student already has today's point: both sentences of their first try used it right, before you taught anything. Call it then, instead of teaching or practising that point. It gives you the next unit's card to teach.", parameters: nothing });
 // THE LISTENING STEP. A unit whose VOA lesson has a recording (tools/voa-audio.mjs) has one, on a device that holds the file (apply.mjs
 // listenOf decides, from what the device says it holds: the card's `listen`). The page or the phone plays it when she calls this, and
-// tells her when it is over (`listening.words`): she hears none of it. No recording held, no tool and no line: the step is not there.
-// Only the call plays it. On build 77 (2026-12-21) the voice said "Now, let's listen", the description's own words, and never called it:
-// nothing played, and she then said she had played it. So the description puts the call first, and a reply that says the cue with no
-// call is answered by the device with `words.unplayed`, once a talk and never after a call (unplayedNote below; the Mac page's live.js and
-// the phone's lesson_talk.dart).
+// has her ask about it when it is over (LISTEN_LINES): she hears none of it. No recording held, no tool and no line: the step is not there.
+// She cannot be trusted to remember it: on build 77 (2026-12-21) she said "Now, let's listen" and never called it, and on 2026-12-22, 18
+// lessons on the real voice, she started it herself 0 times of 10 (7 cues with no call, 3 forgotten) and refused it 3 times of 8 when asked.
+// So the DEVICE knows whether it has played, and listenAfter below decides, as each reply of hers ends, whether it starts it.
 export const PLAY_RECORDING = 'play_recording';
-export const LISTEN_CUE = "let's listen";
 const LISTEN_TOOL = Object.freeze({ name: PLAY_RECORDING, description: "Play the unit's VOA recording to the student, once, right after you teach the point; and at once whenever they ask to hear it. Only calling it plays it: saying so plays nothing. Say \"Now, let's listen\" first, then call it in the same reply. You hear none of it; you are told when it has ended or was stopped.", parameters: nothing });
 const listensIn = card => Boolean(card && (card.listen || (card.then && card.then.listen)));
 /** The voice's tools for the talk as it stands (`look`: the teacher's picture), as the service takes them: a page or a phone passes them on unread. */
@@ -694,30 +697,80 @@ const NO_RECORDING = 'This unit has no recording.';
 const listenLine = (listen, offered) => (listen ? 'After teaching, call play_recording.' : offered ? NO_RECORDING : '');
 /**
  * What a page or a phone needs to play the step, or null when the lesson has none: the clip of today's unit (null when only the next unit
- * has one), and the words her call and its end are answered with, so no device writes them. `heard` / `stopped`: the recording played to its
- * end, or the student stopped it.
+ * has one), `words` (her call is answered with one), `lines` (what the device has her say, below) and `hears` (LISTEN_HEARS).
  */
 export function listeningOf(look) {
   const card = !look.free_talk && look.course_lesson;
   if (!listensIn(card)) return null;
-  return { clip: card.listen || null, cue: LISTEN_CUE, words: {
+  return { clip: card.listen || null, hears: LISTEN_HEARS, lines: LISTEN_LINES, words: {
     plays: 'It is playing now. Say nothing until you are told it is over.',
     none: 'Nothing plays: this unit has no recording. Say so in a few words if they asked for it, and go on with the lesson, with no word about listening.',
-    heard: 'The recording has ENDED: they heard all of it, and it is behind you. Now ask, in these words and no others: "How much of it did you follow?" Then wait for their answer, and go on to the practice.',
-    stopped: 'The recording was STOPPED by them before its end, and it is behind you. Now ask, in these words and no others: "Do you want to go on with the lesson?" Then wait for their answer, and go on to the practice.',
-    unplayed: 'Nothing has played: you said you would play the recording, but only calling play_recording plays it, and you did not. Call it now, and say only that it starts.',
+    again: 'It has played already and they did not ask to hear it again: nothing plays. Go on with the lesson, with no word about listening.',
   } };
 }
+// HER LINES OF THE STEP. A note of what to say was read aloud whole once in 7 (2026-12-22). So the talk gets only a `tag`, a hidden line of
+// the student's like [start], which is also how she knows later what happened; what she is to say to it stands in that one reply's own
+// instructions (sayFrames), which are in no message, with her tools shut. Measured on two lessons' real words: the line came word for word
+// 16 times of 16; with a bare fact in place of the tag 4 of 8 (she went on with the lesson), with her tools open she called play_recording.
+//   none: nothing to play; heard, stopped: it played to its end, or the student stopped it
+const lineTo = (tag, why, line) => ({ tag, say: `You are the teacher in a spoken lesson. ${why}, and the lesson waits for one line from you. Answer ${tag} with this line, word for word, and nothing else: "${line}"` });
+const LISTEN_LINES = Object.freeze({
+  none: lineTo('[no recording here]', 'There is no recording to play', 'There is no recording for this one. Shall we go on?'),
+  heard: lineTo('[recording over: they heard all of it]', 'The recording is over', 'How much of it did you follow?'),
+  stopped: lineTo('[recording over: they stopped it]', 'The recording is over', 'Do you want to go on with the lesson?'),
+});
+// WHAT IS HEARD OF THE STEP, as patterns both the page and the phone compile (case ignored, a curly apostrophe read as a straight one; only
+// what JavaScript's and Dart's RegExp read alike).
+const RECORDING = '\\b(?:recording|audio|voa)\\b';
+const LISTEN_HEARS = Object.freeze({
+  // Hers: she announces it ("Good. Now, let's listen to the recording."), and never "Let's listen to your sentence again."
+  cue: `\\blet(?:'s| us) (?:now )?listen(?:(?: now| together| first| to it)*\\s*(?:[.!:,\\u2026]|$)| to [^.?!]*${RECORDING})`,
+  // Hers: the practice begins, so the teaching is over.
+  practice: "\\bpracti[sc]e\\b|\\brepeat after me\\b|\\brole[- ]?play\\b|\\bspot my mistake\\b|\\blittle game\\b",
+  // Theirs: they ask to hear it. A request only; a sentence that tells of a recording ("I listened to a recording") is not one.
+  asks: `\\b(?:can|could|will|would|may) (?:you|we|i)\\b[^.?!]*\\b(?:play|hear|listen to|start|put on)\\b[^.?!]*${RECORDING}`
+    + `|(?:^|[.?!,]\\s*|\\b(?:please|now|just|ok|okay|and|so|then)\\s+)(?:play|start|let me (?:hear|listen to)|let's (?:play|hear|listen to))\\b[^.?!]*${RECORDING}`
+    + `|\\bi(?:'d like| would like| want| wanna|'d love) (?:to )?(?:hear|listen to|play)\\b[^.?!]*${RECORDING}`
+    + '|\\brecording (?:that )?(?:i|we) can (?:hear|listen|play)\\b'
+    + '|[放播听][^。？！，]{0,8}(?:录音|音频)|(?:录音|音频)[^。？！]{0,6}[放播听]',
+  // Theirs: words that turn such a request into something else (not now, not at all, or of the past).
+  not_now: "\\b(?:don't|do not|didn't|did not|doesn't|not|never|skip|stop|later|after|before|without|why|yesterday)\\b|不|别|没|等|以后|之后|跳过|停|昨天|刚才|[放播听完]了|过",
+  // Theirs: once it has played, a call of hers stands only on one of these, or on a request.
+  again: '\\b(?:again|once more|one more time|replay|play it)\\b|再|重放|重播',
+  // Theirs: no recording, or the practice now. The device then starts nothing by itself in this unit.
+  declines: "\\b(?:skip|don't (?:want|need|play))\\b[^.?!]*\\b(?:recording|audio|listen|listening)\\b"
+    + '|\\bno (?:recording|audio|listening)\\b'
+    + "|\\b(?:let's|can we|could we|i want to|i'd like to) (?:just )?(?:practi[sc]e|play (?:a|the) game|do the role)"
+    + '|(?:跳过|不要|不想|不用|别|先不)[^。？！]{0,6}(?:录音|音频|听|放)|直接[^。？！]{0,4}(?:练|玩)',
+});
+const hears = (listening, what, text) => new RegExp(listening.hears[what], 'i').test(String(text || '').replace(/\u2019/g, "'"));
+export const asksToListen = (listening, theirs) => hears(listening, 'asks', theirs) && !hears(listening, 'not_now', theirs);
+export const declinesListening = (listening, theirs) => hears(listening, 'declines', theirs);
 /**
- * What she is told when a reply of hers said the listening cue but called no play_recording and nothing plays (`said`: the reply's
- * text), or null: to call it, or, in a unit with no recording (`clip` null: today's, or the one she went on to), that there is none.
- * Device truth, not her words: the device knows whether it was called. The phone copies this rule (board.dart).
+ * THE ONE RULE of when the device starts the unit's recording without her call, asked as a reply of hers ends (and when the caption of the
+ * turn it answers comes after it). The phone's copy is board.dart Listening.after; both run tests/listen-cases.json.
+ *   said    her reply; theirs: the turn it answers ('' none); clip: whether the unit she is at has a recording
+ *   played  it has played in this unit (or was tried); declined: they want none; taught: she wrote the point's pattern in an earlier reply
+ * -> 'start'  she announced it: it plays once her voice is out
+ *    'now'    they asked and she put it off, or it is due and she went on to the practice: her voice stops, and it plays
+ *    'none'   she announced one this unit does not have: she says so
+ *    null     nothing
  */
-export function unplayedNote(listening, said, called, clip = listening && listening.clip) {
-  if (!listening || called || typeof said !== 'string') return null;
-  const cue = (listening.cue || '').toLowerCase();
-  return cue && said.toLowerCase().replace(/\u2019/g, "'").includes(cue) ? listening.words[clip ? 'unplayed' : 'none'] || null : null;
+export function listenAfter(listening, { said, theirs = '', clip, played, declined, taught }) {
+  if (!listening) return null;
+  const cue = hears(listening, 'cue', said) && !/\?\s*$/.test(said); // "Now, let's listen. Ready?" waits for their answer
+  const asked = asksToListen(listening, theirs);
+  if (!clip) return cue && !played ? 'none' : null;
+  if (cue && (!played || asked)) return 'start';
+  if (asked) return 'now';
+  return taught && !played && !declined && hears(listening, 'practice', said) ? 'now' : null;
 }
+/** Whether her call of play_recording plays: once a unit, and again only for the student (`theirs`: null while their caption is on its way). */
+export const callPlays = (listening, { played, theirs }) => !played || theirs === null || asksToListen(listening, theirs) || hears(listening, 'again', theirs);
+// She called next_unit at "Yes, I'm ready.", before any try, and today's unit was skipped (real voice, 2026-12-22). Their first try comes
+// after that yes, so with fewer than NEXT_AFTER turns of theirs heard her call is answered with NEXT_EARLY and the lesson stays where it is.
+const NEXT_AFTER = 2;
+const NEXT_EARLY = "Not yet: they have not tried today's point. Ask its speaking check and hear their two sentences first.";
 /**
  * The unit the lesson goes on to when the student already has today's point, or null: its place and point for the board's heading, and
  * `card`, what her call of next_unit is answered with. She has the card only then: with both cards in front of her the voice taught the
@@ -727,7 +780,7 @@ export function nextUnit(look) {
   const then = !look.free_talk && look.course_lesson && look.course_lesson.then;
   if (!then) return null;
   const { unit, band, number, total, listen } = then;
-  return { band, number, total, point: unit.point.name, ...(listen ? { listen } : {}), card: [
+  return { band, number, total, point: unit.point.name, ...(listen ? { listen } : {}), after: NEXT_AFTER, early: NEXT_EARLY, card: [
     "They have today's point. Say so in a few words and go on: this unit is the lesson's now, to its end. Never ask for the old point again. Name the new point, write its pattern and an example on the blackboard, and teach it in this same turn: the rule, two examples, one question.",
     `Unit ${number} of ${total}: ${unit.can_do}`,
     `Point: ${unit.point.name}\nRule: ${unit.point.rule}`,
@@ -761,7 +814,6 @@ export const callOutput = ({ state, result }) => JSON.stringify(has(NOT_OVER, st
 export const TYPED_IN_CHAT = 'They typed in the chat';
 export const QUESTION_SECTION = 'question';
 const lateLine = thing => {
-  if (isText(thing.told)) return thing.told; // words the lesson wrote for her already (the listening step's end: listeningOf)
   if (typeof thing.typed === 'string') return TYPED_IN_CHAT + (thing.typed ? ': "' + thing.typed + '"' : '') + '. Your text side answers it there, in writing. Say in a few words that the answer is in the chat.';
   if (isText(thing.section)) return isText(thing.text) ? thing.text : '';
   if (thing.state === 'waiting_for_yes') return 'Your call of ' + thing.name + ' needs their yes. ' + NOT_OVER.waiting_for_yes;
