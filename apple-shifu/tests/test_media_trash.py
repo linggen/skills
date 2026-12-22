@@ -130,6 +130,21 @@ class TrashTest(unittest.TestCase):
         self.assertTrue((self.home / "hung").exists())
         self.assert_every_row_has_its_file()
 
+    def test_a_copy_emptied_from_the_backup_folder_is_no_backup(self):
+        here = self.backup / "here.heic"
+        here.write_text("x")
+        rows = [{"sha256": "a", "dest": str(here)},
+                {"sha256": "b", "dest": str(self.backup / "gone.heic")},
+                {"sha256": "c", "dest": "/Volumes/No Such Disk 7f3a/unplugged.heic"}]
+        ledger = self.home / "ledger" / "archive.jsonl"
+        ledger.parent.mkdir()
+        ledger.write_text("".join(json.dumps(r) + "\n" for r in rows))
+        ask = ("import pathlib, sys; sys.path.insert(0, sys.argv[1]); import media_pipeline as m; "
+               "m.DATA_DIR = pathlib.Path(sys.argv[2]); print(*sorted(m._backed_up()))")
+        out = subprocess.run([sys.executable, "-c", ask, str(PIPELINE.parent), str(ledger.parent)],
+                             env={**os.environ, "HOME": str(self.home)}, capture_output=True, text=True, check=True)
+        self.assertEqual(out.stdout.split(), ["a", "c"])
+
 
 if __name__ == "__main__":
     unittest.main()

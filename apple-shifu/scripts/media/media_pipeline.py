@@ -794,7 +794,7 @@ async def _remove_async(args):
     # items with a hash-verified archive copy skip the trash: keeping a second
     # 30-day copy of already-backed-up content would double the disk cost —
     # their Removed row links straight to the archive copy instead
-    archived = {r['sha256']: r['dest'] for r in load_jsonl(DATA_DIR / 'archive.jsonl')}
+    archived = _backed_up()
     with open(DATA_DIR / 'removals.jsonl', 'a') as rf:
         now = datetime.now()
         expires = (now + timedelta(days=TRASH_TTL_DAYS)).isoformat(timespec='seconds')
@@ -860,6 +860,22 @@ def _prune_flags(removed_ids):
     flags['groups'] = groups
     flags['flagged'] = len(items)
     write_json(FLAGS, flags)
+
+
+def _is_gone(dest):
+    """Looked for and not there. A disk that is not plugged in still holds its
+    copies. The engine's twin: server/api/media.rs `is_gone`."""
+    parts = Path(dest).parts
+    if parts[:2] == ('/', 'Volumes') and not Path(*parts[:3]).exists():
+        return False
+    return not Path(dest).exists()
+
+
+def _backed_up():
+    """sha → its archive copy, for the copies still there: a person may empty the
+    backup folder in Finder, and a photo is never dropped on a row's word."""
+    return {r['sha256']: r['dest'] for r in load_jsonl(DATA_DIR / 'archive.jsonl')
+            if not _is_gone(r['dest'])}
 
 
 def _move_to_trash(it):
