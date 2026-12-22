@@ -678,7 +678,7 @@ const NEXT_TOOL = Object.freeze({ name: NEXT_UNIT, description: "The student alr
 // the phone's lesson_talk.dart).
 export const PLAY_RECORDING = 'play_recording';
 export const LISTEN_CUE = "let's listen";
-const LISTEN_TOOL = Object.freeze({ name: PLAY_RECORDING, description: "Play the unit's VOA recording to the student, once, right after you teach the point. Only calling it plays it: saying so plays nothing. Call it as you say \"Now, let's listen\", in the same reply. You hear none of it; you are told when it is over.", parameters: nothing });
+const LISTEN_TOOL = Object.freeze({ name: PLAY_RECORDING, description: "Play the unit's VOA recording to the student, once, right after you teach the point; and at once whenever they ask to hear it. Only calling it plays it: saying so plays nothing. Say \"Now, let's listen\" first, then call it in the same reply. You hear none of it; you are told when it has ended or was stopped.", parameters: nothing });
 const listensIn = card => Boolean(card && (card.listen || (card.then && card.then.listen)));
 /** The voice's tools for the talk as it stands (`look`: the teacher's picture), as the service takes them: a page or a phone passes them on unread. */
 export function voiceTools(look) {
@@ -689,7 +689,9 @@ export function voiceTools(look) {
 }
 // Her line of the step, on the card (courseLines) and on the next unit's card (nextUnit); how to do it is the tool's description. This
 // short: the longest lesson's text was within PLACE_CHARS by 42 characters before it (tests/live.test.mjs measures it with this line in).
-const listenLine = () => 'After teaching, call play_recording.';
+// `offered`: the voice holds the tool in this talk (the other unit has a recording) while this unit has none: said, or she announced one.
+const NO_RECORDING = 'This unit has no recording.';
+const listenLine = (listen, offered) => (listen ? 'After teaching, call play_recording.' : offered ? NO_RECORDING : '');
 /**
  * What a page or a phone needs to play the step, or null when the lesson has none: the clip of today's unit (null when only the next unit
  * has one), and the words her call and its end are answered with, so no device writes them. `heard` / `stopped`: the recording played to its
@@ -700,20 +702,21 @@ export function listeningOf(look) {
   if (!listensIn(card)) return null;
   return { clip: card.listen || null, cue: LISTEN_CUE, words: {
     plays: 'It is playing now. Say nothing until you are told it is over.',
-    none: 'There is no recording here. Go on to the practice, with no word about listening.',
-    heard: 'The recording is over; they heard all of it. Ask one short question about it, then go on to the practice.',
-    stopped: 'They stopped the recording before its end. Ask in a few words how much they followed, then go on to the practice.',
+    none: 'Nothing plays: this unit has no recording. Say so in a few words if they asked for it, and go on with the lesson, with no word about listening.',
+    heard: 'The recording has ENDED: they heard all of it, and it is behind you. Now ask, in these words and no others: "How much of it did you follow?" Then wait for their answer, and go on to the practice.',
+    stopped: 'The recording was STOPPED by them before its end, and it is behind you. Now ask, in these words and no others: "Do you want to go on with the lesson?" Then wait for their answer, and go on to the practice.',
     unplayed: 'Nothing has played: you said you would play the recording, but only calling play_recording plays it, and you did not. Call it now, and say only that it starts.',
   } };
 }
 /**
  * What she is told when a reply of hers said the listening cue but called no play_recording and nothing plays (`said`: the reply's
- * text), or null. Device truth, not her words: the device knows whether it was called. The phone copies this rule (lesson_talk.dart).
+ * text), or null: to call it, or, in a unit with no recording (`clip` null: today's, or the one she went on to), that there is none.
+ * Device truth, not her words: the device knows whether it was called. The phone copies this rule (board.dart).
  */
-export function unplayedNote(listening, said, called) {
+export function unplayedNote(listening, said, called, clip = listening && listening.clip) {
   if (!listening || called || typeof said !== 'string') return null;
   const cue = (listening.cue || '').toLowerCase();
-  return cue && said.toLowerCase().replace(/\u2019/g, "'").includes(cue) ? listening.words.unplayed || null : null;
+  return cue && said.toLowerCase().replace(/\u2019/g, "'").includes(cue) ? listening.words[clip ? 'unplayed' : 'none'] || null : null;
 }
 /**
  * The unit the lesson goes on to when the student already has today's point, or null: its place and point for the board's heading, and
@@ -732,7 +735,7 @@ export function nextUnit(look) {
     'Phrases: ' + unit.phrases.slice(0, 4).join('; '),
     'Speaking check: ' + unit.check,
     ...lifeLines(unit),
-    listen ? listenLine(listen) : '',
+    listenLine(listen, listensIn(look.course_lesson)),
   ].filter(Boolean).join('\n') };
 }
 // HER TOOLS IN A TALK THE ENGINE HOLDS: the lesson's own above, answered by the page, and every one the engine gives her, answered by the
@@ -945,7 +948,7 @@ function courseLines(card) {
     'Phrases: ' + unit.phrases.join('; '),
     'Speaking check: ' + unit.check,
     ...lifeLines(unit),
-    card.listen ? listenLine(card.listen) : '',
+    listenLine(card.listen, listensIn(card)),
     card.then ? 'There is a next unit: next_unit gives you its card (part 3 says when).' : '',
     ...(card.briefing ? [
       `Course briefing: judged ${card.briefing.level.low}–${card.briefing.level.high}; working towards ${card.briefing.band}, ${card.briefing.total} units, one a lesson when it goes well.`,
