@@ -36,10 +36,10 @@ test('the numbers: lights short and quick, heavies a 上步 and long — the hea
 test('a 拳 lands from where an unarmed foe stands to strike (何七 at 145, past the old 108); a step further it misses', () => {
   let s = F.act(apart('heqi', 145), { g: 'light' }).state;
   s = run(s, 200);
-  assert.ok(s.foe.bal < 100, 'the 冲拳 landed');
+  assert.ok(s.foe.bal < s.R.foe.bal, 'the 冲拳 landed');
   s = F.act(apart('heqi', ME.light.reach + 12), { g: 'light' }).state;
   s = run(s, 200);
-  assert.equal(s.foe.bal, 100, 'out of reach: a whiff');
+  assert.equal(s.foe.bal, s.R.foe.bal, 'out of reach: a whiff');
 });
 
 test('上步: a heavy thrown walking at her steps in and lands from past its reach; thrown standing it whiffs there', () => {
@@ -48,10 +48,10 @@ test('上步: a heavy thrown walking at her steps in and lands from past its rea
   s = F.act(s, { g: 'walk', dir: 1 }).state;
   s = F.act(s, { g: 'heavy' }).state;
   s = run(s, 330);
-  assert.ok(s.foe.bal < 100, 'the 上步侧踹 landed');
+  assert.ok(s.foe.bal < s.R.foe.bal, 'the 上步侧踹 landed');
   let t = F.act(apart('heqi', d), { g: 'heavy' }).state;
   t = run(t, 330);
-  assert.equal(t.foe.bal, 100, 'in place: short of her');
+  assert.equal(t.foe.bal, t.R.foe.bal, 'in place: short of her');
   // the step never goes through her
   let u = F.act(F.act(apart('heqi', GAP + 4), { g: 'walk', dir: 1 }).state, { g: 'heavy' }).state;
   u = run(u, 330);

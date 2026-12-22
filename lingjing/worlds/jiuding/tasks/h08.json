@@ -115,7 +115,7 @@
       "id": "dabi-sneeze",
       "_was": "时机 → 打地鼠 (2026-10-27, Hanli: 「游戏厅里都是经典游戏类型了吧, 还有你自己编的吗?」 — the last 时机 story board; sneeze.js stays a module the tests drive)",
       "kind": "board",
-      "how": {"zh": {"desk": "何七一拳当胸打过来——背向他按住是挡，或让开。U 符文：喷嚏符落在他脚下，他打着喷嚏站不住；打空他的「稳」，他自己下台。WASD 走跳蹲，K 轻拳 · L 轻腿 · O 重拳 · ; 重腿。", "touch": "何七一拳当胸打过来——背向他按住是挡，或让开。点「符」：喷嚏符落在他脚下；打空他的「稳」，他自己下台。"}, "en": {"desk": "He Qi throws a fist at your chest: hold away to guard, or step aside. U talisman: the sneezing charm at his feet and he can't stand still; empty his footing and he walks off the stage. WASD walk, jump, crouch; K light punch · L light kick · O heavy punch · ; heavy kick.", "touch": "He Qi throws a fist at your chest: hold away to guard, or step aside. Tap 符: the sneezing charm at his feet; empty his footing and he walks off the stage."}},
+      "how": {"zh": {"desk": "何七一拳当胸打过来——背向他按住是挡，或让开。打空他的「稳」，他自己下台。WASD 走跳蹲，K 轻拳 · L 轻腿 · O 重拳 · ; 重腿。", "touch": "何七一拳当胸打过来——背向他按住是挡，或让开。打空他的「稳」，他自己下台。"}, "en": {"desk": "He Qi throws a fist at your chest: hold away to guard, or step aside. Empty his footing and he walks off the stage. WASD walk, jump, crouch; K light punch · L light kick · O heavy punch · ; heavy kick.", "touch": "He Qi throws a fist at your chest: hold away to guard, or step aside. Empty his footing and he walks off the stage."}},
       "period": "once",
       "title": { "zh": "喷嚏符 · 让一拳", "en": "The sneezing charm · Let the punch go by" },
       "grant": { "table": "task", "units": 2.5 },

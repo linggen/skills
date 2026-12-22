@@ -45,16 +45,15 @@ test('the mirror: 小满\'s own sheet washed dark, his clips for every move she 
   assert.equal(look_.sheet, L.me.look.sheet, 'his own frames');
   assert.equal(look_.tint.length, 4);
   const sheet = JSON.parse(fs.readFileSync(new URL(`../worlds/jiuding/${look_.sheet}.json`, import.meta.url), 'utf8'));
-  for (const k of ['poke', 'thrust', 'ice', 'jianqi', 'feijian', 'edge', 'glow', 'hold', 'strike', 'slip', 'block']) assert.ok(sheet.clips[look_.clips[k] ?? k], `${k} → a clip he has`);
+  for (const k of ['poke', 'thrust', 'ice', 'feijian', 'edge', 'glow', 'hold', 'strike', 'slip', 'block']) assert.ok(sheet.clips[look_.clips[k] ?? k], `${k} → a clip he has`);
   const R = L.foe.rules;
   assert.equal(R.moves.ice.kind, 'palmfire', 'his 掌心火 for her ice');
-  assert.equal(R.moves.jianqi.wave, true, 'his 绝\'s fire for her 剑气');
   assert.ok(R.ai.feijian > 0, 'his 飞剑');
   assert.deepEqual([R.ai.edge, R.ai.palmOn], [false, false], 'none of 秦雁\'s tricks');
   assert.equal(L.stage.win, 'yield');
 });
 
-test('the shadow casts what he casts: the 掌心火 flies, the 飞剑 comes down, the 绝 runs along the boards', () => {
+test('the shadow casts what he casts: the 掌心火 flies, the 飞剑 comes down', () => {
   let s = F.newGame('mirror', 1, { levels: [L] });
   const kinds = new Set();
   // he stands off at range and never falls (a dummy): the shadow's ranged moves come
@@ -65,7 +64,37 @@ test('the shadow casts what he casts: the 掌心火 flies, the 飞剑 comes down
     if (s.foe.qi < 100) s.foe.qi += 0.2;
     if (Math.abs(s.foe.x - s.me.x) < 200 && !s.foe.act) s.me.x = s.foe.x > 550 ? s.foe.x - 360 : s.foe.x + 360;
   }
-  for (const k of ['palmfire', 'feijian', 'wave']) assert.ok(kinds.has(k), k);
+  for (const k of ['palmfire', 'feijian']) assert.ok(kinds.has(k), k);
+});
+
+/* No 绝 of his (2026-12-21, Hanli: 「绝「两样」 这个就不太好」 · 「不要加超必杀」): 小满 has none, and the shadow mirrors him — no
+   「两样 · 影」 move, line, clip or HUD stock on any of the seven, her mind never reaches for one (`ai.qi` 0) and her 气 never fills
+   (`ai.qiGain` 0: it fed the 绝 alone), and played out no shadow makes
+   it: no 剑气 (core's own default move would stand in for a missing one), no cut-in, no wave along the boards. */
+test('心魔 has no 绝: no 「两样」 on any shadow, and none is ever played', () => {
+  for (const l of row.levels) {
+    assert.equal(l.foe.rules.moves.jianqi, undefined, `${l.id}: no 「两样 · 影」 move`);
+    assert.equal(l.foe.rules.ai.qi, 0, `${l.id}: her mind never reaches for a 绝`);
+    assert.equal(l.foe.rules.ai.qiGain, 0, `${l.id}: her 气 never fills (no stock of a 绝 on the HUD)`);
+    assert.equal(l.words?.full, undefined, `${l.id}: no 绝 word for the HUD`);
+    assert.equal(l.lines.jianqi, undefined, `${l.id}: no 「两样」 line`);
+    assert.equal(l.foe.look.clips?.jianqi, undefined, `${l.id}: no clip for it`);
+    assert.doesNotMatch(JSON.stringify([l.how, l.lines, l.ready ?? null]), /两样|绝|super/i, `${l.id}: no word of it`);
+  }
+  for (const l of row.levels) { // played as it comes: her 气 never fills, so no stock is ever drawn
+    let s = F.newGame('no-jue', 1, { levels: [l] });
+    for (let t = 0; t < 40000 && s.live; t += 10) { s = F.tick(s, 10); s.me.hp = 100; s.me.down = 0; assert.equal(s.foe.qi, 0, `${l.id}: her 气 at ${t} ms`); }
+  }
+  for (const l of row.levels) for (let i = 1; i <= 6; i += 1) {
+    let s = F.newGame(`no-jue-${i}`, 1, { levels: [l] });
+    for (let t = 0; t < 40000 && s.live; t += 10) {
+      s = F.tick(s, 10);
+      s.me.hp = 100; s.me.down = 0; s.foe.qi = 300; // he stands and never falls; her stocks always full — a 绝 had every chance
+      assert.notEqual(s.foe.act?.k, 'jianqi', `${l.id}: a 剑气 at ${t} ms`);
+      assert.equal(s.cutin, null, `${l.id}: a cut-in at ${t} ms`);
+      assert.ok(!s.shots.some((x) => x.who === 'foe' && x.kind === 'wave'), `${l.id}: a wave along the boards`);
+    }
+  }
 });
 
 test('the ladder: each shadow is the mirror but for his mind (`foe.rules.ai`), and each next one plays as many arts or more and answers sooner', () => {

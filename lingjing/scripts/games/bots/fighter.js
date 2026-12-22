@@ -1,21 +1,28 @@
 // The human-like player for 格斗 (games/fighter.js; tools/board-bots.mjs): it reads what a person reads — her point
 // at his throat, the green in her palm going dim, her blade drawn back — and answers a beat late, as a hand does.
-// v2 (10-27): it chains 拳 重拳 when the first lands (11-05; was 拳 拳 腿), throws 掌心火 from range and the 绝 when its 气 is full, as the
-// phone's buttons give them (技 · 绝), so the playtest sees every new move. v4 (10-31): the 飞剑 and the 符文 as they cool.
+// v2 (10-27): it chains 拳 重拳 when the first lands (11-05; was 拳 拳 腿) and throws 掌心火 from range.
 // v7 (11-01, KOF '97): her sweep stood off low (↙), her jump-in standing, her throw broken with 重 as her hands come;
-// it runs in from far, throws her guard up close, sweeps her long recovery, mixes a low 腿, spends a stock on 爆气 when
-// two are full, and guard-cancels out of a pressed guard.
+// it runs in from far, throws her guard up close, sweeps her long recovery, mixes a low 腿, and guard-cancels out of a
+// pressed guard.
 // v8 (12-11, the series' step 3): his hand by the book (core.js ART_FROM) — 随风 (a flick toward her as her blade lands, from
-// 古七), 入隙 (his 重拳 into the 隙 while it shows), and 相克 (her shot met with the spell that overcomes it: 冰锥 on 火, 火 on 金,
-// 土墙 on 水 — wuxing.js, the one table).
-// v10 (12-12, step 4): the ground (core.js, v10), each keyed on its own `stage` key — 北风: stand upwind, her fire into the 土墙,
-// and walk in when she doubles over at the end; 潭: back to the pond, ↓ + 拳 as her 火遁 gathers; 九宫: 禹步 back as her finger comes.
+// 古七), 入隙 (his 重拳 into the 隙 while it shows), and 相克 (her 金刃 met with his 火 — wuxing.js, the one table).
+// v10 (12-12, step 4): the ground (core.js, v10), each keyed on its own `stage` key — 北风: stand upwind, her fire met by his
+// (it was his 土墙 till 2026-12-21), and walk in when she doubles over at the end; 潭: back to the pond, ↓ + 拳 as her 火遁
+// gathers; 九宫: 禹步 back as her finger comes.
+// v11 (2026-12-21, classic Street Fighter): his hand is the four buttons and the stick only. A special is a motion — the stick
+// rolled way by way, then the button, in ONE hand (`motion`, core.js act: the same walk and crouch any hand makes, so core's
+// `read` alone says what comes out) — never a special by name: 掌心火 from range and off a 重拳 that landed, 升龙 at her jump
+// falling on him, 旋风腿 into her long recovery from past the sweep's reach.
 import { FOE, ME, QI } from '../fighter/core.js';
 import { BEATS } from '../../wuxing.js';
 
 const side = (s) => s.order ?? (Math.sign(s.foe.x - s.me.x) || 1);
-/* His spells by element (core.js ME): what he casts on a shot of hers to put it out — the one whose element overcomes hers. */
-const SPELLS = [{ g: 'bingzhui', el: 'water', cd: 'cdBz' }, { g: 'special', el: 'fire', cd: 'cd', art: 'fire' }, { g: 'jinren', el: 'metal', cd: 'cdJr' }, { g: 'tuqiang', el: 'earth', cd: 'cdTq' }];
+/* His three, as a thumb rolls them (core.js MOVES): ↓↘→ + 拳 · →↓↘ + 拳 · ↓↙← + 腿. */
+export const FIRE = { g: 'light', motion: ['d', 'df', 'f'] };
+export const RISE = { g: 'light', motion: ['f', 'd', 'df'] };
+export const SPIN = { g: 'lkick', motion: ['d', 'db', 'b'] };
+/* His one shot by element (core.js ME): 掌心火 (fire) puts out what fire overcomes (her 金刃). */
+const SHOTS = [{ a: FIRE, el: 'fire', cd: 'cdPf', art: 'fire' }];
 /* Her blows 随风 leads aside (core.js foeStrikes: poke · thrust · jianqi · sweep · aa reach him by blade; her throw is hands). */
 const LED = ['poke', 'thrust', 'jianqi', 'aa'];
 
@@ -33,12 +40,13 @@ export function bot(s, see = {}) {
   const rune = (s.runes ?? []).find((r) => r.who === 'foe' && !r.done && Math.abs(me.x - r.x) <= (M[r.kind]?.r ?? 60) + 14);
   if (rune && !me.act && !me.air) return rune.arm - t < lead + 330 ? (rune.arm - t < lead + 120 ? null : { g: 'jump', dir: 0 }) : s.in.dir === -sd ? null : { g: 'walk', dir: -sd };
   if (fa0?.k === 'throw' && !fa0.hit && t - fa0.at >= fa0.m.startup - lead + 20) return me.act ? null : { g: 'heavy', dir: 0 };
-  // Her sweep coming: the low guard (↙). Her jump in: the guard standing.
+  // Her sweep coming: the low guard (↙). Her jump in: 升龙 as she falls on him (it meets her in the air), else the guard standing.
   const lowComing = fa0?.k === 'sweep' && t - fa0.at < fa0.m.startup + fa0.m.active && d < (M.sweep?.reach ?? 220) + 40;
   if (lowComing) return s.in.block && s.in.crouch ? null : { g: 'block', on: true, crouch: true };
+  if (foe.air && has('rise') && !me.act && !me.air && !s.in.block && (foe.vy ?? 0) < 0 && d < Me0.rise.reach + 70) return RISE;
   if (foe.air && d < 320 && !me.air) return s.in.block && !s.in.crouch ? null : { g: 'block', on: true, crouch: false };
-  // A guard pressed hard (its meter near full) with a stock: the guard cancel roll, out from under her.
-  if (s.in.block && me.stun > t && (me.gp ?? 0) >= 60 && me.qi >= QI) return { g: 'ying' };
+  // A guard pressed hard (its meter near full) with a stock: the guard cancel roll (A+B), out from under her.
+  if (s.in.block && me.stun > t && (me.gp ?? 0) >= 60 && me.qi >= QI && !s.R?.stage?.wind) return { g: 'ying' }; // 北风: never past her, off his slab
   // Her point at his throat: wait out the guard, then step in on the push.
   if (s.edge) {
     if (s.in.block) return { g: 'block', on: false };
@@ -56,16 +64,16 @@ export function bot(s, see = {}) {
   // The ground (core.js v10): what the place asks of his hand, before the rest.
   const ground = groundHand(s, lead, d, sd, has);
   if (ground !== undefined) return ground;
-  // A flying sword coming down on him: stand it off as it lands.
+  // A flying sword coming down on him (a foe's: 心魔's): stand it off as it lands.
   if (s.shots.some((x) => x.who === 'foe' && x.kind === 'feijian' && x.land - t < 260 + lead / 2)) return s.in.block ? null : { g: 'block', on: true };
   // A beam no guard stops (马小宝's mirror): his face flushes in its wind-up — be in the air when it comes.
   const fa = foe.act;
   if (fa?.k === 'ice' && M.ice?.pierce && !fa.hit && t - fa.at >= fa.m.startup - 200 - lead / 2 && !me.air) return { g: 'jump' };
-  // 相克: her shot coming, met with the spell that overcomes it (土墙 swallows her 冰锥; 冰锥 puts out her 火; 火 curls her 金刃).
+  // 相克: her shot coming, met with his that overcomes it (his 火 curls her 金刃).
   const shot = s.shots.find((x) => x.who === 'foe' && x.kind !== 'feijian' && x.el && Math.sign(x.vx) === -sd && Math.abs(x.x - me.x) > 280 && Math.abs(x.x - me.x) < 620);
   if (shot && !me.act && !me.air) {
-    const sp = SPELLS.find((p) => BEATS[p.el] === shot.el && has(p.art ?? p.g) && (me[p.cd] ?? 0) <= 0 && Me0[p.g]);
-    if (sp) return sp.g === 'tuqiang' ? { g: 'fa', crouch: true, dir: 0 } : { g: sp.g, dir: 0 };
+    const sp = SHOTS.find((p) => BEATS[p.el] === shot.el && has(p.art) && (me[p.cd] ?? 0) <= 0);
+    if (sp) return sp.a;
   }
   // 随风 (古七): her blade-shot (金刃) about to reach him — a flick toward her as it lands leads it aside.
   const win = (arts.yan ? Me0.suifeng?.eyes : Me0.suifeng?.window) ?? 0;
@@ -105,27 +113,25 @@ export function bot(s, see = {}) {
   const Mt = Me0.throw, freeFoe = foe.stun <= t && !foe.down;
   // Close, her guard up or her hands idle: the throw (← or → with 重).
   if (Mt && d <= Mt.reach - 4 && freeFoe && (!a || a.k === 'block') && !me.act && !me.air) return { g: 'heavy', dir: sd };
-  // Her long blow gone by (her recovery): the sweep under it.
-  if (Me0.cheavy && a && ['thrust', 'sweep'].includes(a.k) && t - a.at > a.m.startup + a.m.active && d <= Me0.cheavy.reach - 8 && !me.act) return { g: 'heavy', crouch: true };
+  // Her long blow gone by (her recovery): the sweep under it — or, past the sweep's reach, 旋风腿 travelling in.
+  const recovering = a && ['thrust', 'sweep'].includes(a.k) && t - a.at > a.m.startup + a.m.active;
+  if (Me0.cheavy && recovering && d <= Me0.cheavy.reach - 8 && !me.act) return { g: 'heavy', crouch: true };
+  if (Me0.spin && has('spin') && recovering && d <= Me0.spin.reach + Me0.spin.lunge - 12 && !me.act && !me.air) return SPIN;
   // His reach, as his blows have it (v5, 11-01: the 拳 and 腿 longer, the heavies a 上步 walking at her).
   const Me = s.R?.me ?? ME, far = Me.heavy.reach + (Me.heavy.lunge ?? 0);
   // A chain: the first 拳 landed and she reels — cut it short into the 重拳 (11-05: a light into a light is no chain now;
   // a light cancels only into a heavy or a special), and there it ends.
   if (s.combo.n === 1 && foe.stun > t && d < Me.hpunch.reach + 10) return { g: 'hpunch' };
-  // …and the 重拳 landed: cut short again into 掌心火 (技), when it has cooled — three blows, made
-  if (has('fire') && s.combo.n === 2 && foe.stun > t && me.act?.k === 'hpunch' && me.act.landed && (me.cdPf ?? 0) <= 0) return { g: 'skill' };
+  // …and the 重拳 landed: cut short again into 掌心火 (↓↘→ + 拳), when it has cooled — three blows, made
+  if (has('fire') && s.combo.n === 2 && foe.stun > t && me.act?.k === 'hpunch' && me.act.landed && (me.cdPf ?? 0) <= 0) return FIRE;
   // A blow of his gone by her: out of her reach a beat, as a hand does (KOF's footsies).
   if (me.act?.whiff && !me.act.landed) return s.in.dir === -sd ? null : { g: 'walk', dir: -sd };
-  if (has('skill') && me.qi >= 2 * QI && !(me.max > t) && d < 400 && !me.act) return { g: 'max' }; // two stocks: 爆气, then the 绝 in it
-  if (has('super') && (me.qi >= QI || me.max > t) && d < 300 && !me.act) return { g: 'super' };
   // Past twenty moves, lead her to the corner with the slick, where her point at his throat comes (a foe with no edge
   // push — 卢方 — is driven onto the slick instead, by the blows as they come) (the book's: 「往台子的西北角上挪了七步」), backing off as he blocks.
   const toOil = -1, atEdge = me.x - (s.R?.stage?.left ?? 40) < 70;
   if (s.R?.foe?.ai?.edge !== false && foe.moves >= (M.edge.after ?? 24) - 6 && sd === -toOil && !atEdge) return s.in.dir === toOil ? null : { g: 'walk', dir: toOil };
-  // The spells (v4, 10-31): the 飞剑 from range, the 符文 under her while she is busy with a move.
-  if (s.R?.me?.feijian && s.R.arts?.feijian && (me.cdFj ?? 0) <= 0 && d > 220 && !me.act && !me.air) return s.in.dir ? { g: 'walk', dir: 0 } : { g: 'feijian' };
-  if (has('fuwen') && s.R?.me?.fuwen && (me.cdFw ?? 0) <= 0 && foe.act && foe.act.k !== 'block' && d < 300 && !me.act && !me.air) return s.in.dir ? { g: 'walk', dir: 0 } : { g: 'fuwen' };
-  if (has('fire') && me.cdPf <= 0 && d > 240 && d < 520 && !me.act) return s.in.dir ? { g: 'walk', dir: 0 } : { g: 'skill' };
+  // 掌心火 from range, when it has cooled.
+  if (has('fire') && me.cdPf <= 0 && d > 240 && d < 520 && !me.act && !me.air) return FIRE;
   if (d > far + 90 && !me.running && !me.act && !s.shots.some((x) => x.who === 'foe')) return { g: 'run' }; // far: run in
   if (d > far - 8) return s.in.dir === sd ? null : { g: 'walk', dir: sd };
   // A shadow that has learned his 随风 or 入隙 (v9): no 上步 heavy fished from afar (her 隙 on him, her step leading it aside) —
@@ -155,13 +161,14 @@ function groundHand(s, lead, d, sd, has) {
   const P = st.pond;
   if (P && a?.k === 'dun' && t - a.at < a.m.startup && me.x >= P.from && me.x <= P.to) return me.act ? null : { g: 'light', crouch: true };
   // 北风: doubled over at the end, downwind of him — walk in (run) and push; her fire coming (or her hands gathering it) —
-  // the 土墙 (↓ + 法), never the 冰锥 that would put it out; else stand his slab and let her come.
+  // his own 掌心火 to meet it (fire on fire: smoke, down the wind onto her); else stand his slab.
   const W = st.wind;
   if (!W) return undefined;
   if (foe.bent > t + 150 && sd === W.dir) return me.running ? null : { g: 'run' };
-  const wallUp = s.earth && t < s.earth.until && s.earth.faces > 0;
+  // she got past him (her roll out of the corner): he is downwind now — back through her in his own roll (K+L)
+  if (sd !== W.dir) return me.act || me.air ? null : d < 220 ? { g: 'ying' } : { g: 'walk', dir: sd };
   const fire = (a?.k === 'ice' && !a.hit) || s.shots.some((x) => x.who === 'foe' && x.el === 'fire' && Math.sign(x.vx) === -sd);
-  if (fire && !wallUp && has('tuqiang') && (me.cdTq ?? 0) <= 0 && !me.act && !me.air) return { g: 'fa', crouch: true, dir: 0 };
+  if (fire && has('fire') && (me.cdPf ?? 0) <= 0 && !me.act && !me.air) return FIRE;
   if (d > 200 && !me.act) return s.in.dir ? { g: 'walk', dir: 0 } : s.in.block ? { g: 'block', on: false } : null;
   return undefined;
 }

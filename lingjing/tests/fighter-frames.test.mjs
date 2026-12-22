@@ -56,7 +56,8 @@ test('the frame table: every blow has startup, active, recovery, hitstun and gua
   }
   assert.deepEqual(CANCEL_LIGHT.filter((x) => ME[x] == null), [], 'every cancel names a move');
   assert.ok(BUF_MS >= 100 && BUF_MS <= 140, `the buffer: about eight frames (${BUF_MS})`);
-  assert.ok(HITSTOP.light < HITSTOP.heavy && HITSTOP.heavy < HITSTOP.big, 'a light taps, a heavy thuds');
+  assert.ok(HITSTOP.light < HITSTOP.heavy, 'a light taps, a heavy thuds');
+  assert.equal(HITSTOP.big, undefined, 'no 绝 of his, no bigger stop (2026-12-21)');
 });
 
 test('the 84 loop is gone, measured: 30 s of light into her in the corner, her mind awake — at most 4 or 5 in a row', () => {

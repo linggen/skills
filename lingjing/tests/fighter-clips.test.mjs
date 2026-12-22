@@ -33,11 +33,14 @@ test('CLIP_STATES names every clip meClip and foeClip return', () => {
 test('every state resolves to a painted clip on every sheet, as each level binds it', () => {
   const roles = [];
   for (const name of Object.keys(SHEETS)) roles.push({ sheet: name, who: 'foe', look: null }, { sheet: name, who: 'me', look: null });
-  for (const l of LEVELS) for (const who of ['me', 'foe']) if (sheetOf(l[who]?.look)) roles.push({ sheet: sheetOf(l[who].look), who, look: l[who].look.clips ?? null, level: l.id });
+  // a foe with no 绝 (the 心魔, who mirrors him: no 「两样」 since 2026-12-21, tests/xinmo.test.mjs) never plays its state
+  const noJue = (l) => l.foe?.rules?.ai?.qi === 0 && !l.foe.rules.moves?.jianqi;
+  for (const l of LEVELS) for (const who of ['me', 'foe']) if (sheetOf(l[who]?.look)) roles.push({ sheet: sheetOf(l[who].look), who, look: l[who].look.clips ?? null, level: l.id, skip: who === 'foe' && noJue(l) ? 'jianqi' : null });
   for (const r of roles) {
     const meta = SHEETS[r.sheet];
     assert.ok(meta, `${r.level}: sheet ${r.sheet}`);
     for (const said of CLIP_STATES[r.who]) {
+      if (said === r.skip) continue;
       const [name, clip] = resolveClip(meta, r.who, said, r.look);
       const at = `${r.sheet} as ${r.who}${r.level ? ` (${r.level})` : ''}: ${said} → ${name}`;
       assert.ok(clip?.frames?.length, at);

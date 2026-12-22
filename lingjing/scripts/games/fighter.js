@@ -13,11 +13,13 @@
 // Hands: its own, not mountPure's (which keeps one held pointer): every on-screen button is its own pointer, held
 // ones (◀ ▶ ▼) by pointer id, so a thumb walks while the other strikes; presses act on pointerdown and nothing listens
 // to the click after it (live-games.js tapGate's lesson: a fast tap is acted on once). Keys by `event.code` (the same
-// keys on any layout): W A S D move — A/D walk, W jump, S crouch; held away from her, a guard — and KOF '97's four
-// (Hanli 10-27: 「97那个就4个key?」): K A 轻拳 · L B 轻腿 · O C 重拳 · ; D 重腿; K+L a roll (迎), O+; a blowback; specials
-// are motions + 拳. Arrows and Space are quiet aliases. The phone: one round pad under the left thumb (Hanli 10-31: 「方向键
-// 不好操作, 请改成圆盘」 · 「最好能8个方向」 — the thumb's angle from its middle is one of 8, a diagonal two at once: ↖ walk
-// left + jump, ↙ left + crouch), the four in a diamond, and 技 (掌心火; with ▶ 升勾; a stock full, the 绝). Turned on its
+// keys on any layout): W A S D move — A/D walk, W jump, S crouch; held away from her, a guard — and four buttons
+// (Hanli 10-27: 「97那个就4个key?」): K 轻拳 · L 轻腿 · O 重拳 · ; 重腿; K+L a roll (迎), O+; a blowback. Classic Street
+// Fighter from the first bout to the last (2026-12-21): his three specials are motions only — ↓↘→ + 拳 掌心火, →↓↘ + 拳 升龙,
+// ↓↙← + 腿 旋风腿 (core.js read) — no special key, no super. Arrows and Space are quiet aliases. The phone: one round pad
+// under the left thumb (Hanli 10-31: 「方向键不好操作, 请改成圆盘」 · 「最好能8个方向」 — the thumb's angle from its middle is one
+// of 8, a diagonal two at once: ↖ walk left + jump, ↙ left + crouch) — a stick that rolls the same motions — and the four in
+// a diamond. Turned on its
 // side, the field fills the page and the hands lie over its lower corners (「横屏可以占全屏, 按钮叠加上去就好了」). The fighters are painted frame by frame (tools/fighter-frames.py → one sheet each; fighter/draw.js plays the clips).
 // In the shell: its pause stops the clock and the hands and shows the move list; its lead card reads the level's
 // `ready` and the keys; every step sounds what it made (games/kit/heard.js, the names in sounds.json `fighter`).
@@ -34,8 +36,8 @@ export const meta = {
   id: 'fighter',
   name: { zh: '格斗', en: 'Fight' },
   how: {
-    zh: { desk: 'WASD 走跳蹲，背向她按住是挡；K 轻拳 · L 轻腿 · O 重拳 · ; 重腿 · J 技；I 飞剑 · U 符文 · H 法。', touch: '左边走跳蹲（背向她按住是挡）；右边拳 腿 重拳 重腿，技，剑 飞剑 · 符 符文 · 法 法术。' },
-    en: { desk: 'WASD walk, jump, crouch; hold away from her to guard. K light punch · L light kick · O heavy punch · ; heavy kick · J skill; I flying sword · U talisman · H elements.', touch: 'Left: walk, jump, crouch (hold away to guard). Right: LP punch, LK kick, HP heavy punch, HK heavy kick, SP skill; FS flying sword · TL talisman · EL elements.' },
+    zh: { desk: 'WASD 走跳蹲，背向她按住是挡；K 轻拳 · L 轻腿 · O 重拳 · ; 重腿。招式靠搓：↓↘→+拳 掌心火 · →↓↘+拳 升龙 · ↓↙←+腿 旋风腿。', touch: '左边圆盘走跳蹲（背向她按住是挡）；右边拳 腿 重拳 重腿。招式靠搓：↓↘→+拳 掌心火 · →↓↘+拳 升龙 · ↓↙←+腿 旋风腿。' },
+    en: { desk: 'WASD walk, jump, crouch; hold away from her to guard. K light punch · L light kick · O heavy punch · ; heavy kick. Specials by motion: ↓↘→+P fire · →↓↘+P rising dragon · ↓↙←+K whirlwind.', touch: 'Left pad: walk, jump, crouch (hold away to guard). Right: LP, LK, HP, HK. Specials by motion: ↓↘→+P fire · →↓↘+P rising dragon · ↓↙←+K whirlwind.' },
   },
   pause: true, // its own loop reads the shell's pause
   beat: 'mount', // the story mounts it (its hands are its own)
@@ -81,7 +83,16 @@ export function pickLevel(reg, data = {}, search = '') {
 /** The move list, as lines (the pause veil's note): each move's name, then its keys (desk) or its buttons (touch). */
 export function moveLines(level = {}, lang = 'zh', kind = 'desk') {
   const names = level.moves ?? {}, arts = core.armsAt(level.me?.book);
-  return core.MOVES.filter((m) => (!m.art || arts[m.art]) && (kind !== 'touch' || !m.touchArt || arts[m.touchArt])).map((m) => `${say(names[m.k], lang) || say(m.name, lang) || m.k}　${say(kind === 'touch' ? m.touch : m.keys, lang)}`);
+  return core.MOVES.filter((m) => !m.art || arts[m.art]).map((m) => `${say(names[m.k], lang) || say(m.name, lang) || m.k}　${say(kind === 'touch' ? m.touch : m.keys, lang)}`);
+}
+
+/** The first bout's one line (≤ 20 words): the first special he has, by its motion; the pause lists all. */
+export const HINT_KEY = 'lingjing.fighter.motion-hint';
+export function motionLine(level = {}, lang = 'zh', kind = 'desk') {
+  const arts = core.armsAt(level.me?.book), fire = arts.fire;
+  const pause = kind === 'touch' ? (lang === 'en' ? 'Ⅱ lists all.' : 'Ⅱ 看全部。') : (lang === 'en' ? 'Pause lists all.' : '暂停看全部。');
+  if (lang === 'en') return `Specials by motion: ${fire ? '↓↘→ + punch, palm-fire' : '→↓↘ + punch, rising dragon'}. ${pause}`;
+  return `招式靠搓：${fire ? '↓↘→ + 拳，掌心火' : '→↓↘ + 拳，升龙'}。${pause}`;
 }
 
 /* ── The page's pieces ── */
@@ -122,7 +133,7 @@ const CSS = `
   .g-fighter:not(.is-touch) .gf-pad > * { opacity: .45; }
   .g-fighter:not(.is-touch) button { width: 32px; height: 32px; font-size: 14px; border-width: 1.5px; }
   .g-fighter:not(.is-touch) button[data-k=hpunch], .g-fighter:not(.is-touch) button[data-k=heavy] { font-size: 12px; }
-  .g-fighter:not(.is-touch) .gf-dirs, .g-fighter:not(.is-touch) .gf-spells { gap: 3px; }
+  .g-fighter:not(.is-touch) .gf-dirs { gap: 3px; }
   .g-fighter:not(.is-touch) .gf-acts { gap: 5px; }
   .g-fighter:not(.is-touch) button small { font-size: 8px; padding: 0 3px; }
 }
@@ -133,12 +144,7 @@ const CSS = `
 .g-fighter .gf-dirs [data-k=crouch] { grid-column: 2; grid-row: 2; }
 .g-fighter .gf-dirs [data-k=right] { grid-column: 3; grid-row: 2; }
 .g-fighter .gf-acts { display: flex; gap: 10px; align-items: center; }
-/* the spells, stacked by 技: 剑 (飞剑) · 符 (符文) · 技 — a thumb's reach, never wider than the pad */
-.g-fighter .gf-spells { display: flex; flex-direction: column; gap: 6px; }
-.g-fighter button[data-k=feijian] { background: #cfe3ee; }
-.g-fighter button[data-k=fuwen] { background: #efd98f; }
-.g-fighter button[data-k=fa] { background: #d6e4c8; } /* 法: 冰锥 · 金刃 · 土墙 (from 古六) */
-/* KOF on a phone: the four in a diamond — C 重拳 on top, A 轻拳 left, D 重腿 right, B 轻腿 below — and 技 beside it */
+/* The four in a diamond — 重拳 on top, 轻拳 left, 重腿 right, 轻腿 below; nothing else (no special key: motions only) */
 .g-fighter .gf-diamond { display: grid; grid-template-columns: repeat(3, auto); grid-template-rows: repeat(3, auto); gap: 0 4px; }
 .g-fighter .gf-diamond [data-k=hpunch] { grid-column: 2; grid-row: 1; }
 .g-fighter .gf-diamond [data-k=light] { grid-column: 1; grid-row: 2; }
@@ -148,14 +154,10 @@ const CSS = `
   width: 46px; height: 46px; border-radius: 50%; border: 2px solid #2a241c; background: #f3ead6; color: #1c1a16; display: grid; place-items: center; position: relative; padding: 0; cursor: pointer; }
 .g-fighter button.is-down { background: #2a241c; color: #f3ead6; }
 .g-fighter button[data-k=hpunch], .g-fighter button[data-k=heavy] { background: #e9d4b8; font-size: 15px; }
-.g-fighter button[data-k=skill] { background: #f0c9a8; }
-.g-fighter button[data-k=skill].is-ready { background: #e7b84a; box-shadow: 0 0 0 3px rgba(231,184,74,.45); } /* a stock full: 技 is the 绝 */
-.g-fighter button[data-k=skill].is-ready:not(:disabled) { animation: gf-super .75s ease-in-out infinite alternate; }
-@keyframes gf-super { to { box-shadow: 0 0 0 8px rgba(231,184,74,.22), 0 0 20px #ffcf54; transform: scale(1.12); } }
-@media (prefers-reduced-motion: reduce) { .g-fighter button[data-k=skill].is-ready, .g-fighter button.gf-cue { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .g-fighter button.gf-cue { animation: none; } }
 .g-fighter .gf-pad button:disabled, .g-fighter .gf-dial[aria-disabled=true] { opacity: .35; filter: grayscale(1); }
-.g-fighter .gf-super-hint { position: absolute; z-index: 3; top: 18%; left: 50%; transform: translateX(-50%); background: #2a241c; color: #fff0bf; padding: 7px 16px; border-radius: 20px; font: 700 17px system-ui; white-space: nowrap; pointer-events: none; }
-.g-fighter button.is-cool { opacity: .5; }
+/* the first bout's one line on the motions (once per save): over the field, gone by itself */
+.g-fighter .gf-hint { position: absolute; z-index: 3; top: 18%; left: 50%; transform: translateX(-50%); max-width: 92%; background: #2a241c; color: #fff0bf; padding: 7px 16px; border-radius: 20px; font: 700 15px system-ui; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
 /* The cue as a button (touch): 迎 in her push, 勾 as she holds back — one tap, there only while its window is open */
 .g-fighter.is-touch button.gf-cue { position: absolute; left: 50%; top: 50%; translate: -50% -50%; z-index: 1; min-width: 76px; width: auto; padding: 0 14px; border-radius: 38px; height: 76px; font-size: 32px; font-weight: 800; background: #b22218; color: #f6eedc; border-color: #f6eedc;
   box-shadow: 0 0 0 4px rgba(178,34,24,.4); animation: gf-cue .5s ease-in-out infinite alternate; }
@@ -210,8 +212,6 @@ html[data-board=fighter] #stage .gf-field { width: min(100%, calc((100vh - 200px
     padding: 0 max(10px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left)); }
   html[data-board=fighter][data-input=touch] #stage .g-fighter.is-touch .gf-pad > * { pointer-events: auto; opacity: .62; }
   html[data-board=fighter][data-input=touch] #stage .g-fighter.is-touch .gf-pad > :is(.is-held, :has(.is-down)) { opacity: .85; }
-  /* four spells (剑 符 法 技, from 古六) two by two on its side: as low over the field as three were */
-  html[data-board=fighter][data-input=touch] #stage .g-fighter.is-touch .gf-spells { display: grid; grid-template-columns: repeat(2, auto); }
 }
 @container (max-width: 430px) {
   html[data-board=fighter][data-input=touch] #stage .g-fighter.is-touch .gf-pad { position: static; padding: 0 8px 8px; }
@@ -219,11 +219,11 @@ html[data-board=fighter] #stage .gf-field { width: min(100%, calc((100vh - 200px
 `;
 function sheet(doc) {
   const old = doc.getElementById('g-fighter-css');
-  if (old?.dataset.v === '12') return;
+  if (old?.dataset.v === '13') return;
   old?.remove();
   const st = doc.createElement('style');
   st.id = 'g-fighter-css';
-  st.dataset.v = '12';
+  st.dataset.v = '13';
   st.textContent = CSS;
   doc.head.append(st);
 }
@@ -231,15 +231,11 @@ function sheet(doc) {
 const BUTTONS = {
   jump: { face: '▲', key: 'W' }, left: { face: '◀', key: 'A' }, crouch: { face: '▼', key: 'S' }, right: { face: '▶', key: 'D' },
   light: { face: { zh: '拳', en: 'LP' }, key: 'K' }, lkick: { face: { zh: '腿', en: 'LK' }, key: 'L' }, hpunch: { face: { zh: '重拳', en: 'HP' }, key: 'O' }, heavy: { face: { zh: '重腿', en: 'HK' }, key: ';' },
-  skill: { face: { zh: '技', en: 'SP' }, key: 'J' }, feijian: { face: { zh: '剑', en: 'FS' }, key: 'I' }, fuwen: { face: { zh: '符', en: 'TL' }, key: 'U' },
-  fa: { face: { zh: '法', en: 'EL' }, key: 'H' }, // 第六回's 法术 (core.js ART_FROM, from 古六): 冰锥; ▶ 金刃; ▼ 土墙
 };
-/** The 绝 when a level names none: the skill button's face with its stocks full. */
-const SUPER = { zh: '绝', en: 'MAX' };
-/* Keys by where they sit (event.code): any layout plays alike; `;` is Semicolon wherever it is printed. KOF '97's four:
-   K A 轻拳 · L B 轻腿 · O C 重拳 · ; D 重腿. */
-const CODES = {
-  KeyA: 'left', KeyD: 'right', KeyW: 'jump', KeyS: 'crouch', KeyK: 'light', KeyL: 'lkick', KeyO: 'hpunch', Semicolon: 'heavy', KeyI: 'feijian', KeyU: 'fuwen', KeyJ: 'skill', KeyH: 'fa',
+/* Keys by where they sit (event.code): any layout plays alike; `;` is Semicolon wherever it is printed. The four:
+   K 轻拳 · L 轻腿 · O 重拳 · ; 重腿 — and nothing else presses (tests/fighter-arts.test.mjs: no special key). */
+export const CODES = {
+  KeyA: 'left', KeyD: 'right', KeyW: 'jump', KeyS: 'crouch', KeyK: 'light', KeyL: 'lkick', KeyO: 'hpunch', Semicolon: 'heavy',
   ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'jump', ArrowDown: 'crouch', Space: 'jump',
 };
 const HELD = new Set(['left', 'right', 'crouch']);
@@ -250,9 +246,8 @@ export const SLIDE = { light: ['lkick', 'ying'], lkick: ['light', 'ying'], hpunc
    (Hanli 11-05: 「按键可以默认显示」). */
 export const PAD_KEY = 'lingjing.fighter.pad';
 const padShown = (win) => { try { return win.localStorage.getItem(PAD_KEY) !== '0'; } catch { return true; } };
-/* W is a press when it goes down (the jump) and a word when it comes up (let go soon: a short hop); so is 重拳 (held long and
-   let go: 进退, his from 古八 — core.js decides whether it was long enough and his). */
-const LIFT = { jump: 'jumpRelease', hpunch: 'hpunchRelease' };
+/* W is a press when it goes down (the jump) and a word when it comes up (let go soon: a short hop). */
+const LIFT = { jump: 'jumpRelease' };
 
 /* The round pad's 8 ways, clockwise from → (screen angles, y down): each the held directions it presses. */
 const DIAL = [['right'], ['right', 'crouch'], ['crouch'], ['left', 'crouch'], ['left'], ['left', 'jump'], ['jump'], ['right', 'jump']];
@@ -266,15 +261,14 @@ export function dialDirs(dx, dy, r = 66, dead = 0.28) {
 const dialWay = (dx, dy) => ((Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) % 8) + 8) % 8;
 
 export function padHtml(level, lang, kind = 'desk') {
-  const names = level.me?.buttons ?? {}, arts = core.armsAt(level.me?.book);
+  const names = level.me?.buttons ?? {};
   const b = (k) => {
-    if (arts[k] === false) return ''; // a button the book has not given him yet (core.ART_FROM: 符, 技)
     const face = say(names[k], lang) || say(BUTTONS[k].face, lang);
     return `<button type="button" data-k="${k}" aria-label="${face}">${face}<small>${BUTTONS[k].key}</small></button>`;
   };
   const dial = `<div class="gf-dial" role="group" aria-label="${lang === 'en' ? 'Move' : '方向'}">${DIAL_FACE.map((f, i) => `<i data-w="${i}" data-f="${f}" style="--a:${i * 45 + 90}deg"></i>`).join('')}<b></b></div>`;
   return `<div class="gf-pad">${kind === 'touch' ? dial : `<div class="gf-dirs">${b('jump')}${b('left')}${b('crouch')}${b('right')}</div>`}`
-    + `<div class="gf-acts">${kind === 'touch' ? '<button type="button" class="gf-cue" data-k="cue" hidden></button>' : ''}<div class="gf-spells">${b('feijian')}${b('fuwen')}${b('fa')}${b('skill')}</div><div class="gf-diamond">${b('hpunch')}${b('light')}${b('heavy')}${b('lkick')}</div></div></div>`;
+    + `<div class="gf-acts">${kind === 'touch' ? '<button type="button" class="gf-cue" data-k="cue" hidden></button>' : ''}<div class="gf-diamond">${b('hpunch')}${b('light')}${b('heavy')}${b('lkick')}</div></div></div>`;
 }
 
 /** A sheet washed in one colour once, on its own canvas (心魔: 小满's own frames in shadow) — no per-frame filter, which
@@ -308,7 +302,7 @@ function run(container, { lang = 'zh', seed = String(Date.now()), signal, shell,
   const padOn = kind === 'touch' || padShown(win);
   root.classList.toggle('pad-off', !padOn);
   const padWord = (on) => (lang === 'en' ? (on ? 'Hide keys' : 'Show keys') : (on ? '收起按键' : '显示按键'));
-  root.innerHTML = `<div class="gf-field"><canvas></canvas></div>${kind === 'touch' ? '' : `<button type="button" class="gf-padtoggle" data-pad aria-pressed="${padOn}">${padWord(padOn)}</button>`}${padHtml(level, lang, kind)}<div class="gf-super-hint" hidden></div>`;
+  root.innerHTML = `<div class="gf-field"><canvas></canvas></div>${kind === 'touch' ? '' : `<button type="button" class="gf-padtoggle" data-pad aria-pressed="${padOn}">${padWord(padOn)}</button>`}${padHtml(level, lang, kind)}<div class="gf-hint" hidden></div>`;
   container.replaceChildren(root);
   root.querySelector('[data-pad]')?.addEventListener('click', (e) => {
     const on = root.classList.contains('pad-off');
@@ -331,10 +325,10 @@ function run(container, { lang = 'zh', seed = String(Date.now()), signal, shell,
   // code until then. Reduced motion (the OS's setting) plays fewer frames.
   const sheets = {};
   const still = win.matchMedia?.('(prefers-reduced-motion: reduce)');
-  // 飞剑's blade: the 结印's own painting (games/jieyin/art/feijian.webp), the same sword the 兽潮 boards fly
+  // A foe's 飞剑 (心魔's): the 结印's own painting (games/jieyin/art/feijian.webp), the same sword the 兽潮 boards fly
   art.feijian = new win.Image();
   art.feijian.src = new URL('./jieyin/art/feijian.webp', import.meta.url).href;
-  // The spells' paintings (draw.js spellArt): 冰锥 · 金刃 · 火弹 the 结印's own; 土墙 and 土's spikes this game's (fighter/art, gpt-image 2026-12-16)
+  // The shots' paintings (draw.js spellArt; hers, and his 火弹): 冰锥 · 金刃 · 火弹 the 结印's own; 土墙 (a foe's) and 土's spikes this game's (fighter/art, gpt-image 2026-12-16)
   for (const [k, at] of [['bingzhui', './jieyin/art/bingzhui.webp'], ['jinren', './jieyin/art/jinren.webp'], ['huodan', './jieyin/art/huodan.webp'], ['tuqiang', './fighter/art/tuqiang.webp'], ['dici', './fighter/art/dici.webp']]) {
     art[k] = new win.Image();
     art[k].src = new URL(at, import.meta.url).href;
@@ -357,7 +351,7 @@ function run(container, { lang = 'zh', seed = String(Date.now()), signal, shell,
   const g = { state: core.newGame(seed, 1, { levels: [level] }) };
   peek?.(() => g.state);
   root.__fighter = () => g.state; // the builder's look at the bout (a live check drives it as a hand would)
-  root.__fighterSet = (fn) => { g.state = fn(structuredClone(g.state)) ?? g.state; }; // …and sets a moment up (a live check of the 绝, the palm)
+  root.__fighterSet = (fn) => { g.state = fn(structuredClone(g.state)) ?? g.state; }; // …and sets a moment up (a live check of the palm)
   shell?.note?.(moveLines(level, lang, kind)); // the move list under the pause
   let started = false, done = false, raf = 0, last = 0, line = null;
   const off = [];
@@ -390,7 +384,7 @@ function run(container, { lang = 'zh', seed = String(Date.now()), signal, shell,
   };
   const press = (k, who) => {
     if (!started || done || g.state.end || shell?.paused?.()) return;
-    if (k === 'cue') { const c = g.state.cue?.k; if (c) apply({ g: c === 'ying' ? 'ying' : 'hook' }); return; } // the cue's button: 迎 · 升勾
+    if (k === 'cue') { const c = g.state.cue?.k; if (c) apply({ g: c === 'ying' ? 'ying' : 'heavy' }); return; } // the cue's button: 迎 (the roll) · 勾 (重腿 at her rear foot) — never a special
     if (HELD.has(k)) { held[k].add(who); sync(); return; }
     const btn = root.querySelector(`button[data-k="${k}"]`);
     btn?.classList.add('is-down');
@@ -501,12 +495,10 @@ function run(container, { lang = 'zh', seed = String(Date.now()), signal, shell,
     draw(g.state, lang, textNow(g.state)); // the last frame stays
     resolve(r);
   };
-  const skillBtn = root.querySelector('button[data-k=skill]'), skillFace = skillBtn?.firstChild;
-  const spellBtn = { feijian: root.querySelector('button[data-k=feijian]'), fuwen: root.querySelector('button[data-k=fuwen]'), fa: root.querySelector('button[data-k=fa]') };
-  const skillNames = [say(level.me?.buttons?.skill, lang) || say(BUTTONS.skill.face, lang), say(level.me?.buttons?.super, lang) || say(SUPER, lang)];
-  const superHint = root.querySelector('.gf-super-hint');
+  // The first bout's one line on the motions (once a save): his first special, how it is rolled; the pause lists all.
+  const motionHint = root.querySelector('.gf-hint');
   const saveName = new URLSearchParams(win.location?.search ?? '').get('save') || 'default';
-  const hintKey = `lingjing.fighter.super-hint:${saveName}`;
+  const hintKey = `${HINT_KEY}:${saveName}`;
   let hintSeen = false, hintUntil = 0;
   try { hintSeen = win.localStorage.getItem(hintKey) === '1'; } catch { /* this mount only */ }
   let locked = false;
@@ -528,16 +520,12 @@ function run(container, { lang = 'zh', seed = String(Date.now()), signal, shell,
       g.state = core.tick(s0, dt);
       if (g.state !== s0) sounded(shell, self, s0, g.state);
       if (Boolean(g.state.end) !== locked) lock(Boolean(g.state.end));
-      const full = core.superReady(g.state) && !g.state.end; // a stock, 爆气, or 绝境
-      if (full && !hintSeen) {
-        hintSeen = true; hintUntil = now + 3000;
-        superHint.textContent = kind === 'touch' ? (lang === 'en' ? 'Super ready · tap 绝' : '绝 已满 · 按 绝') : (lang === 'en' ? 'Super ready · press J' : '绝 已满 · 按 J');
+      if (!hintSeen && g.state.t >= (g.state.intro ?? 0)) {
+        hintSeen = true; hintUntil = now + 4500;
+        motionHint.textContent = motionLine(level, lang, kind);
         try { win.localStorage.setItem(hintKey, '1'); } catch { /* this mount only */ }
       }
-      superHint.hidden = !full || now >= hintUntil;
-      if (skillBtn && skillBtn.classList.contains('is-ready') !== full) { skillBtn.classList.toggle('is-ready', full); skillFace.textContent = skillNames[full ? 1 : 0]; }
-      skillBtn?.classList.toggle('is-cool', !full && g.state.me.cdPf > 0);
-      for (const [k, cd] of [['feijian', 'cdFj'], ['fuwen', 'cdFw'], ['fa', 'cdBz']]) spellBtn[k]?.classList.toggle('is-cool', (g.state.me[cd] ?? 0) > 0);
+      motionHint.hidden = now >= hintUntil || Boolean(g.state.end);
       if (cueBtn) { const t = g.state.cue && !g.state.end ? cueText(g.state, lang, 'touch') : ''; if (cueBtn.hidden !== !t) cueBtn.hidden = !t; if (t && cueBtn.textContent !== t) { cueBtn.textContent = t; cueBtn.setAttribute('aria-label', t); } }
       if (g.state.won) { const s = g.state; win.setTimeout(() => finish({ won: true, grade: s.grade, stars: s.stars }), winHold); started = false; }
       else if (g.state.lost) { win.setTimeout(() => finish({ won: false }), 500); started = false; }

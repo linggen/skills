@@ -83,9 +83,9 @@ test('each rung: won by the human hand; a masher, a wall of blocks and an idle h
   const toward = (x) => Math.sign(x.foe.x - x.me.x) || 1;
   const lazy = {
     mash: (x) => (x.end ? null : { g: (x.t / 150 | 0) % 2 ? 'light' : 'heavy' }), wall: (x) => (x.in.block ? null : { g: 'block', on: true }), idle: () => null,
-    // 接镜's old holes (tests/fighter-hand.test.mjs): a forward flick, and a hand that only casts — 法, 符, 火
+    // 接镜's old holes (tests/fighter-hand.test.mjs): a forward flick, and a hand that only casts — the 掌心火 (his only one, 2026-12-21)
     flick: (x) => (x.end ? null : { g: 'walk', dir: (x.t / 100 | 0) % 2 ? toward(x) : 0 }),
-    fa: (x) => (x.end ? null : { g: 'fa' }), fu: (x) => (x.end ? null : { g: 'fuwen' }), fire: (x) => (x.end ? null : { g: 'special' }),
+    fire: (x) => (x.end || (x.me.cdPf ?? 0) > 0 ? null : { g: 'light', motion: ['d', 'df', 'f'] }), // each 掌心火 as it cools, nothing between
   };
   const band = {};
   for (const l of rungs) {

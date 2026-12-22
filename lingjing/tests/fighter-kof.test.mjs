@@ -5,7 +5,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as F from '../scripts/games/fighter.js';
-import { ME, QI, INTRO_MS, WAKE_MS, withIntro, superReady } from '../scripts/games/fighter/core.js';
+import { ME, QI, INTRO_MS, WAKE_MS, withIntro } from '../scripts/games/fighter/core.js';
 import { bot } from '../scripts/games/bots/fighter.js';
 import { playOnce } from '../tools/board-bots.mjs';
 import { loadContent } from '../scripts/content.mjs';
@@ -46,7 +46,7 @@ test('lows: a blow with ↓ held is low — her standing guard does not stop it,
   s = press(s, { g: 'lkick', crouch: true });
   s = run(s, 160);
   assert.equal(s.me.act?.k, 'clkick');
-  assert.ok(s.foe.bal < 100 && s.foe.stun > s.t, 'standing guard: hit');
+  assert.ok(s.foe.bal < s.R.foe.bal && s.foe.stun > s.t, 'standing guard: hit');
   let l = guardOf(apart(130), true);
   l = run(press(l, { g: 'lkick', crouch: true }), 160);
   assert.equal(l.foe.stun <= l.t, true, 'low guard: stood off');
@@ -67,11 +67,11 @@ test('high: his jump-in blow beats her low guard, her standing guard stops it', 
   const jumpIn = (low) => {
     let s = guardOf(apart(170), low);
     s = press(s, { g: 'walk', dir: 1 }); s = press(s, { g: 'jump' }); s = run(s, 260); s = press(s, { g: 'heavy' });
-    for (let i = 0; i < 60 && s.foe.bal === 100 && s.foe.stun <= s.t; i += 1) s = run(s, 10);
+    for (let i = 0; i < 60 && s.foe.bal === s.R.foe.bal && s.foe.stun <= s.t; i += 1) s = run(s, 10);
     return s;
   };
   const lo = jumpIn(true), hi = jumpIn(false);
-  assert.ok(lo.foe.stun > lo.t && lo.foe.bal < 100, 'low guard: hit from above');
+  assert.ok(lo.foe.stun > lo.t && lo.foe.bal < lo.R.foe.bal, 'low guard: hit from above');
   assert.ok(hi.foe.stun <= hi.t, 'standing guard: stood off');
 });
 
@@ -102,7 +102,7 @@ test('throws: ← or → with 重 close — no guard stops it, she is down; past
   let s = guardOf(apart(80), false); s.R.foe.ai.tech = 0;
   s = run(press(s, { g: 'heavy', dir: 1 }), 80);
   assert.ok(s.snd.throw >= 1, 'thrown through her guard');
-  assert.ok(s.foe.down > s.t && s.foe.bal < 100);
+  assert.ok(s.foe.down > s.t && s.foe.bal < s.R.foe.bal);
   let f = apart(ME.throw.reach + 40);
   f = press(f, { g: 'heavy', dir: 1 });
   assert.ok(f.me.act?.k === 'heavy' || f.buf.some((b) => b.k === 'heavy'));
@@ -169,40 +169,20 @@ test('a counter: a blow into the last beat of her wind-up lands heavier than the
     let s = apart(130);
     if (winding) s.foe.act = { k: 'thrust', at: s.t, m: { startup: 150, active: 120, recover: 400 }, hit: false }; // his 拳 lands in her wind-up's last beat
     s = run(press(s, { g: 'light' }), 120);
-    return 100 - s.foe.bal;
+    return s.R.foe.bal - s.foe.bal;
   };
   assert.ok(into(true) > into(false), `${into(true)} vs ${into(false)}`);
 });
 
 test('a special stood off still chips her (KOF\'s); a 拳 stood off barely', () => {
   let a = guardOf(apart(300), false);
-  a = run(press(a, { g: 'skill' }), 900);
+  a = run(press(a, { g: 'light', motion: ['d', 'df', 'f'] }), 900); // ↓↘→ + 拳: the 掌心火
   let b = guardOf(apart(130), false);
   b = run(press(b, { g: 'light' }), 200);
-  assert.ok(100 - a.foe.bal > (100 - b.foe.bal) * 3, `${100 - a.foe.bal} vs ${100 - b.foe.bal}`);
+  assert.ok(a.R.foe.bal - a.foe.bal > (b.R.foe.bal - b.foe.bal) * 3, `${a.R.foe.bal - a.foe.bal} vs ${b.R.foe.bal - b.foe.bal}`);
 });
 
-test('爆气 (◀ + 技, a stock): his blows heavier a while; the 绝 in it costs nothing more and ends it; 绝境 once with his 血 low', () => {
-  let s = apart(130); s.me.qi = QI + 20;
-  s = press(s, { g: 'walk', dir: -1 }); s = press(s, { g: 'skill' }); s = run(s, 700);
-  assert.ok(s.me.max > s.t, 'MAX on');
-  assert.equal(s.me.qi, 20, 'a stock spent');
-  assert.ok(superReady(s), 'its 绝 is ready');
-  const hit = (max) => { let h = apart(130); if (max) h.me.max = 1e9; h = run(press(h, { g: 'light' }), 150); return 100 - h.foe.bal; };
-  assert.ok(hit(true) > hit(false) * 1.15);
-  s = press(s, { g: 'walk', dir: 0 }); s = press(s, { g: 'skill' }); s = run(s, 50);
-  assert.equal(s.cutin?.how, 'max', 'the 绝 in it');
-  assert.equal(s.me.max, 0, 'and it ends'); assert.equal(s.me.qi, 20, 'no stock more');
-  // no stock: ◀ + 技 is the 掌心火
-  let p = apart(300); p = run(press(press(p, { g: 'walk', dir: -1 }), { g: 'skill' }), 400);
-  assert.equal(p.snd.palmfire, 1);
-  // 绝境: no stock, his 血 low — one 绝, once
-  let l = apart(300); l.me.hp = 20;
-  assert.ok(superReady(l));
-  l = run(press(l, { g: 'skill' }), 50);
-  assert.equal(l.cutin?.how, 'last');
-  assert.equal(superReady(run(l, 3000)), false, 'once a bout');
-});
+// 爆气 and the 绝 (◀ + 技, 绝境) are gone (2026-12-21, classic Street Fighter: 「不要加超必杀」) — tests/fighter-arts.test.mjs locks it.
 
 test('the bout\'s call: under `intro` his presses wait and she stands; then both go', () => {
   let s = withIntro(F.newGame('intro', 1, { levels: [level('qinyan')] }));

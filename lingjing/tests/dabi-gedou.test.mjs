@@ -64,16 +64,19 @@ test('pay and marks kept: the boards pay as the story\'s boards, 何七\'s marks
   c = { ...c, me: { ...c.me, hp: 30 }, foe: { ...c.foe, bal: 0 } };
   c = F.tick(c, 3000);
   assert.deepEqual([c.won, c.grade], [true, 'clumsy']);
-  assert.equal(L.moves.fuwen.zh, '喷嚏符', 'the 符文 is the sneezing charm');
-  assert.ok(L.lines.bind.zh.includes('嚏'));
+  // his 符文 — the sneezing charm — went with the classic Street Fighter hand (2026-12-21): no move, no line cued by it
+  assert.equal(L.moves?.fuwen, undefined);
+  assert.equal(L.lines?.bind, undefined);
 });
 
-test('each pair of one foe differs by its win: 秦雁\'s thirty moves stood, then the edge; 马小宝 winded, then six beams; the final stood, never won', () => {
+test('each pair of one foe differs by its win: 秦雁\'s thirty moves stood, then the edge; 马小宝 winded, then knocked down at the edge; the final stood, never won', () => {
   const L = (task) => rowOf(task).levels[0];
   assert.equal(L('dabi-shijie').outlast.moves, 30);
   assert.equal(L('yingjian-hook').outlast, undefined, '迎剑 over the slick');
   assert.equal(L('dabi-ma').stage.win, 'yield');
-  assert.ok(L('jiejing-mirror').outlast.moves >= 5, 'five dodged, the sixth caught');
+  assert.deepEqual([L('jiejing-mirror').outlast, L('jiejing-mirror').stage.win], [undefined, 'yield'], '接镜: a fight, his footing emptied (Hanli 2026-12-21: 「格斗游戏就是要打的」)');
+  assert.match(L('jiejing-mirror').won.clean.zh, /原样扔了回去/, 'the last beam still caught and thrown back, in the won line');
+  assert.doesNotMatch(JSON.stringify(L('jiejing-mirror').how), /躲过五道|第六道/, 'no beams counted in its how');
   assert.ok(L('fengtou-pig').outlast.moves >= 16);
   assert.doesNotMatch(L('fengtou-pig').won.clean.zh, /胜/, 'the final is lost in the book: no win line');
   assert.ok(L('fengtou-pig').foe.rules.armor < 1, '护体灵光');

@@ -3,7 +3,7 @@
 // one skeleton — tapered limbs, a robe skirt that sways with the body's speed, wide sleeves that sag, boots, a profile
 // head with its hair — so a pose is a handful of angles (POSES), eased into from the last, and every frame matches.
 // A level dresses its fighters by data (`me.look`, `foe.look`: ink, robe, trousers, sash, hair, weapon) and its stage
-// (`stage.look`). Game feel lives here too: the sword-qi trail, ink-splash sparks, dust, screen shake, the 绝's cut-in,
+// (`stage.look`). Game feel lives here too: the sword-qi trail, ink-splash sparks, dust, screen shake, her 绝's cut-in,
 // the crowd bobbing on a big blow, and the KO's vignette. Nothing here plays: it reads a state.
 
 import { loopAt } from '../jieyin/flight.js';
@@ -65,7 +65,6 @@ export const POSES = {
   knock: P(0, [10, 0], [-6, 0], [150, 160], [-150, -160], { rot: -88, drop: 0 }),
   cast: P(12, [28, 6], [-22, -8], [84, 86], [-30, 0]),
   palmfire: P(16, [36, 10], [-30, -14], [88, 92], [80, 92], { drop: 10 }),
-  super: P(-8, [40, 10], [-40, -10], [120, 150], [-120, -150], { drop: 14, head: -8 }),
   ying: P(36, [46, 10], [-42, -20], [66, 72], [40, 92], { drop: 12 }),
   roll: P(60, [100, -30], [60, -80], [80, 150], [60, 140], { drop: 58, head: 20 }),
   dash: P(30, [60, 10], [-50, -30], [70, 100], [-40, -10], { drop: 8 }),
@@ -108,13 +107,10 @@ function mePose(s) {
   if (a?.k === 'backstep') return 'air';
   if (a) {
     const e = t - a.at, m = a.m, up = e < m.startup;
-    if (a.k === 'special' || a.k === 'bingzhui' || a.k === 'jinren' || a.k === 'tuqiang') return 'cast';
-    if (a.k === 'jintui') return up ? 'hpunchUp' : 'hpunch';
     if (a.k === 'palmfire' || a.k === 'palmfireH') return up ? 'cast' : 'palmfire';
     if (a.k === 'lkick') return up ? 'heavyUp' : e < m.startup + m.active + 60 ? 'lkick' : 'heavyUp';
     if (a.k === 'hpunch') return up ? 'hpunchUp' : e < m.startup + m.active + 100 ? 'hpunch' : 'lightUp';
     if (a.k === 'blow') return up ? 'hpunchUp' : 'blow';
-    if (a.k === 'super') return 'super';
     if (a.k === 'air') return up ? 'air' : 'airKick';
     if (a.k === 'rise') return up ? 'riseUp' : 'rise';
     if (a.k === 'light') return me.crouch ? 'crouch' : up ? 'lightUp' : e < m.startup + m.active + 60 ? 'light' : 'lightUp';
@@ -448,14 +444,12 @@ function meClip(s) {
   if (a) {
     if (a.k === 'roll') return ['roll', a.at];
     if (a.k === 'throw') return ['throw', a.at, a.m]; // his throw: reach, yank, fling (a sheet without one: the 双推掌's hands, ME_AS)
-    if (a.k === 'max') return ['super', a.at, { startup: 0, active: 200, recover: 60 }]; // 爆气: the 绝's gathering
     if (['clight', 'clkick', 'chpunch', 'cheavy'].includes(a.k)) return [a.k, a.at, a.m];
     if (a.k === 'ying' || a.k === 'dash') return ['dash', a.at];
     if (a.k === 'backstep') return ['backdash', a.at]; // the hop back (a sheet without one: his walk back, ME_AS)
-    if (['special', 'palmfire', 'palmfireH', 'feijian', 'fuwen', 'bingzhui', 'jinren', 'tuqiang', 'splash'].includes(a.k)) return ['cast', a.at, a.m]; // splash: 潭's hand of water
-    if (a.k === 'jintui') return ['hpunch', a.at, a.m]; // 进退: the 上步 重拳's frames, at its own timing
+    if (['palmfire', 'palmfireH', 'splash'].includes(a.k)) return ['cast', a.at, a.m]; // splash: 潭's hand of water
     if (CROUCHED[a.k]) return [me.crouch ? CROUCHED[a.k] : a.k, a.at, a.m];
-    if (['blow', 'super', 'air', 'rise', 'spin'].includes(a.k)) return [a.k, a.at, a.m];
+    if (['blow', 'air', 'rise', 'spin'].includes(a.k)) return [a.k, a.at, a.m];
   }
   if (me.air) return ['jump', me.jumpAt ?? t];
   if (me.running) return ['dash', null];
@@ -504,7 +498,7 @@ const FOE_AS = { jump: 'poke', air: 'thrust', sweep: 'jianqi', aa: 'poke', throw
 const ME_AS = { backdash: 'back', throw: 'blow', spin: 'heavy' };
 /* Every clip name meClip and foeClip may ask for (tests/fighter-clips.test.mjs: each resolves on every sheet). */
 export const CLIP_STATES = {
-  me: ['idle', 'win', 'lose', 'knock', 'hit', 'roll', 'throw', 'super', 'clight', 'clkick', 'chpunch', 'cheavy', 'dash', 'backdash',
+  me: ['idle', 'win', 'lose', 'knock', 'hit', 'roll', 'throw', 'clight', 'clkick', 'chpunch', 'cheavy', 'dash', 'backdash',
     'cast', 'light', 'lkick', 'hpunch', 'heavy', 'blow', 'air', 'rise', 'spin', 'jump', 'crouch', 'cblock', 'block', 'walk', 'back'],
   foe: ['idle', 'lose', 'slip', 'win', 'glow', 'hold', 'strike', 'edge', 'knock', 'throw', 'air', 'jump', 'hit', 'zhen', 'block', 'lowblock',
     'roll', 'land', 'ice', 'poke', 'thrust', 'jianqi', 'feijian', 'sweep', 'aa', 'run', 'walk', 'back'],
@@ -695,8 +689,8 @@ function numberPop(ctx, f, x, y, age) {
 }
 /* A word off a moment (KOF's 「COUNTER」, 「GUARD CRUSH」): 反击 · 破防 · 拆, stamped and rising. */
 const CALL = { counter: { zh: '反击', en: 'Counter', c: '#a3261c' }, crush: { zh: '破防', en: 'Guard Crush', c: '#b3261e' }, tech: { zh: '拆', en: 'Break', c: '#2f6a8a' },
-  // v8, his hand by the book: 随风 (a parry) · 入隙 (into her 隙) · 进退 (all of him in one strike)
-  suifeng: { zh: '随风', en: 'Follow the Wind', c: '#3f7a5a' }, ruxi: { zh: '入隙', en: 'Into the Crack', c: '#7a2a18' }, jintui: { zh: '进退', en: 'All In', c: '#8a5a12' },
+  // v8, his hand by the book: 随风 (a parry) · 入隙 (into her 隙)
+  suifeng: { zh: '随风', en: 'Follow the Wind', c: '#3f7a5a' }, ruxi: { zh: '入隙', en: 'Into the Crack', c: '#7a2a18' },
   // v10, the ground (core.js): her cough in the smoke · her 火遁 put out · her finger gone by
   cough: { zh: '咳', en: 'Cough', c: '#5a5a54' }, doused: { zh: '嗤', en: 'Hiss', c: '#2f6a8a' }, kong: { zh: '点空', en: 'Missed', c: '#3f7a5a' } };
 function callout(ctx, f, x, y, age, lang) {
@@ -713,7 +707,7 @@ function callout(ctx, f, x, y, age, lang) {
 }
 /* What his hand from the book shows on the bodies (core.js v8): the 隙 on her while her whole strength is in one move (入隙,
    古七) — a bright slit at her shoulder and its word over her; her wind-up lit at her hand from its start (筑基's eyes, 古九:
-   「那根指头还没动，老井身上那一层光，先往指尖上一涌」); his 重拳 held past 进退's charge — gold gathering at his fist. */
+   「那根指头还没动，老井身上那一层光，先往指尖上一涌」). */
 const STRIKING = new Set(['poke', 'thrust', 'sweep', 'aa', 'jianqi', 'ice', 'feijian', 'throw']);
 function bookMarks(ctx, s, meY, foeY, lang, now, calm) {
   const foe = s.foe, me = s.me, a = foe.act, R = s.R;
@@ -746,9 +740,6 @@ function bookMarks(ctx, s, meY, foeY, lang, now, calm) {
     ctx.beginPath(); ctx.moveTo(sx - 4, sy - 26); ctx.lineTo(sx + 3, sy); ctx.lineTo(sx - 2, sy + 24); ctx.stroke();
     ctx.restore();
   }
-  if (R.arts?.jintui && me.holdAt != null && s.t - me.holdAt >= R.me.jintui.charge && !me.act) {
-    handLight(ctx, { x: me.x + me.face * 40, y: meY - 120 }, 30 * pulse, 'rgba(255,214,110,.95)', 'rgba(230,150,40,0)');
-  }
 }
 /* 禹步's nine prints (左脚先出，右脚从左脚后头绕过去，左脚再跟上 — three to a step, three steps), stepping back from where he
    stood (`dir`), fading. */
@@ -774,9 +765,9 @@ function spellArt(ctx, img, x, y, w, rot = 0, flip = false) {
   ctx.restore();
   return true;
 }
-/* His 土墙: rammed earth heaved up from the boards, chest-high, its layers showing; a crack for each face it has given
-   (腊八: 「接一颗，碎一面」), and it sinks back as its time runs out. */
-function earthWall(ctx, s, e, faces = s.R.me.tuqiang?.faces ?? 3, art = {}) {
+/* A 土墙 (hers: 卢方's, 九层's): rammed earth heaved up from the boards, chest-high, its layers showing; a crack for each
+   face it has given (腊八: 「接一颗，碎一面」), and it sinks back as its time runs out. */
+function earthWall(ctx, s, e, faces = s.R.foe.moves.wall?.faces ?? 3, art = {}) {
   const age = s.t - e.at, fade = s.t > e.until - 200 ? Math.max(0, (e.until - s.t) / 200) : 1, h = Math.min(1, age / 140) * 132 * fade, x = e.x;
   if (h < 2) return;
   const img = art.tuqiang;
@@ -913,7 +904,7 @@ function effects(ctx, s, art = {}, calm = false, lang = 'zh') {
     if (f.kind === 'num' && age < 900) numberPop(ctx, f, x, FLOOR - f.y * FY, age);
     if (CALL[f.kind] && age < 700) callout(ctx, f, x, y, age, lang);
     if (f.kind === 'yubu' && age < 900) yubuPrints(ctx, f, x, age); // 禹步: 「三步…地上九个脚印」
-    if (f.kind === 'max' && age < 420) { // 爆气 (and a guard cancel, small): a ring of gold bursting off him
+    if (f.kind === 'max' && age < 420) { // a guard cancel (a stock): a ring of gold bursting off him
       const r = (f.small ? 40 : 70) + age / (f.small ? 5 : 2.6);
       ctx.strokeStyle = `rgba(255,170,60,${0.9 * (1 - age / 420)})`; ctx.lineWidth = f.small ? 4 : 8;
       ctx.beginPath(); ctx.ellipse(x, y, r * 0.7, r, 0, 0, Math.PI * 2); ctx.stroke();
@@ -927,8 +918,6 @@ function effects(ctx, s, art = {}, calm = false, lang = 'zh') {
   groundOver(ctx, s, calm);
   // The 绝's wall (「两样」) is the same painted rammed earth as his 土墙 and hers — earthWall draws every earth wall, uncracked here
   // (2026-12-21, Hanli: 「土墙…有时是旧的几何图形」: this one was still a polygon).
-  if (s.wall) earthWall(ctx, s, { ...s.wall, faces: 0 }, 0, art);
-  if (s.earth) earthWall(ctx, s, s.earth, undefined, art);
   if (s.foeWall) earthWall(ctx, s, s.foeWall, s.R.foe.moves.wall?.faces ?? 3, art); // hers (v9), the same rammed earth
   for (const r of s.runes ?? []) rune(ctx, s, r);
   for (const x of s.shots) {
@@ -1061,12 +1050,6 @@ function hud(ctx, s, art, lang, view) {
     ctx.fillStyle = 'rgba(20,18,15,.6)'; ctx.fillRect(x, 36, BW, 3);
     ctx.fillStyle = f > 0.7 ? '#c2381e' : '#d8c8a0'; ctx.fillRect(right ? x + BW - f * BW : x, 36, f * BW, 3);
   }
-  // 爆气: its time left, burning down under his 气
-  if (s.me.max > s.t) {
-    const left = (s.me.max - s.t) / (s.R.me.max?.ms ?? 10000), y = 69;
-    ctx.fillStyle = 'rgba(20,18,15,.7)'; ctx.fillRect(84, y, BW * 0.62 + 4, 5);
-    ctx.fillStyle = `rgba(255,${130 + Math.round(Math.sin(s.t / 60) * 40)},50,1)`; ctx.fillRect(86, y + 1, BW * 0.62 * left, 3);
-  }
   const rounds = roundNow(s);
   if (rounds) roundPips(ctx, rounds, BW);
   ctx.textBaseline = 'middle';
@@ -1080,9 +1063,9 @@ function hud(ctx, s, art, lang, view) {
     ctx.textAlign = 'right'; ctx.fillText(tr, W - 93, 24);
   }
   ctx.font = `700 11px ${SERIF}`; ctx.fillStyle = '#e7c06a';
+  // his stocks pay a guard cancel (no super of his since 2026-12-21); hers her 绝
   const stocks = (q) => Math.floor((q ?? 0) / 100), fullW = say(lv.words?.full, lang) || (lang === 'en' ? 'MAX' : '绝');
-  if (s.me.max > s.t) { ctx.textAlign = 'left'; ctx.fillStyle = '#ff9a3c'; ctx.fillText(lang === 'en' ? 'MAX' : '爆气', 86 + BW * 0.62 + 8, 64); ctx.fillStyle = '#e7c06a'; }
-  else if (stocks(s.me.qi)) { ctx.textAlign = 'left'; ctx.fillText(`${fullW} ×${stocks(s.me.qi)}`, 86 + BW * 0.62 + 8, 64); }
+  if (stocks(s.me.qi)) { ctx.textAlign = 'left'; ctx.fillText(`${lang === 'en' ? 'QI' : '气'} ×${stocks(s.me.qi)}`, 86 + BW * 0.62 + 8, 64); }
   if (stocks(s.foe.qi)) { ctx.textAlign = 'right'; ctx.fillText(`${fullW} ×${stocks(s.foe.qi)}`, W - 86 - BW * 0.62 - 8, 64); }
   for (const [img, cx] of [[art.me, 44], [art.foe, W - 44]]) {
     ctx.save();
@@ -1094,17 +1077,14 @@ function hud(ctx, s, art, lang, view) {
     ctx.lineWidth = 3; ctx.strokeStyle = '#1c1a16'; ctx.beginPath(); ctx.arc(cx, 40, 32, 0, Math.PI * 2); ctx.stroke();
     ctx.lineWidth = 1.5; ctx.strokeStyle = '#b8925a'; ctx.beginPath(); ctx.arc(cx, 40, 35, 0, Math.PI * 2); ctx.stroke();
   }
-  // the spells' readiness, under his 气
+  // 掌心火's readiness, under his 气 (once the book has given it him)
   const ring = (cx, label, ready) => {
     ctx.fillStyle = 'rgba(28,24,19,.55)'; ctx.beginPath(); ctx.arc(cx, 82, 9, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = ready >= 1 ? '#c2481f' : 'rgba(194,72,31,.5)';
     ctx.beginPath(); ctx.moveTo(cx, 82); ctx.arc(cx, 82, 9, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, ready)); ctx.closePath(); ctx.fill();
     ctx.fillStyle = '#f6eedc'; ctx.font = `700 10px ${SERIF}`; ctx.textAlign = 'center'; ctx.fillText(label, cx, 83);
   };
-  ring(96, say(lv.words?.palmfire, lang)?.[0] || (lang === 'en' ? 'P' : '掌'), 1 - (s.me.cdPf ?? 0) / s.R.me.palmfire.cd); // 掌心火's readiness
-  if (s.R.me.feijian && s.R.arts?.feijian) ring(120, say(lv.words?.feijian, lang)?.[0] || (lang === 'en' ? 'S' : '剑'), 1 - (s.me.cdFj ?? 0) / s.R.me.feijian.cd); // 飞剑's
-  if (s.R.me.fuwen) ring(144, say(lv.words?.fuwen, lang)?.[0] || (lang === 'en' ? 'T' : '符'), 1 - (s.me.cdFw ?? 0) / s.R.me.fuwen.cd); // 符文's
-  if (s.R.arts?.fa) ring(168, lang === 'en' ? 'E' : '法', 1 - (s.me.cdBz ?? 0) / s.R.me.bingzhui.cd); // 法's (its 冰锥; v8)
+  if (s.R.arts?.fire !== false) ring(96, say(lv.words?.palmfire, lang)?.[0] || (lang === 'en' ? 'P' : '掌'), 1 - (s.me.cdPf ?? 0) / s.R.me.palmfire.cd);
   // the incense (the bout's clock, burning down) and her count of moves, small
   const total = lv.time ?? 120000, left = Math.max(0.06, 1 - (s.t - (s.t0 ?? 0)) / total), ix = W / 2, top = 14, len = 34;
   ctx.fillStyle = '#6b4b2a'; ctx.fillRect(ix - 1.5, top + len * (1 - left), 3, len * left);
@@ -1397,23 +1377,16 @@ export function painter(canvas, { art = {}, sheets = {}, calm = () => false, kin
         ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
       }
     }
-    const casting = ['special', 'palmfire', 'palmfireH', 'super', 'feijian', 'fuwen', 'bingzhui', 'jinren', 'tuqiang'].includes(s.me.act?.k) ? 1 : 0;
+    const casting = ['palmfire', 'palmfireH'].includes(s.me.act?.k) ? 1 : 0;
     const rollK = s.me.act?.k === 'roll' ? Math.min(1, (s.t - s.me.act.at) / s.R.me.roll.ms) : null;
     const meExtra = { t: s.t, fire: casting, sway: sway.me, breath: s.me.act || s.me.air ? 0 : breath(s.t), floorAt: s.me.y, inv, spin: rollK == null ? 0 : rollK * 360 * (s.me.act.dir === s.me.face ? 1 : -1) };
     // 灵气 about him while a stock of 气 is full (主角光环): a warm gold glow behind the figure, breathing — on the pale
-    // paper a pale glow never showed (11-01's live check), so it is gold and rimmed. 爆气 (MAX): a brighter, quicker
-    // flame of it. Still under reduced motion.
-    const maxOn = s.me.max > s.t;
-    if (sheets.me && ((s.me.qi ?? 0) >= QI || maxOn)) {
-      const a = (maxOn ? 0.42 : 0.26) + (still ? 0 : (maxOn ? 0.12 : 0.08) * Math.sin(now / (maxOn ? 120 : 380))), cy = meY - 120;
+    // paper a pale glow never showed (11-01's live check), so it is gold. Still under reduced motion.
+    if (sheets.me && (s.me.qi ?? 0) >= QI) {
+      const a = 0.26 + (still ? 0 : 0.08 * Math.sin(now / 380)), cy = meY - 120;
       const g = ctx.createRadialGradient(s.me.x, cy, 20, s.me.x, cy, 165);
-      const [r0, g0, b0] = maxOn ? [255, 150, 60] : [246, 196, 92];
-      g.addColorStop(0, `rgba(${r0},${g0},${b0},${a})`); g.addColorStop(0.55, `rgba(${r0},${g0},${b0},${a * 0.45})`); g.addColorStop(1, `rgba(${r0},${g0},${b0},0)`);
+      g.addColorStop(0, `rgba(246,196,92,${a})`); g.addColorStop(0.55, `rgba(246,196,92,${a * 0.45})`); g.addColorStop(1, 'rgba(246,196,92,0)');
       ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(s.me.x, cy, 112, 165, 0, 0, Math.PI * 2); ctx.fill();
-      if (maxOn) { // 爆气 alone carries a rim, flickering: the stock's glow stays soft
-        ctx.strokeStyle = `rgba(${r0},${Math.max(0, g0 - 40)},${b0 - 40},${a * 0.6})`; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.ellipse(s.me.x, cy, 70 + (still ? 0 : Math.sin(now / 90) * 5), 140, 0, 0, Math.PI * 2); ctx.stroke();
-      }
     }
     if (sheets.me) {
       const at = sprite(ctx, sheets.me, pick(sheets.me, 'me', s, track.me, still), s.me.x, meY, s.me.face, k, { ...meExtra, calm: still, jolt: jolt(s.me) });
