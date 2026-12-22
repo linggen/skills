@@ -8,7 +8,6 @@ import { CONFIG_PATH } from './config-file.js';
 // UI uses the same shape; centralizing it here so both pulse-app.js's
 // init-prompt builder and the chat's grant replay share one read.
 export async function readPulseConfig() {
-  console.log('[pulse] readPulseConfig → POST /api/bash to cat config.json');
   try {
     const res = await fetch('/api/bash', {
       method: 'POST',
@@ -24,15 +23,12 @@ export async function readPulseConfig() {
     }
     const body = await res.json();
     const text = (body.stdout || '').trim();
-    console.log('[pulse] readPulseConfig ← /api/bash OK, stdout length', text.length);
     if (!text) {
       console.warn('[pulse] readPulseConfig: stdout empty — config.json missing or unreadable');
       return null;
     }
     try {
-      const parsed = JSON.parse(text);
-      console.log('[pulse] readPulseConfig ← parsed config; workspace_path =', parsed?.workspace_path);
-      return parsed;
+      return JSON.parse(text);
     } catch (e) {
       console.warn('[pulse] readPulseConfig: JSON parse failed', e, 'raw:', text.slice(0, 120));
       return null;
@@ -44,7 +40,6 @@ export async function readPulseConfig() {
 }
 
 export async function replayRuntimeGrants(sessionId) {
-  console.log('[pulse] replayRuntimeGrants → session', sessionId);
   if (!sessionId) { console.warn('[pulse] replayRuntimeGrants: no sessionId — bail'); return; }
   const cfg = await readPulseConfig();
   const workspacePath = (cfg?.workspace_path || '').trim();
@@ -52,7 +47,6 @@ export async function replayRuntimeGrants(sessionId) {
     console.warn('[pulse] replayRuntimeGrants: workspace_path empty — bail');
     return;
   }
-  console.log('[pulse] replayRuntimeGrants → PATCH /api/sessions/permission', { sessionId, workspacePath });
   // PATCH /api/sessions/permission — same endpoint the consent prompt
   // calls. See linggen permission-spec "Runtime grants for
   // skill-configured paths".
@@ -61,7 +55,6 @@ export async function replayRuntimeGrants(sessionId) {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ session_id: sessionId, path: workspacePath, mode: 'read' }),
   });
-  console.log('[pulse] replayRuntimeGrants ← PATCH status', res.status);
   if (!res.ok) {
     throw new Error(`PATCH /api/sessions/permission ${res.status}`);
   }
