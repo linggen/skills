@@ -60,7 +60,7 @@ test('no second copy of the ring in the code: every reader imports wuxing.js', (
   assert.deepEqual(copiesIn(files), [], 'a second copy of 相克: import BEATS (or clash, COUNTER) from scripts/wuxing.js');
   // …and the lock bites, in either spelling, a pair on its own
   assert.deepEqual(copiesIn([['a.js', "const B = { water: 'fire' };"], ['b.js', 'const C = { huo: "jin" }'], ['c.js', "x = { fire: 'earth' }"]]), ['a.js', 'b.js']);
-  for (const [f, name] of [['scripts/battle.js', 'battle.js'], ['scripts/games/jieyin/spellbook.js', 'spellbook.js'], ['scripts/duel.js', 'duel.js'], ['scripts/games/fighter/core.js', 'fighter/core.js']]) {
+  for (const [f, name] of [['scripts/battle.js', 'battle.js'], ['scripts/games/jieyin/spellbook.js', 'spellbook.js'], ['scripts/games/fighter/core.js', 'fighter/core.js']]) {
     assert.match(fs.readFileSync(at(f), 'utf8'), /from '(?:\.\.\/)*(?:\.\/)?wuxing\.js'/, `${name} reads the table`);
   }
 });

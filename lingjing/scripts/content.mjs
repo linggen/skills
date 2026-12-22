@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { dataDir } from './data-root.mjs';
-import { ART_EFFECTS, ELEMENTS, INTENTS, LEAN_IDS } from './duel.js';
+import { ELEMENTS } from './wuxing.js';
 import { LOCKABLE, gatesOf, normalizeAnswer, staminaCost, stepOfLayer } from './state.mjs';
 import { EFFECTS } from './battle.js';
 import { FRAMES, PARTICLES } from './atmos.js';
@@ -25,6 +25,10 @@ import { storyCellOf, storyCells, historyRows } from './story-cell.mjs';
    folder's name is the world's id and the save's `world`. */
 export const WORLDS_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../worlds');
 export const DEFAULT_WORLD = 'jiuding';
+
+/* How a creature leans (creatures.json `lean`: 厚皮 · 避法 · 迅捷 · 凶猛), and what a 功法 may do (arts.json `effect`). */
+const LEAN_IDS = ['hide', 'ward', 'quick', 'fierce'];
+const ART_EFFECTS = ['thunder', 'twice', 'charm-refills'];
 
 export const worldDir = id => path.join(WORLDS_DIR, id);
 export const listWorlds = () => fs.readdirSync(WORLDS_DIR).filter(id => fs.existsSync(path.join(worldDir(id), 'world.json'))).sort();
@@ -1560,7 +1564,6 @@ function lintCreatures(content, bad) {
     // A made world writes neither lean nor pattern — its id draws them — but
     // what is written must be one of the ways a creature fights.
     if (c.lean != null && !LEAN_IDS.includes(c.lean)) bad(`creature ${c.id}`, `leans an unknown way: ${c.lean}`);
-    for (const i of c.pattern ?? []) if (!INTENTS.includes(i)) bad(`creature ${c.id}`, `fights an unknown way: ${i}`);
     for (const d of [c.drops ?? []].flat()) if (!content.items.items.some(i => i.id === d)) bad(`creature ${c.id}`, `drops unknown item ${d}`);
     // `loot` (creatures.json `_loot`): rows of known things, whole weights, a `dup` that is a thing or 灵石.
     if (c.loot != null && !Array.isArray(c.loot)) bad(`creature ${c.id}`, 'loot is a list of {item, w}');
@@ -2140,7 +2143,7 @@ function lintCard(where, card, ids, bad) {
 /* The catalog: a known kind, a picture on disk, a price never below its
    sell price, provinces the world knows, and one effect of the three —
    a key, a pill within its table, a wear on a slot the game has. */
-/* The arts: one effect duel.js knows, a tier on the ladder, and every
+/* The arts: one known effect, a tier on the ladder, and every
    a scene's `grant.art` names one of them. */
 function lintArts(content, bad) {
   const seen = new Set();

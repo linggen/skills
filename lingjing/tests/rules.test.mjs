@@ -15,7 +15,6 @@ import { oddsOf, rollOf, VERBS, fightSetup, hpMaxOf, greet, deck, deckFor, advan
 import { beforeChapterOne, TO_SHANMEN, TO_WAIMEN, TO_HALL, TO_VALLEY, V1_BIRTH, walk } from './prologue.mjs';
 import { starterFor } from '../scripts/rules/roots.mjs';
 import { tellOf } from '../scripts/rules/tell.mjs';
-import { BEATS, REALMS, costsOf, fight, foeOf, offers as boutOffers, realmStats } from '../scripts/duel.js';
 import { chorePlay, incomeAt, sizedUnits, stoneLevel, stonesAt, tableStones, unitsPay } from '../scripts/rules/playpay.mjs';
 import { paysOf } from '../scripts/rules/core.mjs';
 // What the book authors is a share of 练气一层, read at the layer he stands on (play_pay.authored, 2026-10-27).
@@ -128,9 +127,6 @@ function offerWon(s) {
   s.wins['yunlong-nianyao'] = NOW.toISOString();
 }
 
-/* Play a fight to its end through the rules: start it, then take the blow
-   that costs least for what it takes, the way the gate's attentive line
-   does (tools/duel-sim.mjs). `line` may name a rote line instead. */
 /* Play a whole 斗法 v3 fight and hand the rules what was played. The page does
    exactly this: it replays the fight in the browser and sends the actions back
    as text, and `duel --picks` replays the same list to settle it — one truth,
@@ -594,186 +590,6 @@ test('a fight must be started, a turn must be one the player has, and the same d
   refused(duel, a.state, { id: 'subdue-fuzhu', picks: 'dance' }, 'unfinished');
 });
 
-/* ── 斗法: the fight on the shared engine ── */
-
-const FOUR = ['wood', 'water', 'fire', 'earth'];
-const kitOf = (extra = {}) => ({ roots: FOUR, tier: 'qi', step: 0, sword: null, weapon: null, charm: { id: 'talisman', held: 0 }, arts: {}, ...extra });
-/* A creature that only ever strikes, so a turn's arithmetic stands alone. */
-const dummy = (extra = {}) => ({ id: 'dummy', root: 'earth', lean: 'fierce', pattern: ['strike'], start: 0, hp: 40, qi: 40, spell: 4, atk: 1, def: 2, ward: 0, power: 1, ...extra });
-
-test('a creature stands at the player\'s realm and step, and its lean tells the two apart', () => {
-  const plain = realmStats('qi', 0);
-  const kui = content.creatures.creatures.find(c => c.id === 'kui');       // 厚皮
-  const paoxiao = content.creatures.creatures.find(c => c.id === 'paoxiao'); // 凶猛
-  const leishen = content.creatures.creatures.find(c => c.id === 'leishen'); // 避法
-  const fuzhu = content.creatures.creatures.find(c => c.id === 'fuzhu');     // 迅捷
-  const thick = foeOf(kui, 'qi', 0, 'x');
-  assert.ok(thick.hp > plain.hp && thick.def > plain.def && thick.spell < plain.spell);
-  const fierce = foeOf(paoxiao, 'qi', 0, 'x');
-  assert.ok(fierce.atk > plain.atk && fierce.def < plain.def);
-  assert.ok(foeOf(leishen, 'qi', 0, 'x').ward > 0, '避法 blunts a 法术 of any element');
-  const quick = foeOf(fuzhu, 'qi', 0, 'x');
-  assert.ok(quick.power > foeOf({ ...fuzhu, lean: 'hide' }, 'qi', 0, 'x').power - 1 && quick.atk < plain.atk);
-  // it climbs with the player, step by step
-  assert.equal(foeOf(kui, 'qi', 4, 'x').hp - thick.hp, Math.round((plain.hp + 8) * 1.25) - thick.hp);
-  // a made creature writes neither: its id draws them, and they hold
-  const made = foeOf({ id: 'made-thing', root: 'fire' }, 'qi', 0, 'x');
-  assert.ok(made.lean && made.pattern.length);
-  assert.deepEqual(made, foeOf({ id: 'made-thing', root: 'fire' }, 'qi', 0, 'x'));
-});
-
-test('斗法: a 法术 doubles into what it overcomes and halves into what overcomes it; 物理 asks no element', () => {
-  const kit = kitOf();
-  const spell = REALMS.qi.spell;
-  // 木克土: double, less the creature's 抗 (none here)
-  const over = fight(['cast:wood'], dummy(), kit);
-  assert.equal(over.log[0].damage, spell * 2);
-  // 土克水 — a 水 cast into a 土 creature is halved
-  assert.equal(fight(['cast:water'], dummy(), kit).log[0].damage, spell / 2);
-  // neither way: the plain 法术
-  assert.equal(fight(['cast:fire'], dummy(), kit).log[0].damage, spell);
-  // 物理攻击 is the realm's 攻 less its 防, and never below one
-  assert.equal(fight(['strike'], dummy(), kit).log[0].damage, REALMS.qi.atk - 2);
-  assert.equal(fight(['strike'], dummy({ def: 99 }), kit).log[0].damage, 1);
-  // 抗 blunts a 法术 of that element, 防 does not
-  const warded = dummy({ ward: 3 });
-  assert.equal(fight(['cast:fire'], warded, kit).log[0].damage, spell - 3);
-});
-
-test('every attack spends 灵力: 气血 out or 灵力 out and the fight is lost, but the last blow still wins', () => {
-  const kit = kitOf();
-  const c = costsOf(REALMS.qi.spell);
-  const one = fight(['cast:wood'], dummy(), kit);
-  assert.equal(one.you.qi, REALMS.qi.qi - c.cast);
-  assert.equal(one.outcome, 'open');
-  // 灵力 out with the creature still standing: lost. Five 法术 and a strike
-  // is the whole pool at 练气.
-  const dry = [...Array(5).fill('cast:fire'), 'strike'];
-  const drained = fight(dry, dummy({ hp: 200, atk: 1 }), kit);
-  assert.equal(drained.outcome, 'lost');
-  assert.equal(drained.you.qi, 0);
-  // the same emptying blow, but it finishes the creature: won
-  const last = fight(dry, dummy({ hp: REALMS.qi.spell * 5 + 1, def: 0, atk: 1 }), kit);
-  assert.equal(last.outcome, 'won');
-  assert.equal(last.you.qi, 0);
-  // 气血 out: lost
-  assert.equal(fight(Array(20).fill('assist:guard'), dummy({ atk: 40 }), kit).outcome, 'lost');
-  // a turn there is no 灵力 for is refused by name
-  assert.equal(fight([...dry, 'cast:fire'], dummy({ hp: 200, atk: 1 }), kit).refused, null, 'a turn after the end is not played, not refused');
-  assert.equal(fight([...Array(5).fill('cast:fire'), 'cast:fire'], dummy({ hp: 200, atk: 1 }), kit).refused.why, 'no-qi');
-});
-
-test('the creature keeps its own turns: 蓄 doubles, 护体 halves, 甲 is 防 for a round', () => {
-  const kit = kitOf();
-  // 蓄 then 击: the blow is doubled
-  const gathers = dummy({ pattern: ['gather', 'strike'], atk: 4, def: 0 });
-  const f = fight(['assist:focus', 'assist:guard'], gathers, kit);
-  assert.equal(f.log.find(t => t.side === 'foe').act, 'gather');
-  assert.equal(f.log.find(t => t.side === 'foe' && t.act === 'strike').damage, 4, '8 doubled, halved by 护体');
-  // 护体 halves the player's next blow — the one after it is raised
-  const guards = dummy({ pattern: ['guard'], atk: 1, def: 0 });
-  assert.equal(fight(['cast:wood'], guards, kit).log[0].damage, REALMS.qi.spell * 2, 'nothing raised yet');
-  assert.equal(fight(['cast:wood', 'cast:wood'], guards, kit).log[2].damage, REALMS.qi.spell, 'doubled by 相克, halved by 护体');
-  // 甲 raises its 防 for one round — a 法术 goes past it, a strike does not
-  const armored = dummy({ pattern: ['armor'], atk: 1, def: 0 });
-  assert.equal(fight(['strike'], armored, kit).log[0].damage, REALMS.qi.atk, 'no 甲 yet');
-  assert.equal(fight(['strike', 'strike'], armored, kit).log[2].damage, REALMS.qi.atk - 2, '甲 up on the second');
-  assert.equal(fight(['strike', 'cast:fire'], armored, kit).log[2].damage, REALMS.qi.spell, '甲 is 防, not 抗');
-});
-
-test('战力 says who moves first, and a tie goes to the player', () => {
-  const kit = kitOf();
-  const mine = fight([], dummy({ power: 0 }), kit);
-  assert.equal(mine.first, 'you');
-  assert.equal(mine.log.length, 0, 'nothing has happened yet');
-  const theirs = fight([], dummy({ power: 999 }), kit);
-  assert.equal(theirs.first, 'foe');
-  assert.equal(theirs.log.length, 1, 'it has already moved');
-  assert.equal(fight([], dummy({ power: fight([], dummy(), kit).you.power }), kit).first, 'you', 'a tie is the player\'s');
-});
-
-test('a worn weapon: 器攻 for 物理攻击, and its root lends a 法术 at 借器施法', () => {
-  const armed = kitOf({ sword: 'metal', weapon: { id: 'iron-sword', atk: 3 } });
-  const wood = dummy({ root: 'wood', def: 0 });
-  assert.equal(fight(['strike'], wood, armed).log[0].damage, REALMS.qi.atk + 3);
-  // 金克木, but borrowed through the sword the 法术 is two the weaker
-  assert.equal(fight(['cast:metal'], wood, armed).log[0].damage, (REALMS.qi.spell - 2) * 2);
-  assert.equal(fight(['cast:metal'], wood, kitOf()).refused.why, 'not-your-root', 'not worn: not theirs');
-  // 御剑 strikes twice for one cost, once a fight
-  const rider = { ...armed, arts: { yujian: { effect: 'twice', ready: true } } };
-  const twice = fight(['art:yujian'], wood, rider);
-  assert.equal(twice.log[0].damage, (REALMS.qi.atk + 3) * 2);
-  assert.equal(twice.log[0].hits, 2);
-  assert.equal(fight(['art:yujian', 'art:yujian'], wood, rider).refused.why, 'art-used');
-  assert.equal(fight(['art:yujian'], wood, { ...kitOf(), arts: { yujian: { effect: 'twice', ready: true } } }).refused.why, 'art-no-sword');
-});
-
-test('法衣 and 佩: 防 blunts a strike, 抗 blunts a 法术 of its element', () => {
-  const beast = dummy({ pattern: ['strike'], atk: 6, def: 0, root: 'fire' });
-  const bare = fight(['assist:focus'], beast, kitOf());
-  const robed = fight(['assist:focus'], beast, kitOf({ robe: { id: 'straw-cloak', def: 2 } }));
-  assert.equal(bare.log[1].damage - robed.log[1].damage, 2, '防 takes its bite from a strike');
-  const caster = dummy({ pattern: ['cast'], root: 'fire', spell: 6 });
-  const plain = fight(['assist:focus'], caster, kitOf());
-  const worn = fight(['assist:focus'], caster, kitOf({ pendant: { id: 'x', ward: { fire: 3 } } }));
-  assert.equal(plain.log[1].damage - worn.log[1].damage, 3, '抗 takes its bite from that element');
-  assert.equal(fight(['assist:focus'], caster, kitOf({ pendant: { id: 'x', ward: { water: 3 } } })).log[1].damage, plain.log[1].damage, 'another element, no help');
-});
-
-test('a 符 is 法术 ×3, no 防 or 抗 blunts it, once a fight and only when held', () => {
-  const held = kitOf({ charm: { id: 'talisman', held: 1 } });
-  const hide = dummy({ def: 99, ward: 99 });
-  const one = fight(['talisman'], hide, held);
-  assert.equal(one.log[0].damage, REALMS.qi.spell * 3);
-  assert.equal(one.you.qi, REALMS.qi.qi, 'a 符 spends no 灵力 — the thing itself is spent');
-  assert.equal(one.used.charm, true);
-  assert.equal(fight(['talisman', 'talisman'], hide, held).refused.why, 'charm-used');
-  assert.equal(fight(['talisman'], hide, kitOf()).refused.why, 'no-charm');
-  // 符水: the 符 also gives 灵力 back, never over the top
-  const water = { ...held, arts: { fushui: { effect: 'charm-refills', ready: true } } };
-  assert.equal(fight(['talisman'], hide, water).you.qi, REALMS.qi.qi, 'full already');
-  const spent = fight(['cast:fire', 'cast:fire', 'talisman'], hide, water);
-  assert.equal(spent.log.find(t => t.act === 'talisman').gave, Math.round(REALMS.qi.spell * 1.5));
-});
-
-test('the arts: 五雷法 falls as 木 at double, past any 抗, once a fight', () => {
-  const metal = dummy({ root: 'metal', def: 0 });
-  const c = costsOf(REALMS.qi.spell);
-  // 借势 was cut on 2026-09-18: a root the player lacks is reached through
-  // the sword that lends it, or the 符 — never through an art everyone has.
-  assert.equal(fight(['borrow:wood'], metal, kitOf()).refused.why, 'bad-token');
-  // 五雷法: 木 at double 法术, no 抗 blunts it, once
-  const thunder = kitOf({ arts: { wulei: { effect: 'thunder', ready: true } } });
-  const struck = fight(['art:wulei'], dummy({ root: 'earth', ward: 99 }), thunder);
-  assert.equal(struck.log[0].damage, REALMS.qi.spell * 2 * 2, '木克土, and no 抗');
-  assert.equal(fight(['art:wulei', 'art:wulei'], dummy({ root: 'earth' }), thunder).refused.why, 'art-used');
-  assert.equal(fight(['art:wulei'], metal, kitOf({ arts: { wulei: { effect: 'thunder', ready: false } } })).refused.why, 'art-needs-tier');
-  // 遁法 was cut the same day: it named a way of moving, and this system has
-  // no movement — it will come back with the 身法 branch of the skill tree.
-  const killer = dummy({ pattern: ['strike'], atk: 99 });
-  assert.equal(fight(['assist:focus'], killer, kitOf()).outcome, 'lost');
-});
-
-test('聚势 and 护体 are held, not stacked, and the arts a realm has not reached are greyed with why', () => {
-  const kit = kitOf({ arts: { wulei: { effect: 'thunder', ready: false } } });
-  const beast = dummy({ pattern: ['gather'], atk: 1 });
-  assert.equal(fight(['assist:guard', 'assist:guard'], beast, kit).refused.why, 'already-guard');
-  assert.equal(fight(['assist:focus', 'assist:focus'], beast, kit).refused.why, 'already-focus');
-  // 聚势 lifts the next blow by half
-  const lifted = fight(['assist:focus', 'cast:wood'], dummy({ def: 0 }), kit);
-  assert.equal(lifted.log.find(t => t.act === 'cast').damage, Math.round(REALMS.qi.spell * 2 * 1.5));
-  // the card's buttons carry every why
-  const can = boutOffers([], beast, kit);
-  assert.equal(can.find(o => o.token === 'art:wulei').why, 'art-needs-tier');
-  assert.equal(can.find(o => o.token === 'talisman').why, 'no-charm', 'the button shows with its why');
-  assert.ok(can.find(o => o.token === 'strike').ok);
-  assert.equal(can.find(o => o.token === 'cast:metal'), undefined, 'not a root of theirs');
-  // out of 灵力: the button says so
-  const empty = boutOffers(Array(5).fill('cast:fire'), dummy({ hp: 200, atk: 1 }), kitOf());
-  assert.equal(empty.find(o => o.token === 'cast:fire').why, 'no-qi');
-  assert.ok(empty.find(o => o.token === 'strike').ok, 'two 灵力 left is still a strike');
-});
-
 /* ── 本命法宝 ── */
 
 /* A player at 结丹 with a sword in hand and a 天材地宝 in the bag. */
@@ -828,25 +644,6 @@ test('the treasure grows with the story — a chapter ended — never by a tap; 
   assert.equal(top.result.treasure_grew, undefined);
   // A 天材地宝 with no treasure yet is kept for the binding.
   refused(trade, { ...atCore(), treasure: null }, { action: 'use', id: 'jingjin' }, 'not-usable');
-});
-
-test('a bound treasure is the weapon from then on: it strikes, it lends its element, and 御剑 rides it', () => {
-  const s = must(refine, atCore(), { material: 'jingjin', name: '青锋' }).state;
-  const kit = look(s, content, ctx()).place.encounter?.duel?.kit
-    ?? { roots: s.traits, tier: 'core', step: 0, treasure: s.treasure, weapon: null, sword: 'metal', arts: {} };
-  assert.equal(kit.treasure.name, '青锋');
-  assert.equal(kit.sword, 'metal', 'it lends its own element');
-  const wood = { id: 'x', root: 'wood', lean: 'fierce', pattern: ['guard'], start: 0, hp: 80, qi: 80, spell: 1, atk: 1, def: 0, ward: 0, power: 0 };
-  const bare = { ...kit, treasure: null, sword: null };
-  // 器攻: what it was forged from, and its 重
-  assert.equal(fight(['strike'], wood, kit).log[0].damage - fight(['strike'], wood, bare).log[0].damage, 4);
-  // its own element is amplified, 重 by 重 — 金克木, so the 重 doubles too
-  const plain = { ...kit, treasure: { ...kit.treasure, element: 'fire' } };
-  assert.equal(fight(['cast:metal'], wood, kit).log[0].damage - fight(['cast:metal'], wood, plain).log[0].damage, 2);
-  // 御剑 needs something in hand; the treasure is that
-  const rider = { ...kit, arts: { yujian: { effect: 'twice', ready: true } } };
-  assert.equal(fight(['art:yujian'], wood, rider).log[0].hits, 2);
-  assert.equal(fight(['art:yujian'], wood, { ...rider, treasure: null, weapon: null }).refused.why, 'art-no-sword');
 });
 
 test('得牌: he fights only with the cards he has obtained — gained along the road, none at the root test', () => {
@@ -1765,14 +1562,7 @@ test('an old 问卦 cast (retired by 问签 v1) touches neither pay, a step, nor
     const paid = paidBy({ ...castOn(atShrine(), ask, grade), last_step_at: new Date(OCT.getTime() - 10_000).toISOString() });
     assert.deepEqual([paid.progress, paid.wealth, paid.fortune], [plain.progress, plain.wealth, undefined], `${ask} ${grade}`);
   }
-  // a fight asked about: the lower trigram's root (乾 → 金) lifts or lowers
-  // its 法术, all day
-  const lift = { roots: ['metal'], tier: 'qi', step: 0, fortune: { root: 'metal', spell: 2 } };
-  const woodling = { id: 'x', root: 'wood', lean: 'fierce', pattern: ['guard'], start: 0, hp: 40, qi: 40, spell: 1, atk: 1, def: 0, ward: 0, power: 0 };
-  const plainSpell = fight(['cast:metal'], woodling, { roots: ['metal'], tier: 'qi', step: 0 }).log[0].damage;
-  assert.equal(fight(['cast:metal'], woodling, lift).log[0].damage, plainSpell + 4, '金克木, so the two are doubled too');
-  assert.equal(fight(['cast:metal'], woodling, { ...lift, fortune: { root: 'metal', spell: -2 } }).log[0].damage, plainSpell - 4);
-  // …and into 斗法 v3: the same root's 功法 hit harder by the grade's `card`
+  // 斗法 v3's boost: a root's 功法 hit harder by the grade's `card`
   // (乾 → 金: 大吉 +2 · 吉 +1 · 凶 −1 · 大凶 −2), printed on the card as it lands
   const fuzhu = content.creatures.creatures.find(c => c.id === 'fuzhu');
   const day = new Date('2026-10-02T12:00:00');
@@ -1892,7 +1682,7 @@ test('命格 from a birthday: 生肖 turns at 立春 by the day, 日主 is the d
   assert.equal(fateOf(content, 'yesterday'), null);
 });
 
-test('命格 is set once, keeps no birthday (its 星座 too), and leans a bout', () => {
+test('命格 is set once, keeps no birthday (its 星座 too)', () => {
   const s = { ...start(), name: '清玄' };
   const set = must(fate, s, { birth: '1990-01-20' });
   assert.deepEqual(Object.keys(set.state.fate).sort(), ['at', 'element', 'sign', 'source', 'stem', 'zodiac']);
@@ -1906,13 +1696,6 @@ test('命格 is set once, keeps no birthday (its 星座 too), and leans a bout',
   const declined = must(fate, s, { decline: 'true' }).state;
   assert.deepEqual(look(declined, content, ctx()).fate, { declined: true });
   assert.equal(must(fate, declined, { birth: '1990-01-20' }).result.ok, true, 'a declined sign can still be set');
-  // fights: once a fight, a blow of one's 日主 element is halved
-  const caster = { id: 'x', root: 'wood', lean: 'fierce', pattern: ['cast'], start: 0, hp: 60, qi: 60, spell: 8, atk: 1, def: 0, ward: 0, power: 999 };
-  const kit = { roots: ['wood'], tier: 'qi', step: 0 };
-  const bare = fight([], caster, kit).log[0].damage;
-  const signed = fight([], caster, { ...kit, fate: { root: 'wood' } });
-  assert.equal(signed.log[0].damage, Math.round(bare / 2));
-  assert.equal(fight(['assist:guard'], caster, { ...kit, fate: { root: 'wood' } }).log[2].damage, Math.round(bare / 2), 'the 护体 halves the second, the sign is spent');
   // 问签 v1: the 命格 no longer leans the day's draw — the 签 is the day's and the save's alone.
   assert.equal(must(divine, s, {}, ctx()).result.divination.n, must(divine, { ...s, fate: { zodiac: 'rat', stem: 'jia', element: 'wood', source: 'random' } }, {}, ctx()).result.divination.n);
 });

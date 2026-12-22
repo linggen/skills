@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "_about": "功法 — the learned arts. Each is one effect in the fight from duel.js (never a number), a source line from 道教 heritage, and the tier it asks for. Learned, never bought and never taught by a beast: a scene exit grants one (`grant.art`) — a person teaches it, or a task earns it. A made world may rename these words, never invent an effect.",
+  "_about": "功法 — the learned arts. Each is one effect (never a number), a source line from 道教 heritage, and the tier it asks for. Learned, never bought and never taught by a beast: a scene exit grants one (`grant.art`) — a person teaches it, or a task earns it. A made world may rename these words, never invent an effect.",
   "arts": [
     {
       "id": "fushui",

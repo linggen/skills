@@ -32,41 +32,6 @@ test('问签 on one card: the 签筒 waits for one tap (her asleep too), then th
   assert.match(cardHtml({ card: 'hexagram', id: 1 }, ctx({})), /乾/);
 });
 
-test('the fight card draws both pools, the creature\'s stance and every choice with its cost', async () => {
-  const { WORDS } = await import('../scripts/cards.js');
-  const { duelHtml } = await import('../scripts/duel-card.js');
-  const { foeOf } = await import('../scripts/duel.js');
-  const { loadWorld } = await import('../scripts/content.mjs');
-  const content = loadWorld('jiuding');
-  const kui = content.creatures.creatures.find((c) => c.id === 'kui');
-  const exit = { game: { id: 'subdue-kui' }, duel: {
-    creature: { name: '夔', root: 'water', root_name: '水' }, sword: null, charm: null,
-    foe: foeOf(kui, 'qi', 0, 'seed'),
-    arts: [],
-    kit: { roots: ['wood', 'water', 'fire', 'earth'], tier: 'qi', step: 0, arts: {} },
-  } };
-  const ctx = { lang: 'zh', words: WORDS.zh, content };
-  const open = duelHtml(exit, { status: 'open', picks: [] }, ctx);
-  // Both sides' pools, the lean, and who moves first.
-  assert.match(open, /气血/);
-  assert.match(open, /灵力/);
-  assert.match(open, /厚皮/);
-  assert.match(open, /战力/);
-  // A root of one's own, and nothing borrowed: 借势 was cut on 2026-09-18.
-  assert.match(open, /data-duel-pick="cast:fire"/);
-  assert.doesNotMatch(open, /data-duel-pick="borrow/);
-  // 物理攻击 and 辅助 are always there; a 符 the player does not hold is not.
-  assert.match(open, /data-duel-pick="strike"/);
-  assert.match(open, /data-duel-pick="assist:guard"/);
-  assert.doesNotMatch(open, /data-duel-pick="talisman"/);
-  // Idle draws no pools, only the way in.
-  const idle = duelHtml(exit, { status: 'idle', picks: [] }, ctx);
-  assert.match(idle, /data-duel-start="subdue-kui"/);
-  // In English a bare 火 says nothing: the root's name stands beside the cost.
-  const en = duelHtml(exit, { status: 'open', picks: [] }, { lang: 'en', words: WORDS.en, content });
-  assert.match(en, /data-duel-pick="cast:fire"[^>]*>火<small>Fire · 4\u00a0Force<\/small>/);
-});
-
 test('问卦 asks nothing: Divine with no question casts, and no answer asks 所问何事', async () => {
   const { askOf, VERBS } = await import('../scripts/rules.mjs');
   const { loadContent } = await import('../scripts/content.mjs');
