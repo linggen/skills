@@ -44,6 +44,11 @@ permission:
     # page-only QueueTracks door (a page tool's tier must sit within this
     # grant). Same level cfo and pulse already declare.
     - { path: ~/.linggen/skills/dj, mode: edit }
+# A live talk at DJ: the tools her voice calls herself, one step each, run by the engine with no text model (a song she names,
+# stop); a play that takes longer than the call's 1.5 s is answered "working" and its result follows. Finding, recommending and
+# downloading are her text side's work (engine doc/session.md § Two sides, Hanli 2026-12-21).
+live:
+  instant: [PlayInApp, StopInApp]
 app:
   title: DJ
   launcher: web

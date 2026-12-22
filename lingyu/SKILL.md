@@ -17,11 +17,10 @@ memory-scan: false
 queue: after-turn
 # A spoken lesson: the tools her voice keeps, answered at once by the page with no words around them (the board, the lesson's turns).
 # Everything else of hers goes to her text side. tests/live-seat.test.mjs holds the list equal to scripts/live.mjs PAGE_TOOLS.
-# `told: asked`: she leads the lesson, so her text side interrupts her only to answer what she asked it (once each) or with a card;
-# everything else it finds reaches her quietly (the engine's talk_view.rs Section::weight; Hanli 2026-12-19).
+# Her text side interrupts her only to answer what she asked it (once each) or with a card, here as at every place since
+# 2026-12-21 (the engine's talk_view.rs Section::weight; `told: asked` is gone).
 live:
   instant: [write_board, start_lesson, lesson_over, next_unit, play_recording]
-  told: asked
 session-params:
   save:
     pattern: "[a-z0-9][a-z0-9_-]{0,31}"
