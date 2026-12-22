@@ -387,23 +387,12 @@ test('秦雁 in the pools: 崖顶 and 后山崖顶 are 格斗 fights; a human-li
 
 // His 飞剑 (I) and 符文 (U) are gone (2026-12-21: 「小满的飞剑也去掉吧, 发火球这一个就好了」); a foe's stay, below.
 
-test('a foe may cast the 飞剑 too (心魔): it comes down on him, and a guard stands it off', () => {
-  const lv = { ...LEVEL, foe: { ...LEVEL.foe, rules: { ai: { feijian: 1, edge: false, palmOn: false } } } };
-  let s = F.newGame('foe-sword', 1, { levels: [lv] });
-  s.me.x = 300; s.foe.x = 640; s.foe.think = 0; s.foe.cd.feijian = 0; s.foe.cd.ice = 1e9;
-  s = until(s, (x) => x.shots.some((y) => y.who === 'foe' && y.kind === 'feijian'));
-  const hp = s.me.hp;
-  s = press(s, { g: 'block', on: true });
-  s = until(s, (x) => !x.shots.some((y) => y.kind === 'feijian'));
-  assert.ok(hp - s.me.hp < s.R.foe.moves.feijian.dmg, 'guarded: a chip');
-});
-
-test('the foes\' 飞剑 and 符 keep their sounds; his spell keys are gone from the pad', () => {
+test('the foes\' 符 keep their sounds; his spell keys are gone from the pad', () => {
   const src = fs.readFileSync(new URL('../scripts/games/fighter.js', import.meta.url), 'utf8');
   assert.doesNotMatch(src, /KeyI|KeyU|KeyJ|KeyH|gf-spells/);
-  for (const e of ['feijian', 'rune', 'bind']) assert.ok(F.meta.sounds.includes(e), e);
+  for (const e of ['rune', 'bind']) assert.ok(F.meta.sounds.includes(e), e);
   const snd = read('../scripts/games/kit/audio/sounds.json');
-  for (const e of ['feijian', 'rune', 'bind']) assert.ok(snd.kits.fight.events[e], `sounds.json fight · ${e}`);
+  for (const e of ['rune', 'bind']) assert.ok(snd.kits.fight.events[e], `sounds.json fight · ${e}`);
 });
 
 test('the round pad (touch): 8 ways by the thumb\'s angle, a diagonal two at once, nothing in the dead zone', () => {

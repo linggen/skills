@@ -332,6 +332,49 @@ the table tool is the job's (`~/.cache/linggen-tasks/lingjing-stage2/rest-table.
   in more on a hand that only stands and throws 掌心火 (it still takes some bouts: 心魔三重–七重, 何七, 卢方 at the grease, 邹青松 —
   as it did before the retune, a little more now). Every band test asks "all won" again.
 
+**Every foe has a Street Fighter character's specials (2026-12-21).** Hanli: 「其他格斗的对手, 都按照街霸任务设计技能. 不必完全一样, 差不多就行.
+数量, 种类一样」. Each foe stands on the one character whose way of fighting fits the book's person: that character's number of
+specials and their kinds, in the book's terms, in frames their sheet already has. SF II's specials (no supers); Dan and Rose from Alpha.
+
+| Foe | Model | Specials: name `kind` — the picture it uses |
+|---|---|---|
+| 秦雁 | Chun-Li, 3 | 冰锥 `shot` — the painted 冰锥 · 流云连剑 `rapid` — the poke and thrust frames, turn about · 旋云 `spin` (close, and at his miss) — the leaping cut, facing about |
+| 何七 | Balrog, 3 | 当胸拳 `rush` — the thrust · 转身拳 `rush` (long wind-up, heavier) — the palm-strike frames · 撩拳 `rise` — the anti-air |
+| 卢方 | Sagat, 3 | 金刃 `shot` — the painted 金刃 · 勾脚 `rush` (low) — the sweep · 托掌 `rise` — the anti-air |
+| 马小宝 (大比, 接镜) | Dan, 3 | 镜光 `shot` — the beam · 举镜 `rise` — the mirror held high · 乱转 `spin` — the lunge, facing about |
+| 马小宝 (护住围脖) | Zangief, 2 | 揪围脖 `grab` — the palm-strike frames · 抡胳膊 `burst` — both strike frames, facing about |
+| 祁长松 | Guile, 2 | 震地 `shot` — the painted 地刺 · 托山掌 `rise` — his arm raised, both feet on the boards |
+| 邹青松 | Dhalsim, 3 | 火蛇 `shot` — the painted 火弹 · 葫芦喷火 `burst` — the gourd thrust out · 火遁 `blink` — the red streak |
+| 火行师兄 (北风) | Guile, 2 | 火弹 `shot` — the painted 火弹 · 燎天 `rise` — the hand held high |
+| 九层师兄 | Ken, 3 | 金刃 `shot` — the painted 金刃 · 挑刃 `rise` — the blade held high · 旋刃 `spin` — the lunge, facing about |
+| 老井 | Rose, 4 | 镜光 `shot` — the beam · 翻镜 `turn` — the mirror held out · 推镜 `rush` — the thrust · 平掌 `grab` (takes a jumper too) — the thrust |
+| 郑川 (靠脚) | Cammy, 3 | 贴地脚 `rush` (low) — the lunge · 蹬天脚 `rise` — the knee raised · 转身脚 `spin` — the knee raised, facing about |
+| 方守拙 (靠数) | Fei Long, 3 | 一二三 `rapid` (three, stepping in) — the poke and thrust · 四起 `rise` — the anti-air · 五转 `spin` — the lunge, facing about |
+| 吕焕 (急) | Blanka, 3 | 急火 `burst` — the 震 frames · 急冲 `rush` — the thrust · 急蹿 `rise` — the anti-air |
+| 心魔 | Ryu, 3 | 掌心火 `shot` (from 三重) · 升龙 `rise` (四重) · 旋风腿 `spin` (五重) — 小满's own frames; the 飞剑 is gone, as from his hand |
+
+- **How it is made**: `fighter/kits.js` is the one table. `KINDS` is each kind's numbers and when her mind looks at it; `KITS` each foe's
+  row, only what differs; a level names one (`foe.kit`). core.js plays them all by kind (`useSpecial`, `specialStep`), draw.js lights
+  them by kind (`KIND_LIGHT`); neither knows whose they are. A new foe is a row. `shot` and `blink` are core's older moves (`ice`, `dun`).
+- **The kinds and their answers**: `rise` beats a jump, open long if stood off · `spin` travels in, over a crouch and over his 掌心火 ·
+  `rush` a dash and one blow (a low one: ↙) · `rapid` blow after blow, guard to the end · `burst` a ring about her, step out of it ·
+  `grab` no guard stops it, step back or jump · `turn` his 掌心火 comes back at him · `blink` to his side, then strikes. All but
+  the answer to his jump, his miss and his fire have a wind-up a slow hand can read (400 ms or more; the 心魔 280). The name shows
+  over her as it starts, and the pause lists each with its answer (`foeLines`).
+- **Not counted among them**: what every fighter has (poke, thrust, sweep, jump-in, throw, roll, run), the 绝, and a bout's own trick —
+  喷嚏符, 雷符, 土墙, the count, the temper, 剑尖抵喉 and the palm, the shadow's 随风 and 入隙.
+- **Kept from the book**: 祁长松's two neither lift nor carry him; 北风's 火行师兄 holds his ground; 何七 has no shot.
+- **Harm** is a share of the level's own thrust, so a rung's weight carries over. `foe.rules.ai.sp` sets one level's odds.
+- **Art wanted** (the nearest frame stands in): a spin for 九层师兄, 郑川, 方守拙 and 马小宝 (they face about); a kick for 郑川 (low,
+  rising, turning: he is on 九层师兄's sheet, blade and all) · a rising blow for 九层师兄, 火行师兄 · a grab for 马小宝 and 老井 · the
+  gourd's flame for 邹青松 (rings in code) · 吕焕's and 方守拙's own sheets.
+- tests/fighter-foes.test.mjs is the lock.
+- **Measured** (60 seeds a level, before → after): the 200 ms hand wins 57–60 → 58–60; the 320 ms hand moves by at most 6 of 60 on
+  every level (心魔 一重 … 七重 55 48 28 24 22 10 18 → 55 48 28 18 23 13 15). Lazy hands: wall, idle and flick win 0; the masher at most
+  4 (卢方, 3 before); fire from afar rises by at most 4 (九层师兄 4 → 8, 秦雁 and 心魔 四 · 五重 +3) and falls at 卢方 42 → 33, 邹青松
+  45 → 32, 流云 26 → 13. The hand itself learned to meet the kinds (bots/fighter.js `meetSpecial`), so the two sides differ by that too.
+  The levels' `ai` was eased where the specials weighed (`think`, `roll`, `punish`, `ai.sp`).
+
 **Every bout is a fight (2026-12-21).** Hanli, after 护住围脖: 「刚刚, 打了格斗, 马小包血空了, 还不死」 · 「格斗游戏就是要打的,
 不行就换一个, 或者就正常格斗也可以」. A bout is won by emptying the foe's bar, or at the edge (北风's push, the slick) — never by
 standing through N moves or letting them go by. That way of winning is gone from core and from every level, the cut 旧版 rows too;
@@ -382,10 +425,10 @@ the 秘境's 心魔.
 - **Bot** (200 ms, chains; since 2026-12-21 it rolls each special's motion through the same buffer, `motion` on a press): wins 8/8 seeds in 41–65 s; 320 ms 8/8; masher, wall of blocks, idle lose.
 - **v5 (10-31)** — the story's fights (Hanli 10-28: 「故事里的战斗可以用格斗」): every 古六 大比 bout a 格斗 board (design.md § 格斗 in
   the story), 何七 and 马小宝 painted (tools/fighter-frames.py, unarmed, 33 frames each on 秦雁's clips; 马小宝 lifts his bronze
-  mirror for the beam). His **spells** (I 飞剑 · U 符文) are gone since 2026-12-21 (see **Controls**); a foe's 飞剑 and 符 stay. The
+  mirror for the beam). His **spells** (I 飞剑 · U 符文) are gone since 2026-12-21 (see **Controls**); a foe's 符 stays; her 飞剑 (`ai.feijian`) went with the foes' specials. The
   稳 taken pops as a number.
   **Level knobs**: `clumsyUnder` (a win under that share of 血 is clumsy), a move's tell line (`lines.foe_<move>`), `pierce` (a shot no
-  guard stops), `ai.burst` (a chain that long and the foe breaks out), `ai.iceAt` (her shot's own range), `ai.feijian` (a foe's 飞剑),
+  guard stops), `ai.burst` (a chain that long and the foe breaks out), `ai.iceAt` (her shot's own range),
   `jianqi.wave` (a 剑气 that runs along the boards), `look.clips` / `look.tint` (a foe on another fighter's sheet: 心魔).
 - **v6 (10-31)** — the story's last person fights, painted (tools/fighter-frames.py, 33 frames each on 秦雁's clips, unarmed):
   邹青松 (`zou-chase`, wm-xirang: the gourd's fire snakes as a shot no guard stops, his shield as `armor`, a fight in the 秘境's
