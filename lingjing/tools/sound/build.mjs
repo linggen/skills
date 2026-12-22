@@ -3,6 +3,9 @@
 // sprite (every short sound end to end, mono, a gap between) and one music bed per kit, each in Ogg Vorbis and AAC
 // (the page picks what the browser decodes), into scripts/games/kit/audio/, and writes bank.json (where each sound sits)
 // and CREDITS.md (who made it, where it came from, its licence). Needs ffmpeg + unzip. Run: node tools/sound/build.mjs
+// A sprite row names a pack and either a `path` inside its zip or, for a single-file source (a Freesound clip), nothing.
+// Optional `trim: [start s, length s]` cuts one hit out of a longer take; `peak` (dBFS) levels it; `fade` (s) closes its
+// tail so a cut never clicks and fast strokes don't smear (the Chinese drums and gongs, Hanli 12-21: 「锣鼓的声音不太对」).
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -24,7 +27,8 @@ const ff = (args) => execFileSync('ffmpeg', ['-hide_banner', '-loglevel', 'error
 async function fetched(row) {
   const file = join(cache, row.sha256);
   if (!existsSync(file)) {
-    const r = await fetch(row.url);
+    // kenney.nl answers 403 to a bare request: it wants a browser's User-Agent and its own page as the referrer.
+    const r = await fetch(row.url, { headers: { 'User-Agent': 'Mozilla/5.0', Referer: row.page } });
     if (!r.ok) throw new Error(`${row.url}: ${r.status}`);
     writeFileSync(file, Buffer.from(await r.arrayBuffer()));
   }
@@ -37,6 +41,19 @@ async function fetched(row) {
 function samples(file) {
   const raw = ff(['-i', file, '-ac', '1', '-ar', String(RATE), '-f', 'f32le', '-']);
   return new Float32Array(raw.buffer, raw.byteOffset, raw.byteLength / 4);
+}
+
+/** One hit cut out of a longer take, levelled, its tail faded to nothing. Rows without these stay as they are. */
+function shaped(s, { trim, peak, fade }) {
+  let out = trim ? s.slice(Math.round(trim[0] * RATE), Math.round((trim[0] + trim[1]) * RATE)) : s;
+  if (peak !== undefined) {
+    const top = out.reduce((m, v) => Math.max(m, Math.abs(v)), 0);
+    const k = top ? 10 ** (peak / 20) / top : 1;
+    out = out.map((v) => v * k);
+  }
+  const n = Math.min(out.length, Math.round((fade ?? 0) * RATE));
+  for (let i = 0; i < n; i++) out[out.length - 1 - i] *= i / n;
+  return out;
 }
 
 function wav(path, data) {
@@ -57,13 +74,13 @@ const round = (x) => Math.round(x * 10000) / 10000;
 
 // ── the sprite ──
 const zips = {};
-for (const [id, p] of Object.entries(src.packs)) zips[id] = await fetched(p);
+for (const [id, p] of Object.entries(src.packs)) zips[id] = await fetched(p); // a zip, or one clip
 const tmp = join(cache, 'clip');
 const parts = [new Float32Array(Math.round(LEAD * RATE))], map = {};
 let at = parts[0].length;
 for (const row of src.sprite) {
-  writeFileSync(tmp, execFileSync('unzip', ['-p', zips[row.pack], row.path], { maxBuffer: 1 << 28 }));
-  const s = samples(tmp);
+  if (row.path) writeFileSync(tmp, execFileSync('unzip', ['-p', zips[row.pack], row.path], { maxBuffer: 1 << 28 }));
+  const s = shaped(samples(row.path ? tmp : zips[row.pack]), row);
   map[row.id] = [round(at / RATE), round(s.length / RATE)];
   parts.push(s, new Float32Array(Math.round(GAP * RATE)));
   at += s.length + Math.round(GAP * RATE);
@@ -96,13 +113,14 @@ writeFileSync(join(out, 'bank.json'), `${JSON.stringify({
 // ── the credits ──
 const lines = ['# Sound credits — the small games\' shared bank', '',
   'Built by `tools/sound/build.mjs` from `tools/sound/sources.json`. Every file is CC0 1.0 (public domain); each pack\'s or',
-  'track\'s page was checked for its licence on 2026-10-22 and the downloads are pinned by sha256 in `sources.json`.',
+  'track\'s page was checked for its licence on 2026-10-22 (the Freesound clips, on 2026-12-21) and the downloads are pinned',
+  'by sha256 in `sources.json`.',
   'Generated effects (the `zzfx` rows of `sounds.json`) are made on the spot by ZzFX 1.4.0 (MIT, Frank Force;',
   '`scripts/vendor/zzfx-1.4.0.mjs`) — no recording.', '', '## Effects — `sfx.ogg` / `sfx.m4a` (the sprite)', '',
   '| Sounds | Pack | Author | Licence | Source |', '|---|---|---|---|---|'];
 for (const [id, p] of Object.entries(src.packs)) {
   const ids = src.sprite.filter((r) => r.pack === id).map((r) => r.id);
-  lines.push(`| ${ids.join(', ')} | ${p.title} | ${p.author} | ${p.licence} | ${p.page} (${p.url}) |`);
+  lines.push(`| ${ids.join(', ')} | ${p.title} | ${p.author} | ${p.licence} | ${p.page} (${p.url})${p.note ? ` — ${p.note}` : ''} |`);
 }
 lines.push('', '## Music beds — `music/<kit>.ogg` / `.m4a` (mono, loudness-levelled, faded at the ends)', '',
   '| Kit | Track | Author | Licence | Source | Why |', '|---|---|---|---|---|---|');

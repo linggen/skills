@@ -24,6 +24,51 @@
    "url": "https://kenney.nl/media/pages/assets/rpg-audio/8e99002d76-1677590336/kenney_rpg-audio.zip",
    "sha256": "6dbeaf8544da958d8f2adcb4a4a4b76c1ade34a05f8ab9edccd327da7375f38b",
    "licence": "CC0 1.0 (License.txt in the zip)"
+  },
+  "freesound-dagu-center": {
+   "title": "Chinese Bass Drum Dagu - Center Stroke on Drumhead - Loud",
+   "author": "sazanami12 (Freesound)",
+   "page": "https://freesound.org/people/sazanami12/sounds/856549/",
+   "url": "https://cdn.freesound.org/previews/856/856549_17110092-hq.mp3",
+   "sha256": "83c9ced41a9c4665f32089bebcd3ed262f6162b4b83ffa6af9bd6122009226d6",
+   "licence": "CC0 1.0 (the sound's page says Creative Commons 0)",
+   "note": "Freesound's own 128 kbps preview of the CC0 original (the original download needs a login)"
+  },
+  "freesound-dagu-rim": {
+   "title": "Chinese Bass Drum Dagu - Rim Shot from Both Sides - Loud",
+   "author": "sazanami12 (Freesound)",
+   "page": "https://freesound.org/people/sazanami12/sounds/856559/",
+   "url": "https://cdn.freesound.org/previews/856/856559_17110092-hq.mp3",
+   "sha256": "4dfe441ee72bbb9e22de0522cdc7977e87356b2fa4565076477dec181f8c6b10",
+   "licence": "CC0 1.0 (the sound's page says Creative Commons 0)",
+   "note": "Freesound's own 128 kbps preview of the CC0 original (the original download needs a login)"
+  },
+  "freesound-hand-cymbals": {
+   "title": "Japan_Asian_Hand_Cymbals_Improv.wav",
+   "author": "RutgerMuller (Freesound)",
+   "page": "https://freesound.org/people/RutgerMuller/sounds/365414/",
+   "url": "https://cdn.freesound.org/previews/365/365414_179538-hq.mp3",
+   "sha256": "3b7bd267a976fe85c13db08f3bdaf4a5e44c88eb7a71930789e85c16e3a64ec6",
+   "licence": "CC0 1.0 (the sound's page says Creative Commons 0)",
+   "note": "Freesound's own 128 kbps preview of the CC0 original (the original download needs a login)"
+  },
+  "freesound-cheapgong": {
+   "title": "cheapgong fake 1d shorter",
+   "author": "Logicogonist (Freesound)",
+   "page": "https://freesound.org/people/Logicogonist/sounds/806539/",
+   "url": "https://cdn.freesound.org/previews/806/806539_3797507-hq.mp3",
+   "sha256": "1708bc57b4b1138117aa4c38ee1be0adb7bccd1ba6981e2035836f0593addcb1",
+   "licence": "CC0 1.0 (the sound's page says Creative Commons 0)",
+   "note": "Freesound's own 128 kbps preview of the CC0 original (the original download needs a login)"
+  },
+  "freesound-gong-loud": {
+   "title": "gong hit loud close.wav",
+   "author": "thma (Freesound)",
+   "page": "https://freesound.org/people/thma/sounds/245878/",
+   "url": "https://cdn.freesound.org/previews/245/245878_40734-hq.mp3",
+   "sha256": "873b2314648c950f0f0121bfb00eff342785c1170ee4459820237b6b0829b72d",
+   "licence": "CC0 1.0 (the sound's page says Creative Commons 0)",
+   "note": "Freesound's own 128 kbps preview of the CC0 original (the original download needs a login)"
   }
  },
  "sprite": [
@@ -436,6 +481,56 @@
    "id": "metalLatch",
    "pack": "kenney-rpg",
    "path": "Audio/metalLatch.ogg"
+  },
+  {
+   "id": "dagu_center",
+   "pack": "freesound-dagu-center",
+   "trim": [
+    0.25,
+    0.45
+   ],
+   "peak": -1,
+   "fade": 0.12
+  },
+  {
+   "id": "dagu_rim",
+   "pack": "freesound-dagu-rim",
+   "trim": [
+    0.25,
+    0.3
+   ],
+   "peak": -1,
+   "fade": 0.1
+  },
+  {
+   "id": "bo_cymbal",
+   "pack": "freesound-hand-cymbals",
+   "trim": [
+    13.19,
+    0.55
+   ],
+   "peak": -1,
+   "fade": 0.25
+  },
+  {
+   "id": "xiaoluo",
+   "pack": "freesound-cheapgong",
+   "trim": [
+    0,
+    0.6
+   ],
+   "peak": -1,
+   "fade": 0.25
+  },
+  {
+   "id": "daluo",
+   "pack": "freesound-gong-loud",
+   "trim": [
+    0,
+    1.0
+   ],
+   "peak": -1,
+   "fade": 0.5
   }
  ],
  "music": {

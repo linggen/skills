@@ -93,7 +93,10 @@ first resident; `scripts/games/kit/` is where the shared assets live).
   when the board is forgotten. A plain board has none.
 - **The bank:** a sprite of Kenney's CC0 packs (Interface, Impact, RPG Audio) and ZzFX recipes (MIT,
   `vendor/zzfx-1.4.0.mjs`) for the tones: pops, chimes, the 3-2-1, win and lose, fire, ice, the 结印 cast, the warn.
-  Six beds from OpenGameArt, each checked CC0 on its page. `tools/sound/build.mjs` fetches every source
+  Six beds from OpenGameArt, each checked CC0 on its page. The 寿宴锣鼓 kit (`drum.*`, 12-21; Hanli: 「锣鼓的声音不太对,
+  换一个吧」) is five Freesound CC0 recordings, not synth: 堂鼓 centre and rim (sazanami12's dagu), hand cymbals 钹, a small
+  gong 小锣 (its pitch rises) and a big gong 大锣 — each cut short and faded in `sources.json` (`trim`, `peak`, `fade`) so
+  fast strokes don't smear. `tools/sound/build.mjs` fetches every source
   (sha256-pinned in `sources.json`), cuts Ogg and AAC (the page picks what the browser decodes) and writes
   `bank.json` and `CREDITS.md`.
 - **One AudioContext,** made on the page's first touch, click or key (iOS), suspended while the tab is hidden. A
