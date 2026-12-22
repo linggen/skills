@@ -33,7 +33,7 @@ import { forLing, run } from '../../scripts/rules.mjs';
 import { newerRefusal } from '../../scripts/rules/newer.mjs';
 import { STATE_VERSION, migrate } from '../../scripts/state.mjs';
 import { drainSink } from '../../scripts/rules/analytics.mjs';
-import { MOMENTS, REGISTER, REGISTER_ASLEEP, gearFacts, herMode, mijingWhat, momentFacts, poolOf } from '../../scripts/hersay.js';
+import { MOMENTS, REGISTER, REGISTER_ASLEEP, gearFacts, herMode, lingtianDrillWhat, mijingWhat, momentFacts, poolOf } from '../../scripts/hersay.js';
 import { friendFacts, qianFacts } from '../../scripts/qian-facts.js';
 import { emergeFacts } from '../../scripts/seclude-facts.js';
 import fs, { dump, restore, seed, stats } from './shims/fs.mjs';
@@ -112,8 +112,12 @@ function her(kind, look = {}, { lang = 'zh', weight = 'full', what = null, resul
   // A 秘境 answer (`result`, the rules' own): its facts as the Mac's page gives them (hersay.js mijingWhat); none, no word.
   const fromResult = kind === 'mijing' && result ? mijingWhat(typeof result === 'string' ? JSON.parse(result) : result, zh) : null;
   if (kind === 'mijing' && result && !fromResult) return JSON.stringify(null);
-  const said = gear?.what ?? fromResult ?? what ?? '';
-  return JSON.stringify({ mode, id: gear?.item ?? null, ...(gear ? { key: `${gear.game}|${gear.lost}` } : {}), facts: momentFacts(kind, said, zh ? 'zh' : 'en', { weight, mode }), pool: poolOf(kind, { mode, lang: zh ? 'zh' : 'en', weight }) });
+  // A milestone of the 狰's 训练 (`result`: the rules' `trained`), as the Mac's page gives it; a plain drill, or one she did not teach: no word.
+  const drill = kind === 'lingtian_drill' ? (typeof result === 'string' ? JSON.parse(result) : result) : null;
+  const drilled = drill ? lingtianDrillWhat(drill, zh) : null;
+  if (kind === 'lingtian_drill' && !drilled) return JSON.stringify(null);
+  const said = gear?.what ?? fromResult ?? drilled ?? what ?? '';
+  return JSON.stringify({ mode, id: gear?.item ?? null, ...(gear ? { key: `${gear.game}|${gear.lost}` } : {}), facts: momentFacts(kind, said, zh ? 'zh' : 'en', { weight, mode }), pool: poolOf(kind, { mode, lang: zh ? 'zh' : 'en', weight, variant: drill?.mark ?? null }) });
 }
 
 /* A save's state at these rules' version, for comparing two copies (the host's sync): the rules' own migrate, pure —

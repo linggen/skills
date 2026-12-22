@@ -3,17 +3,19 @@
 // 昨夜 card (step 12's page half). lingjing.js makes one with its own helpers (`createField`) and routes to it in a few places: the
 // draw, the icon's tap, 银月's line (`herSaid`, `herChat`) and the card over the scene (`nightPop`, `popTap`). The drawing is lingtian.js; the 狰's walking is lingtian-zheng.js.
 // The field's countdowns are not here: nothing in this file reads `left_min`, `ripe_at` or `work.next_at`.
-import { fieldHtml, fieldArt, herbSrc, nightPopHtml, patchNeed, riseSealHtml, sheetBeast, spotsOf, zhengArt } from './lingtian.js';
+import { drillTag, fieldHtml, fieldArt, herbSrc, nightPopHtml, patchNeed, riseSealHtml, sheetBeast, spotsOf, zhengArt } from './lingtian.js';
 import { createZheng } from './lingtian-zheng.js';
 import { firstSentence } from './hersay.js';
 
 const TOAST_MS = 3200;
 const HER_MS = 6500;
+const LESSON_MS = 20_000; // her word on a milestone comes well within it (hersay.js WAIT_MS, then a late line of hers)
 const SEAL_MS = 4200; // lingjing.css `.feat`'s 4 s, and a breath
 
 export function createField(d) {
   const ui = { sel: null, sheet: null, pot: [], toast: null, sheetNote: null, her: null, herNew: false, night: false, nightKey: null, pop: false };
   let page = null, drawn = null, zheng = null, wasOpen = false, busy = false, toastT = 0, herT = 0, seal = null;
+  let lessonAt = -Infinity, herHeld = null; // when a milestone last went to her; her word come while its drill still plays
 
   const ctx = () => ({ look: d.look(), lang: d.lang(), artBase: d.artBase(), cardFace: d.cardFace });
   const lt = () => d.look()?.lingtian ?? null;
@@ -62,7 +64,7 @@ export function createField(d) {
     zheng?.stop();
     seal?.remove(); seal = null;
     Object.assign(ui, { sel: null, sheet: null, pot: [], toast: null, sheetNote: null, night: false, her: null });
-    drawn = null;
+    drawn = null; herHeld = null;
   }
 
   /* ── 昨夜: the card the first open of a day carries, before any move (a move rewrites `last_act`, and the night with it) ── */
@@ -213,11 +215,32 @@ export function createField(d) {
     paint();
     return zhengAct('pet');
   }
-  /* 训练 · 带上 (灵宠 P2): a skill drilled (its motion only on a drill taken), or the carried set changed — the rules' answer is the note. */
+  /* 训练 · 带上 (灵宠 P2): a skill drilled, or the carried set changed — the rules' answer is the note. */
   async function trainSkill(el) {
-    const r = await run('train', { ...who(), skill: el.dataset.ltTrain }, here() ? (x) => zheng.drill(Boolean(x.slept), Boolean(x.liked)) : null);
-    if (ui.sheet) ui.sheetNote = r.ok ? r.say ?? null : d.refusal(r);
+    const field = here(), r = await run('train', { ...who(), skill: el.dataset.ltTrain }, field ? drillSeen : null);
+    if (ui.sheet && !(r.ok && field)) ui.sheetNote = r.ok ? r.say ?? null : d.refusal(r); // a drill seen says it itself, as it ends
     paint();
+  }
+  /* A drill taken, seen in the field (lingtian-zheng.js drill): the rules' word on it waits for its end, where the gain stands over the 狰.
+     Taught (the rules' `taught`: 银月 is there), a milestone goes to her as a fact — her word, never written here — and the sheet is put
+     away, so the mark and her bubble are seen; a plain drill asks nobody. */
+  function drillSeen(r) {
+    const x = r.trained;
+    if (!x) return;
+    const lesson = Boolean(x.taught && x.mark);
+    say(null);
+    ui.sheetNote = null;
+    if (lesson) { ui.sheet = null; lessonAt = Date.now(); }
+    zheng.drill(x, {
+      tag: drillTag(d.lang(), x), sleepsAfter: Boolean(r.slept), liked: Boolean(r.liked),
+      shown() {
+        say(r.say);
+        if (ui.sheet) ui.sheetNote = r.say ?? null;
+        paint();
+        if (herHeld) { const line = herHeld; herHeld = null; if (d.isOpen()) herWord(line); }
+      },
+    });
+    if (lesson) d.herLesson?.(x);
   }
   async function carrySkill(el) {
     const id = el.dataset.ltCarry, now = sheetBeast(lt(), ui)?.carry ?? [];
@@ -318,12 +341,15 @@ export function createField(d) {
     return false;
   }
 
-  /* Her words up in the panel or the card, for a while; the 狰 bristles, as at the proto. */
+  /* Her words up in the panel or the card, for a while; the 狰 bristles, as at the proto — but not at its teacher's word on what it has
+     just learned. That word waits for the end of the drill it is about. */
   function herWord(text) {
-    ui.her = text; ui.herNew = true;
+    const lesson = Date.now() - lessonAt < LESSON_MS;
+    if (lesson && zheng?.drilling() && !zheng.marked()) { herHeld = text; return; }
+    Object.assign(ui, { her: text, herNew: true, herLesson: lesson });
     clearTimeout(herT);
     herT = setTimeout(() => { if (!ui.night && !ui.pop) { ui.her = null; paint(); } }, HER_MS);
-    zheng?.bristle(HER_MS);
+    if (!lesson) zheng?.bristle(HER_MS);
     paint();
     drawPop();
   }

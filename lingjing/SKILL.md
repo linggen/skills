@@ -189,7 +189,7 @@ tools:
       only from `recalled` and `stance`; ask nothing for yourself. Only `away`
       on a line you do not live on (a 今 interlude): stay silent. `capped`:
       修为 at this chapter's top, `story` where it goes on. `field`: his 灵田 and
-      the 狰 as they stand; asked there, guide him from it. Changes nothing.
+      the 狰 as they stand (you teach it its `skills`); asked there, guide him from it. Changes nothing.
     cmd: "bash $SKILL_DIR/scripts/run-js.sh $SKILL_DIR/scripts/rules.mjs progress --save={{session.save}} --for=yinyue"
     tier: read
     pet: true

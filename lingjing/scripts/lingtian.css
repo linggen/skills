@@ -86,10 +86,11 @@
 .lt-sname { position: absolute; left: 0; right: 0; bottom: -2px; text-align: center; font-size: 10.5px; color: #3b4d5c; text-shadow: 0 0 3px #fffc; }
 .lt-her { position: absolute; left: 2%; bottom: 1%; width: 26%; }
 .lt-fig { position: relative; display: block; width: 100%; padding: 0; border: 0; background: none; }
-.lt-fig > img:first-child { position: relative; z-index: 1; width: 62%; margin: 0 auto -12%; }
+.lt-fig > .lt-herfig { position: relative; z-index: 1; width: 62%; margin: 0 auto -12%; }
 .lt-stone { width: 100%; }
 .lt-say { position: absolute; left: 0; bottom: 100%; width: max(150px, 62cqw); max-width: 92cqw; z-index: 5; background: var(--yinyue-soft); border: 1px solid color-mix(in srgb, var(--yinyue) 35%, transparent); color: var(--yinyue);
   border-radius: 12px 12px 12px 3px; padding: 6px 10px; font-family: var(--serif); font-size: 13.5px; line-height: 1.45; }
+.lt-say.is-lesson { margin-bottom: 44px; } /* over what the 狰 has just gained beside her (`.lt-ztag`), which it would hide */
 .lt-say.is-new { animation: lt-pop .35s ease-out; }
 .lt-say b { font-family: var(--ui); font-size: 11px; color: var(--yinyue); margin-right: 6px; }
 @keyframes lt-pop { 0% { transform: scale(.97); } 60% { transform: scale(1.015); } 100% { transform: scale(1); } }
@@ -115,6 +116,37 @@
 @keyframes lt-pillar { 0% { opacity: 0; transform: scaleY(.05); } 18% { opacity: 1; transform: scaleY(1); } 70% { opacity: .9; } 100% { opacity: 0; transform: scaleY(1); } }
 .lt-zfx.is-layer { inset: -16% -16% -8%; border-radius: 50%; background: radial-gradient(circle, rgba(255, 226, 140, .85), rgba(255, 226, 140, 0) 66%); animation: lt-glow 1.5s ease-out both; }
 @keyframes lt-glow { 0% { opacity: 0; transform: scale(.6); } 30% { opacity: 1; } 100% { opacity: 0; transform: scale(1.25); } }
+/* 训练 (lingtian-drill.js): the skill's light, drawn on its face so it turns with it (the frames face right) — lighting, not drawing. */
+.lt-zface { position: relative; }
+.lt-zdo { position: absolute; pointer-events: none; animation: 1s ease-out both; }
+.lt-zdo.is-flame { left: 80%; top: 26%; width: 92%; height: 56%; transform-origin: 0 50%; clip-path: polygon(0 46%, 30% 30%, 62% 8%, 100% 0, 92% 30%, 100% 50%, 92% 70%, 100% 100%, 62% 92%, 30% 70%, 0 54%); filter: blur(1.5px);
+  background: radial-gradient(ellipse 100% 60% at 0 50%, #fff6cf 0 16%, #ffc24d 38%, #f0702c 68%, rgba(214, 60, 24, .55) 88%, transparent); animation-name: lt-flame; }
+@keyframes lt-flame { 0% { opacity: 0; transform: scale(.1, .3); } 22% { opacity: 1; transform: scale(1, 1); } 40% { transform: scale(.9, 1.1); } 58% { transform: scale(1.04, .92); } 76% { opacity: 1; transform: scale(.96, 1.05); } 100% { opacity: 0; transform: scale(1.1, .7); } }
+.lt-zdo.is-ring { left: 80%; top: 54%; width: 150%; aspect-ratio: 1; margin: -75% 0 0 -75%; border-radius: 50%;
+  background: radial-gradient(circle, transparent 0 22%, rgba(126, 104, 66, .75) 24% 26%, transparent 29% 42%, rgba(126, 104, 66, .6) 44% 46%, transparent 49% 62%, rgba(126, 104, 66, .45) 64% 65.5%, transparent 69%); animation-name: lt-ring; }
+@keyframes lt-ring { 0% { opacity: 0; transform: scale(.12); } 25% { opacity: 1; } 100% { opacity: 0; transform: scale(1.1); } }
+.lt-zdo.is-horn { left: 58%; top: 20%; width: 74%; height: 22%; transform-origin: 0 50%; animation-name: lt-horn;
+  clip-path: polygon(0 20%, 100% 50%, 0 80%, 12% 50%); background: linear-gradient(90deg, rgba(255, 224, 140, 0), #ffd566 45%, #fffbe6); filter: drop-shadow(0 0 5px #ffc845); }
+@keyframes lt-horn { 0% { opacity: 0; transform: scaleX(.2); } 22% { opacity: 1; transform: scaleX(1.15); } 60% { opacity: .9; transform: scaleX(1); } 100% { opacity: 0; transform: scaleX(1); } }
+.lt-zdo.is-blaze { left: 80%; top: -42%; width: 116%; height: 130%; transform-origin: 0 74%; filter: blur(2px); animation-name: lt-blaze; /* five tongues, a tail each */
+  background: repeating-conic-gradient(from 28deg at 0 74%, transparent 0 2deg, rgba(222, 74, 30, .9) 6deg, #ffc24d 9deg, rgba(222, 74, 30, .9) 12deg, transparent 16deg 17deg);
+  clip-path: polygon(0 74%, 40% 0, 100% 0, 100% 96%); mask: radial-gradient(circle at 0 74%, #000 0 48%, transparent 72%); }
+@keyframes lt-blaze { 0% { opacity: 0; transform: scale(.1); } 26% { opacity: 1; transform: scale(1); } 46% { transform: scale(.92) rotate(2deg); } 66% { transform: scale(1.05) rotate(-2deg); } 78% { opacity: 1; } 100% { opacity: 0; transform: scale(1.12); } }
+.lt-zdo.is-heal { inset: -8% -6% -4%; border-radius: 50%; background: radial-gradient(circle, rgba(196, 240, 178, .85), rgba(150, 214, 150, .4) 45%, transparent 70%); animation-name: lt-heal; }
+@keyframes lt-heal { 0% { opacity: 0; transform: scale(.7); } 35%, 70% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1.12); } }
+/* 银月's teaching: a mote of moonlight comes from her to it (it faces her). */
+.lt-zdo.is-mote { left: 150%; top: 18%; width: 15%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, #fff 0 22%, rgba(214, 200, 255, .95) 45%, rgba(178, 156, 240, 0) 72%); box-shadow: 0 0 12px 4px rgba(200, 184, 255, .8); animation: lt-mote 1.3s ease-in both; }
+@keyframes lt-mote { 0% { opacity: 0; } 25% { opacity: 1; left: 146%; top: 4%; } 80% { opacity: 1; left: 72%; top: 24%; } 100% { opacity: 0; left: 72%; top: 24%; transform: scale(2.4); } }
+/* What it gained, over it as the drill ends: a small tag; a 熟练 more, the gold one. It hangs by its own share of the scene (`--x`), so a long
+   one never leaves it. */
+.lt-ztag { position: absolute; left: 50%; bottom: 104%; transform: translateX(var(--x, -50%)); z-index: 2; white-space: nowrap; padding: 2px 11px; border-radius: 99px; border: 1px solid var(--line); background: var(--surface); color: var(--text);
+  font: normal 700 13px/1.5 var(--serif); box-shadow: 0 3px 10px rgba(60, 40, 15, .22); animation: lt-tag .4s cubic-bezier(.3, 1.5, .5, 1) both; }
+.lt-ztag.is-up { padding: 4px 15px; font-size: 16px; color: #7a5412; border: 2px solid #c79a3c; background: radial-gradient(circle, #fffaf0 55%, #f6e6c0); box-shadow: 0 0 18px 4px rgba(214, 170, 60, .5); }
+@keyframes lt-tag { from { opacity: 0; transform: translate(var(--x, -50%), 8px) scale(.7); } }
+/* 银月 teaching (`.is-cue`): moonlight about her on her stone. She is never moved: she has one painted pose. */
+.lt-fig::before { content: ''; position: absolute; left: 8%; right: 8%; top: -10%; bottom: 4%; border-radius: 50%; opacity: 0; transition: opacity .5s; pointer-events: none;
+  background: radial-gradient(circle, rgba(236, 228, 255, .95), rgba(190, 170, 240, .55) 46%, transparent 70%); }
+.lt:has(.is-cue) .lt-fig::before { opacity: 1; }
 /* The breakthrough's seal: lingjing.css `.feat` (his own 大成就's), laid over the panel; sized down to a phone's width. */
 .lt-feat { top: 38%; }
 .lt-feat b { font-size: min(44px, 11vw); }
@@ -176,12 +208,13 @@ button.lt-sow:hover { border-color: var(--ling); }
 /* Sheets: a bottom sheet on a phone, the side column's own on a Mac. */
 .lt-veil { position: absolute; inset: 0; z-index: 10; background: #0004; }
 .lt-sheet { position: absolute; z-index: 11; left: 0; right: 0; bottom: 0; max-height: 80%; overflow-y: auto; background: var(--surface); border-radius: 16px 16px 0 0; padding: 12px 14px 18px; box-shadow: 0 -8px 24px #0003; }
-/* On a narrow screen the sheet lies over the 狰: while it eats the meal just given, the sheet steps down, and comes back after. */
+/* On a narrow screen the sheet lies over the 狰: while it eats the meal just given or drills, the sheet steps down, and comes back after. */
 .lt-sheet, .lt-veil { transition: transform .22s ease, opacity .22s ease; }
 @container ltp (max-width: 719.98px) {
-  .lt:has(.pose-meal) .lt-sheet { transform: translateY(105%); pointer-events: none; }
-  .lt:has(.pose-meal) .lt-veil { opacity: 0; }
+  .lt:has(.pose-meal, .is-drill) .lt-sheet { transform: translateY(105%); pointer-events: none; }
+  .lt:has(.pose-meal, .is-drill) .lt-veil { opacity: 0; }
 }
+.lt:has(.is-drill) .lt-veil { opacity: 0; } /* a Mac's sheet stands beside the drill: only its dark goes */
 @container ltp (min-width: 720px) { .lt-sheet { left: auto; width: 360px; top: 0; max-height: none; border-radius: 0; } }
 .lt-sh-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
 .lt-sh-head h3, .lt-ncard h3 { margin: 0; font-family: var(--serif); font-size: 17px; letter-spacing: .1em; }
@@ -241,6 +274,7 @@ button.lt-sow:hover { border-color: var(--ling); }
 .lt-skill.is-locked small { grid-column: 2; color: var(--dim); }
 .lt-skacts { grid-column: 3; grid-row: 1 / 4; display: grid; gap: 4px; }
 .lt-skacts button { border: 1px solid var(--ling); background: var(--surface); color: var(--ling); border-radius: 99px; padding: 3px 10px; font-size: 12.5px; white-space: nowrap; }
+.lt-topped { text-align: center; font-family: var(--serif); font-size: 12.5px; color: var(--ling); }
 .lt-skacts button.is-on { background: var(--fire); border-color: var(--fire); color: #fff; }
 /* 装备 (灵宠 P3 part 4): one row a slot — its name, what it wears (or 空着), 戴上 / 取下; a shut slot dimmed with its line. The picker is a feed list. */
 .lt-gear { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; }
@@ -279,4 +313,4 @@ button.lt-sow:hover { border-color: var(--ling); }
 .lt-dot { position: absolute; top: -1px; right: -1px; width: 10px; height: 10px; border-radius: 50%; background: var(--seal); border: 1.5px solid var(--surface); }
 .lt-mark.has-work::after { content: ''; display: inline-block; width: 5px; height: 5px; margin-left: 2px; border-radius: 50%; background: var(--seal); vertical-align: 5px; }
 
-@media (prefers-reduced-motion: reduce) { .lt-halo, .lt-grub, .lt-zz i, .lt-plus, .lt-patch.is-ripe .lt-herb, .lt-say.is-new, .lt-toast, .lt-z.pose-cultivate::before { animation: none; } .lt-z { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .lt-halo, .lt-grub, .lt-zz i, .lt-plus, .lt-patch.is-ripe .lt-herb, .lt-say.is-new, .lt-toast, .lt-z.pose-cultivate::before, .lt-zdo, .lt-ztag { animation: none; } .lt-z { transition: none; } }

@@ -6,6 +6,7 @@
 import { esc } from './esc.js';
 import { closeX } from './card-close.js';
 import { sayEffect } from './battle-card.js';
+import { herMode } from './hersay.js';
 
 /* The herbs the field has painted sprites for (art/lingtian/herbs/<item id>.webp; the folder is claimed whole by
    tools/art-packs.mjs and tests/lingtian-page.test.mjs keeps this list equal to it). Any other herb stands as its item's own
@@ -30,7 +31,7 @@ const WORDS = {
     herbN: (n) => `×${n}`, shelf: '种子铺', buy: '买', price: (p) => `${p} 灵石`, have: (n) => `有 ${n}`, pill: (n) => `催生丹 ×${n}`, her: '银月', icon: '灵田', iconWork: '灵田有活', mark: '田', here: '灵田',
     energy: '精力', mood: '心情', body: '体魄', bond: '亲近', moods: ['低落', '平静', '欢喜'], asleep: '睡着了', nature: '性格',
     zacts: { feed: '喂食', pet: '抚触', walk: '散步', cultivate: '修行', sleep: '睡觉' },
-    skills: '技能', slots: (n, m) => `带入斗法 ${n}/${m}`, train: '训练', take: '带上', taken: '带着', lv: (l, m) => `熟练 ${l}/${m}`, learnAt: (l) => `${l}学会`,
+    skills: '技能', slots: (n, m) => `带入斗法 ${n}/${m}`, train: '训练', take: '带上', taken: '带着', lv: (l, m) => `熟练 ${l}/${m}`, topped: '练成', learnAt: (l) => `${l}学会`,
     feedNone: (r, h) => `篓里空着。涨修为要${r}属的${h ? `，铺里有${h}` : ''}。`, feedExp: (n) => `修为 +${n}`, rise: '突破', riseName: (stage, layer) => `狰 · ${stage ? `${stage} · ` : ''}${layer}`,
     bag: '灵兽袋', tend: '照看', goOut: '放到田里', inField: '在田里', feedIt: '喂',
     wear: '戴上', unwear: '取下', slotEmpty: '空着', onBeast: (b) => `${b}戴着`, gearShop: '货郎的担子上有', lifts: { bond: (n) => `抚触亲近 +${n}`, jingli: (n) => `精力 +${n}` },
@@ -46,13 +47,15 @@ const WORDS = {
     herbN: (n) => `×${n}`, shelf: 'Seed shelf', buy: 'Buy', price: (p) => `${p} stones`, have: (n) => `Have ${n}`, pill: (n) => `Growth pill ×${n}`, her: 'Yinyue', icon: 'Field', iconWork: 'The field has work', mark: 'F', here: 'Field',
     energy: 'Energy', mood: 'Mood', body: 'Body', bond: 'Bond', moods: ['low', 'calm', 'glad'], asleep: 'Asleep', nature: 'Nature',
     zacts: { feed: 'Feed', pet: 'Stroke', walk: 'Walk', cultivate: 'Cultivate', sleep: 'Sleep' },
-    skills: 'Skills', slots: (n, m) => `Into fights ${n}/${m}`, train: 'Train', take: 'Take', taken: 'Taken', lv: (l, m) => `Practice ${l}/${m}`, learnAt: (l) => `Learned at ${l}`,
+    skills: 'Skills', slots: (n, m) => `Into fights ${n}/${m}`, train: 'Train', take: 'Take', taken: 'Taken', lv: (l, m) => `Practice ${l}/${m}`, topped: 'Mastered', learnAt: (l) => `Learned at ${l}`,
     feedNone: (r, h) => `No herbs in the basket. Only ${r} herbs raise it${h ? `; the shelf has ${h}` : ''}.`, feedExp: (n) => `Cultivation +${n}`, rise: 'Breakthrough', riseName: (stage, layer) => `Zheng · ${stage ? `${stage} · ` : ''}${layer}`,
     bag: 'Beast pouch', tend: 'Tend', goOut: 'Into the field', inField: 'In the field', feedIt: 'Feed',
     wear: 'Put on', unwear: 'Take off', slotEmpty: 'Empty', onBeast: (b) => `on ${b}`, gearShop: 'The pedlar sells them', lifts: { bond: (n) => `stroke bond +${n}`, jingli: (n) => `energy +${n}` },
   },
 };
 export const wordsOf = (lang) => WORDS[lang] ?? WORDS.zh;
+/* What stands over the 狰 as a drill ends, from the rules' `trained`: the gain, or the 熟练 it rose to, or that it is mastered. */
+export const drillTag = (lang, x) => { const w = wordsOf(lang); return x.mark === 'top' ? `${x.name} · ${w.topped}` : x.mark === 'up' ? `${x.name} · ${w.lv(x.to, x.of)}` : `${x.name} +${x.pts}`; };
 
 const art = (ctx, rel) => `${ctx.artBase}art/lingtian/${rel}.webp`;
 export const fieldArt = (ctx, name) => art(ctx, `field/${name}`);
@@ -151,10 +154,11 @@ function clockOf(iso, w, now = new Date()) {
 }
 
 /* 银月 on her stone, and what she last said (hersay.js's line, handed in as `ui.her`) — not while a sheet is up: the sheet lies over the
-   scene and cut her bubble in half (the play bot, 2026-12-15); the sheet's own note and the page's bubble carry the word. */
+   scene and cut her bubble in half (the play bot, 2026-12-15); the sheet's own note and the page's bubble carry the word. She sits there
+   only while she walks with him (hersay.js herMode); asleep in the 木牌 or away, her stone is bare — a tap on it asks for her all the same. */
 function herHtml(ctx, ui) {
-  const w = wordsOf(ctx.lang), line = ui.her && !ui.night && !ui.sheet ? `<div class="lt-say${ui.herNew ? ' is-new' : ''}" role="status"><b>${esc(w.her)}</b>${esc(ui.her)}</div>` : '';
-  return `<div class="lt-her"><button class="lt-fig" data-lt-her aria-label="${esc(w.her)}"><img src="${esc(fieldArt(ctx, 'yinyue'))}" alt=""><img class="lt-stone" src="${esc(fieldArt(ctx, 'stone-seat'))}" alt=""></button>${line}</div>`;
+  const w = wordsOf(ctx.lang), line = ui.her && !ui.night && !ui.sheet ? `<div class="lt-say${ui.herNew ? ' is-new' : ''}${ui.herLesson ? ' is-lesson' : ''}" role="status"><b>${esc(w.her)}</b>${esc(ui.her)}</div>` : '';
+  return `<div class="lt-her"><button class="lt-fig" data-lt-her aria-label="${esc(w.her)}">${herMode(ctx.look) === 'awake' ? `<img class="lt-herfig" src="${esc(fieldArt(ctx, 'yinyue'))}" alt="">` : ''}<img class="lt-stone" src="${esc(fieldArt(ctx, 'stone-seat'))}" alt=""></button>${line}</div>`;
 }
 
 /* The scene: the painted ground (by night while 昨夜 is up), the patches, the spring, 银月, the big stone — and a slot the
@@ -294,7 +298,7 @@ function skillsHtml(ctx, w, z) {
     const need = s.next == null ? null : s.pts + s.next, bar = need ? statBar(s.pts, need) : statBar(1, 1);
     return `<li class="lt-skill${s.carried ? ' is-carried' : ''}"><b>${esc(s.name)}</b><em>${esc(w.lv(s.lv, s.max))}</em>`
       + `<small>${esc(skillWords(ctx, s))}</small>${bar}`
-      + `<span class="lt-skacts">${s.lv < s.max ? `<button type="button" data-lt-train="${esc(s.id)}">${esc(w.train)}</button>` : ''}`
+      + `<span class="lt-skacts">${s.lv < s.max ? `<button type="button" data-lt-train="${esc(s.id)}">${esc(w.train)}</button>` : `<span class="lt-topped">${esc(w.topped)}</span>`}`
       + `<button type="button" data-lt-carry="${esc(s.id)}" aria-pressed="${s.carried}"${s.carried ? ' class="is-on"' : ''}>${esc(s.carried ? w.taken : w.take)}</button></span></li>`;
   }).join('');
   return `<h4 class="lt-skhead">${esc(w.skills)} <small>${esc(w.slots((z.carry ?? []).length, z.slots ?? 0))}</small></h4><ul class="lt-skills">${rows}</ul>`;
