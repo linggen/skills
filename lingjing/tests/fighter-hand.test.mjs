@@ -158,6 +158,18 @@ test('a hand that only flicks toward her loses every level with 随风', () => {
   }
 });
 
+/* Her bouts became fights on 2026-12-21, and a hand that only stood and threw 掌心火 won half of them: it does her half the
+   harm now (`armor`, as 祁长松's light), and her how line says so. */
+test('秦雁\'s bouts are not won by 掌心火 thrown from afar', () => {
+  for (const id of ['liuyun', 'futian', 'lun2-qinyan']) {
+    const L = LEVELS.get(id);
+    let won = 0;
+    for (let i = 1; i <= 20; i++) if (playOnce(F, (x) => (x.end || (x.me.cdPf ?? 0) > 0 ? null : FIRE), { seed: `bot-${i}`, deal: { levels: [L] }, limit: 180000 }).won) won += 1;
+    assert.ok(won <= 5, `${id}: 掌心火 alone won ${won} of 20`);
+    assert.match(L.how.zh.desk, /掌心火伤她不多/, id);
+  }
+});
+
 /* 接镜's old hole (step 3, 2026-12-11): a hand that only flicked toward 马小宝 won 20 of 20 — walked into his mirror, he only
    poked, and six pokes were the bout's six. Then the bout counted his beams alone; since 2026-12-21 it is a normal fight, won
    by knocking him down (Hanli: 「格斗游戏就是要打的」), and the mirror lifted is still held through a blow (`steady`): a 符

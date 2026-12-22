@@ -343,7 +343,8 @@ tests/fighter-arts.test.mjs holds both. Where the book does not let him win, the
 - **封头** (`fengtou`) — 祁长松's back foot comes loose, the 猪蜻蜓 goes on his back and the wind turns; the final is still the book's loss.
 - **邹青松** (`zou-chase`) — driven back a step, his shield whole; 小满 leaves by the 踏马符. **老井** (`laojing-hetan`) — the light on his
   shoulder thins and 阿禾's roots hold him; 入隙 is the exit's.
-Each was tuned on the foe's side only (`bal`, `moves`, `ai`), into the band of the story bouts beside it.
+Each was tuned on the foe's side only (`bal`, `moves`, `ai`), into the band of the story bouts beside it. 掌心火 does 秦雁 half its harm
+in these (`armor` 0.5, said in the how line): without it a hand that only stood and threw it won about half of 流云 and 复天.
 
 Hanli 10-26: 「你发明的不太行, 用现有的应该都可以」 → 「街霸好做吗? 拳皇之类的」 → 「好, 先做秦雁那一场」 — the first bout, wm-yingjian (`yingjian-hook`); every person fight of the story since (v5, v6 below), 切磋 and
 the 秘境's 心魔.

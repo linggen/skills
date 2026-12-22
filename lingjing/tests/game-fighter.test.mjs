@@ -347,6 +347,7 @@ test('崖顶再比 · 你又跑: 09-futian\'s bout is a 格斗 board, harder tha
   assert.equal(L.stage.oil, false);
   assert.equal(L.stage.win, 'yield');
   assert.ok(L.foe.rules.moves.thrust.dmg > liu.foe.rules.moves.thrust.dmg, 'heavier than 流云剑');
+  assert.ok(L.foe.rules.bal > liu.foe.rules.bal, 'and longer to bring down');
   const sc = playedScene('09-futian');
   assert.deepEqual(sc.show.at(-1), { card: 'board', id: 'futian-spar' }, 'the bout is the scene\'s last board');
   assert.equal(sc.exits[0].game, undefined, 'no card duel left: the bout is played once');
