@@ -239,7 +239,7 @@ export function deviceOf(files) {
 }
 
 // The random word of a new record id (lesson.mjs makes the rest of the id: this device owns the random source).
-export const randomTail = () => crypto.randomBytes(2).toString('hex');
+export const randomTail = () => crypto.randomBytes(4).toString('hex');
 
 // ---- writing ----------------------------------------------------------------------------------
 function writeAtomic(file, text) {
