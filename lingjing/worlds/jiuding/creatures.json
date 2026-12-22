@@ -1882,7 +1882,7 @@
         "jinsuo",
         "huiqi"
       ],
-      "_deck": "内门九层圆满，金一行 —— 金刃一道接一道（金刃、金爪、碎金、金针雨），发一道，喘一口（`pattern` 的 gather：那一口喘，定风等的就是它）。",
+      "_deck": "内门九层圆满，金一行 —— 金刃一道接一道（金刃、金爪、碎金、金针雨），发一道，喘一口（那一口喘，定风等的就是它）。",
       "signature": {
         "id": "shiyidao",
         "name": {
@@ -3314,7 +3314,7 @@
     }
   ],
   "_likes": "What a creature will take from the bag to walk with the player: 人参 for the man-eaters (形如人), 玉鱼 for the bird that fills the sea, a bell for the drum god, 齐盐 for the sea beast, 齐纨 for the pearl pig, 灵芝 for 夫诸 as the prologue has it.",
-  "_lean": "How it fights, at the player's own realm and step: `lean` moves its numbers about a quarter — hide (厚皮), ward (避法), quick (迅), fierce (猛) — and `pattern` is what it does, turn after turn, cycled from a start the day draws: strike 击 · cast 法术 · gather 蓄 · guard 护体 · armor 甲. A made world writes neither: its id draws them.",
+  "_lean": "How it fights, at the player's own realm and step: `lean` moves its numbers about a quarter — hide (厚皮), ward (避法), quick (迅), fierce (猛). A made world writes none.",
   "_drops": "What a subdued creature leaves besides its 妖丹 (which every win gives, by the realm it was met at): one catalog item, the 天材地宝 this creature carries. A made world may leave it out.",
   "_says": "What the beast says in a fight, in its own voice from its heritage (redesign-v2 § 五): `open` when the fight starts, `won` when the player wins (it yields), `lost` when the player loses (its last word). Terse, archaic, at most 24 characters in Chinese; no numbers, no game terms. `quote` is the book describing it — never its speech. A 传闻 finale's `boss` lines replace these for that fight.",
   "_decks": "每只妖的十二张牌就是它的人格 (design.md § 斗法 v3)。十二张是 PvE 的硬顶：抽空即力竭遁走 —— 一场绝不会拖过十回合。八张是第一版，闸发现那样它在被打退之前就先抽空了（2026-09-18：55–66% 的仗打成了平局）。",
