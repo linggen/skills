@@ -154,6 +154,13 @@
 .lt-mini img { width: 20px; height: 20px; object-fit: contain; }
 .lt-mini em { font-style: normal; color: var(--ling); }
 .lt-c-seeds .lt-minis { display: flex; } /* the seeds are one tap each (sowHtml): there at every width, not only in the Mac's column */
+/* On a phone's strip the seeds take a row of their own that slides sideways: sixteen kinds in a third of the width left the scene a sliver, no
+   bed a finger could tap (the play bot, 2026-12-21). */
+@container ltp (max-width: 719.98px) {
+  .lt-c-seeds { flex: 1 0 100%; flex-wrap: nowrap; white-space: nowrap; }
+  .lt-c-seeds .lt-minis { flex: 1 1 0; min-width: 0; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .lt-c-seeds .lt-mini { flex: none; }
+}
 button.lt-sow { font: inherit; font-size: 12px; color: var(--text); cursor: pointer; }
 button.lt-sow:hover { border-color: var(--ling); }
 @container ltp (min-width: 720px) {
@@ -169,6 +176,12 @@ button.lt-sow:hover { border-color: var(--ling); }
 /* Sheets: a bottom sheet on a phone, the side column's own on a Mac. */
 .lt-veil { position: absolute; inset: 0; z-index: 10; background: #0004; }
 .lt-sheet { position: absolute; z-index: 11; left: 0; right: 0; bottom: 0; max-height: 80%; overflow-y: auto; background: var(--surface); border-radius: 16px 16px 0 0; padding: 12px 14px 18px; box-shadow: 0 -8px 24px #0003; }
+/* On a narrow screen the sheet lies over the 狰: while it eats the meal just given, the sheet steps down, and comes back after. */
+.lt-sheet, .lt-veil { transition: transform .22s ease, opacity .22s ease; }
+@container ltp (max-width: 719.98px) {
+  .lt:has(.pose-meal) .lt-sheet { transform: translateY(105%); pointer-events: none; }
+  .lt:has(.pose-meal) .lt-veil { opacity: 0; }
+}
 @container ltp (min-width: 720px) { .lt-sheet { left: auto; width: 360px; top: 0; max-height: none; border-radius: 0; } }
 .lt-sh-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
 .lt-sh-head h3, .lt-ncard h3 { margin: 0; font-family: var(--serif); font-size: 17px; letter-spacing: .1em; }
@@ -256,7 +269,7 @@ button.lt-sow:hover { border-color: var(--ling); }
 /* The same card over the scene he is on (lingtian.js nightPopHtml): a veil of its own, as the 签's modal. */
 .lt-npop { position: fixed; inset: 0; z-index: 60; }
 
-/* The bug round: the 接雨 kit in the shell's frame, over the field. */
+
 .lt-zthink[hidden], .lt-fly[hidden] { display: none; }
 
 /* The way in: the footer's icon (a dot while work waits), the map's seal and the header's chip. */

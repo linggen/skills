@@ -29,7 +29,7 @@
 
 * { box-sizing: border-box; }
 html, body { height: 100%; }
-body { margin: 0; background: var(--ground); color: var(--text); font-family: var(--ui); font-size: 14.5px; line-height: 1.55; overflow: hidden; }
+body { margin: 0; background: var(--ground); color: var(--text); font-family: var(--ui); font-size: 14.5px; line-height: 1.55; overflow: hidden; -webkit-tap-highlight-color: transparent; }
 button { font: inherit; color: inherit; cursor: pointer; }
 button:disabled { cursor: default; }
 :focus-visible { outline: 2px solid var(--ling); outline-offset: 2px; }

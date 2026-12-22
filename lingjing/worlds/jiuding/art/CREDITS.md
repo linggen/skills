@@ -415,6 +415,8 @@ ponytail): each 10-22 painting kept, its figures rubbed out and painted anew by 
 no bow (the book has 爹 carry it); 爹 grey-haired with his beard, patched robe, bandaged knee and the bow on his back. ya seed 4
 of 1–4, gun seed 2 of 1–3, tai seed 5 of 1–6 (`KEPT`, with what was wrong with the rest). Every picture looked at beside the
 portraits; no seal, no writing. No outside source.
+爹's head in ya painted again 2026-12-22 (it had a full white beard and a low bun): Cursor's image tool, `people/baba.webp` as the
+reference, only the head laid into the painting.
 
 `items/mijing-ling.webp` — 秘境令, the key of 秘境探险 (2026-10-28): painted by the local picture model (FLUX.2 klein 4B,
 mflux) as an edit pass from the house's `items/fox-token.webp` (the ink-wash style and paper): seed 2 of 1–3 (seed 3 drew a
