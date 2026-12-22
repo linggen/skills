@@ -470,7 +470,17 @@ makes those two numbers disagree about the very same file.
 **Unmeasured piles show `…`, not `0`.** A scan fills the piles one at a time;
 a chip reading "0 Caches" before anything looked would claim the pile is
 empty. The same rule already applied to Duplicates, which stay unhashed until
-the chip is opened.
+the chip is opened, and stay "not checked" when the hashing did not finish.
+
+**One shell client, and a failed command is a failure.** Every tab runs its
+commands through `bash()` in `shifu-io.js`, which tells the engine how long the
+command may take; empty output from a command that failed is never read as
+"nothing there" (`tests/shell.test.mjs`).
+
+**The backup ledger never names a file on its way to the Trash.** Media's
+removals take a batch's `archive.jsonl` and `mac-index.jsonl` rows out before
+its files move, and put back the rows of any that stayed. A run stopped half
+way can only claim too few backups (`tests/test_media_trash.py`).
 
 **Under 📱 the tab is honest about being empty**: every verb is blocked with
 the reason, and the panel says phone files need the Files section in Linggen

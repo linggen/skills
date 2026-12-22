@@ -1167,9 +1167,9 @@ list. A card dismissed for its fact stays gone from it. A phone has no room
 for this and does not draw it: what differs between the two screens is the
 screen, never the page.
 
-The chat reopens the newest session when it is under 24 hours old, the same
-rule DJ, CFO and Shifu use, and a reopened conversation is picked up in
-silence — no greeting.
+The chat reopens by the engine's rule (`pickResumable`, `/shared/api.js`): the
+day's session, else the newest one spoken in, if under 24 hours old. A reopened
+conversation is picked up in silence — no greeting.
 
 **The first view is the same promise as the phone's** and leads with the same
 thing: the strip of what the pass found, the status line with the number and
