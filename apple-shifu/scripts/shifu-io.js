@@ -158,6 +158,14 @@ export function abbrevPath(p) {
   return String(p).replace(/^\/Users\/[^/]+/, '~');
 }
 
+/** The calendar day here (`2026-12-22`), never the UTC one: an evening's scan is
+    today's. `at` is a Date or milliseconds. */
+export function localDay(at = Date.now()) {
+  const d = new Date(at);
+  const two = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`;
+}
+
 export function relAge(epochSeconds) {
   if (!epochSeconds) return '';
   const days = Math.round((Date.now() / 1000 - epochSeconds) / 86400);

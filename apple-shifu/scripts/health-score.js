@@ -1,6 +1,8 @@
 // Health score — weighted composite 0-100.
 // Stored as history in localStorage for trend tracking.
 
+import { localDay } from './shifu-io.js';
+
 const HISTORY_KEY = 'apple-shifu:score-history';
 const MAX_HISTORY = 30;
 
@@ -76,7 +78,7 @@ export function saveScoreHistory(score, diskFreeGb) {
   try {
     const history = getScoreHistory();
     history.push({
-      date: new Date().toISOString().slice(0, 10),
+      date: localDay(),
       score,
       disk_free_gb: diskFreeGb,
     });

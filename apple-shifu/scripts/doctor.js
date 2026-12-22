@@ -15,7 +15,7 @@ import { initShell, registerTab, setActiveTab, getActiveTab, getSource, onSource
 import { renderPhoneSystem, phoneFacts } from './phone-system.js';
 import { setFileIndex } from './widget-renderers.js';
 import { startLiveTopBar } from './live.js';
-import { bash, flashToast, showToast } from './shifu-io.js';
+import { bash, localDay, flashToast, showToast } from './shifu-io.js';
 import { overviewCards, parseLayout, orderCards, securityFromReadout } from './overview.js';
 import { renderOverview } from './overview-view.js';
 import { loadLanguage, watchDom } from './strings.js';
@@ -579,7 +579,7 @@ async function startRescan() {
 
 function buildScanSummary(results) {
   return {
-    date: new Date().toISOString().slice(0, 10),
+    date: localDay(),
     score: results.healthScore ?? null,
     disk_free_gb: results.disk?.free_gb ?? null,
     disk_percent: results.disk?.percent ?? null,
@@ -1089,7 +1089,6 @@ const QUEST = '"$HOME/.linggen/skills/apple-shifu/scripts/quest.sh"';
 const GLANCE_MS = 5000;
 let glanceTimer = null;
 let glanceDay = '';
-const localDay = () => new Date().toLocaleDateString('en-CA');
 const glancing = () => getActiveTab() === 'system' && document.visibilityState === 'visible';
 function watchGlance() {
   if (!watchGlance.armed) {

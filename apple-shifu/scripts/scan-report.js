@@ -8,6 +8,7 @@
 //
 // Pure: no DOM, no fetch.
 
+import { localDay } from './shifu-io.js';
 import { fmtGb, freePercent, isLowDisk, LOW_DISK_PCT } from './system-page.js';
 
 /** A home folder this much bigger than last scan is worth naming. */
@@ -69,7 +70,7 @@ export function grewSince(prevDirs, nowDirs) {
 }
 
 function day(ms) {
-  return ms ? new Date(ms).toISOString().slice(0, 10) : 'earlier';
+  return ms ? localDay(ms) : 'earlier';
 }
 
 /** The hidden message after a user-started scan. `kind` names what ran. */

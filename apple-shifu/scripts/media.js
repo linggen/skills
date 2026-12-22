@@ -9,7 +9,7 @@ import {
   onSourceChange, onTabChange, refreshVerbs, getPhoneDevice, onPhoneDeviceChange,
 } from './shifu-shell.js';
 import {
-  bash, whyFailed, LONG_MS, shellEsc, esc, abbrevPath, confirmDialog, showToast, flashToast,
+  bash, whyFailed, LONG_MS, localDay, shellEsc, esc, abbrevPath, confirmDialog, showToast, flashToast,
   writeJsonFile as ioWriteJsonFile, fmtBytes as fmtGb,
 } from './shifu-io.js';
 
@@ -931,7 +931,7 @@ async function loadRoll() {
 }
 
 function monthKey(it) {
-  return it.mtime ? new Date(it.mtime * 1000).toISOString().slice(0, 7) : 'undated';
+  return it.mtime ? localDay(it.mtime * 1000).slice(0, 7) : 'undated';
 }
 
 /** Items in one month group of the active roll view — scoped to the category,
