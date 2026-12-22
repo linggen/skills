@@ -479,6 +479,22 @@ test('a page back after a short break goes on by itself; after a long one the mi
   }
 });
 
+test('a voice that keeps dying at once is given up after two new lines, and says so; the student may ask for it again', async () => {
+  const t = await talking();
+  await t.room.at(60000);
+  const drop = async () => { t.socket().onclose(); await settle(); await t.room.at(300); };
+  await drop();
+  await drop();
+  assert.equal(t.talk.view().state, 'live', 'a bad network: the second new line is still made');
+  await drop();
+  assert.deepEqual([t.talk.view().state, t.talk.view().code, t.sockets.length], ['broken', 'reconnect_failed', 3]);
+  await t.talk.again();
+  await settle();
+  assert.equal(t.talk.view().state, 'live');
+  await drop();
+  assert.equal(t.talk.view().state, 'live', 'asked for again, it is counted anew');
+});
+
 test('the voice service ends its session: the old talk is let go first, so the page never hears that it was opened elsewhere by itself', async () => {
   const t = await talking();
   t.begins('r1', 'First words.');
@@ -486,7 +502,7 @@ test('the voice service ends its session: the old talk is let go first, so the p
   for (let i = 0; i < 3; i++) {
     t.socket().onclose();
     await settle();
-    await t.room.at(300);
+    await t.room.at(20000); // each line works for a while
     assert.deepEqual([t.talk.view().state, t.talk.view().code], ['live', null]);
   }
   assert.equal(t.sockets.length, 4);

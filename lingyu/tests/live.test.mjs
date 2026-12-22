@@ -9,7 +9,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { stageGuide } from '../scripts/lesson.mjs';
 import { grantOf, GRANT_REFUSALS, TRIAL_LIMITS, refusalCode, lessonClock, LESSON_WARN_MS, instructionFor, talkSoFarText, PLACE_CHARS, SOFAR_LINES, SOFAR_CHARS, SOFAR_HEADING, talkSectionsOf, TALK_SECTIONS, PROVIDERS, providerNames, hasDialect, ratesOf, setupFrame, sessionAsk, openingFrames, START_TAG, WRAP_UP_TAG, wrapUpFrames, wrapUpAfterMs, WRAP_UP_LEAD_MS, AIM_RESULT_WORDS, HOMEWORK_STATE_WORDS, OTHER_FOCUS_KEY, textFrames, micEndFrames, nudgeFrames, meaningOf, EVENTS, USAGE_FIELDS, USAGE_SPLIT, voiceTools, changeFrames, WRITE_BOARD, START_LESSON, LESSON_OVER, NEXT_UNIT, nextUnit, lifeLines, LIFE_CHARS, canChange, BOARD_KINDS, typedFrames, toolFrames } from '../scripts/live.mjs';
-import { asideFrames, noteFrames, lateNote, stateText, STATE_CHARS, STATE_HEADING, TYPED_IN_CHAT } from '../scripts/live.mjs';
+import { dropsSoon, DROPS_SOON_MOST, asideFrames, noteFrames, lateNote, stateText, STATE_CHARS, STATE_HEADING, TYPED_IN_CHAT } from '../scripts/live.mjs';
 import { written, clean, BOARD_LINES, BOARD_CHARS } from '../scripts/board.mjs';
 import { STAGES } from '../scripts/apply.mjs';
 import { AIM_RESULTS, HOMEWORK_STATES, OTHER_KEY, make } from '../core/index.mjs';
@@ -805,4 +805,15 @@ test('stateText: what her text side told her, the newest last, within its charac
   assert.ok(text.startsWith('\n\n' + STATE_HEADING + '\n- [your text side]'), text.slice(0, 80));
   const kept = text.trim().split('\n').slice(1);
   assert.ok(kept.join('\n').length <= STATE_CHARS && kept.length < 30 && kept[kept.length - 1].includes('fact 29'), kept.length + ' kept');
+});
+
+test('a line that keeps dying at once: the shared `drops` cases (the phone runs the same on live_wire.dart dropsSoon)', () => {
+  for (const { name, lived_ms, stops_at } of FRAME_FILES.alibaba.drops) {
+    let soon = 0, stops = null;
+    lived_ms.forEach((ms, i) => {
+      soon = dropsSoon(soon, i === 0 ? null : ms);
+      if (stops === null && soon >= DROPS_SOON_MOST) stops = i;
+    });
+    assert.equal(stops, stops_at, name);
+  }
 });

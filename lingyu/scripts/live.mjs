@@ -429,6 +429,17 @@ export function isListening(text) {
 // answered. isListening itself stays as it is. The phone's copy of this rule: live_talk.dart `_verdictOf`; both run alibaba.json `held`.
 export const onlyListening = (text, cardAsked) => !cardAsked && isListening(text);
 
+// ---- a line that keeps dying -----------------------------------------------------------------------------------------
+// A dropped line is made again, and each new one costs a grant. A bad network drops now and then, and its talk must go on; a service that
+// closes every line at once would be asked for ever. So a remade line that lived less than DROPS_SOON_MS is a SOON drop, and after
+// DROPS_SOON_MOST of them in a row no other is made: the voice is gone, and the student is told. THE ONE RULE, pure; the phone's copy is
+// live_wire.dart dropsSoon, and both run tests/live-frames/alibaba.json `drops`.
+//   soon     the soon drops in a row before this one
+//   livedMs  how long the line that dropped lived; null for one that was not remade (the first, or one the student asked for)
+export const DROPS_SOON_MS = 15000;
+export const DROPS_SOON_MOST = 2;
+export const dropsSoon = (soon, livedMs) => (livedMs !== null && livedMs < DROPS_SOON_MS ? soon + 1 : 0);
+
 // ---- they speak over her ----------------------------------------------------------------------------------------
 // Hanli 2026-12-15: 「我主动打断了很多次, 是因为她说太快, 我没听懂」 — when the student speaks over her, her voice stops at once. A service
 // that says so late (pageStopsHer) is not waited for: the page hears it on its own microphone (echo cancellation on), one piece of 100 ms

@@ -7,7 +7,8 @@
   "Added 2026-12-04, from the real service with its own end-of-turn (smart_turn). `cut`: what she is told when her voice was stopped, and how parts of a reply are taken out. `heard` (what was heard of a reply) and `listening` (which turns are only listening) are the cases of live.mjs heardOf and isListening; the phone runs them on its copy.",
   "speaks_over (added 2026-12-15): the levels (RMS, 0..1) of microphone pieces of 100 ms, her sound playing from `her_from` (missing: 0; null: never), and the pieces at which scripts/live.mjs voiceOf says they speak over her. The phone runs the same (live_wire.dart VoiceCheck).",
   "Added 2026-12-21: while the echo canceller learns her voice (her first 3 s of sound, a second after `changed_at` the sound's way out changed) a piece stops her only from 0.05 (speaks_over). `echo`: [their turn's caption, what of her line had played, ms their voice went on after hers]: whether the turn that stopped her was her own voice come back (scripts/live.mjs isHerEcho; the phone: live_wire.dart isHerEcho).",
-  "Added 2026-12-21 (phone build 76): `held`, talks the page (tests/live-turn.test.mjs) and the phone (test/lingyu_live_turn_test.dart) both run, step by step: her reply (`begins` id text, `sound` seconds base [from], `done` [status], `reply` id text seconds base), the microphone (`mic` level ms), the service (`starts` at_ms, `taken` after, `took_back`, `caption` text), time (`at` ms), `end`; and what must hold then: `speaking`, `sent` (the frames since the last look, in a few words), `plays` (the first piece of her sound to be heard from now within [lo, hi], the last at least; a piece is 0.4 s, named by its first tenth), `told` (where she was told her voice stopped: heard, unheard), `lines`, `her_lines` (hers only: the page writes a student line from its sound, the phone's test from the caption). Her sound's pieces carry their number: base + tenths of a second. When the phone's own ear stops her while her reply is still being made, it only pauses her: the reply is held, never stopped on a level alone; what was said decides (scripts/live.js, \"she is cut off\")."
+  "Added 2026-12-21 (phone build 76): `held`, talks the page (tests/live-turn.test.mjs) and the phone (test/lingyu_live_turn_test.dart) both run, step by step: her reply (`begins` id text, `sound` seconds base [from], `done` [status], `reply` id text seconds base), the microphone (`mic` level ms), the service (`starts` at_ms, `taken` after, `took_back`, `caption` text), time (`at` ms), `end`; and what must hold then: `speaking`, `sent` (the frames since the last look, in a few words), `plays` (the first piece of her sound to be heard from now within [lo, hi], the last at least; a piece is 0.4 s, named by its first tenth), `told` (where she was told her voice stopped: heard, unheard), `lines`, `her_lines` (hers only: the page writes a student line from its sound, the phone's test from the caption). Her sound's pieces carry their number: base + tenths of a second. When the phone's own ear stops her while her reply is still being made, it only pauses her: the reply is held, never stopped on a level alone; what was said decides (scripts/live.js, \"she is cut off\").",
+  "drops (added 2026-12-22): how long each line of one talk lived (ms), the first line first; `stops_at`: the drop (counted from 0) after which the talk stops making a new one (null: never). live.mjs dropsSoon and the phone's live_wire.dart dropsSoon."
  ],
  "provider": "alibaba",
  "model": "qwen-audio-3.1-realtime-flash",
@@ -820,6 +821,14 @@
    "好，那为什么？"
   ]
  },
+ "drops": [
+  {"name": "a line that worked for minutes drops: back at once, and again an hour later", "lived_ms": [600000, 3600000], "stops_at": null},
+  {"name": "a bad network: it drops soon once, then holds", "lived_ms": [600000, 3000, 400000, 2000, 60000], "stops_at": null},
+  {"name": "two lines in a row die at once after being remade: no third", "lived_ms": [600000, 3000, 3000], "stops_at": 2},
+  {"name": "the first line's own life does not count, however short", "lived_ms": [500, 3000], "stops_at": null},
+  {"name": "the first line dies at once, and both remade ones: stopped at the second of them", "lived_ms": [500, 3000, 14999], "stops_at": 2},
+  {"name": "a remade line that lived the full time is no soon drop", "lived_ms": [600000, 3000, 15000, 3000], "stops_at": null}
+ ],
  "speaks_over": [
   {
    "name": "he speaks over her: the fifth piece of his voice (500 ms) stops her",
