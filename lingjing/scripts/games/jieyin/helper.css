@@ -176,6 +176,9 @@
   box-sizing: border-box; padding: 8px 10px; border: 2px solid #c23b22; border-radius: 10px; background: #fff8ef; color: #2b2620;
   box-shadow: 0 0 0 3px rgba(255, 243, 196, .85), 0 6px 18px rgba(0, 0, 0, .25); animation: jyh-soon-in .35s ease-out; }
 .jyh-soon[hidden] { display: none !important; }
+/* 撒豆冲关 is steered by a thumb at the field's foot while the card is up: it lies under the crowd's count, and a drag goes through it. */
+.sadou-stage > .jyh-soon { bottom: 1%; pointer-events: none; }
+.sadou-stage > .jyh-soon .jyh-soon-on { pointer-events: auto; }
 .jyh-soon-icon { flex: none; display: flex; align-items: center; gap: 2px; line-height: 0; color: #c23b22; }
 .jyh-soon-icon svg { width: 44px; height: 44px; }
 .jyh-soon-icon:has(.jyh-soon-arrow) svg { width: 36px; height: 36px; } /* a sequence: each seal a little smaller, in a row */

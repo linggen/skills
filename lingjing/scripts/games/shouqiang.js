@@ -42,6 +42,7 @@ import { leadWith } from './jieyin/lead.js';
 import { overcomes } from './jieyin/spellbook.js';
 import { NONE as NO_MASTERY, closing, masteryFor } from './jieyin/mastery.js';
 import { castRows, overCast } from './jieyin/cast.js';
+import { gateOpen } from './jieyin/offer.js';
 const CREATURES = new URL('../../worlds/jiuding/creatures.json', import.meta.url); // each beast's element (五行相克)
 const FONT = new URL('./shouqiang/font/zcool-kuaile.woff2', import.meta.url);
 
@@ -67,8 +68,7 @@ async function loadFont(doc) {
   doc.fonts.add(await face.load().catch(() => face));
 }
 
-/** A move's `from` gate: open from the start, or once the save holds any of its marks; no marks given (the 游戏厅) → open. */
-export const gateOpen = (row, marks) => !row.from || !Array.isArray(marks) || (row.from.marks ?? []).some((m) => marks.includes(m));
+export { gateOpen }; // a move's `from` gate: jieyin/offer.js
 
 /** The 大妖's cue: the kit's line (a 头目's, `sayLeader`, beside it), and — when a move here overcomes its element — which (五行相克). */
 export function callLine(c, root, moves, lang, leader = false) {

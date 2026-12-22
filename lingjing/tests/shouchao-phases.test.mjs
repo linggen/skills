@@ -6,7 +6,7 @@
 //   (c) every night tonight() deals — a hand-made row, a stored level, a made night — lies in his rung's band, and carries
 //       what the rung brings its kit; at 筑基中成 never a 练气 night;
 //   (d) measured: each kit's nights at a rung never ease back (its load, tools/td-story.mjs loadOf, against the rungs
-//       below asked no easier a share — or the share it is asked falls), what each rung brings shows on its nights, the human-like hand wins 6–9 of 10 of them (aimed at
+//       below asked no easier a share — or the share it is asked falls), what each rung brings shows on its nights, the human-like hand wins 6–9 of 10 of them, or its rung's own lower share (撒豆冲关 from 筑基; aimed at
 //       `phases.fair`; Hanli 2026-12-06 「太简单」: winnable, never a sure thing) and a player who never moves loses them;
 //       every hand-made row is at least as heavy as the nights of each rung it may be dealt on;
 //   (e) the stored levels of levels/tide.json are made on the rungs (tools/tide-levels.mjs), their load never easing back.
@@ -19,6 +19,7 @@ import { playTo } from '../scripts/rules.mjs';
 import { rungAsk, rungFair, tideRows, tideRung, tonight, wallKit } from '../scripts/rules/shouchao.mjs';
 import { kitOf } from '../scripts/rules/reveal.mjs';
 import { TIDES } from '../scripts/games/tide.js';
+import { LOW, shareBand } from '../scripts/games/tide-fair.js';
 import { loadOf, tideLevelOf } from '../tools/td-story.mjs';
 import * as wall from '../scripts/games/shouqiang/core.js';
 import * as furnace from '../scripts/games/shoulu/core.js';
@@ -85,6 +86,9 @@ const BRINGS = {
     if (ph.lanes === false) assert.ok(!l.track.some((t) => t.span), 'no lane horde yet');
     if (ph.rocks === false) assert.ok(!l.track.some((t) => t.type === 'rocks'), 'no falling rock yet');
     assert.ok(SLAMS.slice(0, ph.slams).some((m) => JSON.stringify(m) === JSON.stringify(l.boss.moves)), `slams ${l.boss.moves} of the first ${ph.slams}`);
+    assert.equal(l.track.filter((t) => t.type === 'maw').length, ph.split ? 1 : 0, 'one 拦路头目 where the rung brings it, none before');
+    assert.equal(l.cast, ph.seal, 'its 结印');
+    assert.equal(Boolean(l.jieyin), Boolean(ph.seal), '结印 offered only where the rung brings it');
   },
 };
 
@@ -160,18 +164,19 @@ test('(c) every night tonight() deals lies in his rung\'s band and carries what 
 /* Each kit's made nights at each rung: N seeds at tiers across the band, with the rung's ask and the kit's share
    (`phases.fair`), every beast met; each played PLAYS times by the human-like hand (a share of 10 nights alone swings by
    two either way), once by a player who never moves. */
-const N = 10, PLAYS = 3, SHARE = [0.6, 0.9];
+const N = 10, PLAYS = 3, PLAYS_LOW = 10; // (a rung asked under LOW is held to its own share, so it is played more)
 const sample = new Map();
+const playsAt = (game, j) => (shareAt(game, j) < LOW ? PLAYS_LOW : PLAYS);
 function nightsAt(game, j) {
   const key = `${game}|${j}`;
   if (sample.has(key)) return sample.get(key);
-  const t = tableOf(game), lo = RUNGS[j].tier, hi = RUNGS[j + 1]?.tier ?? 1, out = [];
+  const t = tableOf(game), lo = RUNGS[j].tier, hi = RUNGS[j + 1]?.tier ?? 1, out = [], tries = playsAt(game, j);
   for (let i = 0; i < N; i += 1) {
     const tier = Math.round((lo + ((hi - lo) * i) / N) * 1000) / 1000;
     const n = TIDES[game].night(t, { seed: `phases|${i}`, tier, boss: false, leader: C.leader, open: () => true, phase: rungAsk(RUNGS[j], game), fair: rungFair(C.phases, RUNGS[j])[game] });
     assert.ok(n, `${game} ${RUNGS[j].phase} #${i}: a night`);
     const level = LEVEL[game](t, n.deal);
-    const human = Array.from({ length: PLAYS }, (_, p) => PLAY[game](t, level, `h${i}${p ? `|${p}` : ''}`, true)).filter(Boolean).length;
+    const human = Array.from({ length: tries }, (_, p) => PLAY[game](t, level, `h${i}${p ? `|${p}` : ''}`, true)).filter(Boolean).length;
     out.push({ level, load: loadOf(game, t, level), human, idle: PLAY[game](t, level, `h${i}`, false) });
   }
   sample.set(key, out);
@@ -203,6 +208,8 @@ const SEEN = {
     flips: (v, l) => l.track.some((t) => t.flip),
     lanes: (v, l) => l.track.some((t) => t.span),
     rocks: (v, l) => l.track.some((t) => t.type === 'rocks'),
+    split: (v, l) => l.track.some((t) => t.type === 'maw'),
+    seal: (v, l) => l.cast === v && Boolean(l.jieyin),
     slams: (v, l) => JSON.stringify(l.boss.moves) === JSON.stringify(SLAMS[v - 1]),
   },
 };
@@ -221,11 +228,12 @@ slowTest(`(d) measured, ${N} nights a kit a rung: the load never eases back, the
     for (let j = 0; j < RUNGS.length; j += 1) {
       const nights = nightsAt(game, j), m = median(nights.map((x) => x.load));
       const floor = floorOf(game, j, below), by = floor.j == null ? null : RUNGS[floor.j].phase, top = floor.m;
-      const human = nights.reduce((a, x) => a + x.human, 0), idle = nights.filter((x) => x.idle).length, plays = N * PLAYS;
+      const human = nights.reduce((a, x) => a + x.human, 0), idle = nights.filter((x) => x.idle).length, plays = N * playsAt(game, j);
+      const [least, most] = shareBand(shareAt(game, j), 0.1);
       report.push(`${game} ${RUNGS[j].phase}: load ${Math.round(m)} · human ${human}/${plays} · idle ${idle}/${N}`);
       assert.ok(m >= (1 - TOL) * top, `${game} ${RUNGS[j].phase}: its typical night ${Math.round(m)} eases back under ${1 - TOL} × ${by}'s ${Math.round(top)}`);
-      assert.ok(human >= plays * SHARE[0], `${game} ${RUNGS[j].phase}: the human-like hand won ${human}/${plays} — too hard`);
-      assert.ok(human <= plays * SHARE[1], `${game} ${RUNGS[j].phase}: the human-like hand won ${human}/${plays} — a sure thing, too easy (Hanli 2026-12-06 「太简单」)`);
+      assert.ok(human >= plays * least - 1e-9, `${game} ${RUNGS[j].phase}: the human-like hand won ${human}/${plays} — too hard`);
+      assert.ok(human <= plays * most + 1e-9, `${game} ${RUNGS[j].phase}: the human-like hand won ${human}/${plays} — a sure thing, too easy (Hanli 2026-12-06 「太简单」)`);
       assert.equal(idle, 0, `${game} ${RUNGS[j].phase}: a player who never moves won ${idle}/${N}`);
       below.push({ j, m });
       // what the rung brings over the one below, seen on at least one of the nights it deals — the sample's or its stored

@@ -4,6 +4,8 @@
 // seeds, and by the careless bot. tests/tide-sadou.test.mjs runs a sample through `proveAll`; the CLI sweeps more:
 //
 //   node tools/tide-prove-sadou.mjs [nights=720] [human seeds=6]
+//   node tools/tide-prove-sadou.mjs rungs [nights=40] [plays=50]   each realm rung's share won by the human-like hand — its
+//                              stored levels and its made nights, without 结印 and with one seal 3 s after it is offered
 //
 // (night i: seed `night${i}`, the climb tier = i/240 to a plateau at 1, the open set walking h05 → h07 → h09.)
 import { readFileSync } from 'node:fs';
@@ -11,6 +13,7 @@ import { availableParallelism } from 'node:os';
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 import { fileURLToPath } from 'node:url';
 import { tide } from '../scripts/games/sadou/tide.js';
+import { rungAsk, rungFair } from '../scripts/rules/shouchao.mjs';
 import { BOTS, humanBot, sim } from '../scripts/games/sadou/core.js';
 
 const at = (p) => new URL(`../${p}`, import.meta.url);
@@ -37,7 +40,7 @@ export function faults(level) {
   if (!((level.difficulty ?? 1) > 0 && (level.difficulty ?? 1) <= 1.5)) f.push('difficulty');
   if (level.tone && !(/^#[0-9a-f]{6}$/i.test(level.tone.color) && level.tone.alpha > 0 && level.tone.alpha < 0.6)) f.push('tone');
   for (const it of level.track) {
-    if (!['gates', 'beans', 'hazard', 'horde', 'rocks'].includes(it.type)) f.push(`type ${it.type}`);
+    if (!['gates', 'beans', 'hazard', 'horde', 'rocks', 'maw'].includes(it.type)) f.push(`type ${it.type}`);
     if (it.type === 'gates') {
       if (it.gates.length !== 2 || !it.gates.filter(Boolean).every((g) => ['+', '-', 'x', '/'].includes(g.op) && g.n > 0)) f.push('gate');
       if (it.flip && it.flip < 180) f.push('flip too fast');
@@ -84,7 +87,24 @@ export function proveAll(asks, workers = Math.max(1, Math.min(availableParalleli
 
 if (!isMainThread && Array.isArray(workerData)) parentPort.postMessage(workerData.map(proveOne));
 
-if (isMainThread && process.argv[1] === fileURLToPath(import.meta.url)) {
+/** Each rung of tasks/world.json shouchao.phases, measured (the numbers doc/design.md § 兽潮 · By realm gives). */
+export function rungShares(nights = 40, plays = 50) {
+  const { phases } = JSON.parse(readFileSync(at('worlds/jiuding/tasks/world.json'), 'utf8')).tasks.find((t) => t.shouchao).shouchao;
+  const stored = JSON.parse(readFileSync(at('worlds/jiuding/levels/tide.json'), 'utf8')).sadou.levels;
+  const laid = (deal) => ({ ...table.levels.find((l) => l.id === deal.lv), ...deal.over });
+  const share = (levels, casts) => levels.flatMap((l, i) => Array.from({ length: plays }, (_, j) => sim(table, l, humanBot(`m${i}|${j}`), { seed: `m${i}|${j}`, casts }).won)).filter(Boolean).length / (levels.length * plays);
+  return phases.rungs.map((r, j) => {
+    const hi = phases.rungs[j + 1]?.tier ?? 1, fair = rungFair(phases, r).sadou;
+    const made = Array.from({ length: nights }, (_, i) => tide.night(table, { seed: `meas|${i}`, tier: r.tier + ((hi - r.tier) * i) / nights, open: () => true, phase: rungAsk(r, 'sadou'), fair }));
+    const sets = { stored: stored.filter((l) => l.phase === r.phase).map((l) => laid(l.deal)), made: made.filter(Boolean).map((n) => laid(n.deal)) };
+    return { phase: r.phase, fair, none: made.filter((n) => !n).length, ...Object.fromEntries(Object.entries(sets).map(([k, ls]) => [k, { bare: share(ls, null), cast: share(ls, 3) }])) };
+  });
+}
+
+if (isMainThread && process.argv[1] === fileURLToPath(import.meta.url) && process.argv[2] === 'rungs') {
+  const pc = (v) => `${(v * 100).toFixed(1)}%`;
+  for (const r of rungShares(Number(process.argv[3] ?? 40), Number(process.argv[4] ?? 50))) console.log(`${r.phase}: asked ${pc(r.fair)} · stored ${pc(r.stored.bare)} (结印 ${pc(r.stored.cast)}) · made ${pc(r.made.bare)} (结印 ${pc(r.made.cast)}) · no night ${r.none}`);
+} else if (isMainThread && process.argv[1] === fileURLToPath(import.meta.url)) {
   const N = Number(process.argv[2] ?? 720), seeds = Number(process.argv[3] ?? 6);
   const asks = Array.from({ length: N }, (_, i) => ({ seed: `night${i}`, tier: Math.min(1, i / 240), hui: i < N / 3 ? 'h05' : i < (2 * N) / 3 ? 'h07' : 'h09', seeds }));
   const t0 = Date.now();

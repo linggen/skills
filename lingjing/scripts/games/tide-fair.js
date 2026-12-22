@@ -20,6 +20,11 @@ const STRIDE = 1.3; // the step out from the first guess while the bounds are no
     hardest step that holds sits at `fair` for a hand outside the panel (not above it). */
 export const needOf = (fair, plays = PLAYS) => Math.min(plays, Math.max(1, Math.round(fair * (plays + 1))));
 
+/** The share of plays a made night may be won, asked `fair` — what a stored level is kept by (tools/tide-levels.mjs) and the tests
+    hold: 6–9 in 10 (never a sure thing), and on a rung asked under that (撒豆冲关 from 筑基) `fair` ± `by`. → [least, most] */
+export const LOW = 0.65; // a share asked under this is held to itself, not to the 6–9 in 10
+export const shareBand = (fair, by = 0.06) => (fair >= LOW ? [0.6, 0.9] : [fair - by, fair + by]);
+
 /** `fair` (0…1); `at(m)` → the level with the kit's knob × m; `wins(level, i)` → play `i` of the panel won it;
     `idle(level)` → a player who never moves won it; `lo` · `hi` the knob's bounds (× of the night as made); `from` the
     kit's first guess (a guess near the answer spends fewer plays: the wins found there hold for every easier step).

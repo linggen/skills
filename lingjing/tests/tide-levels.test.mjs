@@ -6,7 +6,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { loadContent } from '../scripts/content.mjs';
 import { kitOf } from '../scripts/rules/reveal.mjs';
+import { LOW, shareBand } from '../scripts/games/tide-fair.js';
 import { TIDES } from '../scripts/games/tide.js';
+import { rungFair } from '../scripts/rules/shouchao.mjs';
 
 const content = loadContent();
 const T = content.tasks.tasks.find((t) => t.shouchao);
@@ -22,7 +24,11 @@ test('every turning kit: twenty levels, rising, all new, each proven when writte
     for (let i = 1; i < 20; i += 1) assert.ok(lv[i].tier > lv[i - 1].tier, `${game}: rising`);
     for (const l of lv) {
       const [won, of] = l.won.split('/').map(Number);
-      assert.ok(won >= LV[game].need && won <= LV[game].most && of === LV[game].seeds, `${game} ${l.i}: proven ${l.won}, never a sure thing`);
+      const { phases } = T.shouchao, fair = rungFair(phases, phases.rungs.find((r) => r.phase === l.phase))[game];
+      if (fair < LOW) { // a rung asked its own low share (撒豆冲关 from 筑基): held to it, on more plays (tools/tide-levels.mjs)
+        const [least, most] = shareBand(fair);
+        assert.ok(of >= 100 && won / of >= least - 1e-9 && won / of <= most + 1e-9, `${game} ${l.i}: proven ${l.won}, asked ${fair}`);
+      } else assert.ok(won >= LV[game].need && won <= LV[game].most && of === LV[game].seeds, `${game} ${l.i}: proven ${l.won}, never a sure thing`);
       assert.ok(l.deal?.tide, `${game} ${l.i}: a whole deal`);
     }
     if (TIDES[game].boss) assert.ok(lv.filter((l) => l.boss).length >= 4, `${game}: 大妖 levels`);

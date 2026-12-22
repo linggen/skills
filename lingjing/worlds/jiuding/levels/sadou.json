@@ -1,6 +1,18 @@
 {
  "_about": "撒豆冲关 — the crowd run, a 塔防-family level type, a prototype (Hanli 10-20: 「对, 做一个撒豆成兵的关卡」; the genre: crowd + math gates, Count Masters / Mob Control; the art bar: 《向僵尸开炮》). 小满 scatters beans that become a squad of bean soldiers; they charge up the 山道 through 符门 gates (+ × good, − ÷ traps), past hazards and bean pickups, crash into the 兽潮 hordes (crowds cancel out) and end at a 大妖 (蠪侄 on the first two levels, then 合窳). Five levels climbing by realm, 夜山道 气·零 → 山道 气·大 (the realm pass, stage two): each level's realm comes from what it sends (worlds/jiuding/levels.json), and its beasts open their skills by it (`realmPhase`, written back; scripts/games/beast-skills.js). Drag left/right (A/D, ←/→ on Mac) steers. The engine: scripts/games/sadou/core.js (pure, headless, bots); the play: scripts/games/sadou/sadou.min.mjs (Phaser, built from tools/sadou/). Distances (`at`, `len`) are px along the road at `speed` px/s; lateral `x` is −1 (the road's left edge) … 1 (its right).",
  "leader": {"_about": "A horde's 头目 (a track horde's `leader`: { beast, hp }, core.js horde): one beast of a kind the level sends, at the back of the last horde before the 大妖 from 气·小 on, worth `hp` soldiers; drawn bigger, its name and its own little pill over it.", "name": {"zh": "头目", "en": "Leader"}},
+ "jieyin": {
+  "_about": "结印 at the end of a run (兽潮 from 筑基, 2026-12-21; Hanli: 「现在太简单, 要不要把结印加入?」): offered only where a level carries `jieyin` and names its one move (`cast`, a rung's `seal`: tasks/world.json shouchao.phases), only where a camera is (games/jieyin/offer.js), on the clear road before the end beast and in the fight, ONE cast a run. It comes down on the soldiers: each blow counts × `mul` until the charm has struck its worth — the move's power (games/jieyin/spellbook.js) × `share` of the beast's life, at most `cap`. Never needed: the nights are aimed at their share without it. `soon`: px before the end beast the ready card shows (the camera warms). `moves`: the rows, no numbers of their own; `from` the save's marks first, else `cast` (飞剑).",
+  "share": 0.3, "cap": 0.5, "mul": 2, "soon": 3000, "idle": 60, "armedFps": 30, "cast": "feijian",
+  "dock": {"at": "top", "w": 0.42},
+  "say": {"zh": "大妖在前头——结印，助豆兵一臂！", "en": "The great beast is ahead — make the seals for our soldiers!"},
+  "first": {"zh": "比个剑诀往前戳，豆兵就添力", "en": "Make the sword seal and jab: the soldiers strike harder"},
+  "moves": [
+   {"id": "feijian", "from": null},
+   {"id": "huodan", "from": {"marks": ["qiajue-tight", "qiajue-loose"]}},
+   {"id": "huodan2", "from": {"marks": ["qiajue-tight", "qiajue-loose"]}}
+  ]
+ },
  "tiers": [{"id": "dou", "power": 1, "name": {"zh": "豆兵", "en": "Beans"}}, {"id": "zhijia", "power": 1.6, "slam": 0.6, "name": {"zh": "纸甲兵", "en": "Paper armour"}}, {"id": "tongren", "power": 2.6, "slam": 0.4, "name": {"zh": "铜人", "en": "Bronze men"}}],
  "beasts": {
   "_about": "power: how many soldiers one beast is worth in a clash. size: the drawn height px. frames: 守墙关's painted frames, shared (scripts/games/shouqiang/art/<id>-<frame>.webp); `run` alternates the walk frames, `hit` flashes on a loss. A boss has a `name` (the HP bar, the banner) and may have `face` (its box in the frame, fractions, for the road bar's icon); `art: \"sadou\"` = this game's own frames (scripts/games/sadou/art/: the 黑松岭 boss, tools/paint-sadou.py).",

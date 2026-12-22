@@ -5,7 +5,8 @@
 // their positions ease toward packed slots (a sunflower spiral) — no physics. Deaths, charges and pops are pooled
 // ghosts and pooled bitmap numbers, updated by hand (no tween per soldier).
 import * as Phaser from 'phaser';
-import { newGame, step, steer, crowdHalf, hazardSpan, hordeLeft, hordeCount, leaderOf, gatesAt, marksOf, fliesOf, skillName, isGood, headsOf, nextEl, W, H, ROAD, CROWD_Y, SPACING } from 'sadou-core';
+import { newGame, step, steer, partsAt, castJieyin, crowdHalf, hazardSpan, hordeLeft, hordeCount, leaderOf, gatesAt, marksOf, fliesOf, skillName, isGood, headsOf, nextEl, W, H, ROAD, CROWD_Y, SPACING, SPLIT } from 'sadou-core';
+import { arcAt, fanAt, lookOf, loopAt } from '../../../scripts/games/jieyin/flight.js';
 import { makeTextures, makeNumberFont, makeEmitters, rng, FONT } from './fx.js';
 import { Hud, WORDS } from './hud.js';
 import { Sfx } from './sfx.js';
@@ -54,6 +55,8 @@ export class PlayScene extends Phaser.Scene {
       // a boss of two bodies (冰夷双龙): the other one's frames too
       if (k.twin) for (const f of [...k.frames, k.hit]) this.load.image(`${k.twin}-${f}`, `${k.art === 'sadou' ? art : sq}${k.twin}-${f}.webp`);
     }
+    // 结印's spells (jieyin/flight.js), only where the level offers one
+    for (const a of new Set((this.cfg.level.jieyin?.moves ?? []).map((m) => lookOf(m.id)?.art).filter(Boolean))) this.load.image(`jy-${a}`, `${this.cfg.base}../jieyin/art/${a}.webp`);
     this.load.image('xiaoman', `${sq}xiaoman-cast.webp`);
     this.load.image('yy', `${sl}yinyue.webp`);
     this.load.json('yy-meta', `${sl}yinyue.json`);
@@ -68,7 +71,7 @@ export class PlayScene extends Phaser.Scene {
     const { kit, level, seed, reducedMotion } = this.cfg;
     this.calm = Boolean(reducedMotion);
     this.cameras.main.setZoom(this.cfg.zoom ?? 1).centerOn(W / 2, H / 2);
-    this.g = newGame(kit, level, { seed });
+    this.g = newGame(kit, level, { seed, show: true, calm: this.calm }); // show: a 结印 flies before it lands
     this.rand = rng(seed);
     makeTextures(this);
     this.standIns();
@@ -271,8 +274,21 @@ export class PlayScene extends Phaser.Scene {
     this.pill = this.add.image(ROAD.cx, CROWD_Y - 70, 'pill-blue').setDepth(D.num).setVisible(false);
     this.pillNum = this.add.bitmapText(ROAD.cx, CROWD_Y - 72, 'numSmall', '0', 34).setOrigin(0.5).setDepth(D.num + 1).setVisible(false);
     this.pillPunch = 0;
+    this.aura = this.add.image(ROAD.cx, CROWD_Y, 'glow').setDepth(D.decal + 0.9).setBlendMode(Phaser.BlendModes.ADD).setAlpha(0); // 结印: drawAura
     // the crowd's tier (夯实门, a rescue) by its count: 纸甲兵 · 铜人
     this.tierTag = this.add.text(ROAD.cx, CROWD_Y, '', { fontFamily: FONT, fontSize: '22px', color: '#ffe6b0', stroke: '#3a1a05', strokeThickness: 6 }).setOrigin(0.5).setDepth(D.num + 2).setVisible(false);
+  }
+
+  /** The crowd parting round a 拦路头目 it is lined up with (core.js partsAt): a row level with the beast is pushed off its middle
+      to both sides, closing again behind it. → (x, y, side) => x, or null (no maw near, or off its line: the crowd runs as ever). */
+  partGap() {
+    const it = this.g.items.find((m) => m.type === 'maw' && Math.abs(m.at - this.g.dist) < 420 && (m.done ? this.vis.get(m.i)?.parted : partsAt(this.g, m)));
+    if (!it) return null;
+    const y0 = this.ySc(it.at) - 30, bx = roadX(it.x), half = it.r * ROAD.half;
+    return (x, y, side) => {
+      const open = half * Math.max(0, 1 - Math.abs(y - y0) / 170), left = side < 0;
+      return left ? Math.min(x, bx - open) : Math.max(x, bx + open);
+    };
   }
 
   /** The crowd's centre on screen. */
@@ -282,7 +298,7 @@ export class PlayScene extends Phaser.Scene {
     const g = this.g, n = Math.min(MAXV, this.shown), cx = this.cx();
     const k = 1 - Math.exp(-dt * 12);
     const t = this.time.now / 1000;
-    const charging = g.phase === 'clash';
+    const charging = g.phase === 'clash', gap = this.partGap();
     for (let i = 0; i < MAXV; i += 1) {
       const s = this.men[i];
       if (i >= n) { if (s.visible) s.setVisible(false); continue; }
@@ -294,7 +310,7 @@ export class PlayScene extends Phaser.Scene {
       }
       const [ox, oy] = slot(i);
       const lean = charging ? -6 : 0;
-      const tx = cx + ox, ty = CROWD_Y + oy + lean;
+      const ty = CROWD_Y + oy + lean, tx = gap ? gap(cx + ox, ty, ox) : cx + ox;
       s.x += (tx - s.x) * k;
       s.y += (ty - s.y) * k;
       const run = this.running && (g.phase === 'run' || charging);
@@ -425,6 +441,17 @@ export class PlayScene extends Phaser.Scene {
       v.pill = this.add.image(ROAD.cx, 0, 'pill-red').setScale(1.1, 0.9);
       v.num = this.add.bitmapText(ROAD.cx, 0, 'numSmall', String(it.n), 32).setOrigin(0.5);
       v.ltag = this.add.text(ROAD.cx, 0, this.w.wall, { fontFamily: FONT, fontSize: '24px', color: '#ffd27a', stroke: '#2a0c05', strokeThickness: 6 }).setOrigin(0.5);
+    } else if (it.type === 'maw') {
+      // 拦路头目: one great beast, its mouth's reach red on the road, and the line to run at it (gold; green once lined up)
+      const kb = this.cfg.kit.beasts[it.beast], x = roadX(it.x);
+      v.mouth = this.add.image(x, 0, 'zone').setTint(0xff4a3a).setBlendMode(Phaser.BlendModes.ADD).setDisplaySize(it.r * 2 * ROAD.half, 130).setDepth(D.decal + 0.6);
+      v.line = this.add.image(x, 0, 'lane').setDepth(D.decal + 0.7);
+      v.maw = this.add.image(x, 0, `${it.beast}-${kb.frames[0]}`).setOrigin(0.5, 0.9);
+      v.maw.setScale((it.r * 2 * ROAD.half * 0.95) / v.maw.width);
+      v.sh = this.add.image(x, 0, 'shadow').setAlpha(0.7).setDisplaySize(it.r * 2 * ROAD.half, 44).setDepth(D.decal + 0.8);
+      v.ltag = this.add.text(x, 0, this.cfg.kit.leader?.name?.[this.lang] ?? '', { fontFamily: FONT, fontSize: '28px', color: '#ffd27a', stroke: '#2a0c05', strokeThickness: 6 }).setOrigin(0.5);
+      this.hud.banner(this.w.maw, { color: '#ffe08a', y: 470 });
+      this.sfx.tick();
     } else if (it.type === 'beans') {
       v.beans = Array.from({ length: Math.min(it.n, 24) }, (_, i) => {
         const [ox, oy] = slot(i);
@@ -487,7 +514,7 @@ export class PlayScene extends Phaser.Scene {
     v.falls?.forEach((f) => { kill(f.sh); kill(f.rock); kill(f.mark); });
     v.beans?.forEach((b) => kill(b.s));
     v.beasts?.forEach((b) => kill(b.s));
-    [v.label, v.img, v.shadow, v.pill, v.num, v.ltag, v.lpill, v.lnum].forEach(kill);
+    [v.mouth, v.line, v.maw, v.sh, v.label, v.img, v.shadow, v.pill, v.num, v.ltag, v.lpill, v.lnum].forEach(kill);
     this.vis.delete(i);
   }
 
@@ -548,6 +575,15 @@ export class PlayScene extends Phaser.Scene {
         v.pill.setY(y - 70).setDepth(D.num).setVisible(!it.done);
         v.num.setY(y - 73).setDepth(D.num + 1).setVisible(!it.done);
         v.ltag.setY(y - 110).setDepth(D.num + 1).setVisible(!it.done);
+      } else if (it.type === 'maw') {
+        const frames = this.cfg.kit.beasts[it.beast].frames, on = !it.done && partsAt(g, it), yy = y - 30, len = Math.max(0, CROWD_Y - yy);
+        if (!v.bitT) v.maw.setTexture(`${it.beast}-${frames[Math.floor(t * 5) % frames.length]}`);
+        else v.bitT = Math.max(0, v.bitT - dt);
+        v.maw.setPosition(roadX(it.x), yy + 24 - Math.abs(Math.sin(t * 6)) * 5).setDepth(depthOf(yy + 24));
+        v.sh.setY(yy + 26);
+        v.mouth.setY(yy).setAlpha(it.done ? 0 : 0.6 + Math.sin(t * 10) * 0.2);
+        v.line.setVisible(!it.done && len > 20).setPosition(roadX(it.x), yy + len / 2).setDisplaySize(SPLIT * 2 * ROAD.half, Math.max(1, len)).setTint(on ? 0x6aff9a : 0xffd34d).setAlpha(on ? 0.6 : 0.45 + Math.sin(t * 8) * 0.12);
+        v.ltag.setPosition(roadX(it.x), v.maw.y - v.maw.displayHeight * 0.92 - 16).setDepth(D.num);
       } else if (it.type === 'beans') {
         for (const b of v.beans) {
           if (b.taken) continue;
@@ -915,6 +951,83 @@ export class PlayScene extends Phaser.Scene {
     }
   }
 
+  /** 拦路头目: parted round it whole, or a bite out of the crowd. */
+  on_maw(e) {
+    const v = this.vis.get(e.i), x = roadX(e.x), kb = this.cfg.kit.beasts[this.g.items[e.i].beast];
+    if (v) v.parted = e.parted;
+    if (e.parted) {
+      this.hud.banner(this.w.parted, { color: '#c8ffb0', y: 470 });
+      this.em.burst('stars', 12, x, CROWD_Y - 60);
+      this.sfx.good();
+      return;
+    }
+    if (v) { v.maw.setTexture(`${this.g.items[e.i].beast}-${kb.hit}`); v.bitT = 0.35; }
+    if (!e.killed) return; // a handful slipped by at the edge
+    this.hud.banner(this.w.eaten, { color: '#ff8a7a', y: 470 });
+    this.shake(260, 0.014);
+    this.em.burst('blood', 16, x, CROWD_Y - 60);
+    for (let i = 0; i < Math.min(18, e.killed); i += 1) { const p = this.manAt(true); this.die(p.x, p.y, -1.2); }
+    this.num(this.cx(), CROWD_Y - 110, `-${e.killed}`, 'numBad', 62, { rise: 60 });
+    this.shown = this.g.count;
+    this.sfx.bad();
+  }
+
+  // ---------------------------------------------------------------- 结印 at the end (jieyin/offer.js calls these; core.js castJieyin)
+
+  /** The seal made at the camera: true when it flew. */
+  jieyin(id) {
+    if (!this.running || this.ended || this.sys.isPaused()) return false;
+    const ok = castJieyin(this.g, id);
+    for (const e of this.g.events) this.handle(e);
+    this.g.events.length = 0;
+    return ok;
+  }
+  /** The hand on a seal (jieyin/helper.js onProgress): the light under the soldiers grows with it. */
+  sealProgress(p) { this.sealK = this.ended || !p ? 0 : Math.min(1, p.k); }
+  /** 走火: a puff, a word — no other cost. */
+  fizzle() {
+    if (this.ended) return;
+    this.em.burst('poof', 8, this.cx(), CROWD_Y);
+    this.hud.banner(this.w.fizzle, { color: '#ffb0a0', y: 470 });
+  }
+  /** It flies from behind the crowd (小满's end of the road) and comes down on the soldiers, as jieyin/spellbook.js draws it. */
+  on_spell(e) {
+    const look = lookOf(e.move), key = `jy-${look.art}`, n = look.kind === 'volley' ? look.n : 1;
+    const from = { x: W / 2, y: H - 30 }, fly = Math.max(200, e.fly * 1000);
+    const orb = this.add.image(from.x, from.y, 'glow').setBlendMode(Phaser.BlendModes.ADD).setTint(look.tint).setScale(3).setDepth(D.fx);
+    const bodies = this.textures.exists(key) && !this.missing.has(key) ? Array.from({ length: n }, () => { const o = this.add.image(from.x, from.y, key).setDepth(D.fx + 1); return o.setScale(look.size / o.width); }) : [];
+    const place = (k) => {
+      const to = { x: this.cx(), y: CROWD_Y - 20 };
+      const at = (i) => (this.calm ? { ...to, rot: 0 } : look.kind === 'loop' ? loopAt(from, to, k, { w: W, h: H }) : look.kind === 'arc' ? { ...arcAt(from, to, k, 260), rot: 0 } : fanAt(from, to, k, i, n));
+      const q = at(0);
+      orb.setPosition(q.x, q.y);
+      bodies.forEach((o, i) => { const r = at(i); o.setPosition(r.x, r.y).setRotation(look.spin || look.kind === 'arc' ? k * 9 : r.rot + Math.PI / 4); });
+      if (this.rand() < 0.7) this.em.burst('spark', 1, q.x, q.y);
+    };
+    place(0);
+    this.sfx.go();
+    this.tweens.addCounter({ from: 0, to: 1, duration: fly, onUpdate: (tw) => place(tw.getValue()), onComplete: () => { orb.destroy(); bodies.forEach((o) => o.destroy()); } });
+    this.fact({ t: 'spell', move: e.move });
+  }
+  on_charm(e) {
+    const look = lookOf(e.move);
+    this.aura.setTint(look.tint);
+    this.em.burst(this.em[look.burst] ? look.burst : 'spark', 30, this.cx(), CROWD_Y - 20);
+    this.em.burst('stars', 14, this.cx(), CROWD_Y - 40);
+    this.flash(140, (look.tint >> 16) & 255, (look.tint >> 8) & 255, look.tint & 255);
+    this.hud.banner(this.w.charm, { color: '#ffe36b', y: 470 });
+    this.pillPunch = 1;
+    this.sfx.good();
+  }
+  /** The light under the soldiers: the hand's progress on a seal (gold), then the charm on them (its colour) till it is spent. */
+  drawAura(dt) {
+    const on = Boolean(this.g.charm), want = on ? 0.85 : (this.sealK ?? 0) * 0.7;
+    if (!on && this.sealK) this.aura.setTint(0xffd23f);
+    this.aura.alpha += (want - this.aura.alpha) * Math.min(1, dt * 5);
+    const r = SPACING * Math.sqrt(Math.max(1, Math.min(MAXV, this.shown)));
+    this.aura.setPosition(this.cx(), CROWD_Y).setDisplaySize(r * 3.6 + 90, r * 2.4 + 70);
+  }
+
   on_clash(e) {
     this.sfx.thud();
     this.shake(180, 0.01);
@@ -1196,6 +1309,7 @@ export class PlayScene extends Phaser.Scene {
     this.drawBoss(dt);
     this.drawRing();
     this.drawCrowd(dt);
+    this.drawAura(dt);
     this.drawGhosts(dt);
     this.drawNums(dt);
     this.hud.progress(g.dist / g.boss.at);

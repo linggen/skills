@@ -778,10 +778,11 @@ A board keeps only a `unit` — what one power is worth there — and its own pa
 | 守墙关 | 320 (the reference) | shouqiang/core.js spellLands · `struck` + `spellOn` |
 | 守家 | 120 (`hosts.shoulu.unit`) | shoulu/core.js landJieyin |
 | 撒豆布阵 | 4 / 3 s of the squad's attack (`jieyinUnit` simple / full) | sadoushou/core.js castJieyin |
+| 撒豆冲关 (兽潮 from 筑基) | 0.3 of the end beast's life, at most 0.5, struck by the soldiers' doubled blows (`jieyin.share` · `cap` · `mul`) | sadou/core.js castJieyin |
 | 法术试炼 | 1.6 hits (`doufa.unit`); a status lasts the spell's seconds | jieyin/duel.js strike |
 | 师父传印's dummy | 320 × his mastery | jieyin/lesson-range.js `hitOf` |
 
-The look is drawn from the same row everywhere: jieyin/fx-canvas.js `drawSpell` on a 2D canvas (守家, the dummy), the two
+The look is drawn from the same row everywhere: jieyin/fx-canvas.js `drawSpell` on a 2D canvas (守家, the dummy), the three
 Phaser boards from `lookOf` (their bundles keep jieyin/*.js outside, so they read the live file). The lock:
 tests/jieyin-one-spell.test.mjs — no host row or code holds a spell's number or look again, and each board's hit is power ×
 its unit.
