@@ -259,7 +259,7 @@ async function snapshotAudienceMetrics() {
     if (!m.enabled(cfg)) continue;
     const entry = health[m.key] || {};
     const history = Array.isArray(entry.history) ? entry.history : [];
-    if (history.length && history[history.length - 1].date === today) continue; // 1/day
+    if (history.length && history[history.length - 1].date >= today) continue; // 1/day
     let res;
     try {
       res = await fetchAudienceMetric(m);
@@ -1899,22 +1899,8 @@ function escapeHtml(s) {
 //   roster    : config.x.roster (agent-curated, fed by the x_roster body_patch)
 
 const X_ACTIVITY_PATH = `${SKILL_DIR}/state/x-activity.json`;
-const CONFIG_PATH = `${SKILL_DIR}/config.json`;
 let xDash = { followers: [], activity: {}, roster: [] };
 let xDashRange = 30; // hero window in days; chips switch 7/30/90
-
-function todayISO() { return new Date().toISOString().slice(0, 10); }
-
-function lastNDays(n) {
-  const out = [];
-  const base = new Date();
-  for (let i = n - 1; i >= 0; i--) {
-    const d = new Date(base);
-    d.setUTCDate(base.getUTCDate() - i);
-    out.push(d.toISOString().slice(0, 10));
-  }
-  return out;
-}
 
 function activitySum(field, days) {
   const set = new Set(lastNDays(days));
@@ -1970,6 +1956,16 @@ async function bumpXActivity(field, n) {
 
 // Mirror the agent's x_roster body_patch into config.x.roster (authoritative,
 // so FetchXTargets + the who-to-follow exclusion can read it next run).
+// One change to config.sites.x; answers the roster as it then stands.
+async function changeXConfig(change) {
+  const cfg = await changeConfig(runBash, (disk) => {
+    if (!disk) throw new Error('no config.json yet');
+    change(((disk.sites ??= {}).x ??= {}));
+    return disk;
+  });
+  return cfg.sites.x.roster || [];
+}
+
 // Honors the user's ignore/dismiss decisions so pruned accounts never return.
 async function persistRosterFromPatch(cards) {
   const list = (Array.isArray(cards) ? cards : [])
@@ -1985,16 +1981,13 @@ async function persistRosterFromPatch(cards) {
     }));
   if (!list.length) return;
   try {
-    const cfg = await readPulseConfig();
-    const sites = (cfg.sites = cfg.sites || {});
-    const x = (sites.x = sites.x || {});
-    const blocked = new Set([
-      ...(x.ignored_accounts || []),
-      ...(x.dismissed_suggestions || []),
-    ].map(h => String(h).toLowerCase().replace(/^@/, '')));
-    x.roster = list.filter(r => !blocked.has(r.handle.toLowerCase()));
-    await writeJson(CONFIG_PATH, cfg);
-    xDash.roster = x.roster;
+    xDash.roster = await changeXConfig((x) => {
+      const blocked = new Set([
+        ...(x.ignored_accounts || []),
+        ...(x.dismissed_suggestions || []),
+      ].map(h => String(h).toLowerCase().replace(/^@/, '')));
+      x.roster = list.filter(r => !blocked.has(r.handle.toLowerCase()));
+    });
     try { renderAll(); } catch (e) { /* ignore */ }
   } catch (e) { console.warn('[pulse] roster persist failed', e); }
 }
@@ -2005,16 +1998,13 @@ async function persistRosterFromPatch(cards) {
 async function rosterPrune(kind, handle) {
   const h = String(handle).replace(/^@/, '');
   try {
-    const cfg = await readPulseConfig();
-    const sites = (cfg.sites = cfg.sites || {});
-    const x = (sites.x = sites.x || {});
-    x.roster = (x.roster || []).filter(r => String(r.handle).toLowerCase() !== h.toLowerCase());
-    const key = kind === 'ignore' ? 'ignored_accounts' : 'dismissed_suggestions';
-    const set = new Set((x[key] || []).map(s => String(s).replace(/^@/, '')));
-    set.add(h);
-    x[key] = Array.from(set);
-    await writeJson(CONFIG_PATH, cfg);
-    xDash.roster = x.roster;
+    xDash.roster = await changeXConfig((x) => {
+      x.roster = (x.roster || []).filter(r => String(r.handle).toLowerCase() !== h.toLowerCase());
+      const key = kind === 'ignore' ? 'ignored_accounts' : 'dismissed_suggestions';
+      const set = new Set((x[key] || []).map(s => String(s).replace(/^@/, '')));
+      set.add(h);
+      x[key] = Array.from(set);
+    });
     try { renderAll(); } catch (e) { /* ignore */ }
   } catch (e) { console.warn('[pulse] roster prune failed', e); }
 }

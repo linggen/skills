@@ -2,7 +2,7 @@
 // config. Sessions, models and the chat bridge come from the engine
 // (/shared/api.js, /shared/chat-bridge.js).
 
-const CONFIG_PATH = '$HOME/.linggen/skills/pulse/config.json';
+import { CONFIG_PATH } from './config-file.js';
 
 // Read pulse's config.json from the iframe's /api/bash channel. Settings
 // UI uses the same shape; centralizing it here so both pulse-app.js's
