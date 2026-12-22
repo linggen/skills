@@ -162,6 +162,8 @@ import { promisify } from 'node:util';
 // cut — compared hunk by hunk: only which level a 古 slot plays moved (the cards' 古N tags, the play links, the chips of the levels that changed place).
 // Captured again (游戏 only) at the classic Street Fighter hand (2026-12-21): compared hunk by hunk, only five 格斗 how-tos moved
 // (何七's 喷嚏符 line, 迎剑's and 秋's 勾 now the 重腿, 风掉头's 掌心火, 北风's fire meeting fire) — every other page byte-equal.
+// Again (游戏 only) when 护住围脖 and 接镜 became fights and the 心魔 lost its 绝 (2026-12-21, Hanli: 「格斗游戏就是要打的」): only
+// three how-tos moved (护住围脖's, 接镜's, 心魔三重's) — every other page byte-equal.
 const run = promisify(execFile);
 const TOOL = new URL('../tools/arcade-page.mjs', import.meta.url).pathname;
 // A visiting shop's play link moves the clock to the shop's next day (`&days=N`, arcade-board.js visitDays): N turns on today's

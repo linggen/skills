@@ -6,7 +6,6 @@
 // idle hand go down.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { shortOf } from './fighter-sf-short.mjs';
 import fs from 'node:fs';
 import * as F from '../scripts/games/fighter.js';
 import { bot } from '../scripts/games/bots/fighter.js';
@@ -81,13 +80,10 @@ test('邹青松\'s 储物袋 and the gourd\'s 火蛇 still come to hand: the exi
 test('every bout: a human-like hand and a slower one win within three tries; a masher, a wall of blocks and an idle hand go down', () => {
   const mash = (x) => (x.end ? null : { g: (x.t / 150 | 0) % 2 ? 'light' : 'heavy' });
   const wall = (x) => (x.in.block ? null : { g: 'block', on: true });
-  const short = [];
   for (const [, , task] of BOUTS) {
-    const L = rowOf(task).levels[0];
-    const o = { tries: 3, deal: { levels: [L] }, limit: 180000 };
-    if (!playModule(F, bot, o).won) short.push(`${L.id}:story`);
-    if (!playModule(F, bot, { ...o, reaction: 320 }).won) short.push(`${L.id}:story320`);
+    const o = { tries: 3, deal: { levels: [rowOf(task).levels[0]] }, limit: 180000 };
+    assert.ok(playModule(F, bot, o).won, `${task}: a human-like hand`);
+    assert.ok(playModule(F, bot, { ...o, reaction: 320 }).won, `${task}: a 320 ms hand`);
     for (const [name, b] of [['mash', mash], ['wall', wall], ['idle', () => null]]) assert.ok(!playModule(F, b, o).won, `${task}: ${name} won`);
   }
-  assert.deepEqual(short, shortOf(BOUTS.map(([, , task]) => rowOf(task).levels[0].id), ['story', 'story320']), 'all won but the ones measured short (fighter-sf-short.mjs)');
 });

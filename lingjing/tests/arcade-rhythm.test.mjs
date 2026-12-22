@@ -73,7 +73,7 @@ const KEPT_PAIRS = {
   'dabi-shijie>yingjian-hook': '第六回, the 大比: bout after bout on the 五行台, each 格斗 (Hanli 10-28: 「故事里的战斗可以用格斗」 — every 大比 bout, 2026-10-31); each pair differs by its win — 秦雁\'s thirty moves stood through, then the book\'s 迎 and 勾 at the edge',
   'dabi-beifeng>dabi-final': '第八回, the 腊八: the first bout and the final, both 格斗 as every 大比 bout is (Hanli 10-28: 「故事里的战斗可以用格斗」); the book tells both on one page (¶79) — they differ by their win: the 北风 bout is won by the push at the edge (the smoke the wind carries), the final by emptying his footing',
   'year-kanlu>lingcao-shouye': '第七回, two 守家 nights of the main line (the 守家 rebuild, review shoujia.md § 主线 10 关, Hanli 12-11 「按这个方向做吧」 — 灵草谷 and 看炉 both 古七): they differ by place and by what is new — the 丹房 furnace on 后山 with its third fork, then 灵草谷\'s two ridges joining before the herb rows with 阿禾\'s 木藤 (2026-12-13)',
-  'dabi-ma>jiejing-mirror': '第六回, the 大比: bout after bout on the 五行台, each 格斗 (Hanli 10-28: 「故事里的战斗可以用格斗」 — every 大比 bout, 2026-10-31); each pair differs by its win — 马小宝 winded, then six beams at the edge, the last caught',
+  'dabi-ma>jiejing-mirror': '第六回, the 大比: bout after bout on the 五行台, each 格斗 (Hanli 10-28: 「故事里的战斗可以用格斗」 — every 大比 bout, 2026-10-31); each pair differs by its win — 马小宝 winded under the incense, then knocked down with half an inch of stage behind you (both fights since 2026-12-21, Hanli: 「格斗游戏就是要打的」), the last beam caught',
 };
 test('no story board follows one of its own kind in reading order (the kept pairs aside, each with its reason)', () => {
   let last = null;

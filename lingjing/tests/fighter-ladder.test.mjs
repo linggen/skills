@@ -17,7 +17,6 @@ import { artsOf } from '../tools/series-grade.mjs';
 import { playOnce } from '../tools/board-bots.mjs';
 import * as F from '../scripts/games/fighter.js';
 import { bot } from '../scripts/games/bots/fighter.js';
-import { shortOf } from './fighter-sf-short.mjs';
 
 const content = loadContent(), NOW = new Date(2026, 11, 11, 10);
 const scale = phaseScale(content), at = (id) => scale.findIndex((p) => p.id === id);
@@ -88,18 +87,13 @@ test('each rung: won by the human hand; a masher, a wall of blocks and an idle h
     flick: (x) => (x.end ? null : { g: 'walk', dir: (x.t / 100 | 0) % 2 ? toward(x) : 0 }),
     fire: (x) => (x.end || (x.me.cdPf ?? 0) > 0 ? null : { g: 'light', motion: ['d', 'df', 'f'] }), // each 掌心火 as it cools, nothing between
   };
-  const band = {}, short = [];
+  const band = {};
   for (const l of rungs) {
     const k = kept(l);
-    if (k.won < N - 1) short.push(`${l.id}:rung`);
+    assert.ok(k.won >= N - 1, `${l.id}: the hand won ${k.won}/${N}`);
     (band[l.grade] ??= []).push(k.blood);
-    for (const [name, hand] of Object.entries(lazy)) for (let i = 1; i <= 3; i += 1) {
-      const won = playOnce(F, hand, { seed: `rung-${i}`, deal: { levels: [l] }, limit: 400000 }).won;
-      if (name !== 'fire') { assert.equal(won, false, `${l.id}: ${name} (seed ${i})`); continue; }
-      if (won && short.at(-1) !== `${l.id}:zoner`) short.push(`${l.id}:zoner`); // a 掌心火 at every cooldown, standing: measured
-    }
+    for (const [name, hand] of Object.entries(lazy)) for (let i = 1; i <= 3; i += 1) assert.equal(playOnce(F, hand, { seed: `rung-${i}`, deal: { levels: [l] }, limit: 400000 }).won, false, `${l.id}: ${name} (seed ${i})`);
   }
-  assert.deepEqual(short, shortOf(rungs.map((l) => l.id), ['rung', 'zoner']), 'the hand wins nine in ten of each rung and the lazy hands lose, but the ones measured short (fighter-sf-short.mjs)');
   const mean = (p) => band[p].reduce((a, b) => a + b, 0) / band[p].length;
   assert.ok(mean('qi-zhong') > mean('qi-da') + 5 && mean('qi-da') > mean('foundation-xiao'), `血 by band: ${['qi-zhong', 'qi-da', 'foundation-xiao'].map((p) => mean(p).toFixed(1))}`);
 });

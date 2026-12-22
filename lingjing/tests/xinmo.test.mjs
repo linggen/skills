@@ -5,7 +5,6 @@
 // wall of blocks and an idle hand go down. tests/series.test.mjs holds how they are graded and dealt.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { shortOf } from './fighter-sf-short.mjs';
 import { loadContent } from '../scripts/content.mjs';
 import { newState } from '../scripts/state.mjs';
 import { look, playTo, task, win } from '../scripts/rules.mjs';
@@ -46,16 +45,15 @@ test('the mirror: 小满\'s own sheet washed dark, his clips for every move she 
   assert.equal(look_.sheet, L.me.look.sheet, 'his own frames');
   assert.equal(look_.tint.length, 4);
   const sheet = JSON.parse(fs.readFileSync(new URL(`../worlds/jiuding/${look_.sheet}.json`, import.meta.url), 'utf8'));
-  for (const k of ['poke', 'thrust', 'ice', 'jianqi', 'feijian', 'edge', 'glow', 'hold', 'strike', 'slip', 'block']) assert.ok(sheet.clips[look_.clips[k] ?? k], `${k} → a clip he has`);
+  for (const k of ['poke', 'thrust', 'ice', 'feijian', 'edge', 'glow', 'hold', 'strike', 'slip', 'block']) assert.ok(sheet.clips[look_.clips[k] ?? k], `${k} → a clip he has`);
   const R = L.foe.rules;
   assert.equal(R.moves.ice.kind, 'palmfire', 'his 掌心火 for her ice');
-  assert.equal(R.moves.jianqi.wave, true, 'his 绝\'s fire for her 剑气');
   assert.ok(R.ai.feijian > 0, 'his 飞剑');
   assert.deepEqual([R.ai.edge, R.ai.palmOn], [false, false], 'none of 秦雁\'s tricks');
   assert.equal(L.stage.win, 'yield');
 });
 
-test('the shadow casts what he casts: the 掌心火 flies, the 飞剑 comes down, the 绝 runs along the boards', () => {
+test('the shadow casts what he casts: the 掌心火 flies, the 飞剑 comes down', () => {
   let s = F.newGame('mirror', 1, { levels: [L] });
   const kinds = new Set();
   // he stands off at range and never falls (a dummy): the shadow's ranged moves come
@@ -66,7 +64,30 @@ test('the shadow casts what he casts: the 掌心火 flies, the 飞剑 comes down
     if (s.foe.qi < 100) s.foe.qi += 0.2;
     if (Math.abs(s.foe.x - s.me.x) < 200 && !s.foe.act) s.me.x = s.foe.x > 550 ? s.foe.x - 360 : s.foe.x + 360;
   }
-  for (const k of ['palmfire', 'feijian', 'wave']) assert.ok(kinds.has(k), k);
+  for (const k of ['palmfire', 'feijian']) assert.ok(kinds.has(k), k);
+});
+
+/* No 绝 of his (2026-12-21, Hanli: 「绝「两样」 这个就不太好」 · 「不要加超必杀」): 小满 has none, and the shadow mirrors him — no
+   「两样 · 影」 move, line or clip on any of the seven, her mind never reaches for one (`ai.qi` 0), and played out no shadow makes
+   it: no 剑气 (core's own default move would stand in for a missing one), no cut-in, no wave along the boards. */
+test('心魔 has no 绝: no 「两样」 on any shadow, and none is ever played', () => {
+  for (const l of row.levels) {
+    assert.equal(l.foe.rules.moves.jianqi, undefined, `${l.id}: no 「两样 · 影」 move`);
+    assert.equal(l.foe.rules.ai.qi, 0, `${l.id}: her mind never reaches for a 绝`);
+    assert.equal(l.lines.jianqi, undefined, `${l.id}: no 「两样」 line`);
+    assert.equal(l.foe.look.clips?.jianqi, undefined, `${l.id}: no clip for it`);
+    assert.doesNotMatch(JSON.stringify([l.how, l.lines, l.ready ?? null]), /两样|绝|super/i, `${l.id}: no word of it`);
+  }
+  for (const l of row.levels) for (let i = 1; i <= 6; i += 1) {
+    let s = F.newGame(`no-jue-${i}`, 1, { levels: [l] });
+    for (let t = 0; t < 40000 && s.live; t += 10) {
+      s = F.tick(s, 10);
+      s.me.hp = 100; s.me.down = 0; s.foe.qi = 300; // he stands and never falls; her stocks always full — a 绝 had every chance
+      assert.notEqual(s.foe.act?.k, 'jianqi', `${l.id}: a 剑气 at ${t} ms`);
+      assert.equal(s.cutin, null, `${l.id}: a cut-in at ${t} ms`);
+      assert.ok(!s.shots.some((x) => x.who === 'foe' && x.kind === 'wave'), `${l.id}: a wave along the boards`);
+    }
+  }
 });
 
 test('the ladder: each shadow is the mirror but for his mind (`foe.rules.ai`), and each next one plays as many arts or more and answers sooner', () => {
@@ -103,9 +124,7 @@ test('the ladder is felt: a human-like hand keeps strictly less 血 each layer u
     return sum / 60;
   };
   const blood = row.levels.map(kept);
-  const short = [];
-  blood.forEach((b, k) => { if (k && !(b <= blood[k - 1] - RISE)) short.push(`${row.levels[k].id}:layer`); });
-  assert.deepEqual(short, shortOf(row.levels.map((l) => l.id), ['layer']), `kept ${blood.map((b) => b.toFixed(1))}: each layer ${RISE} harder than the one below, but the ones measured short (fighter-sf-short.mjs)`);
+  blood.forEach((b, k) => { if (k) assert.ok(b <= blood[k - 1] - RISE, `${row.levels[k].id} kept ${b}, ${row.levels[k - 1].id} ${blood[k - 1]}: not ${RISE} harder than the layer below`); });
   assert.ok(blood[0] - blood.at(-1) >= 30, `一重 ${blood[0]} → 七重 ${blood.at(-1)}: the climb is not felt`);
   for (const id of ['xinmo-1', 'xinmo-2']) assert.ok(!artsOf(row.levels.find((l) => l.id === id)).includes('ice'), `${id}: 掌心火 before 古六's 火弹`);
 });
@@ -130,14 +149,12 @@ test('the 游戏厅: the row\'s chips play its own shadows (games/fighter.js pic
 test('the bout, every shadow: a human-like hand and a 320 ms one win within three tries (as tests/fighter-reach.test.mjs asks of every 格斗 level); a masher, a wall of blocks and an idle hand go down', () => {
   const mash = (x) => (x.end ? null : { g: (x.t / 150 | 0) % 2 ? 'light' : 'heavy' });
   const wall = (x) => (x.in.block ? null : { g: 'block', on: true });
-  const short = [];
   for (const lv of row.levels) {
     const d = { levels: [lv] };
-    if (!playModule(F, bot, { tries: 3, deal: d, limit: 180000 }).won) short.push(`${lv.id}:xinmo`);
-    if (!playModule(F, bot, { tries: 3, deal: d, limit: 180000, reaction: 320 }).won) short.push(`${lv.id}:xinmo320`);
+    assert.ok(playModule(F, bot, { tries: 3, deal: d, limit: 180000 }).won, `${lv.id}: a human-like hand`);
+    assert.ok(playModule(F, bot, { tries: 3, deal: d, limit: 180000, reaction: 320 }).won, `${lv.id}: a 320 ms hand`);
     for (const [name, b] of [['mash', mash], ['wall', wall], ['idle', () => null]]) assert.ok(!playModule(F, b, { tries: 3, deal: d, limit: 180000 }).won, `${lv.id}: ${name} won`);
   }
-  assert.deepEqual(short, shortOf(row.levels.map((l) => l.id), ['xinmo', 'xinmo320']), 'all won but the ones measured short (fighter-sf-short.mjs)');
 });
 
 test('a 心魔 room in a run hosts the bout: Look deals the level, a win hands in by its stars', () => {

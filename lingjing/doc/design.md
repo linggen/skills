@@ -342,8 +342,9 @@ root the book names (`foe.root`: 祁长松 土行). 法术试炼's beasts take t
 the foes' shot pictures, a drawn wall, text calls. Step 3 【已建 2026-12-11】: the bot plays them (随风 in the window, 入隙 on her
 隙, 相克 against her shots); 心魔六重 learns 随风 and 七重 入隙 (core.js v9 `ai.suifeng` · `ai.ruxi`: hers as his — her step in
 called, his blow led aside, he staggers; his committed blow shows a 隙 on him, her blade × 2), each 重 strictly harder for the
-human-like hand (60 seeds: 79 · 71 · 65 · 60 · 56 · 50 · 35 血, tests/xinmo.test.mjs). 接镜 counts only 马小宝's beams
-(`outlast.of`) and he holds the mirror through a blow (`steady`): a forward flick and the 符 and 火 mashers lose there.
+human-like hand (60 seeds: 79 · 71 · 65 · 60 · 56 · 50 · 35 血, tests/xinmo.test.mjs). 接镜 counted only 马小宝's beams
+(`outlast.of`) until 2026-12-21, when it became a fight won by knocking him down (games.md § 格斗, "Every bout is a fight");
+he holds the mirror through a blow (`steady`): a forward flick and the 火 masher lose there.
 
 **格斗's branch ladder** 【已建 2026-12-11】 (review § 4.4; Hanli: 「越往后, 花样越多, 难度越高」 · 「确保玩家筑基中, 不至于抽到
 练气初的游戏」): outside the book's own fights a bout is one rung of a ladder dealt by his realm by the one series dealer (rules/

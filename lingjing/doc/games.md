@@ -320,9 +320,24 @@ the table tool is the job's (`~/.cache/linggen-tasks/lingjing-stage2/rest-table.
   guard's stagger; his 气 stocks stay for it alone), throw breaks, and the book's quiet arts — 随风 · 禹步 · 入隙 (古七), 轻身 (古八, W
   again in the air: the one control that still arrives with the book), the eyes (古九).
 - **Gone**: his 飞剑 · 符文 · the 五法 (冰锥 · 金刃 · 土墙) · 进退 · the 绝 「两样」 with 爆气 and 绝境, and the 技 · 法 · 符 · 剑 keys
-  and buttons. The foes keep every move of theirs (the 心魔's shadow 「两样」 too). Old levels naming the removed moves still load.
-  北风 (腊八's first bout) now makes its smoke of his 掌心火 meeting hers. tests/fighter-arts.test.mjs is the lock; the bouts the
-  weaker hand left short of a band test are listed, measured, in tests/fighter-sf-short.mjs (a retune is Hanli's call).
+  and buttons. The foes keep every move of theirs — but the 心魔, who mirrors him, has no 绝 either: no 「两样 · 影」, `ai.qi` 0
+  (tests/xinmo.test.mjs). Old levels naming the removed moves still load. 北风 (腊八's first bout) now makes its smoke of his
+  掌心火 meeting hers. tests/fighter-arts.test.mjs is the lock.
+- **The foes retuned to the weaker hand (2026-12-21)**: the bouts it made harder were eased on the foe's side only — her
+  稳 (`bal`), a slower mind (`think`), fewer punishes; the 心魔 by `ai` alone (fewer guards, punishes, heavy hands and grabs,
+  more slips) plus one shared change on all seven (稳 90, 重拳 5, 拳 2) — until each story bout is within 5 points of its old
+  win rate for the 200 ms and the 320 ms hand, and each 切磋 and 心魔 within 15 for the 320 ms hand (bot-1..60). 何七, 卢方,
+  吕焕 and 九层师兄 at the 演武场 roll through or run in on a hand that only stands and throws 掌心火. Every band test asks
+  "all won" again.
+
+**Every bout is a fight (2026-12-21).** Hanli, after 护住围脖: 「刚刚, 打了格斗, 马小包血空了, 还不死」 · 「格斗游戏就是要打的,
+不行就换一个, 或者就正常格斗也可以」. The two bouts won by letting moves go by became normal fights, won by emptying the foe's
+bar: **护住围脖 · 马小宝** (`weibo-ma`, rent-bluff — 小满 fights him off so the 「围脖」 stays on his neck; the last grab still caught
+and held in the won line) and **接镜 · 最后一道** (`jiejing-ma` — he fights 马小宝 down at the stage's edge; the last beam still
+caught on the 自拍镜 and thrown back in the won line). `outlast.of` (a count of chosen moves) is gone from core. In every bout an
+emptied bar wins (tests/fighter-arts.test.mjs); the bouts still won by standing through N moves — 流云 `liuyun`, 复天
+`futian`, 论二 `lun2-qinyan`, 封头 `fengtou`, 邹青松 `zou-chase`, 老井 `laojing-hetan` — and 北风's push (`laba-beifeng`) are
+listed there by name, kept as the book's beats until Hanli says otherwise.
 
 Hanli 10-26: 「你发明的不太行, 用现有的应该都可以」 → 「街霸好做吗? 拳皇之类的」 → 「好, 先做秦雁那一场」 — the first bout, wm-yingjian (`yingjian-hook`); every person fight of the story since (v5, v6 below), 切磋 and
 the 秘境's 心魔.

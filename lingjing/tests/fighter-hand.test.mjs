@@ -5,7 +5,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as F from '../scripts/games/fighter.js';
-import { QI, gapOpen, meGap, meet, outlastCount, rulesOf } from '../scripts/games/fighter/core.js';
+import { QI, gapOpen, meGap, meet, rulesOf } from '../scripts/games/fighter/core.js';
 import { loadContent } from '../scripts/content.mjs';
 import { playModule, playOnce } from '../tools/board-bots.mjs';
 
@@ -159,14 +159,12 @@ test('a hand that only flicks toward her loses every level with 随风', () => {
 });
 
 /* 接镜's old hole (step 3, 2026-12-11): a hand that only flicked toward 马小宝 won 20 of 20 — walked into his mirror, he only
-   poked, and six pokes were the bout's six. Now the bout counts his beams alone (`outlast.of`: 「躲五道，第六道接住」), and the
-   mirror lifted is held through a blow (`steady`): a 符 masher had won 5 by breaking each beam before it was thrown, a 火 masher 9. */
-test('接镜 counts his six beams, never a poke; the lazy hands lose there — a forward flick, a 掌心火 masher', () => {
+   poked, and six pokes were the bout's six. Then the bout counted his beams alone; since 2026-12-21 it is a normal fight, won
+   by knocking him down (Hanli: 「格斗游戏就是要打的」), and the mirror lifted is still held through a blow (`steady`): a 符
+   masher had won 5 by breaking each beam before it was thrown, a 火 masher 9. */
+test('接镜 is won by knocking him down, and the lazy hands lose there — a forward flick, a 掌心火 masher', () => {
   const jj = LEVELS.get('jiejing-ma');
-  assert.deepEqual(jj.outlast.of, ['ice'], 'the beams alone');
-  let s = F.newGame('of', 1, { levels: [jj] });
-  s.foe.moves = 9;
-  assert.equal(outlastCount(s), 0, 'nine pokes are no beam');
+  assert.deepEqual([jj.outlast, jj.stage.win], [undefined, 'yield'], 'no count of beams: his footing emptied, he yields');
   const toward = (x) => Math.sign(x.foe.x - x.me.x) || 1;
   const hands = { flick: (x) => (x.end ? null : { g: 'walk', dir: (x.t / 100 | 0) % 2 ? toward(x) : 0 }), 火: (x) => (x.end ? null : FIRE) };
   for (const [name, hand] of Object.entries(hands)) {

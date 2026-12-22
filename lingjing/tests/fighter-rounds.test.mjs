@@ -2,7 +2,6 @@
 // one-thumb pairs (a slide from a key onto its pair). Run: node --test tests/fighter-rounds.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { shortOf } from './fighter-sf-short.mjs';
 import fs from 'node:fs';
 import * as F from '../scripts/games/fighter/core.js';
 import { SLIDE, moveLines } from '../scripts/games/fighter.js';
@@ -32,13 +31,11 @@ test('rounds are a level\'s knob: the sparring row alone has it; no book scene p
 
 test('a human-like bot wins each sparring match and an idle hand loses', () => {
   const levels = REG.games.find((g) => g.id === 'fighter' && g.task === 'qiecuo').levels;
-  const short = [];
   for (const level of levels) {
     const opts = { deal: { levels: [level] }, limit: 240000 };
-    if (!playModule(F, bot, opts).won) short.push(`${level.id}:rounds`);
+    assert.ok(playModule(F, bot, opts).won, level.id);
     assert.equal(playModule(F, () => null, { ...opts, tries: 1 }).won, false, level.id);
   }
-  assert.deepEqual(short, shortOf(levels.map((l) => l.id), ['rounds']), 'all won but the ones measured short (fighter-sf-short.mjs)');
 });
 
 test('best of three: two rounds his is the match; both whole again between rounds, the 气 kept, the call before the hands', () => {

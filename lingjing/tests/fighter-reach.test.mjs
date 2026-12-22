@@ -9,7 +9,6 @@ import * as F from '../scripts/games/fighter.js';
 import { ME, GAP, limbOut, rulesOf } from '../scripts/games/fighter/core.js';
 import { bot } from '../scripts/games/bots/fighter.js';
 import { playModule } from '../tools/board-bots.mjs';
-import { shortOf } from './fighter-sf-short.mjs';
 import { loadContent } from '../scripts/content.mjs';
 
 const content = loadContent();
@@ -37,10 +36,10 @@ test('the numbers: lights short and quick, heavies a 上步 and long — the hea
 test('a 拳 lands from where an unarmed foe stands to strike (何七 at 145, past the old 108); a step further it misses', () => {
   let s = F.act(apart('heqi', 145), { g: 'light' }).state;
   s = run(s, 200);
-  assert.ok(s.foe.bal < 100, 'the 冲拳 landed');
+  assert.ok(s.foe.bal < s.R.foe.bal, 'the 冲拳 landed');
   s = F.act(apart('heqi', ME.light.reach + 12), { g: 'light' }).state;
   s = run(s, 200);
-  assert.equal(s.foe.bal, 100, 'out of reach: a whiff');
+  assert.equal(s.foe.bal, s.R.foe.bal, 'out of reach: a whiff');
 });
 
 test('上步: a heavy thrown walking at her steps in and lands from past its reach; thrown standing it whiffs there', () => {
@@ -49,10 +48,10 @@ test('上步: a heavy thrown walking at her steps in and lands from past its rea
   s = F.act(s, { g: 'walk', dir: 1 }).state;
   s = F.act(s, { g: 'heavy' }).state;
   s = run(s, 330);
-  assert.ok(s.foe.bal < 100, 'the 上步侧踹 landed');
+  assert.ok(s.foe.bal < s.R.foe.bal, 'the 上步侧踹 landed');
   let t = F.act(apart('heqi', d), { g: 'heavy' }).state;
   t = run(t, 330);
-  assert.equal(t.foe.bal, 100, 'in place: short of her');
+  assert.equal(t.foe.bal, t.R.foe.bal, 'in place: short of her');
   // the step never goes through her
   let u = F.act(F.act(apart('heqi', GAP + 4), { g: 'walk', dir: 1 }).state, { g: 'heavy' }).state;
   u = run(u, 330);
@@ -102,13 +101,10 @@ test('her range by default sits just past his longest blow; a level may set its 
 test('every 格斗 level: a human-like hand and a slower one win within three tries; a masher, a wall of blocks and an idle hand lose', () => {
   const mash = (x) => (x.end ? null : { g: (x.t / 150 | 0) % 2 ? 'light' : 'heavy' });
   const wall = (x) => (x.in.block ? null : { g: 'block', on: true });
-  const short = [];
   for (const L of LEVELS) {
     const o = { tries: 3, deal: { levels: [L] }, limit: 180000 };
-    if (!playModule(F, bot, o).won) short.push(`${L.id}:reach`);
-    if (!playModule(F, bot, { ...o, reaction: 320 }).won) short.push(`${L.id}:reach320`);
+    assert.ok(playModule(F, bot, o).won, `${L.id}: a human-like hand`);
+    assert.ok(playModule(F, bot, { ...o, reaction: 320 }).won, `${L.id}: a 320 ms hand`);
     for (const [name, b] of [['mash', mash], ['wall', wall], ['idle', () => null]]) assert.ok(!playModule(F, b, o).won, `${L.id}: ${name} won`);
   }
-  // a human-like hand (reach) and a 320 ms one (reach320) win every level, but the ones measured short (fighter-sf-short.mjs)
-  assert.deepEqual(short, shortOf(LEVELS.map((L) => L.id), ['reach', 'reach320']));
 });

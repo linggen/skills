@@ -52,8 +52,10 @@ test('北风: the hand plays it as the book does — his fire meets hers, she co
     assert.equal(s.end.kind, 'out', `${seed}: by the push`);
     assert.equal(s.stars, 3);
     // the book's seventh cough came of the 土墙 swallowing every fire; his 掌心火 (2026-12-21) meets one in two (its cooldown
-    // against hers) and the ones that reach her push her too — so fewer coughs before the edge, never none
-    assert.ok(s.tally.cough >= 2, `${seed}: ${s.tally.cough} coughs before the edge`);
+    // against hers) and the ones that reach her push her too — so fewer coughs before the edge: 4 · 7 · 4 on these seeds (2 to 6
+    // on bot-1..20). Her fire's cooldown (600–900), its speed, the wind's step back (12–30), the edge and 护体 were tried on her
+    // side: none brought every seed to six — what gets through pushes her to the edge first.
+    assert.ok(s.tally.cough >= 4, `${seed}: ${s.tally.cough} coughs before the edge`);
   }
   // won any other way (her footing emptied): clumsy, never the book's three
   const s0 = F.newGame('x', 1, { levels: [level('laba-beifeng')] });

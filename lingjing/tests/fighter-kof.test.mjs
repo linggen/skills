@@ -46,7 +46,7 @@ test('lows: a blow with ↓ held is low — her standing guard does not stop it,
   s = press(s, { g: 'lkick', crouch: true });
   s = run(s, 160);
   assert.equal(s.me.act?.k, 'clkick');
-  assert.ok(s.foe.bal < 100 && s.foe.stun > s.t, 'standing guard: hit');
+  assert.ok(s.foe.bal < s.R.foe.bal && s.foe.stun > s.t, 'standing guard: hit');
   let l = guardOf(apart(130), true);
   l = run(press(l, { g: 'lkick', crouch: true }), 160);
   assert.equal(l.foe.stun <= l.t, true, 'low guard: stood off');
@@ -67,11 +67,11 @@ test('high: his jump-in blow beats her low guard, her standing guard stops it', 
   const jumpIn = (low) => {
     let s = guardOf(apart(170), low);
     s = press(s, { g: 'walk', dir: 1 }); s = press(s, { g: 'jump' }); s = run(s, 260); s = press(s, { g: 'heavy' });
-    for (let i = 0; i < 60 && s.foe.bal === 100 && s.foe.stun <= s.t; i += 1) s = run(s, 10);
+    for (let i = 0; i < 60 && s.foe.bal === s.R.foe.bal && s.foe.stun <= s.t; i += 1) s = run(s, 10);
     return s;
   };
   const lo = jumpIn(true), hi = jumpIn(false);
-  assert.ok(lo.foe.stun > lo.t && lo.foe.bal < 100, 'low guard: hit from above');
+  assert.ok(lo.foe.stun > lo.t && lo.foe.bal < lo.R.foe.bal, 'low guard: hit from above');
   assert.ok(hi.foe.stun <= hi.t, 'standing guard: stood off');
 });
 
@@ -102,7 +102,7 @@ test('throws: ← or → with 重 close — no guard stops it, she is down; past
   let s = guardOf(apart(80), false); s.R.foe.ai.tech = 0;
   s = run(press(s, { g: 'heavy', dir: 1 }), 80);
   assert.ok(s.snd.throw >= 1, 'thrown through her guard');
-  assert.ok(s.foe.down > s.t && s.foe.bal < 100);
+  assert.ok(s.foe.down > s.t && s.foe.bal < s.R.foe.bal);
   let f = apart(ME.throw.reach + 40);
   f = press(f, { g: 'heavy', dir: 1 });
   assert.ok(f.me.act?.k === 'heavy' || f.buf.some((b) => b.k === 'heavy'));
@@ -169,7 +169,7 @@ test('a counter: a blow into the last beat of her wind-up lands heavier than the
     let s = apart(130);
     if (winding) s.foe.act = { k: 'thrust', at: s.t, m: { startup: 150, active: 120, recover: 400 }, hit: false }; // his 拳 lands in her wind-up's last beat
     s = run(press(s, { g: 'light' }), 120);
-    return 100 - s.foe.bal;
+    return s.R.foe.bal - s.foe.bal;
   };
   assert.ok(into(true) > into(false), `${into(true)} vs ${into(false)}`);
 });
@@ -179,7 +179,7 @@ test('a special stood off still chips her (KOF\'s); a 拳 stood off barely', () 
   a = run(press(a, { g: 'light', motion: ['d', 'df', 'f'] }), 900); // ↓↘→ + 拳: the 掌心火
   let b = guardOf(apart(130), false);
   b = run(press(b, { g: 'light' }), 200);
-  assert.ok(100 - a.foe.bal > (100 - b.foe.bal) * 3, `${100 - a.foe.bal} vs ${100 - b.foe.bal}`);
+  assert.ok(a.R.foe.bal - a.foe.bal > (b.R.foe.bal - b.foe.bal) * 3, `${a.R.foe.bal - a.foe.bal} vs ${b.R.foe.bal - b.foe.bal}`);
 });
 
 // 爆气 and the 绝 (◀ + 技, 绝境) are gone (2026-12-21, classic Street Fighter: 「不要加超必杀」) — tests/fighter-arts.test.mjs locks it.

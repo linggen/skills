@@ -49,7 +49,7 @@
 // A bout to stand through (`outlast: { moves: N }`, 2026-10-28: 秦雁 on the cliff — 「这回的台子是整座崖，没有台边」): won
 // when she has made N moves and he is still up (`end.kind` 'outlast'; her point comes to rest, the book's 「她的剑尖便停在了
 // 他心口上」). Graded by what is left of him: `clean` from OUTLAST_CLEAN of his 血, else `clumsy`; stars 3 · 2 · 1 at
-// OUTLAST_STARS. A stage with no slick (`stage.oil: false`) has no edge to leave by: she never goes off it.
+// OUTLAST_STARS. Her 稳 emptied first wins it early (a KO). A stage with no slick (`stage.oil: false`) has no edge to leave by: she never goes off it.
 //
 // v7, KOF '97 brought in (Hanli 11-01: 「好多了. 都改一下吧, 尽量接近拳皇97」; doc/games.md § 格斗 v7):
 //   feet    a double tap toward her runs (`ME.run`) while the way is held, and stops when it is let go; away, the
@@ -914,7 +914,7 @@ function startFoe(s, k, quick = 1) {
   foe.act = { k, at: s.t, m: { startup: Math.round((m.startup ?? 0) * quick), active: m.active ?? 0, recover: m.recover ?? m.hold ?? 0 }, hit: false, shot: 0 };
   foe.vx = 0;
   foe.run = 0;
-  if (k !== 'block' && k !== 'sui') { foe.moves += 1; bump(s, 'swing'); foe.streak = 0; if (s.level?.outlast?.of?.includes(k)) foe.counted = (foe.counted ?? 0) + 1; }
+  if (k !== 'block' && k !== 'sui') { foe.moves += 1; bump(s, 'swing'); foe.streak = 0; }
   if (['sweep', 'aa', 'throw', 'fu', 'lei', 'wall'].includes(k)) tally(s, k);
   if (k === 'sui') { foe.act.m = { startup: 0, active: m.window, recover: 60 }; fx(s, 'suifeng', foe.x, 220, { who: 'foe', tell: true }); }
   if (k !== 'jianqi' && s.level?.lines?.[`foe_${k}`]) say(s, `foe_${k}`); // a level's tell for a move (马小宝's blotches flush before the beam)
@@ -1821,9 +1821,10 @@ function step(s) {
   if (s.cue && s.t - s.cue.at > 900) s.cue = null;
 }
 
-/** Her moves an outlast bout counts (`outlast.of`: only those — 接镜's six beams, 「躲五道，第六道接住」; a poke at a man walking
-    into her mirror is no beam), else all she has made. The count on the screen reads the same (draw.js). */
-export const outlastCount = (s) => (s.level?.outlast?.of ? s.foe.counted ?? 0 : s.foe.moves);
+/** Her moves an outlast bout counts: all she has made. (A count of chosen moves alone — 接镜's beams, 护住围脖's grabs — went
+    2026-12-21 with those dodge-only goals: Hanli 「格斗游戏就是要打的」; tests/fighter-arts.test.mjs locks that an emptied bar wins
+    every bout and names the bouts still won by standing through.) */
+export const outlastCount = (s) => s.foe.moves;
 
 /** The bout in time: `ms` of it, in steps of STEP_MS (what is left over carries). */
 export function tick(state, ms) {
