@@ -10,7 +10,8 @@ import { loadContent } from '../scripts/content.mjs';
 import { newState } from '../scripts/state.mjs';
 import { resolve } from '../scripts/rules.mjs';
 import { playOf, tellOf } from '../scripts/rules/tell.mjs';
-import { ART, BEATS, MARKS, SHOTS, SIZES, TEMPO, TITLE, stillSvg } from '../scripts/setpieces/zhuigu.js';
+import { ART, BEATS, MARKS, SIZES, TALL, TEMPO, TITLE, WIDE, shotsOf, stillSvg } from '../scripts/setpieces/zhuigu.js';
+import { frameOf } from '../scripts/setpieces/painted.js';
 import { TO_VALLEY, walk } from './prologue.mjs';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -45,15 +46,34 @@ test('painted, not drawn: three paintings on disk, the camera inside each, no sh
   for (const p of Object.values(ART)) assert.ok(fs.existsSync(path.join(ROOT, 'worlds/jiuding', p)), `${p} is on disk`);
   for (const b of BEATS) {
     assert.ok(ART[b.art] && SIZES[b.art], b.id);
-    for (const v of SHOTS[b.id]) assert.ok(v.s >= 1 && v.s <= 3 && v.fx > 0 && v.fx < 1 && v.fy > 0 && v.fy < 1, `${b.id}: inside the painting`);
+    for (const v of [...WIDE[b.id], ...TALL[b.id]]) assert.ok(v.s >= 1 && v.s <= 3 && v.fx > 0 && v.fx < 1 && v.fy > 0 && v.fy < 1, `${b.id}: inside the painting`);
   }
-  assert.ok(SHOTS.gun[1].fy > SHOTS.gun[0].fy + 0.4, 'the camera falls with him down the cliff');
   for (const [u, v] of Object.values(MARKS)) assert.ok(u > 0 && u < 1 && v > 0 && v < 1);
   assert.doesNotMatch(piece, /\.(ellipse|circle|moveTo|lineTo|bezierCurveTo|quadraticCurveTo|poly|roundRect)\(/, 'no strokes or shapes drawn in code');
   assert.doesNotMatch(piece, /\bgsap\.(to|from|fromTo|timeline|delayedCall)\(/, 'its tweens go through the bag');
   assert.match(piece, /destroy\(\) \{\s*bag\.killAll\(\);/);
   const svg = stillSvg('tai', { W: 1000, H: 562 });
   assert.ok(svg.startsWith('<svg class="spstill"') && svg.includes(ART.tai) && !svg.includes('<text'));
+});
+
+// Hanli 12-21 (build 78, a phone): 「跌落峡谷, 小满的人物画不对」 — and the tall frame had cropped him out, rock and rain.
+// Where a mark lands in a frame W × H when the camera is at `view` (0–1 of the frame).
+const seen = (view, [u, v], W, H) => { const f = frameOf(view, 1536, 1024, W, H); return [(u * 1536 * f.s + f.x) / W, (v * 1024 * f.s + f.y) / H]; };
+const inside = ([x, y], top = 0.06, foot = 0.68) => x > 0.1 && x < 0.9 && y > top && y < foot; // the words lie under `foot`
+const FRAMES = { phone: [1000, 1850], 'tall phone': [1000, 2165], mac: [1000, 625], 'mac window': [1000, 780] };
+
+test('the boy is in the frame and above the words on a phone and a desk: the yank, the fall, the moss', () => {
+  for (const [name, [W, H]] of Object.entries(FRAMES)) {
+    const S = shotsOf(W, H);
+    assert.equal(S, H > W ? TALL : WIDE, name);
+    assert.ok(inside(seen(S.ya[0], MARKS.father, W, H), 0.06, 0.9), `${name}: 爹 at the rock as the yank lands`);
+    assert.ok(inside(seen(S.ya[1], MARKS.boy, W, H)), `${name}: the boy out over the void`);
+    for (const v of S.gun) assert.ok(inside(seen(v, MARKS.falling, W, H), 0.06, 0.94), `${name}: the boy all down the fall`);
+    assert.ok(inside(seen(S.gun[1], MARKS.falling, W, H)), `${name}: the boy as the fall ends`);
+    assert.ok(inside(seen(S.tai[1], MARKS.moss, W, H)), `${name}: the boy in the moss`);
+    const [a, b] = S.gun.map((v) => frameOf(v, 1536, 1024, W, H));
+    assert.ok(b.y / b.s < a.y / a.s - 1024 * 0.2, `${name}: the camera falls with him down the cliff`);
+  }
 });
 
 test('00-fall marks the fall\'s paragraph, zh and en, the book\'s two paragraphs of the fall as one box; no board stands there', () => {

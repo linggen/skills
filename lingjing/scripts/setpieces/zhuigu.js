@@ -14,6 +14,9 @@
 // Painted, never drawn (his, 2026-09-30: paint first, then animate): three 水墨 paintings, the story stage's own style
 // (art/setpiece/zhuigu-ya, -gun, -tai; local FLUX, tools/paint-zhuigu.py). Code only moves the camera over them, soaks
 // one into the next (painted.js), shakes the frame on the yank and the fall, and lays the grain. The rain is painted.
+// Hanli 2026-12-21 (build 78, a phone: 「跌落峡谷, 小满的人物画不对 … 要和人物志一致」): the figures repainted as the 人物志 draws
+// them (art/people/xiaoman.webp, baba.webp: the boy's topknot, patched grey 短褐 and rope belt; 爹 grey-haired with the bow), and
+// the camera asks the frame's shape (`shotsOf`): on a tall phone it holds on the figures, never the empty rock between them.
 import { tweenBag } from './bag.js';
 import { paintedStage, shotOn, stillOf } from './painted.js';
 
@@ -32,27 +35,38 @@ export const BEATS = [
 ];
 
 export const TITLE = { zh: '暴雨坠谷', en: 'Over the Edge in the Storm' };
-/// The paintings (local FLUX.2 klein, 2026-10-22; art/CREDITS.md, tools/paint-zhuigu.py), 1536×1024 each.
+/// The paintings (local FLUX.2 klein, 2026-10-22, the figures repainted 2026-12-21; art/CREDITS.md, tools/paint-zhuigu.py), 1536×1024 each.
 export const ART = { ya: 'art/setpiece/zhuigu-ya.webp', gun: 'art/setpiece/zhuigu-gun.webp', tai: 'art/setpiece/zhuigu-tai.webp' };
 export const SIZES = { ya: [1536, 1024], gun: [1536, 1024], tai: [1536, 1024] };
 
-/// Where things are in the paintings (0–1 of each), measured on the files; the test holds them in range.
+/// Where things are in the paintings (0–1 of each), measured on the files (2026-12-21, the repaint); the test holds them in range.
 export const MARKS = {
-  father: [0.22, 0.75], // ya: 爹 crouched against the rock wall, the pack and bow on his back
-  boy: [0.79, 0.59], // ya: the boy flung out over the misty void, arms wide
+  father: [0.28, 0.44], // ya: 爹 at the rock wall, turned to reach for the boy, the bow on his back
+  boy: [0.77, 0.47], // ya: the boy flung out over the misty void, shouting, reaching back for him
   top: [0.55, 0.08], // gun: the rock face where the fall starts (it runs off the top)
-  falling: [0.49, 0.54], // gun: the boy, in the middle third
+  falling: [0.485, 0.5], // gun: the boy tumbling upside down, an arm over his head, in the middle third
   foot: [0.3, 0.92], // gun: the cliff base going into the white mist
   vine: [0.535, 0.44], // tai: the vine's end, hanging from above
-  moss: [0.55, 0.73], // tai: the boy half sunk in the moss
+  moss: [0.36, 0.62], // tai: the boy fallen on his side in the moss — his head and chest (his legs run on to ≈ 0.8)
 };
 
 /// The camera, beat by beat: [from, to] of {s: zoom over the cover fit, fx/fy: the point held at the frame's centre}.
-export const SHOTS = {
+/// Wide (a desk): the painting's breadth — 爹 and the boy both in the yank, then out after the boy.
+export const WIDE = {
   ya: [{ s: 1.2, fx: (MARKS.father[0] + MARKS.boy[0]) / 2, fy: 0.62 }, { s: 1.5, fx: MARKS.boy[0] - 0.06, fy: MARKS.boy[1] }],
-  gun: [{ s: 1.7, fx: MARKS.falling[0], fy: MARKS.top[1] + 0.04 }, { s: 1.7, fx: (MARKS.falling[0] + MARKS.foot[0]) / 2, fy: MARKS.foot[1] - 0.04 }],
-  tai: [{ s: 1.6, fx: MARKS.vine[0], fy: MARKS.vine[1] }, { s: 1.3, fx: MARKS.moss[0] + 0.04, fy: MARKS.moss[1] - 0.06 }],
+  gun: [{ s: 1.4, fx: MARKS.falling[0], fy: MARKS.top[1] + 0.1 }, { s: 1.4, fx: (MARKS.falling[0] + MARKS.foot[0]) / 2, fy: MARKS.foot[1] - 0.1 }],
+  tai: [{ s: 1.6, fx: MARKS.vine[0], fy: MARKS.vine[1] }, { s: 1.3, fx: MARKS.moss[0] + 0.14, fy: MARKS.moss[1] - 0.04 }],
 };
+/// Tall (a phone, H > W — Hanli 12-21, the boy cropped out on build 78): the cover fit shows only a third of the
+/// painting's width, so the camera holds on the figures — 爹 at the rock, then across to the boy over the void; the boy
+/// all down the fall; the vine, then down onto him in the moss — and keeps him above the words at the frame's foot.
+export const TALL = {
+  ya: [{ s: 1.15, fx: MARKS.father[0] + 0.03, fy: MARKS.father[1] }, { s: 1.3, fx: MARKS.boy[0], fy: MARKS.boy[1] + 0.06 }],
+  gun: [{ s: 1.05, fx: MARKS.falling[0], fy: MARKS.top[1] + 0.04 }, { s: 1.6, fx: MARKS.falling[0], fy: MARKS.falling[1] + 0.12 }],
+  tai: [{ s: 1.3, fx: MARKS.vine[0], fy: MARKS.vine[1] }, { s: 1.2, fx: MARKS.moss[0], fy: MARKS.moss[1] + 0.06 }],
+};
+/// The shots for a frame W × H: one place decides wide or tall (build and stillSvg both ask it).
+export const shotsOf = (W, H) => (H > W ? TALL : WIDE);
 /// Where each painting soaks in from (0–1 of the frame): the storm from the edge, the fall from the top, the foot from below.
 const SOAK_FROM = { ya: [0.55, 0.45], gun: [0.5, 0.05], tai: [0.5, 0.95] };
 /// The jolts: the yank (ya, at `at` s), the fall's tumbling (gun, all through), the snap (tai) — a share of the
@@ -68,6 +82,7 @@ const knock = (tl, view, at, d, k = 1) => tl.to(view, { keyframes: [{ dx: d * k,
 
 export function build({ PIXI, gsap, app, root, W, H, art, lang = 'zh' }) {
   const bag = tweenBag(gsap);
+  const SHOTS = shotsOf(W, H);
   const stage = paintedStage({ PIXI, app, root, W, H, art });
   const L = {};
   for (const b of BEATS) L[b.id] = stage.layer(b.art, { ...SHOTS[b.id][0], dx: 0 }, { from: SOAK_FROM[b.id] });
@@ -103,5 +118,5 @@ export function build({ PIXI, gsap, app, root, W, H, art, lang = 'zh' }) {
 /* ── No WebGL: the painting of each beat, still, where its camera ends ── */
 export function stillSvg(id, { W = 1000, H = 1000, arts = {} } = {}) {
   const b = BEATS.find((x) => x.id === id) ?? BEATS.at(-1);
-  return stillOf(arts[b.art] ?? ART[b.art], SHOTS[b.id][1], { W, H, size: SIZES[b.art] });
+  return stillOf(arts[b.art] ?? ART[b.art], shotsOf(W, H)[b.id][1], { W, H, size: SIZES[b.art] });
 }

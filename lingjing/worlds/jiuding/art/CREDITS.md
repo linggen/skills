@@ -408,6 +408,13 @@ picture model (FLUX.2 klein 4B, mflux) with `tools/paint-zhuigu.py` (paint-yaowa
 `places/heisong-cliff.webp` (ya, gun) and `places/yingu.webp` (tai) as the style references: ya seed 1 of 1–3, gun seed 5 of
 1–7, tai seed 3 of 1–3 (`KEPT`, with what was wrong with the rest). Every picture looked at; no seal, no writing. No outside
 source.
+The figures repainted 2026-12-21 (Hanli: 「跌落峡谷, 小满的人物画不对 … 要和人物志一致」 — the boy had a cream jacket and a
+ponytail): each 10-22 painting kept, its figures rubbed out and painted anew by the same local FLUX.2 klein (edit) with
+`tools/paint-zhuigu.py`, the old painting and the house's own 人物志 portraits `people/xiaoman.webp` (all three) and
+`people/baba.webp` (ya) as the references — the boy in his topknot, patched grey 短褐, rope belt, leg wraps and straw sandals,
+no bow (the book has 爹 carry it); 爹 grey-haired with his beard, patched robe, bandaged knee and the bow on his back. ya seed 4
+of 1–4, gun seed 2 of 1–3, tai seed 5 of 1–6 (`KEPT`, with what was wrong with the rest). Every picture looked at beside the
+portraits; no seal, no writing. No outside source.
 
 `items/mijing-ling.webp` — 秘境令, the key of 秘境探险 (2026-10-28): painted by the local picture model (FLUX.2 klein 4B,
 mflux) as an edit pass from the house's `items/fox-token.webp` (the ink-wash style and paper): seed 2 of 1–3 (seed 3 drew a
