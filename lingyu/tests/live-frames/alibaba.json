@@ -1036,6 +1036,97 @@
     ["end"],
     ["lines", ["ling: Bread…", "ling: Bread needs flour and water."]]
    ]
+  },
+  {
+   "name": "a card she asks aloud (needs their yes on the screen) and 可以 said over the end of her question: it may be their answer, so it is a turn and is answered; once the card is closed, the same word over her is only listening again",
+   "steps": [
+    ["card", "card-a", "needs their yes: delete two songs (card-a)"],
+    ["at", 1000],
+    ["sent", ["card card-a", "response.create"]],
+    ["reply", "ask", "May I delete the two songs? You can say no, and I will keep them both.", 6, 1000],
+    ["at", 4000],
+    ["starts", 100],
+    ["taken", "ask"],
+    ["reply", "answer", "Done: both are gone.", 2, 5000],
+    ["caption", "可以。"],
+    ["sent", ["told after ask"]],
+    ["plays", 5000, 5000, 5016],
+    ["card_closed", "card-a"],
+    ["at", 3000],
+    ["sent", []],
+    ["reply", "hers", "Bread needs flour and water. Then it needs salt and yeast. Then it rests. Then it is baked in a hot oven. Then it cools down.", 12, 1000],
+    ["at", 5050],
+    ["starts", 9000],
+    ["taken", "hers"],
+    ["reply", "stray", "Good. What else?", 2, 5000],
+    ["caption", "可以。"],
+    ["sent", ["response.cancel", "delete stray"]],
+    ["plays", 1042, 1050, 1116]
+   ]
+  },
+  {
+   "name": "a card told to her, and they speak before her reply to it begins: she answers them, and the card is asked once she is done",
+   "steps": [
+    ["card", "card-a", "needs their yes: delete two songs (card-a)"],
+    ["at", 1000],
+    ["sent", ["card card-a", "response.create"]],
+    ["starts", 100],
+    ["taken", null],
+    ["reply", "answer", "Good morning to you.", 1, 5000],
+    ["caption", "Good morning."],
+    ["sent", []],
+    ["at", 4000],
+    ["sent", ["card card-a", "response.create"]]
+   ]
+  },
+  {
+   "name": "a card told to her and no reply comes: she is asked once more, then left in peace; when she speaks again the card is asked again",
+   "steps": [
+    ["card", "card-a", "needs their yes: delete two songs (card-a)"],
+    ["at", 1000],
+    ["sent", ["card card-a", "response.create"]],
+    ["at", 30000],
+    ["sent", ["response.create"]],
+    ["starts", 100],
+    ["taken", null],
+    ["reply", "answer", "Good morning to you.", 1, 5000],
+    ["caption", "Good morning."],
+    ["sent", []],
+    ["at", 4000],
+    ["sent", ["card card-a", "response.create"]]
+   ]
+  },
+  {
+   "name": "her line goes on after a tool of hers: what she says next is a new sentence, with a space between",
+   "steps": [
+    ["begins", "hers", "Look at the board."],
+    ["sound", 2, 1000],
+    ["calls", "c1", "write_board", {"kind": "pattern", "text": "enjoy + -ing"}],
+    ["done"],
+    ["sent", ["answer c1", "response.create"]],
+    ["begins", "part", "Now you try."],
+    ["sound", 2, 5000],
+    ["done"],
+    ["at", 5000],
+    ["end"],
+    ["lines", ["ling: Look at the board. Now you try."]]
+   ]
+  },
+  {
+   "name": "the same in Chinese: no space",
+   "steps": [
+    ["begins", "hers", "看黑板。"],
+    ["sound", 2, 1000],
+    ["calls", "c1", "write_board", {"kind": "pattern", "text": "enjoy + -ing"}],
+    ["done"],
+    ["sent", ["answer c1", "response.create"]],
+    ["begins", "part", "你来试试。"],
+    ["sound", 2, 5000],
+    ["done"],
+    ["at", 5000],
+    ["end"],
+    ["lines", ["ling: 看黑板。你来试试。"]]
+   ]
   }
  ]
 }

@@ -426,7 +426,7 @@ export function isListening(text) {
 }
 // WHILE A QUESTION ON THEIR SCREEN WAS ASKED ALOUD and is still open, no word is only listening: "yes", "可以", "好", "对", "okay" may be
 // their answer to it, which she answers for them (the engine's text_side answer; design-one-agent-many-models § 11.1). So the turn is
-// answered. isListening itself stays as it is: the phone, which has no text side, holds the same rule (live_wire.dart).
+// answered. isListening itself stays as it is. The phone's copy of this rule: live_talk.dart `_verdictOf`; both run alibaba.json `held`.
 export const onlyListening = (text, cardAsked) => !cardAsked && isListening(text);
 
 // ---- they speak over her ----------------------------------------------------------------------------------------
