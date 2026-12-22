@@ -12,10 +12,12 @@ spacing and punctuation.
     near(a, b)   same artist, titles one slip apart — worth asking about
     pick(tracks, want)  the one song a person named, or the few it could be
 
-Every door that takes a song by name asks pick: PlayInApp (mac-play.mjs, over
-`cjk_fold.py pick`) and GetKaraoke (fetch.py). The phone's own copy of the rule
+A tool that takes a song by the name a person said asks pick: PlayInApp
+(mac-play.mjs, over `cjk_fold.py pick`) and GetKaraoke (fetch.py). The page's
+`play` (set-panel.js) does not: it answers the model nothing, so it cannot ask
+which song, and takes ListLibrary's own names. The phone's own copy of the rule
 is linggen-mobile lib/services/dj/dj_match.dart; tests/song-name-cases.json is
-run by both. Doors that take a ListLibrary `file` go by it exactly (store.js).
+run by both. Tools that take a ListLibrary `file` go by it exactly (store.js).
 
 Pure: no network. tests/test_cjk_fold.py pins it.
 """
