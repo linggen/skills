@@ -130,8 +130,9 @@ const PREVIEW = (() => {
   } catch { return { day: null, weather: null, season: null, hour: null, wind: null }; }
 })();
 
-// Tools that change the state: the scene re-reads Look once they have run.
-const WRITERS = new Set(['Divine', 'Resolve', 'Practice', 'Lang', 'Summarize', 'Move', 'Trade', 'Tame', 'Make', 'Enter', 'Leave', 'Restart', 'Go', 'Undo', 'Load', 'Build', 'Travel', 'Amend', 'Art', 'Lundao', 'Meet', 'Quest', 'Refine', 'Ring', 'Remember', 'Case', 'AppTool']);
+// Ling's tools (SKILL.md) that change the state: the scene re-reads Look once they have run. 银月's page_only tools reach the
+// page as AppTool. tests/skill-md.test.mjs holds the list to SKILL.md: a new tool is named here, or there as a read.
+const WRITERS = new Set(['Divine', 'Resolve', 'Practice', 'Lang', 'Move', 'Trade', 'Tame', 'Make', 'Enter', 'Leave', 'Restart', 'Go', 'Undo', 'Load', 'Build', 'Travel', 'Amend', 'Art', 'Lundao', 'Meet', 'Quest', 'Refine', 'Ring', 'Remember', 'Unstick', 'Reveal', 'AppTool']);
 
 /* A 斗法 in play, held by the page: the setup the rules handed over at the
    door, the fight itself, and every action taken so far. When it ends the page
