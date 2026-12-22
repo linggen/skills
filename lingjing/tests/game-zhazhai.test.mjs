@@ -12,7 +12,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { meta, levelAsked, gradeOf, mount } from '../scripts/games/zhazhai.js';
 import { sourceHash } from '../tools/zhazhai/hash.mjs';
-import { fieldOf, playLevel, playwrightOrNull, serve, windowOf } from '../tools/zhazhai/bot.mjs';
+import { fieldOf, playLevel, playwrightOrNull, serve, watchTarget, windowOf } from '../tools/zhazhai/bot.mjs';
 import { playedTasks } from './played.mjs';
 import { slowTest } from './_slow.mjs';
 
@@ -189,6 +189,36 @@ test('the bundle was rebuilt after its source last changed (cd tools/zhazhai && 
 // The levels played: headless Chromium on the built bundle, under a fake clock (tools/zhazhai/bot.mjs). SLOW=1 only
 // (tests/_slow.mjs), and skipped without playwright (CI installs none); run it before a push that touches tools/zhazhai.
 const pw = playwrightOrNull();
+// 射鹿 (Hanli 12-21, on his phone: 「鹿跑掉了, 不在画面里, 然后射了一箭完成了任务 不合理」): a stag that has bolted, or that is
+// coming back, is hurt by nothing. Measured on the old bundle (seed 1, pull 65°/0.5, no second throw): the stag bolts at
+// 3.4 s, comes back at 7.9 s onto the wooden block lying at its spot, and loses half its health to that overlap (40 → 19)
+// with no throw at it. So: one pull that spooks it, then no throw at all — its health stays full, it is never felled, the
+// level is never won, and `solid` (nothing counts as a blow) is false while it is away. A pull that only just spooks it
+// is not steady (bot.mjs: one seed's game is never quite the same twice), so several are tried and one must bolt.
+test('射鹿: a stag that bolted and came back is never hurt or won with no throw at it', { skip: !pw && 'playwright not installed (cd tools && npm install)', timeout: 300000 }, async () => {
+  const srv = await serve();
+  const browser = await pw.chromium.launch();
+  let returned = 0;
+  try {
+    for (const pull of [{ angle: 65, power: 0.5 }, { angle: 62, power: 0.48 }]) {
+      const trace = await watchTarget(browser, srv.url, 'deer-wind', pull);
+      const where = `pull ${pull.angle}°/${pull.power}`;
+      const fled = trace.find((p) => p.away);
+      if (fled && trace.some((p) => p.state === 'wary' && p.t > fled.t)) returned++;
+      for (const p of trace) {
+        assert.notEqual(p.state, 'gone', `${where}: felled at ${p.t} ms with no throw at it ${JSON.stringify(p)}`);
+        assert.ok(!p.won, `${where}: the level won at ${p.t} ms with no throw at the stag`);
+        assert.equal(p.health, 40, `${where}: hurt at ${p.t} ms with no throw at it ${JSON.stringify(p)}`);
+        if (p.away) assert.equal(p.solid, false, `${where}: a bolted stag takes no blow (${p.t} ms)`);
+      }
+    }
+    assert.ok(returned > 0, 'one of the pulls spooks the stag and it comes back (the level changed? pick pulls that bolt it)');
+  } finally {
+    await browser.close();
+    srv.close();
+  }
+});
+
 const STORY = ['deer-wind', 'toulan', 'faqiu', 'anhe-dark', 'jiangtang', 'yishui-reed']; // story order: 第二回, 今一, 今二 (Hanli 10-22: 「改成玩」), 第五回, 第六回, 古七
 // Off the tightening line: 今二's 投篮 is the easy one, six balls and a long aim arc (Hanli 10-22: 「游戏本身不用改, 可以想办法降低一下难度」).
 const EASY = new Set(['faqiu']);

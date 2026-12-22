@@ -3,7 +3,8 @@
 // behaviour on top:
 //   deer  the stag grazing (射鹿). A throw passing or landing near it (`spook`) and it lifts its head, then bolts off to
 //         the right and out of sight; a while later it comes back to the next spot, wary, head up, and grazes again.
-//         What comes down on it (the dead tree, the log) fells it as well as an arrow does.
+//         What comes down on it (the dead tree, the log) fells it as well as an arrow does. But only while it stands
+//         on the field and is seen: from the bolt until it has come back and settled, nothing hurts it (`solid`).
 //   gourd 邹青松 in the dark of the dry river (暗河): nothing to aim at until a stone lands in the dark — then he pulls
 //         the stopper of his red-copper gourd and its light shows the gourd and the two fingers on the stopper, until
 //         the next arrow strikes something (or `open` ms pass); an arrow there knocks it out of his hand. Anywhere
@@ -39,6 +40,9 @@ export interface TargetView {
   /** Where a blow must land (world): a spot (the 鯥's wing root), or the body's box (the stag). */
   aim?: { x: number; y: number; r: number; box?: { x0: number; y0: number; x1: number; y1: number }; down?: number };
   away?: boolean;
+  /** The stag: its health, and whether a blow counts now (false while it bolts, is away, or is coming back). */
+  health?: number;
+  solid?: boolean;
   /** Its body (world). */
   body?: { x0: number; y0: number; x1: number; y1: number };
 }
@@ -48,6 +52,8 @@ export const viewOf = (pig: Pig): TargetView | null => views.get(pig)?.() ?? nul
 
 // The paintings' bodies (units): a stag is long and leggy, a 鯥 a little smaller than an ox.
 const DEER = { w: 210, h: 150, draw: 300, health: 40 };
+/** The stag's first moments back on the field (ms): what lies where it stands is jostled aside, and no touch is a blow. */
+const SETTLE_MS = 300;
 const LU = { w: 330, h: 190, draw: 470, health: 30 };
 const ZOU = { w: 220, h: 250, draw: 250, health: 20 };
 
@@ -150,8 +156,15 @@ function deer(scene: Phaser.Scene, pig: Pig, spec: Extract<TargetSpec, { kind: "
   let spot = 0;
   let near = Infinity; // the flying throw's nearest pass so far
   let flying: Bird | null = null;
+  // The one rule for "can it be hurt": it stands on the field and is seen. False from the bolt until it has come back,
+  // faded in and settled. Pig.guard asks it for every blow and every blast. (Measured 2026-12-21: coming back onto the
+  // wooden block lying at its spot, it lost half its health to that overlap with no throw at it; a second such touch
+  // would fell it unseen — inferred, not reproduced.)
+  let solid = true;
+  pig.guard = () => solid;
   const { pose, art } = dresser(img, "deer-graze", DEER.draw, DEER.h);
   pose("deer-graze");
+  const gone = () => state === "bolt" || state === "away";
   const dist = (x: number, y: number) => Math.hypot(x - img.x, y - img.y);
   const to = (next: typeof state, key?: string) => {
     state = next;
@@ -167,7 +180,7 @@ function deer(scene: Phaser.Scene, pig: Pig, spec: Extract<TargetSpec, { kind: "
     if (target !== "pig-deer" && state === "graze" && dist(x, y) < spec.spook * 1.6) to("wary", "deer-look");
   }));
 
-  views.set(pig, () => ({ kind: "deer", x: img.x, y: img.y, state, away: state === "bolt" || state === "away",
+  views.set(pig, () => ({ kind: "deer", x: img.x, y: img.y, state, away: gone(), health: pig.currentHealth, solid,
     aim: { x: img.x, y: img.y, r: DEER.h / 2, box: { x0: img.x - DEER.w / 2, y0: img.y - DEER.h / 2, x1: img.x + DEER.w / 2, y1: img.y + DEER.h / 2 } } }));
 
   everyFrame(scene, pig, (dt) => {
@@ -185,6 +198,7 @@ function deer(scene: Phaser.Scene, pig: Pig, spec: Extract<TargetSpec, { kind: "
 
     if (state === "alert" && clock > spec.alert) {
       to("bolt", "deer-bolt");
+      solid = false;
       img.setStatic(true);
       body.isSensor = true;
       scene.tweens.add({ targets: img, x: img.x + 900, duration: Runtime.reducedMotion ? 1 : 750, ease: "Quad.In" });
@@ -195,10 +209,15 @@ function deer(scene: Phaser.Scene, pig: Pig, spec: Extract<TargetSpec, { kind: "
       to("wary", "deer-look");
       scene.tweens.killTweensOf([img, art]);
       img.setPosition(spec.spots[spot++ % spec.spots.length], img.y);
-      scene.tweens.add({ targets: art, alpha: 1, duration: Runtime.reducedMotion ? 1 : 400 });
-      body.isSensor = false;
-      img.setStatic(false);
-      img.setFixedRotation();
+      // Back on its feet only once it is seen again; a moment more for whatever lies where it stands to be jostled
+      // aside — its first touches are not blows.
+      scene.tweens.add({ targets: art, alpha: 1, duration: Runtime.reducedMotion ? 1 : 400, onComplete: () => {
+        if (pig.isDestroyed() || !img.body || gone()) return; // (it bolted again before it was up)
+        body.isSensor = false;
+        img.setStatic(false);
+        img.setFixedRotation();
+        scene.time.delayedCall(Runtime.reducedMotion ? 1 : SETTLE_MS, () => { if (!gone()) solid = true; });
+      } });
     } else if (state === "wary" && clock > 2600) {
       to("graze", "deer-graze");
     }
