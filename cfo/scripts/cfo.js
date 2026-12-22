@@ -492,7 +492,8 @@ async function writeWorld(log) {
 // The single redacted report the agent reads via LatestAnalysis (latest.sh).
 // Aggregates (totals/by_month/by_category/top_merchants/subscriptions) cover the
 // full ledger, but the raw transaction list is windowed to the recent ~90 days
-// so the agent's context doesn't grow with years of history.
+// so the agent's context doesn't grow with years of history. What is handed over
+// here is what the page tells the person (strings.js ui.privacy; tests S10).
 const AGENT_TXN_DAYS = 90;
 function trimForAgent(r) {
   const txns = r.transactions || [];

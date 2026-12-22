@@ -6,9 +6,10 @@ description: >-
   CSV (or PDF) exports and it builds a spend report, finds subscriptions and
   price hikes, answers "why did I spend more this month?", drafts cancellation
   emails, and tracks goals month over month. Also watches your stocks and
-  ETFs (US and TSX) and reads company reports for you. Transactions never
-  leave the machine except as redacted, aggregated figures. Read-only on
-  your data; it advises and drafts, it never moves money.
+  ETFs (US and TSX) and reads company reports for you. Statement files stay
+  on the machine; the model reads totals, holdings and single transactions
+  (date, merchant, amount), account numbers removed. Read-only on your data;
+  it advises and drafts, it never moves money.
 allowed-tools: [mcp__memory, agent_chat, WebSearch, WebFetch]
 memory-context: cfo
 memory-recall-min-score: 0.7
@@ -994,8 +995,10 @@ the cards inside it exactly like this:
 
 - **Read-only on money.** Never call any payment/banking API; never
   auto-cancel. Drafts and advice only.
-- **Local only.** Data stays on the machine; only redacted aggregates
-  reach the model. Never upload a statement anywhere.
+- **Statement files stay local.** What reaches the model is the report:
+  totals, holdings and transactions (date, merchant, amount), account
+  numbers removed. Never upload a statement anywhere. Asked what
+  you can see, name the transactions too.
 - **No fabrication.** Every figure comes from the analysis the page
   gave you. If the data doesn't support a claim, say so. Don't invent a
   merchant or amount.

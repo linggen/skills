@@ -78,3 +78,24 @@ test('S9 zh-Hans copy never names the person', () => {
   const named = Object.entries(zh).filter(([, v]) => /Liang|Hanli/i.test(typeof v === 'function' ? v.toString() : JSON.stringify(v)));
   assert.deepEqual(named, []);
 });
+
+// The model is handed single transactions (cfo.js trimForAgent → LatestAnalysis), so no text of CFO's may say it sees
+// totals only. The phone says the same in its own words (linggen-mobile test/cfo/cfo_privacy_words_test.dart).
+test('S10 what CFO says the AI sees is what it is handed: transactions, not totals only', () => {
+  const says = ['ui.empty.hint', 'ui.privacy', 'ui.helpm.privacy', 'set.lead'];
+  for (const k of says) {
+    assert.match(en[k], /transaction/, `en ${k}`);
+    assert.match(en[k], /account numbers removed/, `en ${k}`);
+    assert.ok(en[k].split(/\s+/).filter((w) => /\w/.test(w)).length <= 20, `en ${k} is over 20 words`);
+    assert.match(zh[k], /交易/, `zh ${k}`);
+    assert.match(zh[k], /账号会先去掉/, `zh ${k}`);
+  }
+  const ROOT = join(SCRIPTS, '..');
+  const texts = ['scripts/strings.js', 'scripts/cfo.html', 'scripts/settings.html', 'SKILL.md', 'doc/product-spec.md'];
+  const totalsOnly = /only\s+(?:from\s+)?(?:redacted|aggregated?)\b|sees?\s+only\s+[^.]*totals|redacted,?\s+(?:totals|aggregat)|只(?:会)?看到[^，。]*汇总|脱敏/i;
+  for (const f of texts) assert.equal(readFileSync(join(ROOT, f), 'utf8').match(totalsOnly)?.[0], undefined, f);
+  // The words in the page itself (shown until the strings load) are the English ones.
+  for (const [f, k] of [['cfo.html', 'ui.empty.hint'], ['cfo.html', 'ui.privacy'], ['settings.html', 'set.lead']]) {
+    assert.ok(readFileSync(join(SCRIPTS, f), 'utf8').includes(`data-i18n="${k}">${en[k]}<`), `${f}: ${k}`);
+  }
+});

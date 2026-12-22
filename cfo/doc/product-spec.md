@@ -10,7 +10,7 @@ guide: |
 
 **A private finance analyst that lives on your Mac.** Drop in your bank
 statements; it builds the full picture, finds the leaks, and answers
-"why?" — without your data ever leaving the machine.
+"why?" — and your statement files never leave the machine.
 
 ## Your money, mapped
 
@@ -89,8 +89,10 @@ statements; it builds the full picture, finds the leaks, and answers
 ## Private by construction
 
 - Statements are parsed **on your Mac, in the app** — never uploaded.
-- Account numbers and balances are stripped **before** the AI sees
-  anything; it works only from redacted totals.
+- Account numbers and statement balances are removed **before** the AI sees
+  anything. It works from your totals, your holdings, any loan terms you
+  enter, and your transactions: date, merchant, amount. Every transaction
+  from the last 90 days, and older ones that stand out.
 - All money math is computed locally and exactly — the AI explains
   numbers, it never invents them.
 - Prices and filings come from public finance sites; only ticker symbols
