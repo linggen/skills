@@ -27,8 +27,8 @@ const mijing = (card, ctx) => mijingCardHtml(card, ctx);
 
 export const WORDS = {
   zh: {
-    title: '灵境', listSep: '、', lookHead: '看', lookAt: '看看{label}', goOn: '接着', invite: '也可以直接说你想怎么做', chatHint: '你想怎么做？', xw: '修为', xwFull: '修为已满', storyGain: '剧情所得', ls: '灵石', tray: '手边的棋局', trayEmpty: '手边无局，随处走走。',
-    play: '炼丹', done: '已完成', won: '丹成，待收', offered: '待做', quest: '人间功课',
+    title: '灵境', listSep: '、', lookHead: '看', lookAt: '看看{label}', goOn: '接着', invite: '也可以直接说你想怎么做', chatHint: '你想怎么做？', xw: '修为', xwFull: '修为已满', storyGain: '剧情所得', ls: '灵石', trayEmpty: '手边无局，随处走走。',
+    play: '炼丹', done: '已完成', won: '丹成，待收', offered: '待做',
     paid: '已记', due: '待做', seen: '已完成，待收', boardDone: '丹成。', boardDoneToday: '今日丹已成 · 明日再炼', gameDoneToday: '今日已成 · 明日再来', lundaoWon: '今日论道已胜 · 明日再来', lundaoLost: '今日论道已毕 · 明日再来',
     tamed: '已收服', untamed: '未收服', beatenToday: '今日已降', rootTitle: '测灵根', mapTitle: '九州', mapWhole: '九州全图', mapLocked: '{title} · 剧情未完，地图暂不开放', unfoldNew: '地图展开', here: '此处', inBag: '在囊中', cardHeld: '已有 · 在牌组', cardKind: '牌 · 买下入牌组', boughtCard: '买下了 · 已入牌组', boughtThing: '买下了 · 入储物袋', buy: '买', sell: '卖', shelf: '货架', shortBy: '还差 {n}',
     sayBuy: '买{name}', go: '去{name}', sayTask: '说说这功课：{title}', sayGate: '走向下一鼎', sayCreature: '说说{name}', sayItem: '说说{name}', sayGateAbout: '说说下一鼎', sayTrib: '说说雷劫', sayRoots: '说说我的灵根', sayMap: '说说九州',
@@ -40,16 +40,14 @@ export const WORDS = {
     refineHint: '结丹之后，可将随身法器与一味天材地宝炼作本命。',
     refineWith: '以何物炼之', refineName: '为它取个名字', refineNameHint: '至多十二字', refineNoWeapon: '手中无器可炼：先佩一件兵器。', refineNoMaterial: '囊中没有天材地宝。',
     cast: '起一卦', sayCast: '请银月起一卦',
-    why: { 'no-qi': '灵力不足', 'art-used': '一战一用', 'art-needs-tier': '境界未到', 'art-no-sword': '手中无剑', 'charm-used': '一战一符', 'no-charm': '囊中无符', 'fight-over': '已分胜负', 'not-your-root': '非你灵根', 'already-guard': '已然护体', 'already-focus': '已然聚势' },
     questTitle: '月下之约', questSteps: { bell: '先寻一只银月铃。', water: '带铃到有水照月处。', ring: '此处水面有月——摇铃。', riddle: '她在等你答。' },
     questAt: '坊市在{name}', questWater: '最近的水在{name}', ringBell: '摇一摇铃', sayRing: '摇一摇铃', sayQuest: '说说月下之约',
-    gateTitle: '下一鼎', opens: '开启于', gateNeed: '入{to}，须{step} · {xw} {n}', tribTitle: '雷劫', omen: '今日卦象', yinyue: '银月',
+    gateTitle: '下一鼎', opens: '开启于', gateNeed: '入{to}，须{step} · {xw} {n}', tribTitle: '雷劫', yinyue: '银月',
     loading: '正在展开……', offline: '灵境还没醒来。', connecting: '正在连通灵境……',
     // A Mac with no JS runtime yet (a DMG install): the engine is fetching it (rules.js runtimeWord).
     preparing: '正在准备运行环境……', runtimeFailed: '运行环境没装上，请检查网络。',
     // A save from newer rules (rules/newer.mjs): one calm screen until Linggen is updated — the rules' own words.
     newerSave: '存档来自新版 Linggen，更新后继续。',
-    elite: '精英',
     // 闭关 (rules/seclusion.mjs) — the chooser, the running card, 出关.
     tamesFor: '收服{names}所需',
     boardLeave: '收手', boardLeft: '没走完，往下走了。', unkept: '这一局收起来了。', boardClose: '不玩了', drawerTag: '小游戏', drawerPlay: '开局', drawerResume: '继续', drawerCost: '体力 {n}', drawerFree: '不耗体力', drawerHalf: '已开局 · 关掉扣 {n} 体力', drawerReason: { unplayed: '没玩过', less_played: '玩得少', drawn: '抽到的' }, drawerHeld: { fight: '先打完这一战', seclusion: '闭关中', sealed: '在这里玩不了', beat: '眼下走不开', side: '眼下走不开', 'her-away': '银月不在身边', 'empty-bag': '囊中没有能喂的' }, toldSaid: { couplet: '原句：{a}', riddle: '谜底：{a}', chain: '接得上的：{a}' }, toldBy: '——{src}', toldOn: '往下走',
@@ -83,7 +81,6 @@ export const WORDS = {
     building: '灵境绘制中', buildingLine: '还有 {n} 幅画未成，画完即可游历。',
     bt: { title: '渡劫 · {to}', chance: '把握', base: '{to}之关', pillOff: '未带{name}', body: '身无伤势', hurt: '带伤 · 体力不足一半', seclusion: '{h} 小时内出关', seclusionOff: '{h} 小时内未闭关', her: '{name}相伴', herGifts: '{name}相伴 · 鼎赐 {n}', match: '灵根合{el}', feeds: '灵根生{el}', none: '灵根与{el}无缘', bounds: '至少 {floor}%，至多 {cap}%', risk: '失手：体力 −{st} · 修为 −{xw} · {h} 小时后再试。境界与所藏不失。', go: '渡 劫', cooling: '雷劫余威未散 · {at} 后再试', failed: '雷劫未过：体力 −{st} · 修为 −{xw}。{at} 后再试。', low: '逆天而成' },
     valueHint: '选一个，或自己写一个。', valueOwn: '自己写一个 · 至多{n}字', valueGo: '就叫这个', valueGoAs: '就叫「{v}」',
-
     bornHint: '只填年月日。只在本机推算灵根：不入存档，不入对话。不填也可，石头自己会看。', bornGo: '测灵根', bornSkip: '不填 · 让石头自己看', bornBad: '这一天不在历中，再看看。',
     appearSkip: '跳过', herAsleep: '木牌 · 睡着',
     ledgerChip: '恩仇簿', ledgerTitle: '恩仇簿', ledgerNote: '恩也记，仇也记——打得过那天，一笔一笔地还。', ledgerNone: '簿上还是空的。', ledgerKinds: { 恩: '恩', 仇: '仇', 诺: '诺', 心: '心' }, ledgerSaidTo: '你对{who}说', ledgerKept: '已践', ledgerBroken: '负诺', ledgerRepaid: '已还', readChip: '读原著', readTitle: '读这本书的原著小说',
@@ -97,8 +94,8 @@ export const WORDS = {
     capGo: '走剧情破境 ›', capLine: '卷一至此·余修为化灵石', capIn: '圆满 · 剧情中', capGoTitle: '{xw} {progress}/{of} · {say}', capMark: '破境在此', capHere: '剧情就在此处 · {place}', effProgressCapped: '{xw}已到这一回的顶，服下不起作用 · 走剧情破了境再服',
   },
   en: {
-    title: 'Lingjing', listSep: ', ', lookHead: 'Look', lookAt: 'Look at {label}', goOn: 'Go on', invite: 'Or just say what you do', chatHint: 'What do you do?', xw: 'Cultivation', xwFull: 'Cultivation full', storyGain: 'From the story', ls: 'Spirit stones', tray: 'Boards at hand', trayEmpty: 'No board at hand. Wander a while.',
-    play: 'Make the pill', done: 'Done', won: 'Pill made — to collect', offered: 'To do', quest: 'Real-life practice',
+    title: 'Lingjing', listSep: ', ', lookHead: 'Look', lookAt: 'Look at {label}', goOn: 'Go on', invite: 'Or just say what you do', chatHint: 'What do you do?', xw: 'Cultivation', xwFull: 'Cultivation full', storyGain: 'From the story', ls: 'Spirit stones', trayEmpty: 'No board at hand. Wander a while.',
+    play: 'Make the pill', done: 'Done', won: 'Pill made — to collect', offered: 'To do',
     paid: 'Counted', due: 'To do', seen: 'Done — to collect', boardDone: 'The pill is made.', boardDoneToday: 'Done for today — brew again tomorrow', gameDoneToday: 'Done for today — again tomorrow', lundaoWon: 'Won for today — again tomorrow', lundaoLost: 'Done for today — again tomorrow',
     tamed: 'Won over', untamed: 'Not won over', beatenToday: 'Beaten today', rootTitle: 'The root test', mapTitle: 'The Nine Provinces', mapWhole: 'All nine provinces', mapLocked: '{title} · the story is under way; the map waits', unfoldNew: 'A new region', here: 'You', inBag: 'In your bag', cardHeld: 'Owned · in your deck', cardKind: 'Card · goes to your deck', boughtCard: 'Bought · added to your deck', boughtThing: 'Bought · in your pouch', buy: 'Buy', sell: 'Sell', shelf: 'The shelf', shortBy: '{n} short',
     questTitle: 'The promise under the moon', questSteps: { bell: 'Find a silver-moon bell.', water: 'Carry it to water that holds a moon.', ring: 'There is a moon on this water — ring it.', riddle: 'She is waiting for your answer.' },
@@ -112,12 +109,10 @@ export const WORDS = {
     refineHint: 'Past the Core, a carried weapon and one material of the five can be bound into a treasure of your own.',
     refineWith: 'Bind it with', refineName: 'Name it', refineNameHint: 'up to 12 characters', refineNoWeapon: 'Nothing in hand to bind: wear a weapon first.', refineNoMaterial: 'No material of the five in the bag.',
     cast: 'Cast the coins', sayCast: 'Yinyue, cast the coins for me',
-    why: { 'no-qi': 'not enough Force', 'art-used': 'once a fight', 'art-needs-tier': 'realm too low', 'art-no-sword': 'no weapon in hand', 'charm-used': 'one a fight', 'no-charm': 'none in the bag', 'fight-over': 'decided', 'not-your-root': 'not your root', 'already-guard': 'already guarding', 'already-focus': 'already gathered' },
-    gateTitle: 'The next cauldron', opens: 'Opens', tribTitle: 'The heavenly tribulation', omen: "Today's omen", yinyue: 'Yinyue',
+    gateTitle: 'The next cauldron', opens: 'Opens', tribTitle: 'The heavenly tribulation', yinyue: 'Yinyue',
     loading: 'Unfolding…', offline: 'Lingjing has not woken yet.', connecting: 'Reaching Lingjing…',
     preparing: 'Preparing the runtime…', runtimeFailed: 'The runtime did not install. Check the network.',
     newerSave: 'This save is from a newer Linggen. Update to continue.',
-    elite: 'Elite',
     tamesFor: 'Wins over {names}',
     boardLeave: 'Put down', boardLeft: 'Left unfinished — on you go.', unkept: 'This one is put away.', boardClose: 'Put it away', drawerTag: 'Game', drawerPlay: 'Play', drawerResume: 'Resume', drawerCost: 'Stamina {n}', drawerFree: 'No stamina', drawerHalf: 'Started · closing costs {n} stamina', drawerReason: { unplayed: 'Not played yet', less_played: 'Played least', drawn: 'Drawn' }, drawerHeld: { fight: 'Finish this fight first', seclusion: 'In seclusion', sealed: 'Not playable here', beat: 'Not now', side: 'Not now', 'her-away': 'She is not with you', 'empty-bag': 'Nothing in the bag to feed it' }, toldSaid: { couplet: 'The original: {a}', riddle: 'The answer: {a}', chain: 'One that follows: {a}' }, toldBy: ' — {src}', toldOn: 'Go on',
     keptWin: 'Won — counted once stamina is back', emptyNoPlay: 'Stamina spent: a win here would not count yet.', emptyShut: 'Stamina spent', waitShi: 'back in about {n} h', waitKe: 'back in about {n} min',
@@ -148,7 +143,6 @@ export const WORDS = {
     building: 'Painting the world', buildingLine: '{n} to paint — the world opens when the last is done.',
     bt: { title: 'Tribulation · {to}', chance: 'chance', base: 'The gate of {to}', pillOff: 'No {name}', body: 'Unhurt', hurt: 'Hurt · stamina under half', seclusion: 'Out of seclusion within {h} h', seclusionOff: 'No seclusion within {h} h', her: '{name} beside you', herGifts: '{name} beside you · {n} gifts', match: 'Roots match {el}', feeds: 'Roots feed {el}', none: 'Roots do not touch {el}', bounds: 'At least {floor}%, at most {cap}%', risk: 'If it fails: Stamina −{st} · cultivation −{xw} · again in {h} h. The realm and what you hold are kept.', go: 'Face the lightning', cooling: 'The lightning still runs in you · again after {at}', failed: 'The tribulation threw you back: Stamina −{st} · cultivation −{xw}. Again after {at}.', low: 'Against the odds' },
     valueHint: 'Pick one, or write your own.', valueOwn: 'Your own · up to {n} characters', valueGo: 'Take this name', valueGoAs: 'Be called {v}',
-
     bornHint: 'Year, month and day only. Read on this machine for the roots — never saved, never said in the chat. Or leave it: the stone will look for itself.', bornGo: 'Test my roots', bornSkip: 'Leave it · let the stone look', bornBad: 'That day is not in the calendar — look again.',
     appearSkip: 'Skip', herAsleep: 'The tablet · asleep',
     ledgerChip: 'Ledger', ledgerTitle: 'The ledger of debts', ledgerNote: 'Kindness written, wrongs written — paid back one by one, the day you can.', ledgerNone: 'Nothing written yet.', ledgerKinds: { 恩: 'owed', 仇: 'wronged', 诺: 'vow', 心: 'heart' }, ledgerSaidTo: 'you said to {who}', ledgerKept: 'kept', ledgerBroken: 'broken', ledgerRepaid: 'repaid', readChip: 'Read the novel', readTitle: 'Read the novel this game is told from',
