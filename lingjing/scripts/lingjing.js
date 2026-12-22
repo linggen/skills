@@ -817,9 +817,11 @@ function refresh() {
 
 async function readOnce() {
   try {
+    // The page's first Look also puts the game's own chore in the apps' menus (rules.mjs `menu`): a run of its own for it
+    // kept the first screen waiting a whole rules run longer (2026-12-22).
     // What the device can do is known before the first Look is drawn: a board with an `alt` (古六's 讲堂 as 结印)
     // is dealt once, as this device plays it (caps.js).
-    const [seen, , caps] = await Promise.all([verb('look', PREVIEW.day ? { day: PREVIEW.day } : {}), readCloud(), probeCaps(window)]);
+    const [seen, , caps] = await Promise.all([verb('look', { ...(PREVIEW.day ? { day: PREVIEW.day } : {}), ...(look ? {} : { menu: 1 }) }), readCloud(), probeCaps(window)]);
     // `{ok: false}` is no game (a Mac whose JS runtime is still on its way answers so): never taken for the Look.
     if (seen?.ok === false) throw new LookFailed(seen);
     // The scene just left, kept for its header while its choice's passage is still told.
@@ -5977,8 +5979,6 @@ async function enter() {
   } catch (e) {
     console.warn('[lingjing] sync on open', e);
   }
-  // The game's own chore (传音) is put in the apps' menus before the first Look reads them (rules/share.mjs).
-  await verb('quest', { action: 'menu' }).catch(() => null);
   await refresh();
   const fresh = await mountChat();
   // A new save's 开篇 stands first: her first words, Ling's opening and what pops by itself wait for it to go.
