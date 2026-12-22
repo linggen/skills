@@ -1,7 +1,7 @@
 // 格斗 v7: KOF '97 brought in (2026-11-01, Hanli on the Mac: 「好多了. 都改一下吧, 尽量接近拳皇97」). The run, the lows
 // and the sweep, high and low guards both ways, her jump-in, throws and their break, the guard's meter and its crush,
 // the guard cancel, the counter, 爆气 (MAX), 绝境, her knockdown and wake-up, the bout's call — and her mind using all
-// of it (not only walking in), and the two tight cliff bouts (撑过她的剑, 后山崖顶) made fair for a slower hand.
+// of it (not only walking in), and the two tight cliff bouts (崖顶再比, 后山崖顶) made fair for a slower hand.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as F from '../scripts/games/fighter.js';
@@ -214,7 +214,7 @@ test('her mind uses KOF\'s options by her book — jumps in, runs in, sweeps, th
   for (const k of ['jump', 'run', 'sweep', 'throw', 'aa', 'roll']) assert.ok(sum[k] > 0, `${k} never chosen: ${JSON.stringify(sum)}`);
 });
 
-test('撑过她的剑 (futian) and 后山崖顶 (shenshi) are fair: the 320 ms hand wins at least half of eight fresh bouts', () => {
+test('崖顶再比 (futian) and 后山崖顶 (shenshi) are fair: the 320 ms hand wins at least half of eight fresh bouts', () => {
   for (const id of ['futian', 'shenshi-qinyan-ge']) {
     let won = 0;
     for (let i = 1; i <= 8; i += 1) if (playOnce(F, bot, { seed: `bot-${i}`, deal: { levels: [level(id)] }, reaction: 320, limit: 180000 }).won) won += 1;

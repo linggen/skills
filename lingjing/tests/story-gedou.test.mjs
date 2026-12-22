@@ -1,6 +1,6 @@
 // The story's last person fights as 格斗 (Hanli 10-28: 「故事里的战斗可以用格斗」; 2026-10-31, the calls delegated): 邹青松 in 古五's
-// 秘境 (a chase outlasted: his shield breaks for nothing short of 结丹), 九层师兄 at 古八's 腊八 final (won: one blade, one breath),
-// 老井 on 古九's 河滩 (outlasted: that layer of light won't break; the finger and the mirror's beam dodged). Each its own painted
+// 秘境 (the chase, won by driving him back a step: his shield breaks for nothing short of 结丹), 九层师兄 at 古八's 腊八 final (won: one blade, one breath),
+// 老井 on 古九's 河滩 (won when his light thins; the finger and the mirror's beam dodged). Each its own painted
 // sheet (tools/fighter-frames.py), its own stage and moves from the book. Ids, pay and the exits' grants kept; the card duels gone
 // from the scenes. Each bout is won by a human-like hand (and a slower one) within three tries; a masher, a wall of blocks and an
 // idle hand go down.
@@ -17,16 +17,16 @@ const content = loadContent();
 const REG = content.games;
 const sceneOf = (id) => Object.values(content.chapters).map((c) => c.scenes[id]).find(Boolean);
 
-/* scene · exit · task · level · the foe · his sheet · how it is won */
+/* scene · exit · task · level · the foe · his sheet */
 const BOUTS = [
-  ['wm-xirang', 'swallow', 'mijing-zou', 'zou-chase', '邹青松', 'zouqingsong', 'outlast'],
-  ['09-laba', 'dabi', 'dabi-final', 'laba-jiuceng', '九层师兄', 'jiuceng', 'yield'],
-  ['01-laojing', 'dodge', 'laojing-trial', 'laojing-hetan', '老井', 'laojing', 'outlast'],
+  ['wm-xirang', 'swallow', 'mijing-zou', 'zou-chase', '邹青松', 'zouqingsong'],
+  ['09-laba', 'dabi', 'dabi-final', 'laba-jiuceng', '九层师兄', 'jiuceng'],
+  ['01-laojing', 'dodge', 'laojing-trial', 'laojing-hetan', '老井', 'laojing'],
 ];
 const rowOf = (task) => REG.games.find((g) => g.task === task && !g.replaced);
 
 test('each is a 格斗 board with its own painted opponent: the scene shows it, the way on waits on it, no card duel left', () => {
-  for (const [sc, exit, task, level, foe, sheet, win] of BOUTS) {
+  for (const [sc, exit, task, level, foe, sheet] of BOUTS) {
     const r = rowOf(task), t = content.tasks.tasks.find((x) => x.id === task), s = sceneOf(sc), L = r.levels[0];
     assert.deepEqual([r.id, r.mechanic, storyCellOf(content, task)?.story.scene, L.id, r.data.level], ['fighter', '格斗', sc, level, level], task); // its scene: its cell's
     assert.deepEqual([t.kind, t.game, t.grant.table], ['board', 'fighter', 'task'], task);
@@ -41,7 +41,7 @@ test('each is a 格斗 board with its own painted opponent: the scene shows it, 
     const e = s.exits.find((x) => x.id === exit);
     assert.deepEqual([e.needs, e.game], [{ task }, undefined], `${sc}/${exit}`);
     assert.ok(e.refuse.zh && e.refuse.en);
-    if (win === 'outlast') assert.ok(L.outlast.moves >= 20, task); else assert.equal(L.stage.win, 'yield', task);
+    assert.equal(L.stage.win, 'yield', `${task}: a fight, his bar emptied (2026-12-21)`);
     for (const [k, v] of Object.entries(L.lines)) assert.ok(v.zh && v.en, `${level} line ${k}`);
     for (const k of ['ready', 'name']) assert.ok(L[k].zh && L[k].en, `${level} ${k}`);
     for (const k of ['clean', 'clumsy', 'skipped']) assert.ok(L.won[k].zh && L.won[k].en, `${level} won.${k}`);

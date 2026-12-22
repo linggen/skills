@@ -1,13 +1,10 @@
 // 格斗's frames (Hanli 11-05: 「格斗可以卡bug, 我刚刚打出84连了」, then 「连击数量设置上限是不对的…能提高一下战斗对手的策略吗?
 // 而不是限制连击数量」): no cap on a chain — the blows themselves keep it short. A light's hitstun ends before the next
 // light lands, a light cuts short only into a heavy or a special, a cornered foe's pushback goes to him, and her mind
-// reads blows taken unanswered and one button pressed and pressed. Measured here, never capped. And in a bout to stand
-// through, her 血 emptied anyway ends it early as won, paid as standing through it, never an empty bar that does nothing
-// — every bout to stand through (Hanli 11-05: 「格斗把对方血打空了都应该胜利」).
+// reads blows taken unanswered and one button pressed and pressed. Measured here, never capped.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as F from '../scripts/games/fighter.js';
-import { sheathe } from '../scripts/games/fighter.js';
 import { ME, FOE, BUF_MS, STEP_MS, HITSTOP, CANCEL_LIGHT } from '../scripts/games/fighter/core.js';
 import { loadContent } from '../scripts/content.mjs';
 
@@ -102,12 +99,10 @@ test('a light at her back to the boards\' end pushes him off instead: a string o
 });
 
 test('one button pressed and pressed rarely wins a bout to win: every level, a standing and a walking hand, four buttons', () => {
-  // A bout to stand through (`outlast`) is won by standing: a hand that stands its moves out, pressing, has done what it
-  // asks (马小宝's six beams at 结境 are ducked by a crouching 拳 as well) — those are left out, by design.
   const BTN = [{ g: 'light' }, { g: 'lkick' }, { g: 'heavy' }, { g: 'light', crouch: true }];
   let n = 0, won = 0;
   const wins = [];
-  for (const lv of LEVELS.filter((l) => !l.outlast?.moves)) {
+  for (const lv of LEVELS) {
     for (const b of BTN) for (const walk of [false, true]) for (const seed of ['m0', 'm1']) {
       const r = mash(F.newGame(seed, 1, { levels: [lv] }), b, 80, 60000, walk);
       n += 1;
@@ -145,41 +140,4 @@ test('hit-stop never drifts the bout: the same hands in 10, 16 and 33 ms ticks, 
   const b = play(STEP_MS, 4000);
   assert.ok(b.froze > 0, 'saved mid-freeze');
   assert.equal(strip(b.s), strip(a), 'saved and resumed mid-freeze');
-});
-
-test('撑过她的剑: her 血 emptied before her 二十四招 ends the bout early — won, her sword sheathed with the level\'s line', () => {
-  const lv = level('futian');
-  assert.ok(lv?.outlast?.moves, 'the survival bout');
-  assert.ok(lv.lines?.sheathe?.zh, 'its sheathe line');
-  let s = close('futian', 'sheathe');
-  s.foe.bal = 1;
-  for (let i = 0; i < 40 && !s.end; i += 1) { s = press(s, { g: 'light' }); s = run(s, 120); }
-  assert.ok(s.end, 'the bout ended');
-  assert.equal(s.end.kind, 'outlast');
-  assert.ok(s.end.early && s.end.won);
-  s = run(s, 2500);
-  assert.equal(s.won, true, 'won, as standing through it');
-  assert.ok(s.stars >= 1);
-});
-
-test('every bout to stand through ends won on an empty bar, paid as standing through it, in her words or general ones', () => {
-  const OUT = LEVELS.filter((l) => l.outlast?.moves);
-  assert.ok(OUT.length >= 5, `the bouts to stand through (${OUT.length})`);
-  for (const lv of OUT) {
-    let s = F.newGame(`out-${lv.id}`, 1, { levels: [lv] });
-    s = run(s, 1600);
-    const moves = s.foe.moves;
-    s.foe.bal = 0; s.foe.think = 1e9;
-    s = run(s, 200);
-    assert.equal(s.end?.kind, 'outlast', `${lv.id}: down at once`);
-    assert.ok(s.end.won && s.end.early, `${lv.id}: won early`);
-    assert.ok(moves < lv.outlast.moves, `${lv.id}: before her last move (${moves})`);
-    s = run(s, 4000);
-    assert.equal(s.won, true, `${lv.id}: won`);
-    const left = s.me.hp / s.R.me.hp;
-    assert.equal(s.stars, left >= 0.6 ? 3 : left >= 0.3 ? 2 : 1, `${lv.id}: paid as standing through it`);
-    const w = sheathe(lv);
-    assert.ok(w.zh && w.en, `${lv.id}: her words`);
-    if (!lv.lines?.sheathe) assert.match(w.zh, new RegExp(`^${lv.foe.name.zh}收势`), `${lv.id}: the general line names her`);
-  }
 });

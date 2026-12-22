@@ -318,13 +318,14 @@ is the curve in § Pay.
 
 **格斗 in the story — every 大比 bout** 【已建】 (Hanli, 2026-10-28: 「故事里的战斗可以用格斗」; 2026-10-31): 古六's 宗门大比 is
 bout after bout of 格斗 (games/fighter.js; doc/games.md § 格斗), each its own opponent painted frame by frame — 何七 (his 稳
-emptied, the 喷嚏符 as the 符文) · 卢方 (the tallow on the rim, hook the stamp) · 秦雁 (thirty moves stood, then 迎剑's edge and
-palm) · 马小宝 (the beams no guard stops, then six at the edge, the last caught) · 祁长松 (the final, lost in the book: stood through
-his 护体灵光 until the wind turns). Ids, pay and marks kept; 阿禾's 底册 and 相克 reach the bout as lines on its lead card by his
+emptied, the 喷嚏符 as the 符文) · 卢方 (the tallow on the rim, hook the stamp) · 秦雁 (made to stop, then 迎剑's edge and
+palm) · 马小宝 (the beams no guard stops, then six at the edge, the last caught) · 祁长松 (the final, lost in the book: fought
+through his 护体灵光 until the wind turns). Ids, pay and marks kept; 阿禾's 底册 and 相克 reach the bout as lines on its lead card by his
 marks (look.mjs dealOf `hints`). His hands carry two 结印 spells beside the KOF four: I 飞剑 (a sword on the 结印's loop onto her)
 and U 符文 (a talisman that binds her where it lies), each its cooldown and its number. The story's other person fights followed
-(10-31): 邹青松's chase (outlast; the fire snakes no guard stops), the 腊八 final against 九层师兄 (one blade, one breath), 老井 on the
-河滩 (outlast; the finger, the mirror's beam) — each painted, each its own stage; the beasts and gods stay 斗法.
+(10-31): 邹青松's chase (the fire snakes no guard stops), the 腊八 final against 九层师兄 (one blade, one breath), 老井 on the
+河滩 (the finger, the mirror's beam) — each painted, each its own stage; the beasts and gods stay 斗法.
+Every one is a fight won on the foe's bar or at the edge, never by standing through moves (2026-12-21; games.md § 格斗).
 
 **格斗 · his hand, one move a 回** 【已建 2026-12-11】 (Hanli 12-11: 「难度递进, 花样递进」; the series review
 fighter-doufa.md § 4.2, step 2): core.js `ART_FROM` gives each move from the 回 whose text first names it, and a level's

@@ -7,7 +7,7 @@
 // the crowd bobbing on a big blow, and the KO's vignette. Nothing here plays: it reads a state.
 
 import { loopAt } from '../jieyin/flight.js';
-import { QI, koEnd, koClip, roundNow, gapOpen, meGap, outlastCount, KO_HIT_MS, KO_FALL_MS, KO_SEAL_MS } from './core.js';
+import { QI, koEnd, koClip, roundNow, gapOpen, meGap, KO_HIT_MS, KO_FALL_MS, KO_SEAL_MS } from './core.js';
 
 const W = 960, H = 540, FLOOR = 432;
 /* The painted fighters stand ~245 units tall (KOF scale: near half the field); the core counts heights for ~190: what it
@@ -435,7 +435,6 @@ const CROUCHED = { light: 'clight', lkick: 'clkick', hpunch: 'chpunch', heavy: '
 function meClip(s) {
   const me = s.me, t = s.t, a = me.act;
   if (koClip(s, 'me')) return [koClip(s, 'me'), s.end.at + (koClip(s, 'me') === 'knock' ? KO_HIT_MS : 0)];
-  if (s.end?.kind === 'outlast') return ['idle', 0]; // he stood through it; her point rests at his heart
   if (s.end) return won(s.end) ? ['win', s.end.at] : ['lose', s.end.at];
   // the hero's stance before the first exchange (Hanli 11-01: 「主角光环还是要有」): his 抱拳 as the bout opens
   if (t < Math.max(700, s.intro ?? 0) && !a && !me.air && Math.abs(me.vx) < 20 && me.stun <= t) return ['win', 0];
@@ -1095,7 +1094,7 @@ function hud(ctx, s, art, lang, view) {
   ctx.fillStyle = '#4a4034'; ctx.fillRect(ix - 9, top + len, 18, 4);
   ctx.textAlign = 'center'; ctx.font = `600 11px ${SERIF}`; ctx.fillStyle = 'rgba(28,26,22,.8)';
   const count = lv.count?.[lang] ?? lv.count?.zh;
-  if (count) ctx.fillText(count.replace('{n}', String(outlastCount(s))), ix, top + len + 14);
+  if (count) ctx.fillText(count.replace('{n}', String(s.foe.moves)), ix, top + len + 14);
 }
 
 /* 「3 连」: the chain, by his side, while it lasts and a moment after. */

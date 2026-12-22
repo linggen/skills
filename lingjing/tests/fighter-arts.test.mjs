@@ -281,18 +281,19 @@ test('every earth wall on the boards is the painting: hers goes through earthWal
 
 /* EVERY BOUT IS A FIGHT (2026-12-21, Hanli after 护住围脖: 「刚刚, 打了格斗, 马小包血空了, 还不死」 · 「格斗游戏就是要打的, 不行就
    换一个, 或者就正常格斗也可以」): in every 格斗 level her bar emptied wins — never a bar at nothing while the bout goes on — and
-   no level is won by counting chosen moves of hers let go by (`outlast.of`, the old 接镜 · 护住围脖: both normal fights now).
-   The bouts the book still has him win by standing through her moves (`outlast.moves`; an emptied bar wins those early) are
-   these, by name — a new one fails here, and so does one turned into a plain fight until its name leaves the list. A ring-out
-   (北风's push, the slick of 迎剑 and 卢方) is a fight won at the edge, not a standing-through. */
-const STAND_THROUGH = ['liuyun', 'futian', 'lun2-qinyan', 'fengtou', 'zou-chase', 'laojing-hetan'];
-test('EVERY BOUT IS A FIGHT: her bar emptied wins every level; no level counts moves let go by; the standing-through bouts are these, by name', () => {
-  for (const l of LEVELS.values()) {
+   no level, the cut rows of the 旧版 too, is won by standing through her moves (`outlast`: 流云 · 复天 · 论二 · 封头 · 邹青松 · 老井
+   and the two old cliff bouts, all fights since that day). A ring-out (北风's push, the slick of 迎剑 and 卢方) is a fight won at
+   the edge. */
+test('EVERY BOUT IS A FIGHT: her bar emptied wins every level; no level has `outlast`, and core knows no such bout', () => {
+  const all = [...reg.games, ...reg.history].filter((g) => g.id === 'fighter').flatMap((g) => g.levels ?? []);
+  assert.ok(all.length > LEVELS.size, 'the cut rows too');
+  for (const l of all) {
     let s = F.newGame('ko', 1, { levels: [l] });
     // her bar at nothing each moment of the bout, a match's every round too, until it is decided
     for (let t = 0; t < 60000 && s.live && !s.won && !s.lost; t += 50) { if (!s.end) s.foe.bal = 0; s = F.tick(s, 50); }
     assert.equal(s.won, true, `${l.id}: her bar emptied and the bout not won (${s.end?.kind ?? 'still going'})`);
-    assert.equal(l.outlast?.of, undefined, `${l.id}: won by counting moves of hers let go by`);
+    assert.equal(l.outlast, undefined, `${l.id}: won by standing through`);
+    assert.doesNotMatch(JSON.stringify([l.name, l.how, l.ready, l.won, l.lines, l.hint]), /撑过|撑到|[Ss]tand through|[Ll]ast .{0,12}moves/, `${l.id}: its words ask him to stand through`);
   }
-  assert.deepEqual([...LEVELS.values()].filter((l) => l.outlast).map((l) => l.id), STAND_THROUGH, 'the bouts won by standing through her moves');
+  for (const f of ['fighter.js', 'fighter/core.js', 'fighter/draw.js']) assert.doesNotMatch(fs.readFileSync(new URL(`../scripts/games/${f}`, import.meta.url), 'utf8'), /outlast/i, f);
 });

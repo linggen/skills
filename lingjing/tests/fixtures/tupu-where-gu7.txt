@@ -247,7 +247,7 @@
    124 字 · 1 ¶ · exit spar → 09-dabi, 769 字
    ¶ 1  年五这一年，执事堂的牌子他揭得少，日子多…  (124)
    ▸ board after ¶1: futian-suifeng · 照着走 · 随风那一式 · dash.futian-dash
-   ▸ board after ¶1 (seq 1): futian-spar · 撑过她的剑 · 你又跑 · fighter.futian
+   ▸ board after ¶1 (seq 1): futian-spar · 崖顶再比 · 你又跑 · fighter.futian
    read between nodes: start → futian-suifeng: 124 | futian-suifeng → futian-spar: 0 | futian-spar → end (+ exit): 769
 
 == the main line between play beats, ending in these scenes (a beat is `scene:task` · `scene/exit`)

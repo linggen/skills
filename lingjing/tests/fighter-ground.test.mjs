@@ -72,14 +72,14 @@ test('潭: 邹青松\'s 火遁 — a red streak to him, no guard stops it; down 
   let splashes = 0;
   for (const seed of ['ground-1', 'ground-2', 'ground-3']) {
     const { run, s } = bout('zou-chase', bot, seed);
-    assert.ok(run.won, `${seed}: stood through`);
+    assert.ok(run.won, `${seed}: won`);
     splashes += s.tally.splash ?? 0;
   }
   assert.ok(splashes >= 3, `${splashes} splashes in three bouts`);
   // a hand that stands where it starts and guards: the 火遁 comes through the guard
   const { s } = bout('zou-chase', LAZY.wall);
   assert.ok((s.tally.dun ?? 0) > 0 && !s.tally.splash, 'the stander is never in the water');
-  for (const [name, hand] of Object.entries(LAZY)) assert.equal(bout('zou-chase', hand).run.won, false, `${name} must not stand through`);
+  for (const [name, hand] of Object.entries(LAZY)) assert.equal(bout('zou-chase', hand).run.won, false, `${name} must not win`);
 });
 
 test('九宫: 老井\'s finger no guard stops; 禹步 through it breaks the willow behind him — the bot does it', () => {
@@ -90,7 +90,7 @@ test('九宫: 老井\'s finger no guard stops; 禹步 through it breaks the will
   let willows = 0;
   for (const seed of ['ground-1', 'ground-2', 'ground-3']) {
     const { run, s } = bout('laojing-hetan', bot, seed);
-    assert.ok(run.won, `${seed}: stood through`);
+    assert.ok(run.won, `${seed}: won`);
     willows += s.tally.willow ?? 0;
   }
   assert.ok(willows >= 2, `${willows}: the finger gone by through 禹步`);

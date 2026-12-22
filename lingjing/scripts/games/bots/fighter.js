@@ -95,9 +95,10 @@ export function bot(s, see = {}) {
     if (land >= lead + win - 30) return null; // a beat early: look again
   }
   if (coming) return s.in.block && !s.in.crouch ? null : { g: 'block', on: true, crouch: false };
-  // 潭: nothing coming — back to the pond and wait there (her 火遁 is what she has that he must meet in it)
+  // 潭: nothing coming and her 火遁 about cooled — back to the pond and wait there (it is what she has that he must meet in
+  // it); while it cools he fights her as any other (the bout is won by her bar, 2026-12-21)
   const P = s.R?.stage?.pond;
-  if (P && !me.act && !me.air) {
+  if (P && (foe.cd?.dun ?? 0) < 900 && !me.act && !me.air) {
     const mid = (P.from + P.to) / 2, inPond = me.x >= P.from + 12 && me.x <= P.to - 12;
     if (!inPond) return s.in.dir === Math.sign(mid - me.x) ? null : { g: 'walk', dir: Math.sign(mid - me.x) };
     if (d > (s.R?.me ?? ME).heavy.reach + 10) return s.in.dir ? { g: 'walk', dir: 0 } : s.in.block ? { g: 'block', on: false } : null;

@@ -46,10 +46,8 @@
 // The grade: `clean` when no palm landed on him, `clumsy` when one did (the level's `won` lines say which); stars 3
 // clean, 2 clumsy, 1 clumsy with little left of him. Lost at hp 0.
 //
-// A bout to stand through (`outlast: { moves: N }`, 2026-10-28: 秦雁 on the cliff — 「这回的台子是整座崖，没有台边」): won
-// when she has made N moves and he is still up (`end.kind` 'outlast'; her point comes to rest, the book's 「她的剑尖便停在了
-// 他心口上」). Graded by what is left of him: `clean` from OUTLAST_CLEAN of his 血, else `clumsy`; stars 3 · 2 · 1 at
-// OUTLAST_STARS. Her 稳 emptied first wins it early (a KO). A stage with no slick (`stage.oil: false`) has no edge to leave by: she never goes off it.
+// Every bout is a fight (2026-12-21, Hanli: 「格斗游戏就是要打的」): her 稳 emptied wins it, whatever the book has her do next
+// (tests/fighter-arts.test.mjs). A stage with no slick (`stage.oil: false`) has no edge to leave by: she never goes off it.
 //
 // v7, KOF '97 brought in (Hanli 11-01: 「好多了. 都改一下吧, 尽量接近拳皇97」; doc/games.md § 格斗 v7):
 //   feet    a double tap toward her runs (`ME.run`) while the way is held, and stops when it is let go; away, the
@@ -124,7 +122,7 @@ export const MOTION_MS = 320; // a motion's directions, read back from the press
 export const SLIDE_MS = 260; //  a thumb sliding from one key onto its pair (the phone: 拳 → 腿 a roll, 重拳 → 重腿 a blowback): the first key's blow is cut short this long after it began
 export const PAIR_MS = 80; //   two keys at once (A+B a roll, C+D a blowback): as near together as KOF's
 export const KO_HIT_MS = 150, KO_FALL_MS = 400, KO_SEAL_MS = 900;
-export const koEnd = (e) => Boolean(e && (e.kind === 'down' || e.kind === 'yield' || e.kind === 'spent' || (e.kind === 'outlast' && e.early)));
+export const koEnd = (e) => Boolean(e && (e.kind === 'down' || e.kind === 'yield' || e.kind === 'spent'));
 export const koClip = (s, who) => koEnd(s.end) && (endWon(s.end) ? who === 'foe' : who === 'me') ? (s.t - s.end.at < KO_HIT_MS ? 'hit' : 'knock') : null;
 export const END_MS = 1700; //  the last frame (her slide off the edge, his fall) before the bout is over
 export const GRAVITY = 2600;
@@ -143,8 +141,6 @@ export const STAGE = { w: 960, left: 140, right: 930, oil: { from: 140, to: 250 
 export const SPENT_STARS = 2; // her 稳 emptied in a bout the slick should end: a win, never the book's three
 /* The longest chain a bout allows: past it she bursts out (burst) — 8 blows, a fighting game's sort. */
 /* A chain's n-th blow stuns her this share of its own stun: whole for the first three, then shorter (never under half). */
-export const OUTLAST_CLEAN = 0.6; // an outlast bout's `clean`: this share of his 血 or more left
-export const OUTLAST_STARS = [0.6, 0.3]; // ★3 from the first share left, ★2 from the second, else ★1
 
 /* His moves (frames in ms): startup · active · recover; reach in units (his feet to hers, where the blow lands); dmg to
    her 稳; push (units); stun on her; `lunge`: a 上步 — the step in during the startup, so the blow lands from further off
@@ -1732,12 +1728,7 @@ function endStep(s) {
   if (s.t - e.at < (koEnd(e) ? KO_SEAL_MS + 300 : END_MS)) return;
   if (nextRound(s)) return;
   s.live = false;
-  if (e.kind === 'outlast') {
-    const left = s.me.hp / s.R.me.hp;
-    s.won = true;
-    s.grade = left >= OUTLAST_CLEAN ? 'clean' : 'clumsy';
-    s.stars = left >= OUTLAST_STARS[0] ? 3 : left >= OUTLAST_STARS[1] ? 2 : 1;
-  } else if (e.kind === 'spent') {
+  if (e.kind === 'spent') {
     s.won = true;
     s.grade = 'clumsy';
     s.stars = SPENT_STARS;
@@ -1752,9 +1743,9 @@ function endStep(s) {
   } else s.lost = true;
 }
 
-/* A bout the slick should end (no `win`, no `outlast`): her 稳 is a health bar to the eye (Hanli 11-03: 「血槽么....」), so
+/* A bout the slick should end (no `win`): her 稳 is a health bar to the eye (Hanli 11-03: 「血槽么....」), so
    emptied it ends the bout at once, at any move (`spent`); over the slick stays the book's clean way. */
-const slickBout = (s) => !s.R.stage.win && !s.level?.outlast?.moves && Boolean(s.R.stage.oil);
+const slickBout = (s) => !s.R.stage.win && Boolean(s.R.stage.oil);
 
 /* A bout of sparring (`stage.win: 'yield'`, 切磋 at the 演武场): no slick to send her off — her 稳 gone, she yields
    (认输); and when the incense is out (`level.time`, `stage.timeUp`) the one standing looser loses, as a judge would
@@ -1762,7 +1753,7 @@ const slickBout = (s) => !s.R.stage.win && !s.level?.outlast?.moves && Boolean(s
 function sparEnd(s) {
   const st = s.R.stage;
   if ((st.win === 'yield' || st.win === 'push') && s.foe.bal <= 0) { s.end = { kind: 'yield', at: s.t, won: true }; s.foe.vx = 0; say(s, 'yield'); bump(s, 'down'); return; }
-  // A bout won over the slick (no `win`, no `outlast`: 迎剑, 看他的脚): her 稳 emptied all the same, she goes down at last —
+  // A bout won over the slick (no `win`: 迎剑, 看他的脚): her 稳 emptied all the same, she goes down at last —
   // a win, below the book's way (`spent`: clumsy, two stars; Hanli 11-03: 「敌人没血了还是不死呢, 卡住了吧」).
   // Mid-trick too: an empty bar is a fallen foe (her point at his throat, her palm, put away with her).
   if (slickBout(s) && s.foe.bal <= 0 && !s.foe.air) { s.end = { kind: 'spent', at: s.t, won: true }; s.foe.vx = 0; s.foe.act = null; s.edge = null; s.palm = null; s.cue = null; say(s, 'spent'); bump(s, 'down'); return; }
@@ -1795,21 +1786,6 @@ function step(s) {
   if (s.combo.n && s.foe.stun <= s.t && s.t - s.combo.at > 200) s.combo = { ...s.combo, n: 0 };
   if (me.hp <= 0 && !s.end) { s.end = { kind: 'down', at: s.t, won: false }; me.down = s.t + END_MS * 2; say(s, 'lost'); bump(s, 'down'); }
   if (!s.end) sparEnd(s);
-  // A bout to stand through whose foe's 血 is emptied anyway: she sheathes — won early, paid as standing through it. Every
-  // bout to stand through, never an empty bar that does nothing (Hanli 11-05: 「格斗把对方血打空了都应该胜利」; this ends
-  // the 11-03 rule that kept an outlast bout going to its last move). Her words: the level's `lines.sheathe`, else a
-  // general one (fighter.js).
-  if (!s.end && s.level.outlast?.moves && s.foe.bal <= 0 && !s.foe.air) {
-    s.end = { kind: 'outlast', at: s.t, won: true, early: true };
-    s.foe.vx = 0; me.vx = 0; s.foe.act = null; s.edge = null; s.palm = null; s.cue = null;
-    say(s, 'sheathe');
-    bump(s, 'down');
-  }
-  if (!s.end && s.level.outlast?.moves && outlastCount(s) >= s.level.outlast.moves && !busy(s.foe, s.t) && !s.edge && !s.palm) {
-    s.end = { kind: 'outlast', at: s.t, won: true }; // she has made her moves and he stands: her point comes to rest
-    s.foe.vx = 0; me.vx = 0;
-    say(s, 'outlast');
-  }
   if (s.end && koEnd(s.end) && !s.end.blow) { // the finishing blow, once: hitstop, spark, shake
     s.end.blow = true;
     const loser = endWon(s.end) ? s.foe : s.me;
@@ -1820,11 +1796,6 @@ function step(s) {
   }
   if (s.cue && s.t - s.cue.at > 900) s.cue = null;
 }
-
-/** Her moves an outlast bout counts: all she has made. (A count of chosen moves alone — 接镜's beams, 护住围脖's grabs — went
-    2026-12-21 with those dodge-only goals: Hanli 「格斗游戏就是要打的」; tests/fighter-arts.test.mjs locks that an emptied bar wins
-    every bout and names the bouts still won by standing through.) */
-export const outlastCount = (s) => s.foe.moves;
 
 /** The bout in time: `ms` of it, in steps of STEP_MS (what is left over carries). */
 export function tick(state, ms) {

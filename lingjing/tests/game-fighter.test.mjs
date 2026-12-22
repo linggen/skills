@@ -310,22 +310,22 @@ test('a blow shows its strike frame exactly while it can land; loops go round at
 });
 
 /* 流云剑 · 整座崖 (09-fangshi, 2026-10-28, Hanli: 「故事里的战斗可以用格斗」): 秦雁 on the cliff, 「这回的台子是整座崖，没有台边」
-   — no slick, no edge push, no palm; a bout to stand through (`outlast`), ending as the book's 「头一场，不到二十招，她的剑尖便
-   停在了他心口上」. A human-like hand stands it; a masher, a wall of blocks and an idle hand go down. */
-test('流云剑 · 整座崖: an outlast bout on the cliff — no slick, no edge, no palm; stood through, her point rests at his heart', () => {
+   — no slick, no edge push, no palm; a fight won by emptying her bar (2026-12-21), its won line the book's 「她的剑尖便停在了他
+   心口上」. A human-like hand wins it; a masher, a wall of blocks and an idle hand go down. */
+test('流云剑 · 整座崖: a fight on the cliff — no slick, no edge, no palm; won, her point still rests at his heart', () => {
   const r = REG.games.find((g) => g.task === 'fangshi-liuyun' && !g.replaced);
   assert.equal(r.id, 'fighter');
   assert.equal(r.mechanic, '格斗');
   assert.equal(storyCellOf(played(), 'fangshi-liuyun').story.hui, 'h11', 'its cell plays it in 古9');
   const L = r.levels[0], d = { levels: [L] };
   assert.equal(L.stage.oil, false);
-  assert.ok(L.outlast.moves >= 15, 'twenty moves, as the book counts them');
-  assert.match(L.won.clean.zh, /剑尖停在了他心口上/);
-  assert.ok(L.lines.outlast.zh && L.lines.outlast.en);
+  assert.equal(L.stage.win, 'yield');
+  assert.match(L.won.clean.zh, /剑尖停在了你心口上/);
+  assert.ok(L.lines.yield.zh && L.lines.yield.en);
   const task = TASKS.find((t) => t.id === 'fangshi-liuyun');
   assert.equal(task.game, 'fighter');
   assert.deepEqual(task.how, r.how);
-  // A bout with no slick: the edge push and the palm never come, she never leaves the stage, and the end is 'outlast'.
+  // A bout with no slick: the edge push and the palm never come, she never leaves the stage.
   let s = F.newGame('cliff', 1, d), saw = { edge: false, palm: false };
   for (let t = 0; t < 120000 && s.live; t += 10) { const a = bot(s); if (a) s = press(s, a); s = run(s, 10); saw.edge ||= Boolean(s.edge); saw.palm ||= Boolean(s.palm); }
   assert.deepEqual(saw, { edge: false, palm: false });
@@ -337,28 +337,16 @@ test('流云剑 · 整座崖: an outlast bout on the cliff — no slick, no edge
   for (const [name, b] of [['mash', mash], ['wall', wall], ['idle', () => null]]) assert.ok(!playModule(F, b, { tries: 3, deal: d, limit: 180000 }).won, `${name} won`);
 });
 
-test('an outlast bout is graded by what is left of him; the 大比\'s bout (the slick) is untouched by it', () => {
-  const L = REG.games.find((g) => g.task === 'fangshi-liuyun').levels[0];
-  let s = F.newGame('g', 1, { levels: [L] });
-  s = { ...s, me: { ...s.me, hp: 40 }, foe: { ...s.foe, moves: L.outlast.moves, act: null, stun: 0 } };
-  s = run(s, 10);
-  assert.equal(s.end?.kind, 'outlast');
-  s = run(s, 3000);
-  assert.deepEqual([s.won, s.grade, s.stars], [true, 'clumsy', 2]);
-  assert.equal(LEVEL.outlast, undefined, '迎剑 is won only over the slick');
-});
-
-/* 秦雁's monthly bout (09-futian, 2026-10-28): the card duel (her outlast trial) as 格斗 — the cliff again, longer than 流云剑's
-   twenty and harder; the way on waits on the board. */
-test('撑过她的剑 · 你又跑: 09-futian\'s bout is a 格斗 board, a longer outlast than 流云剑\'s; a human-like hand stands it, the rest go down', () => {
+/* 秦雁's monthly bout (09-futian, 2026-10-28): the card duel as 格斗 — the cliff again, harder than 流云剑's; the way on waits on the board. */
+test('崖顶再比 · 你又跑: 09-futian\'s bout is a 格斗 board, harder than 流云剑\'s; a human-like hand wins it, the rest go down', () => {
   const r = REG.games.find((g) => g.task === 'futian-spar' && !g.replaced);
   const liu = REG.games.find((g) => g.task === 'fangshi-liuyun').levels[0];
   const cell = storyCellOf(played(), 'futian-spar');
   assert.deepEqual([r.id, r.mechanic, cell.game, cell.story.hui, cell.story.scene], ['fighter', '格斗', 'fighter', 'h11', '09-futian']);
   const L = r.levels[0], d = { levels: [L] };
   assert.equal(L.stage.oil, false);
-  assert.ok(L.outlast.moves > liu.outlast.moves, 'more of her moves than 流云剑');
-  assert.ok(L.foe.rules.moves.thrust.dmg > liu.foe.rules.moves.thrust.dmg, 'and heavier');
+  assert.equal(L.stage.win, 'yield');
+  assert.ok(L.foe.rules.moves.thrust.dmg > liu.foe.rules.moves.thrust.dmg, 'heavier than 流云剑');
   const sc = playedScene('09-futian');
   assert.deepEqual(sc.show.at(-1), { card: 'board', id: 'futian-spar' }, 'the bout is the scene\'s last board');
   assert.equal(sc.exits[0].game, undefined, 'no card duel left: the bout is played once');
@@ -371,14 +359,13 @@ test('撑过她的剑 · 你又跑: 09-futian\'s bout is a 格斗 board, a longe
 });
 
 /* 秦雁 in the gate pools (主力 spread, second pass, 2026-10-31): 秦雁 · 崖顶 (09-suifeng) and 秦雁 · 后山崖顶 (09-shenshi), each
-   the cliff's outlast bout re-weighed on her painted sheet — 崖顶 between 流云剑's twenty and 撑过她的剑's twenty-four, 后山崖顶
-   past both. Ids, pay and done lines kept; a human-like hand stands each, the rest go down. Off the story since 2026-11-04
+   the cliff's bout re-weighed on her painted sheet — fights as the story's are (2026-12-21). Ids, pay and done lines kept; a
+   human-like hand wins each, the rest go down. Off the story since 2026-11-04
    (the 年 pools read through their boards: her bout is 09-fangshi's, and 「那一下午没比剑」) — the 游戏厅's 旧版 keeps both. */
-test('秦雁 in the pools: 崖顶 and 后山崖顶 are 格斗 outlast bouts on the climb; a human-like hand stands each, the rest go down', () => {
+test('秦雁 in the pools: 崖顶 and 后山崖顶 are 格斗 fights; a human-like hand wins each, the rest go down', () => {
   const lv = (t) => REG.games.find((g) => g.task === t) ?? REG.history.find((g) => g.task === t && g.replaced === 'cut');
-  const liu = lv('fangshi-liuyun').levels[0], fu = lv('futian-spar').levels[0];
   const H09 = read('../worlds/jiuding/tasks/h09.json').tasks, H11 = read('../worlds/jiuding/tasks/h11.json').tasks;
-  for (const [task, tasks, lo, hi] of [['suifeng-qinyan', H11, liu, fu], ['shenshi-qinyan', H09, fu, null]]) {
+  for (const [task, tasks] of [['suifeng-qinyan', H11], ['shenshi-qinyan', H09]]) {
     const r = lv(task);
     assert.deepEqual([r.id, r.mechanic], ['fighter', '格斗'], task);
     const t = tasks.find((x) => x.id === task);
@@ -386,7 +373,7 @@ test('秦雁 in the pools: 崖顶 and 后山崖顶 are 格斗 outlast bouts on t
     const L = r.levels[0], d = { levels: [L] };
     assert.equal(L.stage.oil, false);
     assert.equal(L.foe.look.sheet, 'art/games/fighter/qinyan', 'her painted sheet');
-    assert.ok(L.outlast.moves > lo.outlast.moves && (!hi || L.outlast.moves < hi.outlast.moves), `${task}: ${L.outlast.moves} moves`);
+    assert.equal(L.stage.win, 'yield', task);
     assert.ok(playModule(F, bot, { tries: 3, deal: d, limit: 180000 }).won, `${task}: a human-like hand`);
     assert.ok(playModule(F, bot, { tries: 3, deal: d, limit: 180000, reaction: 320 }).won, `${task}: a slower hand (320 ms) too`);
     const mash = (x) => (x.end ? null : { g: (x.t / 150 | 0) % 2 ? 'light' : 'heavy' });
@@ -609,15 +596,10 @@ test('稳 emptied ends a slick bout at once, at any move, as a two-star win (Han
   // mid-trick too: her point at his throat goes with her
   let e = atTheEdge('spent-edge'); e.foe.bal = 0; e = run(e, 20);
   assert.equal(e.end?.kind, 'spent'); assert.equal(e.edge, null);
-  // a sparring bout yields as ever; an outlast bout is ended by it too, never as `spent`: won early, paid as standing
-  // through it (Hanli 11-05: 「格斗把对方血打空了都应该胜利」, ending the 11-03 rule that kept it going)
+  // a bout with no slick yields, never `spent` (Hanli 11-05: 「格斗把对方血打空了都应该胜利」)
   const yieldLv = rowAt('wm-dabi').levels[0];
   let y = F.newGame('y', 1, { levels: [yieldLv] }); y.foe.bal = 0; y = run(y, 50);
   assert.equal(y.end?.kind, 'yield');
-  const outLv = REG.games.find((g) => g.levels?.some((l) => l.id === 'liuyun')).levels.find((l) => l.id === 'liuyun');
-  let o = F.newGame('o', 1, { levels: [outLv] }); o.foe.bal = 0; o.foe.think = 1e9; o = run(o, 500);
-  assert.equal(o.end?.kind, 'outlast', 'outlast: no spent end');
-  assert.ok(o.end.won && o.end.early, 'outlast: won early');
 });
 
 test('看他的脚: his stamp over the grease, the 勾 cue shown, hooked — off the rim, clean, three stars', () => {

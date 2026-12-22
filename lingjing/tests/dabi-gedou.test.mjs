@@ -1,6 +1,6 @@
 // 古六's 宗门大比 as 格斗 (Hanli 10-28: 「故事里的战斗可以用格斗」; 2026-10-31): every bout of the contest a fighter board with
-// its own opponent — 何七 · 卢方 · 秦雁 (三十招, then 迎剑) · 马小宝 (the bout, then 接镜) · 祁长松 (the final, lost in the book:
-// stood through until the wind turns). Ids, pay and marks kept; only the play kind changed. Each bout is won by a
+// its own opponent — 何七 · 卢方 · 秦雁 (看她的脚, then 迎剑) · 马小宝 (the bout, then 接镜) · 祁长松 (the final, lost in the book:
+// fought until the wind turns). Ids, pay and marks kept; only the play kind changed. Each bout is won by a
 // human-like hand (and a slower one) within three tries, while a masher, a wall of blocks and an idle hand go down.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -69,15 +69,17 @@ test('pay and marks kept: the boards pay as the story\'s boards, 何七\'s marks
   assert.equal(L.lines?.bind, undefined);
 });
 
-test('each pair of one foe differs by its win: 秦雁\'s thirty moves stood, then the edge; 马小宝 winded, then knocked down at the edge; the final stood, never won', () => {
+test('each pair of one foe differs by its win: 秦雁 made to stop, then the edge; 马小宝 winded, then knocked down at the edge; the final fought, lost in the book', () => {
   const L = (task) => rowOf(task).levels[0];
-  assert.equal(L('dabi-shijie').outlast.moves, 30);
-  assert.equal(L('yingjian-hook').outlast, undefined, '迎剑 over the slick');
+  assert.equal(L('dabi-shijie').stage.win, 'yield', 'a fight since 2026-12-21');
+  assert.match(L('dabi-shijie').won.clean.zh, /逼到了台边，剑尖抵着你的喉咙/, 'and still her point at his throat, where 迎剑 begins');
+  assert.equal(L('yingjian-hook').stage?.win, undefined, '迎剑 over the slick');
   assert.equal(L('dabi-ma').stage.win, 'yield');
-  assert.deepEqual([L('jiejing-mirror').outlast, L('jiejing-mirror').stage.win], [undefined, 'yield'], '接镜: a fight, his footing emptied (Hanli 2026-12-21: 「格斗游戏就是要打的」)');
+  assert.equal(L('jiejing-mirror').stage.win, 'yield', '接镜: a fight, his footing emptied (Hanli 2026-12-21: 「格斗游戏就是要打的」)');
   assert.match(L('jiejing-mirror').won.clean.zh, /原样扔了回去/, 'the last beam still caught and thrown back, in the won line');
   assert.doesNotMatch(JSON.stringify(L('jiejing-mirror').how), /躲过五道|第六道/, 'no beams counted in its how');
-  assert.ok(L('fengtou-pig').outlast.moves >= 16);
+  assert.equal(L('fengtou-pig').stage.win, 'yield');
+  assert.match(L('fengtou-pig').won.clean.zh, /猪蜻蜓拍在他背上/);
   assert.doesNotMatch(L('fengtou-pig').won.clean.zh, /胜/, 'the final is lost in the book: no win line');
   assert.ok(L('fengtou-pig').foe.rules.armor < 1, '护体灵光');
   assert.ok(L('dabi-lu').stage.oil, 'the tallow on the rim');

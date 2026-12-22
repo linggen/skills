@@ -333,13 +333,17 @@ the table tool is the job's (`~/.cache/linggen-tasks/lingjing-stage2/rest-table.
   as it did before the retune, a little more now). Every band test asks "all won" again.
 
 **Every bout is a fight (2026-12-21).** Hanli, after 护住围脖: 「刚刚, 打了格斗, 马小包血空了, 还不死」 · 「格斗游戏就是要打的,
-不行就换一个, 或者就正常格斗也可以」. The two bouts won by letting moves go by became normal fights, won by emptying the foe's
-bar: **护住围脖 · 马小宝** (`weibo-ma`, rent-bluff — 小满 fights him off so the 「围脖」 stays on his neck; the last grab still caught
-and held in the won line) and **接镜 · 最后一道** (`jiejing-ma` — he fights 马小宝 down at the stage's edge; the last beam still
-caught on the 自拍镜 and thrown back in the won line). `outlast.of` (a count of chosen moves) is gone from core. In every bout an
-emptied bar wins (tests/fighter-arts.test.mjs); the bouts still won by standing through N moves — 流云 `liuyun`, 复天
-`futian`, 论二 `lun2-qinyan`, 封头 `fengtou`, 邹青松 `zou-chase`, 老井 `laojing-hetan` — and 北风's push (`laba-beifeng`) are
-listed there by name, kept as the book's beats until Hanli says otherwise.
+不行就换一个, 或者就正常格斗也可以」. A bout is won by emptying the foe's bar, or at the edge (北风's push, the slick) — never by
+standing through N moves or letting them go by. That way of winning is gone from core and from every level, the cut 旧版 rows too;
+tests/fighter-arts.test.mjs holds both. Where the book does not let him win, the won line says what the book has next:
+- **护住围脖** (`weibo-ma`) — 小满 fights 马小宝 off, the last grab caught and held; **接镜** (`jiejing-ma`) — fought down, the last beam
+  caught on the 自拍镜 and thrown back.
+- **流云** (`liuyun`) — 秦雁 stops and begins again, and her point comes to rest at his heart. **复天** (`futian`) — she stops once, comes back
+  faster, and his feet slide out of the ring. **论二** (`lun2-qinyan`) — she stops once, then drives him to the edge, where 迎剑 begins.
+- **封头** (`fengtou`) — 祁长松's back foot comes loose, the 猪蜻蜓 goes on his back and the wind turns; the final is still the book's loss.
+- **邹青松** (`zou-chase`) — driven back a step, his shield whole; 小满 leaves by the 踏马符. **老井** (`laojing-hetan`) — the light on his
+  shoulder thins and 阿禾's roots hold him; 入隙 is the exit's.
+Each was tuned on the foe's side only (`bal`, `moves`, `ai`), into the band of the story bouts beside it.
 
 Hanli 10-26: 「你发明的不太行, 用现有的应该都可以」 → 「街霸好做吗? 拳皇之类的」 → 「好, 先做秦雁那一场」 — the first bout, wm-yingjian (`yingjian-hook`); every person fight of the story since (v5, v6 below), 切磋 and
 the 秘境's 心魔.
@@ -383,9 +387,9 @@ the 秘境's 心魔.
   guard stops), `ai.burst` (a chain that long and the foe breaks out), `ai.iceAt` (her shot's own range), `ai.feijian` (a foe's 飞剑),
   `jianqi.wave` (a 剑气 that runs along the boards), `look.clips` / `look.tint` (a foe on another fighter's sheet: 心魔).
 - **v6 (10-31)** — the story's last person fights, painted (tools/fighter-frames.py, 33 frames each on 秦雁's clips, unarmed):
-  邹青松 (`zou-chase`, wm-xirang: the gourd's fire snakes as a shot no guard stops, his shield as `armor`, outlast 22 moves in the 秘境's
+  邹青松 (`zou-chase`, wm-xirang: the gourd's fire snakes as a shot no guard stops, his shield as `armor`, a fight in the 秘境's
   dark), 九层师兄 (`laba-jiuceng`, 09-laba: 金刃 low along the boards with a long recover — the breath — `stage.win: yield`, a north wind),
-  老井 (`laojing-hetan`, 01-laojing: the finger with its tell `foe_poke`, the mirror's beam, `armor`, outlast 20 moves by moonlight).
+  老井 (`laojing-hetan`, 01-laojing: the finger with its tell `foe_poke`, the mirror's beam, `armor`, a fight by moonlight).
   Their card duels are gone from the scenes and the 游戏厅's 斗法 table; 邹青松's 储物袋 and 火蛇 are his exit's grant. tests/story-gedou.
 - **v7 (11-01) — KOF '97 brought in** (Hanli on the Mac: 「好多了. 都改一下吧, 尽量接近拳皇97」; his calls delegated):
   **feet** — double-tap toward her **runs** while held (stops on release; a blow out of it slides and takes the 上步), back-step,
@@ -428,7 +432,7 @@ the 秘境's 心魔.
   - Per realm (story bouts; the book's loss and 今 apart), 血 left / the 320 ms hand: 气·小 61 / 88 % · 气·中 61 / 86 % · 气·大
     53 / 36 % · 筑·小 32 / 53 % (before: 52 / 70 · 61 / 84 · 60 / 54 · 40 / 58). 气·小 → 气·中 is level, not a climb (it was
     inverted): the bot is barely touched by the 大比's openers (何七, 卢方's slick, 马小宝), as the book has them. 筑·小's 老井 keeps
-    less 血 than 九层师兄 but the 320 ms hand stands him more often (an outlast and a yield bout do not compare on one number).
+    less 血 than 九层师兄 but the 320 ms hand beat him more often (he was then won by standing through, not by his bar; see 2026-12-21).
   - **小满's hand grows with the book (built 2026-12-11).** `core.js` `ART_FROM` is the one table, move → the 回 whose book first
     gives it him (since 2026-12-21: the 掌心火 from 古六, the 讲堂's 掐诀; 升龙 and 旋风腿 from the first bout; 禹步 · 随风 · 入隙 古七,
     轻身 古八, the eyes 古九 — the 飞剑, 符文, 绝 and 技 rows are gone with them). A level says how far

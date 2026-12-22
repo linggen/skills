@@ -143,7 +143,7 @@ test('眼睛 (古九): a blow into her last 340 ms of wind-up is a counter (160 
 
 /* The new keys are not a way round the bout: a hand that only presses 法, and one that only flicks toward her (随风 has no
    lockout of its own), lose every level that gives them — as the masher, the wall and the idle hand do (fighter-reach). At
-   cd 1300 the 法 masher outlasted 秦雁 (流云, 复天, 论二) and 老井: 冰锥 put out every 冰锥 of hers. On 接镜 (jiejing-ma) it
+   cd 1300 the 法 masher stood through 秦雁's moves (fights since 2026-12-21) (流云, 复天, 论二) and 老井: 冰锥 put out every 冰锥 of hers. On 接镜 (jiejing-ma) it
    won 18 of 20: each 冰锥 broke 马小宝's beam before it was thrown — now 冰锥 is thin (「只是细」) and never breaks a move.
    Before this step, a 符 masher there won 5 of 20 (a 火 masher 4, a forward flick 20: an older hole, not this test's). */
 test('a hand that only flicks toward her loses every level with 随风', () => {
@@ -164,7 +164,7 @@ test('a hand that only flicks toward her loses every level with 随风', () => {
    masher had won 5 by breaking each beam before it was thrown, a 火 masher 9. */
 test('接镜 is won by knocking him down, and the lazy hands lose there — a forward flick, a 掌心火 masher', () => {
   const jj = LEVELS.get('jiejing-ma');
-  assert.deepEqual([jj.outlast, jj.stage.win], [undefined, 'yield'], 'no count of beams: his footing emptied, he yields');
+  assert.equal(jj.stage.win, 'yield', 'no count of beams: his footing emptied, he yields');
   const toward = (x) => Math.sign(x.foe.x - x.me.x) || 1;
   const hands = { flick: (x) => (x.end ? null : { g: 'walk', dir: (x.t / 100 | 0) % 2 ? toward(x) : 0 }), 火: (x) => (x.end ? null : FIRE) };
   for (const [name, hand] of Object.entries(hands)) {
