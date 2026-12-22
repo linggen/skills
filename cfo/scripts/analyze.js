@@ -230,6 +230,8 @@ export function cleanMerchant(raw) {
     return digits >= 6 && digits / t.length >= 0.5 ? '' : t;
   });
   s = s.replace(/\b\d{6,}\b/g, '');     // long pure-digit runs (card/acct fragments)
+  // A number written in groups ("4111 1111 1111 1111"). 12 digits or more, so a shop's phone number stays.
+  s = s.replace(/\b\d(?:[ -]?\d){11,}\b/g, '');
   s = s.replace(/[*#]+\d+/g, '');       // *1234 / #0099 store/card tails
   // Trailing "CITY <PROV>" location suffix: drop the province + the city word
   // before it, but only when ≥2 tokens remain (never reduce a name to nothing,
@@ -237,7 +239,8 @@ export function cleanMerchant(raw) {
   const stripped = s.replace(new RegExp(`\\s+[A-Za-z][A-Za-z.'-]+\\s+(?:${CA_PROVINCES})\\s*$`), '').trim();
   if (stripped.split(/\s+/).filter(Boolean).length >= 2) s = stripped;
   s = s.replace(/\s+/g, ' ').replace(/^[\s-]+|[\s-]+$/g, '');
-  return (s || orig).slice(0, 80); // never blank — a code-only merchant ("[IN]") keeps its original
+  // Never blank: a code-only merchant ("[IN]") keeps its original, a number-only one its last four digits.
+  return (s || orig.replace(/\d(?:[ -]?\d){5,}/g, (n) => `••${n.replace(/\D/g, '').slice(-4)}`)).slice(0, 80);
 }
 
 export function merchantKey(m) {

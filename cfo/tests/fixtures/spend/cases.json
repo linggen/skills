@@ -74,6 +74,36 @@
       "in": "[CW]AMEX CARDS",
       "out": "AMEX CARDS",
       "rule_key": "amex cards"
+    },
+    {
+      "in": "TRANSFER TO 4111 1111 1111 1111",
+      "out": "TRANSFER TO",
+      "rule_key": "transfer to"
+    },
+    {
+      "in": "TRANSFER 4111-1111-1111-1111",
+      "out": "TRANSFER",
+      "rule_key": "transfer"
+    },
+    {
+      "in": "PAYMENT 41111111 11111111 THANKS",
+      "out": "PAYMENT THANKS",
+      "rule_key": "payment thanks"
+    },
+    {
+      "in": "4111 1111 1111 1111",
+      "out": "••1111",
+      "rule_key": "••1111"
+    },
+    {
+      "in": "123456789",
+      "out": "••6789",
+      "rule_key": "••6789"
+    },
+    {
+      "in": "CORNER SHOP 888-555-0142",
+      "out": "CORNER SHOP 888-555-0142",
+      "rule_key": "corner shop 888-555-0142"
     }
   ],
   "savings_wording": [
@@ -185,7 +215,7 @@
     },
     {
       "in": "[TF]2335128316 RTCT0000240670",
-      "out": "[TF]2335128316 RTCT0000240670"
+      "out": "[TF]••8316 RTCT••0670"
     },
     {
       "in": "WIRE TRANSFER 77",

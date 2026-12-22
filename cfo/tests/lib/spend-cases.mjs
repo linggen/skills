@@ -214,6 +214,9 @@ const names = [
   'Aug. 5 NEW ASIAN FOOD MARKET', 'Aug. 14 095 HRM REC ONLINE XP', 'Sep 03 STARBUCKS', 'Sept. 30 SHELL', '5 Aug TESCO STORES',
   '05/08 PRET A MANGER', '2026-08-05 AMAZON', 'March 5, UBER EATS', '7-11 STORE', 'MAY 21', '3 MARKET ST', '12 DECATHLON',
   'Mar 12 3', 'SUBWAY 26321', '[CW]AMEX CARDS',
+  // Account numbers never pass, however they are written; a shop's phone number does.
+  'TRANSFER TO 4111 1111 1111 1111', 'TRANSFER 4111-1111-1111-1111', 'PAYMENT 41111111 11111111 THANKS', '4111 1111 1111 1111', '123456789',
+  'CORNER SHOP 888-555-0142',
 ];
 const clean = names.map((m) => ({ in: m, out: cleanMerchant(m), rule_key: ruleKey(m) }));
 const words = [
