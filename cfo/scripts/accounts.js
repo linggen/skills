@@ -81,8 +81,12 @@ export function bestAccountMatch(filename, accountsIn, kind = null, fingerprint 
   return hit ? hit[0] : null;
 }
 
+// The id a new account gets: its number, or a hash of what it is called and
+// what it is. The review asks again when the person renames or retypes it.
+export const newAccountId = (fingerprint, label, type) => fingerprint || `acct_${hashId((label || 'Account').trim() + type)}`;
+
 // The account an import lands on when the review is clicked straight through
-// (cfo.js importFile → stageImport; the phone's resolveAccount is this): a
+// (cfo.js stageImport opens on it; the phone's resolveAccount is this): a
 // known fingerprint is that account; else bestAccountMatch; else a new one
 // whose id is the fingerprint, or `acct_<hash(label + type)>` with label and
 // type from the file name and what the statement is (`kind`). `isNew` says
@@ -95,7 +99,7 @@ export function resolveAccount(filename, fingerprint, accounts, kind = null) {
   if (match) return { id: match, type: typeOf(match), isNew: false };
   const label = labelFromFilename(filename);
   const type = guessType(filename, kind);
-  const id = fingerprint || `acct_${hashId(label + type)}`;
+  const id = newAccountId(fingerprint, label, type);
   if (accounts?.[id]) return { id, type: typeOf(id), isNew: false };
   return { id, type, label, numbered: !!fingerprint, isNew: true };
 }

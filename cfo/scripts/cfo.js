@@ -11,7 +11,7 @@ import { stampQuest, publishDue, dueFacts } from './quest.js';
 import { CONFIG_SHELL, DATA_SHELL } from './data-root.js';
 import { runBash } from './bash.js';
 import { worldOf } from './world.js';
-import { guessType, labelFromFilename, bestAccountMatch } from './accounts.js';
+import { resolveAccount, newAccountId, guessType, labelFromFilename } from './accounts.js';
 import { toLedgerRows, mergeImport, onFileIds, idsToRevert, reportFromLedger, viewFromLedger, detectTransfers, stampCurrencies, ruleKey, isStatementArtifact } from './ledger.js';
 import { hashId } from './hash.js';
 import { CURRENCY_CODES as ALL_CURRENCY_CODES, currencyForLocale, accountCurrency, currencyUnconfirmed, importCurrencyCells, seedAccountCurrencies, accountHints, migrateLedgerText, parseEcbXml, parseBocValet, ECB_URL, BOC_URL } from './currency.js';
@@ -570,14 +570,14 @@ function stageImport(ctx) {
     return Promise.resolve(null);
   }
   return new Promise((resolve) => {
-    const match = bestAccountMatch(ctx.filename, ACCOUNTS, ctx.kind, ctx.fingerprint);
+    const suggested = resolveAccount(ctx.filename, ctx.fingerprint, ACCOUNTS, ctx.kind);
     STAGING = {
       ...ctx,
       // Default to the pre-filled New account (label + type guessed from the
       // filename) so the transaction count + preview show immediately. Leaving
       // it unselected showed "0 / Pick an account to preview", which read as
       // "empty file". The account picker is still right there to switch/merge.
-      accountId: match || '__new__',
+      accountId: suggested.isNew ? '__new__' : suggested.id,
       newLabel: labelFromFilename(ctx.filename),
       newType: guessType(ctx.filename, ctx.kind),
       catEdits: {},
@@ -591,7 +591,7 @@ function stagingPreview() {
   const s = STAGING;
   const isNew = s.accountId === '__new__';
   const type = isNew ? s.newType : (ACCOUNTS[s.accountId]?.type || 'credit');
-  const id = isNew ? (s.fingerprint || `acct_${hashId(s.newLabel + s.newType)}`) : s.accountId;
+  const id = isNew ? newAccountId(s.fingerprint, s.newLabel, s.newType) : s.accountId;
   const oriented = s.accountId ? orientTransactions(s.transactions, type).transactions : s.transactions;
   const rows = s.accountId ? toLedgerRows(oriented, id) : [];
   const onFile = onFileIds(LEDGER, rows); // by id, or merchant-blind for a row whose text changed
@@ -657,7 +657,7 @@ function renderStaging() {
     let id = s.accountId;
     if (isNew) {
       const label = (s.newLabel || 'Account').trim();
-      id = s.fingerprint || `acct_${hashId(label + s.newType)}`;
+      id = newAccountId(s.fingerprint, label, s.newType);
       EDITS.set(`acc:${id}|label`, label);
       EDITS.set(`acc:${id}|type`, s.newType);
       if (s.fingerprint) EDITS.set(`acc:${id}|numbered`, 'true'); // known by its number (accounts.js bestAccountMatch)
