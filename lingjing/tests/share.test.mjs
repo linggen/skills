@@ -157,6 +157,18 @@ test('quest share is shut before 入门, and Ling and 银月 can never report on
   assert.equal(run.stdout.trim(), 'true true false');
 });
 
+test("the page's first Look puts the menu out and reads it in the same run; any other Look writes none", () => {
+  const dir = tmp(), data = tmp();
+  const env = { ...process.env, LINGJING_QUESTS: dir, LINGJING_DATA: data };
+  const lookRun = (more, by = {}) => JSON.parse(spawnSync(process.execPath, ['scripts/rules.mjs', 'look', ...more], { cwd: ROOT, env: { ...env, ...by }, encoding: 'utf8' }).stdout.trim().split('\n').pop());
+  const menu = path.join(dir, 'lingjing.json');
+  assert.equal(lookRun([]).ok, true);
+  assert.equal(fs.existsSync(menu), false);
+  assert.equal(lookRun(['--menu=1']).ok, true);
+  assert.equal(JSON.parse(fs.readFileSync(menu, 'utf8')).quests[0].id, SHARE);
+  for (const d of [dir, data]) fs.rmSync(d, { recursive: true, force: true });
+});
+
 test('share words alternate by local day and a menu refresh preserves the stamp', () => {
   const first = new Date(2026, 10, 10, 9), next = new Date(2026, 10, 11, 9);
   const body = merged(null, { [SHARE]: first.toISOString() }, MENU, first);
@@ -263,7 +275,7 @@ test('the page hands every report to the rules once and tells her the facts of w
   const src = fs.readFileSync(path.join(ROOT, 'scripts/lingjing.js'), 'utf8');
   assert.match(src, /onShared: \(\) => run\('shared', sharedOut\)/);
   assert.match(src, /write\('quest', \{ action: 'share' \}\)/);
-  assert.match(src, /verb\('quest', \{ action: 'menu' \}\)/);
+  assert.match(src, /look \? \{\} : \{ menu: 1 \}/, 'with the first Look, not in a run of its own');
   assert.match(src, /if \(r\.meaning\) tellGongke\(r\);/);
   assert.match(src, /\(r\.paid\?\.wealth \?\? 0\)/, 'what landed counts the chore\'s own pay');
 });

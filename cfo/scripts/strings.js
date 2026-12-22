@@ -14,7 +14,6 @@
 // Stored content (ledger rows, merchants, tickers, model-written text) never
 // passes through here — only the page's own chrome does.
 
-export const SUPPORTED = ['en', 'zh-Hans'];
 let LANG = 'en';
 
 /// "zh", "zh-CN", "zh-Hans-CN", "zh-TW"… → "zh-Hans"; anything else → "en".
@@ -692,8 +691,10 @@ const en = {
   'set.mem.desc': 'Goals and notes CFO remembers, scoped to CFO alone and recalled as you chat. Forget any anytime.',
   'set.mem.empty': 'No CFO memories yet — goals and notes you set in chat will show here.',
   'set.mem.forget': 'Forget',
+  'set.mem.unread': 'Memory could not be read just now. Reopen Settings to try again.',
+  'set.mem.notForgotten': 'Not forgotten — try again',
   'set.rules.title': 'Rules CFO learned',
-  'set.rules.desc': 'Merchant keyword → category, <strong>Transfer</strong> (not spend or income) or <strong>Income</strong>. Whole-word match; applies on the next recompute.',
+  'set.rules.desc': 'Merchant keyword → category, <strong>Transfer</strong> (not spend or income), <strong>Income</strong> or <strong>Saved</strong> (put away, not spent). Whole-word match; applies on the next recompute.',
   'set.rules.kwPh': 'merchant keyword (e.g. amex cards, or a word like virement)',
   'set.rules.add': 'Add',
   'set.rules.empty': 'No rules yet — CFO writes them as you classify rows and approve suggestions.',
@@ -1322,8 +1323,10 @@ const zh = {
   'set.mem.desc': 'CFO 记住的目标和备注，只属于 CFO，聊天时自动调用。随时可以删除。',
   'set.mem.empty': '还没有 CFO 记忆。在聊天里设的目标和备注会出现在这里。',
   'set.mem.forget': '删除',
+  'set.mem.unread': '现在读不到记忆。重新打开设置再试。',
+  'set.mem.notForgotten': '没有删除，再试一次',
   'set.rules.title': 'CFO 学到的规则',
-  'set.rules.desc': '商户关键词 → 类别、<strong>转账</strong>（不计支出或收入）或<strong>收入</strong>。整词匹配，下次重算时生效。',
+  'set.rules.desc': '商户关键词 → 类别、<strong>转账</strong>（不计支出或收入）、<strong>收入</strong>或<strong>存入</strong>（存起来，不算支出）。整词匹配，下次重算时生效。',
   'set.rules.kwPh': '商户关键词（如 amex cards，或 virement 这类词）',
   'set.rules.add': '添加',
   'set.rules.empty': '还没有规则。给交易分类、确认建议时，CFO 会自动记下。',

@@ -72,10 +72,6 @@ emit_item() {
     >> "$items_file"
 }
 
-emit_error() {
-  printf '%s\n' "$1" >> "$errors_file"
-}
-
 # ── Sessions (the engine lists a day's sessions) ──
 gather_sessions() {
   local target_date="$1"

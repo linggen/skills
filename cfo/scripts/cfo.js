@@ -6,12 +6,12 @@
 // Statements are parsed + redacted in-browser; raw files never reach the model.
 import '/shared/chat-bridge.js'; // sets window.LinggenUI
 import { listSkillSessions } from '/shared/api.js';
-import { analyzeCsv, orientTransactions, categorize, cleanMerchant, amortize, debtPlan } from './analyze.js';
+import { analyzeCsv, orientTransactions, categorize, cleanMerchant, amortize, debtPlan, CATEGORIES, MONEY_KINDS } from './analyze.js';
 import { stampQuest, publishDue, dueFacts } from './quest.js';
 import { CONFIG_SHELL, DATA_SHELL } from './data-root.js';
 import { runBash } from './bash.js';
 import { worldOf } from './world.js';
-import { guessType, labelFromFilename, bestAccountMatch } from './accounts.js';
+import { resolveAccount, newAccountId, guessType, labelFromFilename } from './accounts.js';
 import { toLedgerRows, mergeImport, onFileIds, idsToRevert, reportFromLedger, viewFromLedger, detectTransfers, stampCurrencies, ruleKey, isStatementArtifact } from './ledger.js';
 import { hashId } from './hash.js';
 import { CURRENCY_CODES as ALL_CURRENCY_CODES, currencyForLocale, accountCurrency, currencyUnconfirmed, importCurrencyCells, seedAccountCurrencies, accountHints, migrateLedgerText, parseEcbXml, parseBocValet, ECB_URL, BOC_URL } from './currency.js';
@@ -530,7 +530,7 @@ function computeResidual() {
 // The user's classification vocabulary handed to the agent so it MAPS to what
 // exists instead of inventing near-duplicate categories.
 const vocabForAgent = () => ({
-  categories: knownCategories().filter((c) => !RULE_CLASSES.has(c)),
+  categories: knownCategories().filter((c) => !MONEY_KINDS.has(c)),
   transfer_keywords: Object.entries(CATEGORY_OVERRIDES || {}).filter(([, v]) => v === 'transfer').map(([k]) => k),
 });
 const saveReport = (r) => {
@@ -570,14 +570,14 @@ function stageImport(ctx) {
     return Promise.resolve(null);
   }
   return new Promise((resolve) => {
-    const match = bestAccountMatch(ctx.filename, ACCOUNTS, ctx.kind, ctx.fingerprint);
+    const suggested = resolveAccount(ctx.filename, ctx.fingerprint, ACCOUNTS, ctx.kind);
     STAGING = {
       ...ctx,
       // Default to the pre-filled New account (label + type guessed from the
       // filename) so the transaction count + preview show immediately. Leaving
       // it unselected showed "0 / Pick an account to preview", which read as
       // "empty file". The account picker is still right there to switch/merge.
-      accountId: match || '__new__',
+      accountId: suggested.isNew ? '__new__' : suggested.id,
       newLabel: labelFromFilename(ctx.filename),
       newType: guessType(ctx.filename, ctx.kind),
       catEdits: {},
@@ -591,7 +591,7 @@ function stagingPreview() {
   const s = STAGING;
   const isNew = s.accountId === '__new__';
   const type = isNew ? s.newType : (ACCOUNTS[s.accountId]?.type || 'credit');
-  const id = isNew ? (s.fingerprint || `acct_${hashId(s.newLabel + s.newType)}`) : s.accountId;
+  const id = isNew ? newAccountId(s.fingerprint, s.newLabel, s.newType) : s.accountId;
   const oriented = s.accountId ? orientTransactions(s.transactions, type).transactions : s.transactions;
   const rows = s.accountId ? toLedgerRows(oriented, id) : [];
   const onFile = onFileIds(LEDGER, rows); // by id, or merchant-blind for a row whose text changed
@@ -657,7 +657,7 @@ function renderStaging() {
     let id = s.accountId;
     if (isNew) {
       const label = (s.newLabel || 'Account').trim();
-      id = s.fingerprint || `acct_${hashId(label + s.newType)}`;
+      id = newAccountId(s.fingerprint, label, s.newType);
       EDITS.set(`acc:${id}|label`, label);
       EDITS.set(`acc:${id}|type`, s.newType);
       if (s.fingerprint) EDITS.set(`acc:${id}|numbered`, 'true'); // known by its number (accounts.js bestAccountMatch)
@@ -680,10 +680,9 @@ function finishStaging(result) {
 
 // ── Transactions browse: full ledger table + category corrections ──
 let TXN_FILTERS = { month: '', account: '', category: '', q: '' };
-const BUILTIN_CATS = ['fees', 'dining', 'groceries', 'transport', 'subscriptions', 'utilities', 'housing', 'shopping', 'health', 'travel', 'other'];
 
 function knownCategories() {
-  const set = new Set(BUILTIN_CATS);
+  const set = new Set(CATEGORIES);
   if (CATEGORY_OVERRIDES) Object.values(CATEGORY_OVERRIDES).forEach((c) => set.add(String(c)));
   for (const r of LEDGER) if (r.category) set.add(r.category);
   return [...set].sort();
@@ -753,12 +752,10 @@ function renderTxnView() {
 const TRANSFER_OPT = () => ({ value: 'transfer', label: t('ui.cat.transferOpt'), special: true });
 const INCOME_OPT = () => ({ value: 'income', label: catLabel('income'), special: true });
 const SAVINGS_OPT = () => ({ value: 'savings', label: t('ui.cat.savingsOpt'), special: true });
-// Values that are a class of money, not a spend category: always a rule.
-const RULE_CLASSES = new Set(['transfer', 'income', 'savings']);
 
 function catOptions(row) {
   if (row.amount >= 0) return [INCOME_OPT(), TRANSFER_OPT()];
-  const cats = knownCategories().filter((c) => !RULE_CLASSES.has(c));
+  const cats = knownCategories().filter((c) => !MONEY_KINDS.has(c));
   return [...cats.map((c) => ({ value: c, label: catLabel(c) })), TRANSFER_OPT(), SAVINGS_OPT()];
 }
 
@@ -794,10 +791,10 @@ function openCatPicker(anchor, row) {
     close();
     if (!o) return;
     const val = o.isNew ? o.value.toLowerCase() : o.value;
-    if (RULE_CLASSES.has(val) || row.transfer) stampSort(row);
+    if (MONEY_KINDS.has(val) || row.transfer) stampSort(row);
     // transfer/income/savings, and un-transferring a heuristic transfer, all
     // need a RULE (a per-row category would just get re-flagged on reload).
-    if (RULE_CLASSES.has(val) || row.transfer) applyRule(row, val);
+    if (MONEY_KINDS.has(val) || row.transfer) applyRule(row, val);
     else askScope(anchor, row, val); // plain category — offer rule vs this-row
   };
   document.addEventListener('mousedown', onDoc, true);
@@ -1443,7 +1440,7 @@ function renderBudgets(b) {
   const rows = (b && b.categories) || [];
   const budgeted = new Set(rows.map((r) => r.category));
   const unset = knownCategories()
-    .filter((c) => !budgeted.has(c) && c !== BUDGET_EDIT && !RULE_CLASSES.has(c));
+    .filter((c) => !budgeted.has(c) && c !== BUDGET_EDIT && !MONEY_KINDS.has(c));
   const stateCls = { over: 'neg', pacing: 'warn', ok: 'ok' };
   const nPace = rows.filter((r) => r.state === 'pacing').length;
   const nOver = rows.filter((r) => r.state === 'over').length;
@@ -1740,7 +1737,7 @@ function renderFacets(v) {
   const byCatM = v.by_category_monthly || {};
   const r = v.range || (v.months_available?.length
     ? { from: v.months_available[0], to: v.months_available[v.months_available.length - 1] } : null);
-  const catsAll = (v.by_category || []).map((c) => c.category).filter((c) => !RULE_CLASSES.has(c));
+  const catsAll = (v.by_category || []).map((c) => c.category).filter((c) => !MONEY_KINDS.has(c));
   if (!r || !catsAll.length) { sec.hidden = true; el.innerHTML = ''; return; }
   sec.hidden = false;
   let months = monthSpan(r.from, r.to);
@@ -2473,7 +2470,7 @@ async function applySuggestions(list) {
   };
   const cats = new Set(knownCategories());
   const ovKeys = Object.keys(CATEGORY_OVERRIDES || {});
-  const okType = (t, isNew) => RULE_CLASSES.has(t) || cats.has(t)
+  const okType = (t, isNew) => MONEY_KINDS.has(t) || cats.has(t)
     || (isNew && /^[a-z][a-z0-9 &-]{1,23}$/.test(t));
   const out = [], seen = new Set();
   for (const s of list || []) {
@@ -2492,8 +2489,8 @@ async function applySuggestions(list) {
   // Stakes-split: a category re-buckets spend but leaves the TOTAL unchanged, so
   // auto-apply it (still reversible in the row combobox). 'transfer'/'income'
   // change spend & income, so they stay in the card for an explicit tap.
-  const autoCats = out.filter((s) => !RULE_CLASSES.has(s.type));
-  SUGGESTIONS = out.filter((s) => RULE_CLASSES.has(s.type));
+  const autoCats = out.filter((s) => !MONEY_KINDS.has(s.type));
+  SUGGESTIONS = out.filter((s) => MONEY_KINDS.has(s.type));
   LAST_AUTO_APPLIED = autoCats.length;
   saveSuggestions().catch((e) => console.warn('[cfo] suggestions save', e));
   if (autoCats.length) {

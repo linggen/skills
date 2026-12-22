@@ -45,56 +45,91 @@ export function shellPath(path) {
   return p.startsWith('~/') ? `"$HOME"/${shellEsc(p.slice(2))}` : shellEsc(p);
 }
 
+/** How long a call may run when it names no time of its own. */
+const DEFAULT_MS = 30_000;
+/** For work that waits on a person, or reads or moves whole piles of files. */
+export const LONG_MS = 30 * 60 * 1000;
+/** The fetch header that tells the data channel how long this call may wait
+    for its reply (the engine's shared/channel.js). */
+const BUDGET_HEADER = 'X-Linggen-Budget-Ms';
+/** Time for the reply on top of the command's own budget. */
+const REPLY_MARGIN_MS = 15_000;
+
 let serverDownAt = 0;
 
-/** Every pipeline call goes through here. A rejected fetch (daemon restarting
-    or stopped) used to unwind the click handler with no trace — the button
-    simply did nothing. Say so instead, and hand callers an empty result
-    marked `unreachable`, so a poller can tell "no answer" from "empty answer".
-    A request the daemon never answers is cut at `timeoutMs`: a fetch has no
-    deadline of its own, and one that hangs held a Clear row spinning forever
-    (2026-09-23). Long work runs detached and is polled — see files.js. */
-export async function bash(command, timeoutMs = 30 * 60 * 1000) {
+/** Shifu's one shell client: every command of every tab goes through here
+    (tests/shell.test.mjs refuses a second). `timeoutMs` is told to all three
+    that can cut the call: the engine, which kills the command at its own 30 s
+    unless asked for longer; the data channel; and the fetch, which has no
+    deadline of its own.
+
+    Never throws. A command the engine killed comes back `exit_code: -1`; a call
+    that got no answer comes back `{ failed: true, exit_code: -1, stdout: '',
+    stderr: <why> }` and is said in a toast, unless `quiet`. Ask `whyFailed`
+    before reading empty output as "nothing there". */
+export async function bash(command, { timeoutMs = DEFAULT_MS, sessionId, quiet = false } = {}) {
+  const body = { project_root: '/tmp', command, skill_name: 'apple-shifu', timeout_ms: timeoutMs };
+  if (sessionId) body.session_id = sessionId;
+  const wait = timeoutMs + REPLY_MARGIN_MS;
   const ctl = new AbortController();
-  const timer = setTimeout(() => ctl.abort(), timeoutMs);
+  const timer = setTimeout(() => ctl.abort(), wait);
   try {
     const resp = await fetch('/api/bash', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ project_root: '/tmp', command, skill_name: 'apple-shifu' }),
+      headers: { 'Content-Type': 'application/json', [BUDGET_HEADER]: String(wait) },
+      body: JSON.stringify(body),
       signal: ctl.signal,
     });
+    if (!resp.ok) return { failed: true, exit_code: -1, stdout: '', stderr: `Linggen answered ${resp.status}` };
     return await resp.json();
-  } catch {
-    if (Date.now() - serverDownAt > 5000) {   // one message per outage, not per call
+  } catch (e) {
+    const why = ctl.signal.aborted ? `no answer in ${Math.round(wait / 1000)} s` : e?.message || String(e);
+    console.warn(`Shifu: no answer for \`${command.slice(0, 60)}\`:`, why);
+    if (!quiet && Date.now() - serverDownAt > 5000) {   // one message per outage, not per call
       serverDownAt = Date.now();
       flashToast('Linggen server unreachable — try again in a moment');
     }
-    return { unreachable: true };
+    return { failed: true, exit_code: -1, stdout: '', stderr: why };
   } finally {
     clearTimeout(timer);
   }
 }
 
-/** Write a JSON file under `dir` in chunks — /api/bash has a command-length
-    ceiling, and a selection list can be thousands of paths. */
-export async function writeJsonFile(dir, name, obj) {
-  const json = JSON.stringify(obj);
-  await bash(`mkdir -p "${dir}" && : > "${dir}/${name}"`);
-  for (let i = 0; i < json.length; i += 40000) {
-    await bash(`printf '%s' ${shellEsc(json.slice(i, i + 40000))} >> "${dir}/${name}"`);
-  }
-  await bash(`printf '\\n' >> "${dir}/${name}"`);
+/** Why a command did not do its work, or '' when it did. */
+export function whyFailed(res) {
+  if (!res?.failed && res?.exit_code === 0) return '';
+  return (res?.stderr || '').trim() || `exit ${res?.exit_code}`;
 }
 
-/** Write one path per line — the list format every files.sh subcommand takes. */
-export async function writeLines(dir, name, lines) {
-  await bash(`mkdir -p "${dir}" && : > "${dir}/${name}"`);
+/** Run a command whose work must land; throws with the reason when it did not. */
+export async function mustRun(command, options) {
+  const res = await bash(command, options);
+  const why = whyFailed(res);
+  if (why) throw new Error(why);
+  return res;
+}
+
+/** Write a JSON file under `dir` in chunks — /api/bash has a command-length
+    ceiling, and a selection list can be thousands of paths. Throws when a part
+    did not land: the next command would act on the list left from before. */
+export async function writeJsonFile(dir, name, obj) {
+  const json = JSON.stringify(obj);
+  await mustRun(`mkdir -p "${dir}" && : > "${dir}/${name}"`);
+  for (let i = 0; i < json.length; i += 40000) {
+    await mustRun(`printf '%s' ${shellEsc(json.slice(i, i + 40000))} >> "${dir}/${name}"`);
+  }
+  await mustRun(`printf '\\n' >> "${dir}/${name}"`);
+}
+
+/** Write one path per line — the list format every files.sh subcommand takes.
+    Throws like writeJsonFile. */
+export async function writeLines(dir, name, lines, options) {
+  await mustRun(`mkdir -p "${dir}" && : > "${dir}/${name}"`, options);
   const chunk = [];
   let len = 0;
   const flush = async () => {
     if (!chunk.length) return;
-    await bash(`printf '%s\\n' ${chunk.map(shellEsc).join(' ')} >> "${dir}/${name}"`);
+    await mustRun(`printf '%s\\n' ${chunk.map(shellEsc).join(' ')} >> "${dir}/${name}"`, options);
     chunk.length = 0;
     len = 0;
   };
@@ -121,6 +156,14 @@ export function esc(s) {
 
 export function abbrevPath(p) {
   return String(p).replace(/^\/Users\/[^/]+/, '~');
+}
+
+/** The calendar day here (`2026-12-22`), never the UTC one: an evening's scan is
+    today's. `at` is a Date or milliseconds. */
+export function localDay(at = Date.now()) {
+  const d = new Date(at);
+  const two = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`;
 }
 
 export function relAge(epochSeconds) {

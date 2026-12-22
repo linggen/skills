@@ -8,7 +8,7 @@ import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { toLedgerRows, mergeLedger, mergeImport, idsToRevert } from '../scripts/ledger.js';
-import { bestAccountMatch, labelFromFilename, guessType } from '../scripts/accounts.js';
+import { bestAccountMatch, labelFromFilename, guessType, newAccountId, resolveAccount } from '../scripts/accounts.js';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const CASES = JSON.parse(readFileSync(join(HERE, 'fixtures', 'import', 'cases.json'), 'utf8'));
@@ -83,4 +83,18 @@ test('re-importing a reverted statement after the cleaner changed lifts the old 
   assert.equal(again.added.length, 1);
   assert.deepEqual(again.restored.map((r) => r.id), first.fresh.map((r) => r.id));
   assert.equal(again.fresh.length, 3);
+});
+
+// run-formats.mjs imports every bank's file through resolveAccount: that proves
+// the page only while the page asks it too, and makes no account id itself.
+test('the review opens on the account resolveAccount names', () => {
+  const page = readFileSync(join(HERE, '..', 'scripts', 'cfo.js'), 'utf8');
+  assert.match(page, /suggested\.isNew \? '__new__' : suggested\.id/);
+  assert.doesNotMatch(page, /bestAccountMatch\(|`acct_/);
+});
+
+test('a new account keeps the id it was suggested with', () => {
+  const a = resolveAccount('blue-heron-visa.csv', null, {});
+  assert.equal(newAccountId(null, ` ${a.label} `, a.type), a.id);
+  assert.equal(newAccountId('fp_1', 'renamed', 'credit'), 'fp_1');
 });

@@ -4,8 +4,6 @@
 set -u
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
-# Carry a pre-rename install's data/ over before we touch it (no-op after).
-[ -x "$HERE/migrate-slug.sh" ] && bash "$HERE/migrate-slug.sh" 2>/dev/null
 
 DATA="${LINGGEN_APP_DATA:-$HOME/.linggen/skills/apple-shifu/data}/media" # the one spot that names the data folder (data-root.js: LINGGEN_APP_DATA)
 VENV="$DATA/venv"

@@ -180,6 +180,7 @@
   <script type="module">
     // Settings speaks the person's language too: its English, put into it as it lands.
     import { loadLanguage, watchDom } from './strings.js';
+    import { mustRun } from './shifu-io.js';
     loadLanguage().then(() => watchDom());
   </script>
 </head>
@@ -360,17 +361,7 @@
     //   ~/.linggen/pet-always-on  present = floats above other apps
     // Inline onclick + global function declarations so handlers fire regardless
     // of attach timing.
-    async function runBash(command) {
-      const res = await fetch("/api/bash", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ project_root: "/tmp", command, skill_name: "apple-shifu" }),
-      });
-      if (!res.ok) throw new Error(`bash ${res.status}`);
-      const body = await res.json();
-      if (body.exit_code && body.exit_code !== 0) throw new Error(body.stderr || `bash exit ${body.exit_code}`);
-      return body.stdout || "";
-    }
+    const runBash = async (command) => (await mustRun(command, { quiet: true })).stdout || "";
     function petPaintRows() {
       var e = document.getElementById("pet-enabled-row");
       var a = document.getElementById("pet-alwayson-row");

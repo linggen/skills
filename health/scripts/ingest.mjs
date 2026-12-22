@@ -30,7 +30,7 @@ import zlib from 'node:zlib';
 import crypto from 'node:crypto';
 
 import { fold, mergeNotes, monthOf, parseLines, planWrite, summarize, wins } from './store.js';
-import { changeFocus, dismissCard, homeOf, selectedOf, validHome } from './home.js';
+import { changeFocus, dayKey, dismissCard, homeOf, selectedOf, validHome } from './home.js';
 import { writeQuest } from './quest.mjs';
 import { WORKOUT_TYPE, lastWorkout, worldOf, workoutRecords } from './world.js';
 import { configFile, dataDir } from './data-root.mjs';
@@ -168,11 +168,6 @@ const saveState = (s) => {
 };
 
 const sampleFile = (type, month) => path.join(SAMPLES, type, `${month}.jsonl`);
-
-const pad = (n, w = 2) => String(n).padStart(w, '0');
-
-/// The local calendar day, in the same shape the phone writes.
-const dayKey = (d) => `${pad(d.getFullYear(), 4)}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 
 /// The Monday of the week [d] falls in — a plan is named by its first day.
 const weekKey = (d) => {

@@ -112,7 +112,7 @@ case "$cmd" in
       if [ -d "$entry" ]; then
         size=$(du -sk "$entry" 2>/dev/null | awk '{print $1 * 1024}')
         read -r atime mtime <<<"$(stat -f '%a %m' "$entry" 2>/dev/null)"
-        [ -n "${size:-}" ] && printf '%s|%s|%s|%s\n' "$size" "${atime:-0}" "${mtime:-0}" "$entry"
+        if [ -n "${size:-}" ]; then printf '%s|%s|%s|%s\n' "$size" "${atime:-0}" "${mtime:-0}" "$entry"; fi
       else
         emit_stat "$entry"
       fi
@@ -153,7 +153,7 @@ case "$cmd" in
     while IFS= read -r p; do
       [ -f "$p" ] || continue
       h=$(shasum -a 256 "$p" 2>/dev/null | awk '{print $1}')
-      [ -n "${h:-}" ] && printf '%s|%s\n' "$h" "$p"
+      if [ -n "${h:-}" ]; then printf '%s|%s\n' "$h" "$p"; fi
     done < "$list"
     ;;
 

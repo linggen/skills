@@ -6,7 +6,6 @@
 // run of text). Readings a model reads stay English at the source; the chat
 // panel and anything marked data-no-i18n are never touched.
 
-export const SUPPORTED = ['en', 'zh-Hans'];
 let LANG = 'en';
 
 /// "zh", "zh-CN", "zh-Hans-CN", "zh-TW"… → "zh-Hans"; anything else → "en".
@@ -24,9 +23,6 @@ export function setLanguage(tag) {
   if (typeof document !== 'undefined') document.documentElement.lang = LANG;
   return LANG;
 }
-
-/// The Intl locale for dates and numbers in the active language.
-export const intlLocale = () => (LANG === 'zh-Hans' ? 'zh-CN' : 'en-US');
 
 /// Read the setting once: the engine's effective value, else the browser's.
 export async function loadLanguage() {
@@ -55,21 +51,6 @@ export function t(key, params) {
   const v = key in table ? table[key] : TABLES.en[key];
   if (v === undefined) return key;
   return render(v, params);
-}
-
-export const has = (key) => key in TABLES.en;
-/// A built-in category in the active language; a category the person or Ling
-/// made up stays exactly as written (it is their vocabulary, stored content).
-export const catLabel = (c) => (c && has(`cat.${c}`) ? t(`cat.${c}`) : c);
-
-/// Static chrome in the HTML: data-i18n (text), data-i18n-title,
-/// data-i18n-placeholder, data-i18n-html (trusted markup from this table).
-export function applyI18n(root = document) {
-  for (const el of root.querySelectorAll('[data-i18n]')) el.textContent = t(el.dataset.i18n);
-  for (const el of root.querySelectorAll('[data-i18n-html]')) el.innerHTML = t(el.dataset.i18nHtml);
-  for (const el of root.querySelectorAll('[data-i18n-title]')) el.title = t(el.dataset.i18nTitle);
-  for (const el of root.querySelectorAll('[data-i18n-placeholder]')) el.placeholder = t(el.dataset.i18nPlaceholder);
-  for (const el of root.querySelectorAll('[data-i18n-aria]')) el.setAttribute('aria-label', t(el.dataset.i18nAria));
 }
 
 // ── Tables ────────────────────────────────────────────────────────────────
@@ -178,7 +159,18 @@ const en = {
   "sh.lookingForWhatCan": "Looking for what can be cleared…",
   "sh.nothingClearableFoundHit": "Nothing clearable found. Hit ↻ Scan to look again.",
   "sh.noDuplicatesAmongThe": "No duplicates among the files scanned — every same-size pair differed once hashed in full.",
-  "sh.duplicatesAreCheckedOnce": "Duplicates are checked once the current job finishes — pick Duplicates again then.",
+  "sh.duplicatesComparing": "Comparing same-size files in full…",
+  "sh.duplicatesNotCheckedYet": "Duplicates are not checked yet — pick Duplicates again to check.",
+  "sh.duplicatesPartlyChecked": "No duplicates among the files read · {n} same-size files not checked",
+  "sh.duplicatesNotChecked": "✕ Duplicates not checked — {why}",
+  "sh.filesNotRead": "✕ Files not read — {why}",
+  "sh.notAllMovedToTrash": "✕ Not all moved to the Trash — {why}",
+  "sh.nNotMovedToTrash": "{n} could not be moved to the Trash",
+  "sh.notRestored": "✕ Not restored — {why}",
+  "sh.purgeDidNotFinish": "✕ Purge did not finish — {why}",
+  "sh.noFolderChosen": "✕ No folder chosen — {why}",
+  "sh.listNotSaved": "✕ Nothing started — the list was not saved ({why})",
+  "sh.opDidNotStart": "✕ {what} did not start — {why}",
   "sh.biggestFirstSelectAll": "biggest first · Select all takes SAFE rows only",
   "sh.oldestCopyOfEach": "oldest copy of each group is left unchecked — it is the likely original",
   "sh.couldNotReachThe": "Could not reach the clipboard",
@@ -507,7 +499,18 @@ const zh = {
   "sh.lookingForWhatCan": "正在查找可清理的内容…",
   "sh.nothingClearableFoundHit": "没有找到可清理的内容。点 ↻ 扫描再找一次。",
   "sh.noDuplicatesAmongThe": "扫描的文件里没有重复 — 大小相同的文件完整校验后都不一样。",
-  "sh.duplicatesAreCheckedOnce": "当前任务完成后才会检查重复文件 — 到时再点“重复文件”。",
+  "sh.duplicatesComparing": "正在逐一比对大小相同的文件…",
+  "sh.duplicatesNotCheckedYet": "还没有检查重复文件 — 再点一次“重复文件”来检查。",
+  "sh.duplicatesPartlyChecked": "读到的文件里没有重复 · 有 {n} 个大小相同的文件没有检查",
+  "sh.duplicatesNotChecked": "✕ 重复文件没有检查完 — {why}",
+  "sh.filesNotRead": "✕ 没能读取文件 — {why}",
+  "sh.notAllMovedToTrash": "✕ 没有全部移到废纸篓 — {why}",
+  "sh.nNotMovedToTrash": "{n} 个没能移到废纸篓",
+  "sh.notRestored": "✕ 没有恢复 — {why}",
+  "sh.purgeDidNotFinish": "✕ 清除没有完成 — {why}",
+  "sh.noFolderChosen": "✕ 没有选到文件夹 — {why}",
+  "sh.listNotSaved": "✕ 没有开始 — 列表没有保存（{why}）",
+  "sh.opDidNotStart": "✕ {what}没有开始 — {why}",
   "sh.biggestFirstSelectAll": "从大到小 · “全选”只选“安全”的行",
   "sh.oldestCopyOfEach": "每组中最早的那份不勾选 — 它可能是原件",
   "sh.couldNotReachThe": "无法访问剪贴板",

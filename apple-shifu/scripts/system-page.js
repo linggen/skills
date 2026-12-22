@@ -8,6 +8,8 @@
 //
 // Pure: no DOM, no fetch. doctor.js renders what comes back; the tests read it.
 
+import { localDay } from './shifu-io.js';
+
 // ── formatting ──
 
 export function fmtGb(gb) {
@@ -160,7 +162,7 @@ export function appsWidget(raw, now = Date.now()) {
       // state-folder signals carry the Mac's local offset).
       const t = Date.parse(used.replace(/^(\S+) (\S+) ([+-]\d\d)(\d\d)$/, '$1T$2$3:$4'));
       if (!Number.isFinite(t) || now - t < DORMANT_DAYS * 86400e3) continue;
-      when = new Date(t).toISOString().slice(0, 10);
+      when = localDay(t);
     }
     items.push({
       title: name,

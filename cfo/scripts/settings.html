@@ -169,7 +169,7 @@
     <!-- Rules CFO learned -->
     <div class="section">
       <h2 class="section-title" data-i18n="set.rules.title">Rules CFO learned</h2>
-      <p class="section-desc" data-i18n-html="set.rules.desc">Merchant keyword → category, <strong>Transfer</strong> (not spend or income) or <strong>Income</strong>. Whole-word match; applies on the next recompute.</p>
+      <p class="section-desc" data-i18n-html="set.rules.desc">Merchant keyword → category, <strong>Transfer</strong> (not spend or income), <strong>Income</strong> or <strong>Saved</strong> (put away, not spent). Whole-word match; applies on the next recompute.</p>
       <div class="field-card">
         <div class="rule-add">
           <input id="rule-kw" type="text" data-i18n-placeholder="set.rules.kwPh" placeholder="merchant keyword (e.g. amex cards, or a word like virement)" />
@@ -374,23 +374,21 @@
     });
 
     // ── Memory (CFO-scoped) ───────────────────────────────────────────────
-    // Lists/forgets only CFO's own namespace via the ling-mem CLI (--context
-    // cfo). PATH prefix covers the canonical ~/.local/bin install location.
+    // Asked at the engine's memory door, which gives each account its own rows
+    // (memory-rows.js). `runBash` first: it runs only while this Mac is still
+    // signed in to the account the page was opened for.
     const memList = document.getElementById("mem-list");
     const memEsc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-    const LM = `PATH="$HOME/.local/bin:$PATH" ling-mem`;
-
-    function parseRows(out) {
-      const t = (out || "").trim();
-      if (!t) return [];
-      try { const v = JSON.parse(t); return Array.isArray(v) ? v : (v.results || []); }
-      catch { return t.split("\n").filter(Boolean).map((l) => { try { return JSON.parse(l); } catch { return null; } }).filter(Boolean); }
-    }
 
     async function loadMemory() {
-      let rows = [];
-      try { rows = parseRows(await runBash(`${LM} list --context ${SKILL} --format json --limit 30 2>/dev/null || true`)); }
-      catch { rows = []; }
+      let rows;
+      try {
+        await runBash("true");
+        rows = await (await import("./memory-rows.js")).memoryRows();
+      } catch {
+        memList.textContent = L("set.mem.unread");
+        return;
+      }
       if (!rows.length) {
         memList.textContent = L("set.mem.empty");
         return;
@@ -404,9 +402,14 @@
           <button class="btn btn-ghost mem-forget" data-id="${memEsc(r.id)}" type="button">${L("set.mem.forget")}</button>
         </div>`).join("");
       memList.querySelectorAll(".mem-forget").forEach((b) => b.addEventListener("click", async () => {
-        if (!b.dataset.id) return;
         b.disabled = true; b.textContent = "…";
-        try { await runBash(`${LM} delete ${b.dataset.id} 2>/dev/null || true`); } catch {}
+        try {
+          await runBash("true");
+          await (await import("./memory-rows.js")).forgetRow(b.dataset.id);
+        } catch {
+          b.disabled = false; b.textContent = L("set.mem.notForgotten");
+          return;
+        }
         loadMemory();
       }));
     }
@@ -502,14 +505,15 @@
   <script type="module">
     // ── Rules CFO learned (register `ov:` cells) ──────────────────────────
     // The merchant-keyword -> classification map the engine applies: a category,
-    // or the reserved 'transfer' (exclude from spend/income) / 'income' (force
-    // keep). Same store cfo.js writes from the row dropdown and the Review card,
+    // or a kind of money: 'transfer' (exclude from spend/income), 'income' (force
+    // keep), 'savings' (put away, not spent). Same store cfo.js writes from the row dropdown and the Review card,
     // and the same one the phone merges into — so a rule added here reaches every
     // paired device, and one removed here stays removed (a tombstone competes in
     // the merge; deleting a key would just let the phone's copy win).
     import { Register, overridesOf, saveRegisterFile } from './lww.js';
     import { DATA_SHELL } from './data-root.js';
     import { loadLanguage, t, applyI18n, catLabel, intlLocale } from './strings.js';
+    import { CATEGORIES, MONEY_KINDS } from './analyze.js';
 
     // One language for the whole page, read before anything renders.
     await loadLanguage();
@@ -521,7 +525,8 @@
 
     const RULES_DATA = DATA_SHELL; // shell text, resolved by the shell (data-root.js)
     const rEsc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-    const BUILTIN_CATS = ['dining', 'fees', 'groceries', 'health', 'housing', 'other', 'shopping', 'subscriptions', 'transport', 'travel', 'utilities'];
+    // How each kind of money reads as a choice.
+    const KIND_LABEL = { transfer: 'set.rules.optTransfer', income: 'set.rules.optIncome', savings: 'ui.cat.savingsOpt' };
 
     const ruleList = document.getElementById('rule-list');
     const ruleKw = document.getElementById('rule-kw');
@@ -546,12 +551,10 @@
     }
 
     function fillRuleTypes(extra) {
-      const cats = [...BUILTIN_CATS];
-      (extra || []).forEach((c) => { if (c && c !== 'transfer' && c !== 'income' && !cats.includes(c)) cats.push(c); });
-      cats.sort();
+      const cats = [...new Set([...CATEGORIES, ...extra])].filter((c) => c && !MONEY_KINDS.has(c)).sort();
       ruleType.innerHTML =
         `<optgroup label="${rEsc(t('set.rules.groupCat'))}">` + cats.map((c) => `<option value="${rEsc(c)}">${rEsc(catLabel(c))}</option>`).join('') + '</optgroup>' +
-        `<optgroup label="${rEsc(t('set.rules.groupSpecial'))}"><option value="transfer">${rEsc(t('set.rules.optTransfer'))}</option><option value="income">${rEsc(t('set.rules.optIncome'))}</option></optgroup>`;
+        `<optgroup label="${rEsc(t('set.rules.groupSpecial'))}">` + [...MONEY_KINDS].map((k) => `<option value="${k}">${rEsc(t(KIND_LABEL[k]))}</option>`).join('') + '</optgroup>';
     }
 
     async function loadRules() {
@@ -565,7 +568,7 @@
       }
       ruleList.innerHTML = keys.map((k) => {
         const v = String(ov[k]);
-        const special = v === 'transfer' || v === 'income';
+        const special = MONEY_KINDS.has(v);
         return `<div class="rule-row">
           <span class="rule-kw" title="${rEsc(k)}">${rEsc(k)}</span>
           <span class="rule-type${special ? ' special' : ''}">${v === 'transfer' ? rEsc(t('set.rules.tagTransfer')) : rEsc(catLabel(v))}</span>

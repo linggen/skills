@@ -9,7 +9,7 @@ import {
   onSourceChange, onTabChange, refreshVerbs, getPhoneDevice, onPhoneDeviceChange,
 } from './shifu-shell.js';
 import {
-  bash, shellEsc, esc, abbrevPath, confirmDialog, showToast, flashToast,
+  bash, whyFailed, LONG_MS, localDay, shellEsc, esc, abbrevPath, confirmDialog, showToast, flashToast,
   writeJsonFile as ioWriteJsonFile, fmtBytes as fmtGb,
 } from './shifu-io.js';
 
@@ -74,8 +74,17 @@ let blurThreshold = 25;
 
 // ── plumbing ──
 
+/** The media.sh calls that wait on a person, or read, move or delete files while
+    the page waits. The rest answer at once, or start work that runs on alone. */
+const SLOW = new Set(['trash', 'purge', 'restore', 'remove-one', 'choose-dest', 'clean-plan', 'backup-sources']);
+
+/** One media.sh command's JSON answer. One that did not finish answers
+    `{ error: <why> }`, as media.sh's own refusals do. */
 export async function media(cmd) {
-  const res = await bash(`bash ${MEDIA_SH} ${cmd}`);
+  const slow = SLOW.has(cmd.split(' ')[0]);
+  const res = await bash(`bash ${MEDIA_SH} ${cmd}`, slow ? { timeoutMs: LONG_MS } : {});
+  const why = whyFailed(res);
+  if (why) return { error: why };
   try { return JSON.parse(res.stdout || res.output || '{}'); }
   catch { return {}; }
 }
@@ -799,17 +808,20 @@ function isKeep(id) {
   return flags.groups.some((g) => g.keep === id);
 }
 
-async function loadJsonl(name) {
+/** The rows of one of the pipeline's ledgers; `known` when it could not be read —
+    an unread backup list is not an empty one. */
+async function loadJsonl(name, known = []) {
   const res = await bash(`cat "${DATA_DIR}/${name}" 2>/dev/null || true`);
+  if (whyFailed(res)) return known;
   return (res.stdout || '').trim().split('\n').filter(Boolean)
     .map((l) => { try { return JSON.parse(l); } catch { return null; } })
     .filter(Boolean);
 }
 
-async function loadRemovals() { removals = await loadJsonl('removals.jsonl'); }
-async function loadMacIndex() { macIndex = await loadJsonl('mac-index.jsonl'); }
+async function loadRemovals() { removals = await loadJsonl('removals.jsonl', removals); }
+async function loadMacIndex() { macIndex = await loadJsonl('mac-index.jsonl', macIndex); }
 async function loadArchive() {
-  archiveRows = await loadJsonl('archive.jsonl');
+  archiveRows = await loadJsonl('archive.jsonl', archiveRows);
   archiveShas = new Set(archiveRows.map((r) => r.sha256));
 }
 
@@ -919,7 +931,7 @@ async function loadRoll() {
 }
 
 function monthKey(it) {
-  return it.mtime ? new Date(it.mtime * 1000).toISOString().slice(0, 7) : 'undated';
+  return it.mtime ? localDay(it.mtime * 1000).slice(0, 7) : 'undated';
 }
 
 /** Items in one month group of the active roll view — scoped to the category,
@@ -946,7 +958,7 @@ async function makeMissingThumbs() {
   thumbsRunning = true;
   try {
     for (let i = 0; i < 200; i += 1) {
-      const res = await bash(`bash ${THUMBS_SH} 16`);
+      const res = await bash(`bash ${THUMBS_SH} 16`, { timeoutMs: LONG_MS });
       let out = {};
       try { out = JSON.parse(res.stdout || '{}'); } catch { return; }
       if (out.made && screen === 'review') {
@@ -1318,14 +1330,17 @@ async function trashPaths(rawPaths) {
   setBusy('Moving to Trash…');
   const sizes = Object.fromEntries(paths.map(
     (p) => [p, byPath.get(p)?.size || archived.get(p)?.size || 0]));
-  await writeJsonFile('trash-selection.json', { paths, sizes });
-  await media('trash');
+  const r = await writeJsonFile('trash-selection.json', { paths, sizes })
+    ? await media('trash') : { error: 'the list was not saved' };
   for (const p of paths) macSelected.delete(p);
   macGroupsCache = null;
   await Promise.all([loadMacIndex(), loadArchive()]);
   setBusy(null);
   refreshStatus();
   refreshBackupBadge();
+  // The lists above are read again either way: a run cut short moved some.
+  if (r.error) flashToast(`✕ Not all moved to the Trash — ${r.error}`);
+  else if (r.failed) flashToast(`${r.failed.toLocaleString()} could not be moved to the Trash`);
   return true;
 }
 
@@ -1550,6 +1565,7 @@ function renderRemovedPane(pane) {
   for (const b of pane.querySelectorAll('.media-thumb .zoom[data-sha]')) {
     b.onclick = async () => {
       const r = await media(`restore ${b.dataset.sha}`);
+      if (r.error) flashToast(`✕ Not restored — ${r.error}`);
       await loadRemovals();
       renderCategoryPane();
     };
@@ -1562,6 +1578,7 @@ function renderRemovedPane(pane) {
       'Purge now');
     if (!ok) return;
     const r = await media('purge all');
+    if (r.error) flashToast(`✕ Purge did not finish — ${r.error}`);
     await loadRemovals();
     renderCategoryPane();
     refreshStatus();
@@ -1809,6 +1826,19 @@ function confirmRemoveDialog(ids) {
   });
 }
 
+/** "Choose folder…": the macOS picker, waiting as long as the person does.
+    Pins what they chose in the list; a cancel goes back to the last choice. */
+async function chooseFolder(destSel) {
+  const r = await media('choose-dest');
+  if (r.error) flashToast(`✕ No folder chosen — ${r.error}`);
+  if (!r.path) { destSel.value = destSel.dataset.prev || ''; return; }
+  if (![...destSel.options].some((o) => o.value === r.path)) {
+    destSel.add(new Option(abbrevPath(r.path), r.path), destSel.querySelector('option[value="__choose__"]'));
+  }
+  destSel.value = r.path;
+  destSel.dataset.prev = r.path;
+}
+
 /** Archive `targets` to long-term storage — copy-only, never touches the
     phone (removal is its own verb). Resolves {dest} or null. */
 async function confirmBackupDialog(targets) {
@@ -1845,18 +1875,7 @@ async function confirmBackupDialog(targets) {
     // "Choose folder…" opens the native macOS picker and pins the result
     destSel.onchange = async () => {
       if (destSel.value !== '__choose__') { destSel.dataset.prev = destSel.value; return; }
-      const r = await media('choose-dest');
-      if (r && r.path) {
-        let opt = [...destSel.options].find((o) => o.value === r.path);
-        if (!opt) {
-          opt = new Option(abbrevPath(r.path), r.path);
-          destSel.add(opt, destSel.querySelector('option[value="__choose__"]'));
-        }
-        destSel.value = r.path;
-        destSel.dataset.prev = r.path;
-      } else {
-        destSel.value = destSel.dataset.prev || '';  // cancel → revert
-      }
+      await chooseFolder(destSel);
     };
     const done = (v) => { box.remove(); resolve(v); };
     box.onclick = (e) => { if (e.target === box) done(null); };
@@ -2099,8 +2118,7 @@ async function removeInline(ids) {
   if (!rest.size) return;
   ids = rest;
   const n = ids.size;
-  await writeSelection(ids);
-  await media('start remove-trash');
+  if (!(await writeSelection(ids)) || !(await startOp('start remove-trash', 'Remove'))) return;
   const toast = showToast(`Removing ${n.toLocaleString()}…`, true);
   stopPolling();
   await new Promise((resolve) => {
@@ -2131,8 +2149,8 @@ async function removeInline(ids) {
     (never touches the phone). Long-running but non-blocking. */
 async function backupInline(targets, dest) {
   const freeBefore = statusCache.info?.mac_free_gb;
-  await writeSelection(new Set(targets.map((it) => it.id)), 'backup-selection.json');
-  await media(`start backup ${dest ? shellEsc(dest) : '-'}`);
+  if (!(await writeSelection(new Set(targets.map((it) => it.id)), 'backup-selection.json'))) return;
+  if (!(await startOp(`start backup ${dest ? shellEsc(dest) : '-'}`, 'Backup'))) return;
   const toast = showToast(`Backing up ${targets.length.toLocaleString()}…`, true);
   stopPolling();
   await new Promise((resolve) => {
@@ -2221,7 +2239,7 @@ async function openToDiskFlow() {
   destOpts.push({ v: '__choose__', label: '📁 Choose folder…' });
   const picked = await toDiskDialog(groups, destOpts, new Set(saved.keys || []), saved.dest || '');
   if (!picked) return;
-  await writeJsonFile('backup-scope.json', { keys: picked.keys, dest: picked.dest });
+  if (!(await writeJsonFile('backup-scope.json', { keys: picked.keys, dest: picked.dest }))) return;
   await runDiskOp(`start backup-external ${shellEsc(picked.dest)}`, 'backup-external', 'Copying to disk');
 }
 
@@ -2261,18 +2279,7 @@ function toDiskDialog(groups, destOpts, savedKeys, savedDest) {
     destSel.dataset.prev = savedDest;
     destSel.onchange = async () => {
       if (destSel.value !== '__choose__') { destSel.dataset.prev = destSel.value; return; }
-      const r = await media('choose-dest');
-      if (r && r.path) {
-        let opt = [...destSel.options].find((o) => o.value === r.path);
-        if (!opt) {
-          opt = new Option(abbrevPath(r.path), r.path);
-          destSel.add(opt, destSel.querySelector('option[value="__choose__"]'));
-        }
-        destSel.value = r.path;
-        destSel.dataset.prev = r.path;
-      } else {
-        destSel.value = destSel.dataset.prev || '';
-      }
+      await chooseFolder(destSel);
     };
     const boxes = [...box.querySelectorAll('.disk-src input')];
     const startBtn = box.querySelector('#td-yes');
@@ -2344,7 +2351,7 @@ function confirmCleanDialog(plan) {
 /** Start a disk op and follow progress.json to the end — same toast pattern
     as backupInline, shared by both steps. */
 async function runDiskOp(startCmd, op, label) {
-  await media(startCmd);
+  if (!(await startOp(startCmd, label))) return;
   const toast = showToast(`${label}…`, true);
   stopPolling();
   await new Promise((resolve) => {
@@ -2410,7 +2417,25 @@ function updateSelbar() {
 
 // ── screen 4 · back up & remove ──
 
-const writeJsonFile = (name, obj) => ioWriteJsonFile(DATA_DIR, name, obj);
+/** False (and said) when it did not land: the pipeline would act on the list
+    left from the time before. */
+async function writeJsonFile(name, obj) {
+  try {
+    await ioWriteJsonFile(DATA_DIR, name, obj);
+    return true;
+  } catch (e) {
+    flashToast(`✕ Nothing started — the list was not saved (${e.message})`);
+    return false;
+  }
+}
+
+/** Start background work. False (and said) when it did not start: progress.json
+    would otherwise answer with the run before. */
+async function startOp(cmd, label) {
+  const r = await media(cmd);
+  if (r.error) flashToast(`✕ ${label} did not start — ${r.error}`);
+  return !r.error;
+}
 
 /** Remove reads selection.json, backup reads backup-selection.json — separate
     files so a removal can't rewrite a running backup's work-list. */
