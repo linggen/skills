@@ -1136,6 +1136,18 @@
     ["end"],
     ["lines", ["ling: 看黑板。你来试试。"]]
    ]
+  },
+  {
+   "name": "a card comes while they speak and the service has not said so: nothing is asked of her into their words; it goes out once their voice has been gone for the service's wait",
+   "steps": [
+    ["mic", 0.001, 1000],
+    ["mic", 0.3, 600],
+    ["card", "card-a", "needs their yes: delete two songs (card-a)"],
+    ["at", 1500],
+    ["sent", []],
+    ["mic", 0.001, 5000],
+    ["sent", ["card card-a", "response.create"]]
+   ]
   }
  ]
 }
