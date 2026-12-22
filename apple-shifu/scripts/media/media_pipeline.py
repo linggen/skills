@@ -393,9 +393,7 @@ def cmd_index(_args):
     MAC_INDEX.write_text(''.join(json.dumps(r) + '\n' for r in rows))
     progress(op, 'done', total, total, status='done',
              extra={'indexed': len(rows), 'reused': reused})
-    update_state(mac_index={'files': len(rows),
-                            'gb': round(sum(r['size'] for r in rows) / 1e9, 1),
-                            'at': datetime.now().isoformat(timespec='seconds')})
+    _note_mac_index(rows)
 
 
 # ── pull (incremental camera roll) ────────────────────────────────────────
@@ -981,52 +979,79 @@ def cmd_restore(args):
 
 # ── trash (Mac-side cleanup — recoverable, files go to the macOS Trash) ───
 
-def _trash_paths(paths):
-    """Move files to the macOS Trash — Finder batches of 50, per-file
-    ~/.Trash fallback. Returns (trashed, errors); recoverable, never a
-    hard delete. Shared by cmd_trash and clean-local."""
-    trashed, errors = [], []
-    for chunk_start in range(0, len(paths), 50):
-        chunk = paths[chunk_start:chunk_start + 50]
-        listing = ', '.join('POSIX file ' + json.dumps(p) for p in chunk)
+def _take_rows(path, field, going):
+    """Take the rows naming `going` out of a ledger and return them. The file is
+    replaced whole, so a kill leaves the old list or the new one."""
+    rows = load_jsonl(path)
+    taken = [r for r in rows if r.get(field) in going]
+    if taken:
+        tmp = Path(f'{path}.tmp')
+        tmp.write_text(''.join(json.dumps(r) + '\n' for r in rows if r.get(field) not in going))
+        os.replace(tmp, path)
+    return taken
+
+
+def _move_batch_to_trash(batch):
+    """Finder takes the batch; what it leaves is moved by hand. Returns errors."""
+    listing = ', '.join('POSIX file ' + json.dumps(p) for p in batch)
+    try:
+        subprocess.run(['osascript', '-e', f'tell application "Finder" to delete {{{listing}}}'],
+                       check=True, capture_output=True, timeout=120)
+        return []
+    except Exception:
+        pass
+    errors = []
+    for p in batch:  # Finder may have taken some of them before it failed
+        if not Path(p).exists():
+            continue
         try:
-            subprocess.run(['osascript', '-e', f'tell application "Finder" to delete {{{listing}}}'],
-                           check=True, capture_output=True, timeout=120)
-            trashed += chunk
-        except Exception:
-            for p in chunk:  # per-file fallback: move into ~/.Trash, uniquified
-                try:
-                    dest = HOME / '.Trash' / Path(p).name
-                    n = 1
-                    while dest.exists():
-                        dest = HOME / '.Trash' / f'{Path(p).stem} {n}{Path(p).suffix}'
-                        n += 1
-                    shutil.move(p, dest)
-                    trashed.append(p)
-                except Exception as e:
-                    errors.append({'path': p, 'error': str(e)})
+            dest = HOME / '.Trash' / Path(p).name
+            n = 1
+            while dest.exists():
+                dest = HOME / '.Trash' / f'{Path(p).stem} {n}{Path(p).suffix}'
+                n += 1
+            shutil.move(p, dest)
+        except Exception as e:
+            errors.append({'path': p, 'error': str(e)})
+    return errors
+
+
+def _trash_paths(paths):
+    """Move files to the macOS Trash, 50 at a time; recoverable, never a hard
+    delete. Shared by cmd_trash and clean-local. Returns (trashed, errors).
+
+    Each batch's rows leave the archive ledger and the Mac index BEFORE its
+    files go, and the rows of files that stayed are put back. An archive row
+    says "backed up": the phone's delete gate trusts it, and an index row checks
+    a photo for removal as "on Mac". So a run killed at any point may forget a
+    copy that is still there, never claim one that is gone."""
+    trashed, errors = [], []
+    ledgers = ((DATA_DIR / 'archive.jsonl', 'dest'), (MAC_INDEX, 'path'))
+    for start in range(0, len(paths), 50):
+        batch = paths[start:start + 50]
+        taken = [(path, field, _take_rows(path, field, set(batch))) for path, field in ledgers]
+        errors += _move_batch_to_trash(batch)
+        stayed = {p for p in batch if Path(p).exists()}
+        for path, field, rows in taken:
+            back = [r for r in rows if r[field] in stayed]
+            if back:
+                with open(path, 'a') as f:
+                    f.write(''.join(json.dumps(r) + '\n' for r in back))
+        trashed += [p for p in batch if p not in stayed]
+    _note_mac_index(load_jsonl(MAC_INDEX))
     return trashed, errors
 
 
-def cmd_trash(args):
-    op = 'trash'
-    sel = json.loads(Path(args.selection).read_text())
-    paths = [p for p in sel.get('paths', []) if Path(p).exists()]
-    trashed, errors = _trash_paths(paths)
-    gone = set(trashed)
-    rows = [r for r in load_jsonl(MAC_INDEX) if r['path'] not in gone]
-    MAC_INDEX.write_text(''.join(json.dumps(r) + '\n' for r in rows))
-    # An archive copy that just went to the Trash is no longer a backup — drop
-    # its ledger row, or "backed up" (and the phone's delete gate) would lie.
-    ledger_path = DATA_DIR / 'archive.jsonl'
-    ledger = load_jsonl(ledger_path)
-    kept = [r for r in ledger if r.get('dest') not in gone]
-    if len(kept) != len(ledger):
-        ledger_path.write_text(''.join(json.dumps(r) + '\n' for r in kept))
+def _note_mac_index(rows):
     update_state(mac_index={'files': len(rows),
                             'gb': round(sum(r['size'] for r in rows) / 1e9, 1),
                             'at': datetime.now().isoformat(timespec='seconds')})
-    print(json.dumps({'trashed': len(trashed), 'errors': errors[:5],
+
+
+def cmd_trash(args):
+    sel = json.loads(Path(args.selection).read_text())
+    trashed, errors = _trash_paths([p for p in sel.get('paths', []) if Path(p).exists()])
+    print(json.dumps({'trashed': len(trashed), 'failed': len(errors), 'errors': errors[:5],
                       'freed_gb': round(sum(sel.get('sizes', {}).get(p, 0) for p in trashed) / 1e9, 2)}))
 
 
@@ -1420,24 +1445,13 @@ def cmd_clean_local(args):
     freed = sum(it['size'] for it in items if it['src'] in gone)
     cleaned_shas = {it['sha256'] for it in items if it['src'] in gone}
 
-    # Prune the local records: mac-index rows and LOCAL archive rows for
-    # cleaned paths (the disk rows survive — still backed up), and thumbs
-    # for hashes nothing references any more. Cleaned files leave the
-    # local browse entirely.
-    rows = [r for r in load_jsonl(MAC_INDEX) if r['path'] not in gone]
-    MAC_INDEX.write_text(''.join(json.dumps(r) + '\n' for r in rows))
-    ledger_path = DATA_DIR / 'archive.jsonl'
-    ledger = load_jsonl(ledger_path)
-    kept = [r for r in ledger if r.get('dest') not in gone]
-    if len(kept) != len(ledger):
-        ledger_path.write_text(''.join(json.dumps(r) + '\n' for r in kept))
+    # _trash_paths dropped the local rows (the disk rows survive — still
+    # backed up); thumbs go for hashes nothing references any more.
+    rows = load_jsonl(MAC_INDEX)
     still_referenced = {r['sha256'] for r in rows} | {r.get('sha256') for r in load_jsonl(MANIFEST)}
     for sha in cleaned_shas - still_referenced:
         (THUMBS_DIR / f'{sha[:12]}.jpg').unlink(missing_ok=True)
 
-    update_state(mac_index={'files': len(rows),
-                            'gb': round(sum(r['size'] for r in rows) / 1e9, 1),
-                            'at': datetime.now().isoformat(timespec='seconds')})
     log_backup('clean', dest_root, len(trashed), freed, 'done',
                '' if not errors else f'{len(errors)} files could not be trashed')
     progress(op, 'done', len(items), len(items), status='done',
