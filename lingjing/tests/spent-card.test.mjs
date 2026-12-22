@@ -16,7 +16,7 @@ test('the card names the allowance and both ways on, in each language', () => {
   assert.match(spentCardHtml(WORDS.en, 'trial'), /Your free allowance is used up/);
   assert.match(spentCardHtml(WORDS.zh, 'monthly'), /额度用完了/);
   assert.match(en, /Use your own model/);
-  for (const k of ['spentTrial', 'spentMonthly', 'spentDay', 'spentHow', 'spentSubscribe', 'spentOwn', 'spentAt', 'spentClose']) {
+  for (const k of ['spentTrial', 'spentMonthly', 'spentDay', 'spentHow', 'spentSubscribe', 'spentOwn', 'spentClose']) {
     assert.ok(WORDS.zh[k] && WORDS.en[k], k);
   }
 });

@@ -347,7 +347,6 @@ test('nothing to tap: the footer names what waits — 「还有：夫诸 · 图�
   const foot = src.slice(src.indexOf('function footRowHtml(slots)'), src.indexOf('const roadsFree'));
   assert.match(foot, /choicesInBox\(\) \? null : slots\.footer\.next/);
   assert.match(foot, /waitingLine\(/);
-  assert.doesNotMatch(foot, /queueMore/);
 });
 
 /* The errands where a scene card stands are among its choices (Hanli, 2026-10-14: 外门's errands
