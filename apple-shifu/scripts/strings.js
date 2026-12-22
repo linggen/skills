@@ -6,7 +6,6 @@
 // run of text). Readings a model reads stay English at the source; the chat
 // panel and anything marked data-no-i18n are never touched.
 
-export const SUPPORTED = ['en', 'zh-Hans'];
 let LANG = 'en';
 
 /// "zh", "zh-CN", "zh-Hans-CN", "zh-TW"… → "zh-Hans"; anything else → "en".
@@ -24,9 +23,6 @@ export function setLanguage(tag) {
   if (typeof document !== 'undefined') document.documentElement.lang = LANG;
   return LANG;
 }
-
-/// The Intl locale for dates and numbers in the active language.
-export const intlLocale = () => (LANG === 'zh-Hans' ? 'zh-CN' : 'en-US');
 
 /// Read the setting once: the engine's effective value, else the browser's.
 export async function loadLanguage() {
@@ -55,21 +51,6 @@ export function t(key, params) {
   const v = key in table ? table[key] : TABLES.en[key];
   if (v === undefined) return key;
   return render(v, params);
-}
-
-export const has = (key) => key in TABLES.en;
-/// A built-in category in the active language; a category the person or Ling
-/// made up stays exactly as written (it is their vocabulary, stored content).
-export const catLabel = (c) => (c && has(`cat.${c}`) ? t(`cat.${c}`) : c);
-
-/// Static chrome in the HTML: data-i18n (text), data-i18n-title,
-/// data-i18n-placeholder, data-i18n-html (trusted markup from this table).
-export function applyI18n(root = document) {
-  for (const el of root.querySelectorAll('[data-i18n]')) el.textContent = t(el.dataset.i18n);
-  for (const el of root.querySelectorAll('[data-i18n-html]')) el.innerHTML = t(el.dataset.i18nHtml);
-  for (const el of root.querySelectorAll('[data-i18n-title]')) el.title = t(el.dataset.i18nTitle);
-  for (const el of root.querySelectorAll('[data-i18n-placeholder]')) el.placeholder = t(el.dataset.i18nPlaceholder);
-  for (const el of root.querySelectorAll('[data-i18n-aria]')) el.setAttribute('aria-label', t(el.dataset.i18nAria));
 }
 
 // ── Tables ────────────────────────────────────────────────────────────────

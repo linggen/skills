@@ -14,7 +14,6 @@
 // Stored content (ledger rows, merchants, tickers, model-written text) never
 // passes through here — only the page's own chrome does.
 
-export const SUPPORTED = ['en', 'zh-Hans'];
 let LANG = 'en';
 
 /// "zh", "zh-CN", "zh-Hans-CN", "zh-TW"… → "zh-Hans"; anything else → "en".
