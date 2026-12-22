@@ -112,7 +112,7 @@
     },
     {
       "id": "hand-floor-control",
-      "ref": "0443860c9",
+      "ref": "HEAD",
       "sizes": "375x812",
       "fights": 1,
       "flags": "--only=haunt",
@@ -121,11 +121,11 @@
         "kind": "layout",
         "why": "hand-too-small"
       },
-      "note": "The control: the same fight at the fix, no patch — the row's cards stand at or above their 54×75 floor, the check stays quiet."
+      "note": "The control: the same fight on the page as it is — the row's cards stand at or above their floor (lint.mjs rowCard), the check stays quiet. At HEAD, not at the fix: the floor was raised after it (54×75 → 54×94, 2026-12-21)."
     },
     {
       "id": "art-missing",
-      "ref": "8e62a077d",
+      "ref": "HEAD",
       "patch": "seeded/art-missing.patch",
       "sizes": "430x932",
       "fights": 1,
@@ -134,11 +134,11 @@
         "kind": "art-missing",
         "picture": "/houshan-seeded-missing\\.webp$/"
       },
-      "note": "A picture the page asks for and does not get (the guard before art leaves the package, 2026-11-15): the patch points 后山's painting (backdrops.json places.houshan) at a file that does not exist; the first 降妖 is fought at 后山, so its stage asks for it"
+      "note": "A picture the page asks for and does not get (the guard before art leaves the package, 2026-11-15): the patch points 后山's painting (backdrops.json places.houshan) at a file that does not exist; the first 降妖 is fought at 后山, so its stage asks for it. On a festival day the festival's painting would win over 后山's (2026-12-22 the case went quiet on 圣诞): the patch takes that tier out."
     },
     {
       "id": "art-present-control",
-      "ref": "8e62a077d",
+      "ref": "HEAD",
       "sizes": "430x932",
       "fights": 1,
       "flags": "--only=haunt",
@@ -150,13 +150,13 @@
     },
     {
       "id": "story-step-pay-unshown",
-      "patch": "seeded/story-charm-never.patch",
+      "patch": "seeded/story-step-pay-dropped.patch",
       "expect": {
         "kind": "no-spoils",
         "fight": "story"
       },
-      "note": "The gap of 2026-11-16 (the builder: 「无论奖励什么都要显示出来」): the page before the fix, at 09-lingcao's 犰狳 — the fight's settle pays nothing of its own (no 符: the patch), the story step after it pays 修为 (the stretch's whole) and 20 灵石, and no 所得 shows them (灵石 only as a reveal card, 修为 only on the bar). One card owed both. The patch also eases the 犰狳 (hp 3.1 → 0.6) so the fight is won and its 所得 checked, never quiet by a loss.",
-      "ref": "78384e252",
+      "note": "The gap of 2026-11-16 (the builder: 「无论奖励什么都要显示出来」): the page before the fix, at 09-lingcao's 犰狳 — the fight's settle pays nothing of its own (no 符: the patch), the story step after it pays 修为 (the stretch's whole) and 20 灵石, and no 所得 shows them (灵石 only as a reveal card, 修为 only on the bar). One card owed both. The patch also eases the 犰狳 (hp 3.1 → 0.6) so the fight is won and its 所得 checked, never quiet by a loss. Seeded at HEAD since 2026-12-22 (battle-card.js winSpoils drops the step): the bot plays today's one-tap hand and could not win on the old page.",
+      "ref": "HEAD",
       "sizes": "430x932",
       "fights": 1,
       "flags": "--only=story"

@@ -1,3 +1,16 @@
+diff --git a/lingjing/scripts/atmos.js b/lingjing/scripts/atmos.js
+index 63535cb8a..864eb82cc 100644
+--- a/lingjing/scripts/atmos.js
++++ b/lingjing/scripts/atmos.js
+@@ -119,7 +119,7 @@ export const STAGE_TIERS = [
+   ['scene', (c) => c.scene?.backdrop],
+   // Outdoors only (Hanli, 2026-10-15: 「节日画只在户外显示」): a room keeps its own painting on a festival day,
+   // as rain is dropped indoors — the 节气 tint and the festival's dressing still draw (atmosOf).
+-  ['festival', (c) => (indoorOf(c.scene, c.place) ? null : c.festival?.backdrop)],
++  ['festival', () => null], // SEEDED (playbot selftest): on a festival day too the stage asks for the place's painting
+   ['place', (c) => c.place?.backdrop],
+   ['story', (c) => (c.weather?.source === 'story' ? backdropOf(c.table, c.weather.kind, c.isDay) : null)],
+   ['term', (c) => (indoorOf(c.scene, c.place) ? null : c.table?.terms?.[c.term?.id ?? c.term])],
 diff --git a/lingjing/worlds/jiuding/backdrops.json b/lingjing/worlds/jiuding/backdrops.json
 index 27df9d5cf..06338bf0f 100644
 --- a/lingjing/worlds/jiuding/backdrops.json
