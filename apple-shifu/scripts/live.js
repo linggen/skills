@@ -9,9 +9,8 @@
 // parsers (scan.js), so a live figure and a scan figure never disagree by
 // parse. Everything above the DOM section is pure and tested.
 
-import {
-  bash, parseCpuUsage, parseMemory, parseDiskUsage, parseBatteryInfo, parseIoStats,
-} from './scan.js';
+import { bash } from './shifu-io.js';
+import { parseCpuUsage, parseMemory, parseDiskUsage, parseBatteryInfo, parseIoStats } from './scan.js';
 
 const LIVE_SH = '"$HOME"/.linggen/skills/apple-shifu/scripts/live.sh';
 export const LIVE_EVERY_MS = 5_000;
@@ -189,7 +188,7 @@ export function startLiveTopBar({ getActiveTab, getSource, onTabChange, onSource
     if (!ok) return;
     inFlight = true;
     try {
-      const res = await bash(LIVE_SH, undefined, LIVE_TIMEOUT_MS);
+      const res = await bash(LIVE_SH, { timeoutMs: LIVE_TIMEOUT_MS, quiet: true });
       const next = res?.exit_code === 0 ? parseLive(res.stdout) : null;
       if (!next) throw new Error('live.sh gave nothing');
       const net = next.net ? { ...next.net, at: Date.now() } : null;

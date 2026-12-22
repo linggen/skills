@@ -5,7 +5,7 @@
 
 import './legacy-keys.js';
 import { listSkillSessions } from '/shared/api.js';
-import { runScan, runDeepFileScan, runDiskScan, runSecurityScan, runPerformanceScan, persistScanSnapshot, persistReadout, parseDiskUsage, bash as scanBash } from './scan.js';
+import { runScan, runDeepFileScan, runDiskScan, runSecurityScan, runPerformanceScan, persistScanSnapshot, persistReadout, parseDiskUsage } from './scan.js';
 import { buildSystemPage, topBar, diskWidget, cleanupWidget, securityWidget, processesWidget } from './system-page.js';
 import { scanFacts, mergeFacts, reportPrompt, parseClearableSummary } from './scan-report.js';
 import { buildReadout } from './mac-readout.js';
@@ -15,7 +15,7 @@ import { initShell, registerTab, setActiveTab, getActiveTab, getSource, onSource
 import { renderPhoneSystem, phoneFacts } from './phone-system.js';
 import { setFileIndex } from './widget-renderers.js';
 import { startLiveTopBar } from './live.js';
-import { bash as ioBash, flashToast, showToast } from './shifu-io.js';
+import { bash, flashToast, showToast } from './shifu-io.js';
 import { overviewCards, parseLayout, orderCards, securityFromReadout } from './overview.js';
 import { renderOverview } from './overview-view.js';
 import { loadLanguage, watchDom } from './strings.js';
@@ -316,16 +316,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     carry no copy button. */
 async function loadFileIndex() {
   try {
-    const res = await fetch('/api/bash', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        project_root: '/tmp',
-        skill_name: 'apple-shifu',
-        command: `cat "${DATA_SHELL}/files/large-files.json" 2>/dev/null || true`,
-      }),
-    });
-    const out = (await res.json()).stdout?.trim();
+    const res = await bash(`cat "${DATA_SHELL}/files/large-files.json" 2>/dev/null || true`, { quiet: true });
+    const out = (res.stdout || '').trim();
     if (out) setFileIndex(JSON.parse(out));
   } catch { /* no index — no buttons, nothing broken */ }
 }
@@ -716,7 +708,7 @@ function wireSysViews() {
 
 async function readoutSecurity() {
   try {
-    const res = await scanBash(`cat ${SHIFU_DATA}/readout.json 2>/dev/null || true`);
+    const res = await bash(`cat ${SHIFU_DATA}/readout.json 2>/dev/null || true`, { quiet: true });
     return securityFromReadout(JSON.parse(res.stdout || '{}'));
   } catch { return null; }
 }
@@ -737,7 +729,7 @@ const OVERVIEW_ACTIONS = {
 };
 
 async function changeLayout(cmd, id = '') {
-  await scanBash(`bash ${SHIFU_SCRIPTS}/layout.sh ${cmd} ${id}`);
+  await bash(`bash ${SHIFU_SCRIPTS}/layout.sh ${cmd} ${id}`);
   refreshOverview();
 }
 
@@ -774,9 +766,9 @@ async function switchWeekly(on) {
 async function refreshOverview() {
   const run = ++overviewRun;
   const [layoutRes, clearable, df, weekly] = await Promise.all([
-    scanBash(`bash ${SHIFU_SCRIPTS}/layout.sh read`).catch(() => ({})),
+    bash(`bash ${SHIFU_SCRIPTS}/layout.sh read`, { quiet: true }),
     readClearable(),
-    scanBash('df -k /System/Volumes/Data 2>/dev/null || df -k /').catch(() => ({})),
+    bash('df -k /System/Volumes/Data 2>/dev/null || df -k /', { quiet: true }),
     readWeekly(),
   ]);
   const facts = readFacts();
@@ -814,7 +806,7 @@ function writeFacts(f) {
     first scan. */
 async function readClearable() {
   try {
-    const res = await scanBash(`sed -n 1,2p "${DATA_SHELL}/files/clearables/summary.txt" 2>/dev/null`);
+    const res = await bash(`sed -n 1,2p "${DATA_SHELL}/files/clearables/summary.txt" 2>/dev/null`, { quiet: true });
     return parseClearableSummary(res.stdout || '');
   } catch { return null; }
 }
@@ -1020,6 +1012,10 @@ function buildDeepScanPrompt(deepResults, userMessage) {
     parts.push('');
   }
 
+  if (deepResults.duplicatesUnread) {
+    parts.push(`Duplicates: ${deepResults.duplicatesUnread}. Say that; do NOT say there are no duplicates.`, '');
+  }
+
   parts.push('For each large file, label it: safe (delete without worry), backup (valuable but should backup first), review (might be important), or keep (active/recent).');
   parts.push('Use context: .iso/.dmg installers after app is installed = safe. Old recordings = backup. Recent documents = keep.');
 
@@ -1098,7 +1094,7 @@ const glancing = () => getActiveTab() === 'system' && document.visibilityState =
 function watchGlance() {
   if (!watchGlance.armed) {
     watchGlance.armed = true;
-    ioBash(`${QUEST} due`, 15000).catch(() => {});
+    bash(`${QUEST} due`, { timeoutMs: 15_000, quiet: true });
     onTabChange(() => watchGlance());
     document.addEventListener('visibilitychange', () => watchGlance());
   }
@@ -1107,6 +1103,6 @@ function watchGlance() {
     glanceTimer = null;
     if (glanceDay === localDay() || !glancing()) return;
     glanceDay = localDay();
-    ioBash(`${QUEST} shifu-glance`, 15000).catch(() => {});
+    bash(`${QUEST} shifu-glance`, { timeoutMs: 15_000, quiet: true });
   }, GLANCE_MS);
 }

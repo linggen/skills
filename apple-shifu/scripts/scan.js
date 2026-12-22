@@ -2,49 +2,20 @@
 // parses output into structured data for the dashboard. No model involved.
 
 import { DATA_SHELL } from './data-root.js';
+import { bash as shell, shellEsc, whyFailed, LONG_MS } from './shifu-io.js';
+import { sameContent } from './duplicates.js';
 
 const FILES_SH = '$HOME/.linggen/skills/apple-shifu/scripts/files.sh';
 const DATA_DIR = `${DATA_SHELL}/files`;
 
-/** Escape a string for safe use inside single-quoted shell arguments. */
-function shellEsc(s) {
-  return "'" + s.replace(/'/g, "'\\''") + "'";
-}
-
-/** The fetch header that tells the data channel how long this call may wait
-    for its reply (shared/channel.js). Without it a call waits 30 s. */
-const BUDGET_HEADER = 'X-Linggen-Budget-Ms';
-/** Time for the reply on top of the command's own budget. */
-const REPLY_MARGIN_MS = 15_000;
-
-/** One command through the daemon. `timeoutMs` raises the daemon's own 30 s
-    ceiling — a `du` over a big folder runs well past it, and a command that
-    hits the ceiling comes back `exit_code: -1` with "Command timed out" and
-    nothing on stdout, which is how a whole breakdown used to vanish. The
-    same budget, plus a margin, is how long the channel waits for the reply.
-
-    Never throws: a call that got no answer (the channel down, the reply
-    late) comes back `{ failed: true, exit_code: -1, stderr: <why> }` with
-    empty stdout, so one command that failed costs its own reading, never
-    the whole scan (2026-11-03: one slow folder aborted every full rescan). */
-export async function bash(command, sessionId, timeoutMs) {
-  const body = { project_root: '/tmp', command, skill_name: 'apple-shifu' };
-  if (timeoutMs) body.timeout_ms = timeoutMs;
-  if (sessionId) body.session_id = sessionId;
-  const headers = { 'Content-Type': 'application/json' };
-  if (timeoutMs) headers[BUDGET_HEADER] = String(timeoutMs + REPLY_MARGIN_MS);
-  try {
-    const resp = await fetch('/api/bash', { method: 'POST', headers, body: JSON.stringify(body) });
-    return await resp.json();
-  } catch (e) {
-    console.warn(`Shifu: no answer for \`${command.slice(0, 60)}\`:`, e);
-    return { failed: true, exit_code: -1, stdout: '', stderr: e?.message || String(e) };
-  }
-}
+/** One command of a scan. A reading that got no answer is said by the scan
+    itself (`unmeasured_dirs`, "not saved"), never as a toast. */
+const bash = (command, sessionId, timeoutMs) => shell(command, { sessionId, timeoutMs, quiet: true });
 
 /** A write that did not land is an error its caller can report. */
 function mustLand(res, what) {
-  if (res?.failed || res?.exit_code) throw new Error(`${what} not saved: ${res?.stderr || `exit ${res?.exit_code}`}`);
+  const why = whyFailed(res);
+  if (why) throw new Error(`${what} not saved: ${why}`);
 }
 
 /** The few readings of a scan that make Apple Shifu's line in the world block
@@ -689,7 +660,9 @@ export async function runDeepFileScan(sessionId, onProgress) {
   // this disk. It queries Spotlight at shrinking size thresholds (the index is
   // already built, so each tier costs ~100ms against ~100s for a traversal)
   // and stops once enough have surfaced, biggest first.
-  const listing = await bash(`bash ${FILES_SH} large 50`, sessionId);
+  const listing = await bash(`bash ${FILES_SH} large 50`, sessionId, LONG_MS);
+  const unread = whyFailed(listing);
+  if (unread) throw new Error(`large files not read: ${unread}`);
   for (const line of (listing.stdout || '').split('\n')) {
     if (!line.trim()) continue;
     const a = line.indexOf('|');
@@ -767,30 +740,19 @@ export async function runDeepFileScan(sessionId, onProgress) {
     sizeGroups[key].push(f);
   }
 
-  // Same size is a candidate signal, nothing more. This used to compare the
-  // first 4 KB, which two different large files can share — and the Files tab
-  // puts a delete button next to whatever lands here. Hash in full.
   const candidates = Object.values(sizeGroups).filter(g => g.length >= 2).flat().slice(0, 60);
   const duplicates = [];
   if (candidates.length) {
-    const listPath = `${DATA_DIR}/dupe-candidates.txt`;
-    await bash(`mkdir -p "${DATA_DIR}" && : > "${listPath}"`, sessionId);
-    for (const f of candidates) {
-      await bash(`printf '%s\\n' ${shellEsc(f.path)} >> "${listPath}"`, sessionId);
-    }
-    const hashed = await bash(`bash ${FILES_SH} sha "${listPath}"`, sessionId);
     const sizeByPath = new Map(candidates.map(f => [f.path, f.sizeBytes]));
-    const bySha = {};
-    for (const line of (hashed.stdout || '').split('\n')) {
-      const at = line.indexOf('|');
-      if (at < 1) continue;
-      const sha = line.slice(0, at);
-      const path = line.slice(at + 1);
-      if (!path) continue;
-      (bySha[sha] ||= []).push(path);
+    let found = { groups: [], unread: 0 };
+    // What the check could not tell is said with its result (buildDeepScanPrompt).
+    try {
+      found = await sameContent(candidates.map(f => f.path), { sessionId, quiet: true });
+      if (found.unread) results.duplicatesUnread = `${found.unread} same-size files could not be read`;
+    } catch (e) {
+      results.duplicatesUnread = `the check did not finish (${e.message})`;
     }
-    for (const paths of Object.values(bySha)) {
-      if (paths.length < 2) continue;
+    for (const { paths } of found.groups) {
       const sizeBytes = sizeByPath.get(paths[0]) || 0;
       const sizeGb = sizeBytes / (1024 ** 3);
       duplicates.push({

@@ -20,7 +20,7 @@ import {
   registerTab, getActiveTab, onSourceChange, onTabChange, refreshVerbs, openMenu,
 } from './shifu-shell.js';
 import {
-  bash, writeLines, writeJsonFile, fmtBytes, esc, abbrevPath, relAge, shellEsc, shellPath,
+  bash, whyFailed, LONG_MS, writeLines, writeJsonFile, fmtBytes, esc, abbrevPath, relAge, shellEsc, shellPath,
   confirmDialog, showToast, copyText,
 } from './shifu-io.js';
 import {
@@ -28,6 +28,7 @@ import {
   notMeasured,
 } from './clearables.js';
 
+import { sameContent } from './duplicates.js';
 import { DATA_SHELL } from './data-root.js';
 
 const FILES_SH = '$HOME/.linggen/skills/apple-shifu/scripts/files.sh';
@@ -61,6 +62,7 @@ const removing = new Set();        // paths whose removal is in flight
 const rows = { downloads: [], large: [] };
 let dupeGroups = [];               // [{ sha, size, paths: [] }]
 let dupesHashed = false;
+let dupesUnchecked = 0;            // same-size files the last pass could not tell about
 /** Piles actually measured this pass. A chip reading "0" before its pile has
     been read would claim the pile is empty when nothing has looked yet. */
 const measured = new Set();
@@ -187,8 +189,12 @@ function clearBlocked() {
 
 // ── scan ──
 
+/** The rows one files.sh listing printed. Throws when it did not finish: an
+    empty pile and a pile nobody could read are not the same thing. */
 async function lines(cmd) {
-  const res = await bash(`bash ${FILES_SH} ${cmd}`);
+  const res = await bash(`bash ${FILES_SH} ${cmd}`, { timeoutMs: LONG_MS });
+  const why = whyFailed(res);
+  if (why) throw new Error(why);
   return (res.stdout || '').trim().split('\n').filter(Boolean);
 }
 
@@ -232,19 +238,15 @@ async function scan(force = false) {
     pruneSelected();
     render();
     toast.done(`✓ ${rows.downloads.length + rows.large.length} files · Clearable keeps measuring`);
+  } catch (e) {
+    toast.done(`✕ Files not read — ${e.message}`);
   } finally {
     endOp(op);
   }
 }
 
-/**
- * Duplicates, hashed in full.
- *
- * Same size is only a candidate signal. The earlier deep scan compared the
- * first 4 KB, which is fine for a report and NOT fine for a list with a delete
- * button on it — two different large files can share a size and a first block.
- * Nothing reaches this list without a matching full SHA-256.
- */
+/** Duplicates among the rows shown, hashed in full (duplicates.js). A check
+    that did not finish leaves the pile unchecked, never empty. */
 async function findDuplicates() {
   const pool = [...rows.downloads, ...rows.large];
   const bySize = new Map();
@@ -262,6 +264,7 @@ async function findDuplicates() {
       candidates.push(f);
     }
   }
+  dupesUnchecked = 0;
   if (!candidates.length) { dupeGroups = []; dupesHashed = true; return; }
 
   const capped = candidates.slice(0, DUPE_HASH_CAP);
@@ -269,21 +272,10 @@ async function findDuplicates() {
   const op = beginOp('hash', 'Hashing…');
   const toast = showToast(`Hashing ${capped.length} same-size files…`, true);
   try {
-    await writeLines(WORK_DIR, 'dupe-candidates.txt', capped.map((f) => f.path));
-    const out = await lines(`sha "${WORK_DIR}/dupe-candidates.txt"`);
+    const { groups, unread } = await sameContent(capped.map((f) => f.path));
     const sizeByPath = new Map(capped.map((f) => [f.path, f.size]));
-    const bySha = new Map();
-    for (const line of out) {
-      const at = line.indexOf('|');
-      if (at < 0) continue;
-      const sha = line.slice(0, at);
-      const path = line.slice(at + 1);
-      if (!bySha.has(sha)) bySha.set(sha, []);
-      bySha.get(sha).push(path);
-    }
-    dupeGroups = [...bySha.entries()]
-      .filter(([, paths]) => paths.length > 1)
-      .map(([sha, paths]) => ({
+    dupeGroups = groups
+      .map(({ sha, paths }) => ({
         sha,
         size: sizeByPath.get(paths[0]) || 0,
         // Oldest first — the likely original, and the one left unchecked.
@@ -291,10 +283,13 @@ async function findDuplicates() {
       }))
       .sort((a, b) => b.size * (b.paths.length - 1) - a.size * (a.paths.length - 1));
     dupesHashed = true;
+    dupesUnchecked = dropped + unread;
     // Never let a cap pass silently as "that's all of them".
-    toast.done(dropped
-      ? `✓ ${dupeGroups.length} duplicate groups · ${dropped} more candidates not hashed this pass`
+    toast.done(dupesUnchecked
+      ? `✓ ${dupeGroups.length} duplicate groups · ${dupesUnchecked} same-size files not checked`
       : `✓ ${dupeGroups.length} duplicate groups`);
+  } catch (e) {
+    toast.done(`✕ Duplicates not checked — ${e.message}`);
   } finally {
     endOp(op);
   }
@@ -418,18 +413,20 @@ async function runListJob(paths, lines, verb, sizes, command, background = false
         await writeJsonFile(WORK_DIR, JOB_FILE, {
           list, pid, verb, started: Date.now(), sizes: [...sizes],
           trashed: background.trashed || [],
-        });
+        }).catch(() => {});   // the job runs on; only a reload would lose sight of it
         const res = await waitForJob(pid, list, job, sizes);
         lost = !!res.lost;
         try { result = JSON.parse(res.stdout || '{}'); } catch { /* counted from .done below */ }
       }
     } else {
-      const res = await watchWhile(bash(command(list), 30 * 60 * 1000), job, list, sizes);
+      const res = await watchWhile(bash(command(list), { timeoutMs: LONG_MS }), job, list, sizes);
       try { result = JSON.parse(res.stdout || '{}'); } catch { /* counted from .done below */ }
     }
     await collectDone(job, list, sizes);
     // No answer from the job at all: what did not go failed — never "✓ Cleared 0".
     if (!lost && !Object.keys(result).length) result.failed = paths.length - job.gone.size;
+  } catch {
+    result.failed = paths.length - job.gone.size;   // the list did not land: nothing was started
   } finally {
     endListJob(job, list, lost);
   }
@@ -458,7 +455,7 @@ function endListJob(job, list, lost) {
 
 /** Drop each path the moment it shows up in the job's `.done` list. */
 async function collectDone(job, list, sizes) {
-  const res = await bash(`cat "${list}.done" 2>/dev/null || true`, POLL_TIMEOUT_MS);
+  const res = await bash(`cat "${list}.done" 2>/dev/null || true`, { timeoutMs: POLL_TIMEOUT_MS });
   let moved = false;
   for (const p of (res.stdout || '').split('\n')) {
     if (!p || job.gone.has(p) || !sizes.has(p)) continue;
@@ -492,7 +489,7 @@ let resuming = false;
 async function launchBackground(command) {
   // In a subshell: /api/bash appends `; …` to every command, and a bare
   // trailing `&` turned that into `& ;` — a syntax error, so nothing ran.
-  const start = await bash(`( nohup ${command} >/dev/null 2>&1 & echo $! )`, POLL_TIMEOUT_MS);
+  const start = await bash(`( nohup ${command} >/dev/null 2>&1 & echo $! )`, { timeoutMs: POLL_TIMEOUT_MS });
   return parseInt((start.stdout || '').trim(), 10) || 0;
 }
 
@@ -507,9 +504,9 @@ async function waitForJob(pid, list, job, sizes) {
   while (Date.now() < until) {
     await new Promise((r) => setTimeout(r, 1000));
     await collectDone(job, list, sizes);
-    const res = await bash(`cat "${list}.result" 2>/dev/null || true`, POLL_TIMEOUT_MS);
+    const res = await bash(`cat "${list}.result" 2>/dev/null || true`, { timeoutMs: POLL_TIMEOUT_MS });
     if ((res.stdout || '').trim()) return res;
-    const alive = await bash(`kill -0 ${pid} 2>/dev/null && echo up || echo gone`, POLL_TIMEOUT_MS);
+    const alive = await bash(`kill -0 ${pid} 2>/dev/null && echo up || echo gone`, { timeoutMs: POLL_TIMEOUT_MS });
     const said = (alive.stdout || '').trim();
     if (!said) {
       silentSince = silentSince || Date.now();
@@ -520,7 +517,7 @@ async function waitForJob(pid, list, job, sizes) {
     silentSince = 0;
     if (said === 'gone') {
       // Gone without a result: stop waiting now, not in three hours.
-      const last = await bash(`cat "${list}.result" 2>/dev/null || true`, POLL_TIMEOUT_MS);
+      const last = await bash(`cat "${list}.result" 2>/dev/null || true`, { timeoutMs: POLL_TIMEOUT_MS });
       return (last.stdout || '').trim() ? last : {};
     }
   }
@@ -535,7 +532,7 @@ async function resumeClearJob() {
   resuming = true;
   let rec;
   try {
-    const res = await bash(`cat "${WORK_DIR}/${JOB_FILE}" 2>/dev/null || true`, POLL_TIMEOUT_MS);
+    const res = await bash(`cat "${WORK_DIR}/${JOB_FILE}" 2>/dev/null || true`, { timeoutMs: POLL_TIMEOUT_MS });
     rec = JSON.parse(res.stdout || '');
   } catch { rec = null; }
   if (!rec || !rec.list || !rec.pid) { resuming = false; return; }
@@ -651,7 +648,8 @@ function regroup() {
 function writeSummary() {
   if (!clear.catalog) return;
   writeLines(CLEAR_DIR, 'summary.txt', summaryText(clear.catalog, clear.scan, clear.found))
-    .then(() => window.dispatchEvent(new Event('shifu:clearable')));
+    .then(() => window.dispatchEvent(new Event('shifu:clearable')))
+    .catch(() => {});   // written again after the next scan
 }
 
 async function openClearable({ selectSafe = false } = {}) {
@@ -862,9 +860,11 @@ function render() {
 
 const EMPTY = {
   clear: () => (clear.running ? 'Looking for what can be cleared…' : 'Nothing clearable found. Hit ↻ Scan to look again.'),
-  dupe: () => (dupesHashed
-    ? 'No duplicates among the files scanned — every same-size pair differed once hashed in full.'
-    : 'Duplicates are checked once the current job finishes — pick Duplicates again then.'),
+  dupe: () => {
+    if (!dupesHashed) return 'Duplicates are not checked yet — pick Duplicates again to check.';
+    if (dupesUnchecked) return `No duplicates among the files read · ${dupesUnchecked} same-size files not checked`;
+    return 'No duplicates among the files scanned — every same-size pair differed once hashed in full.';
+  },
 };
 
 function renderPane() {
