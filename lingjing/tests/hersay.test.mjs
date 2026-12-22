@@ -4,7 +4,7 @@
 // proud 妖王's — the pools hold no sweet stock lines.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { GRIND_AT, MOMENTS, POOLS, SHORT_GAP_MS, STREAKS, WAIT_MS, createHerSay, herMode, momentFacts, poolOf, weighWin } from '../scripts/hersay.js';
+import { GRIND_AT, MOMENTS, POOLS, SHORT_GAP_MS, STREAKS, WAIT_MS, createHerSay, firstSentence, herMode, momentFacts, poolOf, weighWin } from '../scripts/hersay.js';
 import { FALLBACK, FALLBACK_ASLEEP, LIMITS, createFightSay } from '../scripts/fightsay.js';
 
 const manual = () => {
@@ -206,4 +206,18 @@ test('秘境探险\'s facts: a 奇遇\'s way with the 气血 it moved, a run ove
   const last = { name: '一重 · 凶崖', how: 'left', reached: 2 };
   assert.equal(mijingEndWhat(last, true), '一重 · 凶崖，退了出来，走到第2间。');
   assert.equal(mijingWhat({ line: 'x', ended: 'dead', last: { ...last, how: 'dead' } }, true), '一重 · 凶崖，力竭出来了，走到第2间。');
+});
+
+test('firstSentence: her own words, cut at the first sentence — an interjection takes the next along, a pause ends nothing', () => {
+  for (const [said, first] of [
+    ['第一垄熟了，先收。再浇水。', '第一垄熟了，先收。'],
+    ['**银月**：哼。萝卜熟了！快去。', '哼。萝卜熟了！'],
+    ['……本王在。田里没事。', '……本王在。'],
+    ['先喂艾草', '先喂艾草'],
+    ['“去收吧。”她说。', '“去收吧。”'],
+    ['Patch 1 is ripe. Water the rest.', 'Patch 1 is ripe.'],
+    ['It holds 2.5 now. Good.', 'It holds 2.5 now.'],
+    ['SILENT', null], ['  ', null], [null, null],
+  ]) assert.equal(firstSentence(said), first, String(said));
+  assert.ok([...firstSentence('田'.repeat(200))].length <= 61);
 });

@@ -21,7 +21,7 @@ export const PLACES = { yaoyuan: '药园' };
 const WORDS = {
   zh: {
     title: '灵田', close: '关', empty: '邻处相生，长得快。', plant: '种', noSeed: '没有种子',
-    stages: ['出芽', '抽叶', '成苗', '熟了'], ripe: '熟了', bitten: '银月尝过一株', harvest: '收', bugs: '有虫，停着不长', clear: '除虫', clearCost: '体力 1',
+    stages: ['出芽', '抽叶', '成苗', '熟了'], ripe: '熟了', harvest: '收', bugs: '有虫，停着不长', clear: '除虫', clearCost: '体力 1',
     dry: '没浇水', water: '浇水', spring: (f, c) => `灵泉 ${f}/${c}`, wet: '浇过了', growing: '长着', ripeAt: (t) => `约${t}熟`, tomorrow: '明天', open: (l, p) => `${l}可开 · ${p} 灵石`, openAct: '开垄',
     seeds: '种子', basket: '篓', basketEmpty: '篓里没有灵草', zheng: '狰', todayDone: '都照看过了。', todoRipe: (n) => `${n} 处可收`, todoBugs: (n) => `${n} 处有虫`,
     todoDry: (n) => `${n} 处没浇水`, todoPlant: (n) => `${n} 处空着`, beds: '垄', bedEmpty: '空着', bedBugs: '有虫', sell: '卖', feedZheng: '喂狰', toPot: '入桶', outPot: '取出', pot: '饭桶', fire: '开炉', potMissing: (n) => `还差${n}味`,
@@ -37,7 +37,7 @@ const WORDS = {
   },
   en: {
     title: 'Field', close: 'Close', empty: 'Neighbours that feed it make it grow faster.', plant: 'Plant', noSeed: 'No seeds',
-    stages: ['Sprout', 'Leafing', 'Seedling', 'Ripe'], ripe: 'Ripe', bitten: 'Yinyue tasted one', harvest: 'Harvest', bugs: 'Bugs — it has stopped growing', clear: 'Catch bugs', clearCost: '1 stamina',
+    stages: ['Sprout', 'Leafing', 'Seedling', 'Ripe'], ripe: 'Ripe', harvest: 'Harvest', bugs: 'Bugs — it has stopped growing', clear: 'Catch bugs', clearCost: '1 stamina',
     dry: 'Dry', water: 'Water', spring: (f, c) => `Spring ${f}/${c}`, wet: 'Watered', growing: 'Growing', ripeAt: (t) => `ripe about ${t}`, tomorrow: 'tomorrow', open: (l, p) => `Opens at ${l} · ${p} stones`, openAct: 'Open it',
     seeds: 'Seeds', basket: 'Basket', basketEmpty: 'No herbs in the basket', zheng: 'Zheng', todayDone: 'All looked after.', todoRipe: (n) => `${n} ripe`, todoBugs: (n) => `${n} with bugs`,
     todoDry: (n) => `${n} dry`, todoPlant: (n) => `${n} empty`, beds: 'Beds', bedEmpty: 'Empty', bedBugs: 'Bugs', sell: 'Sell', feedZheng: 'Feed Zheng', toPot: 'To the pot', outPot: 'Take out', pot: 'The pot', fire: 'Fire it', potMissing: (n) => `${n} more`,
@@ -89,12 +89,11 @@ function patchHtml(ctx, lt, p, spot, sel) {
   if (!p.herb) {
     return `<button type="button" class="lt-patch is-empty${sel ? ' is-sel' : ''}" ${key} ${at} aria-label="${esc(w.bedEmpty)}"><img class="lt-bed" src="${esc(fieldArt(ctx, 'bed-empty'))}" alt=""><span class="lt-plus">＋</span></button>`;
   }
-  const h = p.herb, cls = ['lt-patch', p.ripe && 'is-ripe', p.bugs && 'is-bugs', !p.ripe && !p.bugs && !p.wet && 'is-dry', p.wet && !p.ripe && 'is-wet', p.bitten && 'is-bitten', sel && 'is-sel'].filter(Boolean).join(' ');
+  const h = p.herb, cls = ['lt-patch', p.ripe && 'is-ripe', p.bugs && 'is-bugs', !p.ripe && !p.bugs && !p.wet && 'is-dry', p.wet && !p.ripe && 'is-wet', sel && 'is-sel'].filter(Boolean).join(' ');
   const grubs = p.bugs ? [[20, 40], [52, 52], [36, 30]].map(([x, y], k) => `<img class="lt-grub" src="${esc(fieldArt(ctx, 'grub'))}" alt="" style="left:${x}%;top:${y}%;animation-delay:${k * 0.5}s">`).join('') : '';
   const sparks = p.ripe ? '<i class="lt-halo"></i>' : '';
-  const paws = p.bitten ? `<img class="lt-paws" src="${esc(fieldArt(ctx, 'paws'))}" alt="">` : '';
   return `<button type="button" class="${cls}" ${key} ${at} aria-label="${esc(h.name)}"><img class="lt-bed" src="${esc(fieldArt(ctx, 'bed-empty'))}" alt="">${sparks}`
-    + `<img class="lt-herb" src="${esc(herbSrc(ctx, h))}" alt="" style="--s:${sizeOf(p, h.id)}">${grubs}${paws}${p.herb.age ? `<small class="lt-age">${esc(h.age_name ?? '')}</small>` : ''}</button>`;
+    + `<img class="lt-herb" src="${esc(herbSrc(ctx, h))}" alt="" style="--s:${sizeOf(p, h.id)}">${grubs}${p.herb.age ? `<small class="lt-age">${esc(h.age_name ?? '')}</small>` : ''}</button>`;
 }
 
 /* The one locked sign: the next patch to open (Look's `next_patch`), standing where it will be. */
@@ -132,8 +131,7 @@ function popHtml(ctx, lt, ui) {
     } else {
       name = `${p.herb.name} ${p.herb.age_name ?? ''}`;
       const when = !p.ripe && !p.bugs && p.ripe_at ? ` · ${w.ripeAt(clockOf(p.ripe_at, w))}` : '';
-      const state = p.ripe ? w.ripe : p.bugs ? w.bugs : `${w.stages[stageIndex(p)]} · ${p.wet ? w.wet : w.dry}${when}`;
-      line = `${state}${p.bitten ? ` · ${w.bitten}` : ''}`;
+      line = p.ripe ? w.ripe : p.bugs ? w.bugs : `${w.stages[stageIndex(p)]} · ${p.wet ? w.wet : w.dry}${when}`;
       if (need === 'harvest') act = `<button type="button" class="is-red" data-lt-act="harvest" data-lt-i="${p.i}">${esc(w.harvest)}</button>`;
       if (need === 'bugs') act = `<button type="button" class="is-red" data-lt-act="bugs" data-lt-i="${p.i}">${esc(w.clear)} · ${esc(w.clearCost)}</button>`;
       if (need === 'water') act = `<button type="button" class="is-water" data-lt-act="water" data-lt-i="${p.i}">${esc(w.water)} · ${esc(w.spring(lt.spring.fill, lt.spring.cap))}</button>`;
@@ -156,7 +154,7 @@ function clockOf(iso, w, now = new Date()) {
    scene and cut her bubble in half (the play bot, 2026-12-15); the sheet's own note and the page's bubble carry the word. */
 function herHtml(ctx, ui) {
   const w = wordsOf(ctx.lang), line = ui.her && !ui.night && !ui.sheet ? `<div class="lt-say${ui.herNew ? ' is-new' : ''}" role="status"><b>${esc(w.her)}</b>${esc(ui.her)}</div>` : '';
-  return `<div class="lt-her"><div class="lt-fig"><img src="${esc(fieldArt(ctx, 'yinyue'))}" alt="${esc(w.her)}"><img class="lt-stone" src="${esc(fieldArt(ctx, 'stone-seat'))}" alt=""></div>${line}</div>`;
+  return `<div class="lt-her"><button class="lt-fig" data-lt-her aria-label="${esc(w.her)}"><img src="${esc(fieldArt(ctx, 'yinyue'))}" alt=""><img class="lt-stone" src="${esc(fieldArt(ctx, 'stone-seat'))}" alt=""></button>${line}</div>`;
 }
 
 /* The scene: the painted ground (by night while 昨夜 is up), the patches, the spring, 银月, the big stone — and a slot the

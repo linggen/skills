@@ -97,14 +97,16 @@ test('seeds against 灵石 income: the field grows more than the 萝卜 — new 
   assert.ok(Object.keys(hourly.log.kinds).filter(k => k !== 'luobo' && k !== 'zisu').length >= 1, 'a kind above the first 层 is harvested within the month');
 });
 
-// Since the 灵根 (design-lingchong § 1, 2026-12-16) the 狰 eats only its root's herbs — a fifth of the kinds — so most of a harvest is sold:
+// Since the 灵根 (design-lingchong § 1, 2026-12-16) the 狰 grows on its root's herbs alone — a fifth of the kinds — so most of a harvest is sold:
 // the field now pays about what its sale was derived at (balance.json master.lingtian.sell: a full field's day ≈ a quarter of a day's play),
 // lifted a little by the price floor. The bounds were 0.35 (hourly) and 0.1 (twice a day, when it ate nearly all); measured on the switch:
 // 0.36 and 0.20 of the month's play. D-7 (2026-12-19) retired the east wall: play income fell ~13% (31→27 灵石 a day) while the field
 // did not change, so the hourly share rose to 0.43 — bound 0.45 (Claude's call: the field's price is left as it is).
+// 银月 eats no herb since 2026-12-21, so the one she took of a night is sold too: 484 of 1068, 0.453 — bound 0.46;
+// twice a day 269, 0.252 — bound 0.26. The price is left as it is.
 test('sales against 灵石 income: a month of selling is a fraction of what play earns (a 萝卜 is the price floor, so a full field\'s sales are its herb count)', () => {
-  assert.ok(hourly.log.earned <= 0.45 * income, `hourly sold ${Math.round(hourly.log.earned)} of ${Math.round(income)}`);
-  assert.ok(twice.log.earned <= 0.25 * income && mac.log.earned <= 0.25 * income, `twice a day sells less: ${Math.round(twice.log.earned)} of ${Math.round(income)}`);
+  assert.ok(hourly.log.earned <= 0.46 * income, `hourly sold ${Math.round(hourly.log.earned)} of ${Math.round(income)}`);
+  assert.ok(twice.log.earned <= 0.26 * income && mac.log.earned <= 0.26 * income, `twice a day sells less: ${Math.round(twice.log.earned)} of ${Math.round(income)}`);
   assert.ok(twice.log.earned < hourly.log.earned, 'coming less often sells less');
   assert.ok(hourly.log.earned > 0, 'once the 狰 cannot grow, the herbs are worth something');
   assert.ok(hourly.log.earned <= hourly.log.ripened, 'at most a stone a herb: the price floor is the ceiling for a 凡草 field');

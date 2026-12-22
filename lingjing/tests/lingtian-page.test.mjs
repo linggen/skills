@@ -250,6 +250,34 @@ function fakeField() {
   globalThis.Image ??= class {};
   return { host, page: () => host.pageEl };
 }
+test('her chat reply in the open field: its first sentence stands in her bubble and the 狰 path is herSaid\'s; under the 昨夜 card or with the panel shut it does not', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout', 'setInterval'] });
+  const { createField } = await import('../scripts/lingtian-page.js');
+  const lk = lookAt(sown(past), hours(24)), { host } = fakeField(), made = [];
+  let open = true, asked = 0;
+  const orig = host.ownerDocument.createElement;
+  host.ownerDocument.createElement = (tag) => { const el = orig(tag); made.push(el); return el; };
+  const f = createField({
+    look: () => lk, lang: () => 'zh', artBase: () => '../worlds/jiuding/', cardFace: () => '', still: () => true, host: () => host, askHer: () => { asked += 1; },
+    isOpen: () => open, setOpen: (v) => { open = v; }, close: () => { open = false; }, write: async () => ({ ok: true }), refresh: async () => {}, failed: () => ({ ok: false }), refusal: () => '', herNight: () => {},
+  });
+  f.draw();
+  const seen = () => made.find((e) => e.className === 'lt-page').innerHTML;
+  assert.equal(f.herChat('先收第一垄。'), false, 'the night card is up: her place there is for the night');
+  f.tap({ target: { closest: (sel) => (sel === '[data-lt-night-go]' ? { dataset: {} } : null) } });
+  assert.equal(f.herChat('**银月**：哼。第一垄熟了，先收。再浇那两垄。'), true);
+  assert.match(seen(), /lt-say is-new[^>]*><b>[^<]*<\/b>哼。第一垄熟了，先收。<\/div>/);
+  assert.equal(f.herChat('SILENT'), false);
+  f.tap({ target: { closest: (sel) => (sel === '[data-lt-her]' ? { dataset: {} } : null) } });
+  assert.equal(asked, 1, 'a tap on her asks her');
+  t.mock.timers.tick(7000);
+  assert.doesNotMatch(seen(), /lt-say/, 'and it goes');
+  open = false;
+  assert.equal(f.herChat('在呢。'), false, 'the panel shut: the chat alone');
+  f.close();
+  // the page: her stream reaches the field before a moment's waiter, and is not kept from the chat
+  assert.match(read('scripts/lingjing.js'), /info\?\.own === false\) \{ voice\.heard\(\); field\.herChat\(_text\); herLineCame\(_text\); return; \}/);
+});
 test('her word shows once: the night card takes it down with the card, and a repaint never draws it again', async (t) => {
   t.mock.timers.enable({ apis: ['setTimeout', 'setInterval'] });
   const { createField } = await import('../scripts/lingtian-page.js');

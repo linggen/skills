@@ -281,7 +281,7 @@ export function lingtianOf(K, raw, { lingtian: T, fantong: F, cards, items }) {
       tired_hours: K.zheng.tired_hours,
       card: { per_ceng: { atk: per('atk'), hp: per('hp') } },
     },
-    night: { dawn_hour: K.night.dawn_hour, tend_after: K.night.tend_after, eat_max_age: capAge },
+    night: { dawn_hour: K.night.dawn_hour, tend_after: K.night.tend_after },
   };
   // — beside the table
   const zhuan = F.field.zhuan, worth = Array.from({ length: zhuan.at(-1) }, (_, z) => K.pot.pill_base * K.pot.pill_step ** z);

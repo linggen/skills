@@ -49,7 +49,6 @@
 .lt-patch.is-bugs .lt-herb { filter: saturate(.55) sepia(.3) drop-shadow(0 2px 1px #4a3a2026); }
 .lt-grub { position: absolute; width: 22%; animation: lt-crawl 1.8s ease-in-out infinite alternate; }
 @keyframes lt-crawl { to { transform: translate(6px, -3px) rotate(8deg); } }
-.lt-paws { position: absolute; right: 4%; bottom: 18%; width: 30%; opacity: .85; }
 .lt-patch.is-empty .lt-plus { position: absolute; left: 50%; bottom: 20%; transform: translateX(-50%); width: 34%; aspect-ratio: 1; border-radius: 50%; border: 1.5px dashed #2e7a5799;
   color: #2e7a57aa; display: grid; place-content: center; font-size: calc(var(--pw) * .2); line-height: 1; animation: lt-breathe 2.6s ease-in-out infinite; }
 @keyframes lt-breathe { 50% { opacity: .55; } }
@@ -86,7 +85,7 @@
 .lt-gauge i { position: absolute; left: 0; right: 0; bottom: 0; background: var(--water); }
 .lt-sname { position: absolute; left: 0; right: 0; bottom: -2px; text-align: center; font-size: 10.5px; color: #3b4d5c; text-shadow: 0 0 3px #fffc; }
 .lt-her { position: absolute; left: 2%; bottom: 1%; width: 26%; }
-.lt-fig { position: relative; width: 100%; }
+.lt-fig { position: relative; display: block; width: 100%; padding: 0; border: 0; background: none; }
 .lt-fig > img:first-child { position: relative; z-index: 1; width: 62%; margin: 0 auto -12%; }
 .lt-stone { width: 100%; }
 .lt-say { position: absolute; left: 0; bottom: 100%; width: max(150px, 62cqw); max-width: 92cqw; z-index: 5; background: var(--yinyue-soft); border: 1px solid color-mix(in srgb, var(--yinyue) 35%, transparent); color: var(--yinyue);

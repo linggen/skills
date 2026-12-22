@@ -54,7 +54,7 @@ export const MOMENTS = {
   gongke: { group: 'cheer', once: 'key' }, //              a real-life chore handed in (rules/gongke.mjs): once a chore a day
   mijing: { group: 'advise' }, //                         秘境探险 (rules/mijing.mjs): a 奇遇's way taken, a run over — the facts, her word
   why_strong: { group: 'advise' }, //                      his ? on the 主页's way to grow stronger: why that step (his tap — always)
-  lingtian_night: { group: 'advise', once: 'day' }, //     the 灵田's night (rules/lingtian.mjs `night`): what grew, what she ate or tended — facts only, her word; once a day
+  lingtian_night: { group: 'advise', once: 'day' }, //     the 灵田's night (rules/lingtian.mjs `night`): what grew, what she tended — facts only, her word; once a day
   lingtian_seed: { group: 'cheer', once: 'key' }, //       the story gave him a new kind's first seed for the 灵田 (the story's seed table, rules/lingtian.mjs; Look's `lingtian.sown`): facts only, her word; once for each set of kinds
   gear: { group: 'advise', once: 'key' }, //               a story fight weighed with a thing he owns and does not wear (Look's gear_hint): once a fight a day, again after a loss
 };
@@ -115,7 +115,7 @@ const ASKS = {
   mijing: { zh: '秘境里：上面是刚发生的事。照事实说一句，不加没有的。', en: 'In the hidden realm: what just happened is above. One line, only the facts.' },
   // Hanli 2026-10-27: 「如果是推荐玩家变强, 应该让yinyue解释一下, 为什么要买东西? 能增强什么」 — he asked; she says why.
   // The card's own says carry the facts; what she did herself is said as 「你自己…」, so she may own it (ate: 本王替你尝尝) or deny it (tended: 路过，顺手).
-  lingtian_night: { zh: '玩家的灵田昨夜的事，如上。只照事实说一句。你自己吃了就认；你自己浇水除虫，嘴硬否认，说路过顺手。', en: 'His field last night, above. Ate a herb: own it. Watered: deny, just passing.' },
+  lingtian_night: { zh: '玩家的灵田昨夜的事，如上。只照事实说一句。你自己浇水除虫，嘴硬否认，说路过顺手。', en: 'His field last night, above. Only these facts. Watered it yourself: deny, just passing.' },
   lingtian_seed: { zh: '故事刚给了玩家灵田里新一种灵草的种子，来处如上。照事实说一句，别说没有的。', en: 'The story just gave him the first seed of a new herb for the field; where from, above. One line, only the facts.' },
   gear: { zh: '下一场斗法前：上面是这一仗按戴着什么调的、那件现在在哪、那妖兽怕什么。照事实提醒他一句先戴上，点出为什么。不说教，不念数据。', en: 'Before the fight: tell him to put it on, and why. No lecture.' },
   why_strong: { zh: '玩家点了问你：为什么要做上面这一步？用你的话说它能补他哪里、打那只妖兽时会怎样（胜算有变化就说出来）。不说教，不念数据表。', en: 'He asked why the step above: what it fixes, how that fight changes (odds if given). No lecture.' },
@@ -210,7 +210,6 @@ export const POOLS = {
       gongke: ['人间的功课也做了？……哼，修行本就不分山上山下。', '这点事做得踏实，本王看见了。'],
       lingtian_seed: ['这种子是故事送你的，本王看着呢。种下去，别糟蹋。', '又多一样能种的。去，凡人，田里的地方还多。'],
       lingtian_night: ['夜里田里没出乱子。该收的收，该浇的浇，别让它荒着。', '本王看过你的田了。去，凡人。'],
-      lingtian_night_ate: ['那颗，本王替你尝过了。……味道尚可，莫瞪眼。', '本王替你尝尝，只一颗。剩下的，你自己收。'],
       lingtian_night_tended: ['路过，顺手。别多想，凡人。', '田里？本王不过路过。……水是它自己湿的。'],
     },
     en: {
@@ -245,7 +244,6 @@ export const POOLS = {
       gongke: ['The mortal chores done too? …Hmph. Cultivation knows no mountain from valley.', 'Done steadily. This king saw.'],
       lingtian_seed: ['The story handed you that seed; this king saw. Plant it, do not waste it.', 'One more kind to grow. Go, mortal; the field has room.'],
       lingtian_night: ['Nothing went wrong in the field last night. Harvest what is ripe, mortal; do not let it run to waste.', 'This king has looked over your field. Go.'],
-      lingtian_night_ate: ['That one — this king tasted it for you. …Passable. Do not glare.', 'This king tastes it for you. Only one. The rest, you harvest yourself.'],
       lingtian_night_tended: ['Just passing by. Do not read into it, mortal.', 'The field? This king only passed. …It got wet on its own.'],
     },
   },
@@ -283,7 +281,6 @@ export const POOLS = {
       gongke: ['……人间的事，也做完了？……嗯。', '……踏实。睡了。'],
       lingtian_seed: ['……种子……故事给的……种下去……', '……又一样……去种……别吵本王……'],
       lingtian_night: ['……田里……夜里没事……去收……', '……别吵本王……田里熟了……自己去。'],
-      lingtian_night_ate: ['……尝了一颗……本王替你尝的……', '……嗯……那颗……尚可……睡了。'],
     },
     en: {
       won: ['…Won? Mm. Passable.', '…What is the noise — won is won.', '…You did not shame this king. Sleeping.'],
@@ -317,7 +314,6 @@ export const POOLS = {
       gongke: ['…The mortal work, done too? …Mm.', '…Steady. Sleeping.'],
       lingtian_seed: ['…A seed… the story gave it… plant it…', '…One more kind… go plant… do not wake this king…'],
       lingtian_night: ['…The field… nothing last night… go harvest…', '…Do not wake this king… it is ripe… go yourself.'],
-      lingtian_night_ate: ['…Tasted one… this king did…', '…Mm… that one… passable… sleeping.'],
     },
   },
 };
@@ -343,8 +339,8 @@ export function lingtianSeedWhat(was, now, zh = true) {
   const more = fresh.length > 3 ? (zh ? `，另有${fresh.length - 3}样` : `, and ${fresh.length - 3} more`) : '';
   return { key: `lingtian_seed|${fresh.map((g) => g.id).join(',')}`, what: zh ? `头一粒种子到了手里：${shown.join('、')}${more}。` : `A first seed each: ${shown.join(', ')}${more}.` };
 }
-/* Which pool a night falls back to when she is slow: what she did herself, else the plain one. Asleep she only eats. */
-export const lingtianNightVariant = (night) => (night?.ate ? 'ate' : night?.tended ? 'tended' : null);
+/* Which pool a night falls back to when she is slow: she tended it, else the plain one. */
+export const lingtianNightVariant = (night) => (night?.tended ? 'tended' : null);
 
 const DUEL_LINES = {
   zh: { kill: '那一回合本可了结它。数清楚再出手。', trade: '只顾打它的脸，它的爪牙谁来收？', unspent: '灵力留着过年？用尽再收手。', wasted: '那张牌白扔了。牌不是这么用的。', guard: '护主立在那里，你当它是摆设？', element: '相克都不看，蛮打给谁看。', near: '只差{n}点。哼，再来。', far: '差得远。换牌，或者换件法器。', lend: '罢了，借你{card}。别丢本座的脸。', win: '这回像样了。……牌还来。' },
@@ -395,6 +391,17 @@ export function cleanLine(text, max = 90) {
   const cut = [...t].slice(0, max).join('');
   const at = Math.max(...['。', '！', '？', '.', '!', '?', '…'].map((p) => cut.lastIndexOf(p)));
   return at > max / 3 ? cut.slice(0, at + 1) : `${cut}…`;
+}
+
+/* The first sentence of what she said in the chat, for her bubble in the 灵田 (lingtian-page.js herChat) — her own words, cut, never
+   written. 「……」 pauses and ends nothing; an interjection (「哼。」) takes the sentence after it along. Null when she said nothing. */
+export function firstSentence(text, max = 60) {
+  const t = cleanLine(String(text ?? '').replace(/[*_`#>]+/g, ''), 1000);
+  if (!t) return null;
+  const parts = t.match(/.*?(?:[。！？!?]+|\.(?=\s|$))[」』”’"')）]*|.+$/g) ?? [t];
+  const bare = parts[0].replace(/[^\p{L}\p{N}]/gu, '');
+  const said = ([...bare].length <= 2 && parts[1] ? parts[0] + parts[1] : parts[0]).trim();
+  return cleanLine(said, max);
 }
 
 /* Called as methods, the browser's own would throw (Illegal invocation): wrapped. */

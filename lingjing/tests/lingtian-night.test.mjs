@@ -1,7 +1,7 @@
-// 昨夜灵田 (build steps 5 and 12; task c9bhbK17Q1; Hanli 2026-12-14: 「银月 eats a herb or tends the field while he is away」):
+// 昨夜灵田 (build steps 5 and 12; task c9bhbK17Q1; Hanli 2026-12-14; since 2026-12-21 she eats none: 「她不要偷吃了」):
 // what the nights away did, decided in one place (rules/lingtian.mjs nightRaw) on every read from the record's `last_act`, the
 // clock and the save's seed — a read writes nothing — and settled into the field by his next move. 银月 is asleep in the 木牌
-// until wm-laoyin and then only eats (design.md § Build). Her line is hers: the rules give facts and the card's short says,
+// until wm-laoyin and does nothing there; awake, she tends. Her line is hers: the rules give facts and the card's short says,
 // hersay.js the moment and its fallback pool (`lingtian_night`).
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -52,9 +52,9 @@ const DAWN1 = hours(21), DAWN2 = hours(45), DAWN3 = hours(69);
 const named = (lang, k) => T.words[lang][k]?.replace('{beast}', lang === 'en' ? 'the zheng' : '狰').replace('{Beast}', 'The zheng');
 
 test('the table: night knobs are derived numbers; every night say is in both languages, ≤ 20 words, and none speaks as 银月', () => {
-  for (const k of ['dawn_hour', 'tend_after', 'eat_max_age']) assert.ok(Number.isFinite(N[k]), `${k} is derived (master.lingtian)`);
+  for (const k of ['dawn_hour', 'tend_after']) assert.ok(Number.isFinite(N[k]), `${k} is derived (master.lingtian)`);
   assert.ok(N.zheng_acts.length >= 2);
-  const keys = ['harvested_bitten', 'night_grew', 'night_bugs', 'night_ate', 'night_tended', 'night_spring', ...N.zheng_acts.map(a => `night_zheng_${a}`), 'night_zheng_bristle'];
+  const keys = ['night_grew', 'night_bugs', 'night_tended', 'night_spring', ...N.zheng_acts.map(a => `night_zheng_${a}`), 'night_zheng_bristle'];
   for (const lang of ['zh', 'en']) for (const k of keys) {
     const say = named(lang, k);
     assert.ok(say, `${lang}.${k}`);
@@ -97,7 +97,7 @@ test('what grew: only what ripened after he left — a herb already ripe when he
   assert.equal(night.at, DAWN1.toISOString());
   assert.deepEqual(night.grew.map(g => [g.patch, g.herb.id]), [[1, 'luobo']]);
   assert.equal(night.who, null);
-  assert.deepEqual([night.ate, night.tended], [null, null], 'nobody was there to eat or tend');
+  assert.equal(night.tended, null, 'nobody was there to tend');
   assert.match(night.says.join(''), /夜里熟了1垄/);
   assert.ok(night.says.length >= 2, 'the 狰 did something too');
   // read AT the dawn: opening the card late changes nothing about what the night did
@@ -122,77 +122,58 @@ test('bugs that came while he was away are named; none when she cleared them', (
   assert.equal(night.any, true);
 });
 
-test('she eats once: awake or asleep, one ripe herb, from a patch that is not the last ripe one — never when one is ripe or none', () => {
-  for (const who of [ASLEEP, AWAKE]) {
-    const s = sown(NOBUGS, save(who));
-    const night = look(NOBUGS, s, hours(22)).night;
-    assert.equal(night.who, who === ASLEEP ? 'asleep' : 'awake');
-    assert.ok(night.ate && [0, 1, 2].includes(night.ate.patch), 'she ate one');
-    assert.equal(night.ate.herb.id, 'luobo');
-    assert.equal(night.tended, null);
-    assert.equal(lingtianNightVariant(night), 'ate');
-    assert.match(night.says[0], /银月夜里吃了一颗萝卜/);
+test('LOCK: 银月 never eats a herb (Hanli 2026-12-21 「她不要偷吃了」) — asleep or awake, any day, any number of nights: every ripe herb is there, whole, at the harvest', () => {
+  for (const who of [ASLEEP, AWAKE]) for (let d = 0; d < 12; d += 1) for (const nights of [1, 2, 3]) {
+    const at = hours(24 * d), then = hours(24 * d + 24 * nights - 2);
+    let s = sown(NOBUGS, save(who), at);
+    const { night, patches } = look(NOBUGS, s, then);
+    assert.equal('ate' in night, false);
+    assert.doesNotMatch([...night.says, ...night.facts].join(''), /尝|吃/);
+    assert.ok(patches.slice(0, 3).every(p => p.ripe && !('bitten' in p)));
+    for (const i of [0, 1, 2]) s = move(NOBUGS, s, then, { action: 'harvest', patch: i });
+    assert.equal(s.lingtian.basket['luobo:0'], 3, `${JSON.stringify(who)} day ${d}, ${nights} night(s)`);
   }
-  // one patch ripe: never the last one
-  const one = sown(NOBUGS, save(ASLEEP), START, [0]);
-  assert.equal(look(NOBUGS, one, hours(22)).night.ate, null);
-  // two ripe: one is eaten, the other stays
-  const two = sown(NOBUGS, save(ASLEEP), START, [0, 1]);
-  assert.ok(look(NOBUGS, two, hours(22)).night.ate);
-  // nothing ripe at dawn: nothing to eat (the growing herb is a 灵芝, 48 h)
-  assert.equal(look(NOBUGS, slowField(NOBUGS, ASLEEP), hours(22)).night.ate, null);
-});
-
-test('she eats nothing older than 百年, and never a patch already bitten', () => {
-  const mk = (age0, age1, over = {}) => {
-    const s = sown(NOBUGS, save(ASLEEP, over));
-    return { ...s, lingtian: { ...s.lingtian, patches: s.lingtian.patches.map((p, i) => ({ ...p, age: [age0, age1, 0][i], ...(i === 2 && over.bite ? { bitten: true } : {}) })) } };
-  };
-  const old = N.eat_max_age + 1;
-  assert.equal(look(NOBUGS, mk(old, old), hours(22)).night.ate.patch, 2, 'only the 当年 one is edible');
-  const bitten = look(NOBUGS, mk(old, old, { bite: true }), hours(22)).night;
-  assert.equal(bitten.ate, null, 'the old ones are not hers, the bitten one is not eaten twice');
-  assert.equal(look(NOBUGS, mk(N.eat_max_age, N.eat_max_age), hours(22)).night.ate !== null, true, 'the oldest she eats is the cap itself');
-});
-
-test('the same save and day: the same night, on any read; another day, another pick', () => {
-  const s = sown(NOBUGS, save(ASLEEP), START, [0, 1, 2]);
-  const a = look(NOBUGS, s, hours(22)).night, b = look(NOBUGS, s, hours(33)).night;
-  assert.deepEqual([a.ate.patch, a.zheng.act], [b.ate.patch, b.zheng.act]);
-  assert.deepEqual(a, b);
-  // a different dawn rolls again: over many nights not every pick is the same patch
-  const picks = new Set();
-  for (let d = 0; d < 12; d += 1) {
-    const at = new Date(START.getTime() + d * 24 * HOUR);
-    const x = move(NOBUGS, save(ASLEEP), at, { action: 'plant', patch: 0, id: 'luobo' });
-    const y = [1, 2].reduce((z, i) => move(NOBUGS, z, at, { action: 'plant', patch: i, id: 'luobo' }), { ...x, lingtian: { ...x.lingtian, seeds: { 'luobo:0': 3 } } });
-    picks.add(look(NOBUGS, y, new Date(at.getTime() + 22 * HOUR)).night.ate.patch);
+  // and nothing can bring it back unseen: no reader or writer of a bite in the rules, the page or her words
+  for (const f of ['scripts/rules/lingtian.mjs', 'scripts/lingtian.js', 'scripts/lingtian-page.js', 'scripts/hersay.js', 'worlds/jiuding/lingtian.json']) {
+    const code = fs.readFileSync(path.join(ROOT, f), 'utf8').replace(/^\s*\/\/.*$/gm, '');
+    assert.doesNotMatch(code, /bitten|night_ate|\bate:|\.ate\b|_ate:|eat_max_age|银月尝过|偷吃/, f);
   }
-  assert.ok(picks.size >= 2, `the pick varies by day: ${[...picks]}`);
 });
 
-test('asleep she only eats: gone for days she never tends; awake and gone two nights she tends and does not eat', () => {
+test('an old save with a bitten patch loads, shows no bite and harvests whole; the mark goes with the harvest', () => {
+  const s0 = sown(NOBUGS, save(ASLEEP));
+  const s = { ...s0, lingtian: { ...s0.lingtian, patches: s0.lingtian.patches.map((p, i) => (i === 1 ? { ...p, bitten: true } : p)) } };
+  assert.equal('bitten' in look(NOBUGS, s, hours(22)).patches[1], false);
+  const out = call(NOBUGS, s, hours(22), { action: 'harvest', patch: 1 });
+  assert.equal(out.result.harvested.n, 1);
+  assert.equal(out.state.lingtian.basket['luobo:0'], 1);
+  assert.deepEqual(out.state.lingtian.patches[1], { herb: null });
+});
+
+test('the same save and day: the same night, on any read; another day, another act of the 狰', () => {
+  const s = sown(NOBUGS, save(ASLEEP));
+  assert.deepEqual(look(NOBUGS, s, hours(22)).night, look(NOBUGS, s, hours(33)).night);
+  const acts = new Set(Array.from({ length: 12 }, (_, d) => look(NOBUGS, sown(NOBUGS, save(ASLEEP), hours(24 * d)), hours(24 * d + 22)).night.zheng.act));
+  assert.ok(acts.size >= 2, `the act varies by day: ${[...acts]}`);
+});
+
+test('asleep she does nothing, however long he is gone; awake and gone two nights she tends', () => {
   const slow = who => slowField(NOBUGS, who);
   // a growing, dry field and two nights away
   const asleep = look(NOBUGS, slow(ASLEEP), hours(46)).night;
   assert.equal(asleep.nights, 2);
   assert.equal(asleep.tended, null, 'asleep in the 木牌 she tends nothing');
-  assert.equal(asleep.any, false, 'nothing grew, nothing to eat: no card');
+  assert.equal(asleep.any, false, 'nothing grew: no card');
   const awake = look(NOBUGS, slow(AWAKE), hours(46)).night;
   assert.equal(awake.nights, 2);
   assert.deepEqual(awake.tended.watered.slice().sort(), [0, 1]);
-  assert.equal(awake.ate, null);
   assert.equal(lingtianNightVariant(awake), 'tended');
   assert.equal(awake.says[0], T.words.zh.night_tended);
-  // one night away: awake she is not yet tending — the 灵芝 is unripe, nothing to eat either
+  // one night away: awake she is not yet tending — 
   assert.equal(look(NOBUGS, slow(AWAKE), hours(22)).night.tended, null);
-  // ripe herbs and two nights away, asleep: she still eats
-  const ripe = look(NOBUGS, sown(NOBUGS, save(ASLEEP)), DAWN2).night;
-  assert.equal(ripe.nights, 2);
-  assert.ok(ripe.ate);
-  // awake and two nights away with ripe herbs and nothing growing: tending has nothing to do, and she does not eat
+  // awake and two nights away with ripe herbs and nothing growing: tending has nothing to do
   const none = look(NOBUGS, sown(NOBUGS, save(AWAKE)), DAWN2).night;
-  assert.deepEqual([none.ate, none.tended], [null, null]);
+  assert.equal(none.tended, null);
 });
 
 test('what she tends is real: watered patches grow faster for the 灵泉-free day, cleared ones lose their bugs — the field Look shows and the next move works on', () => {
@@ -221,42 +202,21 @@ test('what she tends is real: watered patches grow faster for the 灵泉-free da
   assert.ok(Date.parse(worked.lingtian.patches[0].bug_at) >= DAWN2.getTime());
 });
 
-test('a bitten patch gives one herb fewer at its next harvest — the seed still comes back; the move that follows writes the bite', () => {
-  const s = sown(NOBUGS, save(ASLEEP));
-  const night = look(NOBUGS, s, hours(22)).night, eaten = night.ate.patch, other = [0, 1, 2].find(i => i !== eaten);
-  assert.equal(look(NOBUGS, s, hours(22)).patches[eaten].bitten, true, 'Look shows it');
-  assert.equal(look(NOBUGS, s, hours(22)).patches[other].bitten, undefined);
-  const bite = call(NOBUGS, s, hours(22), { action: 'harvest', patch: eaten });
-  assert.equal(bite.result.ok, true);
-  assert.equal(bite.state.lingtian.basket['luobo:0'], undefined, 'nothing left of it');
-  assert.equal(bite.state.lingtian.seeds['luobo:0'], (s.lingtian.seeds['luobo:0'] ?? 0) + 1, 'the seed came back');
-  assert.equal(bite.result.say, T.words.zh.harvested_bitten.replace('{name}', '萝卜'));
-  assert.equal(bite.result.harvested.n, 0);
-  assert.equal(bite.result.mastery.n, 1, 'it still counts for 熟练');
-  const fine = move(NOBUGS, s, hours(22), { action: 'harvest', patch: other });
-  assert.equal(fine.lingtian.basket['luobo:0'], 1);
-  // any move writes the bite into the record, wherever it works
-  const planted = move(NOBUGS, move(NOBUGS, s, hours(22), { action: 'harvest', patch: other }), hours(22), { action: 'plant', patch: other, id: 'luobo' });
-  assert.equal(planted.lingtian.patches[eaten].bitten, true);
-  // and not twice: the next night's pick never lands on it
-  assert.notEqual(look(NOBUGS, planted, hours(22 + 24)).night?.ate?.patch, eaten);
-});
-
-test('the 狰: it bristles when she came, otherwise does one of the table\'s acts — a fact, with the card\'s say', () => {
-  const came = look(NOBUGS, sown(NOBUGS, save(ASLEEP)), hours(22)).night;
+test('the 狰: it bristles when she came to tend, otherwise does one of the table\'s acts — a fact, with the card\'s say', () => {
+  const came = look(NOBUGS, slowField(NOBUGS, AWAKE), hours(46)).night;
   assert.equal(came.zheng.act, 'bristle');
   assert.ok(came.says.includes(named('zh', 'night_zheng_bristle')));
   const alone = look(NOBUGS, sown(NOBUGS, save(NOHER)), hours(22)).night;
   assert.ok(N.zheng_acts.includes(alone.zheng.act));
   assert.ok(alone.says.includes(named('zh', `night_zheng_${alone.zheng.act}`)));
-  const en = look(NOBUGS, { ...sown(NOBUGS, save(ASLEEP)), lang: 'en' }, hours(22)).night;
-  assert.ok(en.says.every(x => /^[\x20-\x7e’]+$/.test(x) || true) && en.says.includes(named('en', 'night_zheng_bristle')));
+  const en = look(NOBUGS, { ...slowField(NOBUGS, AWAKE), lang: 'en' }, hours(46)).night;
+  assert.ok(en.says.includes(named('en', 'night_zheng_bristle')));
 });
 
 test('she is not here when she has not joined him, or is on a line she does not live on: only what the field did', () => {
   const night = look(NOBUGS, sown(NOBUGS, save(NOHER)), hours(22)).night;
   assert.equal(night.who, null);
-  assert.deepEqual([night.ate, night.tended], [null, null]);
+  assert.equal(night.tended, null);
   assert.equal(lingtianNightVariant(night), null);
   assert.equal(night.any, true, 'what grew still stands as a card');
 });
@@ -304,7 +264,7 @@ test('through the rules\' door, on a scratch data folder: looks across a night w
     for (const n of [22, 30, 44]) {
       const out = JSON.parse(cli(hours(n), 'lingtian', '--action=look').stdout);
       assert.equal(out.lingtian.night.nights, 1);
-      assert.ok(out.lingtian.night.ate);
+      assert.equal(out.lingtian.night.grew.length, 3);
     }
     const cur = saved();
     assert.deepEqual([...new Set([...Object.keys(prev), ...Object.keys(cur)])].filter(k => JSON.stringify(prev[k]) !== JSON.stringify(cur[k]) && !IGNORE.includes(k)), []);
@@ -334,21 +294,18 @@ test('her moment (build step 12): the facts are the card\'s says and nothing els
   }
   // pools: each variant she may be in has two lines or more, in both languages; asleep is drowsy and has no tending
   for (const lang of ['zh', 'en']) {
-    for (const v of [null, 'ate', 'tended']) {
+    for (const v of [null, 'tended']) {
       assert.ok(poolOf('lingtian_night', { mode: 'awake', lang, variant: v }).length >= 2, `awake/${lang}/${v}`);
     }
-    for (const v of [null, 'ate']) {
-      const pool = poolOf('lingtian_night', { mode: 'asleep', lang, variant: v });
-      assert.ok(pool.length >= 2 && pool.every(l => l.startsWith(lang === 'zh' ? '……' : '…')), `asleep/${lang}/${v}`);
-    }
+    const drowsy = poolOf('lingtian_night', { mode: 'asleep', lang });
+    assert.ok(drowsy.length >= 2 && drowsy.every(l => l.startsWith(lang === 'zh' ? '……' : '…')), `asleep/${lang}`);
     assert.equal(POOLS.asleep[lang].lingtian_night_tended, undefined, 'asleep she tends nothing');
   }
-  assert.match(poolOf('lingtian_night', { mode: 'awake', lang: 'zh', variant: 'ate' }).join(''), /尝/);
   // the page: the model answers → her line; nobody can hear → her pool, at once; once a day
   const shown = [], asked = [];
   const mk = (answer) => createHerSay({ ask: (kind, facts) => { asked.push({ kind, facts }); return answer; }, onLine: l => shown.push(l), mode: () => 'awake', now: () => hours(22).getTime(),
     timers: { set: () => 0, clear: () => {} }, store: { get: () => ({}), set: () => {} } });
-  const her = mk({ sent: Promise.resolve(true), line: Promise.resolve('**银月**：本王替你尝了一颗。') });
+  const her = mk({ sent: Promise.resolve(true), line: Promise.resolve('**银月**：田里熟了，自己去收。') });
   her.say('lingtian_night', lingtianNightWhat(night, true), { variant: lingtianNightVariant(night), key: 'k' });
   await new Promise(r => setImmediate(r));
   assert.equal(asked.length, 1);
@@ -357,7 +314,20 @@ test('her moment (build step 12): the facts are the card\'s says and nothing els
   assert.equal(shown.at(-1).from, 'her');
   assert.equal(her.say('lingtian_night', 'again', {}), null, 'once a day');
   const deaf = mk({ sent: Promise.resolve(false), line: new Promise(() => {}) });
-  deaf.say('lingtian_night', lingtianNightWhat(night, true), { variant: 'ate' });
+  deaf.say('lingtian_night', lingtianNightWhat(night, true), { variant: 'tended' });
   await new Promise(r => setImmediate(r));
-  assert.ok(poolOf('lingtian_night', { mode: 'awake', lang: 'zh', variant: 'ate' }).includes(shown.at(-1).text));
+  assert.ok(poolOf('lingtian_night', { mode: 'awake', lang: 'zh', variant: 'tended' }).includes(shown.at(-1).text));
+});
+
+test('Progress, her one read, carries the field as facts: what waits where, what he holds, how the 狰 is — no time to wait, no words for her, nothing written', () => {
+  const s = sown(NOBUGS, save(AWAKE), START, [0, 1]);
+  const read = (state, at) => VERBS.progress(state, NOBUGS, { now: at, quests: [] }, {});
+  const { state, result } = read(s, hours(22));
+  assert.equal(state, null);
+  assert.deepEqual(result.field.patches, [{ n: 1, herb: '萝卜', ripe: true }, { n: 2, herb: '萝卜', ripe: true }, { n: 3, empty: true }]);
+  assert.deepEqual(read(s, hours(1)).result.field.patches[0], { n: 1, herb: '萝卜', dry: true, bugs: false });
+  assert.equal(result.field.zheng.root, '火');
+  assert.equal(result.field.zheng.treat, '萝卜');
+  assert.doesNotMatch(JSON.stringify(result.field), /left|ripe_at|_min|hour/);
+  assert.equal('field' in read(playedTo('wm-yaoyuan'), START).result, false, 'not before it is his');
 });

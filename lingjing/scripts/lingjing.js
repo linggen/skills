@@ -3857,6 +3857,7 @@ async function offerTap(action, args) {
 const field = createField({
   host: () => $('ltbook'), popHost: nightPopHost, look: () => look, lang, artBase, write, verb, refresh: () => refresh(), refusal, failed,
   isOpen: () => Boolean(view.fieldOpen && look?.lingtian && !bout), setOpen: (on) => show(on ? { fieldOpen: true, luOpen: false, codexOpen: null, ...othersShut('fieldOpen') } : { fieldOpen: false }),
+  askHer: () => (herHere() ? openAsk(words().askHer.replace('{name}', look?.companion?.name ?? words().yinyue)) : noOne()),
   close: () => closeField(), holdNow: () => holdUnseen(), still: () => stillMotion() || (SCRATCH && new URLSearchParams(location.search).has('still')),
   cardFace: (id, lifts = null) => cardFaceHtml(id, { catalog: cardCatalog(), pins: cardPins(), artBase: artBase(), lang: lang(), ...(lifts ? { lifts } : {}) }),
   herNight: (n) => document.dispatchEvent(new CustomEvent('lingjing:her', { detail: { kind: 'lingtian_night', what: lingtianNightWhat(n, lang() !== 'en'), variant: lingtianNightVariant(n), key: `lingtian|${n.at}` } })),
@@ -5314,7 +5315,8 @@ async function mountChat() {
     onStreamEnd: (_text, info) => {
       // Ling or 银月 wrote: on a phone with the sheet shut, a dot on the chat's bar (sight.js).
       chatHeard(document.querySelector('.shell'));
-      if (info?.own === false) { voice.heard(); herLineCame(_text); return; }
+      // Hers: in the open 灵田 its first sentence is in her bubble too; a moment's line, when that is what it was, then stands there whole (herSaid).
+      if (info?.own === false) { voice.heard(); field.herChat(_text); herLineCame(_text); return; }
       turnEnded();
       voice.heard();
       streaming = false;

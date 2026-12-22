@@ -1,12 +1,12 @@
 // The play bot's field checks (tools/playbot/field.mjs): the words a field page must never show — a time left, a wilt —
-// are told from the words it may (the spring's 3/6, a 年份's name, 「银月尝过一株」).
+// are told from the words it may (the spring's 3/6, a 年份's name).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { countdownIn, wiltIn } from '../tools/playbot/field.mjs';
 
 test('a countdown is found, the field\'s own numbers are not', () => {
   for (const bad of ['还有 20 分钟', '3 小时后成熟', '12 min left', '倒计时', 'ripe in 2 hours', '剩余 5 秒']) assert.ok(countdownIn(bad), bad);
-  for (const ok of ['灵泉 3/6', '萝卜 五十年 ×2', '3 处可收', '练气三层 21', '银月尝过一株', '体力 1', '买 · 4 灵石']) assert.equal(countdownIn(ok), null, ok);
+  for (const ok of ['灵泉 3/6', '萝卜 五十年 ×2', '3 处可收', '练气三层 21', '体力 1', '买 · 4 灵石']) assert.equal(countdownIn(ok), null, ok);
 });
 
 test('a wilt is found, the field\'s own words are not', () => {

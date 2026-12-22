@@ -16,6 +16,7 @@ import { staminaBrief } from './daily.mjs';
 import { bookOf, questOf, waypointOf } from './errands.mjs';
 import { capLook, capStory } from './cap.mjs';
 import { seclusionBrief } from './seclusion.mjs';
+import { fieldFacts } from './lingtian.mjs';
 import { hostedHere, lundaoBrief, lundaoName } from './tasks.mjs';
 import { tasksBrief, wordsOf } from './look.mjs';
 import { placeOf } from './world.mjs';
@@ -175,7 +176,7 @@ export function progress(state, content, ctx) {
   const lang = state.lang, here = placeOf(content, state.place);
   const st = staminaBrief(content, state, ctx.now);
   const { tasks, quests, kaifu } = tasksBrief(content, state, ctx);
-  const lundao = lundaoHelp(content, state, ctx.now);
+  const lundao = lundaoHelp(content, state, ctx.now), field = fieldFacts(content, state, ctx.now, ctx.quests);
   // Before a story gate, nothing it keeps shut (rules/locks.mjs).
   return {
     state: null,
@@ -193,6 +194,8 @@ export function progress(state, content, ctx) {
       // Her own past as far as the cauldrons have given it back, and where she stands (companion.mjs § 她的来处).
       her: herPast(content, state),
       ...(lundao ? { lundao } : {}),
+      // His 灵田 as it stands (rules/lingtian.mjs): she lives there too, and guides him from these facts in her own words.
+      ...(field ? { field } : {}),
       // A 对话 board's word game open on the stage (rules/wordboard.mjs): the hints shown, never the answer untold — hers by Whisper.
       ...wordBoardLook(state, ctx.now, 'Whisper'),
       // 闭关 running: its focus and the hours in (rules/seclusion.mjs).

@@ -410,7 +410,7 @@
       "night": {
         "dawn_hour": 6,
         "tend_after": 2,
-        "_why": "a night ends at 6 local; an awake 银月 tends the field after two nights away; she eats nothing older than the realm's cap."
+        "_why": "a night ends at 6 local; an awake 银月 tends the field after two nights away. She eats no herb (Hanli 2026-12-21)."
       },
       "pot": {
         "herbs": 3,
@@ -1052,7 +1052,7 @@
         "tired_hours": 24,
         "card": {"per_ceng": {"atk": 0.1667, "hp": 0.1667}}
       },
-      "night": {"dawn_hour": 6, "tend_after": 2, "eat_max_age": 3}
+      "night": {"dawn_hour": 6, "tend_after": 2}
     },
     "land": [
       {"level": 3, "minutes": 15},

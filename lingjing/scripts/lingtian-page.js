@@ -1,10 +1,11 @@
 // lingtian-page.js — 灵田's page side: the panel over the stage, the taps, the verbs (rules/lingtian.mjs is the one writer; every
 // number and every refusal is the rules'; bugs go by one tap, `bugs --patch=i`, like any move), the 饭桶's field pot (step 7) and the
 // 昨夜 card (step 12's page half). lingjing.js makes one with its own helpers (`createField`) and routes to it in a few places: the
-// draw, the icon's tap, 银月's line (`herSaid`) and the card over the scene (`nightPop`, `popTap`). The drawing is lingtian.js; the 狰's walking is lingtian-zheng.js.
+// draw, the icon's tap, 银月's line (`herSaid`, `herChat`) and the card over the scene (`nightPop`, `popTap`). The drawing is lingtian.js; the 狰's walking is lingtian-zheng.js.
 // The field's countdowns are not here: nothing in this file reads `left_min`, `ripe_at` or `work.next_at`.
 import { fieldHtml, fieldArt, herbSrc, nightPopHtml, patchNeed, riseSealHtml, sheetBeast, spotsOf, zhengArt } from './lingtian.js';
 import { createZheng } from './lingtian-zheng.js';
+import { firstSentence } from './hersay.js';
 
 const TOAST_MS = 3200;
 const HER_MS = 6500;
@@ -281,6 +282,7 @@ export function createField(d) {
   const TAPS = [
     ['[data-lt-night-go]', () => { endNight(); paint(); }],
     ['[data-lt-close]', () => d.close()],
+    ['[data-lt-her]', () => d.askHer?.()],
     ['[data-lt-act]', (el) => act(el.dataset.ltAct, el.dataset.ltI)],
     ['[data-lt-patch]', (el) => pick(el.dataset.ltPatch === 'next' ? 'next' : Number(el.dataset.ltPatch))],
     ['[data-lt-bed]', (el) => pick(Number(el.dataset.ltBed))],
@@ -316,6 +318,16 @@ export function createField(d) {
     return false;
   }
 
+  /* Her words up in the panel or the card, for a while; the 狰 bristles, as at the proto. */
+  function herWord(text) {
+    ui.her = text; ui.herNew = true;
+    clearTimeout(herT);
+    herT = setTimeout(() => { if (!ui.night && !ui.pop) { ui.her = null; paint(); } }, HER_MS);
+    zheng?.bristle(HER_MS);
+    paint();
+    drawPop();
+  }
+
   return {
     draw, tap, paint,
     /* The icon's tap, a chip's, the 图谱's link: the panel opens (the night card first, when the night is due). */
@@ -331,17 +343,19 @@ export function createField(d) {
       if (ui.night) { endNight(); paint(); return true; }
       return false;
     },
-    /* 银月 spoke while the panel was open: her line stands on the scene and the card; the 狰 bristles, as at the proto. True when the
+    /* 银月 spoke while the panel was open: her line stands on the scene and the card. True when the
        panel took it — then the page does not say it again in the footer bubble (it lies over the sheets) or the chat. */
     herSaid(text) {
       if (!(d.isOpen() || ui.pop) || !text) return false;
-      ui.her = text; ui.herNew = true;
-      clearTimeout(herT);
-      herT = setTimeout(() => { if (!ui.night && !ui.pop) { ui.her = null; paint(); } }, HER_MS);
-      zheng?.bristle(HER_MS);
-      paint();
-      drawPop();
+      herWord(text);
       return true;
+    },
+    /* She answered in the chat beside the open field (N46qghyciQ, option A): her reply's first sentence stands in her bubble too, the
+       whole of it in the chat as ever. Not under the 昨夜 card: that place is for her word on the night. */
+    herChat(text) {
+      const said = d.isOpen() && !ui.night && !ui.pop ? firstSentence(text) : null;
+      if (said) herWord(said);
+      return Boolean(said);
     },
     /* Whether her word stands in the panel now (so nowhere else on the page). */
     holdsHer: () => d.isOpen() || ui.pop,

@@ -3054,6 +3054,11 @@ Hanli 2026-12-16: 「灵兽和人一样, 有灵根, 一般是单一灵根. 不�
   12-16 rule above relaxed, for feeding only), and rules/lingtian.mjs `MEALS` is the one place that says what each gives: its root's → 修为
   + 体魄; its favourite, the 萝卜 that tamed it → most 心情, 亲近, a little 修为; any other root's → a little 心情, never 修为 or a skill.
   Look marks the basket (`own`, `treat`, `exp`). Its 灵根, 功法 and skills stay 火. The five 五行 seals are gone.
+- **银月 in the field.** She is Ling's 银月, not a thief: she never eats a herb (Hanli 2026-12-21: 「她不要偷吃了. 她出现了就是我们的yinyue,
+  可以说话, 指导用户, 右边的聊天栏最好能和灵田里的yinyue互动」; an old save's `bitten` is read past). Awake, she still tends while he is away
+  (`tend_after` nights). With the panel open the first sentence of her chat reply also stands in her bubble and the 狰 bristles
+  (lingtian-page.js `herChat`; the whole reply stays in the chat); a tap on her opens 问问银月. She guides from Progress `field`
+  (rules/lingtian.mjs `fieldFacts`): facts, never a line for her.
 - **Its numbers.** 修为 (its 层, as before) · 精力 (what it can do before it sleeps) · 体魄 · 心情 (rests at calm) · 亲近 (slow, lasting).
 - **The verbs** (rules/lingtian.mjs, the field's one `ACTIONS` map): `feed` (one 精力 a herb: 修为 + 体魄; the treat: 心情 + 亲近),
   `pet` (抚触: 心情, 亲近 once a sitting; no 精力; a few a sitting), `walk` (散步: one 精力; 体魄 + 心情), `cultivate` (修行: all its 精力

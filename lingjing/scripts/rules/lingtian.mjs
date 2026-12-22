@@ -9,7 +9,7 @@
 //
 // The record, `state.lingtian` (design.md § Player state), written only by a move in the field — and by `zhengTired`,
 // when a card fight is lost (the 狰's `tired_until`; that loss writes the starting record beside it):
-//   { last_act, patches: [{ herb, age, planted_at, speed, grown, since, wet_at, bug_at, cleared_at, bitten }],
+//   { last_act, patches: [{ herb, age, planted_at, speed, grown, since, wet_at, bug_at, cleared_at }],
 //     seeds: { "<id>:<age>": n }, basket: { "<id>:<age>": n }, mastery: { <id>: n }, spring: { fill, at },
 //     sown: [<herb id>], zheng: { exp, yaodan, tired_until, energy, energy_at, slept_at, body, mood, mood_at, bond, pet_n, pet_at,
 //     skills: { <skill id>: 熟练 points }, carry: [<skill id>] | null, gear?: { <slot>: { id, at } } }, pets: { <beast id>: the same shape }, out, bag_told }
@@ -21,7 +21,8 @@
 // `spring` and `zheng` are absent until the first watering banks it (springNow reads the table's `start` till then); an absent `zheng` is a new-hatched one
 // (blankZheng).
 // An empty patch is { herb: null }. A patch has no 五行 of its own (Hanli 2026-12-21: 「田也不用分五行了, 都随便种吧 … 灵草分5行就可以了」):
-// an old save's `soil` is read past and never shown. `age` indexes `ages` (0 = 当年). Absent means no move yet: every read takes
+// an old save's `soil` is read past and never shown, and so is its `bitten` (a herb 银月 once tasted — she eats none since 2026-12-21).
+// `age` indexes `ages` (0 = 当年). Absent means no move yet: every read takes
 // the starting record from `first` (fieldOf), so a save from before the field gets it on its first open with no
 // migration, and a read never writes. Every move starts from `fieldOf(...)`.
 //
@@ -51,9 +52,9 @@
 // A lost fight it was dealt into tires it a day (`zhengTired`, called where a card fight's loss is settled); it is never hurt, never starves.
 // In 斗法 (build step 8) it is always one card of his ten (`zhengDeal`: the stage's own row, its lift, its face's `pet`), unless tired.
 // 昨夜灵田 (build step 5): `nightRaw` is the one place that decides what the night away did — what ripened, what bugs came, whether
-// 银月 ate a ripe herb or tended the field (water, bugs), what the 狰 did — from the record, the clock and the save's seed, on every
+// 银月 tended the field (water, bugs — she never eats a herb, Hanli 2026-12-21: 「她不要偷吃了」), what the 狰 did — from the record, the clock and the save's seed, on every
 // read, writing nothing. The record's `last_act` (written by `moved`, the move's one door) is when he last worked the field. His
-// next move settles the night into the field (`settle`: a bitten patch, a watered or cleared one) — Look shows the field settled
+// next move settles the night into the field (`settle`: a watered or cleared patch) — Look shows the field settled
 // too, so what he sees and what he works on are one. The card is told once a day: `lingtian_told` (the `told` action; cloud.ignore).
 // Bugs (`bugs`): a patch with bugs is cleared by one tap, a move like the others (Hanli 2026-12-15: no small game).
 // Seeds (build step 9b, task ECevZSWt9D): the starting 萝卜 and the one a harvest gives back are not all — `buy` sells a kind's seeds at 当年 only,
@@ -773,8 +774,6 @@ const herAt = (content, state) => (!state.companion?.joined || herAway(content, 
    writes nothing, and two reads of one save and day agree. Null while he has not worked the field or no dawn has passed since.
    The state of the field is read AT the dawn, so the card is "last night" however late he opens it.
      grew     patches ripe at dawn that were not when he left;   bugs  patches whose bugs came while he was away;
-     ate      one patch's herb 银月 took — only when she is here, she is asleep or he has been gone under `tend_after` nights,
-              the herb is no older than `eat_max_age`, it is ripe, and it is not the last ripe patch (she leaves one);
      tended   awake and he has been gone `tend_after` nights or more: she watered what is growing dry and chased the bugs off;
      zheng    what it did: bristles when she came, else a seeded pick of `zheng_acts`. */
 function nightRaw(content, state, t, field, now) {
@@ -789,23 +788,19 @@ function nightRaw(content, state, t, field, now) {
   const bugged = walked.map((w, i) => (w?.bugs ? i : -1)).filter(i => i >= 0);
   const seed = `${state.world}|${state.name ?? ''}|lingtian-night|${dayKey(dawn)}`;
   const tends = who === 'awake' && nights >= n.tend_after;
-  const edible = ripe.filter(i => !field.patches[i].bitten && (field.patches[i].age ?? 0) <= n.eat_max_age);
-  const ate = who && !tends && ripe.length >= 2 && edible.length ? edible[Math.floor(stream(hash(seed))() * edible.length)] : null;
   const growing = walked.map((w, i) => (w && !w.bugs && !w.wet && !(w.ripe && w.ripe.getTime() <= at) ? i : -1)).filter(i => i >= 0);
   const tended = tends && (bugged.length || growing.length) ? { cleared: bugged, watered: growing } : null;
-  const came = Boolean(who && (ate != null || tended));
   const acts = n.zheng_acts ?? [];
-  const act = came ? 'bristle' : acts[Math.floor(stream(hash(`${seed}|zheng`))() * acts.length)] ?? null;
+  const act = tended ? 'bristle' : acts[Math.floor(stream(hash(`${seed}|zheng`))() * acts.length)] ?? null;
   const bugs = bugged.filter(i => !tended && Date.parse(field.patches[i].bug_at ?? '') > last);
-  return { dawn, nights, who, grew, bugs, ate, tended, act, any: Boolean(grew.length || bugs.length || ate != null || tended) };
+  return { dawn, nights, who, grew, bugs, tended, act, any: Boolean(grew.length || bugs.length || tended) };
 }
 
-/* The night written into the field (what his next move does first, and what Look shows him as the field): the bitten
-   patch, the cleared and watered ones — each as a move at the dawn would have left it. */
+/* The night written into the field (what his next move does first, and what Look shows him as the field): the patches
+   she cleared and watered, each as a move at the dawn would have left it. */
 function settle(content, state, t, field, raw) {
   if (!raw) return field;
   const f = clone(field), at = raw.dawn, iso = at.toISOString();
-  if (raw.ate != null) f.patches[raw.ate] = { ...f.patches[raw.ate], bitten: true };
   for (const i of raw.tended?.cleared ?? []) {
     f.patches[i] = { ...banked(content, f.patches[i], at), cleared_at: iso, bug_at: bugAt(content, state, t, i, f.patches[i], at.getTime()) };
   }
@@ -829,11 +824,9 @@ function nightBrief(content, state, t, rec, raw, w, now, quests) {
   const out = outOf(content, t, state, rec), named = namedVars(content, out, state.lang);
   const herb = i => herbBrief(content, state, t, rec.patches[i].herb, rec.patches[i].age ?? 0);
   const sp = springNow(content, t, rec, { now, quests }), gain = Math.max(0, sp.fill - (rec.spring?.fill ?? t.spring?.start ?? 0));
-  const ate = raw.ate != null ? { patch: raw.ate, herb: herb(raw.ate) } : null;
   // In the order she is given them (hersay.js lingtianNightWhat is cut from the end under the engine's cap): what she did,
   // what grew, the bugs, the spring, last the 狰.
   const says = [
-    ate ? fill(w.night_ate, { name: ate.herb.name }) : null,
     raw.tended ? w.night_tended : null,
     raw.grew.length ? fill(w.night_grew, { n: raw.grew.length }) : null,
     raw.bugs.length ? fill(w.night_bugs, { n: raw.bugs.length }) : null,
@@ -846,7 +839,7 @@ function nightBrief(content, state, t, rec, raw, w, now, quests) {
   return {
     facts: [...says, ...(nature ? [fill(w.night_zheng_nature, { ...named, name: nature.name, about: nature.about })] : []), ...gearNews(content, state, t, rec, w, raw.dawn), ...(bag ? [bag] : [])],
     any: raw.any, nights: raw.nights, at: raw.dawn.toISOString(), who: raw.who, told: state.lingtian_told === dayKey(now),
-    grew: raw.grew.map(i => ({ patch: i, herb: herb(i) })), bugs: raw.bugs, ate,
+    grew: raw.grew.map(i => ({ patch: i, herb: herb(i) })), bugs: raw.bugs,
     tended: raw.tended ? { cleared: raw.tended.cleared, watered: raw.tended.watered } : null,
     zheng: raw.act ? { act: raw.act } : null, spring: { gain }, says,
   };
@@ -881,7 +874,7 @@ function patchBrief(content, state, t, patch, i, now) {
     ...(left ? { left_min: Math.ceil(left / 60_000) } : {}),
     // `frac`: how far it has grown (0–1, of what it needs) — a fact for the herb's size on the page, never a time to wait.
     frac: Math.round(Math.min(1, (w?.grown ?? 0) / (w?.need || 1)) * 100) / 100,
-    speed: patch.speed ?? 1, wet: Boolean(w?.wet), bugs: Boolean(w?.bugs), ...(patch.bitten ? { bitten: true } : {}),
+    speed: patch.speed ?? 1, wet: Boolean(w?.wet), bugs: Boolean(w?.bugs),
     // `hasten`: its 年份 is below what his realm holds (ageCap) — the one test 催生丹's use refuses on.
     hasten: (patch.age ?? 0) < ageCap(content, state, t),
   };
@@ -965,6 +958,21 @@ export function lingtianBrief(content, state, now, quests = []) {
     ...bagOf(content, state, t, field, now, w),
     // 装备 (§ 12): the pieces he holds, for 「戴上」 — only once he holds one.
     ...((p => (p.length ? { pieces: p } : {}))(piecesHeld(content, state, t, field))),
+  };
+}
+
+/* The field in a few facts, for 银月 when he asks her there (did.mjs `progress`; she has no Look): what waits on which patch, what he holds,
+   how the 狰 is. No time to wait in it, nothing she should say, and it writes nothing. Null before the field is his. */
+export function fieldFacts(content, state, now, quests = []) {
+  if (!lingtianOpen(content, state)) return null;
+  const f = lingtianBrief(content, state, now, quests), z = f?.zheng;
+  if (!f) return null;
+  const held = l => l.map(h => ({ name: h.name, age: h.age_name, n: h.n }));
+  const t = tableOf(content), treat = itemName(itemOf(content, tableFor(content, t, firstBeast(t)).favourite), state, state.lang);
+  return {
+    patches: f.patches.map(p => (p.herb ? { n: p.i + 1, herb: p.herb.name, ...(p.ripe ? { ripe: true } : { dry: !p.wet, bugs: p.bugs }) } : { n: p.i + 1, empty: true })),
+    spring: `${f.spring.fill}/${f.spring.cap}`, seeds: held(f.seeds), basket: held(f.basket),
+    ...(z ? { zheng: { layer: z.layer, energy: `${z.energy.n}/${z.energy.max}`, mood: `${z.mood.n}/${z.mood.max}`, asleep: z.asleep, tired: z.tired, root: z.root?.wx ?? null, treat: treat ?? null } } : {}),
   };
 }
 
@@ -1126,15 +1134,15 @@ function harvest(state, content, ctx, args, t, w) {
     const left = walked.ripe ? Math.ceil((walked.ripe - ctx.now) / 60_000) : null;
     return refuse('not-ripe', w.not_ripe ?? null, { patch: i, ...(left != null ? { left_min: left } : {}) });
   }
-  const age = patch.age ?? 0, key = seedKey(patch.herb, age), n = patch.bitten ? 0 : 1, back = t.harvest?.seed_back ?? 0;
+  const age = patch.age ?? 0, key = seedKey(patch.herb, age), n = 1, back = t.harvest?.seed_back ?? 0;
   const skill = masteryAfter(content, state, t, field, patch.herb, age);
-  if (n > 0) give(field.basket, key, n);
+  give(field.basket, key, n);
   if (back > 0) give(field.seeds, seedKey(patch.herb, skill.seed_age), back);
   field.mastery = { ...field.mastery, [patch.herb]: skill.n };
   field.patches[i] = { herb: null };
   const got = { ...herbBrief(content, state, t, patch.herb, age), n };
   const kept = skill.lifted ? herbBrief(content, state, t, patch.herb, skill.seed_age) : null;
-  const say = (n > 0 ? fill(w.harvested, { name: got.name, n }) : fill(w.harvested_bitten, { name: got.name })) + (kept ? fill(w.lifted, { name: kept.name, age: kept.age_name }) : '');
+  const say = fill(w.harvested, { name: got.name, n }) + (kept ? fill(w.lifted, { name: kept.name, age: kept.age_name }) : '');
   return moved(state, content, ctx, field, {
     harvested: { patch: i, ...got, ...(back > 0 ? { seed_back: back, seed_age: skill.seed_age } : {}) },
     mastery: { id: patch.herb, n: skill.n, need: skill.need, lifted: skill.lifted, ...(skill.capped ? { capped: true } : {}) }, say });

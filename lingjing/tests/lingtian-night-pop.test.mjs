@@ -105,8 +105,8 @@ test('her word lands in the card over the scene, and goes with it', async () => 
   const { ctl, f } = await field();
   ctl.nightPop();
   assert.equal(ctl.holdsHer(), true);
-  assert.equal(ctl.herSaid('本王替你尝的。'), true);
-  assert.match(f.popHost.innerHTML, /lt-nher[\s\S]*本王替你尝的/);
+  assert.equal(ctl.herSaid('露水是本王收的。'), true);
+  assert.match(f.popHost.innerHTML, /lt-nher[\s\S]*露水是本王收的/);
   ctl.escPop();
   assert.doesNotMatch(f.popHost.innerHTML, /本王/);
   assert.equal(ctl.holdsHer(), false);

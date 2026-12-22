@@ -144,7 +144,7 @@ export function simulate(content, profile = 'hourly', { days = 30, pace = paceOf
     }
     const l = look();
     Object.assign(row, { skills: Object.fromEntries(l.zheng.skills.filter(x => x.learned).map(x => [x.id, x.lv])), patches: l.patches.length, zheng: l.zheng.L, cap: l.zheng.cap.L, exp: l.zheng.exp, wealth: Math.round(s.wealth ?? 0), spring: l.spring.fill,
-      ages: Object.fromEntries(l.seeds.map(x => [x.age_name, x.n])), bitten: l.patches.filter(p => p.bitten).length });
+      ages: Object.fromEntries(l.seeds.map(x => [x.age_name, x.n])) });
     log.sold += row.sold; log.earned += row.earned; log.zheng.push(l.zheng.L);
     rows.push(row);
   }
