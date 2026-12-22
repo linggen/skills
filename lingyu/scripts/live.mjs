@@ -678,7 +678,7 @@ const NEXT_TOOL = Object.freeze({ name: NEXT_UNIT, description: "The student alr
 // the phone's lesson_talk.dart).
 export const PLAY_RECORDING = 'play_recording';
 export const LISTEN_CUE = "let's listen";
-const LISTEN_TOOL = Object.freeze({ name: PLAY_RECORDING, description: "Play the unit's VOA recording to the student: once you have taught the point, or at once when they ask to hear it, at any moment of the lesson. Only calling it plays it: saying so plays nothing. Say \"Now, let's listen\" first, then call it in the same reply. You hear none of it. You are told when it has ended or was stopped: from then on it is behind you, and is never announced.", parameters: nothing });
+const LISTEN_TOOL = Object.freeze({ name: PLAY_RECORDING, description: "Play the unit's VOA recording to the student, once, right after you teach the point; and at once whenever they ask to hear it. Only calling it plays it: saying so plays nothing. Say \"Now, let's listen\" first, then call it in the same reply. You hear none of it; you are told when it has ended or was stopped.", parameters: nothing });
 const listensIn = card => Boolean(card && (card.listen || (card.then && card.then.listen)));
 /** The voice's tools for the talk as it stands (`look`: the teacher's picture), as the service takes them: a page or a phone passes them on unread. */
 export function voiceTools(look) {
@@ -703,8 +703,8 @@ export function listeningOf(look) {
   return { clip: card.listen || null, cue: LISTEN_CUE, words: {
     plays: 'It is playing now. Say nothing until you are told it is over.',
     none: 'Nothing plays: this unit has no recording. Say so in a few words if they asked for it, and go on with the lesson, with no word about listening.',
-    heard: 'STATE: the recording has ENDED; they heard all of it, and nothing plays now. Do not say "let\'s listen": that is done. Your next words are one short question: how much of it did they follow? After their answer, go on to the practice.',
-    stopped: 'STATE: they STOPPED the recording before its end; nothing plays now. Do not say "let\'s listen": that is done. Your next words are one short question: do they want to go on with the lesson? After their answer, go on to the practice.',
+    heard: 'The recording has ENDED: they heard all of it, and it is behind you. Now ask, in these words and no others: "How much of it did you follow?" Then wait for their answer, and go on to the practice.',
+    stopped: 'The recording was STOPPED by them before its end, and it is behind you. Now ask, in these words and no others: "Do you want to go on with the lesson?" Then wait for their answer, and go on to the practice.',
     unplayed: 'Nothing has played: you said you would play the recording, but only calling play_recording plays it, and you did not. Call it now, and say only that it starts.',
   } };
 }
