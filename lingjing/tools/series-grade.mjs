@@ -67,6 +67,9 @@ const ARTS = {
   sweep: ai => ai.sweep > 0, jump: ai => ai.jump > 0, aa: ai => ai.aa > 0, throw: ai => ai.throw > 0, roll: ai => ai.roll > 0, run: ai => ai.run > 0,
   // his own two, learned by the shadows (core.js v9): 随风 (六重), 入隙 (七重)
   suifeng: ai => ai.suifeng > 0, ruxi: ai => ai.ruxi > 0,
+  // …and his 升龙 (四重) and 旋风腿 (五重), out of the shadow's kit (games/fighter/kits.js, on by `ai.sp`). The other foes' kits are
+  // not counted: every foe has a full one, so it tells no rung from another
+  rise: ai => ai.sp?.rise > 0, spin: ai => ai.sp?.spin > 0,
   // the branch ladder's (core.js v9): her 符, 雷符, 土墙, volley, count, temper — and 筑基's 护体 (her rules', not her mind's)
   fu: ai => ai.fu > 0, lei: ai => ai.lei > 0, wall: ai => ai.wall > 0, volley: ai => ai.volley > 1, beat: ai => ai.beat > 0, tilt: ai => ai.tilt > 0,
   ward: (ai, foe) => (foe.ward ?? 1) < 1,

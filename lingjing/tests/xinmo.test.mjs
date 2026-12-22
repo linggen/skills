@@ -48,23 +48,25 @@ test('the mirror: 小满\'s own sheet washed dark, his clips for every move she 
   for (const k of ['poke', 'thrust', 'ice', 'feijian', 'edge', 'glow', 'hold', 'strike', 'slip', 'block']) assert.ok(sheet.clips[look_.clips[k] ?? k], `${k} → a clip he has`);
   const R = L.foe.rules;
   assert.equal(R.moves.ice.kind, 'palmfire', 'his 掌心火 for her ice');
-  assert.ok(R.ai.feijian > 0, 'his 飞剑');
+  assert.ok(R.ai.sp.rise > 0 && R.ai.sp.spin > 0, 'his 升龙 and 旋风腿 (2026-12-21: his own three, the 飞剑 gone from his hand and so from hers)');
+  for (const l of row.levels) assert.equal(l.foe.rules.ai.feijian, 0, `${l.id}: no 飞剑`);
   assert.deepEqual([R.ai.edge, R.ai.palmOn], [false, false], 'none of 秦雁\'s tricks');
   assert.equal(L.stage.win, 'yield');
 });
 
-test('the shadow casts what he casts: the 掌心火 flies, the 飞剑 comes down', () => {
+test('the shadow casts what he casts: the 掌心火 flies, 升龙 and 旋风腿 are thrown', () => {
   let s = F.newGame('mirror', 1, { levels: [L] });
   const kinds = new Set();
   // he stands off at range and never falls (a dummy): the shadow's ranged moves come
   for (let t = 0; t < 90000 && s.live; t += 10) {
     s = F.tick(s, 10);
     for (const x of s.shots) if (x.who === 'foe') kinds.add(x.kind);
+    if (s.foe.act?.sp) kinds.add(s.foe.act.k);
     s.me.hp = 100; s.me.down = 0;
     if (s.foe.qi < 100) s.foe.qi += 0.2;
-    if (Math.abs(s.foe.x - s.me.x) < 200 && !s.foe.act) s.me.x = s.foe.x > 550 ? s.foe.x - 360 : s.foe.x + 360;
+    if (t % 9000 < 4500 && Math.abs(s.foe.x - s.me.x) < 200 && !s.foe.act) s.me.x = s.foe.x > 550 ? s.foe.x - 360 : s.foe.x + 360;
   }
-  for (const k of ['palmfire', 'feijian']) assert.ok(kinds.has(k), k);
+  for (const k of ['palmfire', 'rise', 'spin']) assert.ok(kinds.has(k), k);
 });
 
 /* No 绝 of his (2026-12-21, Hanli: 「绝「两样」 这个就不太好」 · 「不要加超必杀」): 小满 has none, and the shadow mirrors him — no

@@ -28,6 +28,7 @@ import { sounded } from './kit/heard.js';
 import { inputKind, forInput } from './kit/device.js';
 import { painter, makeSheet, FIELD, cueText, roundEndWord } from './fighter/draw.js';
 import * as core from './fighter/core.js';
+import { KINDS, KITS, shotAnswer } from './fighter/kits.js';
 import * as self from './fighter.js';
 
 export { newGame, act, tick, sounds, stuck } from './fighter/core.js';
@@ -79,6 +80,16 @@ export function pickLevel(reg, data = {}, search = '') {
 export function moveLines(level = {}, lang = 'zh', kind = 'desk') {
   const names = level.moves ?? {}, arts = core.armsAt(level.me?.book);
   return core.MOVES.filter((m) => !m.art || arts[m.art]).map((m) => `${say(names[m.k], lang) || say(m.name, lang) || m.k}　${say(kind === 'touch' ? m.touch : m.keys, lang)}`);
+}
+
+/** The foe's own specials, by name, and how each is met (fighter/kits.js): the pause list's second part. */
+export function foeLines(level = {}, lang = 'zh') {
+  const kit = KITS[level.foe?.kit];
+  if (!kit) return [];
+  const { ai, moves } = core.rulesOf(level).foe;
+  const on = (x) => (x.k === 'ice' ? ai.ice > 0 : (ai.sp?.[x.k] ?? x.odds ?? 1) > 0); // a shadow's, only once it has it
+  const answer = (x) => x.answer ?? (x.sp === 'shot' ? shotAnswer(moves.ice) : KINDS[x.sp].answer);
+  return kit.specials.filter(on).map((x) => `${say(level.foe.name, lang)} · ${say(x.name, lang)}　${say(answer(x), lang)}`);
 }
 
 /** The first bout's one line (≤ 20 words): the first special he has, by its motion; the pause lists all. */
@@ -347,7 +358,7 @@ function run(container, { lang = 'zh', seed = String(Date.now()), signal, shell,
   peek?.(() => g.state);
   root.__fighter = () => g.state; // the builder's look at the bout (a live check drives it as a hand would)
   root.__fighterSet = (fn) => { g.state = fn(structuredClone(g.state)) ?? g.state; }; // …and sets a moment up (a live check of the palm)
-  shell?.note?.(moveLines(level, lang, kind)); // the move list under the pause
+  shell?.note?.([...moveLines(level, lang, kind), ...foeLines(level, lang)]); // the move list under the pause
   let started = false, done = false, raf = 0, last = 0, line = null;
   const off = [];
   const on = (el, type, fn, o) => { el.addEventListener(type, fn, o); off.push(() => el.removeEventListener(type, fn, o)); };

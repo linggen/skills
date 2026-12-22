@@ -480,12 +480,22 @@ function foeClip(s) {
     if (a.k === 'sui') return ['run', a.at]; // her 随风 (v9): the step in toward his blow
     if (['fu', 'lei', 'wall'].includes(a.k)) return ['ice', a.at, a.m]; // her talismans, her 土墙 (v9): her casting hands
     if (['ice', 'poke', 'thrust', 'jianqi', 'feijian', 'sweep', 'aa', 'throw'].includes(a.k)) return [a.k, a.at, a.m];
+    if (a.sp) return [SPECIAL, a.at, a.m]; // one of her kit's (kits.js): the look its row names (pick)
     if (a.k === 'dun') return ['thrust', a.at, a.m]; // her 火遁 (core.js, the ground): the fire she gathered, let go as a thrust
   }
   if (foe.run > t) return ['run', 0];
   if (Math.abs(foe.vx) > 20) return [Math.sign(foe.vx) === foe.face ? 'walk' : 'back', 0];
   return ['idle', 0];
 }
+const SPECIAL = 'special';
+/** The clip a special of hers shows on a sheet (kits.js `look`): a clip by name, as any state's, or frames of the sheet laid. */
+export function lookClip(meta, k, look, lookClips = null) {
+  if (typeof look === 'string') return resolveClip(meta, 'foe', look, lookClips);
+  return [`${SPECIAL}:${k}`, look?.frames.every((f) => meta.frames[f]) ? look : meta.clips.idle];
+}
+const BEAT_MS = 90; // a `beat`'s frames, and a `whirl`'s turn, while it strikes
+/** Is a special of hers striking now, and how far in (ms)? Null: not striking. */
+const strikingFor = (s) => { const a = s.foe.act, e = a?.sp ? s.t - a.at - a.m.startup : -1; return e >= 0 && e < a.m.active ? e : null; };
 /* A robed foe's sheet (no jump, fall, crouch painted): the clip that reads as each new state. */
 const FOE_LAID = {
   sweep: { frames: ['jianqi2', 'jianqi1', 'thrust4'], hit: 1, fps: 8 },
@@ -522,10 +532,12 @@ export function resolveClip(meta, who, said, lookClips = null) {
    began (a hit, a crouch, a fall). A fall's frames go by what is left of it: thrown, down, getting up. */
 function pick(sheet, who, s, track, calm) {
   const [said, at, m] = who === 'me' ? meClip(s) : foeClip(s);
-  const [name, clip] = resolveClip(sheet.meta, who, said, s.level?.foe?.look?.clips);
+  const clips = s.level?.foe?.look?.clips;
+  const [name, clip] = said === SPECIAL ? lookClip(sheet.meta, s.foe.act.k, s.R.foe.moves[s.foe.act.k].look, clips) : resolveClip(sheet.meta, who, said, clips);
   if (track.name !== name) { track.name = name; track.at = s.t; }
   const e = s.t - (at ?? track.at);
-  const body = who === 'me' ? s.me : s.foe;
+  const body = who === 'me' ? s.me : s.foe, beat = said === SPECIAL && !calm && clip.beat ? strikingFor(s) : null;
+  if (beat != null) return { clip, name, frame: clip.beat[Math.floor(beat / BEAT_MS) % clip.beat.length], e };
   // a fall's frames by what is left of it, a jump's by its rise and fall — on a sheet that has them painted
   if (name === 'knock' && clip.frames.length >= 3) {
     const [thrown, down, up] = clip.frames;
@@ -691,9 +703,9 @@ const CALL = { counter: { zh: '反击', en: 'Counter', c: '#a3261c' }, crush: { 
   // v8, his hand by the book: 随风 (a parry) · 入隙 (into her 隙)
   suifeng: { zh: '随风', en: 'Follow the Wind', c: '#3f7a5a' }, ruxi: { zh: '入隙', en: 'Into the Crack', c: '#7a2a18' },
   // v10, the ground (core.js): her cough in the smoke · her 火遁 put out · her finger gone by
-  cough: { zh: '咳', en: 'Cough', c: '#5a5a54' }, doused: { zh: '嗤', en: 'Hiss', c: '#2f6a8a' }, kong: { zh: '点空', en: 'Missed', c: '#3f7a5a' } };
+  special: { c: '#7a2a18' }, cough: { zh: '咳', en: 'Cough', c: '#5a5a54' }, doused: { zh: '嗤', en: 'Hiss', c: '#2f6a8a' }, kong: { zh: '点空', en: 'Missed', c: '#3f7a5a' } };
 function callout(ctx, f, x, y, age, lang) {
-  const w = CALL[f.kind], k = Math.min(1, age / 90), a = age < 480 ? 1 : 1 - (age - 480) / 220;
+  const w = { ...CALL[f.kind], ...f.name }, k = Math.min(1, age / 90), a = age < 480 ? 1 : 1 - (age - 480) / 220;
   ctx.save();
   ctx.globalAlpha = Math.max(0, a);
   ctx.translate(x, y - age / 12);
@@ -704,6 +716,39 @@ function callout(ctx, f, x, y, age, lang) {
   ctx.fillStyle = w.c; ctx.fillText(w[lang] ?? w.zh, 0, 0);
   ctx.restore();
 }
+/* Her specials' light (kits.js): one shape a kind, in her qi's colour (`foe.look.qi`) or its element's, while it strikes — and
+   a ring closing on her hands as a `grab` or a `burst` gathers (the two a guard or a near stand is wrong for). */
+const EL_RGB = { fire: [236, 110, 40], mirror: [214, 170, 70], bare: [150, 116, 84] };
+const KIND_LIGHT = {
+  rise(ctx, x, y, dir, k, m) { ctx.beginPath(); ctx.moveTo(x + dir * m.reach * 0.75, y - 20); ctx.quadraticCurveTo(x + dir * m.reach * 0.9, y - 190 - 40 * k, x + dir * 10, y - 270 - 30 * k); ctx.stroke(); },
+  spin(ctx, x, y, dir, k, m) { for (let i = 0; i < 3; i += 1) { ctx.beginPath(); ctx.ellipse(x, y - 90 - i * 42, m.reach * (0.95 - i * 0.12), 20, 0, k * 14 + i * 2, k * 14 + i * 2 + 4); ctx.stroke(); } },
+  rush(ctx, x, y, dir, k, m) { for (let i = 0; i < 4; i += 1) { const h = y - (m.low ? 14 + i * 14 : 60 + i * 34); ctx.beginPath(); ctx.moveTo(x - dir * (50 + (i % 2) * 40), h); ctx.lineTo(x - dir * (150 + i * 16) , h); ctx.stroke(); } },
+  rapid(ctx, x, y, dir, k, m) { const n = Math.floor(k * (m.hits ?? 1) * 2); for (let i = 0; i < 3; i += 1) { const h = y - 80 - ((n + i) % 4) * 34; ctx.beginPath(); ctx.moveTo(x + dir * 60, h + 6); ctx.lineTo(x + dir * m.reach, h); ctx.stroke(); } },
+  burst(ctx, x, y, dir, k, m) { for (let i = 0; i < 3; i += 1) { const r = m.reach * (0.45 + ((k * 3 + i / 3) % 1) * 0.55); ctx.beginPath(); ctx.ellipse(x, y - 110, r, r * 0.8, 0, i, i + 4.6); ctx.stroke(); } },
+  grab(ctx, x, y, dir, k, m) { ctx.beginPath(); ctx.arc(x + dir * m.reach * 0.6, y - 130, 34, 0, Math.PI * 2); ctx.stroke(); },
+  turn(ctx, x, y, dir) { ctx.beginPath(); ctx.ellipse(x + dir * 54, y - 130, 16, 60, 0, 0, Math.PI * 2); ctx.stroke(); },
+};
+function specialLight(ctx, s, foeY, calm) {
+  const foe = s.foe, a = foe.act, m = a?.sp && s.R.foe.moves[a.k];
+  if (!m || s.end) return;
+  const e = strikingFor(s), dir = foe.face, [r, g, b] = EL_RGB[m.el] ?? s.level?.foe?.look?.qi ?? [120, 200, 170];
+  ctx.save(); ctx.lineCap = 'round';
+  const stroke = (al, w) => { ctx.strokeStyle = `rgba(${r},${g},${b},${al})`; ctx.lineWidth = w; ctx.shadowColor = 'rgba(40,24,12,.55)'; ctx.shadowBlur = 5; };
+  if (e != null) { stroke(0.85, 8); KIND_LIGHT[a.sp]?.(ctx, foe.x, foeY, dir, calm ? 0.5 : e / a.m.active, m); }
+  else if ((a.sp === 'grab' || a.sp === 'burst') && s.t - a.at < a.m.startup) {
+    const k = (s.t - a.at) / a.m.startup;
+    stroke(0.35 + 0.5 * k, 4); ctx.beginPath(); ctx.arc(foe.x + dir * 34, foeY - 130, 64 - 40 * k, 0, Math.PI * 2); ctx.stroke();
+  }
+  ctx.restore();
+}
+/* How high a special carries her on the picture (her feet stay the rules' on the boards): a rising blow up and down, a spin just
+   off them; `ground`: never. */
+const RISE_UP = 74, SPIN_UP = 26;
+function specialUp(s) {
+  const a = s.foe.act, e = strikingFor(s), m = a && s.R.foe.moves[a.k];
+  if (e == null || m.ground) return 0;
+  return a.sp === 'rise' ? Math.sin((e / a.m.active) * Math.PI) * RISE_UP : a.sp === 'spin' ? Math.min(1, e / 80, (a.m.active - e) / 80) * SPIN_UP : 0;
+}
 /* What his hand from the book shows on the bodies (core.js v8): the 隙 on her while her whole strength is in one move (入隙,
    古七) — a bright slit at her shoulder and its word over her; her wind-up lit at her hand from its start (筑基's eyes, 古九:
    「那根指头还没动，老井身上那一层光，先往指尖上一涌」). */
@@ -712,7 +757,7 @@ function bookMarks(ctx, s, meY, foeY, lang, now, calm) {
   const foe = s.foe, me = s.me, a = foe.act, R = s.R;
   if (!R || s.end) return;
   const pulse = calm ? 1 : 0.8 + 0.2 * Math.sin(now / 70);
-  if (R.arts?.yan && a && STRIKING.has(a.k) && s.t - a.at < a.m.startup) {
+  if (R.arts?.yan && a && (STRIKING.has(a.k) || a.sp) && s.t - a.at < a.m.startup) {
     const k = Math.min(1, (s.t - a.at) / Math.max(1, a.m.startup)), hx = foe.x + foe.face * 44, hy = foeY - 128;
     handLight(ctx, { x: hx, y: hy }, 14 + 22 * k, `rgba(255,244,190,${0.55 + 0.4 * k})`, 'rgba(255,214,90,0)');
   }
@@ -901,7 +946,7 @@ function effects(ctx, s, art = {}, calm = false, lang = 'zh') {
       ctx.beginPath(); ctx.moveTo(x + 6, 0); for (let i = 1; i <= 6; i += 1) ctx.lineTo(x + (i % 2 ? -14 : 12), (FLOOR * i) / 6); ctx.stroke();
     }
     if (f.kind === 'num' && age < 900) numberPop(ctx, f, x, FLOOR - f.y * FY, age);
-    if (CALL[f.kind] && age < 700) callout(ctx, f, x, y, age, lang);
+    if (CALL[f.kind] && age < 700) callout(ctx, f, f.kind === 'special' ? Math.min(W - 90, Math.max(90, x)) : x, y, age, lang); // a special's name whole, at the edges too
     if (f.kind === 'yubu' && age < 900) yubuPrints(ctx, f, x, age); // 禹步: 「三步…地上九个脚印」
     if (f.kind === 'max' && age < 420) { // a guard cancel (a stock): a ring of gold bursting off him
       const r = (f.small ? 40 : 70) + age / (f.small ? 5 : 2.6);
@@ -1342,10 +1387,10 @@ export function painter(canvas, { art = {}, sheets = {}, calm = () => false, kin
     sway.foe += (clamp(-s.foe.vx * 0.035) - sway.foe) * Math.min(1, 0.15 * dtf);
     const fp = ease('foe', foePose(s)), mp = ease('me', mePose(s));
     const fa = s.foe.act, palm = s.palm;
-    const striking = fa && ['poke', 'thrust', 'jianqi'].includes(fa.k) && s.t - fa.at >= fa.m.startup - 60 && s.t - fa.at < fa.m.startup + fa.m.active + 120;
+    const striking = fa && (['poke', 'thrust', 'jianqi'].includes(fa.k) || fa.sp) && s.t - fa.at >= fa.m.startup - 60 && s.t - fa.at < fa.m.startup + fa.m.active + 120;
     const qi = striking ? 0.6 : s.edge ? 0.35 : 0;
     const glow = palm ? (palm.phase === 'glow' ? Math.min(1, (s.t - palm.at) / 500) : palm.phase === 'hold' ? 0.55 : palm.phase === 'strike' ? 0.4 : 0.12) : 0;
-    const foeY = FLOOR - (s.foe.y ?? 0) - (s.foe.lift && s.t - s.foe.lift < 360 ? Math.sin(((s.t - s.foe.lift) / 360) * Math.PI) * 40 : 0), meY = FLOOR - s.me.y;
+    const foeY = FLOOR - (s.foe.y ?? 0) - (s.foe.lift && s.t - s.foe.lift < 360 ? Math.sin(((s.t - s.foe.lift) / 360) * Math.PI) * 40 : 0) - specialUp(s), meY = FLOOR - s.me.y;
     const breath = (t) => Math.sin(t / 420) * 1.4;
     const foeExtra = { t: s.t, qi, glow, sway: sway.foe, breath: breath(s.t + 300), scabbard: !palm && !s.hooked && !s.end, noShadow: s.foe.y < 0, floorAt: Math.max(0, s.foe.y ?? 0), inv }; // up in her jump: her shadow stays on the boards
     const still = calm();
@@ -1358,7 +1403,8 @@ export function painter(canvas, { art = {}, sheets = {}, calm = () => false, kin
       const lie = s.foe.down > s.t && gotF.name !== 'knock' ? Math.min(14, ((s.t - (s.foe.down - 900)) / 160) * 14) : 0;
       const ghost = s.foe.act?.k === 'roll' && gotF.name !== 'roll' ? 0.5 : 1;
       if (ghost < 1 && !still) sprite(ctx, sheets.foe, gotF, s.foe.x - s.foe.vx * 0.06, foeY, s.foe.face, k, { ...foeExtra, calm: still, ghost: 0.25, noShadow: true });
-      const at = sprite(ctx, sheets.foe, gotF, s.foe.x, foeY, s.foe.face, k, { ...foeExtra, calm: still, jolt: jolt(s.foe), lie: Math.max(0, lie), ghost, noShadow: foeExtra.noShadow });
+      const whirl = gotF.clip.whirl && !still && strikingFor(s) != null && Math.floor(strikingFor(s) / BEAT_MS) % 2 ? -1 : 1; // no turning frames painted: she turns by facing about
+      const at = sprite(ctx, sheets.foe, gotF, s.foe.x, foeY, s.foe.face * whirl, k, { ...foeExtra, calm: still, jolt: jolt(s.foe), lie: Math.max(0, lie), ghost, noShadow: foeExtra.noShadow });
       tip = at.tip;
       // her qi's colour (`foe.look.qi`: [r, g, b] — 秦雁's green by default; 卢方's metal white, 祁长松's earth yellow)
       const [qr, qg, qb] = lv.foe?.look?.qi ?? [150, 240, 200];
@@ -1391,6 +1437,7 @@ export function painter(canvas, { art = {}, sheets = {}, calm = () => false, kin
       const at = sprite(ctx, sheets.me, pick(sheets.me, 'me', s, track.me, still), s.me.x, meY, s.me.face, k, { ...meExtra, calm: still, jolt: jolt(s.me) });
       if (casting) handLight(ctx, at.handF, 28, 'rgba(255,226,130,.95)', 'rgba(220,70,30,0)');
     } else figure(ctx, s.me.x, meY, s.me.face, mp, meLook, meExtra);
+    specialLight(ctx, s, foeY, still);
     effects(ctx, s, art, still, lang);
     bookMarks(ctx, s, meY, foeY, lang, now, still);
     if (globalThis.LINGJING_HITBOX) hitboxes(ctx, s, meY, foeY);

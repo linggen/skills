@@ -14,6 +14,8 @@
 // `read` alone says what comes out) — never a special by name: 掌心火 from range and off a 重拳 that landed, 升龙 at her jump
 // falling on him, 旋风腿 into her long recovery from past the sweep's reach.
 import { FOE, ME, QI } from '../fighter/core.js';
+// v12 (2026-12-21): each foe's own specials (fighter/kits.js), met by their KIND, never by whose they are (`meetSpecial`): hands
+// that no guard stops, a step back; a low one, the low guard; the rest, the guard till it ends; and no fire thrown into a `turn`.
 import { BEATS } from '../../wuxing.js';
 
 const side = (s) => s.order ?? (Math.sign(s.foe.x - s.me.x) || 1);
@@ -45,6 +47,8 @@ export function bot(s, see = {}) {
   if (lowComing) return s.in.block && s.in.crouch ? null : { g: 'block', on: true, crouch: true };
   if (foe.air && has('rise') && !me.act && !me.air && !s.in.block && (foe.vy ?? 0) < 0 && d < Me0.rise.reach + 70) return RISE;
   if (foe.air && d < 320 && !me.air) return s.in.block && !s.in.crouch ? null : { g: 'block', on: true, crouch: false };
+  const met = meetSpecial(s, lead, d, sd, M);
+  if (met !== undefined) return met;
   // A guard pressed hard (its meter near full) with a stock: the guard cancel roll (A+B), out from under her.
   if (s.in.block && me.stun > t && (me.gp ?? 0) >= 60 && me.qi >= QI && !s.R?.stage?.wind) return { g: 'ying' }; // 北风: never past her, off his slab
   // Her point at his throat: wait out the guard, then step in on the push.
@@ -115,7 +119,7 @@ export function bot(s, see = {}) {
   // Close, her guard up or her hands idle: the throw (← or → with 重).
   if (Mt && d <= Mt.reach - 4 && freeFoe && (!a || a.k === 'block') && !me.act && !me.air) return { g: 'heavy', dir: sd };
   // Her long blow gone by (her recovery): the sweep under it — or, past the sweep's reach, 旋风腿 travelling in.
-  const recovering = a && ['thrust', 'sweep'].includes(a.k) && t - a.at > a.m.startup + a.m.active;
+  const recovering = a && (['thrust', 'sweep'].includes(a.k) || a.sp) && t - a.at > a.m.startup + a.m.active;
   if (Me0.cheavy && recovering && d <= Me0.cheavy.reach - 8 && !me.act) return { g: 'heavy', crouch: true };
   if (Me0.spin && has('spin') && recovering && d <= Me0.spin.reach + Me0.spin.lunge - 12 && !me.act && !me.air) return SPIN;
   // His reach, as his blows have it (v5, 11-01: the 拳 and 腿 longer, the heavies a 上步 walking at her).
@@ -132,7 +136,7 @@ export function bot(s, see = {}) {
   const toOil = -1, atEdge = me.x - (s.R?.stage?.left ?? 40) < 70;
   if (s.R?.foe?.ai?.edge !== false && foe.moves >= (M.edge.after ?? 24) - 6 && sd === -toOil && !atEdge) return s.in.dir === toOil ? null : { g: 'walk', dir: toOil };
   // 掌心火 from range, when it has cooled.
-  if (has('fire') && me.cdPf <= 0 && d > 240 && d < 520 && !me.act && !me.air) return FIRE;
+  if (has('fire') && a?.sp !== 'turn' && me.cdPf <= 0 && d > 240 && d < 520 && !me.act && !me.air) return FIRE;
   if (d > far + 90 && !me.running && !me.act && !s.shots.some((x) => x.who === 'foe')) return { g: 'run' }; // far: run in
   if (d > far - 8) return s.in.dir === sd ? null : { g: 'walk', dir: sd };
   // A shadow that has learned his 随风 or 入隙 (v9): no 上步 heavy fished from afar (her 隙 on him, her step leading it aside) —
@@ -147,6 +151,20 @@ export function bot(s, see = {}) {
   // a low 腿 now and then, under her guard (every third of her moves)
   if (Me.clkick && foe.moves % 3 === 1 && d <= Me.clkick.reach - 6) return { g: 'lkick', crouch: true };
   return { g: d <= Me.light.reach - 6 ? 'light' : 'lkick' };
+}
+
+/* One of her kit's coming (core.js specialStep): an answer, `null` (wait), or `undefined` (none coming here). */
+function meetSpecial(s, lead, d, sd, M) {
+  const a = s.foe.act, me = s.me, m = a?.sp && a.sp !== 'turn' ? M[a.k] : null;
+  if (!m || a.hit || s.t - a.at >= a.m.startup + a.m.active || me.air) return undefined;
+  if (d > m.reach + ((m.speed ?? 0) * a.m.active) / 1000 + 40) return undefined;
+  if (m.grab) {
+    const land = a.at + a.m.startup - s.t;
+    if (me.act) return null;
+    return land > lead + 200 ? (s.in.block ? { g: 'block', on: false } : null) : { g: 'backstep' };
+  }
+  const low = Boolean(m.low);
+  return s.in.block && Boolean(s.in.crouch) === low ? null : { g: 'block', on: true, crouch: low };
 }
 
 /* The ground's hand (core.js v10): an answer, `null` (wait), or `undefined` (nothing of the ground here: the rest decides). */
