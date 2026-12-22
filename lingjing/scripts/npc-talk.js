@@ -1,28 +1,13 @@
 // npc-talk.js — the one talk panel for every board where the player speaks with someone of the world (Hanli 2026-10-28:
 // 「可以做一个通用的和NPC对话的UI」): the 今 chats (games/jinchat.js) draw their list with it.
-// Taken out of jinchat's chat (its frame, bubbles, avatars, typing and looks: phone · call · dark · face) — one
-// component, its classes still the `g-jc-` they were born with.
-//
-// A board DECLARES the talk and the component draws it:
-//   mountTalk(host, {
-//     npc:     { id, name, art }       who speaks (people.json's portrait, or a letter)
-//     look:    'face' | 'phone' | 'call' | 'dark'
-//     title, when                      the head (face: the place; phone: the chat's name)
-//     lang, base                       words; the URL portraits resolve against (the world's folder)
-//     tools:   [{ kind: 'close'|'sound', label }]   the shared shell's ✕ (and 🔊) in the head, heard by onTool
-//     slow                             she types, stops, types again
-//   }) → { say(lines), me(text), note(text), typing(on), slot, widgets(html), onTool(fn), onSlot(sel, fn, 'click'|'input'), destroy() }
-//   `slot` is the board's own strip under the talk — the widgets: patience beads, a price slider, the argument buttons,
-//   a riddle's input — redrawn by `widgets(html)`; taps in it reach `onSlot`. The NPC's lines come from the model
-//   through a hidden call (npc-ask.js — a side session, never the story's chat) with the facts the board gives
-//   (npc-line.js); a board shows them with `say`, the typing dots while it waits.
-//   createTalk(root, { cast, base, sound, slow }) — the list alone (bubbles, typing, the last one kept in view), for a
-//   board that draws its own frame (jinchat).
+// Taken out of jinchat's chat (its bubbles, avatars, typing and looks: phone · call · dark · face) — one component, its
+// classes still the `g-jc-` they were born with.
+//   createTalk(root, { cast, base, sound, slow }) — the list: bubbles, typing, the last one kept in view, in the frame
+//   the board draws (jinchat). talkStyle(doc) lays its styles in, once.
 // At most one result line ever reaches the story's chat, and that is the board's to send, never this panel's.
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-const W = { zh: { typing: '对方正在输入…', sound: '声音', close: '关闭' }, en: { typing: 'typing…', sound: 'Sound', close: 'Close' } };
 
 /* The face in a portrait: most are full-length standing figures (640×960), so the avatar zooms to the head at the
    top (Hanli 11-03: 「秦雁的头像里看不到头了」). A person whose picture is framed otherwise declares `face`
@@ -47,16 +32,6 @@ export function bubbleHtml(line, cast = [], base = null) {
   const name = !mine && cast.length > 1 ? `<i class="g-jc-name">${esc(c?.name ?? '')}</i>` : '';
   const body = line.html ? line.html : line.card === 'video' ? `<span class="g-jc-video"><b>▶</b><span>${esc(line.text)}</span></span>` : esc(line.text);
   return `<div class="g-jc-row${mine ? ' is-me' : ''}">${mine ? '' : avatarHtml(c, base)}<div class="g-jc-col">${name}<div class="g-jc-bub">${body}</div></div></div>`;
-}
-
-/** The frame a declared talk draws: head (by look), the list, the typing dots, the board's slot. */
-export function frameHtml({ look = 'face', title = '', when = '', npc = null, lang = 'zh', tools = [], base = null } = {}) {
-  const w = W[lang] ?? W.zh;
-  const btns = tools.map((t) => `<button type="button" class="gshell-btn gshell-${esc(t.kind)} g-jc-tool" data-talk-tool="${esc(t.kind)}" title="${esc(t.label ?? w[t.kind] ?? t.kind)}" aria-label="${esc(t.label ?? w[t.kind] ?? t.kind)}">${t.kind === 'close' ? '✕' : t.kind === 'sound' ? (t.on === false ? '🔇' : '🔊') : esc(t.glyph ?? '?')}</button>`).join('');
-  const face = npc && look === 'face' ? `<span class="g-jc-headav">${avatarHtml(npc, base)}</span>` : '';
-  const head = look === 'dark' ? `<div class="g-jc-dhead">${esc(when)}${btns}</div>`
-    : `<div class="g-jc-head">${look === 'face' ? face : '<span class="g-jc-back">‹</span>'}<b>${esc(title)}</b><span class="g-jc-when">${look === 'call' ? '<i class="g-jc-rec"></i>' : ''}${esc(when)}</span>${btns}</div>`;
-  return `${head}<div class="g-jc-list"></div><div class="g-jc-typing"><span></span><span></span><span></span><em>${esc(w.typing)}</em></div><div class="g-jc-game"></div>`;
 }
 
 /** The list's life: bubbles laid in, the typing dots, the newest kept in view unless his hand scrolled up. */
@@ -106,41 +81,6 @@ export function createTalk(root, { cast = [], base = null, sound = () => {}, slo
     l.addEventListener('scroll', () => { if (Date.now() - st.handAt < 800) st.stick = atBottom(l); }, { passive: true });
   };
   return { add, relay, typeOut, typing, scroll, keepDown, watch, setCast: (c) => { st.cast = c; }, setSlow: (on) => { st.slow = Boolean(on); } };
-}
-
-/** A declared talk in `host` (see the head of this file). */
-export function mountTalk(host, spec = {}) {
-  const doc = host.ownerDocument;
-  talkStyle(doc);
-  const root = doc.createElement('div');
-  root.className = `g-jc is-${esc(spec.look ?? 'face')} npc-talk`;
-  root.innerHTML = frameHtml(spec);
-  host.replaceChildren(root);
-  const npc = spec.npc ?? { id: 'npc', name: '' };
-  const talk = createTalk(root, { cast: [{ id: npc.id ?? 'npc', ...npc }], base: spec.base, sound: spec.sound, slow: spec.slow });
-  talk.watch();
-  const keep = setInterval(talk.keepDown, 300);
-  const slot = root.querySelector('.g-jc-game');
-  let toolFn = () => {}, slotFns = [];
-  root.addEventListener('click', (e) => {
-    const t = e.target.closest('[data-talk-tool]');
-    if (t) { toolFn(t.dataset.talkTool, t); return; }
-    for (const [sel, fn, type] of slotFns) { if (type !== 'click') continue; const el = e.target.closest(sel); if (el && slot.contains(el) && !el.disabled) { fn(el, e); return; } }
-  });
-  root.addEventListener('input', (e) => { for (const [sel, fn, type] of slotFns) if (type === 'input' && e.target.matches?.(sel)) fn(e.target, e); });
-  // A key in the panel is the panel's, never the page's or a game's.
-  root.addEventListener('keydown', (e) => e.stopPropagation());
-  return {
-    root, slot,
-    say: (lines) => talk.typeOut((Array.isArray(lines) ? lines : [lines]).filter(Boolean).map((text) => ({ who: npc.id ?? 'npc', text }))),
-    me: (text) => talk.add({ who: 'me', text }),
-    note: (text) => talk.add({ who: 'note', text }),
-    typing: talk.typing,
-    widgets: (html) => { slot.innerHTML = html; },
-    onTool: (fn) => { toolFn = fn; },
-    onSlot: (sel, fn, type = 'click') => { slotFns.push([sel, fn, type]); },
-    destroy: () => { clearInterval(keep); root.remove(); },
-  };
 }
 
 export function talkStyle(doc) {
@@ -247,5 +187,4 @@ export const TALK_STYLE = `
 @media (prefers-reduced-motion: reduce) { .g-jc-row, .g-jc-typing span, .g-jc-rec, .g-jc-lan, .g-jc-dl-scroll, .g-jc-dl-c { animation: none !important; } }
 /* The head's tools (the shared shell's ✕, 🔊) and the speaker's face in a face-to-face talk. */
 .g-jc-head .g-jc-tool, .g-jc-dhead .g-jc-tool { flex: none; margin-left: 2px; }
-.g-jc-headav .g-jc-av { width: 34px; height: 34px; }
 `;

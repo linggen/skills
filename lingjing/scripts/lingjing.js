@@ -57,7 +57,6 @@ import { lingtianDrillKey, lingtianDrillWhat, lingtianNightVariant, lingtianNigh
 import { factsFor, prefetchLines } from './games/prefetch.js';
 import { skipLingAsk } from './games/chat-ling.js';
 import { PREFETCH_TITLE, askHer as askHerLines } from './games/prefetch-ling.js';
-import { NPC_TITLE } from './npc-ask.js';
 import { answerPage } from './sync-now.js';
 import { openSpentCard } from './spent-card.js';
 import { sound as kitSound } from './games/kit/sound.js';
@@ -4627,7 +4626,7 @@ function openBook(at = null, toggle = false) {
   }));
 }
 
-/* The engine's `allowance_spent` (or a side session's refused line, npc-ask.js): the turn is over, and the card
+/* The engine's `allowance_spent`: the turn is over, and the card
    offers 订阅 or 用自己的模型 — the chat sends the refused turn again once a model is added (chat.useOwnModel). */
 function allowanceSpent(reason) {
   streaming = false;
@@ -5175,7 +5174,8 @@ function askWhyStrong(o) {
    save's (none). The main page never picks up a test save's chat, nor a test save the main one. */
 const CHAT_PARAMS = SCRATCH ? { save: SCRATCH } : undefined;
 // 台词预取's side session (games/prefetch-ling.js) is never the day's chat, should one outlive its ask.
-// …nor a character's talk (npc-ask.js): a side session of its own, removed when the talk closes.
+// …nor a character's talk the 砍价 panel (gone 2026-12-14) left on this Mac: its title is all that tells it.
+const NPC_TITLE = 'NPC对话';
 const notPrefetch = (list) => list.filter((s) => s.title !== PREFETCH_TITLE && s.title !== NPC_TITLE);
 const boundAsPage = (list) => notPrefetch(sharedApi.boundTo ? sharedApi.boundTo(list, CHAT_PARAMS ?? {}) : SCRATCH ? [] : list);
 async function recentSessionId() {

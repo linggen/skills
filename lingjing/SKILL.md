@@ -853,7 +853,6 @@ name card. Call the player 小满 or *you* (你); the rules fill
 - **The stage plays the book** in its dialogue box: never retell a passage
   (`staged`); speak for what the player types (guide `tell`); 今
   (`scene.line`): the book alone. `[jinchat]`: their reply only, no tool.
-  `[npc]`: the same.
 - **A `[jinchat]` word game asked about**: Look; `word_board` says what to do.
 
 ## Opening
