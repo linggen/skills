@@ -11,6 +11,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import unittest.mock
 
 SCRIPTS = os.path.join(os.path.dirname(__file__), "..", "scripts")
 sys.path.insert(0, SCRIPTS)
@@ -48,6 +49,35 @@ class Fold(unittest.TestCase):
         same, close = cf.find([HELD, {"artist": "郭富城", "title": "對你愛不完", "file": "y"}],
                               {"artist": "郭富城", "title": "风里密码"})
         self.assertEqual((same, [r["file"] for r in close]), ([], [HELD["file"]]))
+
+
+class Pick(unittest.TestCase):
+    def test_the_cases_the_phone_runs_too(self):
+        with open(os.path.join(os.path.dirname(__file__), "song-name-cases.json"), encoding="utf-8") as f:
+            cases = json.load(f)
+        tracks = [{**t, "file": f"/m/{i}.mp3"} for i, t in enumerate(cases["tracks"])]
+        for c in cases["cases"]:
+            with self.subTest(c["why"], title=c["title"]):
+                hit, maybe = cf.pick(tracks, c)
+                self.assertEqual((tracks.index(hit) if hit else None, [tracks.index(t) for t in maybe]),
+                                 (c.get("hit"), c.get("maybe", [])))
+
+    def test_the_title_it_was_asked_for_by_is_its_name_too(self):
+        row = {"artist": "郭富城", "title": "風裡密碼", "requested_title": "風中密碼", "file": "/m/a.mp3"}
+        self.assertEqual(cf.pick([row], {"title": "风中密码"}), (row, []))
+
+    def test_two_files_of_one_song_are_one_song(self):
+        rows = [{"artist": "B", "title": "Song", "file": f"/m/{n}"} for n in ("a.mp3", "a.m4a")]
+        self.assertEqual(cf.pick(rows, {"title": "song"}), (rows[0], []))
+
+    def test_karaoke_finds_the_song_by_the_same_rule(self):
+        import fetch
+        d = tempfile.mkdtemp()
+        with open(os.path.join(d, "library.json"), "w", encoding="utf-8") as f:
+            json.dump({"tracks": [HELD]}, f, ensure_ascii=False)
+        with unittest.mock.patch.object(fetch, "LIBRARY_JSON", os.path.join(d, "library.json")):
+            self.assertEqual(fetch.library_file({"artist": "郭富城", "title": "风中密码"}), HELD["file"])
+            self.assertIsNone(fetch.library_file({"artist": "郭富城", "title": "风里密码"}))
 
 
 def queue(tracks, lib, phone="", into=None):

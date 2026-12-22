@@ -1,0 +1,40 @@
+{
+  "about": "One song name as a person says it, against a library: `hit` the one song it means (index into tracks), or `maybe` the few to ask about ([] when there is none). Run by tests/test_cjk_fold.py (cjk_fold.py pick) and, as a copy, by linggen-mobile test/dj_match_test.dart (dj_match.dart djPick).",
+  "tracks": [
+    { "artist": "Beyond", "title": "海闊天空" },
+    { "artist": "Beyond", "title": "海闊天空 (Live)" },
+    { "artist": "周杰倫", "title": "以父之名" },
+    { "artist": "張學友", "title": "聽海" },
+    { "artist": "張惠妹", "title": "聽海" },
+    { "artist": "Queen", "title": "Bohemian Rhapsody" },
+    { "artist": "Guns N' Roses", "title": "Don't Cry (Original)" },
+    { "artist": "郭富城", "title": "風中密碼" },
+    { "artist": "The Beatles", "title": "Love Me Do" },
+    { "artist": "盧冠廷", "title": "一生所愛 (電影《西遊記》主題曲)" }
+  ],
+  "cases": [
+    { "why": "the other script, no artist", "title": "以父之名", "hit": 2 },
+    { "why": "simplified for traditional; the studio take is the plain name", "title": "海阔天空", "hit": 0 },
+    { "why": "the live take, asked for", "title": "海阔天空 live", "hit": 1 },
+    { "why": "case and spacing", "title": "bohemian  rhapsody", "hit": 5 },
+    { "why": "no space at all", "title": "BohemianRhapsody", "hit": 5 },
+    { "why": "full-width letters", "title": "Ｂｏｈｅｍｉａｎ Ｒｈａｐｓｏｄｙ", "hit": 5 },
+    { "why": "punctuation and a bracketed tag", "title": "dont cry", "hit": 6 },
+    { "why": "a tag the library does not have", "title": "以父之名 (Live)", "hit": 2 },
+    { "why": "a tag only the library has", "title": "一生所爱", "hit": 9 },
+    { "why": "the artist said settles it", "artist": "张惠妹", "title": "听海", "hit": 4 },
+    { "why": "artist and title in one breath", "title": "张学友 听海", "hit": 3 },
+    { "why": "artist and title as a file is named", "title": "張學友 - 聽海", "hit": 3 },
+    { "why": "title by artist", "title": "Bohemian Rhapsody by Queen", "hit": 5 },
+    { "why": "one title, two singers", "title": "听海", "maybe": [3, 4] },
+    { "why": "the title by another singer is not the song asked for", "artist": "刘德华", "title": "听海", "maybe": [3, 4] },
+    { "why": "one character slipped", "title": "风里密码", "maybe": [7] },
+    { "why": "a part of a title may be another song", "title": "Love Me", "maybe": [8] },
+    { "why": "words around a title", "title": "以父之名那首歌", "maybe": [2] },
+    { "why": "a singer and no song", "title": "Beyond", "maybe": [0, 1] },
+    { "why": "not in the library", "title": "夜曲", "maybe": [] },
+    { "why": "not in the library, by a singer who is", "artist": "Queen", "title": "Radio Ga Ga", "maybe": [] },
+    { "why": "one character names nothing", "title": "爱", "maybe": [] },
+    { "why": "no name", "title": "", "maybe": [] }
+  ]
+}

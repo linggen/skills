@@ -10,6 +10,12 @@ spacing and punctuation.
 
     exact(a, b)  same artist and same title once folded
     near(a, b)   same artist, titles one slip apart — worth asking about
+    pick(tracks, want)  the one song a person named, or the few it could be
+
+Every door that takes a song by name asks pick: PlayInApp (mac-play.mjs, over
+`cjk_fold.py pick`) and GetKaraoke (fetch.py). The phone's own copy of the rule
+is linggen-mobile lib/services/dj/dj_match.dart; tests/song-name-cases.json is
+run by both. Doors that take a ListLibrary `file` go by it exactly (store.js).
 
 Pure: no network. tests/test_cjk_fold.py pins it.
 """
@@ -109,6 +115,86 @@ def find(tracks, want):
     return [t for t in rows if exact(want, t)], [t for t in rows if near(want, t)]
 
 
+PICK_LIMIT = 5
+
+
+def plain(s):
+    """The whole name folded, punctuation gone and bracketed words kept:
+    「海闊天空 (Live)」 is 海阔天空live."""
+    return _PUNCT.sub("", fold(s))
+
+
+def _said(said, artist, title):
+    """Whether `said` is this title, alone or with its artist, as people say it."""
+    if not said or not title:
+        return False
+    return said == title or bool(artist) and said in (
+        artist + title, title + artist, f"{artist}的{title}", f"{title}by{artist}")
+
+
+def _part(a, b):
+    """One name inside the other, the inner one long enough to mean something."""
+    inner, outer = sorted((a, b), key=len)
+    return len(inner) >= (2 if is_cjk(inner) else 4) and inner in outer
+
+
+def pick(tracks, want):
+    """What `want` ({artist?, title}, as a person said it) names among `tracks`:
+    (row, []) one song clearly meant; (None, rows) not clear, the few it could
+    be, to ask about; (None, []) no such song.
+
+    Clear is the same title once folded, with the artist said not contradicted.
+    A studio take and a "(Live)" one by the same artist are told apart by the
+    bracket, said or not. A part of a title, a slip, or the title by another
+    artist is only ever asked about: never play something else."""
+    rows = [t for t in tracks or [] if t.get("file")]
+    artist, title = key(want.get("artist")), want.get("title")
+    said, whole = key(title) or plain(title), plain(title)
+
+    def titles(t):
+        return [n for n in (t.get("title"), t.get("requested_title")) if n]
+
+    def named(t):
+        return any(_said(said, key(t.get("artist")), key(n) or plain(n)) for n in titles(t))
+
+    def as_whole(t):
+        return any(_said(whole, plain(t.get("artist")), plain(n)) for n in titles(t))
+
+    def by_them(t):
+        return not artist or not key(t.get("artist")) or same_artist(want.get("artist"), t.get("artist"))
+
+    same = [t for t in rows if named(t) or as_whole(t)]
+    hits = [t for t in same if by_them(t)]
+    if len({key(t.get("artist")) for t in hits}) == 1:
+        hits = [t for t in hits if as_whole(t)] or hits
+        if len({plain(t.get("title")) for t in hits}) == 1:
+            return hits[0], []
+    if hits or same:
+        return None, (hits or same)[:PICK_LIMIT]
+    if not said:  # an artist and no song
+        return None, [t for t in rows if artist and by_them(t) and key(t.get("artist"))][:PICK_LIMIT]
+
+    def close(t):
+        allow = slips(said)
+        return key(t.get("artist")) == said or by_them(t) and any(
+            _part(said, key(n)) or allow and distance(said, key(n), allow) <= allow for n in titles(t))
+
+    return None, [t for t in rows if close(t)][:PICK_LIMIT]
+
+
+def pick_cli():
+    """`cjk_fold.py pick`: {tracks, wants} on stdin; per want the index of the
+    row it names, or the indexes it could be: [{"hit": 3}, {"maybe": [0, 2]}]."""
+    asked = json.load(sys.stdin)
+    tracks = asked.get("tracks") or []
+    at = {id(t): i for i, t in enumerate(tracks)}
+    out = []
+    for want in asked.get("wants") or []:
+        hit, maybe = pick(tracks, want)
+        out.append({"hit": at[id(hit)]} if hit else {"maybe": [at[id(t)] for t in maybe]})
+    print(json.dumps(out))
+
+
 def regen():
     """Rebuild t2s.json from macOS ICU (the one-time source of the table)."""
     sys.path.insert(0, HERE)
@@ -128,5 +214,8 @@ def regen():
     print(len(pairs))
 
 
-if __name__ == "__main__" and "--regen" in sys.argv:
-    regen()
+if __name__ == "__main__":
+    if "--regen" in sys.argv:
+        regen()
+    elif sys.argv[1:] == ["pick"]:
+        pick_cli()
