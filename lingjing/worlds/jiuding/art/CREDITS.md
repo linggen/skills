@@ -268,8 +268,10 @@ rolled and looked at beside the house sheet on paper and on a dark ground; the k
 - `games/bread/` — 喂饼's cave (a vignette, 720×880, seed 2, laid on the house paper), the 饼 (2), its torn corner (1),
   the stone slab (3), the vine's sprig (2), the puff of wind at the cave mouth (2).
 - `games/rain/` — 接雨's wooden basin (1) and the wet thatch beam (1).
+- `games/feather/` (吹鹅毛), `games/fall/` · `games/anchor/` (拽爹上崖), the 割绳子 boards' pieces beside them (the crow, the steelyard, the
+  thorns …), two early 玄尘子 and 石头's portraits, and `places/jin-night.webp` (the 今 scene plays at night only) — deleted 2026-12-22:
+  their boards are cut and no page, save or 图谱 row shows them. They are in git before that day.
 - `games/sneeze/` — 喷嚏符's 何七 and 小满 (a 时机 board), deleted 2026-12-16 with the board; they are in git before that day.
-- `games/feather/` — 吹鹅毛's goose feather (1), 小满's face in profile breathing out (1), the bamboo strip (3).
 
 砸寨's story throws (2026-10-20, Hanli: 「射鹿可以用砸寨代替. 其他投掷类都用砸寨的不同关卡代替」): `tools/zhazhai/game-assets/art/`
 (built into `scripts/games/zhazhai/art/`) — the stag grazing (seed 2), head up (1) and bolting (1); the 鯥 with its wings
