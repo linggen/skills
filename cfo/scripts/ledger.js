@@ -12,7 +12,7 @@
 //      transfer pair and exclude both from spend/income.
 
 import { txnId } from './hash.js';
-import { analyzeTransactions, budgetsFor, keywordRe, cleanMerchant, merchantKey, PAYMENT_IN_RE, PAYMENT_UNDONE_RE } from './analyze.js';
+import { analyzeTransactions, budgetsFor, keywordRe, cleanMerchant, merchantKey, MONEY_KINDS, PAYMENT_IN_RE, PAYMENT_UNDONE_RE } from './analyze.js';
 import { accountCurrency, fxRate, leadCurrency } from './currency.js';
 
 // The key a merchant rule (`ov:<key>`) is stored under: the cleaned, lowercased
@@ -713,12 +713,11 @@ function sideLines(rows, range, currency, external) {
 // Payees whose wording reads as investing, spent from and not yet ruled
 // savings / transfer / income: the page offers 'savings' for each (one tap
 // writes the rule). Full history, not the range — a quiet month hides none.
-const RULED = new Set(['savings', 'transfer', 'income']);
 function savingSuggestions(rows, overrides) {
   const by = new Map();
   for (const r of rows) {
     if (!(r.amount < 0) || r.saved || r.transfer_pair || !savingsWording(r.merchant)) continue;
-    if (RULED.has(userRuleValue(r.merchant, overrides))) continue;
+    if (MONEY_KINDS.has(userRuleValue(r.merchant, overrides))) continue;
     const k = ruleKey(r.merchant);
     const label = cleanMerchant(r.merchant);
     const e = by.get(k) || { merchant: k, label, type: 'savings', count: 0, cents: 0 };
