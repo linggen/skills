@@ -62,7 +62,9 @@
 
 /* The bubble a tap opens: what it is, where it stands, the one act it wants. */
 .lt-tip { position: absolute; width: 10px; height: 10px; background: var(--surface); border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); z-index: 6;
+  left: clamp(55px, calc(var(--x) * 1%), calc(100% - 55px)); top: calc(var(--y) * 1%); /* under .lt-pop, which stops 116px from the edge */
   transform: translate(-50%, calc(-12cqw - 5px)) rotate(45deg); }
+.lt-tip:has(+ .is-below) { transform: translate(-50%, calc(6cqw - 5px)) rotate(225deg); }
 .lt-pop { position: absolute; z-index: 7; min-width: 150px; max-width: 220px; left: clamp(116px, calc(var(--x) * 1%), calc(100% - 116px)); top: calc(var(--y) * 1%);
   transform: translate(-50%, calc(-100% - 12cqw)); background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px 9px; box-shadow: 0 6px 18px rgba(60, 40, 15, .22); }
 .lt-pop.is-below { transform: translate(-50%, 6cqw); }
@@ -72,7 +74,7 @@
 .lt-pa button, .lt-go, .lt-sheet .is-gold, .lt-night .lt-go { flex: 1; border: 1px solid var(--ling); background: var(--ling); color: #fff; border-radius: 99px; padding: 5px 12px; font-size: 13.5px; letter-spacing: .12em; }
 .lt button.is-red { background: var(--seal); border-color: var(--seal); color: #fff; }
 .lt button.is-jade { background: var(--jade); border-color: var(--jade); color: #fff; }
-.lt button.is-water { background: var(--water); border-color: var(--water); color: #fff; }
+.lt button.is-water:not(.lt-bedrow) { background: var(--water); border-color: var(--water); color: #fff; }
 .lt-pa button:disabled, .lt button:disabled { background: var(--raised); color: var(--faint); border-color: var(--line); letter-spacing: 0; cursor: default; }
 .lt-toast { position: absolute; left: 50%; top: 10px; transform: translateX(-50%); z-index: 8; max-width: 90%; background: var(--surface); border: 1px solid var(--line); border-radius: 99px;
   padding: 4px 14px; font-size: 13px; box-shadow: 0 4px 12px rgba(60, 40, 15, .2); animation: lt-fade .2s; text-align: center; }

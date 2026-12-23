@@ -131,3 +131,10 @@ test('no patch has a 五行 anywhere: Look of an old save names none, the page d
     assert.doesNotMatch(code, /\.soil\b|\bsoil\s*:|['"]soil['"]|\{soil\}/, path.relative(ROOT, f));
   }
 });
+
+test('the look of 灵田: a dry bed\'s row in the 垄 list keeps its paper, and the bubble\'s pointer stays under the bubble', () => {
+  const css = fs.readFileSync(path.join(ROOT, 'scripts/lingtian.css'), 'utf8');
+  // The row's class is what the bed needs (is-water), the water button's too: its blue made 「没浇水」 unreadable (play bot, 2026-12-22).
+  assert.match(css, /^\.lt button\.is-water:not\(\.lt-bedrow\) \{/m);
+  assert.match(css, /\.lt-tip \{[^}]*left: clamp\(55px, calc\(var\(--x\) \* 1%\), calc\(100% - 55px\)\)/, 'the bubble stops short of the edge, and its pointer with it');
+});

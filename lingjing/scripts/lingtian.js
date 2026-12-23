@@ -141,7 +141,7 @@ function popHtml(ctx, lt, ui) {
       if (lt.pill && p.hasten) act += `<button type="button" class="is-gold" data-lt-act="hasten" data-lt-i="${p.i}">${esc(w.pill(lt.pill.n))}</button>`;
     }
   }
-  return `<div class="lt-tip" style="left:${at[0]}%;top:${at[1]}%"></div><div class="lt-pop${at[1] < 30 ? ' is-below' : ''}" style="--x:${at[0]};--y:${at[1]}"><div class="lt-pn">${esc(name)}</div>${line ? `<div class="lt-pl">${esc(line)}</div>` : ''}${act ? `<div class="lt-pa">${act}</div>` : ''}</div>`;
+  return `<div class="lt-tip" style="--x:${at[0]};--y:${at[1]}"></div><div class="lt-pop${at[1] < 30 ? ' is-below' : ''}" style="--x:${at[0]};--y:${at[1]}"><div class="lt-pn">${esc(name)}</div>${line ? `<div class="lt-pl">${esc(line)}</div>` : ''}${act ? `<div class="lt-pa">${act}</div>` : ''}</div>`;
 }
 
 /* When a patch will be ripe, on his own clock: 「21:40」 today, 「明天 07:10」 tomorrow, 「12/18 09:00」 later (Look's `ripe_at`, the rules' walk at
