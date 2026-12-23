@@ -580,7 +580,7 @@
 
 /* ── The phone: the same room, smaller leaves; the hand overlaps itself ── */
 @container scene (max-width: 640px) {
-  .battle { padding: 6px 8px 4px; gap: 4px; --cw: 86px; --ch: 124px; --mw: 80px; --mh: 98px; --plate: 60px; --lift: 0px; }
+  .battle { padding: 6px 8px 4px; gap: 4px; --cw: 86px; --ch: 124px; --mw: 80px; --mh: 140px; --plate: 60px; --lift: 0px; } /* --mh: a hand card's height (80 × 1.75), so table and hand match (Hanli 2026-12-22, on the store shot: 「手牌和桌牌大小不一样」); a short room shrinks it first */
   /* The head on one line (live, 2026-10-16: 认/输, 你的回/合, 问银/月 broke in two at 390px). */
   .btop { gap: 6px; }
   .bquit, .bhelpbtn, .bturn, .bask { flex: none; white-space: nowrap; }
@@ -650,13 +650,16 @@
   /* ── The phone's hand: one row of cards about a field card's size (Hanli 2026-12-17, on a duel: 「手里的牌和桌面上的大小可以一样吗,
      不要差这么多」 — the hand had been a turning wheel since 2026-11-05, its centre card ~45% of the room's width, three times a field
      card). Each card is as wide as the row gives it, never wider than a field card (--mw, 80) and never under 54: 80 px at four cards,
-     67 at five, 55 at six on a 375 room; 78 at five, 64 at six at 430. A name of four characters or more wraps to a second line
+     67 at five, 55 at six on a 375 room; 78 at five, 64 at six at 430. A field card grows to the same 140 tall (--mh). A name of four characters or more wraps to a second line
      there (the picture gives); it is never cut. Past what the row holds at 54 px (seven at 375) the row scrolls sideways — an unusual hand (it
      opens at five and draws one a turn); every card stays whole and readable, none overlaps. The card's words stand on its face
      (Hanli 2026-12-21, on build 78: 「把牌的效果显示在牌面, 点击直接出, 和mac一致」), the picture giving room to them; a tap on it plays
      it, as on the desk. `--small-hand: 1` says this room is a phone's (tools/playbot/lint.mjs reads it). ── */
   /* The hand's floor: its row of cards (54–80 px × 1.75 at least, taller for long words), the lift of a held card, and the dock's foot. The field gives way first. */
-  .battle { --handfloor: 170px; --dock-track: minmax(var(--handfloor), 1fr); --rmax: var(--mh); --rempty: calc(var(--mh) * .62); }
+  .battle { --handfloor: 170px; --dock-track: minmax(var(--handfloor), auto); --rmax: var(--mh); --rempty: var(--mh);
+    /* A tall room's rest is shared between the rows, not heaped above the hand (Hanli 2026-12-22: 「手牌上面的空白有点大」); a rank with
+       nobody on it keeps a card's height while there is room, so the board does not jump when one lands. */
+    align-content: space-between; }
   .brank:not(:has(> .bminion:not(.empty))) > .bminion.empty { max-height: 100%; }
   /* min-width 0: the table keeps the room's width and a long hand scrolls in its row; without it eight cards pushed 结束回合 off the screen. */
   .battle .bdock { min-width: 0; min-height: 0; display: flex; flex-direction: column; align-items: stretch; justify-content: flex-end; gap: 4px; padding-bottom: 4px; }
@@ -939,6 +942,7 @@ body.fighting .focus > .gshell > .gshell-bar { padding-bottom: 4px; background: 
        min-height when one is set (.btop's 26, the beast's plate), so on a short board the head sank to 26 px and its third line
        (「银月借力 · …」) ran onto the beast's name (the gate 2026-11-20 at 375×812). A part's min-height is a floor inside its
        row, never the row's;
+     · what is left over on a phone is shared between the rows (align-content: space-between), never heaped above the hand;
      · what gives, in this order: (1) the ranks, from what they ask (--rmax: --mh on a phone, whatever is left on the desk) down
        to --mmin; (2) the hand, down to its floor — the phone's dock to --handfloor, 170 (its row of cards, 80 × 140 and taller for long words, and the
        lift of a held one), the desk's cards, plates, gaps and dock foot a little smaller on a short screen (below), always, never only

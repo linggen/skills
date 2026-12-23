@@ -42,6 +42,8 @@ test('the phone\'s hand is one row of cards a field card\'s size; the room\'s CS
   assert.doesNotMatch(phone.match(/\.battle \.bdock > \.bhand \{[^}]*\}/)[0], /flex-wrap: wrap/, 'never two rows (11-05)');
   assert.match(phone, /\.battle \.bdock \{ min-width: 0;/, 'the row scrolls inside the room: eight cards pushed 结束回合 off the screen (2026-12-22)');
   assert.match(phone, /\.battle \.bhand > \.bcard \{ flex: 1 1 0; min-width: 54px; max-width: var\(--mw\); height: auto;/, 'as wide as the row gives, 54 to a field card\'s 80');
+  assert.match(phone, /--dock-track: minmax\(var\(--handfloor\), auto\); --rmax: var\(--mh\); --rempty: var\(--mh\);[^}]*align-content: space-between; \}/, 'an empty rank keeps a card\'s height, and the rest is shared: no band above the hand, no jump when a card lands');
+  assert.match(phone, /--mw: 80px; --mh: 140px;/, 'a card on the table grows to the hand\'s 80 × 140 where the room allows (2026-12-22: 「手牌和桌牌大小不一样」)');
   assert.match(phone, /\.battle \.bhand > \.bcard::before \{ content: ''; grid-area: 1 \/ 1; aspect-ratio: 1 \/ 1\.75; \}/, 'at least 1 : 1.75, taller when its words need it');
   assert.doesNotMatch(css.slice(0, css.indexOf('@container scene (max-width: 640px) {')), /--small-hand/, 'never on the desk');
   assert.doesNotMatch(phone, /scale\(var\(--ws/, 'no scale() on a row card: scaled words are how 10 px slipped through before');
