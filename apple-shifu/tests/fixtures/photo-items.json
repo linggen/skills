@@ -1,0 +1,26 @@
+{
+  "_about": "One manifest and the photos both media_pipeline.py photo_items and photo-items.js photoItems must read out of it.",
+  "rows": [
+    {"path": "DCIM/100APPLE/IMG_0001.MOV", "staged": "100APPLE/IMG_0001.MOV", "sha256": "m1", "size": 3, "mtime": 1},
+    {"path": "DCIM/100APPLE/IMG_0001.HEIC", "staged": "100APPLE/IMG_0001.HEIC", "sha256": "p1", "size": 2, "mtime": 1},
+    {"path": "DCIM/100APPLE/IMG_0001.AAE", "staged": "100APPLE/IMG_0001.AAE", "sha256": "r1", "size": 1, "mtime": 1},
+    {"path": "DCIM/101APPLE/IMG_0001.MOV", "staged": "101APPLE/IMG_0001.MOV", "sha256": "v1", "size": 9, "mtime": 1},
+    {"path": "DCIM/100APPLE/IMG_0002.JPG", "staged": "100APPLE/IMG_0002.JPG", "sha256": "j2", "size": 2, "mtime": 1},
+    {"path": "DCIM/100APPLE/IMG_0002.PNG", "staged": "100APPLE/IMG_0002.PNG", "sha256": "n2", "size": 2, "mtime": 1},
+    {"path": "DCIM/100APPLE/IMG_0003.AAE", "staged": "100APPLE/IMG_0003.AAE", "sha256": "r3", "size": 1, "mtime": 1},
+    {"path": "wireless/A/L0/001#movie", "staged": "wireless/aaaaaaaaaaaa-IMG_0009.MOV", "sha256": "wm", "size": 5, "mtime": 1},
+    {"path": "wireless/A/L0/001#original", "staged": "wireless/bbbbbbbbbbbb-IMG_0009-original.HEIC", "sha256": "wo", "size": 4, "mtime": 1},
+    {"path": "wireless/A/L0/001", "staged": "wireless/cccccccccccc-IMG_0009.JPG", "sha256": "wc", "size": 3, "mtime": 1},
+    {"path": "wireless/B/L0/001", "staged": "wireless/dddddddddddd-IMG_0009.JPG", "sha256": "other", "size": 7, "mtime": 1},
+    {"path": "wireless/C/L0/001#movie", "staged": "wireless/eeeeeeeeeeee-IMG_0010.MOV", "sha256": "late", "size": 6, "mtime": 1}
+  ],
+  "photos": [
+    ["DCIM/100APPLE/IMG_0001.HEIC", 6, ["m1", "r1"]],
+    ["DCIM/100APPLE/IMG_0002.JPG", 2, []],
+    ["DCIM/100APPLE/IMG_0002.PNG", 2, []],
+    ["DCIM/101APPLE/IMG_0001.MOV", 9, []],
+    ["wireless/A/L0/001", 12, ["wm", "wo"]],
+    ["wireless/B/L0/001", 7, []],
+    ["wireless/C/L0/001#movie", 6, []]
+  ]
+}

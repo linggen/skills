@@ -32,6 +32,8 @@ for f in "$SRC"/*; do
   key="${b%%-*}"
   # Anything not named after its hash isn't ours to thumbnail.
   [ "${#key}" -eq 12 ] || continue
+  # An edit's recipe is part of a photo, never a picture.
+  case "$b" in *.AAE|*.aae) continue ;; esac
   [ -s "$OUT/$key.jpg" ] && continue
   # A format neither tool can read is remembered, so a loop can finish.
   [ -f "$OUT/$key.fail" ] && continue

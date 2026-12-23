@@ -14,6 +14,7 @@ import {
 } from './shifu-io.js';
 
 import { DATA_SHELL } from './data-root.js';
+import { VIDEO_RE, archiveItems, isArchived, localIdOf, photoItems } from './photo-items.js';
 
 const MEDIA_SH = '$HOME/.linggen/skills/apple-shifu/scripts/media/media.sh';
 const THUMBS_SH = '$HOME/.linggen/skills/apple-shifu/scripts/media/thumbs.sh';
@@ -64,7 +65,7 @@ function useFlags(f) {
   };
   return flags;
 }
-let roll = [];             // EVERY camera-roll item (manifest, Live-MOVs folded)
+let roll = [];             // EVERY camera-roll item (manifest, one item per photo)
 let archiveRows = [];         // archive.jsonl rows — every hash-verified backup copy
 let archiveShas = new Set();  // content hashes with a verified archive copy
 let allExpanded = new Set();  // month keys shown in full in the All view
@@ -261,15 +262,15 @@ function macVerbMeta() {
     before the Media tab has ever been opened. */
 async function refreshBackupBadge() {
   if (roll.length) {          // tab is open — reuse what it already loaded
-    const pending = roll.filter((it) => !archiveShas.has(it.sha256));
+    const pending = roll.filter((it) => !isArchived(it, archiveShas));
     setBackupBadge({ count: pending.length, bytes: pending.reduce((s, it) => s + it.size, 0) });
     return;
   }
   const [rows, archive] = await Promise.all([loadJsonl('manifest.jsonl'), loadJsonl('archive.jsonl')]);
   const shas = new Set(archive.map((r) => r.sha256));
-  const folded = foldLiveMovs(rows);
+  const folded = photoItems(rows);
   if (!folded.length) { setBackupBadge(null); return; }
-  const pending = folded.filter((r) => !shas.has(r.sha256));
+  const pending = folded.filter((r) => !isArchived(r, shas));
   setBackupBadge({ count: pending.length, bytes: pending.reduce((s, r) => s + r.size, 0) });
 }
 
@@ -758,7 +759,7 @@ function blurEligible(it) {
 
 function itemsFor(key) {
   if (key === 'all') return roll;
-  if (key === 'not_backed') return roll.filter((it) => !archiveShas.has(it.sha256));
+  if (key === 'not_backed') return roll.filter((it) => !isArchived(it, archiveShas));
   if (key === 'queued') return roll.filter(isQueued);
   if (key === 'on_mac') {
     // one bucket for "a copy exists on this Mac": organic ~/Pictures matches
@@ -766,7 +767,7 @@ function itemsFor(key) {
     const flagged = flags.items.filter((it) =>
       it.flags.includes('on_mac') || it.flags.includes('probably_on_mac'));
     const seen = new Set(flagged.map((it) => it.id));
-    return flagged.concat(roll.filter((it) => archiveShas.has(it.sha256) && !seen.has(it.id)));
+    return flagged.concat(roll.filter((it) => isArchived(it, archiveShas) && !seen.has(it.id)));
   }
   return flags.items.filter((it) =>
     key === 'blurry'
@@ -801,7 +802,7 @@ function backupTargets() {
   const pool = selected.size
     ? [...selected].map((id) => byId.get(id)).filter(Boolean)
     : roll;
-  return pool.filter((it) => !archiveShas.has(it.sha256));
+  return pool.filter((it) => !isArchived(it, archiveShas));
 }
 
 function isKeep(id) {
@@ -853,13 +854,14 @@ async function loadPairedDevices() {
 function wirelessSummary() {
   const synced = roll.filter((it) => (it.phone_path || '').startsWith('wireless/'));
   if (!synced.length) return '';
-  const backed = synced.filter((it) => archiveShas.has(it.sha256)).length;
+  const backed = synced.filter((it) => isArchived(it, archiveShas)).length;
   return `<span class="abar-synced">${synced.length.toLocaleString()} synced ·
     ${backed.toLocaleString()} backed up</span>`;
 }
 
 function isQueued(it) {
-  return !!it?.phone_path?.startsWith('wireless/') && pendingDeletes.has(it.phone_path.slice(9));
+  const id = localIdOf(it);
+  return id !== null && pendingDeletes.has(id);
 }
 
 /** Add to (or cancel from) the phone-delete queue; mirrors locally on success.
@@ -884,46 +886,28 @@ async function setQueued(localIds, cancel = false) {
     "queued" never stands alone for something that will not happen yet. */
 const blockedNote = (n) => (n ? ` · ${n.toLocaleString()} waiting on a backup first` : '');
 
-const IMAGE_RE = /\.(heic|heif|jpg|jpeg|png|gif|tiff|webp|dng)$/i;
-
 /** Item id = sha256(phone path)[:12] — must match cmd_scan's derivation. */
 async function pathId(p) {
   const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(p));
   return [...new Uint8Array(d).slice(0, 6)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
-/** Manifest rows with each Live-Photo MOV folded into its still (same rule as
-    the scan): one row per visible item, carrying the pair's combined size.
-    Both the roll view and the header's unarchived count derive from this, so
-    the two numbers cannot drift apart. */
-function foldLiveMovs(manifestRows) {
-  const rows = manifestRows.filter((r) => r.staged && (IMAGE_RE.test(r.staged) || VIDEO_RE.test(r.staged)));
-  const stem = (p) => p.slice(0, p.lastIndexOf('.')).toLowerCase();
-  const stills = new Set(rows.filter((r) => IMAGE_RE.test(r.staged)).map((r) => stem(r.staged)));
-  const isMovHalf = (r) => /\.mov$/i.test(r.staged) && stills.has(stem(r.staged));
-  const movByStem = new Map();
-  for (const r of rows) if (isMovHalf(r)) movByStem.set(stem(r.staged), r);
-  return rows.filter((r) => !isMovHalf(r)).map((r) => {
-    const mov = IMAGE_RE.test(r.staged) ? movByStem.get(stem(r.staged)) : null;
-    return mov ? { ...r, size: r.size + mov.size, live_mov: mov.path } : r;
-  });
-}
-
 /** Build the All view from manifest.jsonl. Flagged items keep their richer
     flags.json record; the rest get a synthesized flag-shaped item. */
 async function loadRoll() {
   if (!crypto.subtle) { roll = []; return; }  // non-secure context — All view unavailable
-  const rows = foldLiveMovs(await loadJsonl('manifest.jsonl'));
+  const rows = photoItems(await loadJsonl('manifest.jsonl'));
   const flagsById = new Map((flags?.items || []).map((it) => [it.id, it]));
   const items = await Promise.all(rows.map(async (r) => {
     const id = await pathId(r.path);
     const known = flagsById.get(id);
-    if (known) return known;
+    // what it is made of is the manifest's word, never an earlier scan's
+    if (known) return Object.assign(known, { sha256: r.sha256, size: r.size, parts: r.parts });
     return {
       id, phone_path: r.path, staged: r.staged, sha256: r.sha256,
       size: r.size, mtime: r.mtime,
       kind: VIDEO_RE.test(r.staged) ? 'video' : 'image', flags: [],
-      thumb: `${r.sha256.slice(0, 12)}.jpg`, ...(r.live_mov ? { live_mov: r.live_mov } : {}),
+      thumb: `${r.sha256.slice(0, 12)}.jpg`, parts: r.parts,
     };
   }));
   items.sort((a, b) => (b.mtime || 0) - (a.mtime || 0));
@@ -1092,7 +1076,6 @@ function macThumbHtml(r, checked) {
 /** Archive folders with Live-Photo MOV halves folded into their stills —
     same rule as the phone views: one tile per photo, sidecar size included. */
 function archiveFolders() {
-  const stemOf = (p) => { const n = p.split('/').pop(); return n.slice(0, n.lastIndexOf('.')).toLowerCase(); };
   const dirs = new Map();
   for (const r of archiveRows) {
     // This pane counts THIS MAC. Rows on an external disk are the other
@@ -1103,25 +1086,7 @@ function archiveFolders() {
     if (!dirs.has(dir)) dirs.set(dir, []);
     dirs.get(dir).push(r);
   }
-  const folded = new Map();
-  for (const [dir, rows] of dirs) {
-    const stillByStem = new Map();
-    const out = [];
-    for (const r of rows) {
-      if (!IMAGE_RE.test(r.dest)) continue;
-      const c = { ...r };
-      if (!stillByStem.has(stemOf(r.dest))) stillByStem.set(stemOf(r.dest), c);
-      out.push(c);
-    }
-    for (const r of rows) {
-      if (IMAGE_RE.test(r.dest)) continue;
-      const still = /\.mov$/i.test(r.dest) ? stillByStem.get(stemOf(r.dest)) : null;
-      if (still) still.size = (still.size || 0) + (r.size || 0);  // Live-Photo sidecar
-      else out.push({ ...r });
-    }
-    folded.set(dir, out);
-  }
-  return folded;
+  return new Map([...dirs].map(([dir, rows]) => [dir, archiveItems(rows)]));
 }
 
 /** Archive-copy tile: browse-only (the archive is the recovery guarantee —
@@ -1134,14 +1099,12 @@ function archThumbHtml(r) {
     <span class="score">${fmtGb(r.size || 0)}</span></div>`;
 }
 
-const VIDEO_RE = /\.(mov|mp4|m4v|avi|3gp)$/i;
-
 function renderMacReview() {
   const chips = MAC_CATS.map((c) => {
     const items = macItemsFor(c.key);
     let count = items.length;
     let size = items.reduce((s, r) => s + (r.size || 0), 0);
-    if (c.key === 'all') {  // the archive lives on this Mac too (Live-MOVs folded)
+    if (c.key === 'all') {  // the archive lives on this Mac too (one item per photo)
       for (const rows of archiveFolders().values()) {
         count += rows.length;
         size += rows.reduce((s, r) => s + (r.size || 0), 0);
@@ -1311,7 +1274,10 @@ async function trashPaths(rawPaths) {
   // "backed up" never outlives the file).
   const byPath = new Map(macIndex.map((r) => [r.path, r]));
   const archived = new Map(archiveRows.map((r) => [r.dest, r]));
-  const paths = rawPaths.filter((p) => byPath.has(p) || archived.has(p));
+  // A backed-up photo goes whole: its movie and original never stay behind alone.
+  const whole = new Map([...archiveFolders().values()].flat().map((it) => [it.dests[0], it.dests]));
+  const paths = [...new Set(rawPaths.flatMap((p) => whole.get(p) || [p]))]
+    .filter((p) => byPath.has(p) || archived.has(p));
   if (!paths.length) return false;
   const fromArchive = paths.filter((p) => !byPath.has(p) && archived.has(p));
   const bytes = paths.reduce(
@@ -1484,7 +1450,7 @@ function thumbHtml(it, checked) {
     : it.luma != null && activeCat === 'dark' ? `luma ${Math.round(it.luma)}`
     : '';
   const kept = activeCat === 'dupe' && !checked;
-  const archived = archiveShas.has(it.sha256);
+  const archived = isArchived(it, archiveShas);
   const probably = activeCat === 'on_mac' && !it.flags.includes('on_mac') && !archived;
   const queued = isQueued(it);
   // Same vocabulary as the phone: backed up = an archive copy exists;
@@ -1797,7 +1763,7 @@ function confirmRemoveDialog(ids) {
   const byId = allById();
   const bytes = [...ids].reduce((s, id) => s + (byId.get(id)?.size || 0), 0);
   const n = ids.size.toLocaleString();
-  const arch = [...ids].filter((id) => archiveShas.has(byId.get(id)?.sha256)).length;
+  const arch = [...ids].filter((id) => byId.has(id) && isArchived(byId.get(id), archiveShas)).length;
   const rest = ids.size - arch;
   const recovery = arch && !rest
     ? 'All of these have verified backup copies on this Mac — recoverable from the archive anytime.'
@@ -1969,7 +1935,7 @@ async function openLightbox(id) {
     delBtn.title = 'Cancel the pending iPhone deletion';
     delBtn.onclick = async () => {
       try {
-        await setQueued([it.phone_path.slice(9)], true);
+        await setQueued([localIdOf(it)], true);
         renderReview();
         openLightbox(it.id);
       } catch { /* daemon unreachable — leave queued */ }
@@ -2044,7 +2010,7 @@ async function deleteInLightbox(id) {
   const it = allById().get(id);
   if (it?.phone_path?.startsWith('wireless/')) {
     try {
-      const blocked = await setQueued([it.phone_path.slice(9)]);
+      const blocked = await setQueued([localIdOf(it)]);
       renderReview();
       openLightbox(id);
       if (blocked) {
@@ -2101,7 +2067,7 @@ async function removeInline(ids) {
   const rest = new Set();
   for (const id of ids) {
     const it = byId.get(id);
-    if (it?.phone_path?.startsWith('wireless/')) wireless.push(it.phone_path.slice(9));
+    if (it?.phone_path?.startsWith('wireless/')) wireless.push(localIdOf(it));
     else rest.add(id);
   }
   if (wireless.length) {
@@ -2183,7 +2149,7 @@ async function backupInline(targets, dest) {
       activeCat = 'on_mac';
       // select only verified copies (archive or byte-identical) — never "probably"
       for (const it of itemsFor('on_mac')) {
-        if (archiveShas.has(it.sha256) || it.flags.includes('on_mac')) selected.add(it.id);
+        if (isArchived(it, archiveShas) || it.flags.includes('on_mac')) selected.add(it.id);
       }
       if (screen !== 'review') return;
       renderReview();

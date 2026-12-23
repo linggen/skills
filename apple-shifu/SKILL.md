@@ -556,7 +556,8 @@ backups are separate: long-term archive copies on the Mac or an external
 volume, re-hash verified, never expired; exact hash match
 is the bar for "already backed up" (visual matches are only "probably");
 iCloud Photos ON blocks USB deletion — the pane shows a guided on-device
-fallback; Live Photos (HEIC+MOV) count as one item.
+fallback; a photo is one item whatever it is made of (a Live Photo's movie, the
+original under an edit), and it is backed up only when every file of it is.
 
 ### When user asks a follow-up
 

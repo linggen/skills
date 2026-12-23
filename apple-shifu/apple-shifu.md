@@ -482,6 +482,14 @@ removals take a batch's `archive.jsonl` and `mac-index.jsonl` rows out before
 its files move, and put back the rows of any that stayed. A run stopped half
 way can only claim too few backups (`tests/test_media_trash.py`).
 
+**A photo is one item, and backed up is every file of it.** A Live Photo's
+movie, the original under an edit and a burst's other shots are its parts:
+`photo_items` in the pipeline and `photo-items.js` on the page read them out of
+the manifest, held to one answer by `tests/fixtures/photo-items.json`. Back up
+copies and records every part, the names together (`IMG_1.HEIC`, `IMG_1.MOV`),
+and never writes over a file; moving an archive copy to the Trash takes all its
+files, so the photo is honestly not backed up again.
+
 **Under 📱 the tab is honest about being empty**: every verb is blocked with
 the reason, and the panel says phone files need the Files section in Linggen
 Mobile, which isn't built — plus the standing fact that most iPhone documents

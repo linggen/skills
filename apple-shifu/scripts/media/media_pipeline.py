@@ -473,20 +473,61 @@ def is_screenshot(path, has_dhash):
     return path.suffix.lower() == '.png' and has_dhash
 
 
-def live_photo_pairs(rows):
-    """Map MOV path -> HEIC/JPG row when both share a stem (Live Photos = one item)."""
-    stems = {}
+def is_media(name):
+    return Path(name).suffix.lower() in IMAGE_EXTS | VIDEO_EXTS
+
+
+def photo_items(rows):
+    """The manifest as photos: [(main row, [the rows of its other parts])]. One photo
+    is one item, whatever it is made of. Over Wi-Fi the phone names each part
+    (`wireless/<id>#movie`); over the cable a Live Photo's MOV and an edit's .AAE
+    share the picture's folder and stem. The page's twin: scripts/photo-items.js;
+    tests/fixtures/photo-items.json holds the two to one answer."""
+    rows = list({r['path']: r for r in rows if r.get('staged')}.values())  # a later row replaces an earlier
+    rank = lambda r: ('#' in r['path'], r_ext(r) not in IMAGE_EXTS, r_ext(r) not in VIDEO_EXTS)
+    groups = {}
     for r in rows:
-        p = Path(r['staged'])
-        stems.setdefault((str(p.parent), p.stem.lower()), []).append(r)
-    mov_to_still = {}
-    for group in stems.values():
-        stills = [r for r in group if Path(r['staged']).suffix.lower() in IMAGE_EXTS]
-        movs = [r for r in group if Path(r['staged']).suffix.lower() == '.mov']
-        if stills and movs:
-            for m in movs:
-                mov_to_still[m['staged']] = stills[0]['staged']
-    return mov_to_still
+        if r['path'].startswith('wireless/'):
+            key = r['path'].split('#')[0]
+        elif r_ext(r) in VIDEO_EXTS | {'.aae'} | IMAGE_EXTS:
+            key = str(Path(r['path']).with_suffix('')).lower()
+        else:
+            key = r['path']
+        groups.setdefault(key, []).append(r)
+    out = []
+    for group in groups.values():
+        main = min(group, key=rank)
+        rest = [r for r in group if r is not main]
+        if not main['path'].startswith('wireless/'):
+            # only a MOV or a recipe is part of a cable picture; two pictures of one stem are two items
+            alone = [r for r in rest if r_ext(r) not in {'.mov', '.aae'}]
+            out += [(r, []) for r in alone]
+            rest = [r for r in rest if r not in alone]
+        out.append((main, rest))
+    return out
+
+
+def r_ext(row):
+    return Path(row['staged']).suffix.lower()
+
+
+def part_of(row):
+    return {k: row[k] for k in ('path', 'staged', 'sha256', 'size')}
+
+
+def photo_of(f):
+    """Which photo a file from the phone belongs to and as what, for its archive
+    row; a cable file says neither. As the engine writes it: media.rs `ensure_archived`."""
+    wire = f.get('phone_path') or f['path']
+    if not wire.startswith('wireless/'):
+        return {}
+    photo, _, role = wire[len('wireless/'):].partition('#')
+    return {'photo': photo, 'role': role or 'current'}
+
+
+def files_of(item):
+    """Every file of an item, the picture first."""
+    return [item, *item.get('parts', [])]
 
 
 def cmd_scan(_args):
@@ -502,26 +543,24 @@ def cmd_scan(_args):
         if 'dhash' in r:
             mac_dhashes.append((r['dhash'], r['path']))
     THUMBS_DIR.mkdir(parents=True, exist_ok=True)
-    mov_pairs = live_photo_pairs(rows)
+    photos = [(r, parts) for r, parts in photo_items(rows) if is_media(r['staged'])]
 
-    items, by_sha, dhash_list, deferred_movs = {}, {}, [], []
-    total = len(rows)
+    items, by_sha, dhash_list = [], {}, []
+    total = len(photos)
     progress(op, 'analyzing', 0, total)
-    for i, r in enumerate(rows):
+    for i, (r, parts) in enumerate(photos):
         staged = STAGING_DIR / r['staged']
         ext = staged.suffix.lower()
-        if ext not in IMAGE_EXTS | VIDEO_EXTS:  # .AAE recipes etc. — staged, never reviewed
-            continue
-        if r['staged'] in mov_pairs:  # MOV half of a Live Photo — folded below
-            deferred_movs.append(r)
-            continue
         # id is per-FILE (path-derived): byte-identical copies must stay
         # distinct so dupe groups can keep one and remove the others
         iid = hashlib.sha256(r['path'].encode()).hexdigest()[:12]
         thumb_key = r['sha256'][:12]  # thumbs dedupe by content
         item = {'id': iid, 'phone_path': r['path'], 'staged': r['staged'],
-                'size': r['size'], 'mtime': r['mtime'], 'sha256': r['sha256'],
+                'size': r['size'] + sum(p['size'] for p in parts), 'mtime': r['mtime'], 'sha256': r['sha256'],
                 'kind': 'video' if ext in VIDEO_EXTS else 'image', 'flags': []}
+        if parts:
+            item['parts'] = [part_of(p) for p in parts]
+        shas = [r['sha256'], *(p['sha256'] for p in parts if is_media(p['staged']))]
         if ext in IMAGE_EXTS:
             res = analyze_image(staged, Image, np)
             if res:
@@ -543,23 +582,16 @@ def cmd_scan(_args):
             thumb_path = THUMBS_DIR / f'{thumb_key}.jpg'
             if thumb_path.exists() or make_video_poster(staged, thumb_path):
                 item['thumb'] = f'{thumb_key}.jpg'
-        by_sha.setdefault(r['sha256'], []).append(iid)
-        if r['sha256'] in mac_by_sha:
+        by_sha.setdefault(tuple(sorted(shas)), []).append(iid)  # a copy is equal in every part
+        if all(sha in mac_by_sha for sha in shas):
             item['flags'].append('on_mac')
             item['mac_path'] = mac_by_sha[r['sha256']]
-        items[item['staged']] = item
+        items.append(item)
         if i % 25 == 0:
             progress(op, 'analyzing', i, total)
 
-    # fold Live-Photo MOVs into their stills (second pass — manifest order can
-    # put the MOV before its still, so this can't happen inline above)
-    for r in deferred_movs:
-        still = items[mov_pairs[r['staged']]]
-        still['live_mov'] = r['path']
-        still['size'] += r['size']
-
     progress(op, 'grouping', total, total)
-    id_map = {it['id']: it for it in items.values()}
+    id_map = {it['id']: it for it in items}
     # exact-dupe groups
     groups = []
     for sha, ids in by_sha.items():
@@ -587,9 +619,9 @@ def cmd_scan(_args):
     for _, iid in candidates:
         near.setdefault(find(iid), []).append(iid)
     groups += [{'kind': 'near', 'ids': ids} for ids in near.values() if len(ids) > 1]
-    # pick keep-best per group: resolution, then sharpness
+    # pick keep-best per group: the one made of most, then resolution, then sharpness
     for g in groups:
-        best = max(g['ids'], key=lambda i: (id_map[i].get('mp', 0), id_map[i].get('blur', 0)))
+        best = max(g['ids'], key=lambda i: (len(id_map[i].get('parts', [])), id_map[i].get('mp', 0), id_map[i].get('blur', 0)))
         g['keep'] = best
         for iid in g['ids']:
             if iid != best and 'dupe' not in id_map[iid]['flags']:
@@ -628,45 +660,75 @@ def cmd_scan(_args):
 # ── backup (copy + verify) ────────────────────────────────────────────────
 
 def build_id_map(manifest_rows=None):
-    """id -> item for EVERY staged media file: the scan's flag records plus
+    """id -> item for EVERY staged photo: the scan's flag records plus
     synthesized rows for whatever the flags don't carry. The UI sends ids for
     unflagged files too (the All view, the backup work-list), so both the
-    backup and remove legs resolve against this — same path-derived id as
-    cmd_scan, same Live-Photo MOV fold."""
+    backup and remove legs resolve against this. What an item is made of comes
+    from the manifest (photo_items), never from an earlier scan."""
     flags = json.loads(FLAGS.read_text()) if FLAGS.exists() else {'items': []}
     id_map = {it['id']: it for it in flags['items']}
     rows = load_jsonl(MANIFEST) if manifest_rows is None else manifest_rows
-    man_rows = [r for r in rows
-                if r.get('staged') and Path(r['staged']).suffix.lower() in IMAGE_EXTS | VIDEO_EXTS]
-    mov_pairs = live_photo_pairs(man_rows)
-    by_staged = {r['staged']: r for r in man_rows}
-    mov_of_still = {}
-    for mov_s, still_s in mov_pairs.items():
-        mov_of_still.setdefault(still_s, by_staged[mov_s])
-    for r in man_rows:
-        if r['staged'] in mov_pairs:
-            continue  # MOV half of a Live Photo — folded into its still
-        iid = hashlib.sha256(r['path'].encode()).hexdigest()[:12]
-        if iid in id_map:
+    for r, parts in photo_items(rows):
+        if not is_media(r['staged']):
             continue
-        it = {'id': iid, 'phone_path': r['path'], 'staged': r['staged'],
-              'size': r['size'], 'mtime': r.get('mtime') or 0, 'sha256': r['sha256'],
-              'thumb': f"{r['sha256'][:12]}.jpg"}
-        mov = mov_of_still.get(r['staged'])
-        if mov:
-            it['live_mov'] = mov['path']
-            it['size'] += mov['size']
-        id_map[iid] = it
+        iid = hashlib.sha256(r['path'].encode()).hexdigest()[:12]
+        known = id_map.get(iid) or {'mtime': r.get('mtime') or 0, 'thumb': f"{r['sha256'][:12]}.jpg"}
+        id_map[iid] = {**known, 'id': iid, 'phone_path': r['path'], 'staged': r['staged'], 'sha256': r['sha256'],
+                       'size': r['size'] + sum(p['size'] for p in parts), 'parts': [part_of(p) for p in parts]}
     return id_map
 
 
 def load_selection(path):
-    ids = set(json.loads(Path(path).read_text())['ids'])
+    ids = list(dict.fromkeys(json.loads(Path(path).read_text())['ids']))  # once each, in the order chosen
     id_map = build_id_map()
-    missing = ids - set(id_map)
+    missing = set(ids) - set(id_map)
     if missing:
         raise ValueError(f'{len(missing)} selected ids are not staged on this Mac')
     return [id_map[i] for i in ids]
+
+
+def archive_name(staged):
+    """The name a staged file is archived under. One that came over Wi-Fi is staged as
+    `<sha12>-<name>`, the name the engine gave it (server/api/media.rs `finalize_ingest`)."""
+    name = Path(staged).name
+    return re.sub(r'^[0-9a-f]{12}-', '', name) if staged.startswith('wireless/') else name
+
+
+def backup_places(files, have, folder, root):
+    """Where each file of one photo goes: beside a part of it already under `root`,
+    under that file's stem; else in `folder` under its own name. All take one free
+    number together (`IMG_1-1.HEIC`, `IMG_1-1.MOV`); no file is ever written over.
+    The engine's twin: server/api/media.rs `destinations`."""
+    names = [archive_name(f['staged']) for f in files]
+    stem = Path(names[0]).stem
+    tails = [n[len(stem):] if n.startswith(stem) else f'-{n}' for n in names]
+    for f, tail in zip(files, tails):
+        there = have.get(f['sha256'])
+        if there and Path(there).parent.is_dir() and root in Path(there).parents:
+            folder, name = Path(there).parent, Path(there).name
+            stem = name[:-len(tail)] if name.endswith(tail) else Path(there).stem
+            break
+    todo = [(f, tail) for f, tail in zip(files, tails) if f['sha256'] not in have]
+    n = 0
+    while True:
+        numbered = f'{stem}-{n}' if n else stem
+        places = [(f, folder / f'{numbered}{tail}') for f, tail in todo]
+        if all(not p.exists() or sha256_file(p) == f['sha256'] for f, p in places):
+            return places
+        n += 1
+
+
+def copy_verified(f, dest):
+    try:
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        if not dest.exists():
+            shutil.copy2(STAGING_DIR / f['staged'], dest)
+        if sha256_file(dest) == f['sha256']:
+            return True
+        dest.unlink()  # ours, and not the photo: a broken copy must not stand in the archive
+    except Exception:
+        pass
+    return False
 
 
 def cmd_backup(args):
@@ -693,35 +755,31 @@ def cmd_backup(args):
     progress(op, 'copying', 0, len(items))
     verified, failed = [], []
     now = datetime.now().isoformat(timespec='seconds')
+    have = _backed_up()
     with open(DATA_DIR / 'archive.jsonl', 'a') as ledger:
         for i, it in enumerate(items):
-            src = STAGING_DIR / it['staged']
             d = datetime.fromtimestamp(it['mtime'] or 0)
-            dest = dest_root / f'{d.year:04d}' / f'{d.month:02d}' / Path(it['staged']).name
-            dest.parent.mkdir(parents=True, exist_ok=True)
-            try:
-                shutil.copy2(src, dest)
-                ok = sha256_file(dest) == it['sha256']
-            except Exception:
-                ok = False
-            (verified if ok else failed).append(it.get('id', it['sha256']))  # manifest rows have no id
-            if ok:
-                # archive ledger: powers the "Backed up" review filter — every
-                # row is a hash-verified copy, so its content is safe to remove
-                ledger.write(json.dumps({'sha256': it['sha256'], 'dest': str(dest),
-                                         'size': it['size'], 'at': now}) + '\n')
-            if 'live_mov' in it and ok:  # copy the MOV half of a Live Photo alongside
-                mov_rel = it['live_mov'].lstrip('/')
-                mov_src = STAGING_DIR / mov_rel
-                if mov_src.exists():
-                    shutil.copy2(mov_src, dest.parent / mov_src.name)
+            ok = True
+            for f, dest in backup_places(files_of(it), have, dest_root / f'{d.year:04d}' / f'{d.month:02d}', root):
+                if f['sha256'] in have:  # the same bytes twice in one photo
+                    continue
+                if not copy_verified(f, dest):
+                    ok = False
+                    continue
+                # archive ledger: one row per file, every row a hash-verified copy.
+                # Backed up is all of a photo's files, never one row.
+                size = (STAGING_DIR / f['staged']).stat().st_size
+                ledger.write(json.dumps({'sha256': f['sha256'], 'dest': str(dest), 'size': size, 'at': now,
+                                         **photo_of(f)}) + '\n')
+                have[f['sha256']] = str(dest)
+            (verified if ok else failed).append(it['id'])
             if i % 10 == 0:
                 progress(op, 'copying', i, len(items))
     write_json(DATA_DIR / 'verified.json',
                {'ids': verified, 'failed': failed, 'dest': str(dest_root),
                 'at': datetime.now().isoformat(timespec='seconds')})
     log_backup('phone_mac', dest_root, len(verified),
-               sum(it['size'] for it in items if it.get('id', it['sha256']) in set(verified)),
+               sum(it['size'] for it in items if it['id'] in set(verified)),
                'done' if not failed else 'failed',
                '' if not failed else f'{len(failed)} items failed to verify')
     progress(op, 'done', len(items), len(items), status='done',
@@ -756,42 +814,32 @@ async def _remove_async(args):
         afc = afc_service(ld)
     except Exception as e:
         fail(op, 'connect', f'No device: {e}')
-    # .AAE edit-recipe sidecars share the asset's dir+stem; iOS leaves them
-    # orphaned on the phone when the asset is deleted — remove them with it
-    aae_by_stem = {}
-    for p in manifest:
-        parent, _, name = p.rpartition('/')
-        stem, dot, ext = name.rpartition('.')
-        if dot and ext.lower() == 'aae':
-            aae_by_stem[(parent, stem.lower())] = p
     progress(op, 'removing', 0, len(items))
-    removed, errors, removed_sidecars = [], [], []
+    removed, errors, sidecars = [], [], 0
     for i, it in enumerate(items):
-        paths = [it['phone_path']] + ([it['live_mov']] if 'live_mov' in it else [])
+        paths = [f.get('phone_path') or f['path'] for f in files_of(it)]
+        recipes = [p for p in paths if p.lower().endswith('.aae')]
         try:
             for p in paths:
-                await afc.rm(p)
+                if p not in recipes:
+                    await afc.rm(p)
             removed.append(it['id'])
         except Exception as e:
             errors.append({'id': it['id'], 'error': str(e)})
             continue
-        parent, _, name = it['phone_path'].rpartition('/')
-        sidecar = aae_by_stem.pop((parent, name.rpartition('.')[0].lower()), None)
-        if sidecar:  # best-effort: an orphan recipe must never fail the item
+        # iOS leaves an edit's recipe orphaned when the photo is deleted; best-effort:
+        # an orphan recipe must never fail the item
+        for p in recipes:
             try:
-                await afc.rm(sidecar)
+                await afc.rm(p)
             except Exception:
                 pass
-            removed_sidecars.append(sidecar)
+            sidecars += 1
         if i % 10 == 0:
             progress(op, 'removing', i, len(items))
     # permanent removal history — powers the "Removed" tab. Recovery target:
     # trash rows expire after TRASH_TTL_DAYS; archive (backup) rows never do.
-    try:
-        dest_root = Path(json.loads((DATA_DIR / 'verified.json').read_text()).get('dest', ''))
-    except Exception:
-        dest_root = Path('')
-    # items with a hash-verified archive copy skip the trash: keeping a second
+    # items archived whole skip the trash: keeping a second
     # 30-day copy of already-backed-up content would double the disk cost —
     # their Removed row links straight to the archive copy instead
     archived = _backed_up()
@@ -803,34 +851,24 @@ async def _remove_async(args):
             row = {'at': now.isoformat(timespec='seconds'), 'name': Path(it['staged']).name,
                    'phone_path': it['phone_path'], 'size': it['size'],
                    'sha256': it['sha256'], 'thumb': it.get('thumb', '')}
-            if trash_mode and it['sha256'] in archived:
+            if all(f['sha256'] in archived for f in files_of(it)):
                 row['backup'] = archived[it['sha256']]
-            elif trash_mode:
-                row['trash'] = str(_move_to_trash(it))
-                row['expires'] = expires
             else:
-                d = datetime.fromtimestamp(it['mtime'] or 0)
-                row['backup'] = str(dest_root / f'{d.year:04d}' / f'{d.month:02d}'
-                                    / Path(it['staged']).name)
+                row['trash'], *row['trash_parts'] = _move_to_trash(it)
+                row['expires'] = expires
             rf.write(json.dumps(row) + '\n')
     freed_gb = round(sum(id_map[i]['size'] for i in removed) / 1e9, 1)
     icloud_suspected = len(errors) > 0 and len(removed) == 0
     result = {'removed': len(removed), 'errors': len(errors), 'freed_gb': freed_gb,
               'icloud_suspected': icloud_suspected,
-              'sidecars': len(removed_sidecars),
+              'sidecars': sidecars,
               'error_samples': [e['error'] for e in errors[:3]]}
     # drop removed files from staging + manifest so re-runs stay truthful
     for iid in removed:
         it = id_map[iid]
-        manifest.pop(it['phone_path'], None)
-        (STAGING_DIR / it['staged']).unlink(missing_ok=True)
-        if 'live_mov' in it:  # the MOV half was rm'd from the phone too
-            manifest.pop(it['live_mov'], None)
-            (STAGING_DIR / it['live_mov'].lstrip('/')).unlink(missing_ok=True)
-    for p in removed_sidecars:
-        r = manifest.pop(p, None)
-        if r and r.get('staged'):
-            (STAGING_DIR / r['staged']).unlink(missing_ok=True)
+        for f in files_of(it):
+            manifest.pop(f.get('phone_path') or f['path'], None)
+            (STAGING_DIR / f['staged']).unlink(missing_ok=True)
     MANIFEST.write_text(''.join(json.dumps(r) + '\n' for r in manifest.values()))
     _prune_flags(set(removed))
     write_json(DATA_DIR / 'remove-result.json', result)
@@ -879,21 +917,16 @@ def _backed_up():
 
 
 def _move_to_trash(it):
-    """Move an item's staged copy (and Live-Photo MOV half) into the restore
-    area, mirroring the staging layout. Returns the main file's trash path."""
-    dest = TRASH_DIR / it['staged']
-    dest.parent.mkdir(parents=True, exist_ok=True)
-    src = STAGING_DIR / it['staged']
-    if src.exists():
-        shutil.move(str(src), str(dest))
-    if 'live_mov' in it:
-        mov_rel = it['live_mov'].lstrip('/')
-        mov_src = STAGING_DIR / mov_rel
-        if mov_src.exists():
-            mov_dest = TRASH_DIR / mov_rel
-            mov_dest.parent.mkdir(parents=True, exist_ok=True)
-            shutil.move(str(mov_src), str(mov_dest))
-    return dest
+    """Move an item's staged files into the restore area, mirroring the staging
+    layout. Returns their places there, the picture's first."""
+    places = []
+    for f in files_of(it):
+        src, dest = STAGING_DIR / f['staged'], TRASH_DIR / f['staged']
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        if src.exists():
+            shutil.move(str(src), str(dest))
+        places.append(str(dest))
+    return places
 
 
 # ── purge / restore (the restore-area lifecycle) ──────────────────────────
@@ -902,6 +935,14 @@ def _rewrite_removals(rows):
     tmp = DATA_DIR / 'removals.jsonl.tmp'
     tmp.write_text(''.join(json.dumps(r) + '\n' for r in rows))
     os.replace(tmp, DATA_DIR / 'removals.jsonl')
+
+
+def _trash_parts(row):
+    """The other files of a removed photo. Rows from before `trash_parts` had only
+    a Live Photo's MOV, named after the picture."""
+    p = Path(row['trash'])
+    mov = p.with_suffix('.MOV')
+    return [Path(x) for x in row['trash_parts']] if 'trash_parts' in row else [mov] if mov != p else []
 
 
 def cmd_purge(args):
@@ -916,9 +957,8 @@ def cmd_purge(args):
         if not args.all and r.get('expires', '') > now:
             continue
         p = Path(r['trash'])
-        mov = p.with_suffix('.MOV')
-        for f in (p, mov if mov != p else None):
-            if f and f.exists():
+        for f in (p, *_trash_parts(r)):
+            if f.exists():
                 freed += f.stat().st_size
                 f.unlink()
         r['trash'] = ''
@@ -984,9 +1024,11 @@ def cmd_restore(args):
         dest = RESTORE_ROOT / f'{src.stem} {n}{src.suffix}'
         n += 1
     shutil.move(str(src), str(dest))
-    mov = src.with_suffix('.MOV')
-    if mov != src and mov.exists():  # Live-Photo half travels along
-        shutil.move(str(mov), str(dest.parent / f'{dest.stem}{mov.suffix}'))
+    for part in _trash_parts(row):  # the rest of the photo travels along
+        if part.exists():
+            tail = part.name[len(src.stem):] if part.name.startswith(src.stem) else f'-{part.name}'
+            to = dest.parent / f'{dest.stem}{tail}'
+            shutil.move(str(part), str(to if not to.exists() else dest.parent / f'{dest.stem}-{part.name}'))
     row['trash'] = ''
     row['restored'] = str(dest)
     _rewrite_removals(rows)
