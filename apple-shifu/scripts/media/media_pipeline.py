@@ -721,11 +721,13 @@ def backup_places(files, have, folder, root):
 def copy_verified(f, dest):
     try:
         dest.parent.mkdir(parents=True, exist_ok=True)
-        if not dest.exists():
+        copied = not dest.exists()
+        if copied:
             shutil.copy2(STAGING_DIR / f['staged'], dest)
         if sha256_file(dest) == f['sha256']:
             return True
-        dest.unlink()  # ours, and not the photo: a broken copy must not stand in the archive
+        if copied:
+            dest.unlink()  # a broken copy must not stand in the archive; a file that was there is never touched
     except Exception:
         pass
     return False

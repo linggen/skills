@@ -100,6 +100,14 @@ class WholeTest(unittest.TestCase):
         self.assertEqual((done["ids"], len(done["failed"])), ([], 1))
         self.assertEqual(self.archived(), {"IMG_1.HEIC": "still"})
 
+    def test_two_parts_of_one_name_never_cost_the_first_its_copy(self):
+        self.stage("wireless/A/L0/001", "IMG_1.MOV", "shown")
+        self.stage("wireless/A/L0/001#movie", "IMG_1.MOV", "other")
+        done = self.back_up("wireless/A/L0/001")
+        self.assertEqual((done["ids"], len(done["failed"])), ([], 1))
+        self.assertEqual(self.archived(), {"IMG_1.MOV": "shown"})
+        self.assertEqual([r["sha256"] for r in self.ledger()], [sha("shown")])
+
     @unittest.skipUnless(importlib.util.find_spec("PIL") and importlib.util.find_spec("numpy"), "the Media tools are not here")
     def test_a_scan_calls_two_live_photos_copies_only_when_their_movies_are_equal(self):
         for n, moves in ((1, "a"), (2, "a"), (3, "b")):
