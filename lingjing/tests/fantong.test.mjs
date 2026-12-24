@@ -627,6 +627,13 @@ const nothingUntil = (ok, lang) => until(nothingSave, NOTHING, ok, lang);
 const inWorth = (ids, fuel) => potWorth(T, ids, fuel, id => T.item_info[id]);
 const outWorth = o => worthOf(T, o.out, id => T.item_info[id]) * (o.n ?? 1);
 
+test('the pot says how many came out, not how many the pouch holds now', () => {
+  const ids = ['ginseng', 'ginseng', 'ginseng'], pill = 'qi-pill-9';
+  const held = n => saveWith({ tier: 'foundation', step: 9, bag: { danlu: 1, ginseng: 3, lutan: 9, [pill]: 5 }, fantong: { n } });
+  const r = until(held, { ids, fuel: 9 }, x => x.outs.length === 1 && x.out.id === pill);
+  assert.equal(r.result.out.n, r.state.bag[pill] - 5, 'what the pouch gained');
+});
+
 test('a top roll gives a thing: Hanli\'s exact pot, 逆天 rolled, is a thing in the bag — not 124 灵石 — shown as the grade of that thing, and 「新」', () => {
   const r = hanliUntil(x => x.rolled === 'best');
   assert.ok(r, 'a 逆天 roll of that pot within 600 counts');

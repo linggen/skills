@@ -145,10 +145,11 @@ function heldBack(content, state, t) {
 }
 
 /* An output as the board shows it: name, the one line of small print, its picture, its grade. */
-function outBrief(content, state, t, got, grade) {
+/* `n`: how many came out of the pot, never how many the pouch holds now (`stow`'s own n). */
+function outBrief(content, state, t, got, grade, n) {
   const item = itemOf(content, got.id);
   return { id: got.id, name: itemName(item, state, state.lang) ?? got.id, hint: pick(item?.hint, state.lang), art: item?.art ?? null, grade,
-    ...(item?.zhuan ? { zhuan: item.zhuan } : {}), n: got.n, ...(got.offered ? { offered: true } : {}), ...(got.new ? { new: true } : {}) };
+    ...(item?.zhuan ? { zhuan: item.zhuan } : {}), n, ...(got.offered ? { offered: true } : {}), ...(got.new ? { new: true } : {}) };
 }
 
 /* The 方子 found so far, as 录 and the board read them. */
@@ -293,7 +294,7 @@ function feed(state, content, ctx, args, t0) {
   if (lifted) { s.bag[lifted] -= 1; if (s.bag[lifted] <= 0) delete s.bag[lifted]; }
   // Into the pouch: every output (the twin too), and a thing's companion (含笑半步颠 · 止笑丸).
   const landed = [];
-  const land = (id, grade, k = 1) => landed.push({ got: stow(content, s, id, k, 'fantong'), grade });
+  const land = (id, grade, k = 1) => landed.push({ got: stow(content, s, id, k, 'fantong'), grade, n: k });
   // The grade he is TOLD is the grade of what came out (`shown`); the one rolled stays the roll's (pity, 压盖, the odds).
   for (const o of roll.outs) { land(o.out, shownOf(o), o.n ?? 1); if (o.with) land(o.with, shownOf(o)); }
   const found = new Set(f.recipes ?? []);
@@ -313,7 +314,7 @@ function feed(state, content, ctx, args, t0) {
     last: { in: ids, out: roll.out, fuel, grade: roll.grade, shown: shownOf(roll), press } };
   delete s.fantong.stars;
 
-  const briefs = landed.map(l => outBrief(content, s, t, l.got, l.grade));
+  const briefs = landed.map(l => outBrief(content, s, t, l.got, l.grade, l.n));
   const out = briefs[0], extra = roll.outs[0]?.with ? briefs[1] : null, twin = roll.twin ? briefs.at(-1) : null;
   const ev = roll.event ? (t.events ?? []).find(e => e.id === roll.event) : null;
   const named = o => (o.n > 1 ? `${o.name} ×${o.n}` : o.name);
