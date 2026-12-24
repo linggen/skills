@@ -540,3 +540,13 @@ test('the dock has ONE place that says what is asked for and told: only planOf (
   assert.ok(!/\bshape\b/.test(body), 'offerSeals reads `plan`, never a shape of its own');
   assert.ok(!/askRing|\blearned\b|\bturn\b/.test(src), 'the 11-21 turns are gone (Hanli 2026-12-10)');
 });
+
+test('a story read to its end keeps the hand seals; a save that began nothing has none', () => {
+  const content = loadContent(), now = new Date('2026-12-24T12:00:00Z');
+  const after = walk(newState(content, 'zh', now), TO_WAIMEN, content, now);
+  const read = { ...after, scene: null, ended: [after.chapter] };
+  assert.equal(sealsAllowed(content, read), true);
+  assert.equal(dealOf(content, { ...content.tasks.tasks.find((t) => t.id === 'mijing-guan-sadoushou') }, read, now).deal.sealsAllowed, true);
+  assert.equal(sealsAllowed(content, { ...read, ended: [] }), false);
+  assert.equal(sealsAllowed(content, null), false);
+});
