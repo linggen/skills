@@ -7,7 +7,8 @@
 # Emits a single JSON line on stdout with the resolved paths:
 #   {"yt_dlp":"/Users/x/.linggen/bin/yt-dlp","ffmpeg":"/opt/homebrew/bin/ffmpeg","ok":true}
 # The page reads this before its first download. Re-runnable; only fetches what
-# is missing. Pass `update` to refresh yt-dlp (yt-dlp -U).
+# is missing. Pass `update` to refresh yt-dlp: fetch.py does when a download comes
+# back empty (ToolRefresh).
 set -uo pipefail
 
 BIN="$HOME/.linggen/bin"
@@ -15,7 +16,8 @@ mkdir -p "$BIN"
 MODE="${1:-ensure}"
 
 YTDLP="$BIN/yt-dlp"
-YTDLP_URL="https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp_macos"
+# Nightly, as the engine's runtime has it: stable lags behind YouTube's changes.
+YTDLP_URL="https://github.com/yt-dlp/yt-dlp-nightly-builds/releases/latest/download/yt-dlp_macos"
 # The engine's managed runtime carries yt-dlp as a thin script — no ~10s
 # PyInstaller unpack-and-validate on every exec, engine-managed updates.
 RUNTIME_YTDLP="$HOME/.linggen/runtime/envs/tools/bin/yt-dlp"
@@ -24,7 +26,11 @@ emit() { printf '{"yt_dlp":"%s","ffmpeg":"%s","ok":%s,"note":"%s"}\n' "$1" "$2" 
 
 # ── yt-dlp: managed runtime first; standalone binary as the fallback ──────────
 if [ -x "$RUNTIME_YTDLP" ]; then
-  YTDLP="$RUNTIME_YTDLP"   # updates are the engine prewarm's job, skip -U
+  YTDLP="$RUNTIME_YTDLP"
+  # The engine renews it only as it starts (runtime.rs, ensure_venv): the same packages here.
+  if [ "$MODE" = "update" ]; then
+    "$(dirname "$RUNTIME_YTDLP")/python3" -m pip install -q --upgrade --pre "yt-dlp[default,curl-cffi]" >/dev/null 2>&1 || true
+  fi
 elif [ ! -x "$YTDLP" ]; then
   if ! curl -fsSL "$YTDLP_URL" -o "$YTDLP.tmp"; then
     emit "" "" false "yt-dlp download failed"; exit 1
@@ -35,7 +41,7 @@ elif [ ! -x "$YTDLP" ]; then
   xattr -d com.apple.quarantine "$YTDLP" 2>/dev/null || true
   codesign --force -s - "$YTDLP" 2>/dev/null || true
 elif [ "$MODE" = "update" ]; then
-  "$YTDLP" -U >/dev/null 2>&1 || true
+  "$YTDLP" --update-to nightly >/dev/null 2>&1 || true
 fi
 
 # ── ffmpeg: prefer system / Homebrew; download only as a last resort ──────────

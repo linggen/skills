@@ -188,10 +188,66 @@ def fake_run(cmd, exts, cancelled=None):
     return f"fake{abs(hash(path)) % 10**6} {path}\n", "ok"
 
 
+class ToolRefresh:
+    """yt-dlp made new when a download comes back empty. YouTube breaks an old one within weeks (403 on every song), and the
+    engine renews its own only as it starts, so one that runs for weeks goes stale. Asked at most once in EVERY seconds,
+    by one thread: the other waits, and tries again too when the version moved after its own try began."""
+    EVERY = 6 * 3600
+
+    def __init__(self, stamp=None, update=None, version=None):
+        self.stamp = stamp or os.path.expanduser("~/.linggen/bin/.yt-dlp-refreshed")
+        self.update, self.version = update or self._update, version or self._version
+        self.lock, self.moved_at = threading.Lock(), 0.0
+
+    @staticmethod
+    def _update():
+        subprocess.run(["bash", os.path.join(HERE, "bin-setup.sh"), "update"], capture_output=True, timeout=300)
+
+    @staticmethod
+    def _version(tool):
+        return subprocess.run([tool, "--version"], capture_output=True, text=True, timeout=60).stdout.strip()
+
+    def due(self):
+        try:
+            return time.time() - os.path.getmtime(self.stamp) >= self.EVERY
+        except OSError:
+            return True
+
+    def renewed_since(self, began, tool):
+        """Whether yt-dlp is another version than the one a try that began at `began` ran."""
+        with self.lock:
+            if self.moved_at > began:
+                return True
+            if not self.due():
+                return False
+            try:
+                os.makedirs(os.path.dirname(self.stamp), exist_ok=True)
+                with open(self.stamp, "w"):
+                    pass
+                before = self.version(tool)
+                self.update()
+                if self.version(tool) == before:
+                    return False
+            except Exception:
+                return False
+            self.moved_at = time.time()
+            return True
+
+
+tool_refresh = ToolRefresh()
+
+
 def download(cmd, exts, timeout, cancelled=None):
-    out, outcome = (fake_run(cmd, exts, cancelled) if FAKE
-                    else run_cmd(cmd, timeout, cancelled))
+    """The one place a song or a karaoke render is fetched. Nothing landed: once more, if yt-dlp could be made new."""
+    if FAKE:
+        out, outcome = fake_run(cmd, exts, cancelled)
+        return (*naming.landed(out, exts), outcome)
+    began = time.time()
+    out, outcome = run_cmd(cmd, timeout, cancelled)
     vid, path = naming.landed(out, exts)
+    if not path and outcome == "ok" and tool_refresh.renewed_since(began, cmd[0]):
+        out, outcome = run_cmd(cmd, timeout, cancelled)
+        vid, path = naming.landed(out, exts)
     return vid, path, outcome
 
 
