@@ -21,6 +21,14 @@ COMMON = ["--no-warnings", "--ignore-errors", "--max-downloads", "1",
           "--socket-timeout", "15", "--retries", "3", "--fragment-retries", "3",
           "--concurrent-fragments", "4"]
 
+
+def tool(bins):
+    """yt-dlp and what every download passes it. YouTube asks for a JavaScript runtime, and yt-dlp looks only for deno by itself:
+    without one some songs answer 403 at some hours (2026-12-26: 22 of 24 landed, with bun 24 of 24)."""
+    js = ["--js-runtimes", bins["js"]] if bins.get("js") else []
+    return [bins["yt_dlp"], *js, *COMMON]
+
+
 # One line per landed file: "<video id> <final path>". The id is recorded on
 # the track so "find another source" can skip it.
 PRINT = ["--print", "after_move:%(id)s %(filepath)s"]
@@ -103,7 +111,7 @@ def audio_cmd(bins, cfg, track, out_template, sources, exclude=()):
     loudnorm is scoped to the extraction step (ExtractAudio+ffmpeg): on the
     bare ffmpeg key it also hits --embed-thumbnail's image conversion, which
     has no audio stream, and cover art silently breaks (2026-06-30)."""
-    cmd = [bins["yt_dlp"], *COMMON,
+    cmd = [*tool(bins),
            "-x", "--audio-format", "mp3", "--audio-quality", quality(cfg),
            "--embed-thumbnail"]
     norm = loudnorm(cfg)
@@ -123,10 +131,10 @@ def karaoke_cmd(bins, cfg, track, kind, out_template):
     """A "<song> karaoke" upload: its audio as an instrumental mp3 (no
     loudnorm — already mastered), or the clip itself with lyrics on screen."""
     if kind == "video":
-        cmd = [bins["yt_dlp"], *COMMON, "-f", VIDEO_FORMAT,
+        cmd = [*tool(bins), "-f", VIDEO_FORMAT,
                "--merge-output-format", "mp4"]
     else:
-        cmd = [bins["yt_dlp"], *COMMON,
+        cmd = [*tool(bins),
                "-x", "--audio-format", "mp3", "--audio-quality", quality(cfg),
                "--embed-thumbnail",
                "--postprocessor-args", "ffmpeg:" + meta_args(track, KARAOKE_SUFFIX)]

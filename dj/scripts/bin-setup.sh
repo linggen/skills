@@ -5,7 +5,7 @@
 # or Homebrew) and only downloaded as a fallback.
 #
 # Emits a single JSON line on stdout with the resolved paths:
-#   {"yt_dlp":"/Users/x/.linggen/bin/yt-dlp","ffmpeg":"/opt/homebrew/bin/ffmpeg","ok":true}
+#   {"yt_dlp":"/Users/x/.linggen/bin/yt-dlp","ffmpeg":"/opt/homebrew/bin/ffmpeg","js":"bun:/Users/x/.linggen/bin/bun","ok":true}
 # The page reads this before its first download. Re-runnable; only fetches what
 # is missing. Pass `update` to refresh yt-dlp: fetch.py does when a download comes
 # back empty (ToolRefresh).
@@ -22,7 +22,14 @@ YTDLP_URL="https://github.com/yt-dlp/yt-dlp-nightly-builds/releases/latest/downl
 # PyInstaller unpack-and-validate on every exec, engine-managed updates.
 RUNTIME_YTDLP="$HOME/.linggen/runtime/envs/tools/bin/yt-dlp"
 
-emit() { printf '{"yt_dlp":"%s","ffmpeg":"%s","ok":%s,"note":"%s"}\n' "$1" "$2" "$3" "${4:-}"; }
+# The JavaScript runtime yt-dlp is handed (naming.py, tool): the same search as run-js.sh.
+JS=""
+for rt in "bun:$BIN/bun" "bun:$(command -v bun 2>/dev/null)" "node:$(command -v node 2>/dev/null)" \
+          node:/opt/homebrew/bin/node node:/usr/local/bin/node; do
+  if [ -x "${rt#*:}" ]; then JS="$rt"; break; fi
+done
+
+emit() { printf '{"yt_dlp":"%s","ffmpeg":"%s","js":"%s","ok":%s,"note":"%s"}\n' "$1" "$2" "$JS" "$3" "${4:-}"; }
 
 # ── yt-dlp: managed runtime first; standalone binary as the fallback ──────────
 if [ -x "$RUNTIME_YTDLP" ]; then

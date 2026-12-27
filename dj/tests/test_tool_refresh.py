@@ -116,5 +116,14 @@ class Setup(unittest.TestCase):
         self.assertEqual(self.asked("yt-dlp", False), ["yt-dlp --update-to nightly"])
 
 
+class Runtime(unittest.TestCase):
+    def test_every_download_is_handed_the_javascript_runtime(self):
+        bins, song = {"yt_dlp": "yt-dlp", "ffmpeg": "ffmpeg", "js": "bun:/b/bun"}, {"artist": "A", "title": "B"}
+        cmds = [fetch.naming.audio_cmd(bins, {}, song, "o", ["u"])] + [fetch.naming.karaoke_cmd(bins, {}, song, k, "o") for k in ("audio", "video")]
+        for cmd in cmds:
+            self.assertEqual(cmd[:3], ["yt-dlp", "--js-runtimes", "bun:/b/bun"])
+        self.assertNotIn("--js-runtimes", fetch.naming.audio_cmd({**bins, "js": ""}, {}, song, "o", ["u"]))
+
+
 if __name__ == "__main__":
     unittest.main()
