@@ -1,5 +1,7 @@
 # Linggen Skills
 
+> **This repository is read-only and stays at version 3.2.** Linggen 3.2.1 and earlier still install their apps from here. From 3.3, the apps come with [Linggen](https://linggen.dev) and are no longer developed here. The engine is open source at [linggen/linggen](https://github.com/linggen/linggen), with [an example app](https://github.com/linggen/linggen/tree/main/examples) to build your own from.
+
 Skills for **[Linggen](https://linggen.dev)** — your personal AI assistant. Ready in seconds, runs locally, works with any model.
 
 ## Available Skills
